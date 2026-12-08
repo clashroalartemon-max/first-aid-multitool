@@ -1,0 +1,470 @@
+(function () {
+  "use strict";
+
+  var state = {
+    bank: null,
+    topics: {},
+    items: [],
+    scenario: null,
+    sceneId: null,
+    path: [],
+    finished: false,
+    level: "all",
+    topic: "all",
+    sort: "level",
+    chainsOnly: false,
+    query: ""
+  };
+
+  var listPane = document.getElementById("pane-list");
+  var playerPane = document.getElementById("pane-player");
+  var listEl = document.getElementById("scn-list");
+  var stageEl = document.getElementById("scn-stage");
+  var capEl = document.getElementById("scn-caption");
+  var choicesEl = document.getElementById("scn-choices");
+  var badgeEl = document.getElementById("scn-badge");
+  var noteEl = document.getElementById("scn-note");
+  var debriefEl = document.getElementById("scn-debrief");
+  var titleEl = document.getElementById("scn-title");
+  var metaEl = document.getElementById("scn-meta");
+
+  var LEVEL_ORDER = { "Базовый": 0, "Средний": 1, "Сложный": 2 };
+
+  function stagesWord(n) {
+    var tail = n % 100;
+    if (tail >= 11 && tail <= 14) return "этапов";
+    tail = n % 10;
+    if (tail === 1) return "этап";
+    if (tail >= 2 && tail <= 4) return "этапа";
+    return "этапов";
+  }
+
+  function levelClass(level) {
+    return level === "Сложный" ? "hard" : level === "Средний" ? "mid" : "base";
+  }
+
+  function matches(s) {
+    if (state.level !== "all" && s.level !== state.level) return false;
+    if (state.topic !== "all" && s.topic !== state.topic) return false;
+    if (state.chainsOnly && !(s.steps && s.steps.length)) return false;
+    if (!state.query) return true;
+    var q = PP.normalizeText(state.query);
+    var hay = PP.normalizeText(s.title + " " + (s.description || "") + " " + (state.topics[s.topic] || ""));
+    return hay.indexOf(q) !== -1;
+  }
+
+  function card(s, i) {
+    var eager = typeof i === 'number' && i < 6;
+    var topic = state.topics[s.topic] || "";
+    return (
+      '<article class="scn-card">' +
+      '<a class="thumb" href="#" data-open="' + PP.escapeHtml(s.id) + '">' +
+      '<img src="' + PP.escapeHtml(s.thumb) + '" alt="" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async"></a>' +
+      '<div class="body">' +
+      '<div class="scn-tags"><span class="lvl lvl-' + levelClass(s.level) + '">' + PP.escapeHtml(s.level) + "</span>" +
+      (topic ? '<span class="scn-topic">' + PP.escapeHtml(topic) + "</span>" : "") +
+      (s.steps && s.steps.length ? '<span class="scn-chain">' + s.steps.length + " " + stagesWord(s.steps.length) + "</span>" : "") +
+      "</div>" +
+      "<h3>" + PP.escapeHtml(s.title) + "</h3>" +
+      '<p class="scn-desc">' + PP.escapeHtml(s.description || "") + "</p>" +
+      '<button class="btn" type="button" data-open="' + PP.escapeHtml(s.id) + '">' +
+      (s.steps && s.steps.length ? "Пройти цепочку" : "Разобрать") + "</button>" +
+      "</div></article>"
+    );
+  }
+
+  function renderList() {
+    var levels = ["all", "Базовый", "Средний", "Сложный"];
+    var chips = '<div class="chips" role="group" aria-label="Фильтр по уровню">';
+    levels.forEach(function (l) {
+      chips +=
+        '<button type="button" class="chip' + (state.level === l ? " is-on" : "") + '" data-lvl="' +
+        PP.escapeHtml(l) + '" aria-pressed="' + (state.level === l) + '">' +
+        (l === "all" ? "Все уровни" : l) + "</button>";
+    });
+    chips += "</div>";
+
+    var topicChips = '<div class="chips chips-line" role="group" aria-label="Фильтр по теме">' +
+      '<button type="button" class="chip' + (state.topic === "all" ? " is-on" : "") +
+      '" data-topic="all" aria-pressed="' + (state.topic === "all") + '">Все темы</button>';
+    Object.keys(state.topics).forEach(function (id) {
+      topicChips += '<button type="button" class="chip' + (state.topic === id ? " is-on" : "") +
+        '" data-topic="' + PP.escapeHtml(id) + '" aria-pressed="' + (state.topic === id) + '">' +
+        PP.escapeHtml(state.topics[id]) + "</button>";
+    });
+    topicChips += "</div>";
+
+    var items = state.items.filter(matches).slice();
+    items.sort(function (a, b) {
+      if (state.sort === "level") {
+        var d = (LEVEL_ORDER[a.level] || 0) - (LEVEL_ORDER[b.level] || 0);
+        if (d) return d;
+      } else if (state.sort === "topic") {
+        var t = (state.topics[a.topic] || "").localeCompare(state.topics[b.topic] || "", "ru");
+        if (t) return t;
+      }
+      return a.title.localeCompare(b.title, "ru");
+    });
+
+    var body = "";
+    if (state.sort === "topic") {
+      var current = null;
+      var seen = 0;
+      items.forEach(function (s) {
+        var t = state.topics[s.topic] || "Другое";
+        if (t !== current) {
+          if (current !== null) body += "</div>";
+          body += '<h3 class="scn-group">' + PP.escapeHtml(t) + "</h3><div class=\"scn-list\">";
+          current = t;
+        }
+        body += card(s, seen++);
+      });
+      if (current !== null) body += "</div>";
+    } else {
+      body = '<div class="scn-list">' + items.map(card).join("") + "</div>";
+    }
+
+    var head =
+      '<div class="scn-toolbar">' +
+      '<label class="scn-search"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>' +
+      '<input id="scn-q" type="search" placeholder="Поиск по ситуациям" value="' + PP.escapeHtml(state.query) + '" autocomplete="off"></label>' +
+      '<button type="button" class="chip chip-chain' + (state.chainsOnly ? " is-on" : "") +
+      '" data-chains="1" aria-pressed="' + state.chainsOnly + '">Цепочки</button>' +
+      '<div class="scn-sort" role="group" aria-label="Сортировка">' +
+      '<button type="button" class="chip' + (state.sort === "level" ? " is-on" : "") + '" data-sort="level">По сложности</button>' +
+      '<button type="button" class="chip' + (state.sort === "topic" ? " is-on" : "") + '" data-sort="topic">По темам</button>' +
+      "</div>" +
+      '<span class="scn-count" id="scn-count">' + items.length + " из " + state.items.length + "</span>" +
+      "</div>";
+
+    listEl.innerHTML =
+      head + chips + topicChips + body +
+      (items.length ? "" : '<div class="notice"><p>По этому запросу ситуаций нет. Измените фильтр или запрос.</p></div>');
+
+    var q = document.getElementById("scn-q");
+    if (q) {
+      q.addEventListener("input", function () {
+        state.query = q.value;
+        renderList();
+        var again = document.getElementById("scn-q");
+        if (again) {
+          again.focus();
+          again.setSelectionRange(again.value.length, again.value.length);
+        }
+      });
+    }
+    listEl.hidden = false;
+  }
+
+  function backToList() {
+    playerPane.hidden = true;
+    listPane.hidden = false;
+    renderList();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function scrollToPlayerHead() {
+    var head = playerPane.querySelector(".player-head") || playerPane;
+    var offset = 76;
+    var top = head.getBoundingClientRect().top + window.pageYOffset - offset;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+  }
+
+  function openScenario(id) {
+    var scn = null;
+    for (var i = 0; i < state.items.length; i++) {
+      if (state.items[i].id === id) {
+        scn = state.items[i];
+        break;
+      }
+    }
+    if (!scn) return;
+    state.scenario = scn;
+    state.sceneId = scn.start;
+    state.path = [];
+    state.finished = false;
+    state.currentId = id;
+    listPane.hidden = true;
+    playerPane.hidden = false;
+    if (titleEl) titleEl.textContent = scn.title;
+    if (metaEl) {
+      metaEl.innerHTML =
+        '<span class="lvl lvl-' + levelClass(scn.level) + '">' + PP.escapeHtml(scn.level) + "</span>" +
+        '<span class="scn-topic">' + PP.escapeHtml(state.topics[scn.topic] || "") + "</span>" +
+        '<span class="scn-place">' + PP.escapeHtml(scn.place || "") + "</span>";
+    }
+    renderScene();
+    scrollToPlayerHead();
+  }
+
+  function renderMedia(media) {
+    stageEl.innerHTML =
+      '<img class="scn-img" src="' + PP.escapeHtml(media) + '" alt="" decoding="async">';
+  }
+
+  function statesBlock(st) {
+    var labels = { conscious: "Сознание", breath: "Дыхание", bleed: "Кровотечение" };
+    var rows = Object.keys(labels)
+      .filter(function (k) {
+        return st[k];
+      })
+      .map(function (k) {
+        var v = st[k];
+        var tone = "mid";
+        if (/^(есть|в норме|норма|спокойное|остановлено|восстановлено)/.test(v)) tone = "good";
+        else if (/^(нет|отсутствует|продолжается|критично)/.test(v)) tone = "bad";
+        return (
+          '<li class="scn-state ' + tone + '"><span>' + PP.escapeHtml(labels[k]) + "</span>" +
+          '<b>' + PP.escapeHtml(v) + "</b></li>"
+        );
+      })
+      .join("");
+    if (!rows) return "";
+    return '<ul class="scn-states" aria-label="Состояние пострадавшего">' + rows + "</ul>";
+  }
+
+  function isChain() {
+    return !!(state.scenario && state.scenario.steps);
+  }
+
+  function stepSceneOf(sceneId) {
+    var scn = state.scenario;
+    var sc = scn.scenes[sceneId];
+    return sc && sc.choices ? sc : null;
+  }
+
+  function currentStepScene() {
+    var own = stepSceneOf(state.sceneId);
+    if (own) return own;
+    for (var i = state.path.length - 1; i >= 0; i--) {
+      var sc = stepSceneOf(state.path[i].sceneId);
+      if (sc) return sc;
+    }
+    return null;
+  }
+
+  function currentStepNumber() {
+    var scn = state.scenario;
+    if (!scn || !scn.steps) return 0;
+    var id = state.sceneId;
+    var direct = scn.steps.indexOf(id);
+    if (direct !== -1) return direct;
+    var last = state.path[state.path.length - 1];
+    return last ? scn.steps.indexOf(last.sceneId) : 0;
+  }
+
+  function renderSteps() {
+    var box = document.getElementById("scn-steps");
+    if (!box) return;
+    if (!isChain()) {
+      box.hidden = true;
+      box.innerHTML = "";
+      return;
+    }
+    var scn = state.scenario;
+    var total = scn.steps.length;
+    var idx = currentStepNumber();
+    var dots = "";
+    for (var i = 0; i < total; i++) {
+      var cls = "scn-dot";
+      if (i < idx) cls += " done";
+      if (i === idx) cls += " now";
+      dots += '<li class="' + cls + '"><span>' + (i + 1) + "</span></li>";
+    }
+    box.hidden = false;
+    box.innerHTML =
+      '<ol class="scn-dots">' + dots + "</ol>" +
+      '<span class="scn-step-label">Этап ' + (idx + 1) + " из " + total +
+      (state.finished ? " · разбор" : "") + "</span>";
+  }
+
+  function stepsSummary() {
+    var scn = state.scenario;
+    if (!scn || !scn.steps) return "";
+    var rows = "";
+    state.path.forEach(function (p, i) {
+      rows +=
+        '<li class="' + (p.correct ? "ok" : "fail") + '">' +
+        '<span class="sum-step">' + (i + 1) + "</span>" +
+        '<div><strong>' + PP.escapeHtml(p.text) + "</strong>" +
+        "<span>" + PP.escapeHtml(p.comment || "") + "</span></div>" +
+        '<span class="sum-mark" aria-hidden="true">' + (p.correct ? "✓" : "✕") + "</span></li>";
+    });
+    return '<h3 class="scn-group">Вся цепочка решений</h3><ol class="scn-summary">' + rows + "</ol>";
+  }
+
+  function renderScene() {
+    var scn = state.scenario;
+    var scene = scn.scenes[state.sceneId];
+    if (!scene) {
+      capEl.textContent = "Сцена не найдена";
+      return;
+    }
+
+    if (isChain()) {
+      var idx = currentStepNumber();
+      badgeEl.textContent = "Этап " + (idx + 1) + " из " + state.scenario.steps.length;
+    } else {
+      badgeEl.textContent = state.finished ? "Разбор решения" : "Ситуация";
+    }
+    renderSteps();
+    renderMedia(scene.media);
+    capEl.textContent = scene.caption || "";
+
+    if (noteEl) {
+      if (scene.note) {
+        noteEl.hidden = false;
+        noteEl.innerHTML = '<span class="cap-note-label">Практика</span>' + PP.escapeHtml(scene.note);
+      } else {
+        noteEl.hidden = true;
+        noteEl.innerHTML = "";
+      }
+    }
+
+    if (scene.end || state.finished) {
+      var last = state.path[state.path.length - 1];
+      var ok = last && last.correct;
+      var html = "";
+      html += '<div class="verdict ' + (ok ? "ok" : "fail") + '">';
+      html += '<span class="verdict-mark" aria-hidden="true">' + (ok ? "✓" : "✕") + "</span>";
+      html += '<div class="verdict-body"><strong>' + (ok ? "Верное решение" : "Решение с ошибкой") + "</strong>";
+      html += "<span>" + PP.escapeHtml(last ? last.text : "") + "</span></div></div>";
+      if (scene.statuses) html += statesBlock(scene.statuses);
+      if (last && last.comment) html += '<p class="scn-comment">' + PP.escapeHtml(last.comment) + "</p>";
+      if (last && last.source) html += '<p class="scn-source">Источник: ' + PP.escapeHtml(last.source) + "</p>";
+      if (scene.continues) {
+        var nIdx = state.scenario.steps.indexOf(scene.continues);
+        html += '<div class="btn-row"><button class="btn" type="button" id="scn-next">Дальше · этап ' +
+          (nIdx + 1) + " из " + state.scenario.steps.length + "</button>";
+        html += '<button class="btn secondary" type="button" id="scn-back">К списку ситуаций</button></div>';
+        choicesEl.innerHTML = html;
+        debriefEl.innerHTML = stepsSummary();
+        document.getElementById("scn-next").addEventListener("click", function () {
+          state.sceneId = scene.continues;
+          renderScene();
+          scrollToPlayerHead();
+        });
+        document.getElementById("scn-back").addEventListener("click", backToList);
+        return;
+      }
+      html += '<div class="btn-row"><button class="btn" type="button" id="scn-all">Показать все варианты</button>';
+      html += '<button class="btn secondary" type="button" id="scn-restart">Начать заново</button>';
+      html += '<button class="btn secondary" type="button" id="scn-back">К списку ситуаций</button></div>';
+      choicesEl.innerHTML = html;
+      debriefEl.innerHTML = stepsSummary();
+
+      document.getElementById("scn-all").addEventListener("click", toggleAll);
+      document.getElementById("scn-restart").addEventListener("click", function () {
+        openScenario(state.currentId);
+      });
+      document.getElementById("scn-back").addEventListener("click", backToList);
+      return;
+    }
+
+    var buttons = "";
+    (scene.choices || []).forEach(function (c, i) {
+      buttons +=
+        '<button class="choice-btn" type="button" data-choice="' + i + '">' +
+        '<span class="choice-num">' + (i + 1) + "</span>" +
+        "<span>" + PP.escapeHtml(c.text) + "</span></button>";
+    });
+    choicesEl.innerHTML = buttons;
+    debriefEl.innerHTML = "";
+  }
+
+  function toggleAll() {
+    var btn = document.getElementById("scn-all");
+    if (!btn) return;
+    if (debriefEl.dataset.open === "1") {
+      debriefEl.dataset.open = "0";
+      debriefEl.innerHTML = "";
+      btn.textContent = "Показать все варианты";
+      return;
+    }
+    debriefEl.dataset.open = "1";
+    btn.textContent = "Скрыть варианты";
+    var start = currentStepScene() || state.scenario.scenes[state.scenario.start];
+    var html = '<h3 class="scn-group">Что произошло бы в каждом случае</h3><div class="alt-grid">';
+    (start.choices || []).forEach(function (c) {
+      var end = state.scenario.scenes[c.next] || {};
+      html +=
+        '<figure class="alt-card ' + (c.correct ? "ok" : "fail") + '">' +
+        '<img src="' + PP.escapeHtml(end.media) + '" alt="" loading="lazy">' +
+        "<figcaption>" +
+        '<span class="alt-verdict">' + (c.correct ? "Верно" : "Ошибка") + "</span>" +
+        "<strong>" + PP.escapeHtml(end.caption || "") + "</strong>" +
+        "<span>" + PP.escapeHtml(c.text) + "</span></figcaption></figure>";
+    });
+    html += "</div>";
+    debriefEl.innerHTML = html;
+  }
+
+  function choose(i) {
+    var scene = state.scenario.scenes[state.sceneId];
+    var ch = (scene.choices || [])[i];
+    if (!ch) return;
+    state.path.push({
+      sceneId: state.sceneId,
+      text: ch.text,
+      correct: !!ch.correct,
+      comment: ch.comment,
+      source: ch.source
+    });
+    state.sceneId = ch.next;
+    var next = state.scenario.scenes[ch.next];
+    state.finished = !next || (!!next.end && !next.continues);
+    renderScene();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  document.addEventListener("click", function (e) {
+    var lvl = e.target.closest("[data-lvl]");
+    if (lvl) {
+      state.level = lvl.getAttribute("data-lvl");
+      renderList();
+      return;
+    }
+    var tp = e.target.closest("[data-topic]");
+    if (tp) {
+      state.topic = tp.getAttribute("data-topic");
+      renderList();
+      return;
+    }
+    var chOnly = e.target.closest("[data-chains]");
+    if (chOnly) {
+      state.chainsOnly = !state.chainsOnly;
+      renderList();
+      return;
+    }
+    var srt = e.target.closest("[data-sort]");
+    if (srt) {
+      state.sort = srt.getAttribute("data-sort");
+      renderList();
+      return;
+    }
+    var opn = e.target.closest("[data-open]");
+    if (opn) {
+      e.preventDefault();
+      openScenario(opn.getAttribute("data-open"));
+      return;
+    }
+    var c = e.target.closest("[data-choice]");
+    if (c) {
+      choose(Number(c.getAttribute("data-choice")));
+    }
+  });
+
+  PP.loadJson("scenarios/bank.json")
+    .then(function (bank) {
+      state.bank = bank;
+      state.items = bank.items || [];
+      (bank.topics || []).forEach(function (t) {
+        state.topics[t.id] = t.title;
+      });
+      renderList();
+    })
+    .catch(function (err) {
+      PP.renderError(listEl, err);
+    });
+})();

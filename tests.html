@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверь себя — Первая помощь</title>
+<meta name="description" content="Тренажёр проверки знаний по первой помощи для сотрудников полиции: пять тестов с разбором, без сохранения результатов.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%274%27 fill=%27%230b2545%27/%3E%3Cpath d=%27M16 8v16M8 16h16%27 stroke=%27%23ffffff%27 stroke-width=%274%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Перейти к содержанию</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">ПП</span>
+      <span class="brand-text">
+        <span class="brand-title">Первая помощь</span>
+        <span class="brand-sub">для сотрудников полиции</span>
+      </span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Меню</button>
+    <nav class="nav" id="main-nav" aria-label="Основная навигация">
+      <a href="index.html">Главная</a>
+      <a href="npa.html">Нормативные акты</a>
+      <a href="alg.html">Алгоритм первой помощи</a>
+      <a href="method.html">Методичка</a>
+      <a href="tests.html" class="active">Проверь себя</a>
+      <a href="scenarios.html">Ситуации</a>
+      <a href="tools.html">Инструменты</a>
+      <span class="search-jump"><button type="button" aria-keyshortcuts="Control+K" aria-label="Поиск по сайту"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Поиск<kbd>Ctrl K</kbd></button></span>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container">
+    <div class="page-head">
+      <div class="crumbs"><a href="index.html">Главная</a> / Проверь себя</div>
+      <h1>Проверь себя</h1>
+      <p class="lead">Тесты по обязанностям сотрудника полиции, алгоритму первой помощи, сердечно-легочной реанимации, кровотечениям и травмам.</p>
+    </div>
+
+    <div class="notice">
+      <p><strong>Результат нигде не сохраняется.</strong> Ответы и итоговая оценка существуют только в памяти вкладки и исчезают при перезагрузке страницы. Сайт не использует ни localStorage, ни cookies, ни серверные запросы.</p>
+    </div>
+
+    <section id="pane-list">
+      <div class="btn-row" style="margin-bottom:16px">
+        <label style="display:flex;gap:8px;align-items:center;font-size:15px;cursor:pointer">
+          <input type="checkbox" id="q-random"> Смешивать вопросы
+        </label>
+        <span class="privacy-tag">Результат не сохраняется</span>
+      </div>
+      <p class="search-meta" id="quiz-meta" aria-live="polite"></p>
+      <div id="test-list"><p class="empty">Загрузка списка тестов…</p></div>
+
+      <h2 class="section-title">Как добавить новый тест</h2>
+      <div class="card">
+        <div class="card-body">
+          <p style="margin-top:0">Тест — отдельный файл JSON в папке <code>tests</code>. Чтобы он появился в списке, добавьте строку в индекс <code>tests/index.json</code>:</p>
+          <pre style="background:#f7f9fc;border:1px solid var(--line);border-radius:4px;padding:12px;overflow-x:auto;font-size:13.5px">{ "file": "test-05-moy-test.json", "title": "Название теста", "description": "Короткое описание", "count": 12 }</pre>
+          <p>Поле <code>count</code> необязательно. Структура вопроса:</p>
+          <pre style="background:#f7f9fc;border:1px solid var(--line);border-radius:4px;padding:12px;overflow-x:auto;font-size:13.5px">{
+  "id": "q1",
+  "type": "single | multiple | input",
+  "text": "Текст вопроса",
+  "options": ["Вариант 1", "Вариант 2"],
+  "correct": [0],
+  "explanation": "Пояснение",
+  "source": "приказ 220н, п. 4.1"
+}</pre>
+          <p style="margin-bottom:0">Для типа <code>input</code> поле <code>options</code> не нужно, а в <code>correct</code> перечисляются допустимые ответы: <code>["30", "тридцать"]</code>. Регистр и лишние пробелы не учитываются. Подробнее — в README.md.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pane-quiz" hidden></section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-cols">
+      <div>
+        <h3>О разделе</h3>
+        <p style="margin:0">Справочник для сотрудников полиции по оказанию первой помощи. Тексты нормативных правовых актов приведены по официальным публикациям. Сайт не собирает персональные данные и не сохраняет результаты работы.</p>
+      </div>
+      <div>
+        <h3>Разделы</h3>
+        <ul>
+          <li><a href="npa.html">Нормативные правовые акты</a></li>
+          <li><a href="alg.html">Алгоритм первой помощи</a></li>
+          <li><a href="method.html">Методичка</a></li>
+          <li><a href="tests.html">Проверь себя</a></li>
+          <li><a href="scenarios.html">Ситуации</a></li>
+          <li><a href="tools.html">Инструменты</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Официальные источники</h3>
+        <ul>
+          <li><a href="http://publication.pravo.gov.ru" target="_blank" rel="noopener">publication.pravo.gov.ru — официальный интернет-портал правовой информации</a></li>
+          <li><a href="http://pravo.gov.ru" target="_blank" rel="noopener">pravo.gov.ru — портал правовой информации</a></li>
+          <li><a href="https://minzdrav.gov.ru" target="_blank" rel="noopener">minzdrav.gov.ru — Минздрав России</a></li>
+          <li><a href="https://allfirstaid.ru" target="_blank" rel="noopener">allfirstaid.ru — учебные материалы по первой помощи</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-note">Информационный материал. Не заменяет обучение.</p>
+  </div>
+</footer>
+
+<button class="to-top" id="to-top" type="button" aria-label="Наверх">↑</button>
+<script src="js/settings.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/common.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/tests.js"></script>
+</body>
+</html>

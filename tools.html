@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Инструменты — Первая помощь</title>
+<meta name="description" content="Рабочие инструменты сотрудника: метроном сердечно-легочной реанимации, таймер жгута, чек-лист выезда и быстрые шпаргалки по первой помощи.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%274%27 fill=%27%230b2545%27/%3E%3Cpath d=%27M16 8v16M8 16h16%27 stroke=%27%23ffffff%27 stroke-width=%274%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Перейти к содержанию</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">ПП</span>
+      <span class="brand-text">
+        <span class="brand-title">Первая помощь</span>
+        <span class="brand-sub">для сотрудников полиции</span>
+      </span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Меню</button>
+    <nav class="nav" id="main-nav" aria-label="Основная навигация">
+      <a href="index.html">Главная</a>
+      <a href="npa.html">Нормативные акты</a>
+      <a href="alg.html">Алгоритм первой помощи</a>
+      <a href="method.html">Методичка</a>
+      <a href="tests.html">Проверь себя</a>
+      <a href="scenarios.html">Ситуации</a>
+      <a href="tools.html" class="active">Инструменты</a>
+      <span class="search-jump"><button type="button" aria-keyshortcuts="Control+K" aria-label="Поиск по сайту"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Поиск<kbd>Ctrl K</kbd></button></span>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container">
+    <div class="page-head">
+      <div class="crumbs"><a href="index.html">Главная</a> / Инструменты</div>
+      <h1>Инструменты</h1>
+      <p class="lead">Вспомогательные средства для отработки темпа реанимации, контроля времени жгута и проверки порядка действий. Все они работают в браузере и ничего не сохраняют.</p>
+    </div>
+
+    <div class="notice">
+      <p><strong>Учебные инструменты.</strong> Метроном, таймер и чек-лист помогают соблюдать порядок и темп, но не заменяют обучение и практическую отработку приемов на тренажере под руководством инструктора.</p>
+    </div>
+
+    <h2 class="section-title">Метроном сердечно-легочной реанимации</h2>
+    <div class="grid grid-2">
+      <div class="card tool-card">
+        <div class="card-body">
+          <p style="margin-top:0">Темп 110 надавливаний в минуту — середина рекомендуемого диапазона 100–120. После 30 надавливаний метроном делает паузу на два вдоха и начинает цикл заново.</p>
+          <div class="metronome">
+            <button class="pulse-disc" type="button" id="met-btn" aria-pressed="false">
+              <span class="pulse-ring" aria-hidden="true"></span>
+              <span class="pulse-core"><span id="met-state">Старт</span></span>
+            </button>
+            <div class="metronome-stats">
+              <div class="stat"><span class="stat-value" id="met-count">0</span><span class="stat-label">надавливаний</span></div>
+              <div class="stat"><span class="stat-value" id="met-cycles">0</span><span class="stat-label">циклов 30:2</span></div>
+              <div class="stat"><span class="stat-value" id="met-phase">—</span><span class="stat-label">фаза</span></div>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:16px">
+            <button class="btn" type="button" id="met-start">Начать</button>
+            <button class="btn ghost" type="button" id="met-reset">Сброс</button>
+          </div>
+          <p class="tool-hint" id="met-hint">Звук включается после нажатия кнопки. Громкость регулируется системная.</p>
+        </div>
+      </div>
+
+      <div class="card tool-card">
+        <div class="card-body">
+          <h3 style="margin-top:0;color:var(--navy);font-size:17px">Таймер жгута</h3>
+          <p>Зафиксируйте время наложения кровоостанавливающего жгута: эту информацию вы передадите бригаде скорой медицинской помощи.</p>
+          <div class="tourniquet">
+            <div class="tq-clock" id="tq-clock">00:00</div>
+            <div class="tq-note" id="tq-note">Таймер не запущен</div>
+          </div>
+          <div class="btn-row" style="margin-top:16px">
+            <button class="btn danger" type="button" id="tq-start">Жгут наложен</button>
+            <button class="btn ghost" type="button" id="tq-reset">Сброс</button>
+          </div>
+          <p class="tool-hint">Время отсчитывается от нажатия кнопки и никуда не записывается. При передаче пострадавшего назовите время наложения жгута.</p>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section-title">Чек-лист выезда</h2>
+    <div class="card">
+      <div class="card-body">
+        <p style="margin-top:0">Последовательность мероприятий по Приложению № 2 к приказу № 220н. Отмечайте пункты по ходу работы — прогресс существует только в памяти вкладки.</p>
+        <div class="progress-line" aria-hidden="true"><i id="cl-bar" style="width:0%"></i></div>
+        <p class="tool-hint" id="cl-progress">Выполнено 0 из 9</p>
+        <ul class="checklist" id="checklist">
+          <li><label><input type="checkbox" data-check="1"><span><b>Оценка обстановки.</b> Угрожающие факторы устранены, надеты перчатки и маска, число пострадавших оценено.</span></label></li>
+          <li><label><input type="checkbox" data-check="2"><span><b>Обзорный осмотр.</b> Проверено наличие наружного кровотечения, при необходимости остановлено прямым давлением, повязкой или жгутом.</span></label></li>
+          <li><label><input type="checkbox" data-check="3"><span><b>Признаки жизни.</b> Проверены сознание и дыхание, при отсутствии сознания восстановлена проходимость дыхательных путей.</span></label></li>
+          <li><label><input type="checkbox" data-check="4"><span><b>Реанимация.</b> При отсутствии дыхания — вызов скорой, СЛР 30:2, АНД при наличии; при наличии дыхания без сознания — устойчивое боковое положение.</span></label></li>
+          <li><label><input type="checkbox" data-check="5"><span><b>Подробный осмотр.</b> Голова, шея, грудь, спина, живот и таз, конечности; опрос пострадавшего.</span></label></li>
+          <li><label><input type="checkbox" data-check="6"><span><b>Помощь по характеру повреждения.</b> Окклюзионная повязка, промывание желудка, охлаждение, термоизоляция, повязки, иммобилизация, помощь при судорогах.</span></label></li>
+          <li><label><input type="checkbox" data-check="7"><span><b>Лекарственные препараты.</b> Помощь в приеме препаратов, назначенных лечащим врачом ранее.</span></label></li>
+          <li><label><input type="checkbox" data-check="8"><span><b>Положение тела.</b> Придано и поддерживается оптимальное положение пострадавшего.</span></label></li>
+          <li><label><input type="checkbox" data-check="9"><span><b>Вызов и передача.</b> Скорая вызвана, состояние контролируется, психологическая поддержка оказана, пострадавший передан бригаде.</span></label></li>
+        </ul>
+        <div class="btn-row">
+          <button class="btn ghost" type="button" id="cl-reset">Снять отметки</button>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section-title">Быстрые шпаргалки</h2>
+    <div class="cards-row" id="cheat-cards">
+      <article class="cheat">
+        <h3>Кровотечение</h3>
+        <ol>
+          <li>Перчатки, прямое давление на рану.</li>
+          <li>Давящая повязка; повязку не снимать, а подкреплять.</li>
+          <li>Жгут — если давление и повязка неэффективны, при обширном повреждении или отрыве конечности.</li>
+          <li>Время жгута записать и передать бригаде.</li>
+        </ol>
+        <p class="cheat-src">Приложение № 2, п. 2</p>
+      </article>
+      <article class="cheat">
+        <h3>СЛР и АНД</h3>
+        <ol>
+          <li>Убедиться в отсутствии сознания и дыхания.</li>
+          <li>Поручить вызов скорой и поиск АНД.</li>
+          <li>Компрессии 30:2, глубина 5–6 см, темп 100–120.</li>
+          <li>АНД — как только он появился; не прерывать компрессии без необходимости.</li>
+        </ol>
+        <p class="cheat-src">Приложение № 2, п. 4.1</p>
+      </article>
+      <article class="cheat">
+        <h3>Без сознания, дыхание есть</h3>
+        <ol>
+          <li>Устойчивое боковое положение.</li>
+          <li>Если положение невозможно — запрокинуть голову, поднять подбородок.</li>
+          <li>Вызвать скорую, если не сделано ранее.</li>
+          <li>Контролировать дыхание до прибытия бригады.</li>
+        </ol>
+        <p class="cheat-src">Приложение № 2, п. 4.2</p>
+      </article>
+      <article class="cheat">
+        <h3>Судорожный приступ</h3>
+        <ol>
+          <li>Убрать опасные предметы, подложить мягкое под голову.</li>
+          <li>Не удерживать, не разжимать зубы, ничего не вливать в рот.</li>
+          <li>Засечь длительность приступа.</li>
+          <li>После приступа — проходимость дыхательных путей, устойчивое боковое положение.</li>
+        </ol>
+        <p class="cheat-src">Приложение № 2, п. 6.7</p>
+      </article>
+    </div>
+
+    <div class="notice warn" style="margin-top:26px">
+      <p><strong>Что инструменты не делают.</strong> Они не измеряют давление, не определяют диагноз и не заменяют решение сотрудника. При любом сомнении приоритет — вызов скорой медицинской помощи и собственная безопасность (пункт 4 Порядка № 220н).</p>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-cols">
+      <div>
+        <h3>О разделе</h3>
+        <p style="margin:0">Справочник для сотрудников полиции по оказанию первой помощи. Тексты нормативных правовых актов приведены по официальным публикациям. Сайт не собирает персональные данные и не сохраняет результаты работы.</p>
+      </div>
+      <div>
+        <h3>Разделы</h3>
+        <ul>
+          <li><a href="npa.html">Нормативные правовые акты</a></li>
+          <li><a href="alg.html">Алгоритм первой помощи</a></li>
+          <li><a href="method.html">Методичка</a></li>
+          <li><a href="tests.html">Проверь себя</a></li>
+          <li><a href="scenarios.html">Ситуации</a></li>
+          <li><a href="tools.html">Инструменты</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Официальные источники</h3>
+        <ul>
+          <li><a href="http://publication.pravo.gov.ru" target="_blank" rel="noopener">publication.pravo.gov.ru — официальный интернет-портал правовой информации</a></li>
+          <li><a href="http://pravo.gov.ru" target="_blank" rel="noopener">pravo.gov.ru — портал правовой информации</a></li>
+          <li><a href="https://minzdrav.gov.ru" target="_blank" rel="noopener">minzdrav.gov.ru — Минздрав России</a></li>
+          <li><a href="https://allfirstaid.ru" target="_blank" rel="noopener">allfirstaid.ru — учебные материалы по первой помощи</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-note">Информационный материал. Не заменяет обучение.</p>
+  </div>
+</footer>
+
+<button class="to-top" id="to-top" type="button" aria-label="Наверх">↑</button>
+<script src="js/settings.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/common.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/tools.js"></script>
+</body>
+</html>

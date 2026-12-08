@@ -1,0 +1,976 @@
+{
+ "items": [
+  {
+   "id": "s001",
+   "file": "bank.json#s001",
+   "title": "Отказ от помощи",
+   "description": "Мужчина в сознании, лежит у бордюра после падения с велосипеда. На предложение помочь…",
+   "level": "Базовый",
+   "topic": "pravo",
+   "thumb": "scenarios/media/s001-cover.svg"
+  },
+  {
+   "id": "s002",
+   "file": "bank.json#s002",
+   "title": "Двое пострадавших",
+   "description": "После наезда на пешеходов на месте двое: взрослый без сознания и подросток, который…",
+   "level": "Средний",
+   "topic": "pravo",
+   "thumb": "scenarios/media/s002-cover.svg"
+  },
+  {
+   "id": "s003",
+   "file": "bank.json#s003",
+   "title": "После применения силы",
+   "description": "Задержанный сопротивлялся, применен прием. У него ссадина на голове и кровь из носа, он…",
+   "level": "Базовый",
+   "topic": "pravo",
+   "thumb": "scenarios/media/s003-cover.svg"
+  },
+  {
+   "id": "s004",
+   "file": "bank.json#s004",
+   "title": "Помощь вне службы",
+   "description": "Сотрудник в отпуске видит, как мужчина упал у магазина и не поднимается. Людей рядом нет.",
+   "level": "Средний",
+   "topic": "pravo",
+   "thumb": "scenarios/media/s004-cover.svg"
+  },
+  {
+   "id": "s005",
+   "file": "bank.json#s005",
+   "title": "Просьба дать таблетку",
+   "description": "Пожилой мужчина жалуется на боль в груди и просит «дать что-нибудь от сердца» из аптечки.",
+   "level": "Базовый",
+   "topic": "pravo",
+   "thumb": "scenarios/media/s005-cover.svg"
+  },
+  {
+   "id": "s006",
+   "file": "bank.json#s006",
+   "title": "Без сознания, без документов",
+   "description": "Мужчина лежит на дорожке без сознания. Документов нет, свидетели говорят, что он «просто…",
+   "level": "Сложный",
+   "topic": "pravo",
+   "thumb": "scenarios/media/s006-cover.svg"
+  },
+  {
+   "id": "s007",
+   "file": "bank.json#s007",
+   "title": "Отказ и документы",
+   "description": "Женщина с рассечением брови отказывается от помощи и просит «ничего не оформлять».",
+   "level": "Средний",
+   "topic": "pravo",
+   "thumb": "scenarios/media/s007-cover.svg"
+  },
+  {
+   "id": "s008",
+   "file": "bank.json#s008",
+   "title": "Свидетель против помощи",
+   "description": "Мужчина вытащил ребенка из воды, ребенок без сознания. Очевидец кричит: «Не трогай, ты не…",
+   "level": "Сложный",
+   "topic": "pravo",
+   "thumb": "scenarios/media/s008-cover.svg"
+  },
+  {
+   "id": "s009",
+   "file": "bank.json#s009",
+   "title": "Помощь при задержании",
+   "description": "Задержанный жалуется на боль в руке после загиба за спину, рука отекла, движения…",
+   "level": "Средний",
+   "topic": "pravo",
+   "thumb": "scenarios/media/s009-cover.svg"
+  },
+  {
+   "id": "s010",
+   "file": "bank.json#s010",
+   "title": "Передача бригаде",
+   "description": "Бригада скорой приехала. Сотрудник удерживал кровотечение давящей повязкой.",
+   "level": "Базовый",
+   "topic": "pravo",
+   "thumb": "scenarios/media/s010-cover.svg"
+  },
+  {
+   "id": "s011",
+   "file": "bank.json#s011",
+   "title": "ДТП на трассе",
+   "description": "Автомобиль врезался в отбойник, водитель в сознании. Второй ряд не перекрыт, машины идут…",
+   "level": "Базовый",
+   "topic": "safety",
+   "thumb": "scenarios/media/s011-cover.svg"
+  },
+  {
+   "id": "s012",
+   "file": "bank.json#s012",
+   "title": "Провод на земле",
+   "description": "Оборванный провод лежит на мокром асфальте, рядом мужчина без сознания. Прохожие тянутся…",
+   "level": "Сложный",
+   "topic": "safety",
+   "thumb": "scenarios/media/s012-cover.svg"
+  },
+  {
+   "id": "s013",
+   "file": "bank.json#s013",
+   "title": "Дым в подъезде",
+   "description": "На лестничной клетке сильное задымление, из квартиры на пятом этаже слышны крики.",
+   "level": "Базовый",
+   "topic": "safety",
+   "thumb": "scenarios/media/s013-cover.svg"
+  },
+  {
+   "id": "s014",
+   "file": "bank.json#s014",
+   "title": "Газ в подвале",
+   "description": "В подвале чувствуется запах газа, у стены лежит человек. Рядом выключатель освещения.",
+   "level": "Средний",
+   "topic": "safety",
+   "thumb": "scenarios/media/s014-cover.svg"
+  },
+  {
+   "id": "s015",
+   "file": "bank.json#s015",
+   "title": "Толпа вокруг пострадавшего",
+   "description": "Мужчина упал на площади, вокруг собралось около тридцати человек, кто-то снимает на…",
+   "level": "Средний",
+   "topic": "safety",
+   "thumb": "scenarios/media/s015-cover.svg"
+  },
+  {
+   "id": "s016",
+   "file": "bank.json#s016",
+   "title": "Кровь на руках",
+   "description": "У пострадавшего сильное кровотечение из раны на ноге, перчаток под рукой нет, время идет.",
+   "level": "Средний",
+   "topic": "safety",
+   "thumb": "scenarios/media/s016-cover.svg"
+  },
+  {
+   "id": "s017",
+   "file": "bank.json#s017",
+   "title": "Собака у тела",
+   "description": "Мужчина лежит без движения, рядом крупная собака рычит и не подпускает.",
+   "level": "Сложный",
+   "topic": "safety",
+   "thumb": "scenarios/media/s017-cover.svg"
+  },
+  {
+   "id": "s018",
+   "file": "bank.json#s018",
+   "title": "Машина на краю",
+   "description": "Автомобиль стоит на краю склона, водитель внутри без сознания, дверь заклинена.",
+   "level": "Сложный",
+   "topic": "safety",
+   "thumb": "scenarios/media/s018-cover.svg"
+  },
+  {
+   "id": "s019",
+   "file": "bank.json#s019",
+   "title": "Осколки на месте",
+   "description": "В торговом зале рассыпались стеклянные витрины, продавец лежит среди осколков и держится…",
+   "level": "Базовый",
+   "topic": "safety",
+   "thumb": "scenarios/media/s019-cover.svg"
+  },
+  {
+   "id": "s020",
+   "file": "bank.json#s020",
+   "title": "Ночная обочина",
+   "description": "На обочине загородной трассы лежит сбитый пешеход. Фары встречных машин слепят.",
+   "level": "Средний",
+   "topic": "safety",
+   "thumb": "scenarios/media/s020-cover.svg"
+  },
+  {
+   "id": "s021",
+   "file": "bank.json#s021",
+   "title": "Первый звонок",
+   "description": "Мужчина без сознания, дыхание сохранено. Нужно вызвать скорую и не потерять время.",
+   "level": "Базовый",
+   "topic": "call",
+   "thumb": "scenarios/media/s021-cover.svg"
+  },
+  {
+   "id": "s022",
+   "file": "bank.json#s022",
+   "title": "Нет связи",
+   "description": "В лесу у пострадавшего открытый перелом голени, на телефоне нет сети.",
+   "level": "Средний",
+   "topic": "call",
+   "thumb": "scenarios/media/s022-cover.svg"
+  },
+  {
+   "id": "s023",
+   "file": "bank.json#s023",
+   "title": "Что сказать диспетчеру",
+   "description": "Диспетчер спрашивает, что случилось и каково состояние.",
+   "level": "Базовый",
+   "topic": "call",
+   "thumb": "scenarios/media/s023-cover.svg"
+  },
+  {
+   "id": "s024",
+   "file": "bank.json#s024",
+   "title": "Ориентир для бригады",
+   "description": "Место — длинный складской корпус, номер дома не виден, территория большая.",
+   "level": "Средний",
+   "topic": "call",
+   "thumb": "scenarios/media/s024-cover.svg"
+  },
+  {
+   "id": "s025",
+   "file": "bank.json#s025",
+   "title": "Диспетчер дает указания",
+   "description": "Диспетчер предлагает остаться на линии и диктовать порядок действий по реанимации.",
+   "level": "Средний",
+   "topic": "call",
+   "thumb": "scenarios/media/s025-cover.svg"
+  },
+  {
+   "id": "s026",
+   "file": "bank.json#s026",
+   "title": "Что сообщить бригаде",
+   "description": "Бригада приехала, у пострадавшего жгут на бедре, наложен двадцать минут назад.",
+   "level": "Базовый",
+   "topic": "call",
+   "thumb": "scenarios/media/s026-cover.svg"
+  },
+  {
+   "id": "s027",
+   "file": "bank.json#s027",
+   "title": "Двое пострадавших, один телефон",
+   "description": "На месте двое пострадавших: один без сознания, второй стонет и просит помочь. Телефон…",
+   "level": "Сложный",
+   "topic": "call",
+   "thumb": "scenarios/media/s027-cover.svg"
+  },
+  {
+   "id": "s028",
+   "file": "bank.json#s028",
+   "title": "Ребенок без дыхания",
+   "description": "Ребенок около пяти лет не дышит после падения. Рядом один взрослый — вы.",
+   "level": "Средний",
+   "topic": "call",
+   "thumb": "scenarios/media/s028-cover.svg"
+  },
+  {
+   "id": "s029",
+   "file": "bank.json#s029",
+   "title": "Своя машина до больницы",
+   "description": "У пострадавшего боль в животе после удара, он просит «подбросить до больницы, тут рядом».",
+   "level": "Сложный",
+   "topic": "call",
+   "thumb": "scenarios/media/s029-cover.svg"
+  },
+  {
+   "id": "s030",
+   "file": "bank.json#s030",
+   "title": "Наблюдение до приезда",
+   "description": "Скорая в пути, у пожилой женщины слабость и бледность, она в сознании.",
+   "level": "Базовый",
+   "topic": "call",
+   "thumb": "scenarios/media/s030-cover.svg"
+  },
+  {
+   "id": "s031",
+   "file": "bank.json#s031",
+   "title": "Рана предплечья",
+   "description": "Мужчина порезал предплечье стеклом, кровь идет струей, он бледнеет.",
+   "level": "Базовый",
+   "topic": "bleed",
+   "thumb": "scenarios/media/s031-cover.svg"
+  },
+  {
+   "id": "s032",
+   "file": "bank.json#s032",
+   "title": "Когда нужен жгут",
+   "description": "У рабочего раздавлена голень, кровотечение сильное, давящая повязка промокает насквозь.",
+   "level": "Средний",
+   "topic": "bleed",
+   "thumb": "scenarios/media/s032-cover.svg"
+  },
+  {
+   "id": "s033",
+   "file": "bank.json#s033",
+   "title": "Время жгута",
+   "description": "Жгут наложен десять минут назад, пострадавший спрашивает, когда его снимут.",
+   "level": "Средний",
+   "topic": "bleed",
+   "thumb": "scenarios/media/s033-cover.svg"
+  },
+  {
+   "id": "s034",
+   "file": "bank.json#s034",
+   "title": "Венозное кровотечение",
+   "description": "Мужчина поранил голень топором, кровь темная и вытекает ровно, без струи.",
+   "level": "Базовый",
+   "topic": "bleed",
+   "thumb": "scenarios/media/s034-cover.svg"
+  },
+  {
+   "id": "s035",
+   "file": "bank.json#s035",
+   "title": "Кровь из носа",
+   "description": "Подросток сидит с запрокинутой головой, кровь из носа идет уже пять минут.",
+   "level": "Базовый",
+   "topic": "bleed",
+   "thumb": "scenarios/media/s035-cover.svg"
+  },
+  {
+   "id": "s036",
+   "file": "bank.json#s036",
+   "title": "Травматическая ампутация",
+   "description": "У работника оторвана кисть, кровотечение сильное, он в сознании, рядом лежит оторванный…",
+   "level": "Сложный",
+   "topic": "bleed",
+   "thumb": "scenarios/media/s036-cover.svg"
+  },
+  {
+   "id": "s037",
+   "file": "bank.json#s037",
+   "title": "Осколок в ране",
+   "description": "У пассажира в бедре торчит крупный осколок стекла, вокруг него кровь.",
+   "level": "Сложный",
+   "topic": "bleed",
+   "thumb": "scenarios/media/s037-cover.svg"
+  },
+  {
+   "id": "s038",
+   "file": "bank.json#s038",
+   "title": "Удар в живот",
+   "description": "Мужчина получил удар в живот, жалуется на слабость, кожа бледная и липкая, кровь наружу…",
+   "level": "Сложный",
+   "topic": "bleed",
+   "thumb": "scenarios/media/s038-cover.svg"
+  },
+  {
+   "id": "s039",
+   "file": "bank.json#s039",
+   "title": "Рана бедра",
+   "description": "Мужчина упал на металлический штырь, рана на бедре, кровь идет сильно, но не струей.",
+   "level": "Средний",
+   "topic": "bleed",
+   "thumb": "scenarios/media/s039-cover.svg"
+  },
+  {
+   "id": "s040",
+   "file": "bank.json#s040",
+   "title": "Жгут поверх одежды",
+   "description": "У пострадавшего в куртке сильное кровотечение из плеча, раздевать некогда.",
+   "level": "Средний",
+   "topic": "bleed",
+   "thumb": "scenarios/media/s040-cover.svg"
+  },
+  {
+   "id": "s041",
+   "file": "bank.json#s041",
+   "title": "Кровь не сворачивается",
+   "description": "Пожилой мужчина принимает антикоагулянты, после падения кровь из раны на голове не…",
+   "level": "Сложный",
+   "topic": "bleed",
+   "thumb": "scenarios/media/s041-cover.svg"
+  },
+  {
+   "id": "s042",
+   "file": "bank.json#s042",
+   "title": "Рана шеи",
+   "description": "У мужчины резаная рана боковой поверхности шеи, кровь идет толчками.",
+   "level": "Сложный",
+   "topic": "bleed",
+   "thumb": "scenarios/media/s042-cover.svg"
+  },
+  {
+   "id": "s043",
+   "file": "bank.json#s043",
+   "title": "Проверка дыхания",
+   "description": "Мужчина лежит без сознания, на оклик не реагирует.",
+   "level": "Базовый",
+   "topic": "cpr",
+   "thumb": "scenarios/media/s043-cover.svg"
+  },
+  {
+   "id": "s044",
+   "file": "bank.json#s044",
+   "title": "Темп компрессий",
+   "description": "Реанимация начата, второй спасатель спрашивает, с какой частотой давить.",
+   "level": "Базовый",
+   "topic": "cpr",
+   "thumb": "scenarios/media/s044-cover.svg"
+  },
+  {
+   "id": "s045",
+   "file": "bank.json#s045",
+   "title": "Положение рук",
+   "description": "Мужчина упал на тренировке, дыхания нет. Нужно начать компрессии.",
+   "level": "Средний",
+   "topic": "cpr",
+   "thumb": "scenarios/media/s045-cover.svg"
+  },
+  {
+   "id": "s046",
+   "file": "bank.json#s046",
+   "title": "Полная амплитуда",
+   "description": "Спасатель давит быстро, но грудная клетка почти не смещается.",
+   "level": "Средний",
+   "topic": "cpr",
+   "thumb": "scenarios/media/s046-cover.svg"
+  },
+  {
+   "id": "s047",
+   "file": "bank.json#s047",
+   "title": "Смена спасателей",
+   "description": "Реанимация идет уже несколько минут, спасатель выдохся, компрессии стали слабее.",
+   "level": "Средний",
+   "topic": "cpr",
+   "thumb": "scenarios/media/s047-cover.svg"
+  },
+  {
+   "id": "s048",
+   "file": "bank.json#s048",
+   "title": "Первый запуск АНД",
+   "description": "Принесен автоматический наружный дефибриллятор, реанимация продолжается.",
+   "level": "Базовый",
+   "topic": "cpr",
+   "thumb": "scenarios/media/s048-cover.svg"
+  },
+  {
+   "id": "s049",
+   "file": "bank.json#s049",
+   "title": "Мокрая грудь",
+   "description": "Человека вытащили из воды, он не дышит. Грудная клетка мокрая.",
+   "level": "Средний",
+   "topic": "cpr",
+   "thumb": "scenarios/media/s049-cover.svg"
+  },
+  {
+   "id": "s050",
+   "file": "bank.json#s050",
+   "title": "Пластырь и кардиостимулятор",
+   "description": "У пострадавшего на груди лекарственный пластырь, со слов соседей, стоит кардиостимулятор.",
+   "level": "Сложный",
+   "topic": "cpr",
+   "thumb": "scenarios/media/s050-cover.svg"
+  },
+  {
+   "id": "s051",
+   "file": "bank.json#s051",
+   "title": "Признаки жизни",
+   "description": "Во время компрессий пострадавший застонал и начал дышать.",
+   "level": "Средний",
+   "topic": "cpr",
+   "thumb": "scenarios/media/s051-cover.svg"
+  },
+  {
+   "id": "s052",
+   "file": "bank.json#s052",
+   "title": "Когда остановиться",
+   "description": "Реанимация идет двадцать минут, признаков жизни нет, приехала бригада.",
+   "level": "Средний",
+   "topic": "cpr",
+   "thumb": "scenarios/media/s052-cover.svg"
+  },
+  {
+   "id": "s053",
+   "file": "bank.json#s053",
+   "title": "Мягкая кровать",
+   "description": "Пострадавший лежит на мягкой кровати, компрессии «уходят» в матрас.",
+   "level": "Сложный",
+   "topic": "cpr",
+   "thumb": "scenarios/media/s053-cover.svg"
+  },
+  {
+   "id": "s054",
+   "file": "bank.json#s054",
+   "title": "Реанимация ребенка",
+   "description": "Ребенок лет семи не дышит после падения с высоты.",
+   "level": "Сложный",
+   "topic": "cpr",
+   "thumb": "scenarios/media/s054-cover.svg"
+  },
+  {
+   "id": "s055",
+   "file": "bank.json#s055",
+   "title": "Сильный кашель",
+   "description": "Мужчина поперхнулся, кашляет громко и сильно, может говорить короткими словами.",
+   "level": "Базовый",
+   "topic": "choke",
+   "thumb": "scenarios/media/s055-cover.svg"
+  },
+  {
+   "id": "s056",
+   "file": "bank.json#s056",
+   "title": "Не может ни кашлять, ни говорить",
+   "description": "Женщина держится за горло, лицо краснеет, кашля нет, звука нет.",
+   "level": "Средний",
+   "topic": "choke",
+   "thumb": "scenarios/media/s056-cover.svg"
+  },
+  {
+   "id": "s057",
+   "file": "bank.json#s057",
+   "title": "Беременная",
+   "description": "Женщина на позднем сроке беременности подавилась, кашлять не может.",
+   "level": "Сложный",
+   "topic": "choke",
+   "thumb": "scenarios/media/s057-cover.svg"
+  },
+  {
+   "id": "s058",
+   "file": "bank.json#s058",
+   "title": "Ребенок трех лет",
+   "description": "Мальчик подавился конфетой, плачет беззвучно, кашля нет.",
+   "level": "Средний",
+   "topic": "choke",
+   "thumb": "scenarios/media/s058-cover.svg"
+  },
+  {
+   "id": "s059",
+   "file": "bank.json#s059",
+   "title": "Младенец",
+   "description": "Ребенок до года подавился, не издает звуков, губы синеют.",
+   "level": "Сложный",
+   "topic": "choke",
+   "thumb": "scenarios/media/s059-cover.svg"
+  },
+  {
+   "id": "s060",
+   "file": "bank.json#s060",
+   "title": "Потерял сознание",
+   "description": "После нескольких толчков мужчина обмяк и упал, дыхания нет.",
+   "level": "Сложный",
+   "topic": "choke",
+   "thumb": "scenarios/media/s060-cover.svg"
+  },
+  {
+   "id": "s061",
+   "file": "bank.json#s061",
+   "title": "Видно инородное тело",
+   "description": "Пожилой человек подавился таблеткой, во рту виден край предмета, он в сознании.",
+   "level": "Средний",
+   "topic": "choke",
+   "thumb": "scenarios/media/s061-cover.svg"
+  },
+  {
+   "id": "s062",
+   "file": "bank.json#s062",
+   "title": "Стесняется",
+   "description": "Подросток подавился, кашляет, но отмахивается и не хочет, чтобы к нему подходили.",
+   "level": "Базовый",
+   "topic": "choke",
+   "thumb": "scenarios/media/s062-cover.svg"
+  },
+  {
+   "id": "s063",
+   "file": "bank.json#s063",
+   "title": "Перелом голени",
+   "description": "Мужчина упал на льду, голень деформирована, опереться не может.",
+   "level": "Базовый",
+   "topic": "trauma",
+   "thumb": "scenarios/media/s063-cover.svg"
+  },
+  {
+   "id": "s064",
+   "file": "bank.json#s064",
+   "title": "Перелом бедра",
+   "description": "Рабочий упал с высоты, бедро деформировано, нога развернута наружу, боль сильная.",
+   "level": "Средний",
+   "topic": "trauma",
+   "thumb": "scenarios/media/s064-cover.svg"
+  },
+  {
+   "id": "s065",
+   "file": "bank.json#s065",
+   "title": "Удар по голове",
+   "description": "Мужчина ударился головой, в сознании, но не помнит, что произошло.",
+   "level": "Средний",
+   "topic": "trauma",
+   "thumb": "scenarios/media/s065-cover.svg"
+  },
+  {
+   "id": "s066",
+   "file": "bank.json#s066",
+   "title": "Падение с высоты",
+   "description": "Мужчина упал с лестницы, жалуется на боль в шее, пальцы рук немеют.",
+   "level": "Сложный",
+   "topic": "trauma",
+   "thumb": "scenarios/media/s066-cover.svg"
+  },
+  {
+   "id": "s067",
+   "file": "bank.json#s067",
+   "title": "Перелом ребер",
+   "description": "После падения мужчина жалуется на боль в груди, дышит часто и поверхностно.",
+   "level": "Средний",
+   "topic": "trauma",
+   "thumb": "scenarios/media/s067-cover.svg"
+  },
+  {
+   "id": "s068",
+   "file": "bank.json#s068",
+   "title": "Рана груди",
+   "description": "У мужчины колотая рана в боковой части груди, при вдохе слышен звук воздуха.",
+   "level": "Сложный",
+   "topic": "trauma",
+   "thumb": "scenarios/media/s068-cover.svg"
+  },
+  {
+   "id": "s069",
+   "file": "bank.json#s069",
+   "title": "Вывих плеча",
+   "description": "Мужчина упал на вытянутую руку, плечо деформировано, рука не поднимается.",
+   "level": "Базовый",
+   "topic": "trauma",
+   "thumb": "scenarios/media/s069-cover.svg"
+  },
+  {
+   "id": "s070",
+   "file": "bank.json#s070",
+   "title": "Перелом предплечья",
+   "description": "Подросток упал с велосипеда, предплечье деформировано, есть ссадина.",
+   "level": "Средний",
+   "topic": "trauma",
+   "thumb": "scenarios/media/s070-cover.svg"
+  },
+  {
+   "id": "s071",
+   "file": "bank.json#s071",
+   "title": "Боль в спине после падения",
+   "description": "Мужчина упал с высоты, в сознании, жалуется на боль в пояснице и не может пошевелить…",
+   "level": "Сложный",
+   "topic": "trauma",
+   "thumb": "scenarios/media/s071-cover.svg"
+  },
+  {
+   "id": "s072",
+   "file": "bank.json#s072",
+   "title": "Рана головы",
+   "description": "У мужчины рассечена кожа на голове, кровь заливает лицо, он в сознании.",
+   "level": "Средний",
+   "topic": "trauma",
+   "thumb": "scenarios/media/s072-cover.svg"
+  },
+  {
+   "id": "s073",
+   "file": "bank.json#s073",
+   "title": "Осколок в глазу",
+   "description": "У рабочего в глазу металлический осколок, глаз покраснел, зрение снижено.",
+   "level": "Сложный",
+   "topic": "trauma",
+   "thumb": "scenarios/media/s073-cover.svg"
+  },
+  {
+   "id": "s074",
+   "file": "bank.json#s074",
+   "title": "Перелом ключицы",
+   "description": "Подросток упал с турника, жалуется на боль в ключице, рука свисает.",
+   "level": "Базовый",
+   "topic": "trauma",
+   "thumb": "scenarios/media/s074-cover.svg"
+  },
+  {
+   "id": "s075",
+   "file": "bank.json#s075",
+   "title": "Кипяток на руку",
+   "description": "Женщина опрокинула кастрюлю с кипятком, предплечье красное, кожа покрылась пузырями.",
+   "level": "Базовый",
+   "topic": "burn",
+   "thumb": "scenarios/media/s075-cover.svg"
+  },
+  {
+   "id": "s076",
+   "file": "bank.json#s076",
+   "title": "Горит одежда",
+   "description": "На мужчине горит куртка, он бежит и машет руками.",
+   "level": "Средний",
+   "topic": "burn",
+   "thumb": "scenarios/media/s076-cover.svg"
+  },
+  {
+   "id": "s077",
+   "file": "bank.json#s077",
+   "title": "Кислота на руке",
+   "description": "На кожу руки попала кислота из канистры, ткань начала разрушаться.",
+   "level": "Сложный",
+   "topic": "burn",
+   "thumb": "scenarios/media/s077-cover.svg"
+  },
+  {
+   "id": "s078",
+   "file": "bank.json#s078",
+   "title": "Известь на коже",
+   "description": "На ногу попала негашеная известь, кожа влажная, пыль осталась на ткани.",
+   "level": "Сложный",
+   "topic": "burn",
+   "thumb": "scenarios/media/s078-cover.svg"
+  },
+  {
+   "id": "s079",
+   "file": "bank.json#s079",
+   "title": "Электроожог",
+   "description": "Рабочего ударило током, он в сознании, на ладони обугленная рана, он дезориентирован.",
+   "level": "Сложный",
+   "topic": "burn",
+   "thumb": "scenarios/media/s079-cover.svg"
+  },
+  {
+   "id": "s080",
+   "file": "bank.json#s080",
+   "title": "Переохлаждение",
+   "description": "Мужчина в легкой куртке сидит на скамейке, дрожит, говорит медленно, руки не слушаются.",
+   "level": "Базовый",
+   "topic": "burn",
+   "thumb": "scenarios/media/s080-cover.svg"
+  },
+  {
+   "id": "s081",
+   "file": "bank.json#s081",
+   "title": "Отморожение стоп",
+   "description": "У мужчины стопы побелели и потеряли чувствительность, обувь твердая от льда.",
+   "level": "Средний",
+   "topic": "burn",
+   "thumb": "scenarios/media/s081-cover.svg"
+  },
+  {
+   "id": "s082",
+   "file": "bank.json#s082",
+   "title": "Сильное замерзание",
+   "description": "Водитель найден в машине без движения, дыхание редкое, кожа холодная.",
+   "level": "Сложный",
+   "topic": "burn",
+   "thumb": "scenarios/media/s082-cover.svg"
+  },
+  {
+   "id": "s083",
+   "file": "bank.json#s083",
+   "title": "Тепловой удар",
+   "description": "Мужчина долго был на солнце, кожа горячая и сухая, он вялый и плохо отвечает.",
+   "level": "Средний",
+   "topic": "burn",
+   "thumb": "scenarios/media/s083-cover.svg"
+  },
+  {
+   "id": "s084",
+   "file": "bank.json#s084",
+   "title": "Пар в дыхательные пути",
+   "description": "Мужчина наклонился над кастрюлей с паром, кашляет, голос осип, лицо красное.",
+   "level": "Сложный",
+   "topic": "burn",
+   "thumb": "scenarios/media/s084-cover.svg"
+  },
+  {
+   "id": "s085",
+   "file": "bank.json#s085",
+   "title": "Угарный газ",
+   "description": "В квартире работает газовая колонка, двое людей спят и не просыпаются на стук.",
+   "level": "Средний",
+   "topic": "poison",
+   "thumb": "scenarios/media/s085-cover.svg"
+  },
+  {
+   "id": "s086",
+   "file": "bank.json#s086",
+   "title": "Таблетки у ребенка",
+   "description": "Ребенок четырех лет съел часть упаковки таблеток, во рту остатки, он вялый.",
+   "level": "Средний",
+   "topic": "poison",
+   "thumb": "scenarios/media/s086-cover.svg"
+  },
+  {
+   "id": "s087",
+   "file": "bank.json#s087",
+   "title": "Неизвестная жидкость",
+   "description": "Мужчина выпил из бутылки без этикетки, жалуется на жжение во рту, запах химический.",
+   "level": "Сложный",
+   "topic": "poison",
+   "thumb": "scenarios/media/s087-cover.svg"
+  },
+  {
+   "id": "s088",
+   "file": "bank.json#s088",
+   "title": "Пищевое отравление",
+   "description": "У мужчины тошнота и понос после еды, он слаб, но в сознании.",
+   "level": "Базовый",
+   "topic": "poison",
+   "thumb": "scenarios/media/s088-cover.svg"
+  },
+  {
+   "id": "s089",
+   "file": "bank.json#s089",
+   "title": "Укус змеи",
+   "description": "Мужчину укусила змея за голень, нога отекает, он испуган.",
+   "level": "Сложный",
+   "topic": "poison",
+   "thumb": "scenarios/media/s089-cover.svg"
+  },
+  {
+   "id": "s090",
+   "file": "bank.json#s090",
+   "title": "Укус собаки",
+   "description": "Мужчину укусила собака за кисть, рана рваная, кровь идет.",
+   "level": "Средний",
+   "topic": "poison",
+   "thumb": "scenarios/media/s090-cover.svg"
+  },
+  {
+   "id": "s091",
+   "file": "bank.json#s091",
+   "title": "Отек после укуса осы",
+   "description": "После укуса осы у мужчины отек лица, осиплость, он тяжело дышит.",
+   "level": "Сложный",
+   "topic": "poison",
+   "thumb": "scenarios/media/s091-cover.svg"
+  },
+  {
+   "id": "s092",
+   "file": "bank.json#s092",
+   "title": "Яд на коже",
+   "description": "На предплечье попал пестицид из распылителя, кожа покраснела.",
+   "level": "Средний",
+   "topic": "poison",
+   "thumb": "scenarios/media/s092-cover.svg"
+  },
+  {
+   "id": "s093",
+   "file": "bank.json#s093",
+   "title": "Утопление",
+   "description": "Мужчину вытащили на берег, он без сознания, дыхания нет.",
+   "level": "Средний",
+   "topic": "water",
+   "thumb": "scenarios/media/s093-cover.svg"
+  },
+  {
+   "id": "s094",
+   "file": "bank.json#s094",
+   "title": "Судорожный приступ",
+   "description": "Мужчина упал, тело напряглось, начались судороги, вокруг люди.",
+   "level": "Базовый",
+   "topic": "water",
+   "thumb": "scenarios/media/s094-cover.svg"
+  },
+  {
+   "id": "s095",
+   "file": "bank.json#s095",
+   "title": "Обморок",
+   "description": "Женщина побледнела и обмякла, но дышит.",
+   "level": "Базовый",
+   "topic": "water",
+   "thumb": "scenarios/media/s095-cover.svg"
+  },
+  {
+   "id": "s096",
+   "file": "bank.json#s096",
+   "title": "Слабость при диабете",
+   "description": "Мужчина с диабетом побледнел, вспотел, дрожит, говорит спутанно и просит сахар.",
+   "level": "Сложный",
+   "topic": "water",
+   "thumb": "scenarios/media/s096-cover.svg"
+  },
+  {
+   "id": "s097",
+   "file": "bank.json#s097",
+   "title": "Инсульт",
+   "description": "У мужчины перекосило лицо, он не может поднять правую руку, речь неразборчива.",
+   "level": "Сложный",
+   "topic": "water",
+   "thumb": "scenarios/media/s097-cover.svg"
+  },
+  {
+   "id": "s098",
+   "file": "bank.json#s098",
+   "title": "Паническая атака",
+   "description": "Женщина тяжело дышит, дрожит, повторяет, что ей не хватает воздуха, хотя внешних…",
+   "level": "Средний",
+   "topic": "water",
+   "thumb": "scenarios/media/s098-cover.svg"
+  },
+  {
+   "id": "s099",
+   "file": "bank.json#s099",
+   "title": "Свидетель происшествия",
+   "description": "Женщина стала свидетелем падения с высоты и не может остановиться: плачет, трясется, не…",
+   "level": "Средний",
+   "topic": "water",
+   "thumb": "scenarios/media/s099-cover.svg"
+  },
+  {
+   "id": "s100",
+   "file": "bank.json#s100",
+   "title": "Человек под водой",
+   "description": "Купальщик нырнул и не появился на поверхности более минуты.",
+   "level": "Сложный",
+   "topic": "water",
+   "thumb": "scenarios/media/s100-cover.svg"
+  },
+  {
+   "id": "k01",
+   "file": "bank.json#k01",
+   "title": "ДТП с двумя пострадавшими",
+   "description": "Пять этапов: обозначение места, вызов, порядок помощи, кровотечение и передача бригаде.",
+   "level": "Сложный",
+   "topic": "safety",
+   "thumb": "scenarios/media/k01-cover.svg"
+  },
+  {
+   "id": "k02",
+   "file": "bank.json#k02",
+   "title": "Остановка сердца в спортзале",
+   "description": "Четыре этапа: проверка, вызов и АНД, работа с прибором, передача бригаде.",
+   "level": "Сложный",
+   "topic": "cpr",
+   "thumb": "scenarios/media/k02-cover.svg"
+  },
+  {
+   "id": "k03",
+   "file": "bank.json#k03",
+   "title": "Кипяток на кухне",
+   "description": "Три этапа: охлаждение, обработка пузырей, решение о вызове скорой.",
+   "level": "Базовый",
+   "topic": "burn",
+   "thumb": "scenarios/media/k03-cover.svg"
+  },
+  {
+   "id": "k04",
+   "file": "bank.json#k04",
+   "title": "Удушье в кафе",
+   "description": "Четыре этапа: удары по спине, толчки, потеря сознания и наблюдение.",
+   "level": "Средний",
+   "topic": "choke",
+   "thumb": "scenarios/media/k04-cover.svg"
+  },
+  {
+   "id": "k05",
+   "file": "bank.json#k05",
+   "title": "Угарный газ в квартире",
+   "description": "Четыре этапа: эвакуация, вызов, положение без сознания, передача бригаде.",
+   "level": "Средний",
+   "topic": "poison",
+   "thumb": "scenarios/media/k05-cover.svg"
+  },
+  {
+   "id": "k06",
+   "file": "bank.json#k06",
+   "title": "Ножевое ранение бедра",
+   "description": "Пять этапов: защита рук, давление, жгут, противошоковые действия, передача.",
+   "level": "Сложный",
+   "topic": "bleed",
+   "thumb": "scenarios/media/k06-cover.svg"
+  },
+  {
+   "id": "k07",
+   "file": "bank.json#k07",
+   "title": "Переохлаждение на обочине",
+   "description": "Три этапа: тепло, постепенное согревание и контроль состояния.",
+   "level": "Средний",
+   "topic": "burn",
+   "thumb": "scenarios/media/k07-cover.svg"
+  },
+  {
+   "id": "k08",
+   "file": "bank.json#k08",
+   "title": "Падение с высоты на объекте",
+   "description": "Четыре этапа: иммобилизация, контроль состояния, удержание положения, передача.",
+   "level": "Сложный",
+   "topic": "trauma",
+   "thumb": "scenarios/media/k08-cover.svg"
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Поиск по сайту — Первая помощь</title>
+<meta name="description" content="Поиск по нормативным правовым актам и методическим материалам о первой помощи.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%274%27 fill=%27%230b2545%27/%3E%3Cpath d=%27M16 8v16M8 16h16%27 stroke=%27%23ffffff%27 stroke-width=%274%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Перейти к содержанию</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">ПП</span>
+      <span class="brand-text">
+        <span class="brand-title">Первая помощь</span>
+        <span class="brand-sub">для сотрудников полиции</span>
+      </span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Меню</button>
+    <nav class="nav" id="main-nav" aria-label="Основная навигация">
+      <a href="index.html">Главная</a>
+      <a href="npa.html">Нормативные акты</a>
+      <a href="alg.html">Алгоритм первой помощи</a>
+      <a href="method.html">Методичка</a>
+      <a href="tests.html">Проверь себя</a>
+      <a href="scenarios.html">Ситуации</a>
+      <a href="tools.html">Инструменты</a>
+      <span class="search-jump"><button type="button" aria-keyshortcuts="Control+K" aria-label="Поиск по сайту"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Поиск<kbd>Ctrl K</kbd></button></span>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container">
+    <div class="page-head">
+      <div class="crumbs"><a href="index.html">Главная</a> / Поиск</div>
+      <h1>Поиск по сайту</h1>
+      <p class="lead">Поиск по текстам нормативных правовых актов и методическим материалам. Запрос не сохраняется и никуда не отправляется: поиск выполняется в браузере по загруженным файлам данных.</p>
+    </div>
+
+    <div class="search-page-box">
+      <label class="sr-only" for="site-q">Поисковый запрос</label>
+      <input type="search" id="site-q" placeholder="Например: жгут, устойчивое боковое положение, пункт 4.1, отказ" autocomplete="off">
+      <div class="search-filters">
+        <label><input type="checkbox" id="f-npa" checked> Нормативные правовые акты</label>
+        <label><input type="checkbox" id="f-method" checked> Методичка</label>
+        <label><input type="checkbox" id="f-alg" checked> Алгоритм</label>
+      </div>
+    </div>
+
+    <p class="search-meta" id="site-status" aria-live="polite"></p>
+    <div id="site-results"></div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-cols">
+      <div>
+        <h3>О разделе</h3>
+        <p style="margin:0">Справочник для сотрудников полиции по оказанию первой помощи. Тексты нормативных правовых актов приведены по официальным публикациям. Сайт не собирает персональные данные и не сохраняет результаты работы.</p>
+      </div>
+      <div>
+        <h3>Разделы</h3>
+        <ul>
+          <li><a href="npa.html">Нормативные правовые акты</a></li>
+          <li><a href="alg.html">Алгоритм первой помощи</a></li>
+          <li><a href="method.html">Методичка</a></li>
+          <li><a href="tests.html">Проверь себя</a></li>
+          <li><a href="scenarios.html">Ситуации</a></li>
+          <li><a href="tools.html">Инструменты</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Официальные источники</h3>
+        <ul>
+          <li><a href="http://publication.pravo.gov.ru" target="_blank" rel="noopener">publication.pravo.gov.ru — официальный интернет-портал правовой информации</a></li>
+          <li><a href="http://pravo.gov.ru" target="_blank" rel="noopener">pravo.gov.ru — портал правовой информации</a></li>
+          <li><a href="https://minzdrav.gov.ru" target="_blank" rel="noopener">minzdrav.gov.ru — Минздрав России</a></li>
+          <li><a href="https://allfirstaid.ru" target="_blank" rel="noopener">allfirstaid.ru — учебные материалы по первой помощи</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-note">Информационный материал. Не заменяет обучение.</p>
+  </div>
+</footer>
+
+<button class="to-top" id="to-top" type="button" aria-label="Наверх">↑</button>
+<script src="js/settings.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/common.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/search.js"></script>
+</body>
+</html>

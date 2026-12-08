@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="Учебная ситуация">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#f4f1fb"/><stop offset="1" stop-color="#ebe4f7"/></linearGradient></defs>
+<rect width="1280" height="720" fill="url(#bg)"/>
+<circle cx="1080" cy="130" r="300" fill="#6a4bb0" opacity=".07"/>
+<circle cx="180" cy="660" r="240" fill="#6a4bb0" opacity=".06"/>
+<g transform="translate(340 100) scale(2.5)"><g transform="scale(1.0)" fill="none" stroke="#6a4bb0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M98 36 h44 M104 36 v54 l-38 74 q-10 22 14 22 h80 q24 0 14 -22 l-38 -74 v-54"/><path d="M84 156 h72 q10 0 6 12 q-6 12 -18 12 h-48 q-12 0 -18 -12 q-4 -12 6 -12 z" fill="#6a4bb0" opacity=".55" stroke="none"/><circle cx="120" cy="70" r="6" fill="#6a4bb0" stroke="none"/><path d="M108 92 q12 10 24 0" stroke="#6a4bb0" opacity=".7"/></g></g>
+</svg>

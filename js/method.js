@@ -1,0 +1,267 @@
+(function () {
+  "use strict";
+
+  var state = {
+    index: null,
+    articles: {},
+    current: null,
+    query: ""
+  };
+
+  var listEl = document.getElementById("method-list");
+  var contentEl = document.getElementById("method-content");
+  var statusEl = document.getElementById("method-status");
+  var searchEl = document.getElementById("method-search");
+  var clearEl = document.getElementById("method-clear");
+  var introEl = document.getElementById("method-intro");
+
+  function norm(s) {
+    return PP.normalizeText(s);
+  }
+
+  function renderList() {
+    var html = "";
+    var lastGroup = "";
+    state.index.articles.forEach(function (a) {
+      if (a.group !== lastGroup) {
+        html += '<li><div class="grp">' + PP.escapeHtml(a.group) + "</div></li>";
+        lastGroup = a.group;
+      }
+      html +=
+        '<li><a href="#' + PP.escapeHtml(a.id) + '" data-art="' + PP.escapeHtml(a.id) + '">' +
+        PP.escapeHtml(a.title) + "</a></li>";
+    });
+    listEl.innerHTML = html;
+  }
+
+  function articleText(a) {
+    var parts = [a.title, a.lead, (a.tags || []).join(" ")];
+    (a.sections || []).forEach(function (s) {
+      parts.push(s.heading || "");
+      (s.paras || []).forEach(function (p) {
+        parts.push(p);
+      });
+      (s.list || []).forEach(function (l) {
+        parts.push(l);
+      });
+      if (s.table) {
+        parts.push((s.table.head || []).join(" "));
+        (s.table.rows || []).forEach(function (r) {
+          parts.push(r.join(" "));
+        });
+      }
+      (s.subsections || []).forEach(function (ss) {
+        parts.push(ss.heading || "");
+        (ss.paras || []).forEach(function (p) {
+          parts.push(p);
+        });
+        (ss.list || []).forEach(function (l) {
+          parts.push(l);
+        });
+      });
+    });
+    return norm(parts.join(" "));
+  }
+
+  function highlight(text) {
+    var safe = PP.escapeHtml(text);
+    var q = state.query;
+    if (!q || norm(q).length < 2) return safe;
+    var n = PP.normalizeText(safe);
+    var qn = norm(q);
+    var out = "";
+    var i = 0;
+    var idx;
+    while ((idx = n.indexOf(qn, i)) !== -1) {
+      out += safe.slice(i, idx) + "<mark>" + safe.slice(idx, idx + qn.length) + "</mark>";
+      i = idx + qn.length;
+    }
+    return out + safe.slice(i);
+  }
+
+  function sectionHtml(s) {
+    var html = "";
+    if (s.heading) html += "<h2>" + highlight(s.heading) + "</h2>";
+    (s.paras || []).forEach(function (p) {
+      html += "<p>" + highlight(p) + "</p>";
+    });
+    if (s.list) {
+      html += "<ul>";
+      s.list.forEach(function (l) {
+        html += "<li>" + highlight(l) + "</li>";
+      });
+      html += "</ul>";
+    }
+    if (s.table) {
+      html += "<table><thead><tr>";
+      s.table.head.forEach(function (h) {
+        html += "<th>" + highlight(h) + "</th>";
+      });
+      html += "</tr></thead><tbody>";
+      s.table.rows.forEach(function (r) {
+        html += "<tr>";
+        r.forEach(function (c) {
+          html += "<td>" + highlight(c) + "</td>";
+        });
+        html += "</tr>";
+      });
+      html += "</tbody></table>";
+    }
+    (s.subsections || []).forEach(function (ss) {
+      if (ss.heading) html += "<h3>" + highlight(ss.heading) + "</h3>";
+      (ss.paras || []).forEach(function (p) {
+        html += "<p>" + highlight(p) + "</p>";
+      });
+      if (ss.list) {
+        html += "<ul>";
+        ss.list.forEach(function (l) {
+          html += "<li>" + highlight(l) + "</li>";
+        });
+        html += "</ul>";
+      }
+    });
+    if (s.figure) {
+      html +=
+        '<figure><img src="' + PP.escapeHtml(s.figure.src) + '" alt="' + PP.escapeHtml(s.figure.caption || "") +
+        '"><figcaption>' + highlight(s.figure.caption || "") + "</figcaption></figure>";
+    }
+    return html;
+  }
+
+  function renderArticle(a) {
+    var html = '<article class="article-page">';
+    html += "<h1>" + highlight(a.title) + "</h1>";
+    html += '<p class="a-lead">' + highlight(a.lead) + "</p>";
+    (a.sections || []).forEach(function (s) {
+      html += sectionHtml(s);
+    });
+    if (a.sources && a.sources.length) {
+      html += '<div class="a-sources"><div class="src-title">Источники и связанные разделы</div><ul>';
+      a.sources.forEach(function (s) {
+        html += '<li><a href="' + PP.escapeHtml(s.href) + '">' + PP.escapeHtml(s.label) + "</a></li>";
+      });
+      html += "</ul></div>";
+    }
+    html += "</article>";
+    contentEl.innerHTML = html;
+  }
+
+  function renderAll() {
+    var q = state.query;
+    if (q && norm(q).length >= 2) {
+      var found = state.index.articles.filter(function (a) {
+        var full = state.articles[a.id];
+        return full && articleText(full).indexOf(norm(q)) !== -1;
+      });
+      if (!found.length) {
+        contentEl.innerHTML =
+          '<div class="notice"><p>По запросу «' + PP.escapeHtml(q) + "» совпадений в методичке не найдено.</p></div>";
+        statusEl.textContent = "Ничего не найдено.";
+        return;
+      }
+      var html = '<p class="search-meta">Найдено статей: ' + found.length + "</p>";
+      found.forEach(function (a) {
+        var full = state.articles[a.id];
+        html +=
+          '<article class="article-page" style="margin-bottom:16px"><h1 style="font-size:21px">' +
+          highlight(full.title) + "</h1>";
+        html += '<p class="a-lead">' + highlight(full.lead) + "</p>";
+        var shown = 0;
+        (full.sections || []).forEach(function (s) {
+          var blocks = [];
+          (s.paras || []).forEach(function (p) {
+            blocks.push("<p>" + highlight(p) + "</p>");
+          });
+          (s.list || []).forEach(function (l) {
+            blocks.push("<li>" + highlight(l) + "</li>");
+          });
+          var joined = blocks.join("");
+          if (norm(s.heading || "").indexOf(norm(q)) !== -1 || norm(joined).indexOf(norm(q)) !== -1) {
+            if (s.heading) html += "<h2>" + highlight(s.heading) + "</h2>";
+            html += joined.indexOf("<li>") === 0 ? "<ul>" + joined + "</ul>" : joined;
+            shown++;
+          }
+        });
+        if (!shown) {
+          html += "<p>" + highlight(full.sections[0] ? full.sections[0].paras[0] || "" : "") + "</p>";
+        }
+        html +=
+          '<p style="margin-top:12px"><a class="btn ghost" href="#' + PP.escapeHtml(full.id) +
+          '" data-art="' + PP.escapeHtml(full.id) + '">Открыть статью полностью</a></p></article>';
+      });
+      contentEl.innerHTML = html;
+      statusEl.textContent = "Найдено статей: " + found.length + ". Совпадения выделены.";
+      return;
+    }
+
+    var cur = state.current || state.index.articles[0].id;
+    var art = state.articles[cur];
+    if (art) {
+      renderArticle(art);
+      statusEl.textContent = "";
+    }
+  }
+
+  function openArticle(id) {
+    if (!state.articles[id]) return;
+    state.current = id;
+    state.query = "";
+    searchEl.value = "";
+    renderAll();
+    listEl.querySelectorAll("a").forEach(function (a) {
+      a.classList.toggle("active", a.getAttribute("data-art") === id);
+    });
+    history.replaceState(null, "", "#" + id);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  var t;
+  searchEl.addEventListener("input", function () {
+    clearTimeout(t);
+    t = setTimeout(function () {
+      state.query = searchEl.value.trim();
+      renderAll();
+    }, 150);
+  });
+
+  clearEl.addEventListener("click", function () {
+    state.query = "";
+    searchEl.value = "";
+    openArticle(state.current || state.index.articles[0].id);
+    searchEl.focus();
+  });
+
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("[data-art]");
+    if (a) {
+      e.preventDefault();
+      openArticle(a.getAttribute("data-art"));
+    }
+  });
+
+  PP.loadJson("data/method-index.json")
+    .then(function (index) {
+      state.index = index;
+      if (introEl && index.intro) introEl.textContent = index.intro;
+      return Promise.all(
+        index.articles.map(function (a) {
+          return PP.loadJson(a.file).then(function (full) {
+            state.articles[a.id] = full;
+          });
+        })
+      );
+    })
+    .then(function () {
+      renderList();
+      var hash = location.hash.slice(1);
+      var startId = state.articles[hash] ? hash : state.index.articles[0].id;
+      state.current = startId;
+      renderAll();
+      listEl.querySelectorAll("a").forEach(function (a) {
+        a.classList.toggle("active", a.getAttribute("data-art") === startId);
+      });
+    })
+    .catch(function (err) {
+      PP.renderError(contentEl, err);
+    });
+})();

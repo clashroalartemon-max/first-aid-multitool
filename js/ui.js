@@ -1,0 +1,346 @@
+(function () {
+  "use strict";
+
+  var reduce =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Индикатор прокрутки ---------- */
+
+  var bar = document.createElement("div");
+  bar.className = "scroll-progress";
+  bar.setAttribute("aria-hidden", "true");
+  bar.innerHTML = "<i></i>";
+  document.body.appendChild(bar);
+  var barFill = bar.firstChild;
+  var barFrame = 0;
+
+  function updateBar() {
+    barFrame = 0;
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var pct = max > 0 ? (h.scrollTop || document.body.scrollTop) / max : 0;
+    barFill.style.width = Math.min(100, Math.max(0, pct * 100)).toFixed(2) + "%";
+  }
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (barFrame) return;
+      barFrame = window.requestAnimationFrame(updateBar);
+    },
+    { passive: true }
+  );
+  updateBar();
+
+  /* ---------- Компактная шапка ---------- */
+
+  var topbar = document.querySelector(".topbar");
+  if (topbar) {
+    var onScroll = function () {
+      document.body.classList.toggle("is-scrolled", window.scrollY > 24);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
+  /* ---------- Появление блоков ---------- */
+
+  if (!reduce && "IntersectionObserver" in window) {
+    var targets = document.querySelectorAll(
+      ".card, .quick-tile, .test-card, .scn-card, .cheat, .article-page, .node-panel, .hero-copy > *, .section-title"
+    );
+    var io = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("in");
+          io.unobserve(entry.target);
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+    );
+    Array.prototype.forEach.call(targets, function (el, i) {
+      el.classList.add("reveal");
+      el.style.transitionDelay = Math.min(i % 6, 5) * 40 + "ms";
+      io.observe(el);
+    });
+  }
+
+  /* ---------- Командная палитра ---------- */
+
+  var PAGES = [
+    { title: "Главная", text: "справочник обязанности сотрудника", href: "index.html" },
+    { title: "Нормативные правовые акты", text: "статьи законы приказ 220н", href: "npa.html" },
+    { title: "Алгоритм первой помощи", text: "схема шаги пошаговый режим", href: "alg.html" },
+    { title: "Методичка", text: "статьи кровотечения слр ожоги", href: "method.html" },
+    { title: "Проверь себя", text: "тесты вопросы результат", href: "tests.html" },
+    { title: "Ситуации", text: "сценарии решения разбор", href: "scenarios.html" },
+    { title: "Инструменты", text: "метроном таймер жгута чек-лист", href: "tools.html" },
+    { title: "Поиск по сайту", text: "найти термин", href: "search.html" },
+    { title: "Метроном СЛР", text: "темп 110 компрессии цикл 30:2", href: "tools.html#main" },
+    { title: "Таймер жгута", text: "время наложения кровотечение", href: "tools.html#main" },
+    { title: "Чек-лист выезда", text: "последовательность мероприятий", href: "tools.html#main" }
+  ];
+
+  var index = null;
+  var loading = null;
+
+  function buildIndex() {
+    if (index) return Promise.resolve(index);
+    if (loading) return loading;
+    var items = PAGES.slice();
+
+    loading = Promise.all([
+      PP.loadJson("data/npa-list.json"),
+      PP.loadJson("data/method-index.json"),
+      PP.loadJson("tests/index.json"),
+      PP.loadJson("scenarios/index.json"),
+      PP.loadJson("data/algorithm.json")
+    ])
+      .then(function (res) {
+        res[0].items.forEach(function (d) {
+          items.push({
+            title: d.short || d.title,
+            text: d.title + " " + (d.short || ""),
+            href: "npa.html#" + (d.file.indexOf("220n") !== -1 ? "prikaz-220n" : d.file.indexOf("police") !== -1 ? "fz-3" : "fz-323")
+          });
+        });
+        res[1].articles.forEach(function (a) {
+          items.push({ title: a.title, text: a.lead || "", href: "method.html#" + a.id });
+        });
+        res[2].tests.forEach(function (t) {
+          items.push({ title: "Тест: " + t.title, text: t.description || "", href: "tests.html" });
+        });
+        res[3].items.forEach(function (s) {
+          items.push({ title: "Ситуация: " + s.title, text: s.description || "", href: "scenarios.html" });
+        });
+        res[4].nodes.forEach(function (n) {
+          items.push({
+            title: "Пункт " + n.num + ". " + n.short,
+            text: (n.how || []).join(" "),
+            href: "alg.html#node-" + n.id
+          });
+        });
+        index = items;
+        return items;
+      })
+      .catch(function () {
+        index = items;
+        return items;
+      });
+
+    return loading;
+  }
+
+  var overlay = document.createElement("div");
+  overlay.className = "cmdk";
+  overlay.hidden = true;
+  overlay.innerHTML =
+    '<div class="cmdk-panel" role="dialog" aria-modal="true" aria-label="Быстрый переход">' +
+    '<input id="cmdk-input" type="search" autocomplete="off" placeholder="Раздел, пункт, тема: жгут, судороги, СЛР" aria-controls="cmdk-list">' +
+    '<ul id="cmdk-list" role="listbox" aria-label="Результаты"></ul>' +
+    '<div class="cmdk-foot"><span>↑ ↓ — выбор</span><span>Enter — открыть</span><span>Esc — закрыть</span></div>' +
+    "</div>";
+  document.body.appendChild(overlay);
+
+  var input = overlay.querySelector("#cmdk-input");
+  var list = overlay.querySelector("#cmdk-list");
+  var current = -1;
+  var results = [];
+
+  function norm(s) {
+    return PP.normalizeText(s);
+  }
+
+  function renderResults(q) {
+    var query = norm(q);
+    if (query.length < 2) {
+      results = [];
+      list.innerHTML = '<li class="cmdk-empty">Введите минимум два символа</li>';
+      current = -1;
+      return;
+    }
+    var scored = [];
+    (index || []).forEach(function (item) {
+      var t = norm(item.title);
+      var body = norm(item.text);
+      var score = -1;
+      if (t.indexOf(query) === 0) score = 0;
+      else if (t.indexOf(query) !== -1) score = 1;
+      else if (body.indexOf(query) !== -1) score = 2;
+      if (score >= 0) scored.push({ item: item, score: score });
+    });
+    scored.sort(function (a, b) {
+      return a.score - b.score;
+    });
+    results = scored.slice(0, 8).map(function (s) {
+      return s.item;
+    });
+    if (!results.length) {
+      list.innerHTML = '<li class="cmdk-empty">Ничего не найдено</li>';
+      current = -1;
+      return;
+    }
+    list.innerHTML = results
+      .map(function (r, i) {
+        return (
+          '<li role="option" id="cmdk-opt-' + i + '" data-i="' + i + '" aria-selected="false">' +
+          '<span class="cmdk-title">' + PP.escapeHtml(r.title) + "</span>" +
+          (r.text ? '<span class="cmdk-text">' + PP.escapeHtml(r.text) + "</span>" : "") +
+          "</li>"
+        );
+      })
+      .join("");
+    current = 0;
+    select(0);
+  }
+
+  function select(i) {
+    var nodes = list.querySelectorAll("li[data-i]");
+    if (!nodes.length) return;
+    current = (i + nodes.length) % nodes.length;
+    Array.prototype.forEach.call(nodes, function (n, k) {
+      n.setAttribute("aria-selected", k === current ? "true" : "false");
+      n.classList.toggle("is-active", k === current);
+    });
+    input.setAttribute("aria-activedescendant", "cmdk-opt-" + current);
+    var active = nodes[current];
+    if (active && active.scrollIntoView) active.scrollIntoView({ block: "nearest" });
+  }
+
+  function open() {
+    overlay.hidden = false;
+    document.body.classList.add("cmdk-open");
+    input.value = "";
+    renderResults("");
+    buildIndex().then(function () {
+      if (input.value.trim().length >= 2) renderResults(input.value);
+    });
+    input.focus();
+  }
+
+  function close() {
+    overlay.hidden = true;
+    document.body.classList.remove("cmdk-open");
+  }
+
+  function go(i) {
+    var r = results[i];
+    if (!r) return;
+    close();
+    location.href = r.href;
+  }
+
+  input.addEventListener("input", function () {
+    var v = input.value;
+    if (!index) {
+      buildIndex().then(function () {
+        renderResults(v);
+      });
+      return;
+    }
+    renderResults(v);
+  });
+
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      select(current + 1);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      select(current - 1);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      go(current);
+    } else if (e.key === "Escape") {
+      close();
+    }
+  });
+
+  overlay.addEventListener("click", function (e) {
+    if (e.target === overlay) close();
+    var li = e.target.closest("li[data-i]");
+    if (li) go(Number(li.getAttribute("data-i")));
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var isK = (e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K");
+    if (isK) {
+      e.preventDefault();
+      if (overlay.hidden) open();
+      else close();
+      return;
+    }
+    if (e.key === "Escape" && !overlay.hidden) {
+      close();
+      return;
+    }
+    var tag = (document.activeElement && document.activeElement.tagName) || "";
+    var typing = tag === "INPUT" || tag === "TEXTAREA" || document.activeElement.isContentEditable;
+    if (e.key === "/" && !typing && overlay.hidden) {
+      e.preventDefault();
+      open();
+    }
+  });
+
+  /* ---------- Нижняя панель разделов на узких экранах ---------- */
+
+  if (window.matchMedia && window.matchMedia("(max-width: 1180px)").matches) {
+    var here = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    var icon = function (d) {
+      return (
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        d +
+        "</svg>"
+      );
+    };
+    var tabs = [
+      { href: "index.html", label: "Главная", d: '<path d="M4 10.5 12 4l8 6.5V20h-5v-5.5H9V20H4z"/>' },
+      { href: "alg.html", label: "Алгоритм", d: '<circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.4 6H13a3.5 3.5 0 0 1 0 7H9a3.5 3.5 0 0 0 0 7h6.6"/>' },
+      { href: "scenarios.html", label: "Ситуации", d: '<path d="M4 6.5h16M4 12h16M4 17.5h10"/>' },
+      { href: "tests.html", label: "Тесты", d: '<path d="M5 12.5l4 4 10-10"/>' }
+    ];
+    var bar2 = document.createElement("nav");
+    bar2.className = "tabbar";
+    bar2.setAttribute("aria-label", "Разделы сайта");
+    bar2.innerHTML =
+      tabs
+        .map(function (t) {
+          var on = t.href === here;
+          return (
+            '<a href="' + t.href + '" class="' + (on ? "is-current" : "") + '"' +
+            (on ? ' aria-current="page"' : "") + ">" + icon(t.d) + "<span>" + t.label + "</span></a>"
+          );
+        })
+        .join("") +
+      '<button type="button" aria-label="Все разделы">' +
+      icon('<circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/>') +
+      "<span>Ещё</span></button>";
+    document.body.appendChild(bar2);
+
+    var moreBtn = bar2.querySelector("button");
+    var navEl = document.getElementById("main-nav");
+    var navToggle = document.querySelector(".nav-toggle");
+    moreBtn.addEventListener("click", function () {
+      if (!navEl) return;
+      var willOpen = !navEl.classList.contains("open");
+      navEl.classList.toggle("open", willOpen);
+      if (navToggle) navToggle.setAttribute("aria-expanded", String(willOpen));
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    });
+  }
+
+  /* Кнопка «Поиск» в шапке открывает палитру вместо перехода на страницу поиска */
+  var jumpWrap = document.querySelector(".search-jump");
+  if (jumpWrap) {
+    var btn = jumpWrap.querySelector("button");
+    if (btn) {
+      btn.removeAttribute("onclick");
+      btn.setAttribute("aria-keyshortcuts", "Control+K");
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        open();
+      });
+    }
+  }
+})();

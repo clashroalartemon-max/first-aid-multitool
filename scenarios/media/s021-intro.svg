@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="Мужчина без сознания, дыхание сохранено. Нужно вызвать скорую и не потерять время.">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#eef7f2"/><stop offset="1" stop-color="#e0f1e7"/></linearGradient></defs>
+<rect width="1280" height="720" fill="url(#bg)"/>
+<circle cx="1080" cy="140" r="260" fill="#17795e" opacity=".08"/>
+<circle cx="200" cy="640" r="220" fill="#17795e" opacity=".06"/>
+<rect x="72" y="72" width="1136" height="576" rx="36" fill="#ffffff" opacity=".7"/>
+<rect x="72" y="72" width="1136" height="576" rx="36" fill="none" stroke="#e1e7f4" stroke-width="1.5"/>
+<g transform="translate(150 250)"><g transform="scale(1.0)" fill="none" stroke="#17795e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><rect x="78" y="30" width="84" height="180" rx="20" fill="#fff"/><rect x="78" y="30" width="84" height="180" rx="20"/><path d="M108 54 h24"/><circle cx="120" cy="186" r="8" fill="#17795e" stroke="none"/><path d="M104 100 h32 M104 124 h32 M104 148 h20" stroke="#17795e" opacity=".55"/></g></g>
+<text x="470" y="250" font-family="'PT Sans','Segoe UI',Arial,sans-serif" font-size="15" font-weight="bold" fill="#8792a6" letter-spacing="2">СИТУАЦИЯ</text>
+<text x="470" y="316" font-family="'PT Sans','Segoe UI',Arial,sans-serif" font-size="42" font-weight="bold" fill="#0f172a">Первый звонок</text>
+<text x="470" y="372" font-family="'PT Sans','Segoe UI',Arial,sans-serif" font-size="22" fill="#5c6779">Двор · день</text>
+<rect x="470" y="404" width="150" height="42" rx="21" fill="#17795e" opacity=".12"/>
+<text x="545" y="432" font-family="'PT Sans','Segoe UI',Arial,sans-serif" font-size="19" font-weight="bold" fill="#17795e" text-anchor="middle">Базовый</text>
+<text x="470" y="520" font-family="'PT Sans','Segoe UI',Arial,sans-serif" font-size="21" fill="#3b465a">Выберите, что сделать в первые секунды.</text>
+</svg>
