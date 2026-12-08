@@ -67,6 +67,34 @@
     ["Алгоритм", "Algorithm"],
     ["Тесты", "Tests"],
     ["Ещё", "More"],
+    ["Сброс", "Reset"],
+    ["Схема", "Diagram"],
+    ["Пошаговый режим", "Step-by-step"],
+    ["Состояния", "States"],
+    ["Назад", "Back"],
+    ["Вперёд", "Forward"],
+    ["Проверить", "Check"],
+    ["Ответить", "Answer"],
+    ["Далее", "Next"],
+    ["Правильно", "Correct"],
+    ["Неверно", "Incorrect"],
+    ["Результат", "Result"],
+    ["Оценка", "Score"],
+    ["Поделиться", "Share"],
+    ["Скопировать", "Copy"],
+    ["Вернуться к списку", "Back to list"],
+    ["Начать", "Start"],
+    ["Продолжить", "Continue"],
+    ["Завершить", "Finish"],
+    ["Попробовать снова", "Try again"],
+    ["Показать ответы", "Show answers"],
+    ["Скрыть ответы", "Hide answers"],
+    ["Следующий вопрос", "Next question"],
+    ["Предыдущий вопрос", "Previous question"],
+    ["Вопрос", "Question"],
+    ["из 5", "of 5"],
+    ["Твой результат", "Your result"],
+    ["Баллов", "points"],
     ["Разобрать", "Open"],
     ["Разбор действий", "Actions review"],
     ["Ход прохождения не сохраняется", "Progress is not saved"],
@@ -214,6 +242,7 @@
 
   var translating = false;
   var transTimer = null;
+  var langApplied = false;
 
   function scheduleTranslate() {
     if (transTimer) return;
