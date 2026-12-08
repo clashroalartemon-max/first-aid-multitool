@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Админ-приложение — Первая помощь</title>
 <link rel="stylesheet" href="css/main.css">
 <style>
@@ -100,22 +101,8 @@
   "use strict";
   var REPO = "clashroalartemon-max/first-aid-multitool";
   var BRANCH = "main";
-  var FILES = [
-    "data/algorithm.json",
-    "data/fz3.json",
-    "data/fz323.json",
-    "data/method.json",
-    "data/npa220.json",
-    "data/search.json",
-    "tests/index.json",
-    "tests/test1-org.json",
-    "tests/test2-alg.json",
-    "tests/test3-cpr.json",
-    "tests/test4-bleed.json",
-    "tests/test5-final.json",
-    "scenarios/index.json",
-    "scenarios/bank.json"
-  ];
+  var FILES = [];
+  var DIRS = ["data", "data/method", "tests", "scenarios"];
   var $ = function (id) { return document.getElementById(id); };
   var state = { token: null, files: {}, current: null };
 
@@ -160,15 +147,32 @@
 
   function loadFiles() {
     var list = $("admin-files");
-    list.innerHTML = "";
-    FILES.forEach(function (f) {
-      var el = document.createElement("div");
-      el.className = "admin-file";
-      el.innerHTML = "<code>" + f + "</code><span>✎</span>";
-      el.addEventListener("click", function () { openFile(f); });
-      list.appendChild(el);
+    list.innerHTML = "<p class=\"admin-meta\">Загрузка списка файлов…</p>";
+    var all = [];
+    var chain = Promise.resolve();
+    DIRS.forEach(function (dir) {
+      chain = chain.then(function () {
+        return api("https://api.github.com/repos/" + REPO + "/contents/" + dir + "?ref=" + BRANCH, "GET", null, state.token).then(function (res) {
+          if (res.status === 200) {
+            res.json.forEach(function (f) {
+              if (f.name && f.name.endsWith(".json")) all.push(dir + "/" + f.name);
+            });
+          }
+        });
+      });
     });
-    list.querySelector(".admin-file").classList.add("active");
+    chain.then(function () {
+      all.sort();
+      FILES = all;
+      list.innerHTML = "";
+      all.forEach(function (f) {
+        var el = document.createElement("div");
+        el.className = "admin-file";
+        el.innerHTML = "<code>" + f + "</code><span>✎</span>";
+        el.addEventListener("click", function () { openFile(f); });
+        list.appendChild(el);
+      });
+    });
   }
 
   function openFile(path) {
