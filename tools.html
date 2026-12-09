@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="css/v2-home.css">
 <link rel="stylesheet" href="css/v2-content.css">
 <link rel="stylesheet" href="css/v2-mobile.css">
+<link rel="stylesheet" href="css/v3.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -54,6 +55,7 @@
     <div class="grid grid-2">
       <div class="card tool-card">
         <div class="card-body">
+          <div class="tool-head"><h3 class="card-h3">Метроном СЛР</h3><span class="tool-badge">110 / мин</span></div>
           <p style="margin-top:0">Темп 110 надавливаний в минуту — середина рекомендуемого диапазона 100–120. После 30 надавливаний метроном делает паузу на два вдоха и начинает цикл заново.</p>
           <div class="metronome">
             <button class="pulse-disc" type="button" id="met-btn" aria-pressed="false">
@@ -76,11 +78,12 @@
 
       <div class="card tool-card">
         <div class="card-body">
-          <h3 style="margin-top:0;color:var(--navy);font-size:17px">Таймер жгута</h3>
+          <div class="tool-head"><h3 class="card-h3">Таймер жгута</h3><span class="tool-badge">контроль времени</span></div>
           <p>Зафиксируйте время наложения кровоостанавливающего жгута: эту информацию вы передадите бригаде скорой медицинской помощи.</p>
-          <div class="tourniquet">
+          <div class="tourniquet" id="tq-panel">
             <div class="tq-clock" id="tq-clock">00:00</div>
-            <div class="tq-note" id="tq-note">Таймер не запущен</div>
+            <div class="tq-status"><i aria-hidden="true"></i><span id="tq-status-text">Таймер не запущен</span></div>
+            <div class="tq-note" id="tq-note">Нажмите «Жгут наложен», чтобы зафиксировать время.</div>
           </div>
           <div class="btn-row" style="margin-top:16px">
             <button class="btn danger" type="button" id="tq-start">Жгут наложен</button>
