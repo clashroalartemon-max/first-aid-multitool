@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мой прогресс — Первая помощь</title>
+<meta name="description" content="Баллы, уровни и достижения по тестам и ситуациям. Сохранение на устройстве включается пользователем; данные не покидают браузер.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%274%27 fill=%27%230b2545%27/%3E%3Cpath d=%27M16 8v16M8 16h16%27 stroke=%27%23ffffff%27 stroke-width=%274%27/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/main.css?v=4.5">
+<link rel="stylesheet" href="css/v2.css?v=4.5">
+<link rel="stylesheet" href="css/v2-home.css?v=4.5">
+<link rel="stylesheet" href="css/v2-content.css?v=4.5">
+<link rel="stylesheet" href="css/v2-mobile.css?v=4.5">
+<link rel="stylesheet" href="css/v3.css?v=4.5">
+<link rel="stylesheet" href="css/v4.css?v=4.6">
+</head>
+<body>
+<a class="skip-link" href="#main">Перейти к содержанию</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">ПП</span>
+      <span class="brand-text">
+        <span class="brand-title">Первая помощь</span>
+        <span class="brand-sub">для сотрудников полиции</span>
+      </span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Меню</button>
+    <nav class="nav" id="main-nav" aria-label="Основная навигация">
+      <a href="index.html">Главная</a>
+      <a href="npa.html">Нормативные акты</a>
+      <a href="alg.html">Алгоритм первой помощи</a>
+      <a href="method.html">Методичка</a>
+      <a href="tests.html">Проверь себя</a>
+      <a href="scenarios.html">Ситуации</a>
+      <a href="tools.html">Инструменты</a>
+      <span class="search-jump"><button type="button" aria-keyshortcuts="Control+K" aria-label="Поиск по сайту"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Поиск<kbd>Ctrl K</kbd></button></span>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container">
+    <div class="pp-page-head">
+      <div class="crumbs"><a href="index.html">Главная</a> / Мой прогресс</div>
+      <span class="pp-kicker">Баллы и достижения</span>
+      <h1>Мой прогресс</h1>
+      <p class="pp-lead">Баллы начисляются за правильные ответы в тестах и ситуациях, достижения — за результаты. По умолчанию ничего не сохраняется; хранение включается вручную и работает только в этом браузере.</p>
+    </div>
+
+    <div class="notice">
+      <p><strong>Данные не уходят с устройства.</strong> При включённом сохранении баллы и достижения записываются в локальное хранилище браузера. Их можно в любой момент удалить кнопкой «Сбросить прогресс».</p>
+    </div>
+
+    <div id="pp-progress-root" style="margin-top:18px">
+      <p class="empty">Загрузка…</p>
+    </div>
+
+    <section class="pp-section">
+      <h2>Как начисляются баллы</h2>
+      <div class="pp-table-wrap">
+        <table class="pp-table">
+          <thead><tr><th>Действие</th><th>Баллы</th></tr></thead>
+          <tbody>
+            <tr><td>Тест: каждый правильный ответ</td><td>2</td></tr>
+            <tr><td>Тест: результат 80 % и выше</td><td>+10</td></tr>
+            <tr><td>Ситуация: каждое верное решение</td><td>3</td></tr>
+            <tr><td>Цепочка из 3–5 этапов без ошибок</td><td>+10</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="pp-hint">Уровни: Новичок — с 0, Практикант — с 60, Специалист — с 160, Инструктор — с 350, Эксперт — с 600 баллов.</p>
+    </section>
+
+    <div class="pp-actions" style="margin:26px 0">
+      <a class="btn" href="tests.html">Пройти тест</a>
+      <a class="btn secondary" href="scenarios.html">Разобрать ситуацию</a>
+      <a class="btn ghost" href="about.html#versions">Что нового</a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-cols">
+      <div>
+        <h3>О разделе</h3>
+        <p style="margin:0">Справочник для сотрудников полиции по оказанию первой помощи. Тексты нормативных правовых актов приведены по официальным публикациям. Сайт не собирает персональные данные и не сохраняет результаты работы без согласия пользователя.</p>
+      </div>
+      <div>
+        <h3>Разделы</h3>
+        <ul>
+          <li><a href="npa.html">Нормативные правовые акты</a></li>
+          <li><a href="alg.html">Алгоритм первой помощи</a></li>
+          <li><a href="method.html">Методичка</a></li>
+          <li><a href="tests.html">Проверь себя</a></li>
+          <li><a href="scenarios.html">Ситуации</a></li>
+          <li><a href="tools.html">Инструменты</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Официальные источники</h3>
+        <ul>
+          <li><a href="http://publication.pravo.gov.ru" target="_blank" rel="noopener">publication.pravo.gov.ru — официальный интернет-портал правовой информации</a></li>
+          <li><a href="http://pravo.gov.ru" target="_blank" rel="noopener">pravo.gov.ru — портал правовой информации</a></li>
+          <li><a href="https://minzdrav.gov.ru" target="_blank" rel="noopener">minzdrav.gov.ru — Минздрав России</a></li>
+          <li><a href="https://allfirstaid.ru" target="_blank" rel="noopener">allfirstaid.ru — учебные материалы по первой помощи</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-note">Информационный материал. Не заменяет обучение.</p>
+  </div>
+</footer>
+
+<button class="to-top" id="to-top" type="button" aria-label="Наверх">↑</button>
+<script src="js/i18n.js?v=4.5"></script>
+<script src="js/settings.js?v=4.5"></script>
+<script src="js/effects.js?v=4.5"></script>
+<script src="js/common.js?v=4.5"></script>
+<script src="js/ui.js?v=4.5"></script>
+<script src="js/extras.js?v=4.5"></script>
+<script src="js/progress.js?v=4.5"></script>
+<script src="js/progress-page.js?v=4.5"></script>
+<script src="js/pwa.js?v=4.5"></script>
+</body>
+</html>

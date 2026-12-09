@@ -1,0 +1,299 @@
+/* Прогресс: баллы, уровни, достижения. Хранение — только по согласию пользователя. */
+(function () {
+  "use strict";
+
+  var KEY = "pp-progress-v1";
+  var CONSENT = "pp-progress-consent";
+  var MAX_HISTORY = 60;
+
+  var LEVELS = [
+    { min: 0, name: "Новичок" },
+    { min: 60, name: "Практикант" },
+    { min: 160, name: "Специалист" },
+    { min: 350, name: "Инструктор" },
+    { min: 600, name: "Эксперт" }
+  ];
+
+  var ACHIEVEMENTS = [
+    { id: "first_test", icon: "🎯", title: "Первый шаг", text: "Пройден первый тест" },
+    { id: "test_80", icon: "✅", title: "Уверенно", text: "Тест с результатом 80 % и выше" },
+    { id: "test_100", icon: "💯", title: "Без ошибок", text: "Тест на 100 %" },
+    { id: "all_tests", icon: "🏁", title: "Пять из пяти", text: "Пройдены все пять тестов" },
+    { id: "first_scn", icon: "🚑", title: "Первый вызов", text: "Разобрана первая ситуация" },
+    { id: "scn_perfect", icon: "🧭", title: "Точно по алгоритму", text: "Ситуация без ошибок" },
+    { id: "chain", icon: "🔗", title: "Цепочка пройдена", text: "Цепочка из 3–5 этапов без ошибок" },
+    { id: "ten_scn", icon: "🔟", title: "Десятка", text: "Разобрано десять ситуаций" },
+    { id: "xp_300", icon: "🏅", title: "Специалист", text: "Набрано 300 баллов" }
+  ];
+
+  var enabled = false;
+  var state = blank();
+  var toastShown = false;
+
+  function blank() {
+    return {
+      xp: 0,
+      history: [],
+      ach: {},
+      tests: {},
+      scn: { done: 0, perfect: 0, chains: 0 }
+    };
+  }
+
+  function safeGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  function safeSet(key, val) {
+    try { localStorage.setItem(key, val); return true; } catch (e) { return false; }
+  }
+
+  function safeRemove(key) {
+    try { localStorage.removeItem(key); } catch (e) {}
+  }
+
+  function load() {
+    enabled = safeGet(CONSENT) === "1";
+    if (!enabled) { state = blank(); return; }
+    var raw = safeGet(KEY);
+    if (!raw) { state = blank(); return; }
+    try {
+      var d = JSON.parse(raw);
+      state = {
+        xp: Number(d.xp) || 0,
+        history: Array.isArray(d.history) ? d.history.slice(0, MAX_HISTORY) : [],
+        ach: d.ach && typeof d.ach === "object" ? d.ach : {},
+        tests: d.tests && typeof d.tests === "object" ? d.tests : {},
+        scn: d.scn && typeof d.scn === "object" ? d.scn : { done: 0, perfect: 0, chains: 0 }
+      };
+    } catch (e) {
+      state = blank();
+    }
+  }
+
+  function save() {
+    if (!enabled) return;
+    safeSet(KEY, JSON.stringify(state));
+  }
+
+  function levelOf(xp) {
+    var cur = LEVELS[0];
+    for (var i = 0; i < LEVELS.length; i++) {
+      if (xp >= LEVELS[i].min) cur = LEVELS[i];
+    }
+    return cur;
+  }
+
+  function nextLevel(xp) {
+    for (var i = 0; i < LEVELS.length; i++) {
+      if (xp < LEVELS[i].min) return LEVELS[i];
+    }
+    return null;
+  }
+
+  function has(id) {
+    return !!state.ach[id];
+  }
+
+  function unlock(id) {
+    if (state.ach[id]) return null;
+    state.ach[id] = Date.now();
+    var a = null;
+    for (var i = 0; i < ACHIEVEMENTS.length; i++) {
+      if (ACHIEVEMENTS[i].id === id) a = ACHIEVEMENTS[i];
+    }
+    return a;
+  }
+
+  function toast(html) {
+    var el = document.createElement("div");
+    el.className = "pp-toast";
+    el.setAttribute("role", "status");
+    el.innerHTML = html;
+    document.body.appendChild(el);
+    requestAnimationFrame(function () { el.classList.add("is-on"); });
+    setTimeout(function () {
+      el.classList.remove("is-on");
+      setTimeout(function () { el.remove(); }, 300);
+    }, 6000);
+  }
+
+  function announce(xp, unlocked) {
+    if (unlocked && unlocked.length) {
+      var names = unlocked.map(function (a) { return a.icon + " " + a.title; }).join(", ");
+      toast((xp > 0 ? "<b>+" + xp + " XP</b> · " : "") + "достижение: " + names);
+      return;
+    }
+    if (!enabled) {
+      if (toastShown) return;
+      toastShown = true;
+      toast("Начислено <b>" + xp + " XP</b>, но прогресс не сохраняется. <a href=\"progress.html\">Включить сохранение</a>");
+      return;
+    }
+    toast("<b>+" + xp + " XP</b>");
+  }
+
+  function addXp(xp, title, type) {
+    xp = Math.max(0, Math.round(xp));
+    if (!xp) return;
+    state.xp += xp;
+    state.history.unshift({ t: Date.now(), type: type || "action", title: title || "", xp: xp });
+    state.history = state.history.slice(0, MAX_HISTORY);
+    var unlocked = [];
+    if (state.xp >= 300) { var a = unlock("xp_300"); if (a) unlocked.push(a); }
+    save();
+    announce(xp, unlocked);
+    document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() }));
+  }
+
+  function onTest(d) {
+    if (!d || !d.total) return;
+    var pct = Math.round((d.score / d.total) * 100);
+    var prev = state.tests[d.file] || 0;
+    if (pct > prev) state.tests[d.file] = pct;
+    var xp = d.score * 2 + (pct >= 80 ? 10 : 0);
+    var unlocked = [];
+    var a = unlock("first_test"); if (a) unlocked.push(a);
+    if (pct >= 80) { a = unlock("test_80"); if (a) unlocked.push(a); }
+    if (pct === 100) { a = unlock("test_100"); if (a) unlocked.push(a); }
+    if (Object.keys(state.tests).length >= 5) { a = unlock("all_tests"); if (a) unlocked.push(a); }
+    state.xp += xp;
+    state.history.unshift({ t: Date.now(), type: "test", title: d.title || d.file, xp: xp });
+    state.history = state.history.slice(0, MAX_HISTORY);
+    if (state.xp >= 300) { a = unlock("xp_300"); if (a) unlocked.push(a); }
+    save();
+    announce(xp, unlocked);
+    document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() }));
+  }
+
+  function onScenario(d) {
+    if (!d) return;
+    var total = d.total || 0;
+    var correct = d.correct || 0;
+    state.scn.done += 1;
+    if (total && correct === total) state.scn.perfect += 1;
+    if (d.chain) state.scn.chains += 1;
+    var xp = correct * 3 + (d.chain && total && correct === total ? 10 : 0);
+    var unlocked = [];
+    var a = unlock("first_scn"); if (a) unlocked.push(a);
+    if (total && correct === total) { a = unlock("scn_perfect"); if (a) unlocked.push(a); }
+    if (d.chain && total >= 3 && correct === total) { a = unlock("chain"); if (a) unlocked.push(a); }
+    if (state.scn.done >= 10) { a = unlock("ten_scn"); if (a) unlocked.push(a); }
+    state.xp += xp;
+    state.history.unshift({ t: Date.now(), type: "scenario", title: d.title || d.id, xp: xp });
+    state.history = state.history.slice(0, MAX_HISTORY);
+    if (state.xp >= 300) { a = unlock("xp_300"); if (a) unlocked.push(a); }
+    save();
+    announce(xp, unlocked);
+    document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() }));
+  }
+
+  function snapshot() {
+    return {
+      enabled: enabled,
+      xp: state.xp,
+      level: levelOf(state.xp),
+      next: nextLevel(state.xp),
+      ach: Object.assign({}, state.ach),
+      tests: Object.assign({}, state.tests),
+      scn: Object.assign({}, state.scn),
+      history: state.history.slice(0, 10)
+    };
+  }
+
+  function setEnabled(on) {
+    enabled = !!on;
+    if (enabled) {
+      safeSet(CONSENT, "1");
+      save();
+    } else {
+      safeRemove(CONSENT);
+      safeRemove(KEY);
+      state = blank();
+    }
+    document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() }));
+  }
+
+  function reset() {
+    state = blank();
+    save();
+    document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() }));
+  }
+
+  function renderInto(root) {
+    if (!root) return;
+    var s = snapshot();
+    var lvl = s.level;
+    var next = s.next;
+    var from = lvl.min;
+    var to = next ? next.min : lvl.min;
+    var pct = next ? Math.max(0, Math.min(100, Math.round(((s.xp - from) / (to - from)) * 100))) : 100;
+
+    var achHtml = ACHIEVEMENTS.map(function (a) {
+      return (
+        '<div class="pp-ach' + (s.ach[a.id] ? " is-on" : "") + '">' +
+        '<span class="pp-ach-ico" aria-hidden="true">' + a.icon + "</span>" +
+        "<b>" + a.title + "</b><span>" + a.text + "</span></div>"
+      );
+    }).join("");
+
+    var histHtml = s.history.length
+      ? s.history.map(function (h) {
+          var d = new Date(h.t);
+          var when = ("0" + d.getDate()).slice(-2) + "." + ("0" + (d.getMonth() + 1)).slice(-2) + " " +
+            ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+          return "<li><span>" + when + " · " + escapeHtml(h.title) + "</span><b>+" + h.xp + "</b></li>";
+        }).join("")
+      : '<li class="pp-empty">Пока нет записей. Пройдите тест или ситуацию.</li>';
+
+    root.innerHTML =
+      '<div class="pp-card">' +
+      '<div class="pp-progress-head">' +
+      "<div><div class=\"pp-level\">Уровень</div><div class=\"pp-xp-num\">" + lvl.name + "</div>" +
+      '<div class="pp-level" style="margin-top:6px">' + s.xp + " XP" +
+      (next ? " · до «" + next.name + "» " + Math.max(0, next.min - s.xp) + " XP" : " · максимальный уровень") +
+      "</div></div>" +
+      '<div><span class="pp-badge ' + (s.enabled ? "ok" : "warn") + '">' +
+      (s.enabled ? "Сохранение включено" : "Сохранение выключено") + "</span></div>" +
+      "</div>" +
+      '<div class="pp-xp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
+      "</div>" +
+
+      '<div class="pp-section"><h2>Достижения</h2><div class="pp-ach-grid">' + achHtml + "</div></div>" +
+
+      '<div class="pp-section"><h2>Последние начисления</h2><div class="pp-card"><ul class="pp-hist">' + histHtml + "</ul></div></div>" +
+
+      '<div class="pp-section"><h2>Сохранение на устройстве</h2>' +
+      '<div class="pp-consent"><p>По умолчанию сайт не сохраняет результаты. Если включить сохранение, баллы и достижения будут храниться только в этом браузере (localStorage), не покинут устройство и не будут отправлены на сервер. Отключение удаляет данные.</p>' +
+      '<label class="pp-radio-row" style="display:inline-flex"><input type="checkbox" id="pp-consent-toggle"' + (s.enabled ? " checked" : "") + "> Сохранять прогресс на этом устройстве</label>" +
+      '<div class="pp-actions" style="margin-top:12px"><button class="btn ghost" type="button" id="pp-reset">Сбросить прогресс</button></div></div></div>';
+
+    var t = root.querySelector("#pp-consent-toggle");
+    if (t) t.addEventListener("change", function () { setEnabled(t.checked); renderInto(root); });
+    var r = root.querySelector("#pp-reset");
+    if (r) r.addEventListener("click", function () {
+      if (window.confirm("Сбросить баллы, достижения и историю?")) { reset(); renderInto(root); }
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  document.addEventListener("pp:test-complete", function (e) { onTest(e.detail); });
+  document.addEventListener("pp:scenario-complete", function (e) { onScenario(e.detail); });
+
+  load();
+
+  window.PP_PROGRESS = {
+    get: snapshot,
+    setEnabled: setEnabled,
+    reset: reset,
+    renderInto: renderInto,
+    levels: LEVELS,
+    achievements: ACHIEVEMENTS,
+    enabled: function () { return enabled; }
+  };
+})();

@@ -1,0 +1,103 @@
+/* Вопросы и ответы: фильтр, аккордеон, ссылки. */
+(function () {
+  "use strict";
+
+  var listEl = document.getElementById("faq-list");
+  if (!listEl) return;
+
+  var countEl = document.getElementById("faq-count");
+  var searchEl = document.getElementById("faq-search");
+  var openBtn = document.getElementById("faq-open");
+  var items = [];
+  var query = "";
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function norm(s) {
+    return String(s || "").toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
+  }
+
+  function mark(text) {
+    var safe = esc(text);
+    var q = norm(query);
+    if (q.length < 2) return safe;
+    var lower = safe.toLowerCase().replace(/ё/g, "е");
+    var out = "";
+    var i = 0;
+    var idx;
+    while ((idx = lower.indexOf(q, i)) !== -1) {
+      out += safe.slice(i, idx) + "<mark>" + safe.slice(idx, idx + q.length) + "</mark>";
+      i = idx + q.length;
+    }
+    return out + safe.slice(i);
+  }
+
+  function matched(it) {
+    if (!query) return true;
+    return norm(it.q + " " + it.a.join(" ") + " " + it.category).indexOf(norm(query)) !== -1;
+  }
+
+  function render() {
+    var list = items.filter(matched);
+    if (!list.length) {
+      listEl.innerHTML = '<div class="notice"><p>По запросу ничего не найдено. Попробуйте другое слово или задайте вопрос на странице обратной связи.</p></div>';
+      if (countEl) countEl.textContent = "";
+      return;
+    }
+    var groups = [];
+    list.forEach(function (it) {
+      if (groups.indexOf(it.category) === -1) groups.push(it.category);
+    });
+    var html = "";
+    groups.forEach(function (g) {
+      html += '<h2 class="pp-section" style="margin:26px 0 10px;font-size:19px">' + esc(g) + "</h2>";
+      list.filter(function (it) { return it.category === g; }).forEach(function (it) {
+        var body = (it.a || []).map(function (p) { return "<p>" + mark(p) + "</p>"; }).join("");
+        var links = (it.links || []).map(function (l) {
+          return '<a href="' + esc(l.href) + '">' + esc(l.label) + "</a>";
+        });
+        html +=
+          '<details class="pp-acc" id="f-' + esc(it.id) + '">' +
+          "<summary>" + mark(it.q) + "</summary>" +
+          '<div class="pp-acc-body">' + body +
+          (links.length ? '<div class="pp-term-links">' + links.join("") + "</div>" : "") +
+          "</div></details>";
+      });
+    });
+    listEl.innerHTML = html;
+    if (countEl) countEl.textContent = "Найдено: " + list.length;
+  }
+
+  if (searchEl) {
+    var t;
+    searchEl.addEventListener("input", function () {
+      clearTimeout(t);
+      t = setTimeout(function () { query = searchEl.value.trim(); render(); }, 120);
+    });
+  }
+
+  if (openBtn) {
+    openBtn.addEventListener("click", function () {
+      var opened = openBtn.getAttribute("data-open") === "1";
+      listEl.querySelectorAll("details").forEach(function (d) { d.open = !opened; });
+      openBtn.setAttribute("data-open", opened ? "0" : "1");
+      openBtn.textContent = opened ? "Развернуть все" : "Свернуть все";
+    });
+  }
+
+  PP.loadJson("data/faq.json")
+    .then(function (data) {
+      items = data.items || [];
+      render();
+      var hash = location.hash.replace("#f-", "");
+      if (hash) {
+        var el = document.getElementById("f-" + hash);
+        if (el) { el.open = true; el.scrollIntoView({ block: "start" }); }
+      }
+    })
+    .catch(function (err) { PP.renderError(listEl, err); });
+})();

@@ -13,7 +13,12 @@
     topic: "all",
     sort: "level",
     chainsOnly: false,
-    query: ""
+    query: "",
+    timed: false,
+    timerId: null,
+    sceneStart: 0,
+    openTime: 0,
+    reported: false
   };
 
   var listPane = document.getElementById("pane-list");
@@ -130,6 +135,9 @@
       '<input id="scn-q" type="search" placeholder="Поиск по ситуациям" value="' + PP.escapeHtml(state.query) + '" autocomplete="off"></label>' +
       '<button type="button" class="chip chip-chain' + (state.chainsOnly ? " is-on" : "") +
       '" data-chains="1" aria-pressed="' + state.chainsOnly + '">Цепочки</button>' +
+      '<button type="button" class="chip' + (state.timed ? " is-on" : "") +
+      '" data-timed="1" aria-pressed="' + state.timed + '">На время</button>' +
+      '<button type="button" class="chip" data-random="1">Случайный вызов</button>' +
       '<div class="scn-sort" role="group" aria-label="Сортировка">' +
       '<button type="button" class="chip' + (state.sort === "level" ? " is-on" : "") + '" data-sort="level">По сложности</button>' +
       '<button type="button" class="chip' + (state.sort === "topic" ? " is-on" : "") + '" data-sort="topic">По темам</button>' +
@@ -157,6 +165,7 @@
   }
 
   function backToList() {
+    clearTimer();
     playerPane.hidden = true;
     listPane.hidden = false;
     renderList();
@@ -185,6 +194,9 @@
     state.path = [];
     state.finished = false;
     state.currentId = id;
+    state.reported = false;
+    state.openTime = Date.now();
+    clearTimer();
     listPane.hidden = true;
     playerPane.hidden = false;
     if (titleEl) titleEl.textContent = scn.title;
@@ -294,6 +306,64 @@
     return '<h3 class="scn-group">Вся цепочка решений</h3><ol class="scn-summary">' + rows + "</ol>";
   }
 
+
+  function clearTimer() {
+    if (state.timerId) {
+      clearInterval(state.timerId);
+      state.timerId = null;
+    }
+  }
+
+  function timerLimit() {
+    var lv = state.scenario ? state.scenario.level : "Базовый";
+    return lv === "Сложный" ? 60 : lv === "Средний" ? 45 : 30;
+  }
+
+  function timerEl() {
+    var el = document.getElementById("scn-timer");
+    if (!el) {
+      var head = playerPane.querySelector(".player-head");
+      if (!head) return null;
+      el = document.createElement("div");
+      el.id = "scn-timer";
+      el.className = "pp-timer";
+      el.hidden = true;
+      el.setAttribute("role", "timer");
+      head.appendChild(el);
+    }
+    return el;
+  }
+
+  function fmtTime(sec) {
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  function startTimer() {
+    clearTimer();
+    var el = timerEl();
+    if (!el) return;
+    if (!state.timed) { el.hidden = true; return; }
+    var limit = timerLimit();
+    el.hidden = false;
+    el.classList.remove("is-low");
+    var left = limit;
+    el.textContent = "⏱ " + fmtTime(left);
+    state.sceneStart = Date.now();
+    state.timerId = setInterval(function () {
+      left -= 1;
+      if (left <= 0) {
+        clearTimer();
+        el.textContent = "⏱ 0:00 · время вышло";
+        el.classList.add("is-low");
+        return;
+      }
+      el.textContent = "⏱ " + fmtTime(left);
+      el.classList.toggle("is-low", left <= 10);
+    }, 1000);
+  }
+
   function renderScene() {
     var scn = state.scenario;
     var scene = scn.scenes[state.sceneId];
@@ -323,6 +393,9 @@
     }
 
     if (scene.end || state.finished) {
+      clearTimer();
+      var te = timerEl();
+      if (te) te.hidden = true;
       var last = state.path[state.path.length - 1];
       var ok = last && last.correct;
       var html = "";
@@ -348,11 +421,38 @@
         document.getElementById("scn-back").addEventListener("click", backToList);
         return;
       }
+      var totalChoices = state.path.length;
+      var correctChoices = 0;
+      state.path.forEach(function (p) { if (p.correct) correctChoices += 1; });
+      var qpct = totalChoices ? Math.round((correctChoices / totalChoices) * 100) : 0;
+      var spent = state.openTime ? Math.round((Date.now() - state.openTime) / 1000) : 0;
+      var verdictText = qpct === 100 ? "Отлично" : qpct >= 66 ? "Хорошо" : qpct > 0 ? "Требует повторения" : "Разберите алгоритм заново";
+      html += '<div class="pp-quality"><strong>Качество помощи: ' + qpct + "%</strong>" +
+        '<div class="pp-q-row"><span>Верных решений: <b>' + correctChoices + " из " + totalChoices + "</b></span>" +
+        '<span>Оценка: <b>' + verdictText + "</b></span>" +
+        (state.timed ? "<span>Время: <b>" + fmtTime(spent) + "</b></span>" : "") +
+        "</div></div>";
+
       html += '<div class="btn-row"><button class="btn" type="button" id="scn-all">Показать все варианты</button>';
       html += '<button class="btn secondary" type="button" id="scn-restart">Начать заново</button>';
       html += '<button class="btn secondary" type="button" id="scn-back">К списку ситуаций</button></div>';
       choicesEl.innerHTML = html;
       debriefEl.innerHTML = stepsSummary();
+
+      if (!state.reported) {
+        state.reported = true;
+        document.dispatchEvent(new CustomEvent("pp:scenario-complete", {
+          detail: {
+            id: state.currentId,
+            title: scn.title,
+            level: scn.level,
+            chain: isChain(),
+            correct: correctChoices,
+            total: totalChoices,
+            timed: state.timed
+          }
+        }));
+      }
 
       document.getElementById("scn-all").addEventListener("click", toggleAll);
       document.getElementById("scn-restart").addEventListener("click", function () {
@@ -362,6 +462,7 @@
       return;
     }
 
+    startTimer();
     var buttons = "";
     (scene.choices || []).forEach(function (c, i) {
       buttons +=
@@ -401,6 +502,7 @@
   }
 
   function choose(i) {
+    clearTimer();
     var scene = state.scenario.scenes[state.sceneId];
     var ch = (scene.choices || [])[i];
     if (!ch) return;
@@ -439,6 +541,19 @@
       renderList();
       return;
     }
+    var tm = e.target.closest("[data-timed]");
+    if (tm) {
+      state.timed = !state.timed;
+      renderList();
+      return;
+    }
+    var rnd = e.target.closest("[data-random]");
+    if (rnd) {
+      if (!state.items.length) return;
+      var pick = state.items[Math.floor(Math.random() * state.items.length)];
+      openScenario(pick.id);
+      return;
+    }
     var srt = e.target.closest("[data-sort]");
     if (srt) {
       state.sort = srt.getAttribute("data-sort");
@@ -464,6 +579,8 @@
       (bank.topics || []).forEach(function (t) {
         state.topics[t.id] = t.title;
       });
+      var preset = PP.query("topic");
+      if (preset && state.topics[preset]) state.topic = preset;
       renderList();
     })
     .catch(function (err) {

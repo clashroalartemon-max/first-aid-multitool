@@ -10,6 +10,34 @@
     order: []
   };
 
+  var RECO = {
+    "test-01-obiazannosti.json": [
+      { label: "Правовые основы", href: "method.html#m01" },
+      { label: "Статья 12 ФЗ-3", href: "npa.html#fz-3/st-12" },
+      { label: "Ситуации: право", href: "scenarios.html?topic=pravo" }
+    ],
+    "test-02-algoritm.json": [
+      { label: "Алгоритм по шагам", href: "alg.html" },
+      { label: "Порядок № 220н", href: "npa.html#prikaz-220n" },
+      { label: "Ситуации: безопасность", href: "scenarios.html?topic=safety" }
+    ],
+    "test-03-slr-and.json": [
+      { label: "СЛР", href: "method.html#m04" },
+      { label: "СЛР и АНД", href: "method.html#m05" },
+      { label: "Ситуации: реанимация", href: "scenarios.html?topic=cpr" }
+    ],
+    "test-04-krovotecheniya.json": [
+      { label: "Кровотечения", href: "method.html#m03" },
+      { label: "Травмы", href: "method.html#m11" },
+      { label: "Ситуации: кровотечения", href: "scenarios.html?topic=bleed" }
+    ],
+    "test-05-situacii.json": [
+      { label: "Все ситуации", href: "scenarios.html" },
+      { label: "Глоссарий", href: "glossary.html" },
+      { label: "Алгоритм", href: "alg.html" }
+    ]
+  };
+
   var listPane = document.getElementById("pane-list");
   var quizPane = document.getElementById("pane-quiz");
   var listEl = document.getElementById("test-list");
@@ -57,6 +85,7 @@
     PP.loadJson("tests/" + file)
       .then(function (test) {
         state.current = test;
+        state.reported = false;
         state.qIndex = 0;
         state.answers = [];
         state.order = state.randomize
@@ -240,15 +269,42 @@
       '<div class="score-ring" style="--p:' + pct + '%"><span>' + pct + "%</span></div>" +
       '<div class="result-summary"><h3>Итог: ' + score + " из " + total + "</h3>" +
       "<p>Результат нигде не сохраняется. При перезагрузке страницы он исчезнет.</p></div></div>";
+    if (pct < 100) {
+      var reco = RECO[state.currentSourceFile] || [];
+      html += '<div class="pp-card" style="margin:16px 0"><h3 style="margin-top:0">Что повторить</h3>' +
+        '<p>Ошибки полезно закрыть сразу: откройте материал по теме и вернитесь к тесту через день.</p>';
+      if (reco.length) {
+        html += '<div class="pp-actions">' + reco.map(function (r) {
+          return '<a class="btn ghost" href="' + r.href + '">' + PP.escapeHtml(r.label) + "</a>";
+        }).join("") + "</div>";
+      }
+      html += "</div>";
+    }
     html += items;
     html +=
       '<div class="quiz-foot" style="padding-top:14px">' +
       '<button class="btn" type="button" id="r-again">Пройти заново</button>' +
+      '<button class="btn secondary" type="button" id="r-print">Печать результата</button>' +
       '<button class="btn secondary" type="button" id="r-close">Закрыть</button></div>';
 
     quizPane.innerHTML = html;
 
+    if (!state.reported) {
+      state.reported = true;
+      document.dispatchEvent(new CustomEvent("pp:test-complete", {
+        detail: {
+          file: state.currentSourceFile || "",
+          title: state.current.title,
+          score: score,
+          total: total
+        }
+      }));
+    }
+
+    document.getElementById("r-print").addEventListener("click", function () { window.print(); });
+
     document.getElementById("r-again").addEventListener("click", function () {
+      state.reported = false;
       start(state.current.file || state.currentSourceFile);
     });
     document.getElementById("r-close").addEventListener("click", function () {

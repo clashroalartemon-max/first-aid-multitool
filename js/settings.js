@@ -183,7 +183,23 @@
     "Методичка для сотрудников": "Handbook",
     "Статьи методички": "Handbook articles",
     "110 надавливаний в минуту": "110 compressions per minute",
-    "Темп 110 надавливаний в минуту — середина рекомендуемого диапазона 100–120.": "Rate 110 compressions per minute — the middle of the recommended 100–120 range."
+    "Темп 110 надавливаний в минуту — середина рекомендуемого диапазона 100–120.": "Rate 110 compressions per minute — the middle of the recommended 100–120 range.",
+    "Ещё": "More",
+    "Как пользоваться": "How to use",
+    "Глоссарий": "Glossary",
+    "Вопросы и ответы": "Questions and answers",
+    "Преподавателю": "For teachers",
+    "Мой прогресс": "My progress",
+    "Обратная связь": "Feedback",
+    "О ресурсе": "About",
+    "Карта разделов и режимы": "Section map and modes",
+    "Термины первой помощи": "First aid terms",
+    "Коротко о частом": "Common questions",
+    "Планы занятий и печать": "Lesson plans and printing",
+    "Баллы и достижения": "Points and achievements",
+    "Ошибка, вопрос, отзыв": "Error, question, feedback",
+    "Паспорт, ИБ, версии": "Passport, security, versions",
+    "Что нового": "What's new"
   };
 
   var PLACEHOLDERS = {
@@ -202,7 +218,14 @@
     "tests.html": "Self-test — First aid",
     "scenarios.html": "Scenarios — First aid",
     "tools.html": "Tools — First aid",
-    "search.html": "Site search — First aid"
+    "search.html": "Site search — First aid",
+    "guide.html": "How to use — First aid",
+    "glossary.html": "Glossary — First aid",
+    "faq.html": "Questions and answers — First aid",
+    "teachers.html": "For teachers — First aid",
+    "progress.html": "My progress — First aid",
+    "feedback.html": "Feedback — First aid",
+    "about.html": "About — First aid"
   };
 
   var origText = new WeakMap();

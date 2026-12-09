@@ -130,6 +130,7 @@
 
   function renderArticle(a) {
     var html = '<article class="article-page">';
+    html += '<div class="pp-actions no-print" style="margin-bottom:10px"><button class="btn ghost" type="button" data-print="1">Печать статьи</button></div>';
     html += "<h1>" + highlight(a.title) + "</h1>";
     html += '<p class="a-lead">' + highlight(a.lead) + "</p>";
     (a.sections || []).forEach(function (s) {
@@ -144,6 +145,7 @@
     }
     html += "</article>";
     contentEl.innerHTML = html;
+    if (window.PP_GLOSSARY) window.PP_GLOSSARY.autolink(contentEl);
   }
 
   function renderAll() {
@@ -190,6 +192,7 @@
           '" data-art="' + PP.escapeHtml(full.id) + '">Открыть статью полностью</a></p></article>';
       });
       contentEl.innerHTML = html;
+      if (window.PP_GLOSSARY) window.PP_GLOSSARY.autolink(contentEl);
       statusEl.textContent = "Найдено статей: " + found.length + ". Совпадения выделены.";
       return;
     }
@@ -232,6 +235,8 @@
   });
 
   document.addEventListener("click", function (e) {
+    var pr = e.target.closest("[data-print]");
+    if (pr) { window.print(); return; }
     var a = e.target.closest("[data-art]");
     if (a) {
       e.preventDefault();

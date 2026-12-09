@@ -1,0 +1,213 @@
+/* Глоссарий: страница терминов и перекрёстные ссылки в методичке. */
+(function () {
+  "use strict";
+
+  var listEl = document.getElementById("glossary-list");
+  var azEl = document.getElementById("glossary-az");
+  var searchEl = document.getElementById("glossary-search");
+  var countEl = document.getElementById("glossary-count");
+
+  var items = [];
+  var letters = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЭЮЯ".split("");
+  var letter = "all";
+  var query = "";
+
+  function norm(s) {
+    return String(s || "").toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function mark(text) {
+    var safe = esc(text);
+    var q = norm(query);
+    if (q.length < 2) return safe;
+    var lower = safe.toLowerCase().replace(/ё/g, "е");
+    var out = "";
+    var i = 0;
+    var idx;
+    while ((idx = lower.indexOf(q, i)) !== -1) {
+      out += safe.slice(i, idx) + "<mark>" + safe.slice(idx, idx + q.length) + "</mark>";
+      i = idx + q.length;
+    }
+    return out + safe.slice(i);
+  }
+
+  function filtered() {
+    return items.filter(function (it) {
+      var first = it.term.charAt(0).toUpperCase();
+      if (letter !== "all" && first !== letter) return false;
+      if (!query) return true;
+      var hay = norm(it.term + " " + (it.aliases || []).join(" ") + " " + it.definition);
+      return hay.indexOf(norm(query)) !== -1;
+    });
+  }
+
+  function renderAz() {
+    var present = {};
+    items.forEach(function (it) { present[it.term.charAt(0).toUpperCase()] = true; });
+    azEl.innerHTML = '<button type="button" data-l="all" class="' + (letter === "all" ? "is-on" : "") + '">Все</button>' +
+      letters.map(function (l) {
+        return '<button type="button" data-l="' + l + '"' + (present[l] ? "" : " disabled") +
+          ' class="' + (letter === l ? "is-on" : "") + '">' + l + "</button>";
+      }).join("");
+  }
+
+  function renderList() {
+    var list = filtered();
+    if (!list.length) {
+      listEl.innerHTML = '<div class="notice"><p>По этому запросу терминов нет. Попробуйте другое слово или выберите «Все».</p></div>';
+    } else {
+      listEl.innerHTML = list.map(function (it) {
+        var links = (it.links || []).map(function (l) {
+          return '<a href="' + esc(l.href) + '">' + esc(l.label) + "</a>";
+        }).join("");
+        return (
+          '<article class="pp-term" id="g-' + esc(it.id) + '">' +
+          "<h3>" + mark(it.term) + "</h3>" +
+          ((it.aliases && it.aliases.length) ? '<div class="pp-term-alias">' + mark(it.aliases.join(" · ")) + "</div>" : "") +
+          "<p>" + mark(it.definition) + "</p>" +
+          (it.source ? '<div class="pp-term-src">Источник: ' + mark(it.source) + "</div>" : "") +
+          (links ? '<div class="pp-term-links">' + links + "</div>" : "") +
+          "</article>"
+        );
+      }).join("");
+    }
+    if (countEl) countEl.textContent = "Показано " + list.length + " из " + items.length;
+  }
+
+  function render() {
+    renderAz();
+    renderList();
+  }
+
+  azEl && azEl.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-l]");
+    if (!b || b.disabled) return;
+    letter = b.getAttribute("data-l");
+    render();
+  });
+
+  if (searchEl) {
+    var t;
+    searchEl.addEventListener("input", function () {
+      clearTimeout(t);
+      t = setTimeout(function () {
+        query = searchEl.value.trim();
+        renderList();
+      }, 120);
+    });
+  }
+
+  function loadPage() {
+    if (!listEl) return;
+    PP.loadJson("data/glossary.json")
+      .then(function (data) {
+        items = (data.items || []).slice().sort(function (a, b) {
+          return a.term.localeCompare(b.term, "ru");
+        });
+        render();
+        var hash = location.hash.replace("#g-", "");
+        if (hash && document.getElementById("g-" + hash)) {
+          document.getElementById("g-" + hash).scrollIntoView({ block: "start" });
+        }
+      })
+      .catch(function (err) { PP.renderError(listEl, err); });
+  }
+
+  /* ---------- Автоссылки в методичке ---------- */
+
+  var matcher = null;
+  var used = {};
+
+  function buildMatcher() {
+    var forms = [];
+    items.forEach(function (it) {
+      var list = [it.term].concat(it.aliases || []);
+      list.forEach(function (f) {
+        var base = String(f).replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+        if (base.length >= 3) forms.push({ text: base, id: it.id });
+      });
+    });
+    forms.sort(function (a, b) { return b.text.length - a.text.length; });
+    matcher = forms.map(function (f) {
+      var re = new RegExp("(^|[^0-9A-Za-zА-Яа-яЁё])(" + f.text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?=$|[^0-9A-Za-zА-Яа-яЁё])", "i");
+      return { re: re, id: f.id };
+    });
+  }
+
+  function linkTextNode(node) {
+    var text = node.nodeValue;
+    if (!text || text.length < 4) return;
+    var parent = node.parentNode;
+    if (!parent || !/^(P|LI|TD|DD|BLOCKQUOTE|FIGCAPTION)$/.test(parent.tagName)) return;
+    if (parent.closest("a") || parent.closest("[data-no-autolink]")) return;
+
+    for (var i = 0; i < matcher.length; i++) {
+      var m = matcher[i];
+      if (used[m.id]) continue;
+      var hit = m.re.exec(text);
+      if (!hit) continue;
+      var start = hit.index + hit[1].length;
+      var value = hit[2];
+      var before = text.slice(0, start);
+      var after = text.slice(start + value.length);
+      var frag = document.createDocumentFragment();
+      if (before) frag.appendChild(document.createTextNode(before));
+      var a = document.createElement("a");
+      a.href = "glossary.html#g-" + m.id;
+      a.className = "pp-term-link";
+      a.title = "Термин в глоссарии";
+      a.textContent = value;
+      frag.appendChild(a);
+      if (after) frag.appendChild(document.createTextNode(after));
+      parent.replaceChild(frag, node);
+      used[m.id] = true;
+      return;
+    }
+  }
+
+  var pending = [];
+
+  function runAutolink(root) {
+    used = {};
+    var nodes = [];
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    var n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(linkTextNode);
+  }
+
+  function autolink(root) {
+    if (!root) return;
+    if (!matcher) { pending.push(root); return; }
+    runAutolink(root);
+  }
+
+  function ensureGlossary(cb) {
+    if (matcher) { cb(); return; }
+    PP.loadJson("data/glossary.json")
+      .then(function (data) {
+        if (!items.length) {
+          items = (data.items || []).slice().sort(function (a, b) { return a.term.localeCompare(b.term, "ru"); });
+        }
+        buildMatcher();
+        var queue = pending.splice(0);
+        queue.forEach(runAutolink);
+        cb();
+      })
+      .catch(function () {});
+  }
+
+  window.PP_GLOSSARY = {
+    autolink: autolink,
+    ready: ensureGlossary
+  };
+
+  loadPage();
+  ensureGlossary(function () {});
+})();

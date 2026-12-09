@@ -1,0 +1,22 @@
+{
+  "name": "Первая помощь — справочник для сотрудников полиции",
+  "short_name": "Первая помощь",
+  "description": "Нормативные акты, алгоритм по приказу № 220н, методичка, тесты и учебные ситуации по первой помощи.",
+  "lang": "ru",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eef2f9",
+  "theme_color": "#0b2545",
+  "categories": ["education", "medical", "reference"],
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
