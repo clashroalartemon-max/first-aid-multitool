@@ -136,6 +136,8 @@
   var tqTimer = null;
   var tqClock = document.getElementById("tq-clock");
   var tqNote = document.getElementById("tq-note");
+  var tqPanel = document.getElementById("tq-panel");
+  var tqStatus = document.getElementById("tq-status-text");
   var tqStartBtn = document.getElementById("tq-start");
   var tqResetBtn = document.getElementById("tq-reset");
 
@@ -147,13 +149,15 @@
     if (!tqClock) return;
     if (!tqStart) {
       tqClock.textContent = "00:00";
-      if (tqNote) tqNote.textContent = "Таймер не запущен";
+      if (tqStatus) tqStatus.textContent = "Таймер не запущен";
+      if (tqNote) tqNote.textContent = "Нажмите «Жгут наложен», чтобы зафиксировать время.";
       return;
     }
     var sec = Math.floor((Date.now() - tqStart) / 1000);
     var m = Math.floor(sec / 60);
     var s = sec % 60;
     tqClock.textContent = two(m) + ":" + two(s);
+    if (tqStatus) tqStatus.textContent = "Идёт отсчёт";
     if (tqNote) {
       var hh = Math.floor(m / 60);
       var mm = m % 60;
@@ -172,6 +176,7 @@
 
   function startTq() {
     tqStart = Date.now();
+    if (tqPanel) tqPanel.classList.add("is-running");
     if (tqTimer) window.clearInterval(tqTimer);
     tqTimer = window.setInterval(renderTq, 1000);
     renderTq();
@@ -181,6 +186,7 @@
     tqStart = null;
     if (tqTimer) window.clearInterval(tqTimer);
     tqTimer = null;
+    if (tqPanel) tqPanel.classList.remove("is-running");
     renderTq();
   }
 
