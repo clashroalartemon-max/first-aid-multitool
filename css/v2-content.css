@@ -42,7 +42,41 @@
 .npa-doc-head h2{color:#fff}
 .npa-body{color:var(--v2-ink-2)}
 .blk{border-radius:var(--v2-radius-sm)}
-.blk.key{background:var(--v2-grad-soft);border-left:4px solid var(--v2-accent)}
+.blk .lbl{
+  display:inline-block;margin-bottom:6px;padding:3px 10px;border-radius:var(--v2-radius-pill);
+  font-size:11px;text-transform:uppercase;letter-spacing:.7px;font-weight:700;
+  color:var(--v2-accent);background:var(--v2-panel-2);border:1px solid rgba(79,109,255,.2);
+}
+/* Ключевые нормы: единый аккуратный вид в обеих темах */
+.blk.key{
+  position:relative;padding:16px 16px 16px 20px;margin:0 0 14px;border-radius:var(--v2-radius-sm);
+  background:var(--v2-grad-soft);
+  border:1px solid rgba(79,109,255,.22);
+  border-left:4px solid var(--v2-accent);
+  box-shadow:var(--v2-shadow-sm);
+}
+.blk.key::before{content:none}
+.blk.key .lbl{
+  color:var(--v2-accent);
+  background:rgba(255,255,255,.85);
+  border-color:rgba(79,109,255,.3);
+}
+.blk.key p{font-weight:600;color:var(--v2-ink)}
+html[data-theme="dark"] .blk.key{
+  background:rgba(123,97,255,.12);
+  border-color:rgba(138,108,255,.3);
+  border-left-color:var(--v2-accent-2);
+}
+html[data-theme="dark"] .blk.key .lbl{
+  color:#fff;
+  background:linear-gradient(120deg,#5b7bff,#8a6cff);
+  border-color:transparent;
+}
+html[data-theme="dark"] .blk.key p{color:#e6ebf7}
+html[data-theme="dark"] .blk:not(.key){color:var(--v2-ink-2)}
+html[data-theme="dark"] .article{color:var(--v2-ink-2)}
+html[data-theme="dark"] .npa-body{color:#c9d4ea}
+html[data-theme="dark"] .article p{color:#c9d4ea}
 
 /* ---------- Алгоритм ---------- */
 .tabs button{
