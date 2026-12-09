@@ -126,12 +126,28 @@
     "Полные тексты норм о первой помощи, размещенные внутри сайта, с навигацией по статьям и пунктам.": "Full texts of first aid rules, with navigation by articles and clauses.",
     "Кратко о главном": "Key points",
     "Ключевая норма": "Key rule",
+    "Источник:": "Source:",
+    "Порядок, пп. 1–10": "Procedure, items 1–10",
+    "Приложение № 1": "Appendix No. 1",
+    "Приложение № 2": "Appendix No. 2",
+    "Источники и связанные разделы": "Sources and related sections",
+    "После пункта 3 — ветвление по состоянию пострадавшего": "After item 3 — branching by the casualty's condition",
+    "Есть сознание и дыхание → пункт 5": "Conscious and breathing → item 5",
+    "Нет сознания, нет дыхания → пункт 4.1": "Unconscious, not breathing → item 4.1",
+    "Нет сознания, есть дыхание → пункт 4.2": "Unconscious, breathing → item 4.2",
+    "При появлении у пострадавшего признаков жизни при проведении реанимации — переход к подпункту 4.2": "If signs of life return during resuscitation — go to sub-item 4.2",
+    "Подпункты пункта 6 — карточки состояний": "Sub-items of item 6 — condition cards",
+    "Обстановка": "Scene",
+    "Статья": "Article",
     "Часть": "Part",
     "Содержание раздела": "Section contents",
     "Поиск по нормативным правовым актам": "Search legal acts",
     "Сбросить": "Clear",
     "Введите минимум два символа": "Type at least two characters",
     "Ничего не найдено": "Nothing found",
+    "↑ ↓ — выбор": "↑ ↓ — select",
+    "Enter — открыть": "Enter — open",
+    "Esc — закрыть": "Esc — close",
     "Раздел, пункт, тема: жгут, судороги, СЛР": "Section, item, topic: tourniquet, seizures, CPR",
     "Выберите один вариант.": "Choose one option.",
     "Выберите один или несколько вариантов.": "Choose one or more options.",
@@ -248,6 +264,20 @@
     if (!t) return raw;
     var hit = lookup(t);
     if (hit !== null) return hit;
+    var mpp = /^(Порядок,\s*пп\.\s*[\d–\-]+)\.\s*(.*)$/.exec(t);
+    if (mpp) {
+      var tpp = lookup(mpp[2]);
+      return "Procedure, items " + (mpp[1].match(/[\d–\-]+$/) || [""])[0] + ". " + (tpp !== null ? tpp : mpp[2]);
+    }
+    // Составные заголовки: "Приложение № 1. Перечень ..."
+    var dot = t.indexOf(". ");
+    if (dot > 0) {
+      var h = t.slice(0, dot);
+      var rst = t.slice(dot + 2);
+      var hh = lookup(h);
+      var rh = lookup(rst);
+      if (hh !== null && rh !== null) return hh + ". " + rh;
+    }
     // Хлебные крошки: "/ Раздел" (текстовый узел после ссылки)
     if (t.charAt(0) === "/") {
       var rest = normalize(t.slice(1));
@@ -268,11 +298,18 @@
       });
       if (changed) return mapped.join(" / ");
     }
+    var ms = /^Источник:\s*(.+)$/.exec(t);
+    if (ms) {
+      var sh = lookup(ms[1]);
+      return "Source: " + (sh !== null ? sh : polish(ms[1]));
+    }
     // Числовые шаблоны
     var m = /^(\d+)\s+из\s+(\d+)$/.exec(t);
     if (m) return m[1] + " of " + m[2];
     m = /^Этап\s+(\d+)\s+из\s+(\d+)(.*)$/.exec(t);
     if (m) return "Stage " + m[1] + " of " + m[2] + m[3];
+    m = /^Вопросов:\s*(\d+)$/.exec(t);
+    if (m) return "Questions: " + m[1];
     m = /^Вопрос\s+(\d+)\s+из\s+(\d+)$/.exec(t);
     if (m) return "Question " + m[1] + " of " + m[2];
     m = /^Выполнено\s+(\d+)\s+из\s+(\d+)$/.exec(t);
@@ -294,6 +331,16 @@
     if (m) return m[1] + " s";
     m = /^Пункт\s+([\d.]+)\.\s*(.*)$/.exec(t);
     if (m) { var nt = lookup(m[2]); return "Item " + m[1] + ". " + (nt !== null ? nt : m[2]); }
+    m = /^Статья\s+([\d.]+)\.\s*(.*)$/.exec(t);
+    if (m) { var st2 = lookup(m[2]); return "Article " + m[1] + ". " + (st2 !== null ? st2 : m[2]); }
+    m = /^Статья\s+([\d.]+)$/.exec(t);
+    if (m) return "Article " + m[1];
+    m = /^(Пункт|Часть)\s+([\d.]+)\s*·\s*ключевая норма$/.exec(t);
+    if (m) return (m[1] === "Часть" ? "Part " : "Clause ") + m[2] + " · key rule";
+    m = /^Подпункт\s+([\d.]+)\s*·\s*ключевая норма$/.exec(t);
+    if (m) return "Sub-item " + m[1] + " · key rule";
+    m = /^Пункт\s+([\d.]+)\s+части\s+(\d+)\s*·\s*ключевая норма$/.exec(t);
+    if (m) return "Clause " + m[1] + " of part " + m[2] + " · key rule";
     m = /^Цикл\s+(\d+):\s*(.*)$/.exec(t);
     if (m) { var ct = AUTO[m[2]] || DICT[m[2]]; return "Cycle " + m[1] + ": " + (ct || m[2]); }
     return raw;
@@ -309,8 +356,17 @@
     return s;
   }
 
+  var TOPIC_WORDS = {
+    "кровотечения": "bleeding", "травмы": "injuries", "ожоги": "burns",
+    "отравления": "poisoning", "утопление": "drowning", "реанимация": "resuscitation",
+    "судороги": "seizures", "удушье": "choking", "ожоги, холод и перегрев": "burns, cold and heat"
+  };
+
   function polish(s) {
-    return String(s)
+    var out = String(s)
+      .replace(/приложение\s+№\s*(\d+)\s+к\s+приказу\s+№\s*220н/gi, "Appendix No. $1 to Order No. 220n")
+      .replace(/приказу\s+№\s*220н/gi, "Order No. 220n")
+      .replace(/Порядка\s+№\s*220н/g, "Procedure No. 220n")
       .replace(/ФЗ-323/g, "Federal Law No. 323-FZ")
       .replace(/ФЗ-3(?![0-9])/g, "Federal Law No. 3-FZ")
       .replace(/СЛР/g, "CPR")
@@ -319,6 +375,11 @@
       .replace(/Минздрава/g, "Ministry of Health")
       .replace(/Порядка №/g, "Procedure No.")
       .replace(/\s{2,}/g, " ");
+    out = out.replace(/to order No\./g, "to Order No.");
+    return out.replace(/\(([^)]+)\)/g, function (m, w) {
+      var k = w.toLowerCase().trim();
+      return TOPIC_WORDS[k] ? "(" + TOPIC_WORDS[k] + ")" : m;
+    });
   }
 
   function translateNode(node) {
@@ -332,6 +393,13 @@
         var lead = raw.match(/^\s*/)[0];
         var tail = raw.match(/\s*$/)[0];
         node.nodeValue = lead + out.trim() + tail;
+      } else {
+        var pol = polish(raw);
+        if (pol !== raw) {
+          var l2 = raw.match(/^\s*/)[0];
+          var t2 = raw.match(/\s*$/)[0];
+          node.nodeValue = l2 + pol.trim() + t2;
+        }
       }
     } else if (origText.has(node)) {
       node.nodeValue = origText.get(node);
