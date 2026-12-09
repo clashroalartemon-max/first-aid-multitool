@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label="Сотрудник проверяет дыхание пострадавшего, у которого нет сознания">
+  <defs>
+    <linearGradient id="sky4" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c2c41"/>
+      <stop offset="1" stop-color="#3b4d63"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky4)"/>
+  <rect y="470" width="1280" height="250" fill="#39424e"/>
+  <rect y="470" width="1280" height="10" fill="#5d6b7d"/>
+
+  <g transform="translate(80,230) scale(0.62)" opacity="0.85">
+    <path d="M30 230 L62 150 L238 132 L318 152 L400 172 L430 220 L430 252 L30 252 Z" fill="#a9b0b8"/>
+    <path d="M96 152 L166 82 L268 82 L312 152 Z" fill="#868d95"/>
+    <path d="M108 148 L172 94 L262 94 L300 148 Z" fill="#222931"/>
+    <path d="M318 152 L358 100 L404 116 L418 168 Z" fill="#868d95"/>
+    <circle cx="108" cy="258" r="38" fill="#14171a"/>
+    <circle cx="368" cy="258" r="38" fill="#14171a"/>
+  </g>
+
+  <g transform="translate(560,600)">
+    <ellipse cx="0" cy="50" rx="210" ry="18" fill="#161b22" opacity="0.6"/>
+    <rect x="-190" y="10" width="380" height="34" rx="17" fill="#47525f"/>
+    <circle cx="-160" cy="12" r="24" fill="#dde2e8"/>
+    <path d="M-186 26 q26 -8 52 0" stroke="#3a4552" stroke-width="6" fill="none"/>
+    <path d="M-186 26 L-200 34" stroke="#3a4552" stroke-width="6" stroke-linecap="round"/>
+  </g>
+
+  <g transform="translate(700,330)">
+    <circle cx="0" cy="0" r="34" fill="#dfe4ea"/>
+    <path d="M-32 34 q32 -14 64 0 l18 112 l-100 0 z" fill="#1b3a63"/>
+    <path d="M-30 146 l-24 92 M30 146 l24 92" stroke="#151b22" stroke-width="20" stroke-linecap="round"/>
+    <path d="M-34 64 l-66 60 M34 64 l-46 84" stroke="#1b3a63" stroke-width="17" stroke-linecap="round"/>
+    <rect x="-44" y="60" width="88" height="14" rx="4" fill="#f2c14e" opacity="0.9"/>
+    <rect x="-20" y="-24" width="40" height="10" rx="3" fill="#1b3a63"/>
+  </g>
+
+  <g transform="translate(300,110)">
+    <rect width="420" height="84" rx="4" fill="#0f3358" opacity="0.94"/>
+    <text x="20" y="34" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#ffffff">Проверка дыхания</text>
+    <text x="20" y="60" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="14.5" fill="#c8d4e6">Голова запрокинута, подбородок поднят, слушаем и смотрим 10 секунд.</text>
+  </g>
+</svg>

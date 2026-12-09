@@ -1,0 +1,227 @@
+/* ==========================================================================
+   V2 — глобальный редизайн «современный, мобильный, аккуратный»
+   Подключается ПОСЛЕ main.css и перекрывает визуальный слой.
+   ========================================================================== */
+
+/* ---------- Токены ---------- */
+:root{
+  --v2-bg:#eef2f9;
+  --v2-bg-2:#f7f9fe;
+  --v2-panel:#ffffff;
+  --v2-panel-2:#f2f5fc;
+  --v2-ink:#0b1220;
+  --v2-ink-2:#3c4a63;
+  --v2-muted:#71809c;
+  --v2-line:rgba(15,28,52,.08);
+  --v2-line-2:rgba(15,28,52,.14);
+  --v2-accent:#4f6dff;
+  --v2-accent-2:#7b61ff;
+  --v2-mint:#14b8a6;
+  --v2-grad:linear-gradient(120deg,#4f6dff 0%,#7b61ff 55%,#14b8a6 130%);
+  --v2-grad-soft:linear-gradient(120deg,rgba(79,109,255,.12),rgba(123,97,255,.08) 55%,rgba(20,184,166,.10));
+  --v2-red:#ef476f;
+  --v2-amber:#ffb020;
+  --v2-green:#0eaf7d;
+  --v2-radius:20px;
+  --v2-radius-sm:14px;
+  --v2-radius-pill:999px;
+  --v2-shadow-sm:0 1px 2px rgba(11,18,32,.04),0 4px 12px -4px rgba(11,18,32,.06);
+  --v2-shadow-md:0 8px 24px -8px rgba(11,18,32,.12),0 2px 6px -2px rgba(11,18,32,.05);
+  --v2-shadow-lg:0 24px 60px -20px rgba(11,18,32,.22);
+  --v2-font:"Inter","SF Pro Display","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --v2-ease:cubic-bezier(.22,.8,.34,1);
+}
+
+html[data-theme="dark"]{
+  --v2-bg:#0a0f1c;
+  --v2-bg-2:#0d1424;
+  --v2-panel:#111a2e;
+  --v2-panel-2:#16213a;
+  --v2-ink:#e8edf8;
+  --v2-ink-2:#b9c3d8;
+  --v2-muted:#8b98b4;
+  --v2-line:rgba(255,255,255,.08);
+  --v2-line-2:rgba(255,255,255,.15);
+  --v2-grad:linear-gradient(120deg,#5b7bff 0%,#8a6cff 55%,#23d3bf 130%);
+  --v2-grad-soft:linear-gradient(120deg,rgba(91,123,255,.16),rgba(138,108,255,.12) 55%,rgba(35,211,191,.14));
+  --v2-shadow-sm:0 1px 2px rgba(0,0,0,.35),0 4px 12px -4px rgba(0,0,0,.5);
+  --v2-shadow-md:0 8px 24px -8px rgba(0,0,0,.6),0 2px 6px -2px rgba(0,0,0,.4);
+  --v2-shadow-lg:0 24px 60px -20px rgba(0,0,0,.7);
+}
+
+/* ---------- Базовый слой ---------- */
+body{
+  font-family:var(--v2-font);
+  font-size:16px;
+  line-height:1.6;
+  letter-spacing:.005em;
+  color:var(--v2-ink);
+  background:
+    radial-gradient(900px 520px at 92% -6%, rgba(123,97,255,.10), transparent 62%),
+    radial-gradient(760px 460px at -8% 12%, rgba(79,109,255,.10), transparent 58%),
+    radial-gradient(600px 420px at 50% 110%, rgba(20,184,166,.08), transparent 60%),
+    linear-gradient(180deg,var(--v2-bg-2),var(--v2-bg));
+  background-attachment:fixed;
+}
+body::before{
+  background-image:radial-gradient(rgba(79,109,255,.06) 1px,transparent 1px);
+  background-size:30px 30px;
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.08) 60%,transparent 96%);
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.08) 60%,transparent 96%);
+}
+html[data-theme="dark"] body{
+  background:
+    radial-gradient(900px 520px at 92% -6%, rgba(138,108,255,.14), transparent 62%),
+    radial-gradient(760px 460px at -8% 12%, rgba(91,123,255,.12), transparent 58%),
+    radial-gradient(600px 420px at 50% 110%, rgba(35,211,191,.08), transparent 60%),
+    linear-gradient(180deg,#0d1424,#0a0f1c);
+}
+
+a{color:var(--v2-accent)}
+::selection{background:rgba(79,109,255,.2)}
+
+.container{max-width:1180px}
+
+/* ---------- Шапка ---------- */
+.topbar{
+  position:sticky;top:0;z-index:120;
+  background:rgba(255,255,255,.78);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);
+  backdrop-filter:blur(18px) saturate(1.4);
+  border-bottom:1px solid var(--v2-line);
+  box-shadow:0 10px 30px -24px rgba(11,18,32,.25);
+}
+html[data-theme="dark"] .topbar{
+  background:rgba(13,20,36,.75);
+  box-shadow:0 10px 30px -24px rgba(0,0,0,.7);
+}
+.topbar-inner{min-height:64px;gap:14px;max-width:1180px}
+.brand-mark{
+  width:38px;height:38px;border-radius:12px;
+  background:var(--v2-grad);
+  box-shadow:0 6px 18px -6px rgba(79,109,255,.5);
+  color:#fff;
+}
+.brand-title{font-weight:800;letter-spacing:-.02em;color:var(--v2-ink);font-size:17px}
+.brand-sub{color:var(--v2-muted);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.brand{color:var(--v2-ink)}
+
+.nav a{
+  color:var(--v2-ink-2);font-weight:600;font-size:14.5px;
+  padding:8px 13px;border-radius:var(--v2-radius-pill);
+  transition:background .16s var(--v2-ease),color .16s var(--v2-ease);
+}
+.nav a:hover{color:var(--v2-ink);background:var(--v2-panel-2);text-decoration:none}
+.nav a.active{
+  color:#fff;background:var(--v2-grad);
+  box-shadow:0 6px 16px -8px rgba(79,109,255,.55);
+}
+.nav-toggle{
+  border-radius:var(--v2-radius-pill);
+  border:1px solid var(--v2-line-2);
+  background:var(--v2-panel);color:var(--v2-ink);
+  padding:9px 16px;font-weight:600;
+}
+.search-jump button{
+  border-radius:var(--v2-radius-pill);
+  border:1px solid var(--v2-line);
+  background:var(--v2-panel);
+  color:var(--v2-ink-2);padding:8px 13px;font-size:13.5px;
+}
+.search-jump kbd{
+  background:var(--v2-panel-2);border:1px solid var(--v2-line);border-radius:6px;
+  padding:2px 7px;font-size:11px;color:var(--v2-muted);
+}
+.pp-controls{margin-left:auto}
+.pp-icon-btn{
+  width:38px;height:38px;border-radius:12px;
+  border:1px solid var(--v2-line-2);background:var(--v2-panel);color:var(--v2-ink);
+  box-shadow:var(--v2-shadow-sm);
+}
+
+/* ---------- Кнопки ---------- */
+.btn{
+  --btn-top:#5c7aff;--btn-bottom:#6a5cff;--btn-edge:#512fd0;--btn-ink:#ffffff;
+  border-radius:14px;
+  font-weight:700;letter-spacing:.005em;
+  color:var(--btn-ink);
+  text-shadow:0 1px 2px rgba(30,20,80,.35);
+  box-shadow:0 8px 20px -8px rgba(79,109,255,.6),inset 0 1px 0 rgba(255,255,255,.28);
+  transition:transform .14s var(--v2-ease),box-shadow .18s var(--v2-ease),filter .18s var(--v2-ease);
+}
+.btn:hover{filter:brightness(1.05);box-shadow:0 12px 26px -8px rgba(79,109,255,.7),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn:active{transform:scale(.97)}
+html[data-theme="dark"] .btn{color:var(--btn-ink)}
+.btn.secondary{
+  --btn-top:#ffffff;--btn-bottom:#f0f4ff;--btn-edge:#ccd8f5;--btn-ink:var(--v2-ink);
+  box-shadow:var(--v2-shadow-sm),inset 0 1px 0 #fff;
+}
+.btn.secondary:hover{box-shadow:var(--v2-shadow-md),inset 0 1px 0 #fff}
+.btn.ghost{
+  --btn-top:transparent;--btn-bottom:transparent;--btn-edge:var(--v2-line-2);--btn-ink:var(--v2-ink-2);
+  box-shadow:none;
+}
+.btn.ghost:hover{--btn-ink:var(--v2-ink);background:var(--v2-panel-2)}
+/* Приоритет над старым .hero .btn в main.css: hero-кнопки используют общую систему */
+.hero .btn{--btn-top:#5c7aff;--btn-bottom:#6a5cff;--btn-edge:#512fd0;--btn-ink:#ffffff;background-image:linear-gradient(180deg,var(--btn-top),var(--btn-bottom))}
+.hero .btn:hover{filter:brightness(1.05);background-image:linear-gradient(180deg,#5c7aff,#6a5cff)}
+.hero .btn.secondary{--btn-top:#ffffff;--btn-bottom:#f0f4ff;--btn-edge:#ccd8f5;--btn-ink:var(--v2-ink);background-image:linear-gradient(180deg,var(--btn-top),var(--btn-bottom))}
+.hero .btn.secondary:hover{background-image:linear-gradient(180deg,#ffffff,#e8efff)}
+html[data-theme="dark"] .hero .btn{color:var(--btn-ink)}
+html[data-theme="dark"] .hero .btn.secondary{color:var(--btn-ink);--btn-top:#1c2746;--btn-bottom:#131d36;--btn-edge:#2c3a5e;--btn-ink:#dbe3f3;background-image:linear-gradient(180deg,var(--btn-top),var(--btn-bottom))}
+html[data-theme="dark"] .hero .btn.secondary:hover{background-image:linear-gradient(180deg,#223056,#182342)}
+html[data-theme="dark"] .btn.secondary{--btn-top:#1a2440;--btn-bottom:#141d33;--btn-edge:#2c3a5e;--btn-ink:#dbe3f3}
+
+/* ---------- Карточки и панели ---------- */
+.card,.panel,.notice,.duty-box,.quick-tile,.test-card,.tool-card,.scn-card,
+.state-card,.step-card,.node-panel,.key-points,.npa-doc,.article,.quiz,
+.result-head,.search-hit-block,.hv-card,.cmdk-panel,.alt-card,.review-item{
+  background:var(--v2-panel);
+  border:1px solid var(--v2-line);
+  border-radius:var(--v2-radius);
+  box-shadow:var(--v2-shadow-sm);
+  transition:transform .18s var(--v2-ease),box-shadow .22s var(--v2-ease),border-color .2s var(--v2-ease);
+}
+.card:hover,.quick-tile:hover,.test-card:hover,.scn-card:hover,.tool-card:hover,.state-card:hover{
+  transform:translateY(-3px);
+  box-shadow:var(--v2-shadow-md);
+  border-color:var(--v2-line-2);
+}
+.card{padding:24px}
+.card-body{color:var(--v2-ink-2)}
+
+/* ---------- Заголовки и секции ---------- */
+.page-head h1,.section-title,.hero h1,.npa-doc-head h2,.article-page h1,.sc-title,.fn-title{
+  letter-spacing:-.03em;font-weight:800;color:var(--v2-ink);
+}
+.section-title::before{
+  background:var(--v2-grad);
+  width:34px;height:5px;border-radius:var(--v2-radius-pill);
+}
+.crumbs{color:var(--v2-muted);font-size:13.5px}
+.crumbs a{color:var(--v2-ink-2);font-weight:600}
+.lead{color:var(--v2-ink-2);font-size:17px}
+.eyebrow{
+  background:var(--v2-grad-soft);
+  border:1px solid rgba(79,109,255,.18);
+  color:var(--v2-accent);font-weight:700;
+}
+html[data-theme="dark"] .eyebrow{color:#9db4ff;border-color:rgba(123,97,255,.3)}
+
+/* ---------- Уведомления ---------- */
+.notice{
+  border-left:4px solid var(--v2-accent);
+  background:var(--v2-panel);
+  border-radius:var(--v2-radius-sm);
+}
+.notice.warn{border-left-color:var(--v2-amber);background:rgba(255,176,32,.07)}
+.notice.danger{border-left-color:var(--v2-red);background:rgba(239,71,111,.07)}
+.notice.ok{border-left-color:var(--v2-green);background:rgba(14,175,125,.07)}
+html[data-theme="dark"] .notice{background:var(--v2-panel)}
+
+/* ---------- Хлебные крошки, мета ---------- */
+.privacy-tag{
+  background:var(--v2-grad-soft);color:var(--v2-accent);
+  border:1px solid rgba(79,109,255,.16);border-radius:var(--v2-radius-pill);
+  font-weight:600;
+}

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 380" role="img" aria-label="Схема наложения кровоостанавливающего жгута при кровотечении из конечности">
+  <rect width="800" height="380" fill="#f7f9fc"/>
+  <g font-family="PT Sans, Segoe UI, Arial, sans-serif" fill="#0b2545">
+    <text x="40" y="46" font-size="20" font-weight="700">Наложение кровоостанавливающего жгута</text>
+    <line x1="40" y1="58" x2="760" y2="58" stroke="#d6dde7" stroke-width="2"/>
+  </g>
+
+  <g transform="translate(90,100)">
+    <rect x="20" y="60" width="240" height="52" rx="26" fill="#e7ecf3" stroke="#b9c5d6" stroke-width="2"/>
+    <rect x="20" y="84" width="240" height="26" rx="13" fill="#cfd8e4"/>
+    <circle cx="140" cy="112" r="13" fill="#b3261e"/>
+    <text x="196" y="118" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="13" fill="#b3261e">рана</text>
+
+    <rect x="96" y="48" width="16" height="76" rx="3" fill="#b3261e" opacity="0.85"/>
+    <text x="96" y="38" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#b3261e">жгут</text>
+
+    <path d="M140 34 L140 12" stroke="#0b2545" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="150" y="20" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="12.5" fill="#0b2545">ближе к туловищу</text>
+
+    <line x1="112" y1="142" x2="140" y2="142" stroke="#5b6779" stroke-width="2"/>
+    <line x1="112" y1="136" x2="112" y2="148" stroke="#5b6779" stroke-width="2"/>
+    <line x1="140" y1="136" x2="140" y2="148" stroke="#5b6779" stroke-width="2"/>
+    <text x="82" y="164" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="12.5" fill="#5b6779">5–7 см выше раны</text>
+  </g>
+
+  <g transform="translate(430,92)" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="14.5" fill="#1a2230">
+    <text x="0" y="14" font-weight="700" fill="#0b2545">Обязательные правила</text>
+    <text x="0" y="44">1. Только на конечность, выше раны.</text>
+    <text x="0" y="70">2. Не на область коленного и локтевого суставов.</text>
+    <text x="0" y="96">3. Поверх одежды или тканевой прокладки.</text>
+    <text x="0" y="122">4. Первый тур останавливает кровотечение.</text>
+    <text x="0" y="148">5. Жгут не закрывать повязкой.</text>
+    <text x="0" y="174">6. Время наложения записать и указать на теле.</text>
+  </g>
+
+  <defs>
+    <marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#0b2545"/>
+    </marker>
+  </defs>
+
+  <text x="40" y="352" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="12.5" fill="#5b6779">Не накладывать жгут ниже раны для остановки венозного кровотечения.</text>
+</svg>

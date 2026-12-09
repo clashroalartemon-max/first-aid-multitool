@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 380" role="img" aria-label="Схема проверки сознания и дыхания пострадавшего">
+  <rect width="800" height="380" fill="#f7f9fc"/>
+  <g font-family="PT Sans, Segoe UI, Arial, sans-serif" fill="#0b2545">
+    <text x="40" y="46" font-size="20" font-weight="700">Проверка сознания и дыхания</text>
+    <line x1="40" y1="58" x2="760" y2="58" stroke="#d6dde7" stroke-width="2"/>
+  </g>
+
+  <g transform="translate(60,90)">
+    <rect x="0" y="0" width="330" height="250" rx="4" fill="#ffffff" stroke="#d6dde7"/>
+    <text x="16" y="28" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#0b2545">1. Сознание</text>
+    <rect x="70" y="86" width="190" height="54" rx="27" fill="#e7ecf3" stroke="#b9c5d6" stroke-width="2"/>
+    <circle cx="112" cy="92" r="22" fill="#1d4e89"/>
+    <text x="146" y="120" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="13" fill="#5b6779">потрясти за плечи</text>
+    <path d="M120 150 q40 20 80 0" stroke="#2f6fb4" stroke-width="3" fill="none"/>
+    <text x="70" y="186" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="13" fill="#1a2230">Громко: «Что с вами?</text>
+    <text x="70" y="206" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="13" fill="#1a2230">Нужна помощь?»</text>
+    <text x="70" y="232" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="13" fill="#b3261e">Нет реакции — сознания нет</text>
+  </g>
+
+  <g transform="translate(420,90)">
+    <rect x="0" y="0" width="320" height="250" rx="4" fill="#ffffff" stroke="#d6dde7"/>
+    <text x="16" y="28" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#0b2545">2. Дыхание — 10 секунд</text>
+    <rect x="60" y="96" width="190" height="54" rx="27" fill="#e7ecf3" stroke="#b9c5d6" stroke-width="2"/>
+    <circle cx="248" cy="100" r="24" fill="#1d4e89"/>
+    <path d="M196 120 q26 -8 40 -8" stroke="#2f6fb4" stroke-width="3" fill="none"/>
+    <text x="70" y="164" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="13" fill="#1a2230">ухо и щека ко рту и носу</text>
+    <text x="70" y="190" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="13" fill="#5b6779">слушать · ощущать · смотреть</text>
+    <text x="70" y="222" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="13" fill="#b3261e">Голова запрокинута, подбородок поднят</text>
+  </g>
+
+  <text x="40" y="366" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="12.5" fill="#5b6779">Пульс не проверяется. Отсутствие дыхания приравнивается к остановке кровообращения.</text>
+</svg>

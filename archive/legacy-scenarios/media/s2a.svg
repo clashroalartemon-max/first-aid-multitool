@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label="Сотрудник у горящего автомобиля без ограждения места происшествия">
+  <defs>
+    <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d2c3e"/>
+      <stop offset="1" stop-color="#5a4a44"/>
+    </linearGradient>
+    <linearGradient id="smoke2" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#4a4a4a" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#9a9a9a" stop-opacity="0.12"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky2)"/>
+  <rect y="440" width="1280" height="280" fill="#33393f"/>
+  <rect y="440" width="1280" height="10" fill="#555f69"/>
+
+  <g transform="translate(430,250)">
+    <ellipse cx="240" cy="270" rx="290" ry="28" fill="#15191d" opacity="0.55"/>
+    <path d="M30 230 L62 150 L238 132 L318 152 L400 172 L430 220 L430 252 L30 252 Z" fill="#b9bcc1"/>
+    <path d="M96 152 L166 82 L268 82 L312 152 Z" fill="#8e9398"/>
+    <path d="M108 148 L172 94 L262 94 L300 148 Z" fill="#23282d"/>
+    <path d="M318 152 L358 100 L404 116 L418 168 Z" fill="#8e9398"/>
+    <rect x="30" y="220" width="400" height="32" fill="#9aa0a6"/>
+    <circle cx="108" cy="258" r="38" fill="#14171a"/>
+    <circle cx="108" cy="258" r="18" fill="#6f767d"/>
+    <circle cx="368" cy="258" r="38" fill="#14171a"/>
+    <circle cx="368" cy="258" r="18" fill="#6f767d"/>
+    <ellipse cx="200" cy="192" rx="54" ry="26" fill="#8a3a17" opacity="0.85"/>
+    <ellipse cx="300" cy="186" rx="46" ry="22" fill="#a8461c" opacity="0.8"/>
+    <ellipse cx="420" cy="180" rx="46" ry="24" fill="url(#smoke2)"/>
+    <ellipse cx="470" cy="126" rx="60" ry="32" fill="url(#smoke2)"/>
+    <ellipse cx="530" cy="62" rx="76" ry="44" fill="url(#smoke2)"/>
+  </g>
+
+  <g transform="translate(940,300)">
+    <circle cx="0" cy="26" r="18" fill="#dfe4ea"/>
+    <path d="M-16 44 q16 -8 32 0 l10 74 l-52 0 z" fill="#1b3a63"/>
+    <path d="M-14 118 l-10 58 M14 118 l10 58" stroke="#151b22" stroke-width="14" stroke-linecap="round"/>
+    <path d="M-18 58 l-30 34 M18 58 l30 34" stroke="#1b3a63" stroke-width="11" stroke-linecap="round"/>
+  </g>
+
+  <g font-family="PT Sans, Segoe UI, Arial, sans-serif">
+    <rect x="60" y="70" width="366" height="92" rx="4" fill="#7a1a15" opacity="0.92"/>
+    <text x="82" y="104" fill="#ffffff" font-size="20" font-weight="700">Опасность не устранена</text>
+    <text x="82" y="132" fill="#f6d9d7" font-size="14.5">Дым густеет, слышно потрескивание,</text>
+    <text x="82" y="152" fill="#f6d9d7" font-size="14.5">запах топлива. Место не ограждено.</text>
+  </g>
+</svg>

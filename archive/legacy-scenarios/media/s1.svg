@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label="Место дорожно-транспортного происшествия: автомобиль в кювете, дым из-под капота, пострадавший у колеса">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#243b57"/>
+      <stop offset="1" stop-color="#43586f"/>
+    </linearGradient>
+    <linearGradient id="smoke" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#8f9aa8" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#c9d0d9" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <rect y="430" width="1280" height="290" fill="#3b4655"/>
+  <rect y="430" width="1280" height="12" fill="#5d6b7d"/>
+
+  <g stroke="#c9d0d9" stroke-width="6" opacity="0.55">
+    <line x1="120" y1="560" x2="1180" y2="560" stroke-dasharray="70 50"/>
+  </g>
+
+  <path d="M0 520 L1280 500 L1280 620 L0 660 Z" fill="#2f3946"/>
+
+  <g transform="translate(240,300)">
+    <ellipse cx="330" cy="250" rx="340" ry="30" fill="#1b232e" opacity="0.5"/>
+    <path d="M40 210 L70 130 L250 110 L330 130 L430 150 L470 200 L470 230 L40 230 Z" fill="#e6e9ee"/>
+    <path d="M100 132 L170 60 L280 60 L330 132 Z" fill="#aeb8c4"/>
+    <path d="M112 128 L178 72 L272 72 L316 128 Z" fill="#2b3947"/>
+    <path d="M330 132 L372 78 L430 92 L452 150 Z" fill="#aeb8c4"/>
+    <rect x="40" y="196" width="430" height="34" fill="#cfd6df"/>
+    <circle cx="120" cy="238" r="42" fill="#1a1f26"/>
+    <circle cx="120" cy="238" r="20" fill="#8a939e"/>
+    <circle cx="390" cy="238" r="42" fill="#1a1f26"/>
+    <circle cx="390" cy="238" r="20" fill="#8a939e"/>
+    <rect x="422" y="196" width="30" height="18" rx="3" fill="#f2c14e"/>
+    <rect x="54" y="182" width="26" height="12" rx="3" fill="#f2c14e"/>
+
+    <path d="M470 170 q40 -10 70 -40 q28 -26 62 -18" stroke="#c87137" stroke-width="4" fill="none"/>
+    <ellipse cx="500" cy="150" rx="34" ry="22" fill="url(#smoke)"/>
+    <ellipse cx="540" cy="118" rx="44" ry="28" fill="url(#smoke)"/>
+    <ellipse cx="590" cy="76" rx="56" ry="34" fill="url(#smoke)"/>
+    <ellipse cx="640" cy="34" rx="62" ry="38" fill="url(#smoke)"/>
+  </g>
+
+  <g transform="translate(560,560)">
+    <ellipse cx="0" cy="44" rx="96" ry="14" fill="#1b232e" opacity="0.55"/>
+    <circle cx="-62" cy="6" r="16" fill="#d7dbe1"/>
+    <path d="M-50 18 q22 -6 44 0 l16 26 l-74 0 z" fill="#3f4a58"/>
+    <path d="M-46 34 l-22 30 M-6 34 l22 30" stroke="#3f4a58" stroke-width="10" stroke-linecap="round"/>
+    <path d="M-48 22 l-26 12 M-6 22 l26 12" stroke="#3f4a58" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="34" cy="52" rx="26" ry="7" fill="#7d1414" opacity="0.75"/>
+  </g>
+
+  <g font-family="PT Sans, Segoe UI, Arial, sans-serif">
+    <rect x="60" y="70" width="352" height="104" rx="4" fill="#0b2545" opacity="0.92"/>
+    <text x="82" y="104" fill="#ffffff" font-size="21" font-weight="700">ДТП на загородной дороге</text>
+    <text x="82" y="134" fill="#c8d4e6" font-size="15">Дым из-под капота, пострадавший у колеса,</text>
+    <text x="82" y="156" fill="#c8d4e6" font-size="15">на дороге интенсивное движение.</text>
+  </g>
+</svg>

@@ -1,0 +1,156 @@
+/* ==========================================================================
+   V2 — контентные страницы: npa, alg, method, tests, tools, search
+   ========================================================================== */
+
+/* ---------- NPA ---------- */
+.npa-side,.method-side{
+  background:var(--v2-panel);
+  border:1px solid var(--v2-line);
+  border-radius:var(--v2-radius);
+  box-shadow:var(--v2-shadow-sm);
+  padding:14px;
+}
+.npa-nav a,.method-list a{
+  border-radius:12px;
+  color:var(--v2-ink-2);font-weight:600;font-size:14px;
+  padding:10px 13px;
+  transition:background .14s var(--v2-ease),color .14s var(--v2-ease),transform .14s var(--v2-ease);
+}
+.npa-nav a:hover,.method-list a:hover{background:var(--v2-panel-2);color:var(--v2-ink);text-decoration:none;transform:translateX(2px)}
+.npa-nav a.active,.method-list a.active{
+  background:var(--v2-grad);color:#fff;
+  box-shadow:0 6px 16px -8px rgba(79,109,255,.55);
+}
+.npa-toolbar{
+  background:var(--v2-panel);
+  border:1px solid var(--v2-line);
+  border-radius:var(--v2-radius);
+  box-shadow:var(--v2-shadow-sm);
+  position:sticky;top:80px;z-index:30;
+}
+.npa-toolbar input[type=search],.npa-toolbar input{
+  border:1px solid var(--v2-line-2);
+  border-radius:12px;
+  background:var(--v2-panel-2);color:var(--v2-ink);
+}
+.npa-toolbar input:focus{background:var(--v2-panel);border-color:var(--v2-accent)}
+.npa-doc-head{
+  border-radius:var(--v2-radius) var(--v2-radius) 0 0;
+  background:var(--v2-grad);
+  color:#fff;
+}
+.npa-doc-head h2{color:#fff}
+.npa-body{color:var(--v2-ink-2)}
+.blk{border-radius:var(--v2-radius-sm)}
+.blk.key{background:var(--v2-grad-soft);border-left:4px solid var(--v2-accent)}
+
+/* ---------- Алгоритм ---------- */
+.tabs button{
+  border-radius:12px;font-weight:700;
+  border:1px solid var(--v2-line-2);
+  background:var(--v2-panel);color:var(--v2-ink-2);
+  transition:all .16s var(--v2-ease);
+}
+.tabs button:hover{color:var(--v2-ink);border-color:var(--v2-accent)}
+.tabs button.active{
+  background:var(--v2-grad);color:#fff;border-color:transparent;
+  box-shadow:0 6px 16px -8px rgba(79,109,255,.55);
+}
+.flow-node{
+  border-radius:18px;
+  background:var(--v2-panel);
+  border:1px solid var(--v2-line);
+  box-shadow:var(--v2-shadow-sm);
+  font-weight:700;color:var(--v2-ink);
+  transition:all .16s var(--v2-ease);
+}
+.flow-node:hover{transform:translateY(-2px);box-shadow:var(--v2-shadow-md);border-color:var(--v2-accent)}
+.flow-node.type-state{border-color:rgba(79,109,255,.4);background:var(--v2-grad-soft)}
+.flow-arrow{color:var(--v2-accent)}
+.branch-cond{border-radius:14px;background:var(--v2-panel);border:1px solid var(--v2-line)}
+.branch-cond.yes{background:rgba(14,175,125,.07);border-color:rgba(14,175,125,.25)}
+.branch-cond.no-cons, .branch-cond.no-life{background:rgba(239,71,111,.07);border-color:rgba(239,71,111,.25)}
+.branch-label{
+  border-radius:var(--v2-radius-pill);
+  background:var(--v2-grad-soft);color:var(--v2-accent);
+  font-weight:700;
+}
+
+/* ---------- Пошаговый режим алгоритма ---------- */
+.step-card{border-radius:var(--v2-radius)}
+.step-dot{
+  border-radius:50%;
+  background:var(--v2-panel-2);border:2px solid var(--v2-line-2);
+  color:var(--v2-muted);font-weight:800;
+}
+.step-dot.done{background:var(--v2-accent);border-color:var(--v2-accent);color:#fff}
+.step-dot.current{background:var(--v2-grad);border-color:transparent;color:#fff;box-shadow:0 0 0 5px rgba(79,109,255,.15)}
+.step-answer{
+  border:1px solid var(--v2-line-2);
+  border-radius:14px;background:var(--v2-panel);
+  color:var(--v2-ink-2);
+  transition:all .15s var(--v2-ease);
+}
+.step-answer:hover{border-color:var(--v2-accent);color:var(--v2-ink);transform:translateY(-1px);box-shadow:var(--v2-shadow-sm)}
+.state-card h3{color:var(--v2-ink)}
+
+/* ---------- Методичка ---------- */
+.method-layout .method-side{position:sticky;top:80px}
+.article-page{background:var(--v2-panel);border:1px solid var(--v2-line);border-radius:var(--v2-radius);box-shadow:var(--v2-shadow-sm)}
+
+/* ---------- Тесты ---------- */
+.test-card{border-radius:var(--v2-radius);padding:22px}
+.test-card h3{color:var(--v2-ink);letter-spacing:-.02em}
+.quiz{border-radius:var(--v2-radius);box-shadow:var(--v2-shadow-md)}
+.q-text{color:var(--v2-ink);font-weight:700;letter-spacing:-.01em}
+.q-opt{
+  border:1px solid var(--v2-line-2);
+  border-radius:14px;background:var(--v2-panel);
+  color:var(--v2-ink-2);
+  transition:all .15s var(--v2-ease);
+}
+.q-opt:hover{border-color:var(--v2-accent);transform:translateY(-1px);box-shadow:var(--v2-shadow-sm)}
+.q-opt.selected,.q-opt.selected:hover{
+  background:var(--v2-grad);border-color:transparent;color:#fff;
+  box-shadow:0 8px 20px -8px rgba(79,109,255,.55);
+}
+.bar{background:var(--v2-panel-2);border-radius:var(--v2-radius-pill);overflow:hidden}
+.bar > span{background:var(--v2-grad);border-radius:var(--v2-radius-pill)}
+.score-ring{color:var(--v2-ink);font-weight:800}
+.result-head{border-radius:var(--v2-radius);background:var(--v2-panel)}
+.review-item{border-radius:var(--v2-radius-sm);border-left:4px solid var(--v2-line-2)}
+.review-item.ok{border-left-color:var(--v2-green);background:rgba(14,175,125,.06)}
+.review-item.fail{border-left-color:var(--v2-red);background:rgba(239,71,111,.06)}
+
+/* ---------- Инструменты ---------- */
+.tool-card{border-radius:var(--v2-radius);padding:22px}
+.metronome .pulse-disc{
+  border-radius:50%;
+  background:var(--v2-grad);color:#fff;
+  box-shadow:0 14px 34px -10px rgba(79,109,255,.6);
+  font-weight:800;
+}
+.pulse-ring{border:2px solid rgba(79,109,255,.25)}
+.tq-clock,.tourniquet{background:var(--v2-panel);border:1px solid var(--v2-line);border-radius:var(--v2-radius)}
+.progress-line{background:var(--v2-panel-2);border-radius:var(--v2-radius-pill)}
+.progress-line > span{background:var(--v2-grad);border-radius:var(--v2-radius-pill)}
+
+/* ---------- Поиск ---------- */
+.search-page-box input{
+  border:1px solid var(--v2-line-2);
+  border-radius:16px;background:var(--v2-panel);
+  color:var(--v2-ink);padding:14px 18px;
+}
+.search-page-box input:focus{border-color:var(--v2-accent);box-shadow:0 0 0 4px rgba(79,109,255,.12);outline:none}
+.search-hit-block{border-radius:var(--v2-radius-sm)}
+.search-hit-block h3 a{color:var(--v2-ink);font-weight:700}
+.search-meta{color:var(--v2-muted)}
+
+/* ---------- Чек-лист, палитра ---------- */
+.checklist{background:var(--v2-panel);border:1px solid var(--v2-line);border-radius:var(--v2-radius)}
+.cmdk-panel{
+  border-radius:20px;
+  background:var(--v2-panel);
+  box-shadow:var(--v2-shadow-lg);
+  border:1px solid var(--v2-line);
+}

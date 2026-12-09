@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-label="Схема извлечения пострадавшего из автомобиля: прием Раутека и фиксация головы и шеи">
+  <rect width="800" height="420" fill="#f7f9fc"/>
+  <g font-family="PT Sans, Segoe UI, Arial, sans-serif" fill="#0b2545">
+    <text x="40" y="46" font-size="20" font-weight="700">Извлечение пострадавшего из автомобиля</text>
+    <line x1="40" y1="58" x2="760" y2="58" stroke="#d6dde7" stroke-width="2"/>
+    <text x="40" y="86" font-size="15" fill="#5b6779">Извлекать только при угрозе для жизни: возгорание, движение транспорта, обрушение.</text>
+  </g>
+
+  <g transform="translate(40,110)">
+    <rect x="0" y="0" width="340" height="250" rx="4" fill="#ffffff" stroke="#d6dde7"/>
+    <text x="16" y="30" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#0b2545">Пострадавший в сознании</text>
+    <text x="16" y="52" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="13" fill="#5b6779">прием Раутека</text>
+
+    <g stroke="#1d4e89" stroke-width="6" fill="none" stroke-linecap="round">
+      <path d="M70 178 L110 178"/>
+      <path d="M110 178 L140 168"/>
+    </g>
+    <circle cx="74" cy="152" r="14" fill="#1d4e89"/>
+    <path d="M74 166 L74 205" stroke="#1d4e89" stroke-width="12" stroke-linecap="round"/>
+    <path d="M74 205 L58 232 M74 205 L94 230" stroke="#1d4e89" stroke-width="9" stroke-linecap="round"/>
+
+    <circle cx="196" cy="140" r="16" fill="#5b6779"/>
+    <path d="M196 156 L196 202" stroke="#5b6779" stroke-width="14" stroke-linecap="round"/>
+    <path d="M196 202 L180 236 M196 202 L214 236" stroke="#5b6779" stroke-width="10" stroke-linecap="round"/>
+    <path d="M196 168 L228 176 M196 168 L166 176" stroke="#5b6779" stroke-width="9" stroke-linecap="round"/>
+
+    <path d="M150 176 q20 -26 40 -14" stroke="#2f6fb4" stroke-width="3" fill="none" stroke-dasharray="6 5"/>
+    <text x="146" y="214" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="12.5" fill="#5b6779">руки под мышки,</text>
+    <text x="146" y="231" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="12.5" fill="#5b6779">фиксация предплечья</text>
+  </g>
+
+  <g transform="translate(420,110)">
+    <rect x="0" y="0" width="340" height="250" rx="4" fill="#ffffff" stroke="#d6dde7"/>
+    <text x="16" y="30" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#0b2545">Без сознания или травма шеи</text>
+    <text x="16" y="52" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="13" fill="#5b6779">фиксация головы и шеи</text>
+
+    <circle cx="86" cy="146" r="16" fill="#1d4e89"/>
+    <path d="M86 162 L86 208" stroke="#1d4e89" stroke-width="14" stroke-linecap="round"/>
+    <path d="M86 208 L70 240 M86 208 L104 240" stroke="#1d4e89" stroke-width="10" stroke-linecap="round"/>
+
+    <circle cx="212" cy="140" r="16" fill="#5b6779"/>
+    <path d="M212 156 L212 202" stroke="#5b6779" stroke-width="14" stroke-linecap="round"/>
+    <path d="M212 168 L244 176 M212 168 L182 176" stroke="#5b6779" stroke-width="9" stroke-linecap="round"/>
+
+    <path d="M110 150 q28 -18 62 -12" stroke="#2f6fb4" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M168 150 q26 -6 40 4" stroke="#2f6fb4" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="172" cy="140" r="5" fill="#2f6fb4"/>
+
+    <text x="150" y="200" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="12.5" fill="#5b6779">одна рука — за нижнюю</text>
+    <text x="150" y="217" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="12.5" fill="#5b6779">челюсть, вторая — за</text>
+    <text x="150" y="234" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="12.5" fill="#5b6779">противоположное предплечье</text>
+  </g>
+
+  <text x="40" y="396" font-family="PT Sans, Segoe UI, Arial, sans-serif" font-size="12.5" fill="#5b6779">Перед извлечением: стояночный тормоз включен, зажигание выключено.</text>
+</svg>

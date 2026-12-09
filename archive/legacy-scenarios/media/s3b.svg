@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label="Пожарный расчет прибыл, автомобиль обесточен, сотрудник держит дистанцию">
+  <defs>
+    <linearGradient id="sky5" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e2f45"/>
+      <stop offset="1" stop-color="#42536a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky5)"/>
+  <rect y="470" width="1280" height="250" fill="#39424e"/>
+  <rect y="470" width="1280" height="10" fill="#5d6b7d"/>
+
+  <g transform="translate(150,430)">
+    <rect x="0" y="40" width="300" height="80" rx="6" fill="#b3261e"/>
+    <rect x="0" y="52" width="300" height="16" fill="#e8e8e8"/>
+    <rect x="34" y="0" width="120" height="48" rx="6" fill="#b3261e"/>
+    <rect x="44" y="8" width="100" height="28" rx="4" fill="#22313f"/>
+    <rect x="170" y="18" width="96" height="30" rx="4" fill="#22313f"/>
+    <rect x="20" y="12" width="16" height="10" rx="3" fill="#3a7bd5"/>
+    <rect x="42" y="12" width="16" height="10" rx="3" fill="#3a7bd5"/>
+    <circle cx="60" cy="124" r="24" fill="#14171a"/>
+    <circle cx="240" cy="124" r="24" fill="#14171a"/>
+  </g>
+
+  <g transform="translate(760,250) scale(0.7)">
+    <path d="M30 230 L62 150 L238 132 L318 152 L400 172 L430 220 L430 252 L30 252 Z" fill="#aab1b9"/>
+    <path d="M96 152 L166 82 L268 82 L312 152 Z" fill="#8b929a"/>
+    <path d="M108 148 L172 94 L262 94 L300 148 Z" fill="#222931"/>
+    <path d="M318 152 L358 100 L404 116 L418 168 Z" fill="#8b929a"/>
+    <circle cx="108" cy="258" r="38" fill="#14171a"/>
+    <circle cx="368" cy="258" r="38" fill="#14171a"/>
+    <ellipse cx="60" cy="196" rx="30" ry="18" fill="#9aa1a9" opacity="0.5"/>
+  </g>
+
+  <g transform="translate(560,300)">
+    <circle cx="0" cy="26" r="18" fill="#dfe4ea"/>
+    <path d="M-16 44 q16 -8 32 0 l10 76 l-52 0 z" fill="#1b3a63"/>
+    <path d="M-14 120 l-10 60 M14 120 l10 60" stroke="#151b22" stroke-width="14" stroke-linecap="round"/>
+    <path d="M-18 58 l-28 34 M18 58 l28 34" stroke="#1b3a63" stroke-width="11" stroke-linecap="round"/>
+  </g>
+
+  <g font-family="PT Sans, Segoe UI, Arial, sans-serif">
+    <rect x="60" y="70" width="470" height="96" rx="4" fill="#0f3d2e" opacity="0.94"/>
+    <text x="82" y="104" fill="#ffffff" font-size="20" font-weight="700">Угроза устранена, службы вызваны</text>
+    <text x="82" y="132" fill="#cfe8dd" font-size="14.5">Пожарный расчет и скорая в пути, автомобиль обесточен.</text>
+    <text x="82" y="152" fill="#cfe8dd" font-size="14.5">Вы на безопасном расстоянии, ожидаете прибытия.</text>
+  </g>
+</svg>
