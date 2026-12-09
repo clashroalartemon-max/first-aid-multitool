@@ -193,6 +193,32 @@ html[data-theme="dark"] .tabbar{background:rgba(13,20,36,.85)}
   .brand-title{font-size:15px}
   .nav-toggle{padding:8px 12px;font-size:13px}
 }
+/* Сверх-узкие экраны (бюджетные Android 320–360px) */
+@media (max-width:360px){
+  .topbar-inner{gap:6px;padding-left:8px;padding-right:8px}
+  .brand{gap:7px}
+  .brand-mark{width:30px;height:30px;border-radius:9px;font-size:11px}
+  .brand-text{max-width:128px}
+  .brand-title{font-size:13.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nav-toggle{padding:7px 10px;font-size:12px}
+  .pp-controls{gap:4px}
+  .pp-icon-btn{width:31px;height:31px;border-radius:10px}
+  .pp-icon-btn.pp-lang{width:34px}
+  .hero{padding:22px 14px}
+  .hero h1{font-size:23px}
+  .hero p,.hero .hero-lead{font-size:14.5px}
+  .hero-stats dd{font-size:10px;letter-spacing:.05em}
+  .chip{padding:7px 11px;font-size:12.5px}
+  .tabbar a{font-size:9.5px}
+}
+@media (max-width:340px){
+  .hero-stats{gap:10px 14px}
+  .hero-stats dt{font-size:21px}
+  .quick-tile{padding:14px}
+  .section-title{font-size:20px}
+  .player .badge{font-size:10.5px;padding:5px 9px}
+  .choice-btn{padding:12px 12px;font-size:14px}
+}
 
 /* Ландшафт телефонов */
 @media (orientation:landscape) and (max-height:560px){
@@ -208,12 +234,13 @@ html[data-theme="dark"] .tabbar{background:rgba(13,20,36,.85)}
    Микроанимации
    ========================================================================== */
 @keyframes v2In{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.hero,.quick-tile,.scn-card,.card,.test-card,.tool-card,.state-card{animation:v2In .5s var(--v2-ease) both}
+.hero,.quick-tile,.scn-card,.card,.test-card,.tool-card,.state-card,.article-page,.npa-doc,.result-head{animation:v2In .5s var(--v2-ease) both}
 .quick-tile:nth-child(2){animation-delay:.04s}
 .quick-tile:nth-child(3){animation-delay:.08s}
 .quick-tile:nth-child(4){animation-delay:.12s}
 .quick-tile:nth-child(5){animation-delay:.16s}
 .quick-tile:nth-child(6){animation-delay:.2s}
+.quick-tile:nth-child(n+7){animation-delay:.24s}
 .scn-card:nth-child(1){animation-delay:0s}
 .scn-card:nth-child(2){animation-delay:.03s}
 .scn-card:nth-child(3){animation-delay:.06s}
@@ -221,11 +248,76 @@ html[data-theme="dark"] .tabbar{background:rgba(13,20,36,.85)}
 .scn-card:nth-child(5){animation-delay:.12s}
 .scn-card:nth-child(n+6){animation-delay:.14s}
 
-@media (prefers-reduced-motion:reduce){
-  .hero,.quick-tile,.scn-card,.card,.test-card,.tool-card,.state-card{animation:none!important}
-  .card:hover,.quick-tile:hover,.test-card:hover,.scn-card:hover,.tool-card:hover,.state-card:hover{
-    transform:none!important
+/* Плавная смена темы */
+body,body::before,.topbar,.card,.panel,.notice,.duty-box,.quick-tile,.test-card,.tool-card,
+.scn-card,.state-card,.step-card,.node-panel,.key-points,.npa-doc,.article,.quiz,
+.result-head,.search-hit-block,.hv-card,.cmdk-panel,.review-item,.site-footer,.tabbar,
+.npa-side,.method-side,.hero,.player,.stage,.choice-btn,.scn-summary,.alt-card{
+  transition:background-color .3s var(--v2-ease),border-color .3s var(--v2-ease),color .3s var(--v2-ease),box-shadow .25s var(--v2-ease),transform .18s var(--v2-ease);
+}
+
+/* Кнопка: свечение и лёгкий подъём */
+.btn{
+  position:relative;
+  isolation:isolate;
+}
+.btn::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:radial-gradient(120% 140% at 50% 0%,rgba(255,255,255,.28),transparent 46%);
+  opacity:0;transition:opacity .25s var(--v2-ease);
+  pointer-events:none;
+}
+.btn:hover::after{opacity:1}
+.btn:active{transform:scale(.97)}
+
+/* Активные чипы/вкладки — мягкое перетекание градиента */
+.chip.is-on,.tabs button.active,.nav a.active,.npa-nav a.active,.method-list a.active{
+  background-size:160% 160%;
+  background-image:linear-gradient(120deg,#4f6dff 0%,#7b61ff 45%,#14b8a6 120%);
+  animation:v2GradShift 5s ease infinite;
+}
+@keyframes v2GradShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* Карточки: едва заметный подъём и тень */
+.card:hover,.quick-tile:hover,.test-card:hover,.scn-card:hover,.tool-card:hover,.state-card:hover,
+.step-card:hover,.search-hit-block:hover,.alt-card:hover{
+  transform:translateY(-3px);
+  box-shadow:var(--v2-shadow-md);
+  border-color:var(--v2-line-2);
+}
+@media (hover:hover){
+  .card,.quick-tile,.test-card,.scn-card,.tool-card,.state-card,
+  .step-card,.search-hit-block,.alt-card{
+    will-change:transform,box-shadow;
   }
+}
+
+/* Ссылки: плавное подчёркивание */
+a{transition:color .18s var(--v2-ease)}
+.footer-cols a,.crumbs a{position:relative}
+.footer-cols a::after,.crumbs a::after{
+  content:"";position:absolute;left:0;right:100%;bottom:-2px;height:2px;border-radius:2px;
+  background:var(--v2-grad);transition:right .25s var(--v2-ease);
+}
+.footer-cols a:hover::after,.crumbs a:hover::after{right:0}
+
+/* Появление новых блоков в плеере и тестах */
+.verdict,.choice-btn,.scn-summary,.review-item,.q-opt{animation:v2In .35s var(--v2-ease) both}
+.choice-btn:nth-child(2){animation-delay:.05s}
+.choice-btn:nth-child(3){animation-delay:.1s}
+.choice-btn:nth-child(4){animation-delay:.15s}
+.choice-btn:nth-child(5){animation-delay:.2s}
+
+/* Плавающие плашки на hero */
+.hv-float{animation:hvFloatIn .7s var(--v2-ease) both,hvBob 7s ease-in-out infinite}
+@keyframes hvFloatIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes hvBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+@media (prefers-reduced-motion:reduce){
+  .hero,.quick-tile,.scn-card,.card,.test-card,.tool-card,.state-card,.article-page,.npa-doc,.result-head,
+  .verdict,.choice-btn,.scn-summary,.review-item,.q-opt,.hv-float{animation:none!important}
+  .card:hover,.quick-tile:hover,.test-card:hover,.scn-card:hover,.tool-card:hover,.state-card:hover,
+  .step-card:hover,.search-hit-block:hover,.alt-card:hover{transform:none!important}
 }
 
 /* Исправление переполнений: таблицы и код */
@@ -239,3 +331,26 @@ html[data-theme="dark"] input[type=search],
 html[data-theme="dark"] textarea,
 html[data-theme="dark"] select,
 html[data-theme="dark"] .q-input{background:var(--v2-panel-2);border-color:var(--v2-line-2);color:var(--v2-ink)}
+
+/* ==========================================================================
+   Защита текста от выхода из рамок (везде)
+   ========================================================================== */
+h1,h2,h3,h4,p,li,dd,dt,span,a,button,label,td,th,summary,strong,figcaption{
+  overflow-wrap:break-word;
+  word-wrap:break-word;
+}
+button, .btn, .chip, .lvl{overflow-wrap:normal}
+/* Длинные слова и ссылки */
+.scn-desc,.qt-text,.card-body p,.npa-body p,.lead,.alt-card figcaption{
+  hyphens:auto;
+  -webkit-hyphens:auto;
+}
+.scn-card h3,.qt-title,.brand-title,.test-card h3,.tool-card h3{
+  overflow-wrap:break-word;
+}
+/* Таббар: подписи контрастнее */
+.tabbar a svg{flex:0 0 auto}
+.tabbar a{white-space:nowrap}
+html[data-theme="dark"] .tabbar a{color:var(--v2-muted)}
+html[data-theme="dark"] .tabbar a.active{color:#fff}
+html[data-theme="dark"] .tabbar a.active svg{filter:drop-shadow(0 2px 6px rgba(123,97,255,.55))}
