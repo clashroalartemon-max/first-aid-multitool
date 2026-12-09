@@ -414,8 +414,10 @@
     state.sceneId = ch.next;
     var next = state.scenario.scenes[ch.next];
     state.finished = !next || (!!next.end && !next.continues);
+    var keepY = window.pageYOffset;
     renderScene();
-    scrollToPlayerHead();
+    // Остаёмся на прежнем месте, чтобы не листать заново
+    window.scrollTo({ top: keepY, behavior: "auto" });
   }
 
   document.addEventListener("click", function (e) {
