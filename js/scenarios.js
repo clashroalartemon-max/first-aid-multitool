@@ -415,7 +415,7 @@
     var next = state.scenario.scenes[ch.next];
     state.finished = !next || (!!next.end && !next.continues);
     renderScene();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToPlayerHead();
   }
 
   document.addEventListener("click", function (e) {
