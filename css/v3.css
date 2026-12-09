@@ -533,3 +533,54 @@ html[data-theme="light"] .scn-topic{background:var(--v2-panel-2) !important;bord
 .key-points a{color:#a9c4ff !important}
 html[data-theme="dark"] .key-points{background:linear-gradient(160deg,#1a2b4d,#101d34) !important}
 
+
+/* ==========================================================================
+   V3.2 — тёмная тема: шпаргалки, чек-лист, строка поиска
+   ========================================================================== */
+html[data-theme="dark"] .cheat{
+  background:linear-gradient(180deg,var(--v2-panel-2),var(--v2-panel)) !important;
+  border-color:var(--v2-line) !important;
+  color:#c3cde2 !important;
+  box-shadow:var(--v2-shadow-sm) !important;
+}
+html[data-theme="dark"] .cheat h3{color:#eef3fb !important}
+html[data-theme="dark"] .cheat li{color:#c3cde2 !important}
+html[data-theme="dark"] .cheat-src{color:#93a1bb !important;border-color:var(--v2-line) !important}
+html[data-theme="dark"] .checklist{
+  background:var(--v2-panel) !important;border-color:var(--v2-line) !important;
+}
+html[data-theme="dark"] .checklist li label{
+  background:linear-gradient(180deg,var(--v2-panel-2),var(--v2-panel)) !important;
+  border-color:var(--v2-line) !important;color:#c3cde2 !important;
+  box-shadow:none !important;
+}
+html[data-theme="dark"] .checklist li b{color:#eef3fb !important}
+html[data-theme="dark"] .checklist li.done label{background:rgba(20,184,166,.12) !important;border-color:rgba(20,184,166,.35) !important}
+html[data-theme="dark"] .checklist input{accent-color:#6d8bff}
+html[data-theme="dark"] .progress-line{background:var(--v2-panel-2) !important}
+
+/* Строки поиска */
+html[data-theme="dark"] .scn-search{
+  background:var(--v2-panel) !important;border-color:var(--v2-line-2) !important;
+  color:#c3cde2 !important;box-shadow:none !important;
+}
+html[data-theme="dark"] .scn-search input{
+  background:transparent !important;color:var(--v2-ink) !important;
+}
+html[data-theme="dark"] .scn-search input::placeholder{color:#8291ad}
+html[data-theme="dark"] .scn-search svg{color:#93a1bb}
+
+
+/* Чек-лист: подложка у li, а не у label */
+html[data-theme="dark"] .checklist li{
+  background:linear-gradient(180deg,var(--v2-panel-2),var(--v2-panel)) !important;
+  border-color:var(--v2-line) !important;
+  color:#c3cde2 !important;
+  box-shadow:none !important;
+}
+html[data-theme="dark"] .checklist li label{background:transparent !important;color:inherit !important}
+html[data-theme="dark"] .checklist li b{color:#eef3fb !important}
+html[data-theme="dark"] .checklist li.done{
+  background:rgba(20,184,166,.12) !important;border-color:rgba(20,184,166,.35) !important;
+}
+
