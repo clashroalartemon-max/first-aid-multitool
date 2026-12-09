@@ -154,6 +154,7 @@
           src.glossary.push({
             group: "Глоссарий",
             title: it.term,
+            aliases: it.aliases || [],
             text: [it.term, (it.aliases || []).join(" "), it.definition, it.source].join(" "),
             href: "glossary.html#g-" + it.id
           });
@@ -225,8 +226,11 @@
     var best = null;
     var bestD = 99;
     src.glossary.forEach(function (g) {
-      var d = distance(n, norm(g.title));
-      if (d < bestD) { bestD = d; best = g; }
+      var variants = [g.title].concat(g.aliases || []);
+      variants.forEach(function (v) {
+        var d = distance(n, norm(v));
+        if (d < bestD) { bestD = d; best = g; }
+      });
     });
     if (best && bestD <= 3) return best;
     return null;
@@ -247,12 +251,20 @@
     if (fFaq && fFaq.checked) pool = pool.concat(src.faq);
     if (fPages && fPages.checked) pool = pool.concat(src.pages);
 
-    var forms = expand(q);
+    var exactHits = 0;
+    var exactBest = 0;
+    pool.forEach(function (it) {
+      var e = score(it, [q]);
+      if (e > 0) exactHits += 1;
+      if (e > exactBest) exactBest = e;
+    });
+
+    var forms = exactHits >= 3 ? [q] : expand(q);
     var toks = tokens(q);
     var scored = [];
     pool.forEach(function (it) {
       var s = score(it, forms);
-      if (!s && toks.length) {
+      if (!s && toks.length && exactHits < 3) {
         var body = norm(it.text);
         var hits = 0;
         toks.forEach(function (t) { if (body.indexOf(t) !== -1) hits += 1; });
@@ -277,6 +289,13 @@
     }
 
     var html = "";
+    if (exactBest === 0) {
+      var hint = suggest(q);
+      if (hint) {
+        html += '<div class="notice"><p>Возможно, вы искали: <a href="' + esc(hint.href) + '">' +
+          esc(hint.title) + "</a>. Показаны результаты с учётом близких формулировок.</p></div>";
+      }
+    }
     scored.slice(0, 80).forEach(function (h) {
       html += '<div class="search-hit-block"><div class="sh-title"><a href="' + esc(h.item.href) + '">' +
         esc(h.item.title) + "</a></div>" +

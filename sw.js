@@ -1,5 +1,5 @@
 /* Офлайн-кэш сайта. Работает только по http(s), в APK не регистрируется. */
-var CACHE = "pp-v4.0.0";
+var CACHE = "pp-v4.20";
 
 var CORE = [
   "./",
@@ -94,10 +94,13 @@ self.addEventListener("fetch", function (event) {
     event.respondWith(
       caches.match(req).then(function (hit) {
         if (hit) return hit;
-        return fetch(req).then(function (res) {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); });
-          return res;
+        return caches.match(new URL(req.url).pathname).then(function (plain) {
+          if (plain) return plain;
+          return fetch(req).then(function (res) {
+            var copy = res.clone();
+            caches.open(CACHE).then(function (c) { c.put(req, copy); });
+            return res;
+          });
         });
       })
     );

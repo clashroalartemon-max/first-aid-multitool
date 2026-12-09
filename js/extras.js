@@ -85,13 +85,43 @@
     });
   }
 
+
+  var CONTENT_RU = { "guide.html": 1, "glossary.html": 1, "faq.html": 1, "teachers.html": 1, "about.html": 1 };
+
+  function updateLangNote() {
+    var main = document.querySelector("main");
+    if (!main) return;
+    var file = currentFile();
+    var en = document.documentElement.getAttribute("lang") === "en";
+    var need = en && CONTENT_RU[file];
+    var note = main.querySelector(".pp-lang-note");
+    if (!need) { if (note) note.remove(); return; }
+    if (note) return;
+    note = document.createElement("div");
+    note.className = "pp-lang-note";
+    note.textContent = "Navigation is translated; reference and training materials are in Russian.";
+    main.insertBefore(note, main.firstChild);
+  }
+
+  function watchLang() {
+    updateLangNote();
+    if (typeof MutationObserver !== "undefined") {
+      new MutationObserver(updateLangNote).observe(document.documentElement, {
+        attributes: true, attributeFilter: ["lang"]
+      });
+    }
+  }
+
   function init() {
+    var searchBtn = document.querySelector(".search-jump button");
+    if (searchBtn) searchBtn.title = "Поиск по сайту (Ctrl+K)";
     buildNav();
     buildFooter();
     closeOnNavigate();
     if (window.PP_SETTINGS && window.PP_SETTINGS.applyLang) {
       try { window.PP_SETTINGS.applyLang(); } catch (e) {}
     }
+    watchLang();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

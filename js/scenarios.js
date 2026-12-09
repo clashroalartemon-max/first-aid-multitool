@@ -151,14 +151,19 @@
 
     var q = document.getElementById("scn-q");
     if (q) {
+      var searchTimer = null;
       q.addEventListener("input", function () {
-        state.query = q.value;
-        renderList();
-        var again = document.getElementById("scn-q");
-        if (again) {
-          again.focus();
-          again.setSelectionRange(again.value.length, again.value.length);
-        }
+        var value = q.value;
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () {
+          state.query = value;
+          renderList();
+          var again = document.getElementById("scn-q");
+          if (again) {
+            again.focus();
+            again.setSelectionRange(again.value.length, again.value.length);
+          }
+        }, 140);
       });
     }
     listEl.hidden = false;
@@ -550,7 +555,9 @@
     var rnd = e.target.closest("[data-random]");
     if (rnd) {
       if (!state.items.length) return;
-      var pick = state.items[Math.floor(Math.random() * state.items.length)];
+      var pool = state.items.filter(matches);
+      if (!pool.length) pool = state.items;
+      var pick = pool[Math.floor(Math.random() * pool.length)];
       openScenario(pick.id);
       return;
     }

@@ -199,7 +199,161 @@
     "Баллы и достижения": "Points and achievements",
     "Ошибка, вопрос, отзыв": "Error, question, feedback",
     "Паспорт, ИБ, версии": "Passport, security, versions",
-    "Что нового": "What's new"
+    "Что нового": "What's new",
+    "Ошибки в текстах, неточные формулировки, предложения по сценариям и замечания по удобству — всё это помогает сделать ресурс точнее. Формы ниже не отправляют данные автоматически: вы видите черновик и сами решаете, куда его передать.": "Errors in texts, imprecise wording, scenario suggestions and usability notes all help make the resource better. The forms below do not send anything automatically: you see a draft and decide where to send it.",
+    "Публичный канал": "Public channel",
+    "Открытый список обращений и обсуждений в репозитории проекта. Читать можно без регистрации, для ответа нужен аккаунт GitHub.": "An open list of reports and discussions in the project repository. Reading requires no account; replying requires GitHub.",
+    "Открыть обсуждения": "Open discussions",
+    "Форма и черновик": "Form and draft",
+    "Заполните форму — сайт сформирует готовый текст обращения. Его можно отправить в канал или скопировать и передать преподавателю.": "Fill in the form — the site prepares the text. You can send it to the channel or copy it and give it to your instructor.",
+    "Без сбора данных": "No data collection",
+    "Формы работают в браузере. Сайт не отправляет содержимое на сервер и не сохраняет его. Контакт указывается добровольно.": "The forms run in the browser. The site does not send or store their content. Contact details are optional.",
+    "Если ошибка в норме.": "If the error is in a legal norm.",
+    "Укажите статью или пункт, что написано сейчас и как должно быть, со ссылкой на официальный источник. Это позволит проверить правку быстрее.": "Specify the article or clause, what it says now and what it should say, with a link to the official source. This speeds up verification.",
+    "Обращение формируется в браузере и никуда не отправляется автоматически. Кнопка «Открыть канал» открывает публичный список обращений: там можно создать новое, приложив готовый текст. Если аккаунта нет — скопируйте текст и передайте его преподавателю или ответственному за ресурс.": "The report is prepared in the browser and is never sent automatically. The “Open the channel” button opens the public list of reports, where you can create a new one with the prepared text. Without an account, copy the text and give it to your instructor or the resource owner.",
+    "Персональные данные не запрашиваются. Контакт для ответа указывается добровольно и попадает только в текст обращения.": "No personal data is requested. A contact for a reply is optional and appears only in the report text.",
+    "Баллы начисляются за правильные ответы в тестах и ситуациях, достижения — за результаты. По умолчанию ничего не сохраняется; хранение включается вручную и работает только в этом браузере.": "Points are awarded for correct answers in tests and scenarios, achievements for results. Nothing is saved by default; storage is enabled manually and works only in this browser.",
+    "Данные не уходят с устройства.": "Data does not leave the device.",
+    "При включённом сохранении баллы и достижения записываются в локальное хранилище браузера. Их можно в любой момент удалить кнопкой «Сбросить прогресс».": "When saving is on, points and achievements are written to the browser local storage. You can delete them at any time with “Reset progress”.",
+    "Набрано 300 баллов": "300 points earned",
+    "Тест: каждый правильный ответ": "Test: each correct answer",
+    "Тест: результат 80 % и выше": "Test: score 80% or higher",
+    "Ситуация: каждое верное решение": "Scenario: each correct decision",
+    "Пройти тест": "Take a test",
+    "По умолчанию сайт не сохраняет результаты. Если включить сохранение, баллы и достижения будут храниться только в этом браузере (localStorage), не покинут устройство и не будут отправлены на сервер. Отключение удаляет данные.": "By default the site does not save results. If you enable saving, points and achievements are stored only in this browser (localStorage), never leave the device and are not sent to a server. Disabling removes the data.",
+    "Как пользоваться справочником": "How to use the reference",
+    "Старт за пять минут": "Get started in five minutes",
+    "Пять шагов самостоятельной подготовки": "Five steps of self-study",
+    "Карта разделов": "Section map",
+    "Режимы и горячие клавиши": "Modes and keyboard shortcuts",
+    "Что": "What",
+    "Как": "How",
+    "Зачем": "Why",
+    "Если что-то не открывается": "If something does not open",
+    "Начать с ситуации": "Start with a scenario",
+    "Проверить знания": "Test your knowledge",
+    "Материалы преподавателю": "Materials for teachers",
+    "Структура": "Structure",
+    "Версия": "Version",
+    "Дата": "Date",
+    "Что изменилось": "What changed",
+    "Ссылки открываются в новой вкладке. Сайт не отслеживает переходы.": "Links open in a new tab. The site does not track clicks.",
+    "Уровни: Новичок — с 0, Практикант — с 60, Специалист — с 160, Инструктор — с 350, Эксперт — с 600 баллов.": "Levels: Novice from 0, Trainee from 60, Specialist from 160, Instructor from 350, Expert from 600 points.",
+    "Термины и определения": "Terms and definitions",
+    "Поиск термина": "Search a term",
+    "Например: жгут, СЛР, устойчивое положение": "For example: tourniquet, CPR, recovery position",
+    "Все": "All",
+    "Загрузка терминов…": "Loading terms…",
+    "Коротко о частом": "Common questions",
+    "Поиск по вопросам": "Search questions",
+    "Например: жгут, отказ, офлайн": "For example: tourniquet, refusal, offline",
+    "Развернуть все": "Expand all",
+    "Свернуть все": "Collapse all",
+    "Не нашли ответ?": "No answer found?",
+    "Загрузка вопросов…": "Loading questions…",
+    "Методические материалы": "Teaching materials",
+    "Занятие на 45 минут": "45-minute lesson",
+    "Занятие на 90 минут": "90-minute lesson",
+    "Этап": "Stage",
+    "Время": "Time",
+    "Содержание": "Content",
+    "Раздел": "Section",
+    "Контрольные точки": "Checkpoints",
+    "Критерии оценивания ситуации": "Scenario assessment criteria",
+    "Критерий": "Criterion",
+    "2 балла": "2 points",
+    "1 балл": "1 point",
+    "0 баллов": "0 points",
+    "Раздатка: тест с ключом": "Handout: test with answer key",
+    "Тест": "Test",
+    "Действия": "Actions",
+    "Печать теста с ключом": "Print test with key",
+    "Печать плана": "Print plan",
+    "В печатной версии будут вопросы, варианты, отметки верных ответов, пояснения и источники.": "The printout includes questions, options, correct answers, explanations and sources.",
+    "Что можно адаптировать": "What can be adapted",
+    "Загрузка…": "Loading…",
+    "Канал связи": "Feedback channel",
+    "Сообщить об ошибке": "Report an error",
+    "Контакт для ответа (необязательно)": "Contact for a reply (optional)",
+    "Указывайте, только если хотите получить ответ.": "Fill in only if you want a reply.",
+    "Что произошло": "What happened",
+    "Как должно быть": "What it should be",
+    "Сформировать обращение": "Prepare a report",
+    "Открыть канал": "Open the channel",
+    "Предложить материал": "Suggest material",
+    "Что добавить или изменить": "What to add or change",
+    "Контакт (необязательно)": "Contact (optional)",
+    "Сформировать предложение": "Prepare a suggestion",
+    "Оценить ресурс": "Rate the resource",
+    "1. Насколько ресурс полезен": "1. How useful is the resource",
+    "2. Насколько понятны материалы": "2. How clear are the materials",
+    "3. Помог ли ресурс разобраться в порядке действий": "3. Did the resource help you understand the procedure",
+    "Комментарий": "Comment",
+    "Сформировать отчёт": "Prepare a report",
+    "Скопировать": "Copy",
+    "Скачать .txt": "Download .txt",
+    "Как это работает": "How it works",
+    "Определить по текущей странице": "Detect from the current page",
+    "Паспорт": "Passport",
+    "Наименование": "Name",
+    "Тип ресурса": "Resource type",
+    "Назначение": "Purpose",
+    "Целевая аудитория": "Target audience",
+    "Нормативная основа": "Legal basis",
+    "Практическая ценность": "Practical value",
+    "Технологии": "Technologies",
+    "Платформа": "Platform",
+    "Интеграция": "Integration",
+    "Апробация": "Approbation",
+    "Доступ": "Access",
+    "Версия и дата": "Version and date",
+    "Структура и содержание": "Structure and content",
+    "Информационная безопасность и персональные данные": "Information security and personal data",
+    "Ограничения": "Limitations",
+    "Версии": "Versions",
+    "Источники": "Sources",
+    "Паспорт ресурса": "Resource passport",
+    "Уровень": "Level",
+    "Сохранение выключено": "Saving is off",
+    "Сохранение включено": "Saving is on",
+    "Достижения": "Achievements",
+    "Последние начисления": "Recent awards",
+    "Сохранение на устройстве": "Saving on this device",
+    "Сохранять прогресс на этом устройстве": "Save progress on this device",
+    "Сбросить прогресс": "Reset progress",
+    "Как начисляются баллы": "How points are awarded",
+    "Баллы": "Points",
+    "Действие": "Action",
+    "Новичок": "Novice",
+    "Практикант": "Trainee",
+    "Специалист": "Specialist",
+    "Инструктор": "Instructor",
+    "Эксперт": "Expert",
+    "Пока нет записей. Пройдите тест или ситуацию.": "No records yet. Take a test or a scenario.",
+    "Первый шаг": "First step",
+    "Пройден первый тест": "First test completed",
+    "Уверенно": "Confident",
+    "Тест с результатом 80 % и выше": "Test scored 80% or higher",
+    "Без ошибок": "No mistakes",
+    "Тест на 100 %": "Test scored 100%",
+    "Пять из пяти": "Five out of five",
+    "Пройдены все пять тестов": "All five tests completed",
+    "Первый вызов": "First call",
+    "Разобрана первая ситуация": "First scenario completed",
+    "Точно по алгоритму": "Exactly by the algorithm",
+    "Ситуация без ошибок": "Scenario completed without mistakes",
+    "Цепочка пройдена": "Chain completed",
+    "Цепочка из 3–5 этапов без ошибок": "3–5 stage chain completed without mistakes",
+    "Десятка": "Perfect ten",
+    "Разобрано десять ситуаций": "Ten scenarios completed",
+    "Опишите ошибку подробнее — хотя бы одно предложение.": "Describe the error in more detail — at least one sentence.",
+    "Черновик сообщения сформирован ниже. Откроется публичный канал обсуждения — проверьте текст перед отправкой.": "The draft is prepared below. The public discussion channel will open — review the text before posting.",
+    "Опишите предложение подробнее.": "Describe your suggestion in more detail.",
+    "Черновик сформирован. Откроется публичный канал обсуждения.": "The draft is prepared. The public discussion channel will open.",
+    "Отметьте по одному варианту в каждом вопросе.": "Choose one option in each question.",
+    "Отчёт сформирован. Скопируйте его или сохраните в файл и передайте преподавателю — данные никуда не отправляются автоматически.": "The report is ready. Copy it or save it to a file and give it to your instructor — nothing is sent automatically.",
+    "Скопировано в буфер обмена.": "Copied to the clipboard.",
+    "Не удалось скопировать автоматически — выделите текст вручную.": "Could not copy automatically — select the text manually.",
   };
 
   var PLACEHOLDERS = {
@@ -227,6 +381,18 @@
     "feedback.html": "Feedback — First aid",
     "about.html": "About — First aid"
   };
+
+  var CONTENT_RU = {
+    "guide.html": 1,
+    "glossary.html": 1,
+    "faq.html": 1,
+    "teachers.html": 1,
+    "about.html": 1
+  };
+
+  function currentFile() {
+    return (location.pathname.split("/").pop() || "index.html").toLowerCase();
+  }
 
   var origText = new WeakMap();
   var origAttr = new WeakMap();
@@ -352,6 +518,14 @@
     if (m) return m[1] + " min " + m[2] + " s";
     m = /^(\d+)\s+с$/.exec(t);
     if (m) return m[1] + " s";
+    m = /^(\d+)\s+XP\s+·\s+до\s+«(.+)»\s+(\d+)\s+XP$/.exec(t);
+    if (m) { var lv = lookup(m[2]); return m[1] + " XP · to “" + (lv !== null ? lv : m[2]) + "” " + m[3] + " XP"; }
+    m = /^(\d+)\s+XP\s+·\s+максимальный уровень$/.exec(t);
+    if (m) return m[1] + " XP · maximum level";
+    m = /^Показано\s+(\d+)\s+из\s+(\d+)$/.exec(t);
+    if (m) return "Showing " + m[1] + " of " + m[2];
+    m = /^Найдено:\s*(\d+)\.?$/.exec(t);
+    if (m) return "Found: " + m[1] + ".";
     m = /^Пункт\s+([\d.]+)\.\s*(.*)$/.exec(t);
     if (m) { var nt = lookup(m[2]); return "Item " + m[1] + ". " + (nt !== null ? nt : m[2]); }
     m = /^Статья\s+([\d.]+)\.\s*(.*)$/.exec(t);
@@ -408,6 +582,8 @@
   function translateNode(node) {
     var raw = node.nodeValue;
     if (!raw || !normalize(raw)) return;
+    if (getLang() === "en" && CONTENT_RU[currentFile()] && node.parentElement &&
+        node.parentElement.closest("main")) return;
     if (getLang() === "en") {
       if (!origText.has(node)) origText.set(node, raw);
       var out = translateString(raw);
