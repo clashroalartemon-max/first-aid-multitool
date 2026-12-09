@@ -193,6 +193,7 @@
   var origAttr = new WeakMap();
   var origTitle = null;
   var translating = false;
+  var AUTO = {};
 
   function getLang() {
     try {
@@ -236,14 +237,22 @@
     return String(s || "").replace(/\s+/g, " ").trim();
   }
 
+  function lookup(key) {
+    if (Object.prototype.hasOwnProperty.call(DICT, key)) return DICT[key];
+    if (Object.prototype.hasOwnProperty.call(AUTO, key)) return AUTO[key];
+    return null;
+  }
+
   function translateString(raw) {
     var t = normalize(raw);
     if (!t) return raw;
-    if (Object.prototype.hasOwnProperty.call(DICT, t)) return DICT[t];
+    var hit = lookup(t);
+    if (hit !== null) return hit;
     // Хлебные крошки: "/ Раздел" (текстовый узел после ссылки)
     if (t.charAt(0) === "/") {
       var rest = normalize(t.slice(1));
-      if (Object.prototype.hasOwnProperty.call(DICT, rest)) return "/ " + DICT[rest];
+      var rh = lookup(rest);
+      if (rh !== null) return "/ " + rh;
       var mr = /^Часть\s+(\d+)$/.exec(rest);
       if (mr) return "/ Part " + mr[1];
     }
@@ -253,7 +262,8 @@
       var changed = false;
       var mapped = parts.map(function (p) {
         var pp = normalize(p);
-        if (Object.prototype.hasOwnProperty.call(DICT, pp)) { changed = true; return DICT[pp]; }
+        var lh = lookup(pp);
+        if (lh !== null) { changed = true; return lh; }
         return p;
       });
       if (changed) return mapped.join(" / ");
@@ -273,7 +283,42 @@
     if (m) return "Part " + m[1] + " · key rule";
     m = /^Часть\s+(\d+)$/.exec(t);
     if (m) return "Part " + m[1];
+    // Время жгута
+    m = /^Наложен в\s+(\d{1,2}:\d{2})\s*·\s*прошло\s+(.+)$/.exec(t);
+    if (m) return "Applied at " + m[1] + " · " + translateDuration(m[2]) + " elapsed";
+    m = /^(\d+)\s+ч\s+(\d+)\s+мин$/.exec(t);
+    if (m) return m[1] + " h " + m[2] + " min";
+    m = /^(\d+)\s+мин\s+(\d+)\s+с$/.exec(t);
+    if (m) return m[1] + " min " + m[2] + " s";
+    m = /^(\d+)\s+с$/.exec(t);
+    if (m) return m[1] + " s";
+    m = /^Пункт\s+([\d.]+)\.\s*(.*)$/.exec(t);
+    if (m) { var nt = lookup(m[2]); return "Item " + m[1] + ". " + (nt !== null ? nt : m[2]); }
+    m = /^Цикл\s+(\d+):\s*(.*)$/.exec(t);
+    if (m) { var ct = AUTO[m[2]] || DICT[m[2]]; return "Cycle " + m[1] + ": " + (ct || m[2]); }
     return raw;
+  }
+
+  function translateDuration(s) {
+    var m = /^(\d+)\s+ч\s+(\d+)\s+мин$/.exec(s);
+    if (m) return m[1] + " h " + m[2] + " min";
+    m = /^(\d+)\s+мин\s+(\d+)\s+с$/.exec(s);
+    if (m) return m[1] + " min " + m[2] + " s";
+    m = /^(\d+)\s+с$/.exec(s);
+    if (m) return m[1] + " s";
+    return s;
+  }
+
+  function polish(s) {
+    return String(s)
+      .replace(/ФЗ-323/g, "Federal Law No. 323-FZ")
+      .replace(/ФЗ-3(?![0-9])/g, "Federal Law No. 3-FZ")
+      .replace(/СЛР/g, "CPR")
+      .replace(/АНД/g, "AED")
+      .replace(/НПА/g, "legal acts")
+      .replace(/Минздрава/g, "Ministry of Health")
+      .replace(/Порядка №/g, "Procedure No.")
+      .replace(/\s{2,}/g, " ");
   }
 
   function translateNode(node) {
@@ -283,9 +328,10 @@
       if (!origText.has(node)) origText.set(node, raw);
       var out = translateString(raw);
       if (out !== raw) {
+        out = polish(out);
         var lead = raw.match(/^\s*/)[0];
         var tail = raw.match(/\s*$/)[0];
-        node.nodeValue = lead + out + tail;
+        node.nodeValue = lead + out.trim() + tail;
       }
     } else if (origText.has(node)) {
       node.nodeValue = origText.get(node);
@@ -295,25 +341,27 @@
 
   function translateAttrs(el) {
     var ph = el.getAttribute && el.getAttribute("placeholder");
-    if (ph) {
-      if (getLang() === "en") {
-        var store = origAttr.get(el) || {};
-        if (!store.ph) store.ph = ph;
-        origAttr.set(el, store);
-        if (PLACEHOLDERS[normalize(ph)]) el.setAttribute("placeholder", PLACEHOLDERS[normalize(ph)]);
-      } else {
-        var st = origAttr.get(el);
-        if (st && st.ph) {
-          el.setAttribute("placeholder", st.ph);
-          st.ph = null;
-          origAttr.set(el, st);
-        }
+    if (ph && getLang() === "en") {
+      var store = origAttr.get(el) || {};
+      if (!store.ph) store.ph = ph;
+      origAttr.set(el, store);
+      var phKey = normalize(ph);
+      var phOut = PLACEHOLDERS[phKey];
+      if (!phOut) { var lh = lookup(phKey); if (lh !== null) phOut = lh; }
+      if (phOut) el.setAttribute("placeholder", phOut);
+    } else if (ph && getLang() !== "en") {
+      var st = origAttr.get(el);
+      if (st && st.ph) {
+        el.setAttribute("placeholder", st.ph);
+        st.ph = null;
+        origAttr.set(el, st);
       }
     }
     var aria = el.getAttribute && el.getAttribute("aria-label");
     if (aria && getLang() === "en") {
       var a = normalize(aria);
-      if (DICT[a]) el.setAttribute("aria-label", DICT[a]);
+      var ah = lookup(a);
+      if (ah !== null) el.setAttribute("aria-label", ah);
     }
   }
 
@@ -344,12 +392,36 @@
     }
   }
 
+  function rewriteMedia() {
+    var en = getLang() === "en";
+    var imgs = document.querySelectorAll("img[src]");
+    for (var i = 0; i < imgs.length; i++) {
+      var img = imgs[i];
+      var cur = img.getAttribute("src") || "";
+      if (en) {
+        if (cur.indexOf("scenarios/media/") === 0) {
+          img.setAttribute("data-orig-src", cur);
+          img.setAttribute("src", "en/" + cur);
+        }
+      } else {
+        var orig = img.getAttribute("data-orig-src");
+        if (orig) {
+          img.setAttribute("src", orig);
+          img.removeAttribute("data-orig-src");
+        } else if (cur.indexOf("en/scenarios/media/") === 0) {
+          img.setAttribute("src", cur.slice(3));
+        }
+      }
+    }
+  }
+
   function applyLang() {
     var lang = getLang();
     document.documentElement.setAttribute("lang", lang);
     translating = true;
     try {
       walk(document.body);
+      rewriteMedia();
       applyTitle();
     } finally {
       translating = false;
@@ -410,6 +482,7 @@
       translating = true;
       try {
         walk(document.body);
+        rewriteMedia();
         applyTitle();
       } finally {
         translating = false;
@@ -417,10 +490,26 @@
     }, 80);
   }
 
+  function loadI18n(done) {
+    if (window.PP_I18N && typeof window.PP_I18N === "object") {
+      AUTO = window.PP_I18N;
+      done();
+      return;
+    }
+    if (typeof fetch !== "function") { done(); return; }
+    fetch("js/i18n.json", { cache: "force-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && typeof d === "object") AUTO = d; })
+      .catch(function () {})
+      .then(done, done);
+  }
+
   function init() {
     ensureControls();
-    applyLang();
-    applyTheme();
+    loadI18n(function () {
+      applyLang();
+      applyTheme();
+    });
     if (typeof MutationObserver !== "undefined") {
       var mo = new MutationObserver(function (mutations) {
         if (translating) return;
