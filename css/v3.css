@@ -481,3 +481,55 @@ html[data-theme="dark"] .scn-topic{
 html[data-theme="light"] .scn-topic{background:var(--v2-panel-2) !important;border:1px solid var(--v2-line) !important;color:var(--v2-ink-2) !important;border-radius:var(--v2-radius-pill);padding:3px 9px}
 .lvl{display:inline-flex;align-items:center}
 
+
+/* ==========================================================================
+   V3.1 — шапка без переполнения, читаемый текст НПА
+   ========================================================================== */
+.topbar-inner{max-width:1440px !important;width:100%}
+.nav{flex:1 1 auto !important;min-width:0;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:0 0 auto;white-space:nowrap}
+.pp-controls{flex:0 0 auto;margin-left:10px}
+@media (max-width:1600px){
+  .nav a{padding:8px 10px !important;font-size:13.4px !important}
+  .topbar-inner{gap:10px !important}
+}
+@media (max-width:1400px){
+  .nav a{padding:8px 8px !important;font-size:12.8px !important}
+  .search-jump kbd{display:none}
+}
+@media (max-width:1240px){
+  .search-jump{display:none}
+}
+
+/* Текст нормативных актов — как основной текст */
+.npa-body,.npa-body p,.npa-body li,.blk,.blk p,.blk li,.article,.article p,.article li{color:var(--v2-ink-2)}
+.npa-body p,.blk:not(.key) p,.article p{color:var(--v2-ink) !important}
+.blk .lbl{color:var(--v2-accent)}
+
+
+@media (min-width:1600px){
+  .topbar-inner{max-width:1600px !important}
+}
+
+
+/* Гарантия видимости кнопок языка/темы на любой ширине */
+@media (max-width:1620px){
+  .topbar-inner{max-width:100% !important;padding-left:20px;padding-right:20px}
+}
+.topbar-inner{min-width:0}
+.pp-controls{padding-right:2px}
+.nav{overscroll-behavior-x:contain}
+
+
+/* «Кратко о главном»: тёмная подложка и светлый текст в обеих темах */
+.key-points{
+  background:linear-gradient(160deg,#1a2b4d,#101d34) !important;
+  border:1px solid rgba(255,255,255,.10) !important;
+  color:#e8eef7 !important;
+}
+.key-points h3,.key-points h3 *{color:#ffffff !important}
+.key-points li,.key-points p,.key-points b,.key-points strong{color:#e8eef7 !important}
+.key-points a{color:#a9c4ff !important}
+html[data-theme="dark"] .key-points{background:linear-gradient(160deg,#1a2b4d,#101d34) !important}
+
