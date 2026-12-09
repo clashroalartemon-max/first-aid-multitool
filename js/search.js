@@ -14,6 +14,10 @@
   var fFaq = document.getElementById("f-faq");
   var fPages = document.getElementById("f-pages");
 
+  function T(ru, en) {
+    return (window.PP_SETTINGS && window.PP_SETTINGS.getLang && window.PP_SETTINGS.getLang() === "en") ? en : ru;
+  }
+
   var SYN = {
     "искусственное дыхание": ["слр", "вдох"],
     "непрямой массаж": ["компрессия", "слр"],
@@ -240,7 +244,7 @@
     var q = qEl.value.trim();
     if (!q || norm(q).length < 2) {
       resEl.innerHTML = "";
-      statusEl.textContent = "Введите не менее двух символов.";
+      statusEl.textContent = T("Введите не менее двух символов.", "Type at least two characters.");
       return;
     }
     var pool = [];
@@ -280,11 +284,11 @@
 
     if (!scored.length) {
       var hint = suggest(q);
-      resEl.innerHTML = '<div class="notice"><p>По запросу «' + esc(q) +
-        "» ничего не найдено. Попробуйте изменить формулировку или проверьте написание.</p>" +
-        (hint ? '<p>Возможно, вы искали: <a href="' + esc(hint.href) + '">' + esc(hint.title) + "</a>.</p>" : "") +
+      resEl.innerHTML = '<div class="notice"><p>' + T("По запросу «", "Nothing found for “") + esc(q) +
+        T("» ничего не найдено. Попробуйте изменить формулировку или проверьте написание.</p>", "”. Try different wording or check the spelling.</p>") +
+        (hint ? '<p>' + T("Возможно, вы искали: ", "Did you mean: ") + '<a href="' + esc(hint.href) + '">' + esc(hint.title) + "</a>.</p>" : "") +
         "</div>";
-      statusEl.textContent = "Найдено: 0.";
+      statusEl.textContent = T("Найдено: 0.", "Found: 0.");
       return;
     }
 
@@ -292,8 +296,8 @@
     if (exactBest === 0) {
       var hint = suggest(q);
       if (hint) {
-        html += '<div class="notice"><p>Возможно, вы искали: <a href="' + esc(hint.href) + '">' +
-          esc(hint.title) + "</a>. Показаны результаты с учётом близких формулировок.</p></div>";
+        html += '<div class="notice"><p>' + T("Возможно, вы искали: ", "Did you mean: ") + '<a href="' + esc(hint.href) + '">' +
+          esc(hint.title) + "</a>" + T(". Показаны результаты с учётом близких формулировок.</p></div>", ". Results include close wording.</p></div>");
       }
     }
     scored.slice(0, 80).forEach(function (h) {
@@ -302,7 +306,7 @@
         '<div class="sh-ctx">' + snippet(h.item.text, q) + "</div></div>";
     });
     resEl.innerHTML = html;
-    statusEl.textContent = "Найдено: " + scored.length + (scored.length > 80 ? " (показаны первые 80)" : "") + ".";
+    statusEl.textContent = T("Найдено: ", "Found: ") + scored.length + (scored.length > 80 ? T(" (показаны первые 80)", " (first 80 shown)") : "") + ".";
   }
 
   var t;
@@ -316,7 +320,7 @@
 
   loadAll()
     .then(function () {
-      statusEl.textContent = "Введите не менее двух символов.";
+      statusEl.textContent = T("Введите не менее двух символов.", "Type at least two characters.");
       var preset = PP.query("q");
       if (preset) {
         qEl.value = preset;
