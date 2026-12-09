@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="Мужчина упал на площади, вокруг собралось около тридцати человек, кто-то снимает на телефон, советы противоречат друг другу.">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#eef6ff"/><stop offset="1" stop-color="#e0ecfb"/></linearGradient></defs>
+<rect width="1280" height="720" fill="url(#bg)"/>
+<circle cx="1080" cy="140" r="260" fill="#2f6fed" opacity=".08"/>
+<circle cx="200" cy="640" r="220" fill="#2f6fed" opacity=".06"/>
+<rect x="72" y="72" width="1136" height="576" rx="36" fill="#ffffff" opacity=".7"/>
+<rect x="72" y="72" width="1136" height="576" rx="36" fill="none" stroke="#e1e7f4" stroke-width="1.5"/>
+<g transform="translate(150 250)"><g transform="scale(1.0)" fill="none" stroke="#2f6fed" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><circle cx="120" cy="112" r="62" fill="#2f6fed" opacity=".10"/><path d="M52 66 l62 -24 l62 24"/><path d="M68 66 v52 c0 42 22 70 52 86 c30 -16 52 -44 52 -86 v-52"/><path d="M100 112 l16 18 l28 -34"/></g></g>
+<text x="470" y="250" font-family="'PT Sans','Segoe UI',Arial,sans-serif" font-size="15" font-weight="bold" fill="#8792a6" letter-spacing="2">SITUATION</text>
+<text x="470" y="316" font-family="'PT Sans','Segoe UI',Arial,sans-serif" font-size="42" font-weight="bold" fill="#0f172a">Crowd around the victim</text>
+<text x="470" y="372" font-family="'PT Sans','Segoe UI',Arial,sans-serif" font-size="22" fill="#5c6779">Square · evening</text>
+<rect x="470" y="404" width="150" height="42" rx="21" fill="#2f6fed" opacity=".12"/>
+<text x="545" y="432" font-family="'PT Sans','Segoe UI',Arial,sans-serif" font-size="19" font-weight="bold" fill="#2f6fed" text-anchor="middle">Medium</text>
+<text x="470" y="520" font-family="'PT Sans','Segoe UI',Arial,sans-serif" font-size="21" fill="#3b465a">Choose what to do in the first seconds.</text>
+</svg>
