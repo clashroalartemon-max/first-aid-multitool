@@ -37,7 +37,8 @@ html[data-theme="dark"] .hero{
   line-height:1.65;
   max-width:58ch;
 }
-html[data-theme="dark"] .hero p,html[data-theme="dark"] .hero .hero-lead{color:#aeb9d2}
+html[data-theme="dark"] .hero p,html[data-theme="dark"] .hero .hero-lead{color:#c3cde2}
+html[data-theme="dark"] .hero-stats dd{color:#aab6cf}
 .hero .btn-row{margin-top:28px}
 .hero-stats{
   border-top:1px solid var(--v2-line);
