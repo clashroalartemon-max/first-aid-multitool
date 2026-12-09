@@ -5,117 +5,198 @@
   var THEME_KEY = "pp-theme";
   var LANG_KEY = "pp-lang";
 
-  /* Точные русские строки -> английские (интерфейс, навигация, заголовки, кнопки). */
-  var STRING_MAP = [
-    ["Главная", "Home"],
-    ["Нормативные акты", "Legal acts"],
-    ["Нормативные правовые акты", "Regulatory legal acts"],
-    ["Алгоритм первой помощи", "First aid algorithm"],
-    ["Методичка", "Handbook"],
-    ["Проверь себя", "Self-test"],
-    ["Ситуации", "Scenarios"],
-    ["Инструменты", "Tools"],
-    ["Меню", "Menu"],
-    ["Поиск", "Search"],
-    ["Наверх", "Back to top"],
-    ["К содержанию", "Skip to content"],
-    ["Основная навигация", "Main navigation"],
-    ["Поиск по сайту", "Search the site"],
-    ["Разобрать ситуацию", "Open a scenario"],
-    ["Открыть алгоритм", "Open the algorithm"],
-    ["Перейти к методичке", "Open the handbook"],
-    ["Начать тест", "Start test"],
-    ["Пройти цепочку", "Run the chain"],
-    ["К списку ситуаций", "Back to scenarios"],
-    ["Показать все варианты", "Show all options"],
-    ["Начать заново", "Restart"],
-    ["Дальше", "Next"],
-    ["Верное решение", "Correct action"],
-    ["Решение с ошибкой", "Wrong action"],
-    ["Сознание", "Consciousness"],
-    ["Дыхание", "Breathing"],
-    ["Кровотечение", "Bleeding"],
-    ["Источник", "Source"],
-    ["Сбросить", "Reset"],
-    ["Применить", "Apply"],
-    ["Отмена", "Cancel"],
-    ["Результат не сохраняется.", "Results are not saved."],
-    ["Загрузка…", "Loading…"],
-    ["Поиск по ситуациям", "Search scenarios"],
-    ["Все уровни", "All levels"],
-    ["Базовый", "Basic"],
-    ["Средний", "Intermediate"],
-    ["Сложный", "Advanced"],
-    ["Все темы", "All topics"],
-    ["По сложности", "By difficulty"],
-    ["По темам", "By topic"],
-    ["Цепочки", "Chains"],
-    ["из", "of"],
-    ["этапов", "stages"],
-    ["этапа", "stages"],
-    ["этап", "stage"],
-    ["Право и обязанности", "Law and duties"],
-    ["Безопасность на месте", "Scene safety"],
-    ["Вызов скорой и передача", "Calling EMS and handover"],
-    ["Кровотечения", "Bleeding"],
-    ["Реанимация и АНД", "CPR and AED"],
-    ["Удушье и инородное тело", "Choking"],
-    ["Травмы", "Injuries"],
-    ["Ожоги, холод и перегрев", "Burns, cold, heat"],
-    ["Отравления и укусы", "Poisoning and bites"],
-    ["Утопление и острые состояния", "Drowning and acute conditions"],
-    ["Алгоритм", "Algorithm"],
-    ["Тесты", "Tests"],
-    ["Ещё", "More"],
-    ["Сброс", "Reset"],
-    ["Схема", "Diagram"],
-    ["Пошаговый режим", "Step-by-step"],
-    ["Состояния", "States"],
-    ["Назад", "Back"],
-    ["Вперёд", "Forward"],
-    ["Проверить", "Check"],
-    ["Ответить", "Answer"],
-    ["Далее", "Next"],
-    ["Правильно", "Correct"],
-    ["Неверно", "Incorrect"],
-    ["Результат", "Result"],
-    ["Оценка", "Score"],
-    ["Поделиться", "Share"],
-    ["Скопировать", "Copy"],
-    ["Вернуться к списку", "Back to list"],
-    ["Начать", "Start"],
-    ["Продолжить", "Continue"],
-    ["Завершить", "Finish"],
-    ["Попробовать снова", "Try again"],
-    ["Показать ответы", "Show answers"],
-    ["Скрыть ответы", "Hide answers"],
-    ["Следующий вопрос", "Next question"],
-    ["Предыдущий вопрос", "Previous question"],
-    ["Вопрос", "Question"],
-    ["из 5", "of 5"],
-    ["Твой результат", "Your result"],
-    ["Баллов", "points"],
-    ["Разобрать", "Open"],
-    ["Разбор действий", "Actions review"],
-    ["Ход прохождения не сохраняется", "Progress is not saved"],
-    ["Все ситуации собраны в одном файле", "All scenarios are stored in one file"],
-    ["Приложение создано для обучения", "Built for training purposes"],
-    ["Порядок действий, который экономит минуты", "An action plan that saves minutes"],
-    ["Приказ Минздрава России № 220н · с 1 сентября 2024 года", "Russian Ministry of Health Order No. 220n · since 1 September 2024"],
-    ["Справочник первой помощи для сотрудников полиции", "First aid reference for police officers"],
-    ["ситуаций с разбором", "scenarios explained"],
-    ["проверочных тестов", "self-tests"],
-    ["статей методички", "handbook articles"],
-    ["Как устроен банк ситуаций", "How the scenario bank works"],
-    ["Этот сайт не заменяет", "This site does not replace"],
-    ["Первая помощь", "First aid"],
-    ["сотрудникам полиции", "for police officers"],
-  ];
+  /* Русский -> английский. Интерфейс целиком; правовые и учебные тексты
+     остаются на русском (это юридический корпус). */
+  var DICT = {
+    "Главная": "Home",
+    "Нормативные акты": "Legal acts",
+    "Нормативные правовые акты": "Legal acts",
+    "Алгоритм первой помощи": "First aid algorithm",
+    "Алгоритм": "Algorithm",
+    "Методичка": "Handbook",
+    "Проверь себя": "Self-test",
+    "Ситуации": "Scenarios",
+    "Инструменты": "Tools",
+    "Меню": "Menu",
+    "Поиск": "Search",
+    "Наверх": "Back to top",
+    "Перейти к содержанию": "Skip to content",
+    "Основная навигация": "Main navigation",
+    "Поиск по сайту": "Search the site",
+    "Разобрать ситуацию": "Open a scenario",
+    "Открыть алгоритм": "Open the algorithm",
+    "Порядок действий, который": "An action plan that",
+    "экономит минуты": "saves minutes",
+    "Справочник первой помощи для сотрудников полиции: нормы права, алгоритм по Приложению № 2, методичка, 108 ситуаций с разбором каждого решения — включая цепочки из 3–5 этапов — и рабочие инструменты на выезде.": "A first aid reference for police officers: legal norms, the algorithm under Appendix No. 2, the handbook, 108 scenarios with an explanation of every decision — including chains of 3–5 stages — and practical tools for the field.",
+    "ситуаций с разбором": "scenarios explained",
+    "проверочных тестов": "self-tests",
+    "статей методички": "handbook articles",
+    "Оценка обстановки и обеспечение безопасных условий.": "Scene assessment and ensuring safe conditions.",
+    "Обзорный осмотр и временная остановка наружного кровотечения.": "Primary survey and temporary control of external bleeding.",
+    "Определение признаков жизни: сознания и дыхания.": "Checking vital signs: consciousness and breathing.",
+    "Сердечно-легочная реанимация и поддержание проходимости дыхательных путей (подпункты 4.1 и 4.2).": "Cardiopulmonary resuscitation and airway management (clauses 4.1 and 4.2).",
+    "Подробный осмотр и опрос пострадавшего.": "Detailed examination and interview of the casualty.",
+    "Мероприятия первой помощи по характеру повреждения (подпункты 6.1–6.7).": "First aid measures by type of injury (clauses 6.1–6.7).",
+    "Помощь в приеме лекарственных препаратов, назначенных врачом ранее.": "Assistance with taking medicines previously prescribed by a doctor.",
+    "Придание и поддержание оптимального положения тела.": "Placing and maintaining the optimal body position.",
+    "Вызов скорой медицинской помощи, контроль состояния, психологическая поддержка, перемещение и передача пострадавшего.": "Calling EMS, monitoring, psychological support, moving and handover of the casualty.",
+    "Разобрать": "Open",
+    "108 ситуаций": "108 scenarios",
+    "Все ситуации": "All scenarios",
+    "Схема": "Diagram",
+    "Пошаговый режим": "Step-by-step",
+    "Состояния 6.1–6.7": "States 6.1–6.7",
+    "Закрыть": "Close",
+    "Текст Перечня мероприятий": "List of measures",
+    "Как выполнять": "How to perform",
+    "Подпункты": "Sub-items",
+    "Пройденный путь": "Completed path",
+    "Алгоритм завершен": "Algorithm complete",
+    "Действия завершены": "Actions complete",
+    "Важно.": "Note.",
+    "Метроном сердечно-легочной реанимации": "CPR metronome",
+    "Метроном СЛР": "CPR metronome",
+    "Таймер жгута": "Tourniquet timer",
+    "Чек-лист выезда": "Dispatch checklist",
+    "Быстрые шпаргалки": "Quick reference",
+    "110 / мин": "110 / min",
+    "контроль времени": "time control",
+    "Старт": "Start",
+    "Начать": "Start",
+    "Пауза": "Pause",
+    "Сброс": "Reset",
+    "Жгут наложен": "Tourniquet applied",
+    "Отметить заново": "Mark again",
+    "Снять отметки": "Clear marks",
+    "надавливаний": "compressions",
+    "циклов 30:2": "30:2 cycles",
+    "фаза": "phase",
+    "Таймер не запущен": "Timer not started",
+    "Идёт отсчёт": "Counting",
+    "Нажмите «Жгут наложен», чтобы зафиксировать время.": "Press “Tourniquet applied” to record the time.",
+    "Учебные инструменты.": "Training tools.",
+    "Что инструменты не делают.": "What these tools do not do.",
+    "Вопрос": "Question",
+    "из": "of",
+    "Ответить": "Answer",
+    "Дальше": "Next",
+    "К списку ситуаций": "Back to scenarios",
+    "Показать все варианты": "Show all options",
+    "Скрыть варианты": "Hide options",
+    "Начать заново": "Restart",
+    "Разбор действий": "Actions review",
+    "Вся цепочка решений": "Full decision chain",
+    "Что произошло бы в каждом случае": "What each choice would lead to",
+    "Верное решение": "Correct action",
+    "Решение с ошибкой": "Wrong action",
+    "Верно": "Correct",
+    "Ошибка": "Error",
+    "Сознание": "Consciousness",
+    "Дыхание": "Breathing",
+    "Кровотечение": "Bleeding",
+    "Практика": "Practice",
+    "Источник": "Source",
+    "Этап": "Stage",
+    "этап": "stage",
+    "этапа": "stages",
+    "этапов": "stages",
+    "Все уровни": "All levels",
+    "Базовый": "Basic",
+    "Средний": "Intermediate",
+    "Сложный": "Advanced",
+    "Все темы": "All topics",
+    "По сложности": "By difficulty",
+    "По темам": "By topic",
+    "Цепочки": "Chains",
+    "Поиск по ситуациям": "Search scenarios",
+    "Как устроен банк ситуаций": "How the scenario bank works",
+    "О разделе": "About this section",
+    "Разделы": "Sections",
+    "Официальные источники": "Official sources",
+    "Информационный материал. Не заменяет обучение.": "Informational material. Not a substitute for training.",
+    "Сайт ничего не сохраняет.": "The site saves nothing.",
+    "Результат не сохраняется.": "Results are not saved.",
+    "Результат не сохраняется": "Results are not saved",
+    "Об источниках.": "About the sources.",
+    "Как пользоваться схемой.": "How to use the diagram.",
+    "Обязанность сотрудника полиции": "Duties of a police officer",
+    "Что нужно помнить на выезде": "What to remember on scene",
+    "Разделы сайта": "Site sections",
+    "Порядок первой помощи: общая последовательность": "First aid sequence",
+    "Полные тексты норм о первой помощи, размещенные внутри сайта, с навигацией по статьям и пунктам.": "Full texts of first aid rules, with navigation by articles and clauses.",
+    "Кратко о главном": "Key points",
+    "Ключевая норма": "Key rule",
+    "Часть": "Part",
+    "Содержание раздела": "Section contents",
+    "Поиск по нормативным правовым актам": "Search legal acts",
+    "Сбросить": "Clear",
+    "Введите минимум два символа": "Type at least two characters",
+    "Ничего не найдено": "Nothing found",
+    "Раздел, пункт, тема: жгут, судороги, СЛР": "Section, item, topic: tourniquet, seizures, CPR",
+    "Выберите один вариант.": "Choose one option.",
+    "Выберите один или несколько вариантов.": "Choose one or more options.",
+    "Введите ответ: число или слово (фразу).": "Enter the answer: a number or a word (phrase).",
+    "Введите ответ": "Enter the answer",
+    "Тест": "Test",
+    "Начать тест": "Start test",
+    "Проверь себя!": "Test yourself!",
+    "Кровотечение": "Bleeding",
+    "СЛР и АНД": "CPR and AED",
+    "Без сознания, дыхание есть": "Unconscious, breathing",
+    "Судорожный приступ": "Seizure",
+    "Показать ответы": "Show answers",
+    "Скрыть ответы": "Hide answers",
+    "Попробовать снова": "Try again",
+    "Вернуться к списку": "Back to the list",
+    "Ваш результат": "Your result",
+    "Твой результат": "Your result",
+    "Баллов": "Points",
+    "Правильно": "Correct",
+    "Неверно": "Incorrect",
+    "Оценка": "Score",
+    "Результат": "Result",
+    "Безопасность на месте": "Scene safety",
+    "Право и обязанности": "Law and duties",
+    "Вызов скорой и передача": "Calling EMS and handover",
+    "Реанимация и АНД": "CPR and AED",
+    "Удушье и инородное тело": "Choking",
+    "Травмы": "Injuries",
+    "Ожоги, холод и перегрев": "Burns, cold, heat",
+    "Отравления и укусы": "Poisoning and bites",
+    "Утопление и острые состояния": "Drowning and acute conditions",
+    "Методичка для сотрудников": "Handbook",
+    "Статьи методички": "Handbook articles",
+    "110 надавливаний в минуту": "110 compressions per minute",
+    "Темп 110 надавливаний в минуту — середина рекомендуемого диапазона 100–120.": "Rate 110 compressions per minute — the middle of the recommended 100–120 range."
+  };
+
+  var PLACEHOLDERS = {
+    "Поиск по ситуациям": "Search scenarios",
+    "Раздел, пункт, тема: жгут, судороги, СЛР": "Section, item, topic: tourniquet, seizures, CPR",
+    "Введите ответ": "Enter the answer",
+    "Поиск по нормативным правовым актам": "Search legal acts",
+    "Найти термин, статью, пункт": "Find a term, article, clause"
+  };
+
+  var TITLES = {
+    "index.html": "First aid — for police officers",
+    "npa.html": "Legal acts — First aid",
+    "alg.html": "First aid algorithm — First aid",
+    "method.html": "Handbook — First aid",
+    "tests.html": "Self-test — First aid",
+    "scenarios.html": "Scenarios — First aid",
+    "tools.html": "Tools — First aid",
+    "search.html": "Site search — First aid"
+  };
+
+  var origText = new WeakMap();
+  var origAttr = new WeakMap();
+  var origTitle = null;
+  var translating = false;
 
   function getLang() {
     try {
-      var l = localStorage.getItem(LANG_KEY);
-      return l === "en" ? "en" : "ru";
+      return localStorage.getItem(LANG_KEY) === "en" ? "en" : "ru";
     } catch (e) {
       return "ru";
     }
@@ -139,31 +220,100 @@
       document.documentElement.setAttribute("data-theme", t);
       document.documentElement.setAttribute("data-theme-source", t);
     }
-    var btns = document.querySelectorAll("[data-theme-btn]");
-    var lang = getLang();
     var cur = document.documentElement.getAttribute("data-theme");
+    var btns = document.querySelectorAll("[data-theme-btn]");
     for (var i = 0; i < btns.length; i++) {
       var b = btns[i];
-      b.setAttribute("aria-label", cur === "dark" ? "Light theme" : "Dark theme");
-      b.innerHTML = cur === "dark"
-        ? '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>'
-        : '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+      b.setAttribute("aria-label", cur === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      b.innerHTML =
+        cur === "dark"
+          ? '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>'
+          : '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
     }
   }
 
-  function replaceTextEl(el) {
-    var text = el.nodeValue || "";
-    var t = text.trim();
-    if (!t || t.length > 140) return;
-    for (var i = 0; i < STRING_MAP.length; i++) {
-      if (t === STRING_MAP[i][0]) {
-        el.nodeValue = text.replace(t, STRING_MAP[i][1]);
-        return;
+  function normalize(s) {
+    return String(s || "").replace(/\s+/g, " ").trim();
+  }
+
+  function translateString(raw) {
+    var t = normalize(raw);
+    if (!t) return raw;
+    if (Object.prototype.hasOwnProperty.call(DICT, t)) return DICT[t];
+    // Хлебные крошки: "/ Раздел" (текстовый узел после ссылки)
+    if (t.charAt(0) === "/") {
+      var rest = normalize(t.slice(1));
+      if (Object.prototype.hasOwnProperty.call(DICT, rest)) return "/ " + DICT[rest];
+      var mr = /^Часть\s+(\d+)$/.exec(rest);
+      if (mr) return "/ Part " + mr[1];
+    }
+    // Хлебные крошки: "Главная / Раздел"
+    if (t.indexOf(" / ") !== -1) {
+      var parts = t.split(" / ");
+      var changed = false;
+      var mapped = parts.map(function (p) {
+        var pp = normalize(p);
+        if (Object.prototype.hasOwnProperty.call(DICT, pp)) { changed = true; return DICT[pp]; }
+        return p;
+      });
+      if (changed) return mapped.join(" / ");
+    }
+    // Числовые шаблоны
+    var m = /^(\d+)\s+из\s+(\d+)$/.exec(t);
+    if (m) return m[1] + " of " + m[2];
+    m = /^Этап\s+(\d+)\s+из\s+(\d+)(.*)$/.exec(t);
+    if (m) return "Stage " + m[1] + " of " + m[2] + m[3];
+    m = /^Вопрос\s+(\d+)\s+из\s+(\d+)$/.exec(t);
+    if (m) return "Question " + m[1] + " of " + m[2];
+    m = /^Выполнено\s+(\d+)\s+из\s+(\d+)$/.exec(t);
+    if (m) return "Completed " + m[1] + " of " + m[2];
+    m = /^(\d+)\s+(этап|этапа|этапов)$/.exec(t);
+    if (m) return m[1] + " stages";
+    m = /^Часть\s+(\d+)\s*·\s*ключевая норма$/.exec(t);
+    if (m) return "Part " + m[1] + " · key rule";
+    m = /^Часть\s+(\d+)$/.exec(t);
+    if (m) return "Part " + m[1];
+    return raw;
+  }
+
+  function translateNode(node) {
+    var raw = node.nodeValue;
+    if (!raw || !normalize(raw)) return;
+    if (getLang() === "en") {
+      if (!origText.has(node)) origText.set(node, raw);
+      var out = translateString(raw);
+      if (out !== raw) {
+        var lead = raw.match(/^\s*/)[0];
+        var tail = raw.match(/\s*$/)[0];
+        node.nodeValue = lead + out + tail;
       }
-      if (t.indexOf(STRING_MAP[i][0]) === 0 && t.length < 90) {
-        el.nodeValue = text.replace(STRING_MAP[i][0], STRING_MAP[i][1]);
-        return;
+    } else if (origText.has(node)) {
+      node.nodeValue = origText.get(node);
+      origText.delete(node);
+    }
+  }
+
+  function translateAttrs(el) {
+    var ph = el.getAttribute && el.getAttribute("placeholder");
+    if (ph) {
+      if (getLang() === "en") {
+        var store = origAttr.get(el) || {};
+        if (!store.ph) store.ph = ph;
+        origAttr.set(el, store);
+        if (PLACEHOLDERS[normalize(ph)]) el.setAttribute("placeholder", PLACEHOLDERS[normalize(ph)]);
+      } else {
+        var st = origAttr.get(el);
+        if (st && st.ph) {
+          el.setAttribute("placeholder", st.ph);
+          st.ph = null;
+          origAttr.set(el, st);
+        }
       }
+    }
+    var aria = el.getAttribute && el.getAttribute("aria-label");
+    if (aria && getLang() === "en") {
+      var a = normalize(aria);
+      if (DICT[a]) el.setAttribute("aria-label", DICT[a]);
     }
   }
 
@@ -172,10 +322,11 @@
     while (child) {
       var next = child.nextSibling;
       if (child.nodeType === 3) {
-        replaceTextEl(child);
+        translateNode(child);
       } else if (child.nodeType === 1) {
         var tag = child.tagName;
-        if (tag !== "SCRIPT" && tag !== "STYLE" && tag !== "CODE" && tag !== "PRE") {
+        if (tag !== "SCRIPT" && tag !== "STYLE" && tag !== "CODE" && tag !== "PRE" && tag !== "TEXTAREA") {
+          translateAttrs(child);
           walk(child);
         }
       }
@@ -183,23 +334,32 @@
     }
   }
 
+  function applyTitle() {
+    var file = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    if (getLang() === "en") {
+      if (origTitle === null) origTitle = document.title;
+      if (TITLES[file]) document.title = TITLES[file];
+    } else if (origTitle !== null) {
+      document.title = origTitle;
+    }
+  }
+
   function applyLang() {
     var lang = getLang();
     document.documentElement.setAttribute("lang", lang);
-    if (lang === "en") {
+    translating = true;
+    try {
       walk(document.body);
-      document.querySelectorAll("[data-i18n]").forEach(function (el) {
-        var key = el.getAttribute("data-i18n");
-        var d = { home: "Home", scenarios: "Scenarios" };
-        if (d[key]) el.textContent = d[key];
-      });
+      applyTitle();
+    } finally {
+      translating = false;
     }
     var langBtns = document.querySelectorAll("[data-lang-btn]");
     for (var j = 0; j < langBtns.length; j++) {
       langBtns[j].textContent = lang === "en" ? "РУ" : "EN";
       langBtns[j].setAttribute("title", lang === "en" ? "Русский" : "English");
+      langBtns[j].setAttribute("aria-label", lang === "en" ? "Переключить на русский" : "Switch to English");
     }
-    langApplied = true;
   }
 
   function ensureControls() {
@@ -240,21 +400,21 @@
     topbar.appendChild(wrap);
   }
 
-  var translating = false;
   var transTimer = null;
-  var langApplied = false;
 
   function scheduleTranslate() {
     if (transTimer) return;
     transTimer = setTimeout(function () {
       transTimer = null;
+      if (getLang() !== "en") return;
       translating = true;
       try {
-        applyLang();
+        walk(document.body);
+        applyTitle();
       } finally {
         translating = false;
       }
-    }, 60);
+    }, 80);
   }
 
   function init() {
@@ -281,5 +441,5 @@
     init();
   }
 
-  window.PP_SETTINGS = { getLang: getLang, getTheme: getTheme };
+  window.PP_SETTINGS = { getLang: getLang, getTheme: getTheme, applyLang: applyLang };
 })();
