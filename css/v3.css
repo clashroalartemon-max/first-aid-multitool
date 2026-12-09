@@ -584,3 +584,13 @@ html[data-theme="dark"] .checklist li.done{
   background:rgba(20,184,166,.12) !important;border-color:rgba(20,184,166,.35) !important;
 }
 
+
+/* Отмеченные пункты чек-листа в тёмной теме — читаемые */
+html[data-theme="dark"] .checklist li.done{
+  background:linear-gradient(180deg,rgba(20,184,166,.18),rgba(20,184,166,.10)) !important;
+  border-color:rgba(20,184,166,.45) !important;
+}
+html[data-theme="dark"] .checklist li.done span{color:#d9f4ec !important}
+html[data-theme="dark"] .checklist li.done b{color:#ffffff !important}
+html[data-theme="dark"] .checklist li.done input{accent-color:#23d3bf}
+
