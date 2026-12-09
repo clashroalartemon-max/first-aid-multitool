@@ -45,6 +45,14 @@
     return a;
   }
 
+  function scrollToQuizTop() {
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var head = quizPane.querySelector(".quiz-head") || quizPane;
+    var offset = 80;
+    var top = head.getBoundingClientRect().top + window.pageYOffset - offset;
+    window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+  }
+
   function start(file) {
     PP.loadJson("tests/" + file)
       .then(function (test) {
@@ -61,7 +69,7 @@
         listPane.hidden = true;
         quizPane.hidden = false;
         renderQuestion();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        scrollToQuizTop();
       })
       .catch(function (err) {
         PP.renderError(listEl, err);
@@ -164,7 +172,7 @@
     state.qIndex++;
     if (state.qIndex < state.order.length) {
       renderQuestion();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      scrollToQuizTop();
     } else {
       renderResult();
     }
