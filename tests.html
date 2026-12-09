@@ -61,25 +61,7 @@
       <p class="search-meta" id="quiz-meta" aria-live="polite"></p>
       <div id="test-list"><p class="empty">Загрузка списка тестов…</p></div>
 
-      <h2 class="section-title">Как добавить новый тест</h2>
-      <div class="card">
-        <div class="card-body">
-          <p style="margin-top:0">Тест — отдельный файл JSON в папке <code>tests</code>. Чтобы он появился в списке, добавьте строку в индекс <code>tests/index.json</code>:</p>
-          <pre style="background:#f7f9fc;border:1px solid var(--line);border-radius:4px;padding:12px;overflow-x:auto;font-size:13.5px">{ "file": "test-05-moy-test.json", "title": "Название теста", "description": "Короткое описание", "count": 12 }</pre>
-          <p>Поле <code>count</code> необязательно. Структура вопроса:</p>
-          <pre style="background:#f7f9fc;border:1px solid var(--line);border-radius:4px;padding:12px;overflow-x:auto;font-size:13.5px">{
-  "id": "q1",
-  "type": "single | multiple | input",
-  "text": "Текст вопроса",
-  "options": ["Вариант 1", "Вариант 2"],
-  "correct": [0],
-  "explanation": "Пояснение",
-  "source": "приказ 220н, п. 4.1"
-}</pre>
-          <p style="margin-bottom:0">Для типа <code>input</code> поле <code>options</code> не нужно, а в <code>correct</code> перечисляются допустимые ответы: <code>["30", "тридцать"]</code>. Регистр и лишние пробелы не учитываются. Подробнее — в README.md.</p>
-        </div>
-      </div>
-    </section>
+      </section>
 
     <section id="pane-quiz" hidden></section>
   </div>
