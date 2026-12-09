@@ -298,13 +298,13 @@
       { href: "index.html", label: "Главная", d: '<path d="M4 10.5 12 4l8 6.5V20h-5v-5.5H9V20H4z"/>' },
       { href: "alg.html", label: "Алгоритм", d: '<circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.4 6H13a3.5 3.5 0 0 1 0 7H9a3.5 3.5 0 0 0 0 7h6.6"/>' },
       { href: "scenarios.html", label: "Ситуации", d: '<path d="M4 6.5h16M4 12h16M4 17.5h10"/>' },
-      { href: "tests.html", label: "Тесты", d: '<path d="M5 12.5l4 4 10-10"/>' }
+      { href: "tests.html", label: "Тесты", d: '<path d="M5 12.5l4 4 10-10"/>' },
+      { href: "tools.html", label: "Инструменты", d: '<circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/>' }
     ];
     var bar2 = document.createElement("nav");
     bar2.className = "tabbar";
     bar2.setAttribute("aria-label", "Разделы сайта");
-    bar2.innerHTML =
-      tabs
+    bar2.innerHTML = tabs
         .map(function (t) {
           var on = t.href === here;
           return (
@@ -312,22 +312,8 @@
             (on ? ' aria-current="page"' : "") + ">" + icon(t.d) + "<span>" + t.label + "</span></a>"
           );
         })
-        .join("") +
-      '<button type="button" aria-label="Все разделы">' +
-      icon('<circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/>') +
-      "<span>Ещё</span></button>";
+        .join("");
     document.body.appendChild(bar2);
-
-    var moreBtn = bar2.querySelector("button");
-    var navEl = document.getElementById("main-nav");
-    var navToggle = document.querySelector(".nav-toggle");
-    moreBtn.addEventListener("click", function () {
-      if (!navEl) return;
-      var willOpen = !navEl.classList.contains("open");
-      navEl.classList.toggle("open", willOpen);
-      if (navToggle) navToggle.setAttribute("aria-expanded", String(willOpen));
-      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-    });
   }
 
   /* Кнопка «Поиск» в шапке открывает палитру вместо перехода на страницу поиска */
