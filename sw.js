@@ -1,5 +1,5 @@
 /* Офлайн-кэш сайта. Работает только по http(s), в APK не регистрируется. */
-var CACHE = "pp-v4.20";
+var CACHE = "pp-v4.23";
 
 var CORE = [
   "./",
@@ -76,7 +76,7 @@ self.addEventListener("fetch", function (event) {
 
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req, { cache: "no-store" }).then(function (res) {
         var copy = res.clone();
         caches.open(CACHE).then(function (c) { c.put(req, copy); });
         return res;
