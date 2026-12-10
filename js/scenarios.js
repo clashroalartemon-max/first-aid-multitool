@@ -647,6 +647,24 @@
     }
   });
 
+
+  function rerenderForLang() {
+    try {
+      if (state.scenario) {
+        renderScene();
+      } else {
+        renderList();
+      }
+    } catch (e) {}
+  }
+
+  if (typeof MutationObserver !== "undefined") {
+    new MutationObserver(rerenderForLang).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["lang"]
+    });
+  }
+
   PP.loadJson("scenarios/bank.json")
     .then(function (bank) {
       state.bank = bank;
