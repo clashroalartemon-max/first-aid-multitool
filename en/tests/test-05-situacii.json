@@ -1,165 +1,273 @@
 {
   "id": "test-05",
-  "title": "Situations: practical decisions",
+  "title": "Situations: practical solutions",
   "questions": [
     {
       "id": "q1",
       "type": "single",
-      "text": "A man is unconscious after a road accident, and arterial bleeding continues from his thigh. What does the assistance start with?",
+      "level": 2,
+      "text": "A man is unconscious after a traffic accident; arterial bleeding continues at his hip. Where does help begin?",
       "options": [
-        "Checking consciousness and breathing",
-        "Stopping the ongoing external bleeding",
-        "A detailed examination of the head and neck",
-        "Calling the ambulance and waiting for the crew"
+        "With a check of consciousness and breathing",
+        "From stopping ongoing external bleeding",
+        "With a detailed examination of the head and neck",
+        "From calling an ambulance and waiting for a brigade"
       ],
-      "correct": [1],
-      "explanation": "The overview examination and stopping ongoing bleeding are performed before determining signs of life: bleeding poses an immediate threat to life.",
-      "source": "Order 220n, Appendix No. 2, items 2, 3"
+      "correct": [
+        1
+      ],
+      "explanations": [
+        "Checking consciousness and breathing refers to the next stage - determining signs of life (clause 3). While blood is gushing from the thigh, the minutes count: during the checks, the victim can lose up to one and a half liters and die from acute blood loss. To start with this means to violate the priority of measures in step 2 (general examination and stopping bleeding).",
+        "Correct: according to paragraphs. Surveys 2 and 3 are performed first, and ongoing bleeding is stopped until signs of life are determined. Arterial bleeding from the thigh threatens life immediately - stopping it precedes everything else.",
+        "A detailed examination of the head and neck is part of the secondary examination; it is needed after the direct threat to life has been eliminated. If you start with it, bleeding continues and the victim loses consciousness from blood loss before help begins - a typical mistake of incorrect priority.",
+        "An ambulance is called (step 9), but you cannot wait for it without doing anything if arterial bleeding continues: before the brigade arrives, the victim will die. An ambulance is called in parallel - for example, an assistant or a passerby - and the employee immediately stops the bleeding."
+      ],
+      "explanation": "A general examination and stopping of ongoing bleeding are performed until signs of life are determined: the bleeding is immediately life-threatening.",
+      "source": "order 220n, Appendix No. 2, paragraphs. 2, 3"
     },
     {
       "id": "q2",
       "type": "multiple",
-      "text": "What relates to the measures of item 6.7 during a seizure?",
+      "level": 3,
+      "text": "What applies to the measures in paragraph 6.7 during a convulsive attack?",
       "options": [
-        "Not hindering convulsive movements",
-        "Preventing additional head injury",
-        "Prying the teeth open with a spoon to allow air in",
-        "After the seizure, maintaining airway patency",
-        "Restraining the arms and legs until the seizure ends"
+        "Do not interfere with convulsive movements",
+        "Prevent additional head injury",
+        "Open your teeth with a spoon to allow air to enter",
+        "Maintain airway patency after an attack",
+        "Hold your arms and legs until the attack ends"
       ],
-      "correct": [0, 1, 3],
-      "explanation": "Sub-item 6.7 requires not hindering convulsive movements, preventing head injury and, after the seizure, maintaining airway patency. No objects are placed in the mouth, and the limbs are not restrained.",
-      "source": "Order 220n, Appendix No. 2, item 6.7"
+      "correct": [
+        0,
+        1,
+        3
+      ],
+      "explanations": [
+        "Correct: clause 6.7 directly instructs not to interfere with convulsive movements. Holding the body increases the risk of dislocations and fractures and does not affect the attack - the muscles contract regardless of external force.",
+        "That’s right: they place something soft under your head and remove dangerous objects nearby. It is hitting the head on a hard surface during an attack that is the main cause of additional traumatic brain injury.",
+        "Trying to unclench your teeth with an object is an unnecessary and dangerous action, which is not included in clause 6.7. A spoon or pen breaks teeth, injures gums and can get into the respiratory tract; the tongue automatically bites during an attack, and the object does not prevent this. Instead, provide head protection.",
+        "Correct: after an attack, the muscles relax, the tongue and saliva can block breathing - the victim is turned on his side and the mouth is cleaned. This is a direct requirement of clause 6.7.",
+        "It is impossible to hold the limbs: this does not stop the attack, but leads to dislocations of the shoulder joint and fractures. Clause 6.7 requires not to impede movements, but to protect the head."
+      ],
+      "explanation": "Subclause 6.7 requires not to interfere with convulsive movements, prevent head injury and, after an attack, maintain patency of the airway. Objects are not placed in the oral cavity, limbs are not held.",
+      "source": "order 220n, Appendix No. 2, clause 6.7"
     },
     {
       "id": "q3",
       "type": "single",
-      "text": "The person is unconscious but breathing is preserved. What position is the person placed in?",
+      "level": 2,
+      "text": "The person is unconscious, breathing is preserved. What position is he given?",
       "options": [
-        "On the back with the legs raised",
-        "The recovery position",
-        "Sitting with the torso bent forward",
-        "On the stomach, face down"
+        "On your back with legs raised",
+        "Stable side position",
+        "Sitting forward",
+        "On your stomach face down"
       ],
-      "correct": [1],
-      "explanation": "If breathing is present and consciousness is absent, sub-item 4.2 is performed: the recovery position, and if that is impossible — tilting the head back with the chin lifted.",
-      "source": "Order 220n, Appendix No. 2, item 4.2"
+      "correct": [
+        1
+      ],
+      "explanations": [
+        "The supine position with legs elevated is used in case of fainting in a person with preserved consciousness. In the absence of consciousness, it is dangerous: the tongue, vomit and saliva flow freely into the respiratory tract, which leads to asphyxia. The condition of clause 4.2 has been violated - ensuring airway patency.",
+        "Correct: according to paragraph 4.2, with preserved breathing and lack of consciousness, the victim is placed in a stable lateral position, and if this is not possible, the head is thrown back with the chin raised. In this position, the airways remain patent and fluid drains out.",
+        "It is impossible to put a person unconscious: he cannot support his head and torso, he collapses and may fall on his back or fall. Leaning forward does not protect the airway, and sitting unconscious is physically impossible - this is an incorrect assessment of the condition.",
+        "The face-down position on the stomach blocks the nose and mouth and makes breathing difficult, and if vomiting increases the risk of aspiration. This is not a stable lateral position: the head is not abducted, the airway is not protected."
+      ],
+      "explanation": "If there is breathing and there is no consciousness, subparagraph 4.2 is performed: a stable lateral position, and if this is not possible, tilt the head back with the chin raised.",
+      "source": "order 220n, Appendix No. 2, clause 4.2"
     },
     {
       "id": "q4",
       "type": "single",
-      "text": "A victim in a gas-filled apartment is unconscious and not breathing. What does the officer do before entering the premises?",
+      "level": 2,
+      "text": "The victim in the gas-filled apartment is unconscious and not breathing. What does the employee do before entering the premises?",
       "options": [
-        "Nothing, assistance begins immediately after entering",
-        "Shuts off the gas, ensures air inflow, calls the gas service and the ambulance, and arranges respiratory protection",
-        "Only opens a window and enters without protection",
-        "Breaks down the door and carries the victim out"
+        "Nothing, help starts immediately after logging in",
+        "Turns off the gas, ensures air flow, calls the gas service and ambulance, organizes respiratory protection",
+        "Opens only the window and enters without protection",
+        "Knocks down the door and carries out the victim"
       ],
-      "correct": [1],
-      "explanation": "First aid is provided when there are no threatening factors. Entering a gas-filled premises without respiratory protection is dangerous for the officer.",
-      "source": "Order 220n, Appendix No. 2, item 1; item 4 of the Procedure"
+      "correct": [
+        1
+      ],
+      "explanations": [
+        "Clause 1 prohibits providing assistance in the presence of threatening factors without eliminating them. Without turning off the gas and respiratory protection, the employee himself loses consciousness after a few breaths and becomes the second victim; help will not begin at all.",
+        "Correct: first they eliminate the threatening factor - turn off the gas, provide air flow, call the gas service and an ambulance, and only enter the room wearing respiratory protection. Point 4 requires not to expose yourself to danger.",
+        "One window is not enough: the gas concentration in the room decreases slowly, and without respiratory protection, entry is dangerous. This is almost the correct sequence with one error - gas shutoff and breathing protection were missed.",
+        "Knocking down the door and entering without protection is a gross violation: the employee inhales the gas and loses consciousness at the threshold, the victim is left without help. First, the cause is eliminated - gas and air access."
+      ],
+      "explanation": "First aid is provided in the absence of threatening factors. Entering a gas-contaminated room without respiratory protection is dangerous for an employee.",
+      "source": "order 220n, Appendix No. 2, clause 1; clause 4 of the Order"
     },
     {
       "id": "q5",
       "type": "multiple",
-      "text": "What is part of calling the ambulance under item 9 of the List?",
+      "level": 2,
+      "text": "What is included in calling an ambulance under item 9 of the List?",
       "options": [
-        "Reporting the scene location and the number of victims",
-        "Describing the nature of the injuries and the condition",
-        "Making an accurate diagnosis",
-        "Monitoring the victim's condition until the crew arrives",
-        "Handing the victim over to the crew with a description of the measures performed"
+        "Reporting the location of the incident and the number of victims",
+        "Description of the nature of damage and condition",
+        "Accurate diagnosis",
+        "Monitoring the condition of the victim before the arrival of the team",
+        "Transfer of the victim to the brigade with a description of the measures taken"
       ],
-      "correct": [0, 1, 3, 4],
-      "explanation": "Item 9 includes calling the ambulance, monitoring the condition, psychological support, moving and handing the victim over. The officer does not make a diagnosis.",
-      "source": "Order 220n, Appendix No. 2, item 9"
+      "correct": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "explanations": [
+        "Correct: clause 9 directly requires the address of the scene of the incident and the number of victims to be reported - without this, the dispatcher will not identify the crew and will not find the address.",
+        "Correct: they report what happened and what condition the person is in. This helps the team get the right equipment; no diagnosis is made.",
+        "Diagnosis is the competence of a medical professional; The employee does not put it in and does not report it in the call. An attempt to name a diagnosis replaces the description of the condition and can send the team on the wrong track - the condition of clause 9 “description of the condition” has been violated.",
+        "Correct: before the team arrives, the employee monitors the condition - breathing, consciousness, bleeding - and if it worsens, repeats the measures. Without this, the deterioration goes unnoticed.",
+        "Correct: upon transfer, the team is informed of the circumstances, the measures performed and their time - including the time of applying the tourniquet. This is a direct requirement of clause 9."
+      ],
+      "explanation": "Point 9 includes calling an ambulance, monitoring the condition, psychological support, moving and transferring the victim. The employee does not make a diagnosis.",
+      "source": "order 220n, Appendix No. 2, clause 9"
     },
     {
       "id": "q6",
       "type": "single",
-      "text": "A person has fallen through the ice, has been extracted, and is not breathing. What does resuscitation start with?",
+      "level": 3,
+      "text": "The man fell through the ice, was pulled out, no breathing. Where does resuscitation begin?",
       "options": [
-        "Removing water from the lungs by pressing on the abdomen",
-        "Five rescue breaths, then 30:2 cycles",
-        "Chest compressions without rescue breaths",
-        "Rubbing the body to warm it"
+        "By removing water from the lungs by pressing on the abdomen",
+        "With five artificial breaths, then cycles 30:2",
+        "With indirect cardiac massage without breaths",
+        "Rubbing the body to warm it up"
       ],
-      "correct": [1],
-      "explanation": "In drowning, resuscitation begins with rescue breaths (in the methodological recommendations, five breaths), then proceeds to 30:2 cycles. Attempts to \"pour the water out\" waste time.",
-      "source": "Order 220n, Appendix No. 2, item 4.1; methodological recommendations on first aid in drowning"
+      "correct": [
+        1
+      ],
+      "explanations": [
+        "Squeezing water out of the lungs by pressing on the stomach does not work: the water in the alveoli does not pour out like from a vessel, and time is running out. Each pause delays the start of breaths, and in drowning, it is the oxygen deficiency that is primary—the requirement to start with artificial breaths is violated.",
+        "Correct: in drowning, the cause of arrest is oxygen deprivation, so resuscitation begins with five artificial breaths, and then proceeds to cycles of 30:2.",
+        "Starting with indirect massage without breaths during drowning is the wrong priority: the blood is not saturated with oxygen, and pressure alone will not restore breathing. Inhalations provide the first oxygen and stretch the lungs.",
+        "Rubbing the body to warm it up is almost the right action for hypothermia, but in the absence of breathing it does not replace resuscitation. While the employee is rubbing, the victim's brain does not receive oxygen, and the chances of survival drop."
+      ],
+      "explanation": "In case of drowning, resuscitation begins with artificial breaths (in the methodological recommendations - five breaths), then proceeds to cycles of 30:2. Attempts to “pour out the water” take time.",
+      "source": "order 220n, Appendix No. 2, clause 4.1; guidelines for first aid for drowning"
     },
     {
       "id": "q7",
       "type": "single",
-      "text": "The victim is hypothermic and confused. Which action is unacceptable?",
+      "level": 2,
+      "text": "The victim is hypothermic, consciousness is confused. What action is unacceptable?",
       "options": [
-        "Moving the person into a warm room",
-        "Taking off wet clothing and covering the person",
-        "Rubbing the limbs with snow",
-        "Calling the ambulance"
+        "Move to a warm room",
+        "Remove wet clothes and cover",
+        "Rub your limbs with snow",
+        "Call an ambulance"
       ],
-      "correct": [2],
-      "explanation": "Rubbing with snow damages chilled skin and increases heat loss. Sub-item 6.4 provides for thermal insulation and warming.",
-      "source": "Order 220n, Appendix No. 2, item 6.4"
+      "correct": [
+        2
+      ],
+      "explanations": [
+        "Transferring to a warm room is the correct action: further cooling stops, which is provided for in clause 6.4 (thermal insulation and warming).",
+        "Taking off wet clothes and covering them is the right thing to do: wet fabric conducts heat tens of times faster and speeds up cooling. This is a direct requirement of clause 6.4.",
+        "It is true that this is unacceptable: snow damages the cooled skin, and rubbing dilates the superficial vessels and increases the loss of heat from deep in the body. It is especially dangerous in case of confusion - a sign of severe hypothermia, when heart rhythm disturbances are possible. According to clause 6.4, thermal insulation and passive warming are needed, not rubbing.",
+        "Calling an ambulance is mandatory: confusion is a sign of severe hypothermia, this condition requires medical attention. Missing a call means leaving the victim unattended."
+      ],
+      "explanation": "Rubbing with snow damages chilled skin and increases heat loss. According to subclause 6.4, thermal insulation and warming are carried out.",
+      "source": "order 220n, Appendix No. 2, clause 6.4"
     },
     {
       "id": "q8",
       "type": "multiple",
-      "text": "Bleeding from the forearm has not been stopped by a pressure bandage. Which actions are correct?",
+      "level": 2,
+      "text": "The bleeding from the forearm was not stopped by a pressure bandage. Which actions are correct?",
       "options": [
-        "Apply a haemostatic tourniquet above the wound",
-        "Record the time the tourniquet was applied",
-        "Remove the bandage and wash the wound with water",
-        "Call the ambulance",
-        "Loosen the tourniquet after five minutes as a check"
+        "Apply a hemostatic tourniquet above the wound",
+        "Record the tourniquet application time",
+        "Remove the bandage and rinse the wound with water",
+        "Call an ambulance",
+        "Loosen the tourniquet after five minutes to check"
       ],
-      "correct": [0, 1, 3],
-      "explanation": "If the pressure bandage is ineffective, a tourniquet is applied above the wound and the time is recorded. The bandage is not removed, and the tourniquet is not loosened as a check.",
-      "source": "Order 220n, Appendix No. 2, item 2"
+      "correct": [
+        0,
+        1,
+        3
+      ],
+      "explanations": [
+        "Correct: if the pressure bandage does not stop the bleeding, a tourniquet is applied above the wound along the blood flow - step 2. The bandage is left on the wound.",
+        "Correct: the time of application of the tourniquet is recorded on a note or on the body - without this it is impossible to assess the duration of the compression and correctly convey the information to the team (point 9).",
+        "You cannot remove the bandage and wash the wound with water: water is unsterile, it washes away the clot and resumes bleeding. This is an unnecessary action that negates the blood stop that has already been performed and opens the way for infection.",
+        "Correct: in case of unstoppable bleeding that requires a tourniquet, calling an ambulance is mandatory - the victim needs medical attention.",
+        "You cannot loosen the tourniquet to check: this will renew the bleeding and lose the blood that has already stopped. Only a medical professional can remove or loosen the tourniquet - the employee only records the time."
+      ],
+      "explanation": "If the pressure bandage is ineffective, apply a tourniquet above the wound and record the time. The bandage is not removed and the tourniquet is not loosened for inspection.",
+      "source": "order 220n, Appendix No. 2, clause 2"
     },
     {
       "id": "q9",
       "type": "input",
-      "text": "How many compressions are performed in a cardiopulmonary resuscitation cycle before two rescue breaths? Enter a number.",
-      "correct": ["30", "thirty"],
+      "level": 1,
+      "text": "How many compressions are given in a CPR cycle before two breaths? Enter a number.",
+      "correct": [
+        "30",
+        "thirty"
+      ],
       "explanation": "The resuscitation cycle is 30 compressions and 2 breaths.",
-      "source": "Order 220n, Appendix No. 2, item 4.1"
+      "source": "order 220n, Appendix No. 2, clause 4.1"
     },
     {
       "id": "q10",
       "type": "input",
-      "text": "How many rescue breaths are given at the beginning of resuscitation in drowning? Enter a number.",
-      "correct": ["5", "five"],
-      "explanation": "In drowning, resuscitation begins with five rescue breaths, then proceeds to 30:2 cycles.",
-      "source": "methodological recommendations on first aid in drowning"
+      "level": 2,
+      "text": "How many breaths are taken at the beginning of resuscitation for drowning? Enter a number.",
+      "correct": [
+        "5",
+        "five"
+      ],
+      "explanation": "In case of drowning, resuscitation begins with five artificial breaths, then proceeds to cycles of 30:2.",
+      "source": "guidelines for first aid for drowning"
     },
     {
       "id": "q11",
       "type": "single",
-      "text": "A teenager is unconscious after a seizure and is breathing. What is done first?",
+      "level": 2,
+      "text": "A teenager is unconscious after an attack, breathing. What do they do first?",
       "options": [
-        "Give water to bring the person round",
-        "Place the person in the recovery position and clear the mouth",
-        "Seat the person and hold them upright",
-        "Wait for the person to regain consciousness on their own"
+        "They give him water to help him come to his senses.",
+        "Gives a stable lateral position and cleanses the oral cavity",
+        "Placed and held in a sitting position",
+        "Waiting for him to regain consciousness"
       ],
-      "correct": [1],
-      "explanation": "After a seizure, airway patency is ensured, including by placing the victim in the recovery position. A person who is unconscious must not be given anything to drink.",
-      "source": "Order 220n, Appendix No. 2, items 6.7, 4.2"
+      "correct": [
+        1
+      ],
+      "explanations": [
+        "It is impossible to give water to an unconscious person: there is no swallowing reflex, and water enters the respiratory tract - there is a risk of aspiration and asphyxia. Water does not bring a person out of an attack, but creates a new threat.",
+        "Correct: after an attack, the muscles are relaxed, the tongue and saliva can block breathing. A stable lateral position (clause 4.2) and cleansing the oral cavity (clause 6.7) ensure patency of the airways.",
+        "Sitting and holding in a sitting position is an incorrect assessment of the state: an unconscious person does not hold his torso, when the tongue is retracted, bending forward does not help, and holding it prevents him from turning him on his side.",
+        "Passive waiting is almost the correct expectant tactic when breathing is maintained, but the main measure is missed: protecting the respiratory tract. During the wait, the tongue may sink and cause asphyxia against the background of preserved breathing."
+      ],
+      "explanation": "After an attack, ensure patency of the airways, including by imparting a stable lateral position. You cannot give water to an unconscious person.",
+      "source": "order 220n, Appendix No. 2, paragraphs. 6.7, 4.2"
     },
     {
       "id": "q12",
       "type": "single",
-      "text": "The ambulance crew has arrived. What does the officer tell the doctors?",
+      "level": 1,
+      "text": "The ambulance team arrived. What does the employee tell the doctors?",
       "options": [
-        "Only the address of the scene",
-        "What happened, which measures were performed and the time the tourniquet was applied",
-        "Their own assumptions about the diagnosis instead of a description of the condition",
-        "Nothing, if the victim is conscious"
+        "Incident address only",
+        "What happened, what measures were performed and the time of application of the tourniquet",
+        "Your assumptions about the diagnosis instead of describing the condition",
+        "Nothing if the victim is conscious"
       ],
-      "correct": [1],
-      "explanation": "Item 9 includes handing the victim over to the crew: the circumstances, the measures performed and their time are reported, including the time the tourniquet was applied.",
-      "source": "Order 220n, Appendix No. 2, item 9"
+      "correct": [
+        1
+      ],
+      "explanations": [
+        "The doctors already know the address - they came to it. One address is not enough: without information about the activities and the time of their implementation, the team will not be able to continue assistance without losing information, and the condition of clause 9 “transfer of the victim” is not fulfilled.",
+        "Correct: paragraph 9 requires the victim to be transferred to the brigade with a description of the circumstances, the measures taken and their time, including the time of application of the tourniquet. This is critical for assessing ischemia and further management.",
+        "The diagnosis is made by doctors; The employee’s assumptions replace the description of the condition and can lead the team astray. In addition, the measures taken and the time of application of the tourniquet are not transmitted - the condition of clause 9 has been violated.",
+        "It is impossible to remain silent even if the victim is conscious: doctors care about the circumstances, the measures taken and the time the tourniquet was applied. Consciousness does not cancel data transmission - otherwise the harness may remain unaccounted for."
+      ],
+      "explanation": "Point 9 includes the transfer of the victim to the team: they report the circumstances, the measures taken and their time, including the time of application of the tourniquet.",
+      "source": "order 220n, Appendix No. 2, clause 9"
     }
   ]
 }

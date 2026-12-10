@@ -5,141 +5,278 @@
     {
       "id": "q1",
       "type": "single",
-      "text": "How much time is allowed for assessing the victim's breathing?",
-      "options": ["10 seconds", "30 seconds", "1 minute", "5 seconds"],
-      "correct": [0],
-      "explanation": "Breathing is assessed for 10 seconds using hearing, sight and touch. One should not spend longer — if there is no breathing, resuscitation starts immediately.",
-      "source": "Order 220n, Appendix No. 2, item 3"
+      "level": 1,
+      "text": "How much time is allowed to assess the victim's breathing?",
+      "options": [
+        "10 seconds",
+        "30 seconds",
+        "1 minute",
+        "5 seconds"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Breathing is assessed within 10 seconds by hearing, vision and touch. You should not delay any longer - if there is no breathing, resuscitation begins immediately.",
+      "explanations": [
+        "Correct: 10 seconds are allotted to assess breathing; During this time, normal breathing is heard, visible and felt, and the absence of breathing already means stopping and requires immediate CPR.",
+        "Incorrect: 30 seconds is the time of one full cycle of resuscitation (30 compressions), and not an assessment of breathing. Half a minute is spent on delay without compressions: critical seconds are lost.",
+        "Incorrect: in a minute the one who is still breathing no longer breathes; so much time is not given for assessment. A minute of passive waiting reduces the victim's chances of survival by about 10%.",
+        "Incorrect: 5 seconds is too short to confidently hear, see and feel breathing, especially shallow breathing. You may mistakenly decide that the victim is not breathing and begin unnecessary resuscitation."
+      ],
+      "source": "order 220n, Appendix No. 2, clause 3"
     },
     {
       "id": "q2",
       "type": "single",
-      "text": "What is the ratio of compressions to breaths in cardiopulmonary resuscitation of an adult?",
-      "options": ["30 compressions and 2 breaths", "15 compressions and 2 breaths", "5 compressions and 1 breath", "10 compressions and 2 breaths"],
-      "correct": [0],
-      "explanation": "The resuscitation cycle for an adult is 30 compressions and 2 rescue breaths.",
-      "source": "Order 220n, Appendix No. 2, item 4.1"
+      "level": 1,
+      "text": "What is the ratio of compressions to breaths during CPR in an adult?",
+      "options": [
+        "30 compressions and 2 breaths",
+        "15 compressions and 2 breaths",
+        "5 compressions and 1 breath",
+        "10 compressions and 2 breaths"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The resuscitation cycle for an adult is 30 compressions and 2 breaths of artificial respiration.",
+      "explanations": [
+        "Correct: for an adult, the cycle is 30 compressions and 2 breaths; This proportion allows for more passive blood flow while you are not wasting time on inhalations.",
+        "Incorrect: 15:2 is the “child” ratio (for CPR in children with one and two resuscitators). For an adult, stopping to breathe too often reduces perfusion.",
+        "Incorrect: 5:1 is an outdated scheme according to the instructions for AED simulators of previous years. In it, compression takes too little time, the pressure drops, and there are more breaths in the cycle than required.",
+        "Incorrect: 10:2 - seems to be true, but there is no such standard. Ten compressions deliver too little blood to the brain before you have to stop for breaths."
+      ],
+      "source": "order 220n, Appendix No. 2, clause 4.1"
     },
     {
       "id": "q3",
       "type": "single",
+      "level": 2,
       "text": "What is the depth of chest compressions when resuscitating an adult?",
-      "options": ["5–6 cm", "1–2 cm", "8–10 cm", "3–4 cm"],
-      "correct": [0],
-      "explanation": "Compressions are performed to a depth of 5–6 cm at a rate of 100–120 per minute, with the arms straight at the elbows.",
-      "source": "Order 220n, Appendix No. 2, item 4.1 (technique)"
+      "options": [
+        "5–6 cm",
+        "1–2 cm",
+        "8–10 cm",
+        "3–4 cm"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Pressures are performed to a depth of 5–6 cm with a frequency of 100–120 per minute, with the arms straightened at the elbows.",
+      "explanations": [
+        "Correct: 5–6 cm is the optimal depth; it is large enough to create a pumping effect without destroying the ribs and sternum of an average-sized adult.",
+        "Incorrect: 1–2 cm is the depth at which the heart is almost not compressed and blood is not pushed out. Compressions are ineffective; the victim is essentially left without blood circulation.",
+        "Incorrect: 8–10 cm is dangerous - deeper than necessary. The ribs and sternum are broken, “flapping” of the chest, damage to the lungs and heart is possible; this dramatically reduces the chances of survival.",
+        "Incorrect: 3–4 cm is not enough for an adult - this happens when leaning on bent arms or a soft surface. The pressure goes into deflection, efficiency drops."
+      ],
+      "source": "order 220n, Appendix No. 2, clause 4.1 (technique)"
     },
     {
       "id": "q4",
       "type": "single",
-      "text": "On what surface is the victim placed for cardiopulmonary resuscitation?",
-      "options": ["On a firm, level surface", "On a soft bed", "On a stretcher with a soft mattress", "On the rescuer's knees"],
-      "correct": [0],
-      "explanation": "Sub-item 4.1 expressly requires resuscitation to be performed on a firm, level surface: on a soft one, part of the force is absorbed by the sag.",
-      "source": "Order 220n, Appendix No. 2, item 4.1"
+      "level": 1,
+      "text": "What surface is the victim placed on to perform cardiopulmonary resuscitation?",
+      "options": [
+        "On a hard, flat surface",
+        "On a soft bed",
+        "On a stretcher with soft bedding",
+        "On the Reanimator's Knees"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Subclause 4.1 directly requires resuscitation on a hard, flat surface: on a soft surface, part of the effort is spent on deflection.",
+      "explanations": [
+        "Correct: on a hard, flat surface (floor, ground, hard stretcher), the force is completely transferred to the chest, and the depth of compression is maintained.",
+        "Incorrect: on a soft bed, the mattress sags - part of the force is spent on subsidence, the effective depth decreases, and the back “floats” and compression shifts.",
+        "Incorrect: Soft bedding makes the stretcher pliable and unstable. If only a soft stretcher is at hand, it is better to lower the victim onto hard ground.",
+        "Incorrect: it is impossible to provide a right angle and even support on the knees; the figure sways, the compressions are shallow and inaccurate, and the resuscitator quickly gets tired."
+      ],
+      "source": "order 220n, Appendix No. 2, clause 4.1"
     },
     {
       "id": "q5",
       "type": "multiple",
-      "text": "In which cases may cardiopulmonary resuscitation be discontinued?",
+      "level": 3,
+      "text": "In what cases can cardiopulmonary resuscitation be stopped?",
       "options": [
-        "The appearance of clear signs of life in the victim",
-        "The arrival of the ambulance crew",
-        "The impossibility of continuing due to physical fatigue",
-        "The arrival of a traffic police officer",
-        "Ten minutes elapsed since the start of resuscitation"
+        "The appearance of obvious signs of life in the victim",
+        "Arrival of the ambulance team",
+        "Inability to continue due to physical fatigue",
+        "Arrival of the traffic police officer",
+        "End of 10 minutes from the start of resuscitation"
       ],
-      "correct": [0, 1, 2],
-      "explanation": "Resuscitation is discontinued when signs of life appear, the ambulance crew arrives, or continuation is physically impossible. There is no fixed 10-minute limit.",
-      "source": "Order 220n, Appendix No. 2, item 4.1"
+      "correct": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Resuscitation is stopped when signs of life appear, an ambulance arrives, or when it is physically impossible to continue. There is no fixed time limit of 10 minutes.",
+      "explanations": [
+        "Correct: the appearance of obvious signs of life (breathing, movement, coughing) is a reason to stop CPR and observe the victim until paramedics arrive.",
+        "Correct: the arrival of an ambulance is the basis to transfer the victim to doctors, who will continue resuscitation or decide to stop.",
+        "Correct: physical inability to continue (exhaustion) is a legitimate reason. If you have a partner, he should relieve you and not abandon the victim.",
+        "Incorrect: The traffic police officer is not a medical professional and does not make the decision to stop CPR. This is not a basis in any standard.",
+        "Incorrect: There is no fixed “10 minutes” time limit. Resuscitation is not stopped according to a timer - only due to signs of life, the arrival of doctors, or the physical impossibility of continuing."
+      ],
+      "source": "order 220n, Appendix No. 2, clause 4.1"
     },
     {
       "id": "q6",
       "type": "single",
-      "text": "What is checked when determining signs of life under Procedure No. 220n?",
-      "options": ["Consciousness and breathing", "Pulse and blood pressure", "Body temperature", "Pupillary reaction"],
-      "correct": [0],
-      "explanation": "Only consciousness and breathing are checked. The pulse is not checked: absence of breathing is treated as cardiac arrest.",
-      "source": "Order 220n, Appendix No. 2, item 3"
+      "level": 2,
+      "text": "What is checked when determining signs of life according to Order No. 220n?",
+      "options": [
+        "Consciousness and breathing",
+        "Pulse and pressure",
+        "Body temperature",
+        "Pupil reaction"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Only consciousness and breathing are tested. The pulse is not checked: lack of breathing is equivalent to circulatory arrest.",
+      "explanations": [
+        "Correct: the algorithm requires an assessment of consciousness and breathing. If there is no breathing, perform CPR immediately, without checking whether there is a pulse.",
+        "Incorrect: checking pulse and blood pressure is not for this algorithm. Finding a pulse on the carotid artery by a layperson is time-consuming and often erroneous; lack of breathing is enough.",
+        "Incorrect: body temperature is not a sign of life according to this algorithm; her assessment distracts from resuscitation.",
+        "Incorrect: Pupil reaction is an outdated and unreliable criterion; it is not included in the standard and the search for a reaction to light should not delay the start of CPR."
+      ],
+      "source": "order 220n, Appendix No. 2, clause 3"
     },
     {
       "id": "q7",
       "type": "single",
-      "text": "Where is the heel of the hand placed during chest compressions?",
+      "level": 2,
+      "text": "Where is the base of the palm located during chest compressions?",
       "options": [
-        "On the centre of the chest",
-        "On the left edge of the sternum by the armpit",
+        "At the center of the chest",
+        "On the left edge of the sternum near the armpit",
         "On the upper abdomen",
         "On the lower third of the neck"
       ],
-      "correct": [0],
-      "explanation": "The heel of the hand is placed on the centre of the chest, the second hand on top, the fingers interlocked, the arms straight at the elbows.",
-      "source": "Order 220n, Appendix No. 2, item 4.1 (technique)"
+      "correct": [
+        0
+      ],
+      "explanation": "The base of the palm is located in the center of the chest, the second hand is on top, the fingers are clasped, the arms are straightened at the elbows.",
+      "explanations": [
+        "Correct: the point of application is the center of the chest (lower half of the sternum); the second hand is on top, fingers clasped, body weight goes straight down.",
+        "Incorrect: The shift to the left side and armpit does not compress the heart properly and breaks the ribs on the side; efficiency decreases and injuries increase.",
+        "Incorrect: Compressions on the upper abdomen damage the liver and stomach and do not promote blood flow; It is also possible for the contents of the stomach to be released into the respiratory tract.",
+        "Incorrect: pressing on the lower third of the neck is a gross mistake: mechanical compression of the trachea and large vessels, you cannot move the sternum. This cannot be done under any circumstances."
+      ],
+      "source": "order 220n, Appendix No. 2, clause 4.1 (technique)"
     },
     {
       "id": "q8",
       "type": "input",
-      "text": "At what rate are chest compressions performed (number per minute)?",
-      "correct": ["100-120", "100–120", "100 120", "100-120 per minute", "120"],
-      "explanation": "The rate of compressions is 100–120 per minute. This is the optimal pace for maintaining blood circulation.",
-      "source": "Order 220n, Appendix No. 2, item 4.1 (technique)"
+      "level": 2,
+      "text": "How often are chest compressions performed (number per minute)?",
+      "correct": [
+        "100-120",
+        "100–120",
+        "100 120",
+        "100-120 per minute",
+        "120"
+      ],
+      "explanation": "The frequency of pressure is 100–120 per minute. This is the optimal pace to maintain blood circulation.",
+      "source": "order 220n, Appendix No. 2, clause 4.1 (technique)"
     },
     {
       "id": "q9",
       "type": "single",
+      "level": 3,
       "text": "When is an automated external defibrillator used?",
       "options": [
-        "If available — during cardiopulmonary resuscitation",
-        "Before resuscitation begins, regardless of the victim's condition",
-        "Only when the victim is conscious",
+        "If available, during cardiopulmonary resuscitation",
+        "Before resuscitation begins, regardless of the victim’s condition",
+        "Only with preserved consciousness",
         "Only by a medical professional"
       ],
-      "correct": [0],
-      "explanation": "Sub-item 4.1 prescribes the use of an AED if available. The device may be used by a person without medical education and guides the user with voice prompts.",
-      "source": "Order 220n, Appendix No. 2, item 4.1"
+      "correct": [
+        0
+      ],
+      "explanation": "Subclause 4.1 prescribes the use of an AED if available. The device can be used by a person without medical education and operates by voice commands.",
+      "explanations": [
+        "Correct: An AED is used as early as possible, in conjunction with CPR if available. The device itself analyzes the rhythm and commands when a shock is not needed.",
+        "Incorrect: An AED is not started “instead of” resuscitation until the victim is assessed. First - consciousness and breathing; in the absence of breathing, compression is immediately applied, and the defibrillator starts working as soon as it is ready.",
+        "Incorrect: if consciousness is preserved, a defibrillator is not needed at all - the awake person has blood circulation. AED - for a victim who is unconscious and not breathing normally.",
+        "Incorrect: An AED is specifically designed for use by people without medical training; voice prompts guide a non-professional. The “health care worker only” requirement is incorrect."
+      ],
+      "source": "order 220n, Appendix No. 2, clause 4.1"
     },
     {
       "id": "q10",
       "type": "multiple",
-      "text": "What must be done before giving a rescue breath?",
+      "level": 3,
+      "text": "What should you do before inhaling artificial respiration?",
       "options": [
-        "Tilt the head back with the chin lifted",
-        "Pinch the victim's nose closed",
-        "Seal your lips tightly around the victim's lips",
-        "Press on the victim's abdomen",
-        "Pin the victim's tongue down with a spoon"
+        "Throw your head back with your chin up",
+        "Pinch the victim's nose",
+        "Cover the victim's lips tightly with your own",
+        "Apply pressure to the victim's stomach",
+        "Press the victim's tongue with a spoon"
       ],
-      "correct": [0, 1, 2],
-      "explanation": "The sequence for a rescue breath: open the airway by tilting the head back, pinch the nose, seal the lips tightly, blow for up to 1 second until the chest rises.",
-      "source": "Order 220n, Appendix No. 2, item 4.1 (technique)"
+      "correct": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Inhalation order: open the airways by throwing back the head, pinch your nose, clasp your lips tightly, exhale until 1 second before the chest rises.",
+      "explanations": [
+        "Correct: throwing back the head and lifting the chin opens the airways - the tongue moves away from the back wall of the throat.",
+        "That's right: a pinched nose prevents air from escaping past the lungs when blown through the mouth. Without this, the air comes out through the nose and the chest does not rise.",
+        "That's right: tight contact between the lips ensures a tight seal - otherwise the air escapes around the edges and does not enter the lungs.",
+        "Incorrect: Pressing on the abdomen forces the stomach contents out and induces vomiting with the risk of aspiration. This cannot be done during CPR - only on the sternum.",
+        "Incorrect: pressing your tongue with a spoon is dangerous and is not included in the algorithm. This can damage the mouth and cause vomiting; opening the airway is achieved by tilting the head back."
+      ],
+      "source": "order 220n, Appendix No. 2, clause 4.1 (technique)"
     },
     {
       "id": "q11",
       "type": "single",
-      "text": "The victim is unconscious but breathing. What position is the victim placed in?",
+      "level": 2,
+      "text": "The victim is unconscious, but he is breathing. What position is he given?",
       "options": [
-        "The recovery position",
-        "Lying on the stomach",
-        "Lying on the back with the legs raised",
-        "Sitting with the head lowered"
+        "Stable side position",
+        "Lying on your stomach",
+        "Lying on your back with your legs elevated",
+        "Sitting with my head down"
       ],
-      "correct": [0],
-      "explanation": "If breathing is present and consciousness is absent, sub-item 4.2 applies: the recovery position or holding the head tilted back with the chin lifted.",
-      "source": "Order 220n, Appendix No. 2, item 4.2"
+      "correct": [
+        0
+      ],
+      "explanation": "In the presence of breathing and absence of consciousness, subparagraph 4.2 is applied: a stable lateral position or keeping the head thrown back with the chin raised.",
+      "explanations": [
+        "Correct: A stable lateral position (or holding the head back) prevents the tongue and vomit from blocking the airway while the victim is unconscious.",
+        "Incorrect: When lying on your stomach with your face down, the airways are blocked by the weight of your body, and it is difficult to control your breathing. This is dangerous for an unconscious person.",
+        "Incorrect: Elevating the legs is used in cases of fainting with preserved breathing and consciousness to improve blood flow. In the absence of consciousness with breathing, such a pose is useless and dangerous due to aspiration.",
+        "Incorrect: sitting you cannot keep a person unconscious - he will sag and suffocate, and a lowered head contributes to blocking the airways and aspiration."
+      ],
+      "source": "order 220n, Appendix No. 2, clause 4.2"
     },
     {
       "id": "q12",
       "type": "single",
-      "text": "How should the rescuer's arms be positioned during resuscitation relative to the victim's body?",
+      "level": 3,
+      "text": "How should the victim be tilted during resuscitation in relation to the hands of the resuscitator?",
       "options": [
-        "The arms are straight at the elbows, compressions are applied perpendicular to the plane of the victim's body",
-        "The arms are bent at a 90-degree angle",
-        "Compressions are applied at a 45-degree angle to the sternum",
-        "With one hand only"
+        "Arms are straightened at the elbows, pressure is perpendicular to the plane of the victim’s body",
+        "Arms bent at 90 degrees",
+        "Pressing at a 45 degree angle to the sternum",
+        "With only one hand"
       ],
-      "correct": [0],
-      "explanation": "Compressions are performed with the arms straight at the elbows, in the front-to-back direction, perpendicular to the plane of the victim's body.",
-      "source": "Order 220n, Appendix No. 2, item 4.1 (technique)"
+      "correct": [
+        0
+      ],
+      "explanation": "Pressure is performed with the arms straightened at the elbows, in the anteroposterior direction perpendicular to the plane of the victim’s body.",
+      "explanations": [
+        "Correct: Straightened arms transfer body weight vertically, perpendicular to the sternum; this way the force goes to the required depth without lateral displacements, and the resuscitator saves force.",
+        "Incorrect: bent arms - the force goes to the muscles of the arms, and not to the sternum; the depth drops, the resuscitator quickly gets tired, and it’s easy to “dump” compressions at an angle.",
+        "Incorrect: at an angle of 45 degrees, the force is lost due to displacement, the sternum sags unevenly, and the ribs break on the side. We need a strictly vertical vector.",
+        "Incorrect: one hand (often “on top” for emphasis) does not provide depth for an adult; there is not enough strength, and the pressure on the center is distributed crookedly. Two hands are needed."
+      ],
+      "source": "order 220n, Appendix No. 2, clause 4.1 (technique)"
     }
   ]
 }

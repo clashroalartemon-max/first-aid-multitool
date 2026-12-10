@@ -5,193 +5,320 @@
     {
       "id": "q1",
       "type": "single",
-      "text": "Which measure does the universal first aid algorithm start with?",
+      "level": 1,
+      "text": "What event does the universal first aid algorithm begin with?",
       "options": [
-        "Assessing the situation and ensuring safe conditions for providing first aid",
-        "Checking the pulse on the carotid artery",
-        "Performing cardiopulmonary resuscitation",
-        "Applying a pressure bandage"
+        "Assess the situation and ensure a safe environment for first aid",
+        "Conducting a physical examination to detect external bleeding",
+        "Determining the presence of consciousness and breathing",
+        "Carrying out cardiopulmonary resuscitation"
       ],
-      "correct": [0],
-      "explanation": "Item 1 of the List of measures is assessing the situation and ensuring safe conditions. The resuscitation branch starts only after signs of life have been determined (item 3).",
-      "source": "Order 220n, Appendix No. 2, item 1"
+      "correct": [
+        0
+      ],
+      "explanation": "Item 1 of the List of Measures - assessing the situation and ensuring safe conditions. The resuscitation branch begins only after signs of life are determined (point 3).",
+      "source": "order 220n, Appendix No. 2, clause 1",
+      "explanations": [
+        "Correct: paragraph 1 - “assessing the situation and ensuring safe conditions”; This is the first step of the algorithm; without it, all other measures are dangerous for both the rescuer and the victim.",
+        "A general examination to look for bleeding is step 2 and is performed only after the situation has been assessed and safe conditions have been ensured. To start with it means to break the sequence and begin contact with the victim before the threatening factors have been eliminated.",
+        "Determination of consciousness and breathing is point 3. It comes after an assessment of the situation (point 1) and a general examination with stopping the bleeding (point 2); As a starting step, this option skips the first two steps.",
+        "Cardiopulmonary resuscitation - subsection 4.1, algorithm branch. It is used only in the absence of breathing and blood circulation, established under point 3, so you cannot start with it."
+      ]
     },
     {
       "id": "q2",
       "type": "single",
-      "text": "What is checked when determining signs of life under Procedure No. 220n?",
+      "level": 1,
+      "text": "What is checked when determining signs of life according to Order No. 220n?",
       "options": [
         "Consciousness and breathing",
-        "Pulse on the radial artery and pupillary reaction",
-        "Pupillary reaction to light and blood pressure",
-        "Pulse on the carotid artery and body temperature"
+        "Consciousness, radial pulse and pupillary response",
+        "Breathing and blood pressure",
+        "Carotid pulse and body temperature"
       ],
-      "correct": [0],
-      "explanation": "Item 3 of the List of measures provides for determining consciousness and breathing by hearing, sight and touch. The pulse is not checked: absence of blood circulation is determined by the absence of breathing.",
-      "source": "Order 220n, Appendix No. 2, item 3"
+      "correct": [
+        0
+      ],
+      "explanation": "Item 3 of the List of Activities provides for the determination of consciousness and breathing using hearing, vision and touch. The pulse is not checked: the absence of blood circulation is determined by the absence of breathing.",
+      "source": "order 220n, Appendix No. 2, clause 3",
+      "explanations": [
+        "Correct: Point 3 requires determining the presence of consciousness, and then the presence of breathing using hearing, vision and touch. These two features are sufficient to select an algorithm branch.",
+        "The pulse on the radial artery and the reaction of the pupils have been added: point 3 does not provide for either one or the other. Checking the pulse takes time, and the absence of circulation is determined by the absence of breathing; added criteria lead away from the correct branch of the algorithm.",
+        "Added blood pressure, which cannot be measured without equipment and which point 3 does not mention; breathing is indicated correctly, but the set of signs itself is expanded compared to the norm.",
+        "Carotid pulse and body temperature were added. Point 3 does not check the pulse, and temperature is not included in the definition of signs of life; relying on them may delay the start of resuscitation."
+      ]
     },
     {
       "id": "q3",
       "type": "single",
-      "text": "The victim is unconscious but breathing spontaneously. Which sub-item applies?",
+      "level": 2,
+      "text": "The victim is unconscious, but is breathing spontaneously. Which subclause applies?",
       "options": [
-        "4.2 — maintaining airway patency, calling the ambulance",
-        "4.1 — cardiopulmonary resuscitation and AED",
-        "6.1 — applying an occlusive dressing",
-        "9 — moving and transporting"
+        "4.2 - maintaining airway patency, calling an ambulance",
+        "4.1 - cardiopulmonary resuscitation and AED",
+        "4.1 - calling an ambulance followed by transition to subparagraph 4.2",
+        "6.1 - application of an occlusive dressing"
       ],
-      "correct": [0],
-      "explanation": "Absence of consciousness with preserved breathing leads to sub-item 4.2: the recovery position or holding the head tilted back with the chin lifted, and calling the ambulance if it has not been done earlier.",
-      "source": "Order 220n, Appendix No. 2, item 4.2"
+      "correct": [
+        0
+      ],
+      "explanation": "Lack of consciousness while breathing is maintained leads to subparagraph 4.2: stable lateral position or keeping the head thrown back with the chin raised, calling an ambulance if it has not been done before.",
+      "source": "order 220n, Appendix No. 2, clause 4.2",
+      "explanations": [
+        "Correct: subparagraph 4.2 applies precisely in the presence of signs of life (breathing) and absence of consciousness - maintaining the patency of the airways (stable lateral position, if impossible - throwing back and holding the head with a lift of the chin) and calling an ambulance if there was none.",
+        "4.1 is a branch with no signs of life. If breathing is preserved, resuscitation cannot be performed: this is both an unnecessary measure and a gross mistake in choosing a branch. The task here is to ensure airway patency, that is, 4.2.",
+        "The confusion of stages within paragraph 4: 4.1 applies only in the absence of signs of life, and not as a “starting” stage with a transition to 4.2. If there is breathing, 4.2 is immediately used, and calling an ambulance is his own event, and not a reason to start with 4.1.",
+        "6.1 - occlusive dressing for chest injury. It is used only in the presence of such a wound, and the question asks the situation according to signs of life and consciousness; choice 6.1 skips the airway decision."
+      ]
     },
     {
       "id": "q4",
       "type": "single",
-      "text": "The victim has no consciousness and no breathing. Which actions are performed first?",
+      "level": 2,
+      "text": "The victim is unconscious and not breathing. What actions are performed first?",
       "options": [
-        "Calling on bystanders for help, calling the ambulance and starting cardiopulmonary resuscitation",
-        "Placing the victim in the recovery position",
-        "A detailed examination and questioning of the victim",
-        "Helping the victim take medications"
+        "Calling on others for assistance, calling an ambulance and starting cardiopulmonary resuscitation",
+        "Establishing a stable lateral position and waiting for emergency medical assistance",
+        "The beginning of cardiopulmonary resuscitation, and calling others and calling an ambulance only after its completion",
+        "Detailed examination and interview of the victim to clarify the circumstances"
       ],
-      "correct": [0],
-      "explanation": "Sub-item 4.1 requires calling on bystanders, calling the ambulance and performing cardiopulmonary resuscitation on a firm, level surface using an AED if available.",
-      "source": "Order 220n, Appendix No. 2, item 4.1"
+      "correct": [
+        0
+      ],
+      "explanation": "Subclause 4.1 requires calling on surrounding people, calling emergency medical services and performing cardiopulmonary resuscitation on a hard, flat surface using an AED, if available.",
+      "source": "order 220n, Appendix No. 2, clause 4.1",
+      "explanations": [
+        "Correct: subclause 4.1 instructs to call on others for assistance, call an ambulance and begin cardiopulmonary resuscitation on a hard, flat surface (AED - if available).",
+        "A stable lateral position is the measure of subparagraph 4.2; it is intended for a victim with preserved breathing. In the absence of breathing, it is ineffective: instead of compressions and calling, help is reduced to laying down and waiting, which leads to a loss of time in a critical situation.",
+        "The sequence of subclause 4.1 has been violated: calling others and calling an ambulance should be carried out together with the start of resuscitation, and not after its completion. Delaying the call deprives the victim of professional assistance that can be provided by the arriving team.",
+        "A detailed examination and questioning is item 5, and is carried out only in the presence of consciousness. In the absence of consciousness and breathing, you cannot waste time on it: the priority actions are calling and resuscitation."
+      ]
     },
     {
       "id": "q5",
       "type": "single",
-      "text": "What is done under sub-item 4.2 when signs of life appear in the victim after resuscitation?",
+      "level": 3,
+      "text": "What is done according to subclause 4.2 when the victim shows signs of life after resuscitation?",
       "options": [
-        "Measures to maintain airway patency, including placing the victim in the recovery position",
-        "Immediately stopping observation of the victim",
-        "Restarting resuscitation",
-        "Transporting to a medical organisation before the ambulance arrives"
+        "Measures to maintain airway patency, including giving a stable lateral position",
+        "Measures to maintain airway patency, but only by tilting the head back - lateral position is excluded",
+        "Restart resuscitation until ambulance arrives",
+        "Waiting for an ambulance without further action until the condition changes"
       ],
-      "correct": [0],
-      "explanation": "Sub-item 4.1 expressly refers to it: when signs of life appear, measures to maintain airway patency are performed in accordance with sub-item 4.2.",
-      "source": "Order 220n, Appendix No. 2, items 4.1, 4.2"
+      "correct": [
+        0
+      ],
+      "explanation": "Subclause 4.1 directly refers to: when signs of life appear, measures are taken to maintain airway patency in accordance with subclause 4.2.",
+      "source": "order 220n, Appendix No. 2, paragraphs. 4.1, 4.2",
+      "explanations": [
+        "Correct: subparagraph 4.1 refers to 4.2 - when signs of life appear, measures are taken to maintain the patency of the respiratory tract, including giving a stable lateral position (and if impossible, throwing back and holding the head with the chin raised).",
+        "Subclause 4.2 is distorted: a stable lateral position is the main method, and throwing back the head is used only if a lateral position is impossible due to injury or other reasons. The option reverses the norm and deprives the victim of an optimal position.",
+        "Returning to resuscitation when signs of life appear is a mixing error of 4.1 and 4.2: resuscitation is carried out when there are no signs of life; when they appear, you need to move on to maintaining airway patency, rather than resuming compression.",
+        "Complete inaction contradicts subclause 4.1, which directly requires the implementation of measures under 4.2. Waiting without maintaining the airway creates a risk of recurrent respiratory failure."
+      ]
     },
     {
       "id": "q6",
       "type": "single",
-      "text": "Which measure is used when applying a dressing to a chest wound?",
+      "level": 2,
+      "text": "What measure is used when applying a bandage for a chest injury?",
       "options": [
-        "An occlusive (sealing) dressing — sub-item 6.1",
-        "A pressure bandage with a twist — sub-item 6.5",
-        "A thermal insulation bandage — sub-item 6.4",
-        "Immobilisation — sub-item 6.6"
+        "Occlusive (sealing) dressing - subsection 6.1",
+        "Thermal insulation and warming - subclause 6.4",
+        "Application of a general purpose bandage - subsection 6.5",
+        "Immobilization - subclause 6.6"
       ],
-      "correct": [0],
-      "explanation": "Sub-item 6.1: for a chest wound — applying an occlusive (sealing) dressing.",
-      "source": "Order 220n, Appendix No. 2, item 6.1"
+      "correct": [
+        0
+      ],
+      "explanation": "Subclause 6.1: if the chest is injured, apply an occlusive (sealing) bandage.",
+      "source": "order 220n, Appendix No. 2, clause 6.1",
+      "explanations": [
+        "Correct: subclause 6.1 directly provides for the application of an occlusive (sealing) bandage when the chest is injured - it prevents the flow of air into the pleural cavity.",
+        "Thermal insulation and warming - subclause 6.4, it is used when exposed to low temperatures. It has nothing to do with a penetrating chest wound and does not seal the wound.",
+        "Subclause 6.5 - general application of bandages for injuries to various areas; a regular bandage on the chest does not seal the wound, so if it is wounded, an occlusive bandage according to 6.1 is needed.",
+        "Immobilization is subclause 6.6; it immobilizes the injured part of the body and does not solve the problem of sealing the chest wound."
+      ]
     },
     {
       "id": "q7",
       "type": "multiple",
-      "text": "Which measures are provided for by sub-item 6.3?",
+      "level": 3,
+      "text": "What activities are provided for in subclause 6.3?",
       "options": [
-        "For injuries — cooling",
-        "For exposure to high temperatures — cooling",
-        "For bites or stings by venomous animals — cooling",
-        "For the effects of low temperatures — warming",
-        "For poisoning through the mouth — gastric lavage"
+        "For injuries - cooling",
+        "When exposed to high temperatures - cooling",
+        "For bites or stings from poisonous animals - cooling",
+        "When exposed to low temperatures - thermal insulation and warming",
+        "In case of poisoning through the mouth - gastric lavage"
       ],
-      "correct": [0, 1, 2],
-      "explanation": "Sub-item 6.3 combines cooling for injuries, exposure to radiation, high temperatures, chemicals, bites and stings. Warming is sub-item 6.4, gastric lavage is sub-item 6.2.",
-      "source": "Order 220n, Appendix No. 2, items 6.2–6.4"
+      "correct": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Subclause 6.3 combines cooling for injuries, exposure to radiation, high temperatures, chemicals, bites and stings. Warming - subsection 6.4, gastric lavage - subsection 6.2.",
+      "source": "order 220n, Appendix No. 2, paragraphs. 6.2–6.4",
+      "explanations": [
+        "Correct: Cooling for injuries is included in 6.3, along with cooling for radiation, heat, chemicals, and stings.",
+        "Correct: cooling when exposed to high temperatures is explicitly mentioned in subclause 6.3.",
+        "Correct: cooling from bites or stings of poisonous animals is directly mentioned in subclause 6.3.",
+        "This is subclause 6.4, not 6.3: response to low temperatures - thermal insulation and warming. Including it in 6.3 confuses opposite measures.",
+        "This is subparagraph 6.2 (gastric lavage in case of oral poisoning), and not 6.3. Poisoning by mouth refers to a separate subclause and is not included in the list of 6.3."
+      ]
     },
     {
       "id": "q8",
       "type": "single",
-      "text": "A victim with a seizure and loss of consciousness needs help. What does sub-item 6.7 prescribe?",
+      "level": 3,
+      "text": "A victim with a seizure and loss of consciousness requires help. What does subclause 6.7 prescribe?",
       "options": [
-        "Without hindering the convulsive movements, prevent additional head injury; after the seizure, maintain airway patency",
-        "Restrain the limbs and pry the teeth open",
-        "Place an object in the mouth to prevent the tongue from falling back",
-        "Immediately start cardiopulmonary resuscitation"
+        "Without interfering with convulsive movements, prevent additional head injury; Maintain airway patency after an attack",
+        "Hold your limbs and unclench your teeth during an attack",
+        "Without interfering with convulsive movements, place an object in the mouth to prevent tongue retraction",
+        "After the attack ends, place a stable side position, but during the attack, hold your head with your hands until the seizures stop completely."
       ],
-      "correct": [0],
-      "explanation": "Sub-item 6.7 prohibits hindering convulsive movements: it is necessary to prevent additional head injury and, after the seizure, to maintain airway patency, including by placing the victim in the recovery position.",
-      "source": "Order 220n, Appendix No. 2, item 6.7"
+      "correct": [
+        0
+      ],
+      "explanation": "Subclause 6.7 prohibits preventing convulsive movements: it is necessary to prevent additional head injury, and after an attack, maintain patency of the airway, including by imparting a stable lateral position.",
+      "source": "order 220n, Appendix No. 2, clause 6.7",
+      "explanations": [
+        "Correct: subclause 6.7 requires not to interfere with convulsive movements, to prevent additional head injury, and after the end of the attack to maintain patency of the airway (including a stable lateral position).",
+        "Holding the limbs and unclenching the teeth is exactly what the norm prohibits: preventing seizures increases the risk of injury to the person providing assistance and damage to the victim.",
+        "Putting an object into the mouth is a gross violation of subclause 6.7: it interferes with movements, is dangerous when biting and does not solve the problem of airway patency, which is solved after an attack.",
+        "A strong distractor: holding the head with your hands during an attack prevents convulsive movements, which the norm prohibits; It is only correct to prevent injury to the head (for example, by placing something soft) without fixing it until the end of the attack."
+      ]
     },
     {
       "id": "q9",
       "type": "single",
-      "text": "Under what condition is first aid provided according to item 5 of the Procedure?",
+      "level": 1,
+      "text": "Under what conditions is first aid provided under paragraph 5 of the Procedure?",
       "options": [
-        "If there is no refusal expressed by the citizen or their legal representative before first aid is provided",
-        "Only with the written consent of the victim",
-        "Only with the consent of the ambulance paramedic",
-        "Only if the victim is conscious"
+        "If there is no refusal expressed by the citizen or his legal representative before the start of assistance",
+        "Only with the obligatory written consent of the victim",
+        "Only with the consent of the emergency medical technician",
+        "Only if the victim is conscious and can confirm consent"
       ],
-      "correct": [0],
-      "explanation": "Item 5 of the Procedure: first aid may be provided if there is no refusal expressed by the citizen or their legal representative before first aid is provided.",
-      "source": "Order 220n, item 5 of the Procedure"
+      "correct": [
+        0
+      ],
+      "explanation": "Clause 5 of the Procedure: provision of first aid is permitted if there is no refusal of the citizen or his legal representative expressed before the commencement of first aid.",
+      "source": "order 220n, clause 5 of the Order",
+      "explanations": [
+        "Correct: paragraph 5 of the Procedure allows for first aid if the refusal of the citizen or his legal representative is not declared before it begins; no separate documented consent is required.",
+        "The rule does not require written consent: the absence of an expressed refusal is sufficient. The written condition unreasonably limits and delays assistance.",
+        "The consent of the ambulance officer is not a condition: first aid is provided before the arrival of specialists, and their consent is not required for this.",
+        "The norm is not tied to consciousness: assistance is provided to unconscious victims, and a legal representative can express a refusal. The “mind only” restriction excludes the most needy cases."
+      ]
     },
     {
       "id": "q10",
       "type": "single",
-      "text": "Who has priority when providing first aid to two or more victims?",
+      "level": 2,
+      "text": "Who gets priority when providing first aid to two or more victims?",
       "options": [
         "Children (minors)",
-        "Elderly persons",
-        "Law enforcement officers",
-        "Victims who are conscious"
+        "For victims with the most severe condition - if the severity is equal, priority is not established",
+        "Elderly people",
+        "Victims who are conscious and able to give their details"
       ],
-      "correct": [0],
-      "explanation": "Item 8 of the Procedure: priority is determined by the severity of the condition, and priority must be given to children (minors).",
-      "source": "Order 220n, item 8 of the Procedure"
+      "correct": [
+        0
+      ],
+      "explanation": "Clause 8 of the Procedure: priority is determined based on the severity of the condition, with priority given to children (minors).",
+      "source": "order 220n, clause 8 of the Order",
+      "explanations": [
+        "Correct: paragraph 8 of the Procedure determines the priority according to the severity of the condition and directly requires that priority be given to children (minors).",
+        "The severity of the condition is the basis of the priority, but the norm directly singles out children as a priority, rather than leaving the choice without priority when the severity is equal. There is no direct reference to minors here.",
+        "Old age is not a priority criterion under paragraph 8; priority is given to children, and the priority in other cases is determined by the severity of the condition.",
+        "Consciousness and the ability to identify oneself do not determine priority: assistance is also provided to unconscious victims, and the criterion of point 8 is the severity of the condition and the priority of children."
+      ]
     },
     {
       "id": "q11",
       "type": "single",
-      "text": "First aid is provided provided that…",
+      "level": 2,
+      "text": "First aid is provided subject to...",
       "options": [
-        "there are no factors threatening the life and health of the person providing it",
-        "a medical professional is present at the scene",
-        "a complete first aid kit is available",
-        "the victim gives written consent"
+        "absence of factors threatening the life and health of the person providing it",
+        "presence of a medical professional on site",
+        "having a fully stocked first aid kit",
+        "availability of written consent of the victim"
       ],
-      "correct": [0],
-      "explanation": "Item 4 of the Procedure: first aid is provided provided that there are no factors threatening the life and health of the person providing it.",
-      "source": "Order 220n, item 4 of the Procedure"
+      "correct": [
+        0
+      ],
+      "explanation": "Clause 4 of the Procedure: first aid is provided provided that there are no factors threatening the life and health of the person providing it.",
+      "source": "order 220n, clause 4 of the Order",
+      "explanations": [
+        "Correct: paragraph 4 of the Procedure connects the provision of first aid with the absence of factors threatening the life and health of the person providing it; first eliminate the danger to themselves.",
+        "The presence of a health worker is not a condition: first aid is provided before the arrival of specialists, and waiting for him would mean refusing help.",
+        "Having a full first aid kit is a requirement for equipment, not a condition of provision: assistance is provided with improvised means; Lack of a complete first aid kit does not negate the duty to act.",
+        "Written consent is not provided: the condition is the absence of an expressed refusal (clause 5), and not a written document."
+      ]
     },
     {
       "id": "q12",
       "type": "single",
-      "text": "During cardiopulmonary resuscitation, the victim is placed on a firm, level surface because…",
+      "level": 3,
+      "text": "When performing cardiopulmonary resuscitation, the victim is placed on a hard, flat surface because...",
       "options": [
-        "compressions on a soft surface are ineffective: the force is not transmitted to the chest",
-        "occupational safety rules require it",
-        "it is more convenient to position the victim this way",
-        "it speeds up the arrival of the ambulance"
+        "Compressions on a soft surface are ineffective: the force is not transmitted to the chest",
+        "this is required by safety precautions when working as a rescuer",
+        "this makes it more convenient to lay the victim down and free up space for the AED",
+        "this speeds up the arrival of emergency medical services"
       ],
-      "correct": [0],
-      "explanation": "Sub-item 4.1 expressly specifies a firm, level surface. On a soft surface part of the force goes into the sag, and the chest is not compressed with the required force.",
-      "source": "Order 220n, Appendix No. 2, item 4.1"
+      "correct": [
+        0
+      ],
+      "explanation": "Subclause 4.1 directly refers to a hard, level surface. On a soft surface, part of the effort is spent on deflection, and the chest is not compressed with the necessary force.",
+      "source": "order 220n, Appendix No. 2, clause 4.1",
+      "explanations": [
+        "Correct: subclause 4.1 requires a hard, flat surface; on the soft side, part of the effort is spent on deflection of the surface, and the chest is not compressed with the required depth and force.",
+        "The reason is not safety precautions, but the effectiveness of compressions: on a soft surface, the transfer of force is reduced, so resuscitation loses its effectiveness.",
+        "Convenience and space under the AED are secondary: the norm requires a hard, flat surface precisely for the sake of transferring force to the chest, and not for the sake of ergonomics.",
+        "Speeding up the arrival of an ambulance is not related to the position of the victim: the call is made regardless of the surface, and a hard surface is needed for effective compressions."
+      ]
     },
     {
       "id": "q13",
       "type": "multiple",
-      "text": "What is part of the overview examination under item 2?",
+      "level": 2,
+      "text": "What is included in the review inspection under point 2?",
       "options": [
-        "Identifying ongoing external bleeding",
-        "Stopping bleeding with direct pressure on the wound",
-        "Applying a pressure bandage",
-        "Performing a detailed examination of the head, neck, chest, back, abdomen and limbs"
+        "Detection of ongoing external bleeding",
+        "Temporarily stopping bleeding by applying direct pressure to the wound",
+        "Applying a pressure bandage if bleeding is controlled by direct pressure",
+        "Detailed examination of the head, neck, chest, back, abdomen and limbs",
+        "Questioning the victim about past illnesses"
       ],
-      "correct": [0, 1, 2],
-      "explanation": "The detailed examination is performed under item 5 and only if the victim is conscious. Item 2 is limited to identifying bleeding and temporarily stopping it.",
-      "source": "Order 220n, Appendix No. 2, items 2, 5"
+      "correct": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "A detailed examination is carried out according to point 5 and only in the presence of consciousness. Point 2 is limited to identifying bleeding and stopping it temporarily.",
+      "source": "order 220n, Appendix No. 2, paragraphs. 2, 5",
+      "explanations": [
+        "Correct: Point 2 begins with a physical examination specifically to identify ongoing external bleeding.",
+        "Correct: temporary stopping of external bleeding (including direct pressure on the wound) is the measure of point 2 and is performed immediately when bleeding is detected.",
+        "Correct: Point 2 explicitly states that if bleeding is stopped by direct pressure on the wound, a pressure bandage is applied.",
+        "This is point 5, not 2: a detailed examination of areas of the body is carried out in the presence of consciousness and belongs to the next stage. It is not included in the survey inspection of point 2.",
+        "Questioning about illnesses refers to item 5 (detailed questioning while conscious); the survey inspection of point 2 is not it."
+      ]
     },
     {
       "id": "q14",
       "type": "input",
-      "text": "How many conditions are contained in the list of conditions in which first aid is provided (Appendix No. 1)?",
-      "correct": ["9", "nine"],
-      "explanation": "Appendix No. 1 to the Procedure contains 9 conditions: from absence of consciousness to acute psychological reactions to stress.",
-      "source": "Order 220n, Appendix No. 1"
+      "level": 1,
+      "text": "How many conditions are included in the list of conditions for which first aid is provided (Appendix No. 1)?",
+      "correct": [
+        "9"
+      ],
+      "explanation": "Appendix No. 1 to the Order contains 9 states: from lack of consciousness to acute psychological reactions to stress.",
+      "source": "order 220n, appendix No. 1"
     }
   ]
 }

@@ -1,178 +1,291 @@
 {
   "id": "test-04",
-  "title": "Bleeding and injuries",
+  "title": "Bleeding and injury",
   "questions": [
     {
       "id": "q1",
       "type": "single",
-      "text": "Which method of temporarily stopping external bleeding is considered the main and simplest one?",
+      "level": 2,
+      "text": "What method of temporarily stopping external bleeding is considered the main and simplest?",
       "options": [
         "Direct pressure on the wound",
-        "Applying a haemostatic tourniquet",
+        "Applying a hemostatic tourniquet to a limb",
         "Maximum flexion of the limb at the joint",
-        "Finger pressure on the artery"
+        "Finger pressing the artery to the bone"
       ],
-      "correct": [0],
-      "explanation": "Direct pressure on the wound is the simplest method: the wound is covered with gauze pads, a bandage or cloth, and then pressure is applied with the hand with enough force to stop the bleeding.",
-      "source": "Order 220n, Appendix No. 2, item 2"
+      "correct": [
+        0
+      ],
+      "explanations": [
+        "That's right: direct pressure on the wound is the simplest and most accessible method. The wound is covered with napkins, a bandage or cloth, after which pressure is applied with the hand with sufficient force to stop the bleeding. It is used first and helps with most bleeding.",
+        "A tourniquet is a way to stop bleeding, but not the main and not the easiest temporary stop: it requires skill, threatens complete ischemia of the limb, and is mistakenly placed in cases of bleeding that stops with direct pressure. A tourniquet is used when pressure and a pressure bandage do not help - not as a first step. An error leads to an unreasonably applied tourniquet and the risk of necrosis of the limb.",
+        "Maximum flexion of the limb in the joint is an auxiliary technique for bleeding that cannot be stopped by pressure, and is not applicable in all situations: it cannot be done if a bone is fractured. It is neither the main nor the simplest method.",
+        "Finger pressing the artery to the bone is a way to stop bleeding on the way to the limb, but it requires knowledge of the pressure points and the ability to find them; in practice, it is performed as a short measure of preparation for applying a tourniquet. It is not used as the main and simplest method of temporary stopping."
+      ],
+      "explanation": "Direct pressure on the wound is the simplest method: cover the wound with napkins, a bandage or cloth, then apply pressure with your hand with enough force to stop the bleeding.",
+      "source": "order 220n, Appendix No. 2, clause 2"
     },
     {
       "id": "q2",
       "type": "single",
-      "text": "At what distance from the wound is a haemostatic tourniquet applied?",
-      "options": ["5–7 cm above the wound", "1–2 cm below the wound", "10–15 cm below the wound", "Directly on the wound"],
-      "correct": [0],
-      "explanation": "The tourniquet is applied above the wound (between the wound and the heart) at a distance of 5–7 cm. If the wound site is unknown — as close to the torso as possible.",
-      "source": "Order 220n, Appendix No. 2, item 2 (tourniquet technique)"
+      "level": 2,
+      "text": "At what distance from the wound is a hemostatic tourniquet applied?",
+      "options": [
+        "5–7 cm above the wound",
+        "1–2 cm below the wound",
+        "10–15 cm below the wound",
+        "Directly to the wound"
+      ],
+      "correct": [
+        0
+      ],
+      "explanations": [
+        "Correct: the tourniquet is applied above the wound, between the wound and the heart, at a distance of 5–7 cm from the edge of the wound. On the hip and shoulder, this usually allows the tourniquet to be placed on the mid-limb without damaging the joints. In case of a tear or an unknown location of the wound - as close to the body as possible.",
+        "1–2 cm below the wound is the wrong direction: below the wound there is a part of the limb further from the heart, and the tourniquet will not compress the adductor vessel, bleeding will continue. Moreover, such proximity leaves no room for re-overlay. This is a mistake due to which the victim continues to lose blood.",
+        "10–15 cm below the wound is the same misdirection in its extreme form: a tourniquet below the wound will not stop the flow of blood, but will only pinch the limb distal to the injury, creating stagnation and not achieving the goal. Time is running out, and blood loss is increasing.",
+        "A tourniquet cannot be applied directly to the wound: it will contaminate the wound, damage already injured tissue and will not provide compression of the vessel above the damage. Applying a pressure bandage over the wound instead of a window increases the risk of infection and blood loss."
+      ],
+      "explanation": "The tourniquet is applied above the wound (between the wound and the heart) at a distance of 5–7 cm. If the location of the wound is unknown, as close to the body as possible.",
+      "source": "order 220n, Appendix No. 2, clause 2 (tourniquet technique)"
     },
     {
       "id": "q3",
       "type": "multiple",
-      "text": "In which cases is a haemostatic tourniquet applied?",
+      "level": 3,
+      "text": "In what cases is a hemostatic tourniquet applied?",
       "options": [
-        "For extensive damage to a limb",
-        "For traumatic amputation of a limb",
-        "If bleeding is not stopped by direct pressure on the wound and (or) the pressure bandage is ineffective",
+        "For extensive limb damage",
+        "When a limb is torn off",
+        "If bleeding does not stop with direct pressure on the wound and/or pressure bandage is ineffective",
         "For any bleeding from a head wound",
         "For venous bleeding on the forearm in all cases"
       ],
-      "correct": [0, 1, 2],
-      "explanation": "The tourniquet is used for bleeding from a limb when direct pressure and a pressure bandage are ineffective, as well as for extensive damage and amputation of a limb. For a head wound, a tourniquet is not applied.",
-      "source": "Order 220n, Appendix No. 2, item 2"
+      "correct": [
+        0,
+        1,
+        2
+      ],
+      "explanations": [
+        "True: with extensive damage to a limb with a violation of the integrity of tissue over a large area, it is almost impossible to stop the blood with pressure, and a tourniquet becomes the main method. Clause 2 directly relates such damage to indications.",
+        "Correct: when a limb is torn off (traumatic amputation), the blood vessels contract and are not compressed by pressure on the wound; the tourniquet is applied in an emergency and as close as possible to the wound or to the body. Paragraph 2 names limb separation as one of the indications.",
+        "Correct: If direct pressure and/or a pressure bandage do not stop the bleeding, the next step is a tourniquet. This is the main criterion for switching to a tourniquet when the pressure is not working.",
+        "A tourniquet is never applied to the head: on the head it pinches the carotid arteries and neck, can lead to suffocation and brain damage, and bleeding from a head wound must be stopped with a tight pressure bandage. Applying a tourniquet to the neck is a mistake that directly threatens life.",
+        "Even with venous bleeding on the forearm, a tourniquet is not used in every case: usually a pressure bandage is enough, and a tourniquet is used only when pressure is ineffective. Applying a tourniquet “in all cases” of venous bleeding is an unnecessary clamping of the limb, risking ischemia and nerve damage."
+      ],
+      "explanation": "A tourniquet is used for bleeding from a limb when direct pressure and a pressure bandage are ineffective, as well as for extensive damage and avulsion of the limb. If the head is injured, a tourniquet is not applied.",
+      "source": "order 220n, Appendix No. 2, clause 2"
     },
     {
       "id": "q4",
       "type": "single",
-      "text": "What must be done after applying a tourniquet?",
+      "level": 2,
+      "text": "What needs to be done after applying the tourniquet?",
       "options": [
-        "Indicate the exact time of application on an open area of the body or on a note under the tourniquet, and do not cover the tourniquet with a bandage",
-        "Cover the tourniquet with a thick bandage to protect it from dirt",
-        "Remove the tourniquet immediately after 5 minutes",
-        "Pour antiseptic over the tourniquet"
+        "Indicate the exact time of application on an open area of ​​the body or in a note under the tourniquet and do not cover the tourniquet with a bandage.",
+        "Cover the tourniquet with a tight bandage to prevent contamination",
+        "Immediately remove the tourniquet after 5 minutes",
+        "Apply antiseptic to the tourniquet"
       ],
-      "correct": [0],
-      "explanation": "The time of application is written with a marker on an open area of the body (cheek, forehead) or on a note placed under the tourniquet. The tourniquet must not be covered with a bandage or clothing.",
-      "source": "Order 220n, Appendix No. 2, item 2 (tourniquet technique)"
+      "correct": [
+        0
+      ],
+      "explanations": [
+        "Correct: the application time is written with a marker on an open area of ​​the body (cheek, forehead) or on a note that is placed under the tourniquet. The tourniquet is not covered with a bandage and clothing so that the time of application is visible to the next team. This is a condition without which it is impossible to remove the tourniquet in time.",
+        "A tight bandage over a tourniquet is a mistake: it hides the time of application and the location of the tourniquet, so the next team will not know when the allowable time has expired. In addition, the bandage prevents signs of ischemia (pallor, coldness) from being seen. Point 2 requires that the tourniquet remain open.",
+        "Removing the tourniquet after 5 minutes is an implausible measure: during this time the bleeding will not stop, and removing it immediately after application will return the blood loss. If the tourniquet is applied according to indications, it is removed not after 5 minutes, but according to the established rule (no more than 1 hour with control, depending on the conditions), and only by medical workers.",
+        "An antiseptic on a tourniquet is useless and dangerous: it does not affect bleeding or the time of application, and the antiseptic does not get into the wound, while it hides the time and can irritate the skin under the tourniquet. The task after application is to record the time and leave the tourniquet open."
+      ],
+      "explanation": "The application time is indicated with a marker on an open area of ​​the body (cheek, forehead) or in a note that is placed under the tourniquet. The tourniquet should not be covered with a bandage or clothing.",
+      "source": "order 220n, Appendix No. 2, clause 2 (tourniquet technique)"
     },
     {
       "id": "q5",
       "type": "single",
-      "text": "Where must a haemostatic tourniquet not be applied?",
+      "level": 2,
+      "text": "Where should you not apply a hemostatic tourniquet?",
       "options": [
-        "On the area of joints (knee, elbow)",
-        "On the thigh",
-        "On the shoulder",
-        "On the lower leg"
+        "On the joint area (knee, elbow)",
+        "On the middle part of the thigh",
+        "On the middle part of the shoulder",
+        "On the lower third of the leg"
       ],
-      "correct": [0],
-      "explanation": "Applying a tourniquet on the area of joints is not recommended. If the intended site falls on a joint, the tourniquet is applied 5–7 cm above it.",
-      "source": "Order 220n, Appendix No. 2, item 2 (tourniquet technique)"
+      "correct": [
+        0
+      ],
+      "explanations": [
+        "Correct: it is not recommended to apply a tourniquet to the joint area (knee, elbow). There is little soft tissue above the joint, the tourniquet does not compress the vessel evenly, and the risk of displacement and injury to the joint itself increases. If the location is on a joint, the tourniquet is placed 5–7 cm above it.",
+        "The middle part of the thigh is one of the main places: there is a large volume of muscles on the thigh, the tourniquet compresses the femoral artery without infringing on the nerves and skin. There is no prohibition on the thigh.",
+        "The middle part of the shoulder is an acceptable place: on the shoulder, the vascular bundle passes superficially, and the tourniquet in the middle third works effectively. There is no prohibition on shoulder.",
+        "The lower third of the lower leg is not prohibited as such: there are two bones on the lower leg, and the tourniquet is less effective, so it is used to a limited extent on the lower leg, but this place does not apply to the joints. The ban applies specifically to the joint area, not the lower leg."
+      ],
+      "explanation": "Applying a tourniquet to the joint area is not recommended. If the planned location is on a joint, the tourniquet is applied 5–7 cm above it.",
+      "source": "order 220n, Appendix No. 2, clause 2 (tourniquet technique)"
     },
     {
       "id": "q6",
       "type": "single",
-      "text": "What should be done if a pressure bandage quickly becomes soaked with blood?",
+      "level": 3,
+      "text": "What to do if the pressure bandage quickly becomes saturated with blood?",
       "options": [
-        "Apply a second bandage on top, and if bleeding continues — apply a haemostatic tourniquet",
-        "Remove the bandage and wash the wound",
-        "Leave it unchanged and wait for the ambulance",
-        "Apply cold and take no other measures"
+        "Apply a second bandage on top, and if bleeding continues, apply a hemostatic tourniquet.",
+        "Remove the bandage to inspect the wound and apply a new one without applying pressure.",
+        "Remove and unwind the soaked bandage, then wash the wound and suture the edges",
+        "Leave the bandage unchanged and wait for the ambulance without increasing the pressure"
       ],
-      "correct": [0],
-      "explanation": "If there is slight soaking, a second bandage is applied over the first. If the bandage quickly becomes soaked or the second one has not stopped the bleeding — a tourniquet is applied.",
-      "source": "Order 220n, Appendix No. 2, item 2"
+      "correct": [
+        0
+      ],
+      "explanations": [
+        "Correct: when the bandage gets wet, put a second one on top of it without removing the first one; if it soaks quickly and the second one does not stop the bleeding, apply a tourniquet. The bandage is not removed because the blood-soaked gauze participates in clotting, and removal destroys the already formed clot. P. 2.",
+        "Removing a bandage “for inspection” and applying a new one without pressure is a double mistake: removal breaks off the developing clot and opens bleeding again, and a new bandage without pressure will simply get wet. The victim loses blood while the manipulation is ongoing.",
+        "Unwinding the soaked bandage and washing the wound is a direct violation of the sequence: washing destroys the blood clot, suturing the edges of the wound is not included in first aid and is also impossible if bleeding continues. This attempt increases blood loss and the risk of infection.",
+        "Leaving it as it is and waiting without increasing the pressure is a passive mistake when bleeding continues: the bandage will continue to become soaked, and the victim will lose blood. The second bandage or tourniquet is applied immediately, and not after the ambulance arrives."
+      ],
+      "explanation": "If the area gets slightly wet, apply a second bandage on top of the first. If the bandage quickly becomes saturated or the second one does not stop the bleeding, a tourniquet is applied.",
+      "source": "order 220n, Appendix No. 2, clause 2"
     },
     {
       "id": "q7",
       "type": "single",
-      "text": "A sign of open pneumothorax in a chest wound:",
+      "level": 2,
+      "text": "Sign of open pneumothorax with chest injury:",
       "options": [
-        "Air is drawn into the wound on inhalation, and blood in the wound bubbles on exhalation",
-        "Blood flows out as a dark stream",
-        "Absence of breathing",
-        "A rash appears around the wound"
+        "When you inhale, air is sucked in through the wound; when you exhale, blood bubbles in the wound.",
+        "Blood flows out in a dark stream without pause",
+        "Lack of breathing in the victim",
+        "The appearance of a small rash around the wound"
       ],
-      "correct": [0],
-      "explanation": "A breach of the chest seal manifests as air being drawn in on inhalation and blood bubbling on exhalation. An occlusive (sealing) dressing is required — sub-item 6.1.",
-      "source": "Order 220n, Appendix No. 2, item 6.1"
+      "correct": [
+        0
+      ],
+      "explanations": [
+        "Correct: a violation of the tightness of the chest is manifested by air being sucked in when inhaling and blood bubbling when exhaling - air enters the cavity and puts pressure on the lung. An occlusive (sealing) bandage is immediately needed - clause 6.1.",
+        "A dark stream of blood without pauses is a picture of venous bleeding, not pneumothorax. With venous bleeding, there is no air suction or bubbling, and other measures are needed - a pressure bandage. This confuses the cause and leads to the wrong tactics.",
+        "Lack of breathing is not a sign of pneumothorax, but of respiratory arrest; it requires resuscitation rather than a sealing dressing. Replacing one condition with another can cost the victim his life, since actions will be directed in the wrong direction.",
+        "A rash around the wound is not associated with pneumothorax: it is neither a sign of air penetration nor a sign of bleeding, but a possible skin reaction. The rash cannot be used to diagnose pneumothorax, and treatment for it is not started."
+      ],
+      "explanation": "Violation of the tightness of the chest is manifested by the suction of air during inhalation and bubbling of blood during exhalation. An occlusive (sealing) bandage is required - subsection 6.1.",
+      "source": "order 220n, Appendix No. 2, clause 6.1"
     },
     {
       "id": "q8",
       "type": "single",
-      "text": "How many joints is a splint applied over in the case of a limb fracture?",
+      "level": 2,
+      "text": "How many joints should a splint be applied to when a limb is fractured?",
       "options": [
-        "Two joints above and below the fracture site",
+        "On two joints - above and below the fracture site",
         "Only one joint below the fracture",
-        "The joints are not fixed",
-        "Three joints"
+        "One joint above the fracture",
+        "Three joints - one above and two below the fracture"
       ],
-      "correct": [0],
-      "explanation": "Immobilisation is performed with fixation of two joints — above and below the fracture site. This prevents displacement of the bone fragments and reduces pain.",
-      "source": "Order 220n, Appendix No. 2, item 6.6"
+      "correct": [
+        0
+      ],
+      "explanations": [
+        "Correct: immobilization is performed with fixation of two adjacent joints - above and below the fracture site. The bone above and below the fracture should not move, so both joints are fixed around the fragments. This prevents the fragments from moving and reduces pain. Section 6.6.",
+        "Only one joint below the fracture is not enough: above the fracture, the limb remains mobile, fragments are displaced during transportation, pain increases and the risk of damage to blood vessels and nerves increases. Fixation should cover both adjacent joints.",
+        "Only one joint above the fracture - the same mistake on the other side: the lower part of the limb dangles, and when moving, the fragments are displaced. Clause 6.6 requires fixing two joints - above and below.",
+        "Three joints with a misalignment “one above and two below” is redundant and incorrect fixation: unnecessary restriction is unnecessary and can mask the incorrect position, and rule 6.6 provides for exactly two adjacent joints. Such immobilization interferes with inspection and does not provide better fixation."
+      ],
+      "explanation": "Immobilization is performed with fixation of two joints - above and below the fracture site. This prevents the fragments from moving and reduces pain.",
+      "source": "order 220n, Appendix No. 2, clause 6.6"
     },
     {
       "id": "q9",
       "type": "single",
-      "text": "How should a foreign body in a wound be handled?",
+      "level": 3,
+      "text": "How to deal with a foreign body in a wound?",
       "options": [
-        "Do not remove it; surround it with bandages and apply a dressing without pressing on the object",
-        "Remove it with tweezers and wash the wound",
-        "Push it deeper to stop the bleeding",
-        "Remove it and apply a tourniquet on the wound"
+        "Do not remove; cover with bandages and apply a bandage without putting pressure on the object",
+        "Do not remove, but tightly bandage the object to the wound with strong pressure on it",
+        "Remove with tweezers, wash the wound and apply a tourniquet to the wound",
+        "Push the object deeper so that it presses the vessel from the inside"
       ],
-      "correct": [0],
-      "explanation": "A foreign body is not removed. For intense bleeding from a limb, a tourniquet is applied above the wound; if this is impossible, the object is surrounded with bandages and fixed with a dressing without pressure.",
-      "source": "Order 220n, Appendix No. 2, item 2 (fixation of a foreign body)"
+      "correct": [
+        0
+      ],
+      "explanations": [
+        "Correct: the foreign body is not removed. In case of intense bleeding from a limb, a tourniquet is applied above the wound; if this is not possible, the object is covered with bandages and fixed with a bandage without putting pressure on the object itself - this way it works like a “cork” and does not move. P. 2.",
+        "Tight bandaging with strong pressure on the object is “logical” at first glance, but this moves the object deeper, expands the wound channel and can damage a large vessel, causing massive bleeding. You need to fix it around the object, and not put pressure on it.",
+        "Removing with tweezers, rinsing and applying a tourniquet to the wound is a mistake at every step: removal opens bleeding (the object could be pinching the vessel), rinsing introduces infection into the depths of the wound, and a tourniquet cannot be applied to the wound itself. This dramatically increases the risk of massive blood loss.",
+        "Pushing the object deeper “to press the vessel” is a dangerous misconception: the pressure from the inside is not controlled, the object damages the vessels, nerves and organs in the depths, and it will be more difficult to remove it later. The correct measure is to stop blood loss around the object, and not to move deeper."
+      ],
+      "explanation": "The foreign body is not removed. In case of intense bleeding from a limb, a tourniquet is applied above the wound; if this is not possible, the item is wrapped in bandages and secured with a bandage without pressure.",
+      "source": "order 220n, Appendix No. 2, clause 2 (fixation of a foreign body)"
     },
     {
       "id": "q10",
       "type": "single",
-      "text": "Gastric lavage by drinking water and inducing vomiting is provided for…",
+      "level": 2,
+      "text": "Gastric lavage by drinking water and inducing vomiting is indicated for…",
       "options": [
-        "poisoning through the mouth",
-        "a chest wound",
-        "a seizure",
+        "poisoning by mouth",
+        "chest injury",
+        "convulsive attack",
         "exposure to low temperatures"
       ],
-      "correct": [0],
-      "explanation": "Sub-item 6.2: for poisoning through the mouth — gastric lavage by drinking water and inducing vomiting.",
-      "source": "Order 220n, Appendix No. 2, item 6.2"
+      "correct": [
+        0
+      ],
+      "explanations": [
+        "Correct: clause 6.2 provides for gastric lavage in case of poisoning through the mouth - taking water and inducing vomiting to remove the poison before it is absorbed. This is the only indication listed.",
+        "If the chest is injured, gastric lavage is not performed: vomit and water are dangerous for the respiratory tract, and first aid consists of an occlusive bandage (section 6.1). It's a mix of different events.",
+        "During a convulsive attack, you cannot induce vomiting: the victim does not control swallowing, and vomit can enter the respiratory tract. Paragraph 6.7 requires something else - not to prevent convulsions and protect the head.",
+        "When exposed to low temperatures, thermal insulation and warming are used (clause 6.4), rather than gastric lavage. Inducing vomiting is not intended here and does not help."
+      ],
+      "explanation": "Subclause 6.2: in case of poisoning by mouth - gastric lavage by drinking water and inducing vomiting.",
+      "source": "order 220n, Appendix No. 2, clause 6.2"
     },
     {
       "id": "q11",
       "type": "multiple",
-      "text": "What is provided for the effects of exposure to low temperatures (sub-item 6.4)?",
+      "level": 2,
+      "text": "What is provided for the effects of low temperatures (subclause 6.4)?",
       "options": [
-        "Thermal insulation",
+        "Carrying out thermal insulation",
         "Warming the victim",
-        "Cooling the affected areas",
-        "Gastric lavage"
+        "Cooling damaged areas",
+        "Gastric lavage if nausea occurs"
       ],
-      "correct": [0, 1],
-      "explanation": "Sub-item 6.4: thermal insulation and warming. Cooling relates to sub-item 6.3.",
-      "source": "Order 220n, Appendix No. 2, item 6.4"
+      "correct": [
+        0,
+        1
+      ],
+      "explanations": [
+        "Correct: clause 6.4 provides for thermal insulation - covering, protection from the cold, dry clothing and heat-insulating materials so that the body does not lose heat further.",
+        "Correct: warming the victim - warm shelter, warm drink while conscious - is a direct requirement of clause 6.4. Heat loss due to low temperatures leads to hypothermia and cardiac arrest.",
+        "Cooling damaged areas is an activity covered in section 6.3 (exposure to high temperatures), not 6.4. To cool when exposed to cold means to increase hypothermia and the risk of frostbite; this is exactly the opposite mistake.",
+        "Gastric lavage is not provided when exposed to low temperatures: it refers to clause 6.2 (poisoning by mouth). Nausea during hypothermia is not an indication for rinsing, but an extra burden on the victim."
+      ],
+      "explanation": "Subclause 6.4: carrying out thermal insulation and warming. Cooling refers to sub-clause 6.3.",
+      "source": "order 220n, Appendix No. 2, clause 6.4"
     },
     {
       "id": "q12",
       "type": "input",
-      "text": "How many blows with the heel of the hand between the shoulder blades are performed for complete airway obstruction by a foreign body?",
-      "correct": ["5", "five"],
-      "explanation": "5 sharp blows with the heel of the hand are performed between the shoulder blades, then, if necessary, up to 5 abdominal thrusts; the cycles alternate.",
+      "level": 1,
+      "text": "How many blows with the heel of the palm between the shoulder blades are performed when the airways are completely blocked by a foreign body?",
+      "correct": [
+        "5",
+        "five"
+      ],
+      "explanation": "Perform 5 sharp blows with the heel of the palm between the shoulder blades, then, if necessary, up to 5 pushes to the stomach; cycles alternate.",
       "source": "First aid training materials (airway obstruction)"
     },
     {
       "id": "q13",
       "type": "input",
-      "text": "What is the dressing applied for a chest wound called?",
+      "level": 1,
+      "text": "What is the name of the bandage applied to a chest injury?",
       "correct": [
-        "occlusive",
+        "occlusal",
         "occlusive dressing",
         "sealing",
-        "sealing dressing",
-        "occlusive (sealing) dressing"
+        "sealing bandage",
+        "occlusive (sealing) bandage"
       ],
-      "explanation": "Sub-item 6.1: for a chest wound, an occlusive (sealing) dressing is applied.",
-      "source": "Order 220n, Appendix No. 2, item 6.1"
+      "explanation": "Subclause 6.1: if the chest is injured, an occlusive (sealing) bandage is applied.",
+      "source": "order 220n, Appendix No. 2, clause 6.1"
     }
   ]
 }
