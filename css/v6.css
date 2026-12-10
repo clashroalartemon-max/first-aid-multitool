@@ -190,3 +190,23 @@ html[data-theme="dark"] .rv-opt.ok .rv-opt-mark { color: #4fd1a5; }
 html[data-theme="dark"] .rv-opt.no .rv-opt-mark { color: #ff8a80; }
 html[data-theme="dark"] .tp-why,
 html[data-theme="dark"] .tp-blank { color: #b9c8dd; }
+
+/* Разбор всех вариантов ситуации */
+.scn-review { margin-top: 16px; border-top: 1px solid var(--v2-line, #e2e8f2); padding-top: 12px; }
+.scn-review h4 { margin: 0 0 10px; font-size: 15.5px; color: var(--v2-ink, #10233c); }
+.scn-review-item { padding: 10px 12px; border-radius: 12px; margin-bottom: 8px; background: rgba(16, 35, 60, .04); }
+.scn-review-item.ok { background: rgba(28, 122, 90, .10); }
+.scn-review-item.no { background: rgba(179, 38, 30, .07); }
+.scn-review-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-weight: 600; }
+.scn-review-mark { font-weight: 700; }
+.scn-review-item.ok .scn-review-mark { color: #1c7a5a; }
+.scn-review-item.no .scn-review-mark { color: #b3261e; }
+.scn-review-pick { font-size: 12px; opacity: .75; font-weight: 500; }
+.scn-review-why { margin: 6px 0 0; font-size: 14.5px; line-height: 1.5; }
+.scn-review-src { margin: 4px 0 0; font-size: 13px; opacity: .75; }
+
+html[data-theme="dark"] .scn-review { border-top-color: #2a3b57; }
+html[data-theme="dark"] .scn-review h4 { color: #eef3fb; }
+html[data-theme="dark"] .scn-review-item { background: rgba(255, 255, 255, .05); }
+html[data-theme="dark"] .scn-review-item.ok { background: rgba(35, 211, 191, .12); }
+html[data-theme="dark"] .scn-review-item.no { background: rgba(255, 138, 128, .12); }

@@ -8,6 +8,12 @@
   /* Русский -> английский. Интерфейс целиком; правовые и учебные тексты
      остаются на русском (это юридический корпус). */
   var DICT = {
+    "Пять тестов с разбором: обязанности сотрудника, алгоритм, сердечно-легочная реанимация и AED, кровотечения и травмы, практические решения. По умолчанию не сохраняется; включить сохранение баллов можно в «Моём прогрессе».": "Five tests with explanations: officer duties, the algorithm, CPR and AED, bleeding and injuries, practical decisions. Not stored by default; you can turn on saving points in My progress.",
+    "Пять тестов с автопроверкой и разбором. Включите перемешивание вопросов, чтобы исключить запоминание порядка. По умолчанию результат не сохраняется; включить сохранение баллов можно в «Моём прогрессе».": "Five tests with automatic checking and explanations. Turn on question shuffling to prevent memorising the order. The result is not stored by default; you can turn on saving points in My progress.",
+    "Раздатка: тест": "Handout: test",
+    "Печать с ответами": "Print with answers",
+    "Печать без ответов": "Print without answers",
+    "Вопросы идут от простого к сложному. Вариант «с ответами» добавляет ключ, пояснение к каждому варианту и источник; вариант «без ответов» — только вопросы и варианты для раздатки.": "Questions go from easy to hard. The with answers option adds the key, an explanation for each option and the source; the without answers option gives only questions and options for a handout.",
     "Ситуации: право": "Scenarios: law",
     "Ситуации: безопасность": "Scenarios: safety",
     "Ситуации: реанимация": "Scenarios: CPR",

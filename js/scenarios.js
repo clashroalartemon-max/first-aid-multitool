@@ -60,6 +60,29 @@
 
   var LEVEL_ORDER = { "Базовый": 0, "Средний": 1, "Сложный": 2 };
 
+  function choicesReview(last) {
+    if (!last || !last.sceneId) return "";
+    var prev = state.scenario.scenes[last.sceneId];
+    if (!prev || !prev.choices || prev.choices.length < 2) return "";
+    var out = '<div class="scn-review"><h4>' + t("Разбор вариантов", "Option review") + "</h4>";
+    var order = choiceOrder(last.sceneId, prev);
+    order.forEach(function (orig) {
+      var c = prev.choices[orig];
+      var ok = !!c.correct;
+      var chosen = c.text === last.text;
+      out += '<div class="scn-review-item ' + (ok ? "ok" : "no") + '">' +
+        '<div class="scn-review-head"><span class="scn-review-mark">' + (ok ? "✓" : "✕") + "</span>" +
+        '<span class="scn-review-text">' + PP.escapeHtml(c.text) + "</span>" +
+        (chosen ? '<span class="scn-review-pick">' + t("ваш выбор", "your choice") + "</span>" : "") +
+        "</div>" +
+        '<p class="scn-review-why">' + PP.escapeHtml(c.comment || "") + "</p>" +
+        (c.source ? '<p class="scn-review-src">' + t("Источник: ", "Source: ") + PP.escapeHtml(c.source) + "</p>" : "") +
+        "</div>";
+    });
+    out += "</div>";
+    return out;
+  }
+
   function stagesWord(n) {
     var tail = n % 100;
     if (tail >= 11 && tail <= 14) return "этапов";
@@ -444,6 +467,7 @@
       if (scene.statuses) html += statesBlock(scene.statuses);
       if (last && last.comment) html += '<p class="scn-comment">' + PP.escapeHtml(last.comment) + "</p>";
       if (last && last.source) html += '<p class="scn-source">Источник: ' + PP.escapeHtml(last.source) + "</p>";
+      html += choicesReview(last);
       if (scene.continues) {
         var nIdx = state.scenario.steps.indexOf(scene.continues);
         html += '<div class="btn-row"><button class="btn" type="button" id="scn-next">Дальше · этап ' +
