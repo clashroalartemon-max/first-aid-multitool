@@ -173,3 +173,20 @@ html[data-theme="dark"] .method-toggle {
     padding-bottom: 12px !important;
   }
 }
+
+/* Пояснения к каждому варианту в разборе теста */
+.rv-opts { margin-top: 10px; display: grid; gap: 8px; }
+.rv-opt { display: flex; gap: 8px; align-items: flex-start; font-size: 14.5px; line-height: 1.45; }
+.rv-opt-mark { flex: 0 0 auto; font-weight: 700; }
+.rv-opt.ok .rv-opt-mark { color: #1c7a5a; }
+.rv-opt.no .rv-opt-mark { color: #b3261e; }
+
+/* Печать: пояснение к варианту и место для ответа */
+.tp-why { display: block; margin-top: 2px; font-size: 12.5px; color: #4a5b73; }
+.tp-blank { color: #4a5b73; }
+
+html[data-theme="dark"] .rv-opt { color: #dbe4f3; }
+html[data-theme="dark"] .rv-opt.ok .rv-opt-mark { color: #4fd1a5; }
+html[data-theme="dark"] .rv-opt.no .rv-opt-mark { color: #ff8a80; }
+html[data-theme="dark"] .tp-why,
+html[data-theme="dark"] .tp-blank { color: #b9c8dd; }

@@ -62,6 +62,13 @@
     listEl.innerHTML = html;
   }
 
+  function isEn() {
+    return document.documentElement.getAttribute("lang") === "en";
+  }
+  function t(ru, en) {
+    return isEn() ? en : ru;
+  }
+
   function shuffle(arr) {
     var a = arr.slice();
     for (var i = a.length - 1; i > 0; i--) {
@@ -81,20 +88,53 @@
     window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
   }
 
+  function prepareQuestion(q) {
+    if (!q || q.type === "input" || !q.options || !q.options.length) return q;
+    var order = shuffle(q.options.map(function (_, i) { return i; }));
+    var map = {};
+    order.forEach(function (orig, idx) { map[orig] = idx; });
+    var res = {};
+    for (var k in q) {
+      if (Object.prototype.hasOwnProperty.call(q, k)) res[k] = q[k];
+    }
+    res.options = order.map(function (i) { return q.options[i]; });
+    res.correct = (q.correct || []).map(function (i) { return map[i]; });
+    if (q.explanations && q.explanations.length === q.options.length) {
+      res.explanations = order.map(function (i) { return q.explanations[i]; });
+    }
+    return res;
+  }
+
   function start(file) {
     PP.loadJson("tests/" + file)
       .then(function (test) {
+        test.questions = test.questions.map(prepareQuestion);
         state.current = test;
         state.reported = false;
         state.qIndex = 0;
         state.answers = [];
-        state.order = state.randomize
-          ? shuffle(test.questions.map(function (q, i) {
-              return i;
-            }))
-          : test.questions.map(function (q, i) {
-              return i;
-            });
+        state.order = test.questions
+          .map(function (q, i) {
+            return { i: i, level: Number(q.level) || 2 };
+          })
+          .sort(function (a, b) {
+            return a.level - b.level || a.i - b.i;
+          })
+          .map(function (x) {
+            return x.i;
+          });
+        if (state.randomize) {
+          var byLevel = {};
+          state.order.forEach(function (i) {
+            var lv = Number(test.questions[i].level) || 2;
+            (byLevel[lv] = byLevel[lv] || []).push(i);
+          });
+          state.order = Object.keys(byLevel)
+            .sort()
+            .reduce(function (acc, lv) {
+              return acc.concat(shuffle(byLevel[lv]));
+            }, []);
+        }
         listPane.hidden = true;
         quizPane.hidden = false;
         renderQuestion();
@@ -253,11 +293,21 @@
       if (ok) score++;
       items +=
         '<div class="review-item ' + (ok ? "ok" : "fail") + '">' +
-        '<div class="rv-status">' + (ok ? "Верно" : "Неверно") + "</div>" +
+        '<div class="rv-status">' + (ok ? t("Верно", "Correct") : t("Неверно", "Incorrect")) + "</div>" +
         '<div class="rv-q">' + (k + 1) + ". " + PP.escapeHtml(q.text) + "</div>" +
-        '<div class="rv-line"><b>Ваш ответ:</b> ' + PP.escapeHtml(answerText(q, state.answers[k]) || "нет ответа") + "</div>" +
-        (ok ? "" : '<div class="rv-line"><b>Правильный ответ:</b> ' + PP.escapeHtml(correctText(q)) + "</div>") +
+        '<div class="rv-line"><b>' + t("Ваш ответ: ", "Your answer: ") + "</b>" + PP.escapeHtml(answerText(q, state.answers[k]) || t("нет ответа", "no answer")) + "</div>" +
+        (ok ? "" : '<div class="rv-line"><b>' + t("Правильный ответ: ", "Correct answer: ") + "</b>" + PP.escapeHtml(correctText(q)) + "</div>") +
         '<div class="rv-expl">' + PP.escapeHtml(q.explanation || "") + "</div>" +
+        (q.explanations
+          ? '<div class="rv-opts">' +
+            q.options.map(function (opt, oi) {
+              var good = (q.correct || []).indexOf(oi) !== -1;
+              return '<div class="rv-opt ' + (good ? "ok" : "no") + '"><span class="rv-opt-mark">' +
+                (good ? "✓" : "✕") + "</span><span>" + PP.escapeHtml(opt) +
+                " — " + PP.escapeHtml(q.explanations[oi] || "") + "</span></div>";
+            }).join("") +
+            "</div>"
+          : "") +
         (q.source ? '<div class="rv-src">Источник: ' + PP.escapeHtml(q.source) + "</div>" : "") +
         "</div>";
     });
@@ -267,12 +317,12 @@
     html +=
       '<div class="result-head">' +
       '<div class="score-ring" style="--p:' + pct + '%"><span>' + pct + "%</span></div>" +
-      '<div class="result-summary"><h3>Итог: ' + score + " из " + total + "</h3>" +
+      '<div class="result-summary"><h3>' + t("Итог: ", "Score: ") + score + t(" из ", " of ") + total + "</h3>" +
       "<p>По умолчанию результат не сохраняется и исчезает при перезагрузке. Включите сохранение в «Моём прогрессе», чтобы баллы остались в этом браузере.</p></div></div>";
     if (pct < 100) {
       var reco = RECO[state.currentSourceFile] || [];
-      html += '<div class="pp-card" style="margin:16px 0"><h3 style="margin-top:0">Что повторить</h3>' +
-        '<p>Ошибки полезно закрыть сразу: откройте материал по теме и вернитесь к тесту через день.</p>';
+      html += '<div class="pp-card" style="margin:16px 0"><h3 style="margin-top:0">' + t("Что повторить", "What to review") + '</h3>' +
+        '<p>' + t("Ошибки полезно закрыть сразу: откройте материал по теме и вернитесь к тесту через день.", "It helps to close gaps right away: open the material on the topic and come back to the test a day later.") + '</p>';
       if (reco.length) {
         html += '<div class="pp-actions">' + reco.map(function (r) {
           return '<a class="btn ghost" href="' + r.href + '">' + PP.escapeHtml(r.label) + "</a>";
@@ -283,8 +333,8 @@
     html += items;
     html +=
       '<div class="quiz-foot" style="padding-top:14px">' +
-      '<button class="btn" type="button" id="r-again">Пройти заново</button>' +
-      '<button class="btn secondary" type="button" id="r-print">Печать результата</button>' +
+      '<button class="btn" type="button" id="r-again">' + t("Пройти заново", "Retake the test") + '</button>' +
+      '<button class="btn secondary" type="button" id="r-print">' + t("Печать результата", "Print the result") + '</button>' +
       '<button class="btn secondary" type="button" id="r-close">Закрыть</button></div>';
 
     quizPane.innerHTML = html;

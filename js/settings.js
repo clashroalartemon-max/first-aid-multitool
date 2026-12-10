@@ -8,6 +8,10 @@
   /* Русский -> английский. Интерфейс целиком; правовые и учебные тексты
      остаются на русском (это юридический корпус). */
   var DICT = {
+    "Ситуации: право": "Scenarios: law",
+    "Ситуации: безопасность": "Scenarios: safety",
+    "Ситуации: реанимация": "Scenarios: CPR",
+    "Ситуации: кровотечения": "Scenarios: bleeding",
     "По умолчанию результаты не сохраняются.": "By default results are not stored.",
     "Ответы, пройденные ситуации и введённый текст живут только в открытой вкладке и исчезают при перезагрузке. Если включить сохранение в разделе «Мой прогресс», баллы и достижения останутся в этом браузере. Настройки темы и языка хранятся всегда. На сервер ничего не отправляется.": "Answers, completed scenarios and typed text live only in the open tab and disappear on reload. If you turn on saving in My progress, points and achievements stay in this browser. Theme and language settings are always stored. Nothing is sent to a server.",
     "По умолчанию результат не сохраняется.": "By default the result is not stored.",
@@ -1280,6 +1284,14 @@
       .replace(/Порядка\s+№\s*220н/g, "Procedure No. 220n")
       .replace(/ФЗ-323/g, "Federal Law No. 323-FZ")
       .replace(/ФЗ-3(?![0-9])/g, "Federal Law No. 3-FZ")
+      .replace(/Статья\s+(\d+)/g, "Article $1")
+      .replace(/статья\s+(\d+)/g, "Article $1")
+      .replace(/статьи\s+(\d+)/g, "Article $1")
+      .replace(/Пункт\s+(\d+)/g, "Clause $1")
+      .replace(/пункт\s+(\d+)/g, "clause $1")
+      .replace(/Подпункт\s+([\d.]+)/g, "Clause $1")
+      .replace(/подпункт\s+([\d.]+)/g, "clause $1")
+      .replace(/«О полиции»/g, "On the Police")
       .replace(/СЛР/g, "CPR")
       .replace(/АНД/g, "AED")
       .replace(/НПА/g, "legal acts")

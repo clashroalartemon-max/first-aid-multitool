@@ -41,6 +41,23 @@
   var titleEl = document.getElementById("scn-title");
   var metaEl = document.getElementById("scn-meta");
 
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function choiceOrder(sceneId, scene) {
+    if (!state.perm) state.perm = {};
+    if (!state.perm[sceneId]) {
+      state.perm[sceneId] = shuffle((scene.choices || []).map(function (_, i) { return i; }));
+    }
+    return state.perm[sceneId];
+  }
+
   var LEVEL_ORDER = { "Базовый": 0, "Средний": 1, "Сложный": 2 };
 
   function stagesWord(n) {
@@ -485,10 +502,11 @@
 
     startTimer();
     var buttons = "";
-    (scene.choices || []).forEach(function (c, i) {
+    choiceOrder(state.sceneId, scene).forEach(function (orig, pos) {
+      var c = scene.choices[orig];
       buttons +=
-        '<button class="choice-btn" type="button" data-choice="' + i + '">' +
-        '<span class="choice-num">' + (i + 1) + "</span>" +
+        '<button class="choice-btn" type="button" data-choice="' + orig + '">' +
+        '<span class="choice-num">' + (pos + 1) + "</span>" +
         "<span>" + PP.escapeHtml(c.text) + "</span></button>";
     });
     choicesEl.innerHTML = buttons;
