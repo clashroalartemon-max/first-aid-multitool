@@ -144,7 +144,7 @@
     }
 
     html +=
-      '<div class="quiz-foot"><span class="privacy-tag">Результат не сохраняется</span>' +
+      '<div class="quiz-foot"><span class="privacy-tag">По умолчанию не сохраняется</span>' +
       '<button class="btn" type="button" id="q-next">Ответить</button></div>';
     html += "</div>";
 
@@ -268,7 +268,7 @@
       '<div class="result-head">' +
       '<div class="score-ring" style="--p:' + pct + '%"><span>' + pct + "%</span></div>" +
       '<div class="result-summary"><h3>Итог: ' + score + " из " + total + "</h3>" +
-      "<p>Результат нигде не сохраняется. При перезагрузке страницы он исчезнет.</p></div></div>";
+      "<p>По умолчанию результат не сохраняется и исчезает при перезагрузке. Включите сохранение в «Моём прогрессе», чтобы баллы остались в этом браузере.</p></div></div>";
     if (pct < 100) {
       var reco = RECO[state.currentSourceFile] || [];
       html += '<div class="pp-card" style="margin:16px 0"><h3 style="margin-top:0">Что повторить</h3>' +
