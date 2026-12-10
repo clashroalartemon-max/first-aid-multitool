@@ -488,10 +488,16 @@
       state.path.forEach(function (p) { if (p.correct) correctChoices += 1; });
       var qpct = totalChoices ? Math.round((correctChoices / totalChoices) * 100) : 0;
       var spent = state.openTime ? Math.round((Date.now() - state.openTime) / 1000) : 0;
-      var verdictText = qpct === 100 ? "Отлично" : qpct >= 66 ? "Хорошо" : qpct > 0 ? "Требует повторения" : "Разберите алгоритм заново";
-      html += '<div class="pp-quality"><strong>Качество помощи: ' + qpct + "%</strong>" +
-        '<div class="pp-q-row"><span>Верных решений: <b>' + correctChoices + " из " + totalChoices + "</b></span>" +
-        '<span>Оценка: <b>' + verdictText + "</b></span>" +
+      var verdictText = qpct === 100
+        ? t("Отлично", "Excellent")
+        : qpct >= 66
+          ? t("Хорошо", "Good")
+          : qpct > 0
+            ? t("Требует повторения", "Needs review")
+            : t("Разберите алгоритм заново", "Review the algorithm again");
+      html += '<div class="pp-quality"><strong>' + t("Качество помощи: ", "Quality of care: ") + qpct + "%</strong>" +
+        '<div class="pp-q-row"><span>' + t("Верных решений: ", "Correct decisions: ") + "<b>" + correctChoices + t(" из ", " of ") + totalChoices + "</b></span>" +
+        '<span>' + t("Оценка: ", "Rating: ") + "<b>" + verdictText + "</b></span>" +
         (state.timed ? "<span>Время: <b>" + fmtTime(spent) + "</b></span>" : "") +
         "</div></div>";
 
