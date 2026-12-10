@@ -29,7 +29,7 @@
       tests = Array.isArray(data) ? data : data.tests || [];
       if (!sel) return;
       sel.innerHTML = tests.map(function (t) {
-        return '<option value="' + esc(t.file) + '">' + esc(t.title) + " · " + (t.count || "?") + " вопр.</option>";
+        return '<option value="' + esc(t.file) + '">' + esc(t.title) + " · " + (t.count || "?") + (document.documentElement.getAttribute("lang") === "en" ? " q.</option>" : " вопр.</option>");
       }).join("");
     })
     .catch(function () {});
@@ -38,7 +38,7 @@
     var html = '<article class="tp-sheet">';
     html += "<h1>" + esc(test.title) + "</h1>";
     html += '<p class="tp-sheet-sub">Учебный тест · печать с ключом · версия 4.0 · ' +
-      (test.questions.length) + " вопросов</p>";
+      (test.questions.length) + " + (document.documentElement.getAttribute("lang") === "en" ? " questions" : " вопросов") + "</p>";
     html += "<ol class=\"tp-questions\">";
     test.questions.forEach(function (q, i) {
       html += '<li><p class="tp-q">' + esc(q.text) + "</p>";

@@ -22,7 +22,7 @@
     return map[path];
   }
 
-  function loadJson(path) {
+  function loadJsonRaw(path) {
     if (cache[path]) return cache[path];
     var own = embedded(path);
     var p = own
@@ -32,6 +32,19 @@
         });
     cache[path] = p;
     return p;
+  }
+
+  function loadJson(path) {
+    var lang = "ru";
+    try {
+      lang = localStorage.getItem("pp-lang") === "en" ? "en" : "ru";
+    } catch (e) {}
+    if (lang === "en" && path.indexOf("en/") !== 0) {
+      return loadJsonRaw("en/" + path).catch(function () {
+        return loadJsonRaw(path);
+      });
+    }
+    return loadJsonRaw(path);
   }
 
   function escapeHtml(s) {

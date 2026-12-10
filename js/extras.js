@@ -86,7 +86,7 @@
   }
 
 
-  var CONTENT_RU = { "guide.html": 1, "glossary.html": 1, "faq.html": 1, "teachers.html": 1, "about.html": 1 };
+  var CONTENT_RU = {};
 
   function updateLangNote() {
     var main = document.querySelector("main");
