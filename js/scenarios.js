@@ -14,6 +14,7 @@
     sort: "level",
     chainsOnly: false,
     query: "",
+    limit: 24,
     timed: false,
     timerId: null,
     sceneStart: 0,
@@ -99,8 +100,8 @@
     });
     topicChips += "</div>";
 
-    var items = state.items.filter(matches).slice();
-    items.sort(function (a, b) {
+    var all = state.items.filter(matches).slice();
+    all.sort(function (a, b) {
       if (state.sort === "level") {
         var d = (LEVEL_ORDER[a.level] || 0) - (LEVEL_ORDER[b.level] || 0);
         if (d) return d;
@@ -110,6 +111,7 @@
       }
       return a.title.localeCompare(b.title, "ru");
     });
+    var items = all.slice(0, state.limit);
 
     var body = "";
     if (state.sort === "topic") {
@@ -142,11 +144,17 @@
       '<button type="button" class="chip' + (state.sort === "level" ? " is-on" : "") + '" data-sort="level">По сложности</button>' +
       '<button type="button" class="chip' + (state.sort === "topic" ? " is-on" : "") + '" data-sort="topic">По темам</button>' +
       "</div>" +
-      '<span class="scn-count" id="scn-count">' + items.length + " из " + state.items.length + "</span>" +
+      '<span class="scn-count" id="scn-count">' + items.length + " из " + all.length + "</span>" +
       "</div>";
 
+    var more = all.length > items.length
+      ? '<div class="pp-actions" style="justify-content:center;margin:18px 0 4px">' +
+        '<button class="btn secondary" type="button" data-more="1">Показать ещё ' +
+        Math.min(24, all.length - items.length) + "</button></div>"
+      : "";
+
     listEl.innerHTML =
-      head + chips + topicChips + body +
+      head + chips + topicChips + body + more +
       (items.length ? "" : '<div class="notice"><p>По этому запросу ситуаций нет. Измените фильтр или запрос.</p></div>');
 
     var q = document.getElementById("scn-q");
@@ -157,6 +165,7 @@
         clearTimeout(searchTimer);
         searchTimer = setTimeout(function () {
           state.query = value;
+          state.limit = 24;
           renderList();
           var again = document.getElementById("scn-q");
           if (again) {
@@ -531,18 +540,27 @@
     var lvl = e.target.closest("[data-lvl]");
     if (lvl) {
       state.level = lvl.getAttribute("data-lvl");
+      state.limit = 24;
       renderList();
       return;
     }
     var tp = e.target.closest("[data-topic]");
     if (tp) {
       state.topic = tp.getAttribute("data-topic");
+      state.limit = 24;
       renderList();
       return;
     }
     var chOnly = e.target.closest("[data-chains]");
     if (chOnly) {
       state.chainsOnly = !state.chainsOnly;
+      state.limit = 24;
+      renderList();
+      return;
+    }
+    var more = e.target.closest("[data-more]");
+    if (more) {
+      state.limit += 24;
       renderList();
       return;
     }
@@ -564,6 +582,7 @@
     var srt = e.target.closest("[data-sort]");
     if (srt) {
       state.sort = srt.getAttribute("data-sort");
+      state.limit = 24;
       renderList();
       return;
     }

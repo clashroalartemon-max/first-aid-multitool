@@ -47,7 +47,7 @@
 
   if (!reduce && "IntersectionObserver" in window) {
     var targets = document.querySelectorAll(
-      ".card, .quick-tile, .test-card, .scn-card, .cheat, .article-page, .node-panel, .hero-copy > *, .section-title"
+      ".card, .quick-tile, .test-card, .cheat, .article-page, .node-panel, .hero-copy > *, .section-title"
     );
     var io = new IntersectionObserver(
       function (entries) {
@@ -59,7 +59,10 @@
       },
       { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
     );
+    var revealCount = 0;
     Array.prototype.forEach.call(targets, function (el, i) {
+      if (revealCount >= 24) return;
+      revealCount += 1;
       el.classList.add("reveal");
       el.style.transitionDelay = Math.min(i % 6, 5) * 40 + "ms";
       io.observe(el);

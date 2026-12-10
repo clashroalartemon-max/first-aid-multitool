@@ -1,15 +1,9 @@
-/* Обратная связь: отчёт об ошибке, предложение, опрос. Без сервера и сбора данных. */
+/* Обратная связь: письмо на почту, без сервера и сбора данных. */
 (function () {
   "use strict";
 
-  var REPO = "https://github.com/clashroalartemon-max/first-aid-multitool";
+  var EMAIL = "chem.artemon@yandex.ru";
   var VERSION = "4.0";
-
-  function esc(s) {
-    return String(s == null ? "" : s)
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-  }
 
   function val(id) {
     var el = document.getElementById(id);
@@ -23,12 +17,71 @@
     el.textContent = text;
   }
 
-  function issueUrl(title, body) {
-    return REPO + "/issues/new?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body);
+  function mailto(subject, body) {
+    return "mailto:" + EMAIL +
+      "?subject=" + encodeURIComponent(subject) +
+      "&body=" + encodeURIComponent(body);
+  }
+
+  function openMail(subject, body) {
+    window.location.href = mailto(subject, body);
   }
 
   function environment() {
-    return "Версия сайта: " + VERSION + "\nСтраница: " + location.href + "\nБраузер: " + navigator.userAgent;
+    return "Версия сайта: " + VERSION +
+      "\nСтраница: " + location.href +
+      "\nБраузер: " + navigator.userAgent;
+  }
+
+  function copyText(text, statusId) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        show(statusId, "Текст скопирован. Вставьте его в письмо на " + EMAIL + ".");
+      }).catch(function () { fallbackCopy(text, statusId); });
+    } else {
+      fallbackCopy(text, statusId);
+    }
+  }
+
+  function fallbackCopy(text, statusId) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      show(statusId, "Текст скопирован. Вставьте его в письмо на " + EMAIL + ".");
+    } catch (e) {
+      show(statusId, "Не удалось скопировать автоматически — выделите текст вручную.");
+    }
+    ta.remove();
+  }
+
+  function download(text) {
+    var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "otzyv-pervaya-pomoshch.txt";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  function readyMail(btnId, copyId, subject, body, statusId) {
+    var btn = document.getElementById(btnId);
+    if (btn) {
+      btn.hidden = false;
+      btn.onclick = function () { openMail(subject, body); };
+    }
+    var copy = document.getElementById(copyId);
+    if (copy) {
+      copy.hidden = false;
+      copy.onclick = function () { copyText(body, statusId); };
+    }
+    show(statusId, "Письмо сформировано. Нажмите «Отправить на почту» — откроется почтовая программа с адресом " +
+      EMAIL + ". Если она не настроена, скопируйте текст и отправьте его вручную.");
   }
 
   /* ---------- Ошибка ---------- */
@@ -45,19 +98,13 @@
         show("fb-error-status", "Опишите ошибку подробнее — хотя бы одно предложение.");
         return;
       }
-      var body = "Раздел: " + page + "\n\nЧто произошло:\n" + what +
+      var body = "Раздел: " + page +
+        "\n\nЧто произошло:\n" + what +
         "\n\nОжидаемое поведение:\n" + (expected || "не указано") +
         "\n\nКонтакт для ответа: " + (contact || "не указан") +
         "\n\n" + environment();
-      show("fb-error-status", "Черновик сообщения сформирован ниже. Откроется публичный канал обсуждения — проверьте текст перед отправкой.");
       show("fb-error-preview", body);
-      var btn = document.getElementById("fb-error-open");
-      if (btn) {
-        btn.hidden = false;
-        btn.onclick = function () {
-          window.open(issueUrl("[Ошибка] " + page, body), "_blank", "noopener");
-        };
-      }
+      readyMail("fb-error-open", "fb-error-copy", "[Первая помощь] Ошибка: " + page, body, "fb-error-status");
     });
   }
 
@@ -73,16 +120,12 @@
         show("fb-suggest-status", "Опишите предложение подробнее.");
         return;
       }
-      var body = "Предложение:\n" + text + "\n\nКонтакт: " + (contact || "не указан") + "\n\n" + environment();
-      show("fb-suggest-status", "Черновик сформирован. Откроется публичный канал обсуждения.");
+      var body = "Предложение:\n" + text +
+        "\n\nКонтакт: " + (contact || "не указан") +
+        "\n\n" + environment();
       show("fb-suggest-preview", body);
-      var btn = document.getElementById("fb-suggest-open");
-      if (btn) {
-        btn.hidden = false;
-        btn.onclick = function () {
-          window.open(issueUrl("[Предложение] " + text.slice(0, 60), body), "_blank", "noopener");
-        };
-      }
+      readyMail("fb-suggest-open", "fb-suggest-copy",
+        "[Первая помощь] Предложение", body, "fb-suggest-status");
     });
   }
 
@@ -106,47 +149,25 @@
         "2. Насколько понятны материалы: " + clear.value + " из 5\n" +
         "3. Помог ли ресурс разобраться в порядке действий: " + help.value + " из 5\n" +
         "Комментарий: " + (val("fb-survey-comment") || "нет") + "\n\n" + environment();
-      show("fb-survey-status", "Отчёт сформирован. Скопируйте его или сохраните в файл и передайте преподавателю — данные никуда не отправляются автоматически.");
+
       var out = document.getElementById("fb-survey-out");
       if (out) { out.hidden = false; out.value = text; }
+
+      var mail = document.getElementById("fb-survey-mail");
+      if (mail) {
+        mail.hidden = false;
+        mail.onclick = function () { openMail("[Первая помощь] Опрос", text); };
+      }
       var copy = document.getElementById("fb-survey-copy");
-      if (copy) copy.onclick = function () {
-        copyText(text, "fb-survey-status");
-      };
+      if (copy) {
+        copy.hidden = false;
+        copy.onclick = function () { copyText(text, "fb-survey-status"); };
+      }
       var save = document.getElementById("fb-survey-save");
       if (save) save.onclick = function () { download(text); };
+
+      show("fb-survey-status", "Отчёт сформирован. Отправьте его на " + EMAIL +
+        " кнопкой «Отправить на почту» или сохраните в файл.");
     });
-  }
-
-  function copyText(text, statusId) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () {
-        show(statusId, "Скопировано в буфер обмена.");
-      }).catch(function () { fallbackCopy(text, statusId); });
-    } else {
-      fallbackCopy(text, statusId);
-    }
-  }
-
-  function fallbackCopy(text, statusId) {
-    var ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand("copy"); show(statusId, "Скопировано в буфер обмена."); }
-    catch (e) { show(statusId, "Не удалось скопировать автоматически — выделите текст вручную."); }
-    ta.remove();
-  }
-
-  function download(text) {
-    var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "otzyv-pervaya-pomoshch.txt";
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
 })();

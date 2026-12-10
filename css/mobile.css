@@ -1,0 +1,286 @@
+/* Мобильная производительность, плавность и touch-UX */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ---------- Плавные переходы между страницами (Chrome/Android) ---------- */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root) {
+  animation: ppVtOut .14s ease both;
+}
+::view-transition-new(root) {
+  animation: ppVtIn .2s ease both;
+}
+@keyframes ppVtOut { to { opacity: 0; } }
+@keyframes ppVtIn { from { opacity: 0; } }
+
+main {
+  animation: ppPageIn .2s ease both;
+}
+@keyframes ppPageIn {
+  from { opacity: .01; }
+  to { opacity: 1; }
+}
+
+/* ---------- Мобильный каркас ---------- */
+@media (max-width: 1020px) {
+  /* Тяжёлый blur в шапке, меню и таббаре заменяем на плотный фон */
+  .topbar {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: rgba(255, 255, 255, .985) !important;
+  }
+  html[data-theme="dark"] .topbar {
+    background: #0d1524 !important;
+  }
+
+  .tabbar {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: rgba(255, 255, 255, .985) !important;
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+  html[data-theme="dark"] .tabbar {
+    background: #0d1524 !important;
+  }
+
+  .nav {
+    display: block !important;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+    max-height: calc(100dvh - 58px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: 0 22px 48px -26px rgba(8, 14, 26, .55);
+    transition: opacity .18s ease, transform .18s ease, visibility .18s;
+  }
+  .nav.open {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  body.nav-open {
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  .nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 105;
+    background: rgba(8, 14, 26, .42);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s ease;
+  }
+  .nav-backdrop.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Тач-цели не меньше 44 px */
+  .btn,
+  .nav-toggle,
+  .pp-icon-btn,
+  .search-jump button {
+    min-height: 44px;
+  }
+  .chip {
+    min-height: 40px;
+    padding: 9px 14px;
+  }
+  .pp-az button {
+    min-width: 38px;
+    min-height: 38px;
+  }
+  .tabbar a,
+  .tabbar button {
+    min-height: 48px;
+  }
+  .choice-btn {
+    min-height: 54px;
+    padding: 14px 15px;
+  }
+  .pp-radio-row label {
+    min-height: 42px;
+  }
+
+  /* iOS не приближает страницу при фокусе поля */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Меньше теней и слоёв — быстрее прокрутка длинных списков */
+  .scn-card {
+    box-shadow: none !important;
+    border: 1px solid var(--pp-line, var(--v2-line));
+    content-visibility: auto;
+    contain: content;
+    contain-intrinsic-size: 340px;
+  }
+  .pp-term {
+    box-shadow: none !important;
+    content-visibility: auto;
+    contain-intrinsic-size: 210px;
+  }
+  .card,
+  .quick-tile,
+  .test-card {
+    box-shadow: var(--v2-shadow-sm) !important;
+  }
+
+  /* На тач-экранах не копим GPU-слои */
+  .card,
+  .quick-tile,
+  .test-card,
+  .scn-card,
+  .tool-card,
+  .state-card,
+  .step-card,
+  .search-hit-block,
+  .alt-card {
+    will-change: auto !important;
+  }
+
+  .scn-card .thumb img,
+  .hv-thumb img {
+    transition: none !important;
+  }
+
+  .hv-float {
+    animation: none !important;
+  }
+
+  /* Низ меню и контента с учётом «челюсти» */
+  .container {
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+  }
+  body {
+    padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+  .site-footer {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+  .to-top {
+    bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .nav-more-menu {
+    max-height: 60dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Горизонтальные таблицы: мягкая прокрутка и подсказка */
+  .pp-table-wrap,
+  .table-wrap,
+  table {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+}
+
+/* ---------- Только тач: без hover-эффектов ---------- */
+@media (hover: none) {
+  .card:hover,
+  .quick-tile:hover,
+  .test-card:hover,
+  .scn-card:hover,
+  .tool-card:hover,
+  .state-card:hover,
+  .step-card:hover,
+  .search-hit-block:hover,
+  .alt-card:hover {
+    transform: none !important;
+    box-shadow: var(--v2-shadow-sm) !important;
+  }
+  .scn-card:hover .thumb img {
+    transform: none !important;
+  }
+  .choice-btn:hover {
+    transform: none !important;
+  }
+  .btn:active,
+  .quick-tile:active,
+  .scn-card:active,
+  .choice-btn:active {
+    transform: scale(.985);
+    transition-duration: .08s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main,
+  .nav,
+  .nav-backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+@media (max-width: 1020px) {
+  .scn-list,
+  .scn-list[class] {
+    grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr)) !important;
+  }
+}
+@media (max-width: 380px) {
+  .scn-list { grid-template-columns: 1fr !important; }
+}
+@media (max-width: 1020px) {
+  .nav {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 10px 14px calc(14px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
+  }
+  .nav > a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 12px 14px;
+    font-size: 15.5px;
+    border-radius: 12px;
+    margin: 0;
+  }
+  .nav .search-jump {
+    display: block;
+    margin-top: 8px;
+  }
+  .nav .search-jump button {
+    width: 100%;
+    justify-content: center;
+    font-size: 14px !important;
+    gap: 8px !important;
+    padding: 12px 14px !important;
+  }
+  .nav .search-jump kbd { display: inline-block; }
+  .nav-more { display: block; }
+  .nav-more > summary { display: flex; align-items: center; min-height: 44px; padding: 12px 14px; font-size: 15.5px; }
+}
+@media (max-width: 370px) {
+  .nav { max-height: calc(100dvh - 52px) !important; }
+}

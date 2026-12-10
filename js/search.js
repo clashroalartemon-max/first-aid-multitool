@@ -240,7 +240,20 @@
     return null;
   }
 
+  var loading = null;
+
+  function ensureLoaded() {
+    if (loaded) return Promise.resolve();
+    if (!loading) loading = loadAll();
+    return loading;
+  }
+
   function run() {
+    if (!loaded) {
+      statusEl.textContent = T("Загрузка данных…", "Loading data…");
+      ensureLoaded().then(run).catch(function (err) { PP.renderError(resEl, err); });
+      return;
+    }
     var q = qEl.value.trim();
     if (!q || norm(q).length < 2) {
       resEl.innerHTML = "";
@@ -318,16 +331,10 @@
     if (c) c.addEventListener("change", run);
   });
 
-  loadAll()
-    .then(function () {
-      statusEl.textContent = T("Введите не менее двух символов.", "Type at least two characters.");
-      var preset = PP.query("q");
-      if (preset) {
-        qEl.value = preset;
-        run();
-      }
-    })
-    .catch(function (err) {
-      PP.renderError(resEl, err);
-    });
+  statusEl.textContent = T("Введите не менее двух символов.", "Type at least two characters.");
+  var preset = PP.query("q");
+  if (preset) {
+    qEl.value = preset;
+    run();
+  }
 })();

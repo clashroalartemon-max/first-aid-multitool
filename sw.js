@@ -1,5 +1,5 @@
 /* Офлайн-кэш сайта. Работает только по http(s), в APK не регистрируется. */
-var CACHE = "pp-v4.23";
+var CACHE = "pp-v5.9";
 
 var CORE = [
   "./",
@@ -25,6 +25,7 @@ var CORE = [
   "./css/v2-mobile.css",
   "./css/v3.css",
   "./css/v4.css",
+  "./css/mobile.css",
   "./js/i18n.js",
   "./js/settings.js",
   "./js/effects.js",
@@ -42,6 +43,9 @@ var CORE = [
   "./scenarios/index.json",
   "./scenarios/bank.json",
   "./favicon.svg",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/icon-180.png",
   "./manifest.webmanifest"
 ];
 
@@ -94,13 +98,12 @@ self.addEventListener("fetch", function (event) {
     event.respondWith(
       caches.match(req).then(function (hit) {
         if (hit) return hit;
-        return caches.match(new URL(req.url).pathname).then(function (plain) {
-          if (plain) return plain;
-          return fetch(req).then(function (res) {
-            var copy = res.clone();
-            caches.open(CACHE).then(function (c) { c.put(req, copy); });
-            return res;
-          });
+        return fetch(req).then(function (res) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+          return res;
+        }).catch(function () {
+          return caches.match(new URL(req.url).pathname);
         });
       })
     );
