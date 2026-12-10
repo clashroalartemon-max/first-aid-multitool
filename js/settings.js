@@ -1146,6 +1146,9 @@
   function translateString(raw) {
     var t = normalize(raw);
     if (!t) return raw;
+    if (/·\s*ключевая норма$/.test(t)) {
+      return t.replace(/·\s*ключевая норма$/, "· key rule");
+    }
     var hit = lookup(t);
     if (hit !== null) return hit;
     var mpp = /^(Порядок,\s*пп\.\s*[\d–\-]+)\.\s*(.*)$/.exec(t);
