@@ -1,0 +1,128 @@
+/* v5: страница поиска — светлая и тёмная тема. */
+.search-page-box {
+  background: var(--surface-2, #f4f7fb);
+  border: 1px solid var(--line-2, #d2dbe8);
+  box-shadow: none;
+}
+
+.search-page-box input[type="search"] {
+  width: 100%;
+  padding: 15px 18px 15px 46px;
+  font-size: 16.5px;
+  font-family: inherit;
+  line-height: 1.4;
+  border-radius: 12px;
+  border: 1px solid var(--line-2, #d2dbe8);
+  background: #fff url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%236b7c95' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='6'/%3E%3Cpath d='M13.5 13.5 18 18'/%3E%3C/svg%3E") 16px 50% no-repeat;
+  background-size: 20px 20px;
+  color: var(--ink, #10233c);
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.search-page-box input::placeholder {
+  color: #7b8aa1;
+  opacity: 1;
+}
+
+.search-page-box input:focus,
+.search-page-box input:focus-visible {
+  outline: none;
+  border-color: var(--accent, #2f6fb4);
+  background-color: #fff;
+  box-shadow: 0 0 0 3px rgba(47, 111, 180, 0.18);
+}
+
+.search-filters {
+  display: flex;
+  gap: 10px 20px;
+  margin-top: 16px;
+  font-size: 14.5px;
+  color: var(--muted, #4a5b73);
+  flex-wrap: wrap;
+}
+
+.search-filters label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+  min-height: 32px;
+}
+
+.search-filters input[type="checkbox"] {
+  -webkit-appearance: checkbox;
+  appearance: checkbox;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px;
+  padding: 0 !important;
+  margin: 0;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 3px;
+  accent-color: var(--navy-3, #245c9f);
+  flex: 0 0 auto;
+}
+
+/* ---- Тёмная тема ---- */
+
+html[data-theme="dark"] .search-page-box {
+  background: #121c2e;
+  border-color: #2a3b57;
+}
+
+html[data-theme="dark"] .search-page-box input[type="search"],
+html[data-theme="dark"] .search-page-box input {
+  background-color: #1b2740;
+  border-color: #334867;
+  color: #eef3fb;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%238ea2c0' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='6'/%3E%3Cpath d='M13.5 13.5 18 18'/%3E%3C/svg%3E");
+}
+
+html[data-theme="dark"] .search-page-box input::placeholder {
+  color: #93a6c2;
+  opacity: 1;
+}
+
+html[data-theme="dark"] .search-page-box input:focus,
+html[data-theme="dark"] .search-page-box input:focus-visible {
+  background-color: #1b2740;
+  border-color: #5b8fd6;
+  box-shadow: 0 0 0 3px rgba(91, 143, 214, 0.25);
+}
+
+html[data-theme="dark"] .search-filters {
+  color: #b9c8dd;
+}
+
+html[data-theme="dark"] .search-meta {
+  color: #a9bad3;
+}
+
+html[data-theme="dark"] .search-page-box input::-webkit-search-cancel-button {
+  filter: invert(1) brightness(1.6);
+}
+
+/* Сброс универсального правила чекбоксов из main.css/v2-content.css */
+.search-filters label input[type="checkbox"] {
+  -webkit-appearance: checkbox !important;
+  appearance: checkbox !important;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 3px !important;
+  accent-color: #2f6fb4;
+  flex: 0 0 auto;
+}
+
+html[data-theme="dark"] .search-filters label input[type="checkbox"] {
+  accent-color: #6d8bff;
+}

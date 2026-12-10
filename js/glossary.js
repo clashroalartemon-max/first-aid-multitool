@@ -12,6 +12,21 @@
   var letter = "all";
   var query = "";
 
+  function isEn() {
+    return document.documentElement.getAttribute("lang") === "en";
+  }
+  function tr(text) {
+    if (!window.PP_SETTINGS || typeof window.PP_SETTINGS.translate !== "function") return text;
+    if (!isEn()) return text;
+    return window.PP_SETTINGS.translate(text) || text;
+  }
+
+  function t_none() {
+    return isEn()
+      ? "No terms match this query. Try another word or choose All."
+      : "По этому запросу терминов нет. Попробуйте другое слово или выберите «Все».";
+  }
+
   function norm(s) {
     return String(s || "").toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
   }
@@ -39,7 +54,7 @@
 
   function filtered() {
     return items.filter(function (it) {
-      var first = it.term.charAt(0).toUpperCase();
+      var first = (isEn() ? tr(it.term) : it.term).charAt(0).toUpperCase();
       if (letter !== "all" && first !== letter) return false;
       if (!query) return true;
       var hay = norm(it.term + " " + (it.aliases || []).join(" ") + " " + it.definition);
@@ -47,11 +62,25 @@
     });
   }
 
+  function azLetters() {
+    if (!isEn()) return letters;
+    var out = [];
+    items.forEach(function (it) {
+      var ch = tr(it.term).charAt(0).toUpperCase();
+      if (ch && out.indexOf(ch) === -1) out.push(ch);
+    });
+    return out.sort();
+  }
+
   function renderAz() {
     var present = {};
-    items.forEach(function (it) { present[it.term.charAt(0).toUpperCase()] = true; });
-    azEl.innerHTML = '<button type="button" data-l="all" class="' + (letter === "all" ? "is-on" : "") + '">Все</button>' +
-      letters.map(function (l) {
+    var alpha = azLetters();
+    items.forEach(function (it) {
+      var ch = (isEn() ? tr(it.term) : it.term).charAt(0).toUpperCase();
+      present[ch] = true;
+    });
+    azEl.innerHTML = '<button type="button" data-l="all" class="' + (letter === "all" ? "is-on" : "") + '">' + (isEn() ? "All" : "Все") + "</button>" +
+      alpha.map(function (l) {
         return '<button type="button" data-l="' + l + '"' + (present[l] ? "" : " disabled") +
           ' class="' + (letter === l ? "is-on" : "") + '">' + l + "</button>";
       }).join("");
@@ -60,7 +89,7 @@
   function renderList() {
     var list = filtered();
     if (!list.length) {
-      listEl.innerHTML = '<div class="notice"><p>По этому запросу терминов нет. Попробуйте другое слово или выберите «Все».</p></div>';
+      listEl.innerHTML = '<div class="notice"><p>' + t_none() + "</p></div>";
     } else {
       listEl.innerHTML = list.map(function (it) {
         var links = (it.links || []).map(function (l) {
@@ -68,16 +97,16 @@
         }).join("");
         return (
           '<article class="pp-term" id="g-' + esc(it.id) + '">' +
-          "<h3>" + mark(it.term) + "</h3>" +
-          ((it.aliases && it.aliases.length) ? '<div class="pp-term-alias">' + mark(it.aliases.join(" · ")) + "</div>" : "") +
-          "<p>" + mark(it.definition) + "</p>" +
-          (it.source ? '<div class="pp-term-src">Источник: ' + mark(it.source) + "</div>" : "") +
+          "<h3>" + mark(tr(it.term)) + "</h3>" +
+          ((it.aliases && it.aliases.length) ? '<div class="pp-term-alias">' + mark(it.aliases.map(tr).join(" · ")) + "</div>" : "") +
+          "<p>" + mark(tr(it.definition)) + "</p>" +
+          (it.source ? '<div class="pp-term-src">' + (isEn() ? "Source: " : "Источник: ") + mark(tr(it.source)) + "</div>" : "") +
           (links ? '<div class="pp-term-links">' + links + "</div>" : "") +
           "</article>"
         );
       }).join("");
     }
-    if (countEl) countEl.textContent = "Показано " + list.length + " из " + items.length;
+    if (countEl) countEl.textContent = (isEn() ? "Showing " + list.length + " of " + items.length : "Показано " + list.length + " из " + items.length);
   }
 
   function render() {

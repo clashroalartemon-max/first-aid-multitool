@@ -1,6 +1,13 @@
 (function () {
   "use strict";
 
+  function isEn() {
+    return document.documentElement.getAttribute("lang") === "en";
+  }
+  function t(ru, en) {
+    return isEn() ? en : ru;
+  }
+
   var state = {
     bank: null,
     topics: {},
@@ -134,28 +141,28 @@
     var head =
       '<div class="scn-toolbar">' +
       '<label class="scn-search"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>' +
-      '<input id="scn-q" type="search" placeholder="Поиск по ситуациям" value="' + PP.escapeHtml(state.query) + '" autocomplete="off"></label>' +
+      '<input id="scn-q" type="search" placeholder="' + t("Поиск по ситуациям", "Search scenarios") + '" value="' + PP.escapeHtml(state.query) + '" autocomplete="off"></label>' +
       '<button type="button" class="chip chip-chain' + (state.chainsOnly ? " is-on" : "") +
-      '" data-chains="1" aria-pressed="' + state.chainsOnly + '">Цепочки</button>' +
+      '" data-chains="1" aria-pressed="' + state.chainsOnly + '">' + t("Цепочки", "Chains") + '</button>' +
       '<button type="button" class="chip' + (state.timed ? " is-on" : "") +
-      '" data-timed="1" aria-pressed="' + state.timed + '">На время</button>' +
-      '<button type="button" class="chip" data-random="1">Случайный вызов</button>' +
-      '<div class="scn-sort" role="group" aria-label="Сортировка">' +
-      '<button type="button" class="chip' + (state.sort === "level" ? " is-on" : "") + '" data-sort="level">По сложности</button>' +
-      '<button type="button" class="chip' + (state.sort === "topic" ? " is-on" : "") + '" data-sort="topic">По темам</button>' +
+      '" data-timed="1" aria-pressed="' + state.timed + '">' + t("На время", "Timed") + '</button>' +
+      '<button type="button" class="chip" data-random="1">' + t("Случайный вызов", "Random call") + '</button>' +
+      '<div class="scn-sort" role="group" aria-label="' + t("Сортировка", "Sorting") + '">' +
+      '<button type="button" class="chip' + (state.sort === "level" ? " is-on" : "") + '" data-sort="level">' + t("По сложности", "By difficulty") + '</button>' +
+      '<button type="button" class="chip' + (state.sort === "topic" ? " is-on" : "") + '" data-sort="topic">' + t("По темам", "By topic") + '</button>' +
       "</div>" +
-      '<span class="scn-count" id="scn-count">' + items.length + " из " + all.length + "</span>" +
+      '<span class="scn-count" id="scn-count">' + items.length + t(" из ", " of ") + all.length + "</span>" +
       "</div>";
 
     var more = all.length > items.length
       ? '<div class="pp-actions" style="justify-content:center;margin:18px 0 4px">' +
-        '<button class="btn secondary" type="button" data-more="1">Показать ещё ' +
+        '<button class="btn secondary" type="button" data-more="1">' + t("Показать ещё ", "Show more ") +
         Math.min(24, all.length - items.length) + "</button></div>"
       : "";
 
     listEl.innerHTML =
       head + chips + topicChips + body + more +
-      (items.length ? "" : '<div class="notice"><p>По этому запросу ситуаций нет. Измените фильтр или запрос.</p></div>');
+      (items.length ? "" : '<div class="notice"><p>' + t("По этому запросу ситуаций нет. Измените фильтр или запрос.", "No scenarios match this query. Change the filter or the search text.") + '</p></div>');
 
     var q = document.getElementById("scn-q");
     if (q) {

@@ -11,6 +11,13 @@
   var items = [];
   var query = "";
 
+  function tr(text) {
+    if (!window.PP_SETTINGS || typeof window.PP_SETTINGS.translate !== "function") return text;
+    if (document.documentElement.getAttribute("lang") !== "en") return text;
+    var out = window.PP_SETTINGS.translate(text);
+    return out || text;
+  }
+
   function esc(s) {
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -54,15 +61,15 @@
     });
     var html = "";
     groups.forEach(function (g) {
-      html += '<h2 class="pp-section" style="margin:26px 0 10px;font-size:19px">' + esc(g) + "</h2>";
+      html += '<h2 class="pp-section" style="margin:26px 0 10px;font-size:19px">' + esc(tr(g)) + "</h2>";
       list.filter(function (it) { return it.category === g; }).forEach(function (it) {
-        var body = (it.a || []).map(function (p) { return "<p>" + mark(p) + "</p>"; }).join("");
+        var body = (it.a || []).map(function (p) { return "<p>" + mark(tr(p)) + "</p>"; }).join("");
         var links = (it.links || []).map(function (l) {
           return '<a href="' + esc(l.href) + '">' + esc(l.label) + "</a>";
         });
         html +=
           '<details class="pp-acc" id="f-' + esc(it.id) + '">' +
-          "<summary>" + mark(it.q) + "</summary>" +
+          "<summary>" + mark(tr(it.q)) + "</summary>" +
           '<div class="pp-acc-body">' + body +
           (links.length ? '<div class="pp-term-links">' + links.join("") + "</div>" : "") +
           "</div></details>";
