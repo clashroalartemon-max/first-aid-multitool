@@ -3,7 +3,14 @@
   "use strict";
 
   var EMAIL = "chem.artemon@yandex.ru";
-  var VERSION = "4.0";
+  var VERSION = "4.3";
+
+  function isEn() {
+    return document.documentElement.getAttribute("lang") === "en";
+  }
+  function t(ru, en) {
+    return isEn() ? en : ru;
+  }
 
   function val(id) {
     var el = document.getElementById(id);
@@ -28,15 +35,19 @@
   }
 
   function environment() {
-    return "Версия сайта: " + VERSION +
-      "\nСтраница: " + location.href +
-      "\nБраузер: " + navigator.userAgent;
+    return t("Версия сайта: ", "Site version: ") + VERSION +
+      "\n" + t("Страница: ", "Page: ") + location.href +
+      "\n" + t("Браузер: ", "Browser: ") + navigator.userAgent;
+  }
+
+  function copied(statusId) {
+    show(statusId, t("Текст скопирован. Вставьте его в письмо на ", "Text copied. Paste it into an email to ") + EMAIL + ".");
   }
 
   function copyText(text, statusId) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () {
-        show(statusId, "Текст скопирован. Вставьте его в письмо на " + EMAIL + ".");
+        copied(statusId);
       }).catch(function () { fallbackCopy(text, statusId); });
     } else {
       fallbackCopy(text, statusId);
@@ -52,9 +63,10 @@
     ta.select();
     try {
       document.execCommand("copy");
-      show(statusId, "Текст скопирован. Вставьте его в письмо на " + EMAIL + ".");
+      copied(statusId);
     } catch (e) {
-      show(statusId, "Не удалось скопировать автоматически — выделите текст вручную.");
+      show(statusId, t("Не удалось скопировать автоматически — выделите текст вручную.",
+        "Could not copy automatically — select the text manually."));
     }
     ta.remove();
   }
@@ -63,7 +75,7 @@
     var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "otzyv-pervaya-pomoshch.txt";
+    a.download = isEn() ? "feedback-first-aid.txt" : "otzyv-pervaya-pomoshch.txt";
     document.body.appendChild(a);
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -80,8 +92,10 @@
       copy.hidden = false;
       copy.onclick = function () { copyText(body, statusId); };
     }
-    show(statusId, "Письмо сформировано. Нажмите «Отправить на почту» — откроется почтовая программа с адресом " +
-      EMAIL + ". Если она не настроена, скопируйте текст и отправьте его вручную.");
+    show(statusId, t(
+      "Письмо сформировано. Нажмите «Отправить на почту» — откроется почтовая программа с адресом " + EMAIL + ". Если она не настроена, скопируйте текст и отправьте его вручную.",
+      "Email prepared. Press Send by email — your mail program opens with the address " + EMAIL + ". If it is not configured, copy the text and send it manually."
+    ));
   }
 
   /* ---------- Ошибка ---------- */
@@ -95,16 +109,18 @@
       var expected = val("fb-expected");
       var contact = val("fb-contact");
       if (what.length < 10) {
-        show("fb-error-status", "Опишите ошибку подробнее — хотя бы одно предложение.");
+        show("fb-error-status", t("Опишите ошибку подробнее — хотя бы одно предложение.",
+          "Describe the error in more detail — at least one sentence."));
         return;
       }
-      var body = "Раздел: " + page +
-        "\n\nЧто произошло:\n" + what +
-        "\n\nОжидаемое поведение:\n" + (expected || "не указано") +
-        "\n\nКонтакт для ответа: " + (contact || "не указан") +
+      var body = t("Раздел: ", "Section: ") + page +
+        "\n\n" + t("Что произошло:", "What happened:") + "\n" + what +
+        "\n\n" + t("Ожидаемое поведение:", "Expected behaviour:") + "\n" + (expected || t("не указано", "not specified")) +
+        "\n\n" + t("Контакт для ответа: ", "Contact for reply: ") + (contact || t("не указан", "not specified")) +
         "\n\n" + environment();
       show("fb-error-preview", body);
-      readyMail("fb-error-open", "fb-error-copy", "[Первая помощь] Ошибка: " + page, body, "fb-error-status");
+      readyMail("fb-error-open", "fb-error-copy",
+        t("[Первая помощь] Ошибка: ", "[First aid] Error: ") + page, body, "fb-error-status");
     });
   }
 
@@ -117,15 +133,16 @@
       var text = val("fb-suggest-text");
       var contact = val("fb-suggest-contact");
       if (text.length < 10) {
-        show("fb-suggest-status", "Опишите предложение подробнее.");
+        show("fb-suggest-status", t("Опишите предложение подробнее.",
+          "Describe your suggestion in more detail."));
         return;
       }
-      var body = "Предложение:\n" + text +
-        "\n\nКонтакт: " + (contact || "не указан") +
+      var body = t("Предложение:", "Suggestion:") + "\n" + text +
+        "\n\n" + t("Контакт: ", "Contact: ") + (contact || t("не указан", "not specified")) +
         "\n\n" + environment();
       show("fb-suggest-preview", body);
       readyMail("fb-suggest-open", "fb-suggest-copy",
-        "[Первая помощь] Предложение", body, "fb-suggest-status");
+        t("[Первая помощь] Предложение", "[First aid] Suggestion"), body, "fb-suggest-status");
     });
   }
 
@@ -139,16 +156,17 @@
       var clear = survey.querySelector('input[name="sv-clear"]:checked');
       var help = survey.querySelector('input[name="sv-help"]:checked');
       if (!use || !clear || !help) {
-        show("fb-survey-status", "Отметьте по одному варианту в каждом вопросе.");
+        show("fb-survey-status", t("Отметьте по одному варианту в каждом вопросе.",
+          "Choose one option in each question."));
         return;
       }
       var text =
-        "Опрос по ресурсу «Первая помощь»\n" +
-        "Дата: " + new Date().toLocaleString("ru-RU") + "\n\n" +
-        "1. Насколько ресурс полезен: " + use.value + " из 5\n" +
-        "2. Насколько понятны материалы: " + clear.value + " из 5\n" +
-        "3. Помог ли ресурс разобраться в порядке действий: " + help.value + " из 5\n" +
-        "Комментарий: " + (val("fb-survey-comment") || "нет") + "\n\n" + environment();
+        t("Опрос по ресурсу «Первая помощь»", "Survey on the First Aid resource") + "\n" +
+        t("Дата: ", "Date: ") + new Date().toLocaleString(isEn() ? "en-GB" : "ru-RU") + "\n\n" +
+        t("1. Насколько ресурс полезен: ", "1. How useful is the resource: ") + use.value + t(" из 5", " of 5") + "\n" +
+        t("2. Насколько понятны материалы: ", "2. How clear are the materials: ") + clear.value + t(" из 5", " of 5") + "\n" +
+        t("3. Помог ли ресурс разобраться в порядке действий: ", "3. Did the resource help you understand the sequence of actions: ") + help.value + t(" из 5", " of 5") + "\n" +
+        t("Комментарий: ", "Comment: ") + (val("fb-survey-comment") || t("нет", "none")) + "\n\n" + environment();
 
       var out = document.getElementById("fb-survey-out");
       if (out) { out.hidden = false; out.value = text; }
@@ -156,7 +174,7 @@
       var mail = document.getElementById("fb-survey-mail");
       if (mail) {
         mail.hidden = false;
-        mail.onclick = function () { openMail("[Первая помощь] Опрос", text); };
+        mail.onclick = function () { openMail(t("[Первая помощь] Опрос", "[First aid] Survey"), text); };
       }
       var copy = document.getElementById("fb-survey-copy");
       if (copy) {
@@ -166,8 +184,10 @@
       var save = document.getElementById("fb-survey-save");
       if (save) save.onclick = function () { download(text); };
 
-      show("fb-survey-status", "Отчёт сформирован. Отправьте его на " + EMAIL +
-        " кнопкой «Отправить на почту» или сохраните в файл.");
+      show("fb-survey-status", t(
+        "Отчёт сформирован. Отправьте его на " + EMAIL + " кнопкой «Отправить на почту» или сохраните в файл.",
+        "Report prepared. Send it to " + EMAIL + " with Send by email or save it to a file."
+      ));
     });
   }
 })();

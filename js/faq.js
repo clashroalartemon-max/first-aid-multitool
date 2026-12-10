@@ -45,7 +45,11 @@
 
   function matched(it) {
     if (!query) return true;
-    return norm(it.q + " " + it.a.join(" ") + " " + it.category).indexOf(norm(query)) !== -1;
+    var hay = [
+      it.q, (it.a || []).join(" "), it.category,
+      tr(it.q), (it.a || []).map(tr).join(" "), tr(it.category)
+    ].join(" ");
+    return norm(hay).indexOf(norm(query)) !== -1;
   }
 
   function render() {

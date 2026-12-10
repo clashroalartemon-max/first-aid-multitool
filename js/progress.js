@@ -272,7 +272,8 @@
     if (t) t.addEventListener("change", function () { setEnabled(t.checked); renderInto(root); });
     var r = root.querySelector("#pp-reset");
     if (r) r.addEventListener("click", function () {
-      if (window.confirm("Сбросить баллы, достижения и историю?")) { reset(); renderInto(root); }
+      var isEn = document.documentElement.getAttribute("lang") === "en";
+      if (window.confirm(isEn ? "Reset points, achievements and history?" : "Сбросить баллы, достижения и историю?")) { reset(); renderInto(root); }
     });
   }
 

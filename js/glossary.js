@@ -57,7 +57,11 @@
       var first = (isEn() ? tr(it.term) : it.term).charAt(0).toUpperCase();
       if (letter !== "all" && first !== letter) return false;
       if (!query) return true;
-      var hay = norm(it.term + " " + (it.aliases || []).join(" ") + " " + it.definition);
+      var aliases = (it.aliases || []).join(" ");
+      var hay = norm([
+        it.term, aliases, it.definition || "",
+        tr(it.term), (it.aliases || []).map(tr).join(" "), tr(it.definition || "")
+      ].join(" "));
       return hay.indexOf(norm(query)) !== -1;
     });
   }
