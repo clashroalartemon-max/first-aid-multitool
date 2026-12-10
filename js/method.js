@@ -214,6 +214,11 @@
     listEl.querySelectorAll("a").forEach(function (a) {
       a.classList.toggle("active", a.getAttribute("data-art") === id);
     });
+    if (window.matchMedia("(max-width: 980px)").matches && sideEl && toggleEl) {
+      sideEl.classList.remove("is-open");
+      toggleEl.setAttribute("aria-expanded", "false");
+      toggleEl.textContent = "Показать";
+    }
     history.replaceState(null, "", "#" + id);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -233,6 +238,16 @@
     openArticle(state.current || state.index.articles[0].id);
     searchEl.focus();
   });
+
+  var sideEl = document.querySelector(".method-side");
+  var toggleEl = document.getElementById("method-toggle");
+  if (sideEl && toggleEl) {
+    toggleEl.addEventListener("click", function () {
+      var open = sideEl.classList.toggle("is-open");
+      toggleEl.setAttribute("aria-expanded", open ? "true" : "false");
+      toggleEl.textContent = open ? "Скрыть" : "Показать";
+    });
+  }
 
   document.addEventListener("click", function (e) {
     var pr = e.target.closest("[data-print]");
