@@ -1,0 +1,63 @@
+{
+  "id": "m02",
+  "title": "Scene assessment and safety",
+  "lead": "Threatening factors, protective equipment, extricating the casualty and moving them to safety.",
+  "tags": ["scene", "safety", "gloves", "extrication", "Rautek grip", "moving"],
+  "sections": [
+    {
+      "heading": "What is assessed first",
+      "paras": [
+        "Point 1 of the List of Measures requires identifying, before any contact with the casualty, the factors that pose an immediate threat to your own life and health, to the life and health of the casualty and to bystanders.",
+        "Typical threats on a call-out: electric shock (a broken wire, electric transport), heavy traffic, fire and the risk of a fuel tank exploding, toxic substances and smoke, hostile people, the risk of structures collapsing, animals.",
+        "If the threat cannot be eliminated, first aid is not provided on the spot: the officer sets up a cordon, calls rescuers and the ambulance on 112 and does not approach the casualty (point 4 of the Procedure)."
+      ]
+    },
+    {
+      "heading": "Sequence of actions",
+      "list": [
+        "Stop the vehicle, switch on the hazard warning lights, set out the warning triangle.",
+        "Set up a cordon and move bystanders to a safe distance, if necessary blocking the lane with the patrol car.",
+        "Put on medical gloves and a mask — before contact with blood and biological fluids.",
+        "Assess the number of casualties: this determines the order of aid (point 8 of the Procedure: severity of condition, priority to children).",
+        "Announce loudly to the casualty and bystanders that you are ready to provide first aid and that you are starting the measures.",
+        "Eliminate the damaging factors: put out burning clothing, remove a noose in hanging, free the casualty from debris."
+      ]
+    },
+    {
+      "heading": "Extricating the casualty",
+      "paras": [
+        "Extrication from a vehicle or another hard-to-reach place is performed only if there is a threat to the life and health of the casualty and aid cannot be provided in the conditions in which the casualty is located. In other cases it is better to wait for the ambulance.",
+        "Before extrication, apply the parking brake and switch off the ignition."
+      ],
+      "table": {
+        "head": ["Condition of the casualty", "Extrication method"],
+        "rows": [
+          ["Conscious", "Rautek grip: the hands are passed under the casualty's armpits and fix the forearm; the casualty is drawn out."],
+          ["Unconscious or with suspected cervical injury", "One hand fixes the head by the lower jaw, the other holds the opposite forearm; the head and neck are kept on one line."]
+        ]
+      }
+    },
+    {
+      "heading": "Moving to a safe place",
+      "paras": [
+        "The method of moving depends on the nature of the injuries, the casualty's condition, the number of helpers and their physical capabilities. A casualty should be moved only when staying in place is dangerous."
+      ],
+      "list": [
+        "One person with support — for conscious casualties able to walk.",
+        "One person dragging with the Rautek grip — over a short distance, for a heavy casualty.",
+        "One person carrying on the back — for lighter casualties who are conscious.",
+        "Carrying in the arms — if physically strong enough; undesirable if a spinal injury is suspected.",
+        "Carrying on the shoulder — not used for injuries of the chest, abdomen and spine.",
+        "Two rescuers with a four-hand lock — the casualty sits on the lock and holds on to the rescuers' shoulders.",
+        "Two rescuers with a three-hand lock and support under the back — for casualties at risk of losing consciousness.",
+        "Two rescuers holding arms and legs — the casualty is moved feet first.",
+        "The \"Dutch bridge\" method — if a spinal injury is suspected, from 5 to 11 people under the direction of one person."
+      ],
+      "figure": { "src": "media/method/izvlechenie.svg", "caption": "Methods of extricating a casualty from a car (diagram)." }
+    }
+  ],
+  "sources": [
+    { "label": "point 1 of the List of Measures (Appendix No. 2 to Order No. 220n)", "href": "alg.html#node-1" },
+    { "label": "points 4 and 8 of Procedure No. 220n", "href": "npa.html#prikaz-220n/poryadok" }
+  ]
+}

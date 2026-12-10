@@ -1,0 +1,54 @@
+{
+  "id": "m14",
+  "title": "Optimal body position and handover of the casualty",
+  "lead": "Body position for different injuries, monitoring the condition, handover to the ambulance crew.",
+  "tags": ["body position", "monitoring the condition", "handover", "transportation"],
+  "sections": [
+    {
+      "heading": "Why give a position",
+      "paras": [
+        "The optimal body position provides comfort, reduces suffering and does not aggravate impairment of vital functions (point 8 of the List of Measures). The position is determined by the nature of the injuries and by what is comfortable for the casualty."
+      ]
+    },
+    {
+      "heading": "Position by condition",
+      "table": {
+        "head": ["Condition", "Position"],
+        "rows": [
+          ["Chest injury", "Half-sitting, with the torso leaning towards the injured side"],
+          ["Pelvic injury", "Lying on the back, legs half-bent and brought together at the knee and ankle joints, support under the knees"],
+          ["Unconscious, breathing preserved", "Recovery position"],
+          ["After stopping severe bleeding", "Lying on the back with the legs raised, support under the legs"],
+          ["Spinal injury", "Firm, flat surface"],
+          ["Severe injury", "Wrap up, emergency blanket with the silver side towards the body"],
+          ["Limb injury", "The most comfortable position taking the injuries into account"]
+        ]
+      }
+    },
+    {
+      "heading": "Monitoring the condition",
+      "list": [
+        "Consciousness: does the casualty respond to voice, state their name.",
+        "Breathing: can be heard, chest movement is visible, no wheezing or difficulty.",
+        "Bleeding: whether the bandage is soaking through, whether blood is still flowing.",
+        "Skin colour: pallor, bluish tinge, cold sweat — signs of deterioration.",
+        "Check every 1–2 minutes until the crew arrives."
+      ]
+    },
+    {
+      "heading": "Calling and handover to the crew",
+      "paras": [
+        "When calling the ambulance, tell the dispatcher: the scene of the incident and what happened; the number of casualties, the nature of the injuries and the severity of the condition; what aid you are providing. Hang up last — after confirmation that the call has been accepted."
+      ],
+      "list": [
+        "When handing over to the crew, report: what happened, what you found, what measures were carried out.",
+        "The time the tourniquet was applied and whether bleeding was present on arrival.",
+        "The dynamics of the condition: whether the casualty lost consciousness, whether there were seizures, how breathing changed.",
+        "What medications the casualty had taken before your arrival."
+      ]
+    }
+  ],
+  "sources": [
+    { "label": "points 8 and 9 of the List of Measures", "href": "alg.html#node-8" }
+  ]
+}

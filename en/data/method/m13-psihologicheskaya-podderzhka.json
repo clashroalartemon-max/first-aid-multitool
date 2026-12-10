@@ -1,0 +1,58 @@
+{
+  "id": "m13",
+  "title": "Psychological support",
+  "lead": "How to talk to a casualty, acute stress reactions, supporting children.",
+  "tags": ["psychological support", "stress", "acute reactions", "children"],
+  "sections": [
+    {
+      "heading": "Why it is needed",
+      "paras": [
+        "Acute psychological reactions to stress are included in the list of conditions for which first aid is provided (Appendix No. 1, point 9). Psychological support is part of point 9 of the List of Measures.",
+        "A person's mental state in an extreme situation may not allow them to assess the threat objectively. That is why a casualty often refuses help, cannot answer questions, cries or, conversely, freezes."
+      ]
+    },
+    {
+      "heading": "Support techniques",
+      "list": [
+        "Introduce yourself: \"I am a police officer, my name is..., I am here with you, help has already been called\".",
+        "Speak calmly, in short phrases, addressing the casualty by name. Repeat what is important.",
+        "Explain what you are doing and what will happen next: \"I am going to apply a bandage now, it will hurt\".",
+        "Ask simple questions that require a concrete answer: \"What is your name? Where does it hurt?\" — this brings the person back to reality.",
+        "Do not leave the casualty alone; if possible, involve someone from the bystanders to stay with them.",
+        "Do not make promises you cannot keep (\"everything will be fine\"). Say something more precise: \"The doctors are already on their way\"."
+      ]
+    },
+    {
+      "heading": "Acute reactions",
+      "table": {
+        "head": ["Reaction", "Signs", "What to do"],
+        "rows": [
+          ["Crying, hysteria", "Loud crying, shouting, motor agitation", "Isolate from onlookers, speak calmly and briefly, do not argue, gradually switch attention to simple actions"],
+          ["Aggression", "Shouting, threats, resistance", "Ensure your own safety, speak in an even voice, do not argue, call for help if there is a risk"],
+          ["Stupor", "Sluggishness, does not answer, does not move", "Address by name, establish eye contact, give concrete short tasks"],
+          ["Fear, anxiety", "Trembling, rapid breathing, \"panic\"", "Calm down, suggest slow breathing, name out loud what the casualty sees, give water"]
+        ]
+      }
+    },
+    {
+      "heading": "Supporting children",
+      "list": [
+        "Address the child directly, not only through adults.",
+        "Use simple words and explain what is happening, without frightening details.",
+        "If possible, do not separate the child from a close adult.",
+        "Allow the child to hold a familiar object (a toy); this reduces anxiety."
+      ]
+    },
+    {
+      "heading": "Self-help",
+      "paras": [
+        "After a call-out with a severely injured casualty it is normal to feel tension, fatigue and recurring memories. If the condition does not pass and interferes with sleep or work, contact the departmental psychologist or a medical professional."
+      ]
+    }
+  ],
+  "sources": [
+    { "label": "point 9 of the List of Measures", "href": "alg.html#node-9" },
+    { "label": "Appendix No. 1, point 9", "href": "npa.html#prikaz-220n/prilozhenie-1" },
+    { "label": "point 5 of Procedure No. 220n", "href": "npa.html#prikaz-220n/poryadok" }
+  ]
+}

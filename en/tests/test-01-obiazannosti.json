@@ -1,0 +1,170 @@
+{
+  "id": "test-01",
+  "title": "Duties of a police officer",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "text": "What does item 3 of part 1 of Article 12 of Federal Law No. 3-FZ \"On the Police\" oblige a police officer to do?",
+      "options": [
+        "Provide first aid to persons injured by crimes, administrative offences and accidents, as well as to persons in a helpless or life-threatening condition, if specialised assistance cannot be obtained in time or is unavailable",
+        "Provide medical assistance in full until the ambulance crew arrives",
+        "Provide first aid only to persons detained on suspicion of committing a crime",
+        "Provide first aid only within the serviced territory"
+      ],
+      "correct": [0],
+      "explanation": "Item 3 of part 1 of Article 12 of Federal Law No. 3-FZ establishes the duty to provide first aid and links it to the impossibility of obtaining specialised assistance in time. The same provision also establishes the duty to inform a close relative or a close person of the victim about the assistance provided or about referral to a medical organisation.",
+      "source": "Federal Law No. 3-FZ, item 3 of part 1 of Article 12"
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "text": "Does the police officer's duty to provide first aid depend on whether the officer is on duty?",
+      "options": [
+        "No: the officer performs the duties regardless of the position held, location and time of day",
+        "Yes, only during working hours",
+        "Yes, only when a duty assignment is in place",
+        "Yes, only on the territory of the internal affairs body"
+      ],
+      "correct": [0],
+      "explanation": "Part 2 of Article 27 of Federal Law No. 3-FZ states directly: a police officer, regardless of the position held, location and time of day, is obliged to provide first aid to citizens injured by crimes, administrative offences and accidents.",
+      "source": "Federal Law No. 3-FZ, item 1 of part 2 of Article 27"
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "text": "Which federal law gives the legal definition of the concept of \"first aid\"?",
+      "options": [
+        "Federal Law of 21.11.2011 No. 323-FZ \"On the Fundamentals of Health Protection of Citizens in the Russian Federation\"",
+        "Federal Law of 07.02.2011 No. 3-FZ \"On the Police\"",
+        "Federal Law of 21.12.1994 No. 68-FZ \"On the Protection of the Population and Territories from Emergency Situations\"",
+        "The Labour Code of the Russian Federation"
+      ],
+      "correct": [0],
+      "explanation": "The definition of first aid is contained in part 1 of Article 31 of Federal Law No. 323-FZ. The same provision names the categories of persons who provide it, including employees of internal affairs bodies.",
+      "source": "Federal Law No. 323-FZ, part 1 of Article 31"
+    },
+    {
+      "id": "q4",
+      "type": "multiple",
+      "text": "What does the procedure for providing first aid include according to part 2 of Article 31 of Federal Law No. 323-FZ?",
+      "options": [
+        "The list of conditions in which first aid is provided",
+        "The list of first aid measures",
+        "The sequence of first aid measures",
+        "A first aid memo approved by the employer for internal use",
+        "A first aid poster displayed in the unit"
+      ],
+      "correct": [0, 1, 2],
+      "explanation": "Part 2 of Article 31 of Federal Law No. 323-FZ names three mandatory elements of the procedure for providing first aid. Memos and posters are not regulatory documents under which assistance is provided.",
+      "source": "Federal Law No. 323-FZ, part 2 of Article 31"
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "text": "Who approves the procedure for providing first aid?",
+      "options": [
+        "The Ministry of Health of the Russian Federation",
+        "The Ministry of Internal Affairs of the Russian Federation",
+        "The Government of the Russian Federation",
+        "The Ministry of Labour and Social Protection of the Russian Federation"
+      ],
+      "correct": [0],
+      "explanation": "The procedure for providing first aid is approved by the authorised federal executive body, the Ministry of Health of Russia. The current document is Order No. 220n of 03.05.2024.",
+      "source": "Federal Law No. 323-FZ, part 2 of Article 31; Order No. 220n"
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "text": "What is a police officer instructed to do after using physical force, special means or firearms against a citizen?",
+      "options": [
+        "Provide first aid and take measures to provide medical assistance as soon as possible",
+        "Only file a report and wait for the investigative team to arrive",
+        "Take the citizen to the police station and only then call the ambulance",
+        "Nothing, if the harm was caused lawfully"
+      ],
+      "correct": [0],
+      "explanation": "Part 4 of Article 19 of Federal Law No. 3-FZ directly obliges the officer to provide first aid to a person who has suffered bodily injuries as a result of the use of coercive measures and to ensure medical assistance as soon as possible.",
+      "source": "Federal Law No. 3-FZ, part 4 of Article 19"
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "text": "In which case is causing harm while providing first aid not recognised as an offence?",
+      "options": [
+        "In a state of extreme necessity, when the danger could not be eliminated by other means",
+        "Never: causing harm always entails liability",
+        "Only if the aid was provided by a medical professional",
+        "Only if the victim gave written consent"
+      ],
+      "correct": [0],
+      "explanation": "Article 39 of the Criminal Code of the Russian Federation, Article 2.7 of the Code of Administrative Offences of the Russian Federation and Article 1067 of the Civil Code of the Russian Federation exclude an offence when harm is caused in a state of extreme necessity.",
+      "source": "Criminal Code of the Russian Federation, Article 39; Code of Administrative Offences of the Russian Federation, Article 2.7"
+    },
+    {
+      "id": "q8",
+      "type": "multiple",
+      "text": "Mark the categories of victims covered by the duty under item 3 of part 1 of Article 12 of Federal Law No. 3-FZ.",
+      "options": [
+        "Persons injured by crimes",
+        "Persons injured by administrative offences",
+        "Persons in a helpless condition",
+        "Persons in a condition dangerous to life and health",
+        "Persons who are sober and have no claims against others"
+      ],
+      "correct": [0, 1, 2, 3],
+      "explanation": "The provision lists persons injured by crimes, administrative offences and accidents, as well as persons in a helpless or life-threatening condition. Intoxication and the presence of claims do not cancel the duty.",
+      "source": "Federal Law No. 3-FZ, item 3 of part 1 of Article 12"
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "text": "What must a police officer do under part 12 of Article 14 of Federal Law No. 3-FZ when detaining a person in need of assistance?",
+      "options": [
+        "If necessary, take measures to provide first aid to the detained person",
+        "Wait for a medical professional to arrive and not intervene",
+        "Limit it to drawing up a detention report",
+        "Take the detained person to the police station and call the ambulance only there"
+      ],
+      "correct": [0],
+      "explanation": "Part 12 of Article 14 of Federal Law No. 3-FZ: the police, if necessary, take measures to provide first aid to the detained person, as well as measures to eliminate the threat to the life and health of citizens or to property arising during detention.",
+      "source": "Federal Law No. 3-FZ, part 12 of Article 14"
+    },
+    {
+      "id": "q10",
+      "type": "input",
+      "text": "Which federal law, along with Federal Law No. 323-FZ, obliges employees of internal affairs bodies to provide first aid? Enter the number (for example, 323-FZ).",
+      "correct": ["3-FZ", "fz-3", "03-fz", "3 fz", "No. 3-fz", "3-fz on the police"],
+      "explanation": "The duty of employees of internal affairs bodies is established by item 3 of part 1 of Article 12 and item 1 of part 2 of Article 27 of Federal Law of 07.02.2011 No. 3-FZ \"On the Police\", as well as by part 1 of Article 31 of Federal Law No. 323-FZ, which names them among the persons obliged to provide aid.",
+      "source": "Federal Law No. 3-FZ, item 3 of part 1 of Article 12, item 1 of part 2 of Article 27"
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "text": "How is the provision of first aid to a victim taken into account when a court considers the issue of liability for causing harm?",
+      "options": [
+        "As a circumstance mitigating punishment",
+        "As an aggravating circumstance",
+        "It is not taken into account at all",
+        "It entails mandatory release from liability"
+      ],
+      "correct": [0],
+      "explanation": "Item \"k\" of part 1 of Article 61 of the Criminal Code of the Russian Federation and items 5 and 6 of part 1 of Article 4.2 of the Code of Administrative Offences of the Russian Federation classify the provision of first aid as a circumstance mitigating punishment.",
+      "source": "Criminal Code of the Russian Federation, item \"k\" of part 1 of Article 61"
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "text": "Who has the right to provide first aid according to part 4 of Article 31 of Federal Law No. 323-FZ?",
+      "options": [
+        "Vehicle drivers and other persons with appropriate training and (or) skills",
+        "Only persons with a diploma in medical education",
+        "Only police officers and rescuers",
+        "Only employees of organisations who have completed occupational safety training"
+      ],
+      "correct": [0],
+      "explanation": "Part 4 of Article 31 of Federal Law No. 323-FZ: vehicle drivers and other persons have the right to provide first aid if they have appropriate training and (or) skills.",
+      "source": "Federal Law No. 323-FZ, part 4 of Article 31"
+    }
+  ]
+}

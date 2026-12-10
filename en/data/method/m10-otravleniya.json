@@ -1,0 +1,44 @@
+{
+  "id": "m10",
+  "title": "Poisoning",
+  "lead": "Gastric lavage, when it is contraindicated, carbon monoxide poisoning.",
+  "tags": ["poisoning", "gastric lavage", "carbon monoxide", "toxic substances"],
+  "sections": [
+    {
+      "heading": "Routes of entry of poison",
+      "paras": [
+        "A toxic substance may enter the body through the digestive tract (by mouth), through the airway (by inhaling gases and vapours), through the skin and mucous membranes, and also by injection — a bite or a sting."
+      ]
+    },
+    {
+      "heading": "Poisoning by mouth (subpoint 6.2)",
+      "list": [
+        "Find out which substance and in what quantity was taken and when it happened; keep the packaging or the remains of the substance to hand over to the crew.",
+        "Lay the casualty on their side, make sure they are conscious.",
+        "Give 1–1.5 litres of warm water to drink and induce vomiting by irritating the back of the throat.",
+        "Do not induce vomiting in an unconscious casualty, during seizures, or in pregnant women.",
+        "Do not perform gastric lavage in poisoning with acids and alkalis (risk of repeated burns to the oesophagus), petrol and petroleum products.",
+        "Call the ambulance, monitor consciousness and breathing."
+      ]
+    },
+    {
+      "heading": "Carbon monoxide poisoning",
+      "paras": [
+        "Signs: headache, nausea, ringing in the ears, drowsiness, reddening of the skin, loss of consciousness. The source may be a running engine in a closed garage, a stove or a heater.",
+        "Move the casualty outside into fresh air immediately, loosen clothing, ensure access to oxygen. If there is no breathing — cardiopulmonary resuscitation. Call the ambulance. Your own safety: do not enter a gas-filled room without breathing protection."
+      ]
+    },
+    {
+      "heading": "Poisoning through the skin and by injection",
+      "list": [
+        "If the substance gets on the skin — remove contaminated clothing and rinse the area with plenty of running water.",
+        "For a snake bite — immobilise the limb, cool the bite site, give plenty of fluids, call the ambulance immediately.",
+        "For an insect bite — cooling, observation for signs of an allergic reaction (facial swelling, difficulty breathing): if they appear — call the ambulance immediately."
+      ]
+    }
+  ],
+  "sources": [
+    { "label": "subpoint 6.2 of point 6 of the List of Measures", "href": "alg.html#node-6.2" },
+    { "label": "Appendix No. 1, points 6 and 7", "href": "npa.html#prikaz-220n/prilozhenie-1" }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "id": "m04",
+  "title": "Cardiopulmonary resuscitation",
+  "lead": "Checking consciousness and breathing, 30:2 compressions, depth and rate, working in a pair.",
+  "tags": ["CPR", "resuscitation", "compressions", "rescue breaths", "30:2", "respiratory arrest"],
+  "sections": [
+    {
+      "heading": "When resuscitation is performed",
+      "paras": [
+        "Cardiopulmonary resuscitation is performed when the casualty shows no signs of life — no breathing and no circulation. Under Procedure No. 220n only consciousness and breathing are checked separately: the pulse is not checked, and absence of breathing is treated as equivalent to absence of circulation.",
+        "Without circulation, vital organs remain viable for only a few minutes. Resuscitation started immediately after cardiac arrest gives the casualty a real chance of survival."
+      ]
+    },
+    {
+      "heading": "Checking consciousness and breathing",
+      "list": [
+        "Gently shake the casualty by the shoulders and ask loudly: \"What's wrong? Do you need help?\". No response means no consciousness.",
+        "If the casualty is unconscious, place one hand on the forehead, take the chin with two fingers of the other hand — the head is tilted back with the chin lifted.",
+        "Lean with your ear and cheek to the casualty's mouth and nose and for 10 seconds listen for breathing, feel the exhaled air with your cheek, and watch the movement of the chest.",
+        "If there is no breathing, involve a helper and instruct them to call the ambulance on 103 or 112."
+      ],
+      "figure": { "src": "media/method/proverka-dyhaniya.svg", "caption": "Head tilt with chin lift and assessment of breathing for 10 seconds." }
+    },
+    {
+      "heading": "Compression technique",
+      "list": [
+        "The casualty lies on a firm, flat surface.",
+        "The heel of the hand is on the centre of the chest, the second hand on top, fingers interlocked, arms straight at the elbows.",
+        "Compression depth — 5–6 cm, rate — 100–120 per minute.",
+        "After each compression the chest must fully recoil; the time of compression and release is approximately equal.",
+        "Do not interrupt compressions unnecessarily: a change of rescuer — no more than 5–10 seconds."
+      ]
+    },
+    {
+      "heading": "Rescue breaths",
+      "list": [
+        "Open the airway by tilting the head back with the chin lifted.",
+        "Pinch the casualty's nose.",
+        "Seal your lips firmly around the casualty's lips and give a breath lasting no more than 1 second — until the chest begins to rise.",
+        "The cycle is 30 compressions and 2 breaths.",
+        "If a \"Mouth-to-Device-to-Mouth\" device or a protective face shield is available, use it. The medical mask from the first aid kit is not intended for giving rescue breaths."
+      ]
+    },
+    {
+      "heading": "Specific situations",
+      "table": {
+        "head": ["Situation", "Action"],
+        "rows": [
+          ["Two rescuers", "Switch every 2 minutes, without stopping compressions if possible"],
+          ["Drowning", "Start with 5 rescue breaths, then the 30:2 cycle"],
+          ["In a child", "Compressions are performed with one or two hands with less force in proportion to age; the ratio and depth are determined by age"],
+          ["No possibility of giving rescue breaths", "Continue compressions only, without stopping, until help arrives"]
+        ]
+      }
+    },
+    {
+      "heading": "Stopping resuscitation",
+      "list": [
+        "The casualty shows signs of life — normal breathing, movement.",
+        "The ambulance crew arrives.",
+        "Physical impossibility of continuing resuscitation."
+      ],
+      "paras": [
+        "If consciousness has not been restored after signs of life appear, move on to maintaining airway patency — the recovery position (subpoint 4.2 of point 4 of the List of Measures) — and monitor breathing until the crew arrives."
+      ]
+    }
+  ],
+  "sources": [
+    { "label": "subpoint 4.1 of point 4 of the List of Measures", "href": "alg.html#node-4.1" },
+    { "label": "subpoint 4.2 of point 4 of the List of Measures", "href": "alg.html#node-4.2" }
+  ]
+}

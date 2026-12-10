@@ -1,0 +1,473 @@
+{
+  "id": "alg-220n",
+  "title": "Universal first aid algorithm",
+  "subtitle": "Appendix No. 2 to the First Aid Procedure approved by Order No. 220n of the Ministry of Health of the Russian Federation dated 03.05.2024. Effective from September 1, 2024.",
+  "nodes": [
+    {
+      "id": "1",
+      "num": "1",
+      "short": "Scene assessment and ensuring safe conditions",
+      "full": "1. Conducting an assessment of the scene and ensuring safe conditions for the provision of first aid: identifying factors that pose an immediate threat to one's own life and health, and to the life and health of the affected person(s) and bystanders; eliminating factors that pose an immediate threat to the life and health of the affected person(s), as well as of first aid providers and bystanders, including preventing additional injury to the affected person(s); ensuring one's own safety, including through the use of personal protective equipment (medical gloves, medical mask); assessing the number of affected persons; verbally informing the affected person and bystanders of readiness to provide first aid, as well as of the start of first aid measures; eliminating the effect of damaging factors on the affected person; removing the affected person from a vehicle or other hard-to-reach places; ensuring airway patency when blocked by a foreign body; moving the affected person to a safe place.",
+      "how": [
+        "Examine the scene: live electrical wires, spilled fuel and the risk of fire, heavy traffic, aggressive persons, the risk of structural collapse, animals.",
+        "Mark the accident site: the emergency warning triangle, hazard lights on, the lane closed off by a patrol vehicle.",
+        "Put on medical gloves and a mask. Gloves — before contact with blood, not after.",
+        "Speak loudly and clearly to the affected person and bystanders: \"I am a police officer, I am providing first aid, an ambulance has been called.\"",
+        "If life is threatened by fire, collapse, or traffic, remove the affected person (Rautek grip if conscious, with head and neck stabilization — if unconscious) and move them to a safe place.",
+        "In case of complete airway obstruction by a foreign body, act immediately: 5 back blows between the shoulder blades, then up to 5 abdominal thrusts (for children under one year — a different technique, see the manual)."
+      ]
+    },
+    {
+      "id": "2",
+      "num": "2",
+      "short": "Primary survey and external bleeding control",
+      "full": "2. Conducting a primary survey of the affected person(s) to identify ongoing external bleeding. Where necessary, taking measures to temporarily stop external bleeding by one or more methods: direct pressure on the wound; if direct pressure on the wound is impossible, dangerous, or ineffective (a foreign body in the wound, an open fracture with bone fragments protruding into the wound), applying a pressure bandage (including with fixation of the foreign body) and/or a tourniquet; if bleeding has been stopped by direct pressure on the wound, applying a pressure bandage; in case of extensive limb damage, limb amputation, if bleeding does not stop with direct pressure on the wound and/or a pressure bandage is ineffective, applying a tourniquet.",
+      "how": [
+        "Primary survey — 1–2 seconds, head to toe. Look for: blood-soaked clothing, a pool of blood, an intensely flowing stream.",
+        "Direct pressure on the wound: place a gauze pad or bandage on the wound, press with the palm with enough force to stop the bleeding. Do not release until the bandage is applied.",
+        "Pressure bandage: over the gauze pads, apply a bandage with tension, with a twist if necessary. A bandage soaked through is a reason to apply a second one on top.",
+        "Tourniquet: only on a limb, 5–7 cm above the wound, over clothing or a pad, never on a joint. The first turn stops the bleeding; subsequent turns overlap the previous one by half. Do not cover the tourniquet; write the application time with a marker on the skin (cheek, forehead) or on a note under the tourniquet.",
+        "Do not remove a foreign body from the wound. For heavy limb bleeding, apply a tourniquet above the wound; if a tourniquet cannot be applied, pack the edges of the wound and the foreign body with bandages and apply a dressing without pressure on the object."
+      ]
+    },
+    {
+      "id": "3",
+      "num": "3",
+      "short": "Determining signs of life",
+      "full": "3. Determining the presence of signs of life in the affected person: determining the presence of consciousness; if conscious, conducting a detailed examination and interview of the affected person in accordance with item 5 of this List; if unconscious, restoring airway patency by head tilt and chin lift; determining the presence of breathing using hearing, sight, and touch.",
+      "how": [
+        "Consciousness: gently shake the affected person by the shoulders, ask loudly: \"What is wrong with you? Do you need help?\". No response — no consciousness.",
+        "No consciousness — tilt the head back: place one hand on the forehead, and with two fingers of the other hand lift the chin.",
+        "Breathing: bend down with your ear and cheek toward the affected person's mouth and nose, listen for breathing for 10 seconds, feel the exhalation on your cheek, and watch for chest movement.",
+        "The pulse is not checked. Absence of breathing is treated as cardiac arrest."
+      ]
+    },
+    {
+      "id": "4.1",
+      "num": "4.1",
+      "short": "Unconscious, not breathing — CPR and AED",
+      "full": "4.1. If the affected person has no signs of life (breathing, circulation): calling on bystanders (if present) to assist in providing first aid; calling emergency medical services; performing cardiopulmonary resuscitation on a firm, flat surface; using an automated external defibrillator (if available); when signs of life appear in the affected person, carrying out measures to maintain airway patency in accordance with sub-item 4.2 of item 4 of this List;",
+      "how": [
+        "Assign a specific person: \"You — call an ambulance at 103 or 112 and come back.\" Start resuscitation yourself.",
+        "Place the affected person on a firm, flat surface and clear the chest.",
+        "Compressions: center of the chest, arms straight at the elbows, depth 5–6 cm, rate 100–120 per minute, 30 compressions.",
+        "Rescue breaths: tilt the head back, pinch the nose, seal the lips tightly, blow for up to 1 second until the chest rises — 2 breaths. Cycle 30:2.",
+        "Change rescuers every 2 minutes. If an AED is available, turn it on, apply the electrodes according to the diagram on the device, and follow the voice commands.",
+        "Stop resuscitation: when signs of life appear, when the emergency medical team arrives, or when it becomes physically impossible to continue."
+      ]
+    },
+    {
+      "id": "4.2",
+      "num": "4.2",
+      "short": "Unconscious, breathing — airway patency",
+      "full": "4.2. If the affected person has signs of life (breathing, circulation) but is unconscious: carrying out measures to maintain airway patency by placing the affected person in the recovery position; if the recovery position cannot be used due to injury or other reasons, tilting the head back and maintaining the tilted head with chin lift; calling emergency medical services (if emergency medical services have not already been called).",
+      "how": [
+        "Recovery position: place the arm of the affected person closest to you at a right angle; place the back of the other hand against their cheek and hold it with your hand.",
+        "Bend the far leg at the knee, place the foot on the ground, pull the knee toward you, and roll the affected person onto their side.",
+        "Tilt the head back and pull the upper leg toward the abdomen.",
+        "In case of spinal, pelvic injury, or limb fractures, turning onto the side may be impossible — then tilt and hold the head with a chin lift.",
+        "Monitor breathing every minute until the team arrives."
+      ]
+    },
+    {
+      "id": "5",
+      "num": "5",
+      "short": "Detailed examination and interview",
+      "full": "5. Conducting a detailed examination and interview of the affected person (if conscious) to identify signs of injuries, wounds, poisoning, bites or stings by venomous animals, and damage caused by mechanical, chemical, electrical, thermal damaging factors, radiation exposure, and other conditions threatening their life and health: interviewing the affected person; examining the head; examining the neck; examining the chest; examining the back; examining the abdomen and pelvis; examining the extremities.",
+      "how": [
+        "Interview: what happened, what hurts and where, whether there was loss of consciousness and seizures, whether there are chronic diseases and medications being taken, allergies.",
+        "Examination strictly top to bottom: head (blood, deformities, foreign bodies), neck (wound, collar), chest (paradoxical breathing, wounds), back (slide your hands under, do not turn over unnecessarily), abdomen and pelvis (tension, pain, blood), extremities (deformities, mobility, sensation).",
+        "Pay attention to the color of the skin (pallor, cyanosis), cold sweat, rapid breathing — signs of shock.",
+        "Do not remove clothing over the head; cut it at the seam if necessary."
+      ]
+    },
+    {
+      "id": "6",
+      "num": "6",
+      "short": "First aid by type of injury",
+      "full": "6. Carrying out first aid measures for the affected person depending on the nature of injuries, wounds, poisoning, bites or stings by venomous animals, damage caused by mechanical, chemical, electrical, thermal damaging factors, radiation exposure, and other conditions threatening their life and health:",
+      "cards": [
+        "6.1",
+        "6.2",
+        "6.3",
+        "6.4",
+        "6.5",
+        "6.6",
+        "6.7"
+      ],
+      "how": [
+        "Measures are performed as the condition is identified during the detailed examination, each according to its own technique (cards 6.1–6.7).",
+        "Several measures may be needed at the same time: for example, a dressing on a chest wound (6.1 and 6.5) and immobilization of a limb (6.6)."
+      ]
+    },
+    {
+      "id": "6.1",
+      "num": "6.1",
+      "parent": "6",
+      "short": "Chest wound — occlusive dressing",
+      "full": "6.1. For a chest wound, applying an occlusive (sealing) dressing;",
+      "how": [
+        "Sign of an open pneumothorax: on inhalation, air is sucked in through the wound; on exhalation, blood in the wound bubbles.",
+        "Initial sealing — with the palm, immediately, before preparing dressing material.",
+        "Place an airtight material over the wound (the wrapper of a dressing package, plastic film, oilcloth) and secure it with adhesive tape, leaving one corner untaped — a pressure-release valve.",
+        "Apply a pressure bandage over it. Position the person semi-recumbent, tilted toward the injured side."
+      ]
+    },
+    {
+      "id": "6.2",
+      "num": "6.2",
+      "parent": "6",
+      "short": "Poisoning through the mouth — gastric lavage",
+      "full": "6.2. For poisoning through the mouth, performing gastric lavage by drinking water and inducing vomiting;",
+      "how": [
+        "Indicated when toxic substances have entered the stomach through the mouth.",
+        "Have the affected person drink 1–1.5 liters of warm water and induce vomiting by irritating the back of the throat.",
+        "Do not perform lavage in case of poisoning with acids and alkalis (esophageal burn), gasoline and petroleum products, in case of loss of consciousness, seizures, or in pregnant women.",
+        "Keep the remaining substance or its packaging to hand over to the emergency medical team."
+      ]
+    },
+    {
+      "id": "6.3",
+      "num": "6.3",
+      "parent": "6",
+      "short": "Injuries, high temperature, chemicals, bites — cooling",
+      "full": "6.3. For injuries, radiation exposure, high temperatures, chemical substances, bites or stings by venomous animals — cooling;",
+      "how": [
+        "Cool with water (comfortable, not icy) or a cold object through a cloth, for at least 20 minutes.",
+        "For a burn, stop the action of the damaging factor, remove smoldering clothing, do not burst blisters.",
+        "For a chemical burn, rinse copiously with running water for at least 20 minutes.",
+        "For a snake bite, immobilize the limb, cool the bite site, and provide plenty of fluids."
+      ]
+    },
+    {
+      "id": "6.4",
+      "num": "6.4",
+      "parent": "6",
+      "short": "Low temperatures — thermal insulation and warming",
+      "full": "6.4. For the effects of low temperatures, performing thermal insulation and warming;",
+      "how": [
+        "Move the affected person to a warm place, remove wet clothing, wrap them in an emergency thermal blanket with the silver side toward the body.",
+        "Thermally insulate a frostbitten limb (cotton wool, blanket, clothing); do not rub it with snow, do not immerse it in hot water.",
+        "Give a warm drink if the affected person is conscious. Do not give alcohol.",
+        "For hypothermia, warm the trunk first, not the extremities."
+      ]
+    },
+    {
+      "id": "6.5",
+      "num": "6.5",
+      "parent": "6",
+      "short": "Injuries to body areas — applying dressings",
+      "full": "6.5. For injuries to various body areas, applying dressings;",
+      "how": [
+        "Place sterile gauze pads on the wound, secure with a bandage without excessive pressure; secure the end of the bandage.",
+        "For a head wound — a cap bandage or circular turns across the forehead and back of the head.",
+        "For a neck wound — a bandage passed under the opposite armpit or over the arm on the injured side.",
+        "For organ prolapse — a gauze pad moistened with water, covered with a moisture-proof material; do not push the organs back."
+      ]
+    },
+    {
+      "id": "6.6",
+      "num": "6.6",
+      "parent": "6",
+      "short": "Immobilization",
+      "full": "6.6. For injuries to various parts of the body, performing immobilization (restricting movement) using medical devices or improvised materials; auto-immobilization or immobilization by hand of injured body parts, to relieve pain and prevent complications;",
+      "how": [
+        "The splint is applied with fixation of two joints above and below the fracture.",
+        "Bind the injured leg to the healthy one, placing soft material between them (auto-immobilization).",
+        "Fix the injured arm with a sling or bind it to the trunk.",
+        "Do not attempt to reposition bone fragments. Do not give food or drink in case of abdominal injury."
+      ]
+    },
+    {
+      "id": "6.7",
+      "num": "6.7",
+      "parent": "6",
+      "short": "Seizure",
+      "full": "6.7. For a seizure accompanied by loss of consciousness, without hindering the convulsive movements, preventing additional injury to the head; after the seizure ends, maintaining airway patency, including by placing the affected person in the recovery position.",
+      "how": [
+        "Remove dangerous objects, place something soft under the head (clothing, a rolled-up jacket).",
+        "Do not restrain the limbs, do not unclench the teeth, do not put anything in the mouth.",
+        "Time the seizure. If it lasts more than 5 minutes or seizures follow one after another — call an ambulance immediately.",
+        "After the seizure — recovery position, monitoring breathing, psychological support."
+      ]
+    },
+    {
+      "id": "7",
+      "num": "7",
+      "short": "Helping take prescribed medications",
+      "full": "7. Providing assistance to the affected person in taking medicinal products for medical use that were previously prescribed by their treating physician.",
+      "how": [
+        "Assistance is provided only in taking a medication previously prescribed by a physician; you do not prescribe new medications.",
+        "Ask the affected person or their relatives for the name of the medication, the dose, and the time of the last dose.",
+        "Help take out, open, and take the medication with water; the affected person makes the decision to take it themselves.",
+        "This item does not require documentary confirmation of the prescription; do not hinder taking habitual medications."
+      ]
+    },
+    {
+      "id": "8",
+      "num": "8",
+      "short": "Optimal body position",
+      "full": "8. Placing and maintaining the affected person in an optimal body position.",
+      "how": [
+        "Chest injury — semi-recumbent, tilted toward the injured side.",
+        "Pelvic injury — lying on the back, legs half-bent and brought together at the knees, with support under the knees.",
+        "Unconsciousness with preserved breathing — recovery position.",
+        "After severe bleeding is stopped — lying on the back, legs elevated.",
+        "Spinal injury — a firm, flat surface.",
+        "Severe injury — wrap the person in an emergency blanket with the silver side toward the body."
+      ]
+    },
+    {
+      "id": "9",
+      "num": "9",
+      "short": "Calling EMS, monitoring, psychological support, handover",
+      "full": "9. Calling emergency medical services (if emergency medical services have not already been called), monitoring the condition of the affected person (presence of consciousness, breathing, circulation, and absence of external bleeding), providing psychological support to the affected person, moving, transporting the affected person, handing over the affected person to an on-call emergency medical team, a medical organization, or special services whose employees are obliged to provide first aid in accordance with federal laws or other regulatory legal acts.",
+      "how": [
+        "When calling, tell the dispatcher: the location and what happened; the number of affected persons, the nature of the injuries, and the severity of the condition; what aid you are providing.",
+        "Hang up last — after the dispatcher confirms that the call has been received. The dispatcher may advise on actions.",
+        "Monitoring: consciousness, breathing, absence of ongoing bleeding — every 1–2 minutes.",
+        "Psychological support: introduce yourself, speak calmly and concretely, explain what you are doing; do not leave the affected person alone.",
+        "Handover: tell the team what happened, the aid provided, the time the tourniquet was applied, and the affected person's reaction."
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "1",
+      "to": "2",
+      "label": ""
+    },
+    {
+      "from": "2",
+      "to": "3",
+      "label": ""
+    },
+    {
+      "from": "3",
+      "to": "5",
+      "label": "conscious",
+      "branch": "yes"
+    },
+    {
+      "from": "3",
+      "to": "4.1",
+      "label": "unconscious, not breathing",
+      "branch": "no-life"
+    },
+    {
+      "from": "3",
+      "to": "4.2",
+      "label": "unconscious, breathing",
+      "branch": "no-conscious"
+    },
+    {
+      "from": "4.1",
+      "to": "4.2",
+      "label": "signs of life appear",
+      "branch": "recover"
+    },
+    {
+      "from": "5",
+      "to": "6",
+      "label": ""
+    },
+    {
+      "from": "6",
+      "to": "7",
+      "label": ""
+    },
+    {
+      "from": "7",
+      "to": "8",
+      "label": ""
+    },
+    {
+      "from": "8",
+      "to": "9",
+      "label": ""
+    },
+    {
+      "from": "4.2",
+      "to": "9",
+      "label": "condition monitoring",
+      "branch": "dashed"
+    }
+  ],
+  "steps": [
+    {
+      "node": "1",
+      "title": "Step 1. Scene",
+      "text": "Assess the scene: is there any threat to you, to the affected person, or to bystanders?",
+      "question": "Is there any threat to your life and health at the scene?",
+      "answers": [
+        {
+          "label": "The threat is absent or has been eliminated, conditions are safe",
+          "next": "2"
+        },
+        {
+          "label": "The threat exists and cannot be eliminated",
+          "end": "Do not approach the affected person. Set up a cordon, call rescuers and emergency medical services at 112. First aid is provided provided that there are no threatening factors (item 4 of the Procedure)."
+        }
+      ]
+    },
+    {
+      "node": "2",
+      "title": "Step 2. Bleeding",
+      "text": "Primary survey from head to toe within 1–2 seconds.",
+      "question": "Are there any signs of ongoing heavy external bleeding?",
+      "answers": [
+        {
+          "label": "Yes, blood is flowing intensely, clothing is soaked, there is a pool of blood",
+          "next": "2-stop"
+        },
+        {
+          "label": "No significant bleeding detected",
+          "next": "3"
+        }
+      ]
+    },
+    {
+      "node": "2-stop",
+      "title": "Bleeding control",
+      "text": "Apply direct pressure to the wound; if ineffective — a pressure bandage; if ineffective and the limb is injured — a tourniquet.",
+      "question": "Has the bleeding stopped?",
+      "answers": [
+        {
+          "label": "Yes, the bleeding has stopped",
+          "next": "3"
+        },
+        {
+          "label": "No, the bleeding continues",
+          "next": "3",
+          "note": "Keep trying: a second pressure bandage, a tourniquet on the limb above the wound, application time written with a marker on the skin."
+        }
+      ]
+    },
+    {
+      "node": "3",
+      "title": "Step 3. Signs of life",
+      "text": "Shake the shoulders and ask loudly. No response — tilt the head back and assess breathing for 10 seconds (hearing, sight, touch).",
+      "question": "Does the affected person have consciousness and spontaneous breathing?",
+      "answers": [
+        {
+          "label": "Conscious, breathing",
+          "next": "5"
+        },
+        {
+          "label": "Unconscious, not breathing",
+          "next": "4.1"
+        },
+        {
+          "label": "Unconscious, breathing",
+          "next": "4.2"
+        }
+      ]
+    },
+    {
+      "node": "4.1",
+      "title": "Step 4.1. Resuscitation",
+      "text": "Assign someone to call an ambulance, start CPR 30:2, use the AED if available. Compressions 5–6 cm, 100–120 per minute.",
+      "question": "Have any signs of life appeared in the affected person?",
+      "answers": [
+        {
+          "label": "Yes, signs of life have appeared (breathing, movement)",
+          "next": "4.2"
+        },
+        {
+          "label": "No, resuscitation is continued by the ambulance team / signs of life have not appeared",
+          "next": "9",
+          "note": "Continue resuscitation until the team arrives or until it becomes physically impossible to continue. Do not leave the affected person."
+        }
+      ]
+    },
+    {
+      "node": "4.2",
+      "title": "Step 4.2. Airway patency",
+      "text": "Recovery position or maintaining the tilted head with chin lift; call an ambulance if not called earlier.",
+      "question": "Is the affected person's condition stable, is breathing preserved?",
+      "answers": [
+        {
+          "label": "Yes, breathing is preserved, the affected person is unconscious",
+          "next": "9"
+        },
+        {
+          "label": "No, breathing has stopped",
+          "next": "4.1"
+        }
+      ]
+    },
+    {
+      "node": "5",
+      "title": "Step 5. Detailed examination",
+      "text": "Interview and examination: head, neck, chest, back, abdomen and pelvis, extremities.",
+      "question": "Have any conditions threatening life and health been identified?",
+      "answers": [
+        {
+          "label": "Yes, injuries, burns, poisoning, seizures, etc. have been identified",
+          "next": "6"
+        },
+        {
+          "label": "No, no complaints or injuries identified",
+          "next": "8"
+        }
+      ]
+    },
+    {
+      "node": "6",
+      "title": "Step 6. Aid by condition",
+      "text": "Perform measures according to the type of injury: 6.1 occlusive dressing, 6.2 gastric lavage, 6.3 cooling, 6.4 thermal insulation and warming, 6.5 dressings, 6.6 immobilization, 6.7 seizure.",
+      "question": "Is assistance needed in taking medications previously prescribed by a physician?",
+      "answers": [
+        {
+          "label": "Yes, the affected person takes the prescribed medication",
+          "next": "7"
+        },
+        {
+          "label": "No",
+          "next": "8"
+        }
+      ]
+    },
+    {
+      "node": "7",
+      "title": "Step 7. Medications",
+      "text": "Help take a medication previously prescribed by a physician. Do not prescribe new medications.",
+      "question": "Shall we proceed to placing the optimal body position?",
+      "answers": [
+        {
+          "label": "Yes",
+          "next": "8"
+        }
+      ]
+    },
+    {
+      "node": "8",
+      "title": "Step 8. Optimal position",
+      "text": "Place the person according to the type of injury: semi-recumbent for a chest injury, on the back with half-bent legs for a pelvic injury, recovery position if unconscious, etc.",
+      "question": "Has emergency medical services been called?",
+      "answers": [
+        {
+          "label": "Yes, the call has been received",
+          "next": "9"
+        },
+        {
+          "label": "No, the call has not been made",
+          "next": "9",
+          "note": "Call an ambulance immediately at 103 or 112: state the location, the number of affected persons, the nature of the injuries, and the aid being provided."
+        }
+      ]
+    },
+    {
+      "node": "9",
+      "title": "Step 9. Monitoring and handover",
+      "text": "Monitor consciousness, breathing, and absence of bleeding. Provide psychological support. Hand over the affected person to the emergency medical team.",
+      "question": "Has the affected person been handed over to the emergency medical team?",
+      "answers": [
+        {
+          "label": "Yes, handed over",
+          "end": "The algorithm is complete. Tell the team what happened, what aid you provided, and the time the tourniquet was applied."
+        }
+      ]
+    }
+  ]
+}

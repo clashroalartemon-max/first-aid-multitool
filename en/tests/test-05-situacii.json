@@ -1,0 +1,165 @@
+{
+  "id": "test-05",
+  "title": "Situations: practical decisions",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "text": "A man is unconscious after a road accident, and arterial bleeding continues from his thigh. What does the assistance start with?",
+      "options": [
+        "Checking consciousness and breathing",
+        "Stopping the ongoing external bleeding",
+        "A detailed examination of the head and neck",
+        "Calling the ambulance and waiting for the crew"
+      ],
+      "correct": [1],
+      "explanation": "The overview examination and stopping ongoing bleeding are performed before determining signs of life: bleeding poses an immediate threat to life.",
+      "source": "Order 220n, Appendix No. 2, items 2, 3"
+    },
+    {
+      "id": "q2",
+      "type": "multiple",
+      "text": "What relates to the measures of item 6.7 during a seizure?",
+      "options": [
+        "Not hindering convulsive movements",
+        "Preventing additional head injury",
+        "Prying the teeth open with a spoon to allow air in",
+        "After the seizure, maintaining airway patency",
+        "Restraining the arms and legs until the seizure ends"
+      ],
+      "correct": [0, 1, 3],
+      "explanation": "Sub-item 6.7 requires not hindering convulsive movements, preventing head injury and, after the seizure, maintaining airway patency. No objects are placed in the mouth, and the limbs are not restrained.",
+      "source": "Order 220n, Appendix No. 2, item 6.7"
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "text": "The person is unconscious but breathing is preserved. What position is the person placed in?",
+      "options": [
+        "On the back with the legs raised",
+        "The recovery position",
+        "Sitting with the torso bent forward",
+        "On the stomach, face down"
+      ],
+      "correct": [1],
+      "explanation": "If breathing is present and consciousness is absent, sub-item 4.2 is performed: the recovery position, and if that is impossible — tilting the head back with the chin lifted.",
+      "source": "Order 220n, Appendix No. 2, item 4.2"
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "text": "A victim in a gas-filled apartment is unconscious and not breathing. What does the officer do before entering the premises?",
+      "options": [
+        "Nothing, assistance begins immediately after entering",
+        "Shuts off the gas, ensures air inflow, calls the gas service and the ambulance, and arranges respiratory protection",
+        "Only opens a window and enters without protection",
+        "Breaks down the door and carries the victim out"
+      ],
+      "correct": [1],
+      "explanation": "First aid is provided when there are no threatening factors. Entering a gas-filled premises without respiratory protection is dangerous for the officer.",
+      "source": "Order 220n, Appendix No. 2, item 1; item 4 of the Procedure"
+    },
+    {
+      "id": "q5",
+      "type": "multiple",
+      "text": "What is part of calling the ambulance under item 9 of the List?",
+      "options": [
+        "Reporting the scene location and the number of victims",
+        "Describing the nature of the injuries and the condition",
+        "Making an accurate diagnosis",
+        "Monitoring the victim's condition until the crew arrives",
+        "Handing the victim over to the crew with a description of the measures performed"
+      ],
+      "correct": [0, 1, 3, 4],
+      "explanation": "Item 9 includes calling the ambulance, monitoring the condition, psychological support, moving and handing the victim over. The officer does not make a diagnosis.",
+      "source": "Order 220n, Appendix No. 2, item 9"
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "text": "A person has fallen through the ice, has been extracted, and is not breathing. What does resuscitation start with?",
+      "options": [
+        "Removing water from the lungs by pressing on the abdomen",
+        "Five rescue breaths, then 30:2 cycles",
+        "Chest compressions without rescue breaths",
+        "Rubbing the body to warm it"
+      ],
+      "correct": [1],
+      "explanation": "In drowning, resuscitation begins with rescue breaths (in the methodological recommendations, five breaths), then proceeds to 30:2 cycles. Attempts to \"pour the water out\" waste time.",
+      "source": "Order 220n, Appendix No. 2, item 4.1; methodological recommendations on first aid in drowning"
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "text": "The victim is hypothermic and confused. Which action is unacceptable?",
+      "options": [
+        "Moving the person into a warm room",
+        "Taking off wet clothing and covering the person",
+        "Rubbing the limbs with snow",
+        "Calling the ambulance"
+      ],
+      "correct": [2],
+      "explanation": "Rubbing with snow damages chilled skin and increases heat loss. Sub-item 6.4 provides for thermal insulation and warming.",
+      "source": "Order 220n, Appendix No. 2, item 6.4"
+    },
+    {
+      "id": "q8",
+      "type": "multiple",
+      "text": "Bleeding from the forearm has not been stopped by a pressure bandage. Which actions are correct?",
+      "options": [
+        "Apply a haemostatic tourniquet above the wound",
+        "Record the time the tourniquet was applied",
+        "Remove the bandage and wash the wound with water",
+        "Call the ambulance",
+        "Loosen the tourniquet after five minutes as a check"
+      ],
+      "correct": [0, 1, 3],
+      "explanation": "If the pressure bandage is ineffective, a tourniquet is applied above the wound and the time is recorded. The bandage is not removed, and the tourniquet is not loosened as a check.",
+      "source": "Order 220n, Appendix No. 2, item 2"
+    },
+    {
+      "id": "q9",
+      "type": "input",
+      "text": "How many compressions are performed in a cardiopulmonary resuscitation cycle before two rescue breaths? Enter a number.",
+      "correct": ["30", "thirty"],
+      "explanation": "The resuscitation cycle is 30 compressions and 2 breaths.",
+      "source": "Order 220n, Appendix No. 2, item 4.1"
+    },
+    {
+      "id": "q10",
+      "type": "input",
+      "text": "How many rescue breaths are given at the beginning of resuscitation in drowning? Enter a number.",
+      "correct": ["5", "five"],
+      "explanation": "In drowning, resuscitation begins with five rescue breaths, then proceeds to 30:2 cycles.",
+      "source": "methodological recommendations on first aid in drowning"
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "text": "A teenager is unconscious after a seizure and is breathing. What is done first?",
+      "options": [
+        "Give water to bring the person round",
+        "Place the person in the recovery position and clear the mouth",
+        "Seat the person and hold them upright",
+        "Wait for the person to regain consciousness on their own"
+      ],
+      "correct": [1],
+      "explanation": "After a seizure, airway patency is ensured, including by placing the victim in the recovery position. A person who is unconscious must not be given anything to drink.",
+      "source": "Order 220n, Appendix No. 2, items 6.7, 4.2"
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "text": "The ambulance crew has arrived. What does the officer tell the doctors?",
+      "options": [
+        "Only the address of the scene",
+        "What happened, which measures were performed and the time the tourniquet was applied",
+        "Their own assumptions about the diagnosis instead of a description of the condition",
+        "Nothing, if the victim is conscious"
+      ],
+      "correct": [1],
+      "explanation": "Item 9 includes handing the victim over to the crew: the circumstances, the measures performed and their time are reported, including the time the tourniquet was applied.",
+      "source": "Order 220n, Appendix No. 2, item 9"
+    }
+  ]
+}

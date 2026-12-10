@@ -1,0 +1,36 @@
+{
+  "id": "m05",
+  "title": "Automated external defibrillator",
+  "lead": "When and how to use an AED, and the sequence of actions according to voice prompts.",
+  "tags": ["AED", "defibrillator", "resuscitation"],
+  "sections": [
+    {
+      "heading": "What an AED is",
+      "paras": [
+        "An automated external defibrillator is a portable device that analyses the heart rhythm and, when indicated, delivers an electric shock. The device determines by itself whether a shock is needed and guides the first aid provider with voice prompts, so no special training is required to use it.",
+        "Procedure No. 220n permits the use of an AED during cardiopulmonary resuscitation (subpoint 4.1 of point 4 of Appendix No. 2) — if one is available. The defibrillator can also be used without delivering a shock: to assess the rhythm and give resuscitation prompts."
+      ]
+    },
+    {
+      "heading": "Sequence of actions",
+      "list": [
+        "Switch on the device and follow the voice prompts.",
+        "Expose the casualty's chest, cutting the clothing if necessary.",
+        "Attach the electrodes as shown on the diagram on the electrodes themselves: one to the right of the sternum below the collarbone, the second over the apex of the heart on the left.",
+        "Make sure that no one is touching the casualty while the device analyses the rhythm.",
+        "If the device advises a shock — command loudly \"Stand clear!\", make sure no one is touching the casualty, and press the shock button (on fully automatic models the shock is delivered automatically).",
+        "Immediately after the shock, continue compressions; the device will re-analyse the rhythm after 2 minutes."
+      ]
+    },
+    {
+      "heading": "If no AED is available",
+      "paras": [
+        "Continue cardiopulmonary resuscitation 30:2 without interruption until the ambulance crew arrives. The absence of a defibrillator is not a reason to stop resuscitation."
+      ]
+    }
+  ],
+  "sources": [
+    { "label": "subpoint 4.1 of point 4 of the List of Measures", "href": "alg.html#node-4.1" },
+    { "label": "point 9 of Procedure No. 220n (equipment)", "href": "npa.html#prikaz-220n/poryadok" }
+  ]
+}

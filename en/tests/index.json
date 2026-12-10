@@ -1,0 +1,9 @@
+{
+  "tests": [
+    { "file": "test-01-obiazannosti.json", "title": "Duties of a police officer", "description": "Federal Law No. 323-FZ and Federal Law No. 3-FZ \"On the Police\": who is obliged, what exactly they are obliged to do, and liability.", "count": 12 },
+    { "file": "test-02-algoritm.json", "title": "First aid algorithm", "description": "Sequence of measures and branches per Order No. 220n.", "count": 14 },
+    { "file": "test-03-slr-and.json", "title": "CPR and AED", "description": "Checking consciousness and breathing, compressions, defibrillation.", "count": 12 },
+    { "file": "test-04-krovotecheniya.json", "title": "Bleeding and injuries", "description": "Tourniquet, pressure bandage, occlusive dressing, immobilisation.", "count": 13 },
+    { "file": "test-05-situacii.json", "title": "Situations: practical decisions", "description": "Analysis of decisions from practical scenarios: bleeding, seizures, drowning, hypothermia, handover to the ambulance crew.", "count": 12 }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "id": "test-03",
+  "title": "CPR and AED",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "text": "How much time is allowed for assessing the victim's breathing?",
+      "options": ["10 seconds", "30 seconds", "1 minute", "5 seconds"],
+      "correct": [0],
+      "explanation": "Breathing is assessed for 10 seconds using hearing, sight and touch. One should not spend longer — if there is no breathing, resuscitation starts immediately.",
+      "source": "Order 220n, Appendix No. 2, item 3"
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "text": "What is the ratio of compressions to breaths in cardiopulmonary resuscitation of an adult?",
+      "options": ["30 compressions and 2 breaths", "15 compressions and 2 breaths", "5 compressions and 1 breath", "10 compressions and 2 breaths"],
+      "correct": [0],
+      "explanation": "The resuscitation cycle for an adult is 30 compressions and 2 rescue breaths.",
+      "source": "Order 220n, Appendix No. 2, item 4.1"
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "text": "What is the depth of chest compressions when resuscitating an adult?",
+      "options": ["5–6 cm", "1–2 cm", "8–10 cm", "3–4 cm"],
+      "correct": [0],
+      "explanation": "Compressions are performed to a depth of 5–6 cm at a rate of 100–120 per minute, with the arms straight at the elbows.",
+      "source": "Order 220n, Appendix No. 2, item 4.1 (technique)"
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "text": "On what surface is the victim placed for cardiopulmonary resuscitation?",
+      "options": ["On a firm, level surface", "On a soft bed", "On a stretcher with a soft mattress", "On the rescuer's knees"],
+      "correct": [0],
+      "explanation": "Sub-item 4.1 expressly requires resuscitation to be performed on a firm, level surface: on a soft one, part of the force is absorbed by the sag.",
+      "source": "Order 220n, Appendix No. 2, item 4.1"
+    },
+    {
+      "id": "q5",
+      "type": "multiple",
+      "text": "In which cases may cardiopulmonary resuscitation be discontinued?",
+      "options": [
+        "The appearance of clear signs of life in the victim",
+        "The arrival of the ambulance crew",
+        "The impossibility of continuing due to physical fatigue",
+        "The arrival of a traffic police officer",
+        "Ten minutes elapsed since the start of resuscitation"
+      ],
+      "correct": [0, 1, 2],
+      "explanation": "Resuscitation is discontinued when signs of life appear, the ambulance crew arrives, or continuation is physically impossible. There is no fixed 10-minute limit.",
+      "source": "Order 220n, Appendix No. 2, item 4.1"
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "text": "What is checked when determining signs of life under Procedure No. 220n?",
+      "options": ["Consciousness and breathing", "Pulse and blood pressure", "Body temperature", "Pupillary reaction"],
+      "correct": [0],
+      "explanation": "Only consciousness and breathing are checked. The pulse is not checked: absence of breathing is treated as cardiac arrest.",
+      "source": "Order 220n, Appendix No. 2, item 3"
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "text": "Where is the heel of the hand placed during chest compressions?",
+      "options": [
+        "On the centre of the chest",
+        "On the left edge of the sternum by the armpit",
+        "On the upper abdomen",
+        "On the lower third of the neck"
+      ],
+      "correct": [0],
+      "explanation": "The heel of the hand is placed on the centre of the chest, the second hand on top, the fingers interlocked, the arms straight at the elbows.",
+      "source": "Order 220n, Appendix No. 2, item 4.1 (technique)"
+    },
+    {
+      "id": "q8",
+      "type": "input",
+      "text": "At what rate are chest compressions performed (number per minute)?",
+      "correct": ["100-120", "100–120", "100 120", "100-120 per minute", "120"],
+      "explanation": "The rate of compressions is 100–120 per minute. This is the optimal pace for maintaining blood circulation.",
+      "source": "Order 220n, Appendix No. 2, item 4.1 (technique)"
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "text": "When is an automated external defibrillator used?",
+      "options": [
+        "If available — during cardiopulmonary resuscitation",
+        "Before resuscitation begins, regardless of the victim's condition",
+        "Only when the victim is conscious",
+        "Only by a medical professional"
+      ],
+      "correct": [0],
+      "explanation": "Sub-item 4.1 prescribes the use of an AED if available. The device may be used by a person without medical education and guides the user with voice prompts.",
+      "source": "Order 220n, Appendix No. 2, item 4.1"
+    },
+    {
+      "id": "q10",
+      "type": "multiple",
+      "text": "What must be done before giving a rescue breath?",
+      "options": [
+        "Tilt the head back with the chin lifted",
+        "Pinch the victim's nose closed",
+        "Seal your lips tightly around the victim's lips",
+        "Press on the victim's abdomen",
+        "Pin the victim's tongue down with a spoon"
+      ],
+      "correct": [0, 1, 2],
+      "explanation": "The sequence for a rescue breath: open the airway by tilting the head back, pinch the nose, seal the lips tightly, blow for up to 1 second until the chest rises.",
+      "source": "Order 220n, Appendix No. 2, item 4.1 (technique)"
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "text": "The victim is unconscious but breathing. What position is the victim placed in?",
+      "options": [
+        "The recovery position",
+        "Lying on the stomach",
+        "Lying on the back with the legs raised",
+        "Sitting with the head lowered"
+      ],
+      "correct": [0],
+      "explanation": "If breathing is present and consciousness is absent, sub-item 4.2 applies: the recovery position or holding the head tilted back with the chin lifted.",
+      "source": "Order 220n, Appendix No. 2, item 4.2"
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "text": "How should the rescuer's arms be positioned during resuscitation relative to the victim's body?",
+      "options": [
+        "The arms are straight at the elbows, compressions are applied perpendicular to the plane of the victim's body",
+        "The arms are bent at a 90-degree angle",
+        "Compressions are applied at a 45-degree angle to the sternum",
+        "With one hand only"
+      ],
+      "correct": [0],
+      "explanation": "Compressions are performed with the arms straight at the elbows, in the front-to-back direction, perpendicular to the plane of the victim's body.",
+      "source": "Order 220n, Appendix No. 2, item 4.1 (technique)"
+    }
+  ]
+}

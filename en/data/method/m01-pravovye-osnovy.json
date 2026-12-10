@@ -1,0 +1,47 @@
+{
+  "id": "m01",
+  "title": "Legal basis and the officer's duties",
+  "lead": "Who is obliged to give first aid, what the law says about police officers, and how extreme necessity applies.",
+  "tags": ["law", "duties", "police officer", "extreme necessity", "Article 31", "Part 3 of Article 12", "Article 27"],
+  "sections": [
+    {
+      "heading": "What first aid means under the law",
+      "paras": [
+        "First aid is a set of measures aimed at preserving and maintaining the life and health of casualties, carried out in accidents, injuries, wounds, lesions, poisoning and other conditions and diseases that threaten the life and health of the casualty, before medical care is provided.",
+        "The legal basis is Article 31 of Federal Law No. 323-FZ of 21.11.2011 \"On the Fundamentals of Health Protection of Citizens in the Russian Federation\" and the First Aid Procedure approved by Order No. 220n of the Russian Ministry of Health of 03.05.2024. The Procedure is binding: first aid is provided not according to memos, posters or personal experience, but according to the document approved by the Russian Ministry of Health."
+      ]
+    },
+    {
+      "heading": "The police officer's duty",
+      "paras": [
+        "Part 3 of Article 12, Part 1 of Federal Law No. 3-FZ of 07.02.2011 \"On the Police\" obliges an officer to provide first aid to persons injured by crimes, administrative offences and accidents, as well as to persons in a helpless state or in a state dangerous to their life and health, if specialised assistance cannot be obtained by them in time or is unavailable.",
+        "The duty applies regardless of the position held, the place of deployment and the time of day: Part 2 of Article 27 of FZ-3 expressly states that an officer performs it also off duty, not only as part of a patrol unit.",
+        "After using physical force, special means or firearms, an officer is obliged to provide first aid to the person who has sustained bodily injuries and to take measures to provide medical care as soon as possible (Part 4 of Article 19 of FZ-3)."
+      ]
+    },
+    {
+      "heading": "Liability and extreme necessity",
+      "paras": [
+        "For persons obliged to provide first aid, inaction entails legal liability up to criminal liability (Articles 124 and 125 of the Criminal Code of the Russian Federation — failure to render assistance to a patient and leaving a person in danger).",
+        "Causing harm while providing first aid in a state of extreme necessity is not recognised as an offence (Article 39 of the Criminal Code of the Russian Federation, Article 2.7 of the Code of Administrative Offences of the Russian Federation, Article 1067 of the Civil Code of the Russian Federation). The very attempt to save a life is valued more highly than a possible mistake.",
+        "Providing first aid is taken into account by the court as a circumstance mitigating punishment (point \"k\" of Part 1 of Article 61 of the Criminal Code of the Russian Federation, points 5 and 6 of Part 1 of Article 4.2 of the Code of Administrative Offences of the Russian Federation)."
+      ]
+    },
+    {
+      "heading": "Practical conclusions",
+      "list": [
+        "Assess your own safety: point 4 of the Procedure expressly makes it a condition for providing aid.",
+        "Record your actions: the time the tourniquet was applied, the time the ambulance was called, the casualty's response — this simplifies handover to the ambulance crew.",
+        "A casualty's refusal does not remove the duty to call an ambulance and to provide psychological support (point 5 of the Procedure).",
+        "With several casualties, priority goes to children and the most severe conditions (point 8 of the Procedure)."
+      ]
+    }
+  ],
+  "sources": [
+    { "label": "Article 31 of Federal Law No. 323-FZ", "href": "npa.html#fz-323/st-31" },
+    { "label": "Part 3 of Article 12, Part 1 of Federal Law No. 3-FZ", "href": "npa.html#fz-3/st-12" },
+    { "label": "Part 2 of Article 27 of Federal Law No. 3-FZ", "href": "npa.html#fz-3/st-27" },
+    { "label": "Part 4 of Article 19 of Federal Law No. 3-FZ", "href": "npa.html#fz-3/st-19" },
+    { "label": "points 4, 5, 8 of Procedure No. 220n", "href": "npa.html#prikaz-220n/poryadok" }
+  ]
+}

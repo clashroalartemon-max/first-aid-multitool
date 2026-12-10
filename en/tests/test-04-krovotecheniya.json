@@ -1,0 +1,178 @@
+{
+  "id": "test-04",
+  "title": "Bleeding and injuries",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "text": "Which method of temporarily stopping external bleeding is considered the main and simplest one?",
+      "options": [
+        "Direct pressure on the wound",
+        "Applying a haemostatic tourniquet",
+        "Maximum flexion of the limb at the joint",
+        "Finger pressure on the artery"
+      ],
+      "correct": [0],
+      "explanation": "Direct pressure on the wound is the simplest method: the wound is covered with gauze pads, a bandage or cloth, and then pressure is applied with the hand with enough force to stop the bleeding.",
+      "source": "Order 220n, Appendix No. 2, item 2"
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "text": "At what distance from the wound is a haemostatic tourniquet applied?",
+      "options": ["5–7 cm above the wound", "1–2 cm below the wound", "10–15 cm below the wound", "Directly on the wound"],
+      "correct": [0],
+      "explanation": "The tourniquet is applied above the wound (between the wound and the heart) at a distance of 5–7 cm. If the wound site is unknown — as close to the torso as possible.",
+      "source": "Order 220n, Appendix No. 2, item 2 (tourniquet technique)"
+    },
+    {
+      "id": "q3",
+      "type": "multiple",
+      "text": "In which cases is a haemostatic tourniquet applied?",
+      "options": [
+        "For extensive damage to a limb",
+        "For traumatic amputation of a limb",
+        "If bleeding is not stopped by direct pressure on the wound and (or) the pressure bandage is ineffective",
+        "For any bleeding from a head wound",
+        "For venous bleeding on the forearm in all cases"
+      ],
+      "correct": [0, 1, 2],
+      "explanation": "The tourniquet is used for bleeding from a limb when direct pressure and a pressure bandage are ineffective, as well as for extensive damage and amputation of a limb. For a head wound, a tourniquet is not applied.",
+      "source": "Order 220n, Appendix No. 2, item 2"
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "text": "What must be done after applying a tourniquet?",
+      "options": [
+        "Indicate the exact time of application on an open area of the body or on a note under the tourniquet, and do not cover the tourniquet with a bandage",
+        "Cover the tourniquet with a thick bandage to protect it from dirt",
+        "Remove the tourniquet immediately after 5 minutes",
+        "Pour antiseptic over the tourniquet"
+      ],
+      "correct": [0],
+      "explanation": "The time of application is written with a marker on an open area of the body (cheek, forehead) or on a note placed under the tourniquet. The tourniquet must not be covered with a bandage or clothing.",
+      "source": "Order 220n, Appendix No. 2, item 2 (tourniquet technique)"
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "text": "Where must a haemostatic tourniquet not be applied?",
+      "options": [
+        "On the area of joints (knee, elbow)",
+        "On the thigh",
+        "On the shoulder",
+        "On the lower leg"
+      ],
+      "correct": [0],
+      "explanation": "Applying a tourniquet on the area of joints is not recommended. If the intended site falls on a joint, the tourniquet is applied 5–7 cm above it.",
+      "source": "Order 220n, Appendix No. 2, item 2 (tourniquet technique)"
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "text": "What should be done if a pressure bandage quickly becomes soaked with blood?",
+      "options": [
+        "Apply a second bandage on top, and if bleeding continues — apply a haemostatic tourniquet",
+        "Remove the bandage and wash the wound",
+        "Leave it unchanged and wait for the ambulance",
+        "Apply cold and take no other measures"
+      ],
+      "correct": [0],
+      "explanation": "If there is slight soaking, a second bandage is applied over the first. If the bandage quickly becomes soaked or the second one has not stopped the bleeding — a tourniquet is applied.",
+      "source": "Order 220n, Appendix No. 2, item 2"
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "text": "A sign of open pneumothorax in a chest wound:",
+      "options": [
+        "Air is drawn into the wound on inhalation, and blood in the wound bubbles on exhalation",
+        "Blood flows out as a dark stream",
+        "Absence of breathing",
+        "A rash appears around the wound"
+      ],
+      "correct": [0],
+      "explanation": "A breach of the chest seal manifests as air being drawn in on inhalation and blood bubbling on exhalation. An occlusive (sealing) dressing is required — sub-item 6.1.",
+      "source": "Order 220n, Appendix No. 2, item 6.1"
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "text": "How many joints is a splint applied over in the case of a limb fracture?",
+      "options": [
+        "Two joints above and below the fracture site",
+        "Only one joint below the fracture",
+        "The joints are not fixed",
+        "Three joints"
+      ],
+      "correct": [0],
+      "explanation": "Immobilisation is performed with fixation of two joints — above and below the fracture site. This prevents displacement of the bone fragments and reduces pain.",
+      "source": "Order 220n, Appendix No. 2, item 6.6"
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "text": "How should a foreign body in a wound be handled?",
+      "options": [
+        "Do not remove it; surround it with bandages and apply a dressing without pressing on the object",
+        "Remove it with tweezers and wash the wound",
+        "Push it deeper to stop the bleeding",
+        "Remove it and apply a tourniquet on the wound"
+      ],
+      "correct": [0],
+      "explanation": "A foreign body is not removed. For intense bleeding from a limb, a tourniquet is applied above the wound; if this is impossible, the object is surrounded with bandages and fixed with a dressing without pressure.",
+      "source": "Order 220n, Appendix No. 2, item 2 (fixation of a foreign body)"
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "text": "Gastric lavage by drinking water and inducing vomiting is provided for…",
+      "options": [
+        "poisoning through the mouth",
+        "a chest wound",
+        "a seizure",
+        "exposure to low temperatures"
+      ],
+      "correct": [0],
+      "explanation": "Sub-item 6.2: for poisoning through the mouth — gastric lavage by drinking water and inducing vomiting.",
+      "source": "Order 220n, Appendix No. 2, item 6.2"
+    },
+    {
+      "id": "q11",
+      "type": "multiple",
+      "text": "What is provided for the effects of exposure to low temperatures (sub-item 6.4)?",
+      "options": [
+        "Thermal insulation",
+        "Warming the victim",
+        "Cooling the affected areas",
+        "Gastric lavage"
+      ],
+      "correct": [0, 1],
+      "explanation": "Sub-item 6.4: thermal insulation and warming. Cooling relates to sub-item 6.3.",
+      "source": "Order 220n, Appendix No. 2, item 6.4"
+    },
+    {
+      "id": "q12",
+      "type": "input",
+      "text": "How many blows with the heel of the hand between the shoulder blades are performed for complete airway obstruction by a foreign body?",
+      "correct": ["5", "five"],
+      "explanation": "5 sharp blows with the heel of the hand are performed between the shoulder blades, then, if necessary, up to 5 abdominal thrusts; the cycles alternate.",
+      "source": "First aid training materials (airway obstruction)"
+    },
+    {
+      "id": "q13",
+      "type": "input",
+      "text": "What is the dressing applied for a chest wound called?",
+      "correct": [
+        "occlusive",
+        "occlusive dressing",
+        "sealing",
+        "sealing dressing",
+        "occlusive (sealing) dressing"
+      ],
+      "explanation": "Sub-item 6.1: for a chest wound, an occlusive (sealing) dressing is applied.",
+      "source": "Order 220n, Appendix No. 2, item 6.1"
+    }
+  ]
+}

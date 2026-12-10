@@ -1,0 +1,229 @@
+{
+  "id": "prikaz-220n",
+  "shortTitle": "Order No. 220n",
+  "title": "Order No. 220n of the Ministry of Health of Russia of 03.05.2024 \"On the Approval of the Procedure for Providing First Aid\"",
+  "meta": "Registered with the Ministry of Justice of Russia on 31.05.2024 under No. 78363. Enters into force on 1 September 2024. By paragraph 2 of the Order, Order No. 477n of the Ministry of Health and Social Development of Russia of 04.05.2012 and Order No. 586n of the Ministry of Health of Russia of 07.11.2012 are recognised as no longer in force.",
+  "source": {
+    "label": "Official Internet Portal of Legal Information, publication.pravo.gov.ru",
+    "url": "http://publication.pravo.gov.ru/document/0001202405310019"
+  },
+  "keyPoints": [
+    "The Procedure consists of general provisions (paragraphs 1–10), a list of conditions (Appendix No. 1, 9 conditions) and a list of measures with the sequence of their performance (Appendix No. 2, 9 measures).",
+    "First aid is provided in the absence of an express refusal by the injured person or his or her legal representative (paragraph 5).",
+    "Where there are two or more injured persons, priority is determined by the severity of their condition, with priority given to children (minors) — paragraph 8.",
+    "The pulse is not checked: the absence of circulation is determined by the absence of breathing (paragraph 3 of the List of Measures).",
+    "The use of an automated external defibrillator is permitted if one is available (subparagraph 4.1 of paragraph 4 of the List of Measures)."
+  ],
+  "articles": [
+    {
+      "id": "poryadok",
+      "label": "Procedure, paras. 1–10",
+      "title": "General Provisions of the Procedure for Providing First Aid",
+      "blocks": [
+        {
+          "kind": "text",
+          "label": "Paragraph 1",
+          "text": "First aid is provided to injured persons in accidents, injuries, wounds, lesions, poisonings, other conditions and diseases threatening the life and health of injured persons, before medical care is provided. The list of conditions in which first aid is provided is given in Appendix No. 1 to this Procedure."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 2",
+          "text": "First aid is provided in accordance with this Procedure, unless otherwise provided by federal laws or other procedures for providing first aid approved by the Ministry of Health of the Russian Federation."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 3",
+          "text": "First aid may be provided directly at the scene of the incident, in a safe place after moving the injured person from the scene of the incident, as well as during transportation of the injured person to a medical organisation."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 4",
+          "key": true,
+          "text": "First aid is provided provided that there are no factors threatening the life and health of the person providing it."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 5",
+          "key": true,
+          "text": "Providing first aid is permitted if, before the start of providing first aid, there is no express refusal by the citizen or his or her legal representative to accept first aid."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 6",
+          "text": "First aid is provided in accordance with the list of first aid measures and the sequence of their performance set out in Appendix No. 2 to this Procedure (hereinafter — the List)."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 7",
+          "text": "The first aid measures provided for by the List may be performed in full or as individual measures."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 8",
+          "key": true,
+          "text": "The priority of providing first aid to two or more injured persons is determined on the basis of the severity of their condition, and priority must be given to children (minors)."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 9",
+          "text": "When providing first aid, bags, sets, kits and first-aid boxes for providing first aid with the use of medical devices and (or) medicinal products are used, the equipment requirements for which are approved by the Ministry of Health of the Russian Federation."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 10",
+          "text": "When providing first aid, improvised means may be used."
+        }
+      ],
+      "notes": [
+        {
+          "title": "How to apply paragraph 5 at the scene of the incident",
+          "text": "Assistance is provided if the injured person (his or her legal representative) has not expressed a refusal, is unconscious or is unable to express his or her will. If the injured person is conscious and refuses, assistance to the extent contrary to his or her will is not provided, but the duty to call emergency medical assistance and provide psychological support remains. In a life-threatening condition, Article 983 of the Civil Code of the Russian Federation applies: actions aimed at preventing danger to the life of a person in danger are permitted even against the will of that person. This Procedure does not provide for documenting a refusal."
+        }
+      ]
+    },
+    {
+      "id": "prilozhenie-1",
+      "label": "Appendix No. 1",
+      "title": "List of Conditions in Which First Aid Is Provided",
+      "blocks": [
+        {
+          "kind": "states",
+          "label": "Conditions (9 items)",
+          "items": [
+            "Loss of consciousness.",
+            "Cessation of breathing and (or) cessation of circulation.",
+            "Obstruction of the airway by a foreign body and other breathing disorders threatening life and health.",
+            "External bleeding.",
+            "Injuries, wounds and lesions caused by mechanical, chemical, electrical, thermal damaging factors, or exposure to radiation.",
+            "Poisonings.",
+            "Bites or stings by venomous animals.",
+            "A seizure accompanied by loss of consciousness.",
+            "Acute psychological reactions to stress."
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "What has changed compared to Order No. 477n",
+          "text": "Three conditions have been added to the list: bites or stings by venomous animals, a seizure with loss of consciousness, and acute psychological reactions to stress. Injuries, wounds and lesions have been consolidated into one item."
+        }
+      ]
+    },
+    {
+      "id": "prilozhenie-2",
+      "label": "Appendix No. 2",
+      "title": "List of First Aid Measures and the Sequence of Their Performance",
+      "blocks": [
+        {
+          "kind": "text",
+          "label": "Paragraph 1",
+          "text": "1. Assessing the situation and ensuring safe conditions for providing first aid: identifying factors posing an immediate threat to one's own life and health, to the life and health of the injured person (injured persons) and to bystanders; eliminating factors posing an immediate threat to the life and health of the injured person (injured persons), as well as of the participants in providing first aid and bystanders, including preventing additional injury to the injured person (injured persons); ensuring one's own safety, including by using personal protective equipment (medical gloves, medical mask); assessing the number of injured persons; verbally informing the injured person and bystanders about the readiness to provide first aid, as well as about the start of performing first aid measures; eliminating the exposure of the injured person to damaging factors; extracting the injured person from a vehicle or other hard-to-reach places; ensuring airway patency when it is obstructed by a foreign body; moving the injured person to a safe place."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 2",
+          "text": "2. Performing a general examination of the injured person (injured persons) to identify ongoing external bleeding. If necessary, performing measures for the temporary arrest of external bleeding by one or several methods: direct pressure on the wound; if direct pressure on the wound is impossible, dangerous or ineffective (a foreign body in the wound, an open fracture with bone fragments protruding into the wound), applying a pressure bandage (including one fixing the foreign body) and (or) a haemostatic tourniquet; if the bleeding has been arrested by direct pressure on the wound — applying a pressure bandage; in the case of extensive damage to a limb, traumatic amputation of a limb, if the bleeding is not arrested by direct pressure on the wound and (or) the pressure bandage is ineffective — applying a haemostatic tourniquet."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 3",
+          "text": "3. Determining whether the injured person shows signs of life: determining the presence of consciousness; if consciousness is present — performing a detailed examination and interview of the injured person in accordance with paragraph 5 of this List; if consciousness is absent — restoring airway patency by tilting the head back with the chin lifted; determining the presence of breathing by hearing, sight and touch."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 4",
+          "text": "4. Performing cardiopulmonary resuscitation and maintaining airway patency:"
+        },
+        {
+          "kind": "text",
+          "label": "Subparagraph 4.1",
+          "key": true,
+          "text": "4.1. If the injured person shows no signs of life (breathing, circulation): calling on bystanders (if any) to assist in providing first aid, calling emergency medical assistance; performing cardiopulmonary resuscitation on a firm, flat surface; using an automated external defibrillator (if available); if signs of life appear in the injured person — performing measures to maintain airway patency in accordance with subparagraph 4.2 of paragraph 4 of this List;"
+        },
+        {
+          "kind": "text",
+          "label": "Subparagraph 4.2",
+          "key": true,
+          "text": "4.2. If the injured person shows signs of life (breathing, circulation) but is unconscious: performing measures to maintain airway patency by placing the injured person in the recovery position; if the recovery position cannot be achieved due to injury or other reasons — tilting the head back and holding it tilted with the chin lifted; calling emergency medical assistance (if emergency medical assistance has not been called previously)."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 5",
+          "text": "5. Performing a detailed examination and interview of the injured person (if conscious) to identify signs of injuries, wounds, poisonings, bites or stings by venomous animals, lesions caused by mechanical, chemical, electrical, thermal damaging factors, exposure to radiation, and other conditions threatening his or her life and health: interviewing the injured person; examining the head; examining the neck; examining the chest; examining the back; examining the abdomen and pelvis; examining the limbs."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 6",
+          "text": "6. Performing first aid measures for the injured person depending on the nature of injuries, wounds, poisonings, bites or stings by venomous animals, lesions caused by mechanical, chemical, electrical, thermal damaging factors, exposure to radiation, and other conditions threatening his or her life and health:"
+        },
+        {
+          "kind": "text",
+          "label": "Subparagraph 6.1",
+          "key": true,
+          "text": "6.1. In case of a chest wound — applying an occlusive (sealing) bandage;"
+        },
+        {
+          "kind": "text",
+          "label": "Subparagraph 6.2",
+          "key": true,
+          "text": "6.2. In case of poisoning through the mouth — gastric lavage by drinking water and inducing vomiting;"
+        },
+        {
+          "kind": "text",
+          "label": "Subparagraph 6.3",
+          "key": true,
+          "text": "6.3. In case of injuries, exposure to radiation, high temperatures, chemicals, bites or stings by venomous animals — cooling;"
+        },
+        {
+          "kind": "text",
+          "label": "Subparagraph 6.4",
+          "key": true,
+          "text": "6.4. In case of the effects of exposure to low temperatures — thermal insulation and warming;"
+        },
+        {
+          "kind": "text",
+          "label": "Subparagraph 6.5",
+          "key": true,
+          "text": "6.5. In case of injuries to various areas of the body — applying bandages;"
+        },
+        {
+          "kind": "text",
+          "label": "Subparagraph 6.6",
+          "key": true,
+          "text": "6.6. In case of injuries to various parts of the body — immobilisation (restriction of movement) using medical devices or improvised means; autoimmobilisation or restriction of movement of injured parts of the body by hand, for pain relief and prevention of complications;"
+        },
+        {
+          "kind": "text",
+          "label": "Subparagraph 6.7",
+          "key": true,
+          "text": "6.7. In case of a seizure accompanied by loss of consciousness — without hindering the convulsive movements, preventing additional injury to the head; after the end of the seizure — maintaining airway patency, including by placing the injured person in the recovery position."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 7",
+          "text": "7. Assisting the injured person in taking medicinal products for medical use previously prescribed to him or her by the attending physician."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 8",
+          "text": "8. Placing and maintaining the optimal body position of the injured person."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 9",
+          "text": "9. Calling emergency medical assistance (if emergency medical assistance has not been called previously), monitoring the condition of the injured person (presence of consciousness, breathing, circulation and absence of external bleeding), providing psychological support to the injured person, moving and transporting the injured person, handing the injured person over to a mobile emergency medical team, a medical organisation, or special services whose employees are obliged to provide first aid in accordance with federal laws or other regulatory legal acts."
+        }
+      ],
+      "notes": [
+        {
+          "title": "Why the call for emergency assistance is mentioned in three paragraphs",
+          "text": "The call is provided for in subparagraphs 4.1, 4.2 and paragraph 9. This is because the call is made after determining the condition of the injured person — so that information is transmitted to the dispatcher more accurately. At the same time, measures requiring immediate action (arrest of severe bleeding, maintaining airway patency) are performed before the call."
+        },
+        {
+          "title": "Paragraph 6.2: when gastric lavage is not performed",
+          "text": "Gastric lavage by drinking water and inducing vomiting is performed in cases of poisoning with toxic substances. Swallowing caustic substances constitutes a burn of the oesophagus — in this case gastric lavage is not performed."
+        }
+      ]
+    }
+  ]
+}

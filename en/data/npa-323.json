@@ -1,0 +1,69 @@
+{
+  "id": "fz-323",
+  "shortTitle": "Federal Law No. 323-FZ",
+  "title": "Federal Law No. 323-FZ of 21.11.2011 \"On the Fundamentals of Health Protection of Citizens in the Russian Federation\"",
+  "meta": "Article 31 is given as amended by Federal Law No. 135-FZ of 14.04.2023 (in force since 1 September 2024), according to the official publication. The text has been checked against the current version; verify it before application.",
+  "source": {
+    "label": "Official Internet Portal of Legal Information, publication.pravo.gov.ru",
+    "url": "http://publication.pravo.gov.ru/Document/View/0001201111220002"
+  },
+  "keyPoints": [
+    "Part 1 of Article 31 gives the definition of first aid and names the categories of persons who provide it, including officers of the internal affairs bodies of the Russian Federation.",
+    "Part 2 of Article 31 defines the content of the procedure for providing first aid: the list of conditions, the list of measures and the sequence of their performance; the procedures are approved by the authorised federal body (the Ministry of Health of Russia).",
+    "Part 4 of Article 31: drivers of vehicles and other persons have the right to provide first aid if they have the relevant training and (or) skills.",
+    "Part 5 of Article 31: the requirements for the equipment of bags, sets, kits and first-aid boxes are approved by the authorised federal body; the requirements for placement, storage and use are approved by the sectoral federal bodies in agreement with it.",
+    "The duty of a police officer to provide first aid is also established by paragraph 3 of Part 1 of Article 12 of Federal Law No. 3-FZ \"On the Police\"."
+  ],
+  "articles": [
+    {
+      "id": "st-31",
+      "label": "Article 31",
+      "title": "First Aid",
+      "blocks": [
+        {
+          "kind": "text",
+          "label": "Part 1",
+          "key": true,
+          "text": "1. First aid is a set of measures aimed at preserving and maintaining the life and health of injured persons and carried out in accidents, injuries, wounds, lesions, poisonings, other conditions and diseases threatening the life and health of injured persons, before medical care is provided. First aid is provided by persons obliged to provide first aid in accordance with federal laws or other regulatory legal acts, including officers of the internal affairs bodies of the Russian Federation, staff members, military personnel and employees of the State Fire Service, rescuers of emergency rescue formations and emergency rescue services, as well as the injured persons themselves (self-help) or persons nearby (mutual assistance) in the cases provided for by federal laws."
+        },
+        {
+          "kind": "text",
+          "label": "Part 2",
+          "key": true,
+          "text": "2. First aid is provided in accordance with the procedures approved by the authorised federal executive body, unless otherwise provided by federal laws, and including:\n1) the list of conditions in which first aid is provided;\n2) the list of first aid measures;\n3) the sequence of first aid measures."
+        },
+        {
+          "kind": "text",
+          "label": "Part 3",
+          "text": "3. Model programmes of the training course, subject and discipline on first aid are developed by the authorised federal executive body and approved in the manner established by the legislation of the Russian Federation, unless otherwise provided by federal laws."
+        },
+        {
+          "kind": "text",
+          "label": "Part 3.1",
+          "text": "3.1. The list of conditions in which first aid is provided to military personnel of the Armed Forces of the Russian Federation, other troops, military formations and bodies in wartime, in the conduct of military (combat) operations, the performance of combat (combat training), service-combat (operational-service) tasks in the field of defence, the rules for its provision and the procedure for organising the training of military personnel in first aid in wartime, in the conduct of military (combat) operations, the performance of combat (combat training), service-combat (operational-service) tasks in the field of defence are determined by the legislation of the Russian Federation in the field of defence."
+        },
+        {
+          "kind": "text",
+          "label": "Part 4",
+          "key": true,
+          "text": "4. Drivers of vehicles and other persons have the right to provide first aid if they have the relevant training and (or) skills."
+        },
+        {
+          "kind": "text",
+          "label": "Part 5",
+          "text": "5. The requirements for the equipment of bags, sets, kits and first-aid boxes for providing first aid using medical devices and (or) medicinal products are approved by the authorised federal executive body in agreement with the federal executive bodies performing the functions of developing state policy and legal regulation in the relevant field, unless otherwise provided by federal laws. The requirements for placement, storage and use of bags, sets, kits and first-aid boxes are approved by the federal executive bodies performing the functions of developing state policy and legal regulation in the relevant field, in agreement with the authorised federal executive body."
+        }
+      ],
+      "notes": [
+        {
+          "title": "Who is obliged to provide first aid",
+          "text": "Part 1 of Article 31 classifies as obliged persons those on whom such a duty is imposed by federal laws or other regulatory legal acts, and expressly names officers of the internal affairs bodies of the Russian Federation. For a police officer this duty is specified by paragraph 3 of Part 1 of Article 12 of Federal Law No. 3-FZ of 07.02.2011 \"On the Police\"."
+        },
+        {
+          "title": "Right and duty",
+          "text": "Part 4 of Article 31 establishes the right of drivers of vehicles and other persons to provide first aid if they have training and (or) skills. For a police officer, first aid is a duty rather than a right, and is performed in any circumstances requiring its provision."
+        }
+      ]
+    }
+  ]
+}

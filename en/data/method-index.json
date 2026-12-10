@@ -1,0 +1,19 @@
+{
+  "intro": "These training materials are based on the Russian Ministry of Health study guide \"First Aid\" (2025) and the explanations to the First Aid Procedure. The articles are educational in nature and do not replace practical training.",
+  "articles": [
+    { "id": "m01", "file": "data/method/m01-pravovye-osnovy.json", "group": "Fundamentals", "title": "Legal basis and the officer's duties", "lead": "Who is obliged to give first aid, what the law says about police officers, and how extreme necessity applies.", "time": "7 min" },
+    { "id": "m02", "file": "data/method/m02-osmotr-obstanovki.json", "group": "Fundamentals", "title": "Scene assessment and safety", "lead": "Threatening factors, protective equipment, extricating the casualty and moving them to safety.", "time": "6 min" },
+    { "id": "m03", "file": "data/method/m03-krovotecheniya.json", "group": "Injuries", "title": "External bleeding", "lead": "Direct pressure, pressure bandage, tourniquet: application rules and common mistakes.", "time": "9 min" },
+    { "id": "m04", "file": "data/method/m04-slr.json", "group": "Resuscitation", "title": "Cardiopulmonary resuscitation", "lead": "Checking consciousness and breathing, 30:2 compressions, depth and rate, working in a pair.", "time": "9 min" },
+    { "id": "m05", "file": "data/method/m05-and.json", "group": "Resuscitation", "title": "Automated external defibrillator", "lead": "When and how to use an AED, and the sequence of actions according to voice prompts.", "time": "5 min" },
+    { "id": "m06", "file": "data/method/m06-ustoychivoe-polozhenie.json", "group": "Resuscitation", "title": "Recovery position", "lead": "Restoring airway patency when the casualty is unconscious.", "time": "4 min" },
+    { "id": "m07", "file": "data/method/m07-inorodnoe-telo.json", "group": "Conditions", "title": "Airway obstruction by a foreign body", "lead": "Signs of complete and partial obstruction, back blows, abdominal thrusts, specifics in children.", "time": "7 min" },
+    { "id": "m08", "file": "data/method/m08-ozhogi.json", "group": "Conditions", "title": "Thermal and chemical burns", "lead": "Cooling, estimating the area, airway burns, self-help mistakes.", "time": "6 min" },
+    { "id": "m09", "file": "data/method/m09-pereohlazhdenie.json", "group": "Conditions", "title": "Hypothermia and frostbite", "lead": "Thermal insulation, warming, specifics of winter call-outs and road accidents.", "time": "5 min" },
+    { "id": "m10", "file": "data/method/m10-otravleniya.json", "group": "Conditions", "title": "Poisoning", "lead": "Gastric lavage, when it is contraindicated, carbon monoxide poisoning.", "time": "6 min" },
+    { "id": "m11", "file": "data/method/m11-travmy.json", "group": "Injuries", "title": "Head, chest, abdominal and limb injuries", "lead": "Occlusive dressing, foreign body in a wound, immobilisation.", "time": "8 min" },
+    { "id": "m12", "file": "data/method/m12-sudorogi.json", "group": "Conditions", "title": "Seizure", "lead": "What to do and what not to do, and when to call an ambulance immediately.", "time": "4 min" },
+    { "id": "m13", "file": "data/method/m13-psihologicheskaya-podderzhka.json", "group": "Special cases", "title": "Psychological support", "lead": "How to talk to a casualty, acute stress reactions, supporting children.", "time": "7 min" },
+    { "id": "m14", "file": "data/method/m14-polozhenie-tela.json", "group": "Special cases", "title": "Optimal body position and handover of the casualty", "lead": "Body position for different injuries, monitoring the condition, handover to the ambulance crew.", "time": "5 min" }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "m06",
+  "title": "Recovery position",
+  "lead": "Restoring airway patency when the casualty is unconscious.",
+  "tags": ["recovery position", "airway patency", "unconscious"],
+  "sections": [
+    {
+      "heading": "Why it is needed",
+      "paras": [
+        "In an unconscious casualty the muscles are relaxed, the tongue falls back and blocks the airway, and vomit may enter the lungs. The recovery position helps maintain airway patency and prevent aspiration.",
+        "The position is applied when the casualty is breathing but unconscious (subpoint 4.2 of point 4 of the List of Measures), and also after a seizure has ended (subpoint 6.7)."
+      ]
+    },
+    {
+      "heading": "Technique",
+      "list": [
+        "Place the casualty's arm that is nearer to you at a right angle to the body.",
+        "Bring the second arm to the casualty's cheek with the back of the hand and hold it with your hand.",
+        "Bend the far leg at the knee and set it with the foot on the ground.",
+        "Pressing the knee of this leg towards you, roll the casualty towards you.",
+        "Tilt the head back slightly and bring the upper leg up towards the abdomen.",
+        "Monitor breathing and body position until the ambulance crew arrives."
+      ],
+      "figure": { "src": "media/method/bokovoe-polozhenie.svg", "caption": "Sequence for placing the casualty in the recovery position." }
+    },
+    {
+      "heading": "When turning is impossible",
+      "paras": [
+        "With an injury to the spine, pelvis or extensive limb injuries, turning onto the side may be dangerous or impossible. In this case tilt back and hold the casualty's head with the chin lifted, monitoring breathing.",
+        "If breathing is difficult after turning onto the side, return the casualty to the back and repeat the actions after removing the cause."
+      ]
+    }
+  ],
+  "sources": [
+    { "label": "subpoint 4.2 of point 4 of the List of Measures", "href": "alg.html#node-4.2" },
+    { "label": "subpoint 6.7 of point 6 of the List of Measures", "href": "alg.html#node-6.7" }
+  ]
+}

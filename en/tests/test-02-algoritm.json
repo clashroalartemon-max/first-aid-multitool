@@ -1,0 +1,197 @@
+{
+  "id": "test-02",
+  "title": "First aid algorithm",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "text": "Which measure does the universal first aid algorithm start with?",
+      "options": [
+        "Assessing the situation and ensuring safe conditions for providing first aid",
+        "Checking the pulse on the carotid artery",
+        "Performing cardiopulmonary resuscitation",
+        "Applying a pressure bandage"
+      ],
+      "correct": [0],
+      "explanation": "Item 1 of the List of measures is assessing the situation and ensuring safe conditions. The resuscitation branch starts only after signs of life have been determined (item 3).",
+      "source": "Order 220n, Appendix No. 2, item 1"
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "text": "What is checked when determining signs of life under Procedure No. 220n?",
+      "options": [
+        "Consciousness and breathing",
+        "Pulse on the radial artery and pupillary reaction",
+        "Pupillary reaction to light and blood pressure",
+        "Pulse on the carotid artery and body temperature"
+      ],
+      "correct": [0],
+      "explanation": "Item 3 of the List of measures provides for determining consciousness and breathing by hearing, sight and touch. The pulse is not checked: absence of blood circulation is determined by the absence of breathing.",
+      "source": "Order 220n, Appendix No. 2, item 3"
+    },
+    {
+      "id": "q3",
+      "type": "single",
+      "text": "The victim is unconscious but breathing spontaneously. Which sub-item applies?",
+      "options": [
+        "4.2 — maintaining airway patency, calling the ambulance",
+        "4.1 — cardiopulmonary resuscitation and AED",
+        "6.1 — applying an occlusive dressing",
+        "9 — moving and transporting"
+      ],
+      "correct": [0],
+      "explanation": "Absence of consciousness with preserved breathing leads to sub-item 4.2: the recovery position or holding the head tilted back with the chin lifted, and calling the ambulance if it has not been done earlier.",
+      "source": "Order 220n, Appendix No. 2, item 4.2"
+    },
+    {
+      "id": "q4",
+      "type": "single",
+      "text": "The victim has no consciousness and no breathing. Which actions are performed first?",
+      "options": [
+        "Calling on bystanders for help, calling the ambulance and starting cardiopulmonary resuscitation",
+        "Placing the victim in the recovery position",
+        "A detailed examination and questioning of the victim",
+        "Helping the victim take medications"
+      ],
+      "correct": [0],
+      "explanation": "Sub-item 4.1 requires calling on bystanders, calling the ambulance and performing cardiopulmonary resuscitation on a firm, level surface using an AED if available.",
+      "source": "Order 220n, Appendix No. 2, item 4.1"
+    },
+    {
+      "id": "q5",
+      "type": "single",
+      "text": "What is done under sub-item 4.2 when signs of life appear in the victim after resuscitation?",
+      "options": [
+        "Measures to maintain airway patency, including placing the victim in the recovery position",
+        "Immediately stopping observation of the victim",
+        "Restarting resuscitation",
+        "Transporting to a medical organisation before the ambulance arrives"
+      ],
+      "correct": [0],
+      "explanation": "Sub-item 4.1 expressly refers to it: when signs of life appear, measures to maintain airway patency are performed in accordance with sub-item 4.2.",
+      "source": "Order 220n, Appendix No. 2, items 4.1, 4.2"
+    },
+    {
+      "id": "q6",
+      "type": "single",
+      "text": "Which measure is used when applying a dressing to a chest wound?",
+      "options": [
+        "An occlusive (sealing) dressing — sub-item 6.1",
+        "A pressure bandage with a twist — sub-item 6.5",
+        "A thermal insulation bandage — sub-item 6.4",
+        "Immobilisation — sub-item 6.6"
+      ],
+      "correct": [0],
+      "explanation": "Sub-item 6.1: for a chest wound — applying an occlusive (sealing) dressing.",
+      "source": "Order 220n, Appendix No. 2, item 6.1"
+    },
+    {
+      "id": "q7",
+      "type": "multiple",
+      "text": "Which measures are provided for by sub-item 6.3?",
+      "options": [
+        "For injuries — cooling",
+        "For exposure to high temperatures — cooling",
+        "For bites or stings by venomous animals — cooling",
+        "For the effects of low temperatures — warming",
+        "For poisoning through the mouth — gastric lavage"
+      ],
+      "correct": [0, 1, 2],
+      "explanation": "Sub-item 6.3 combines cooling for injuries, exposure to radiation, high temperatures, chemicals, bites and stings. Warming is sub-item 6.4, gastric lavage is sub-item 6.2.",
+      "source": "Order 220n, Appendix No. 2, items 6.2–6.4"
+    },
+    {
+      "id": "q8",
+      "type": "single",
+      "text": "A victim with a seizure and loss of consciousness needs help. What does sub-item 6.7 prescribe?",
+      "options": [
+        "Without hindering the convulsive movements, prevent additional head injury; after the seizure, maintain airway patency",
+        "Restrain the limbs and pry the teeth open",
+        "Place an object in the mouth to prevent the tongue from falling back",
+        "Immediately start cardiopulmonary resuscitation"
+      ],
+      "correct": [0],
+      "explanation": "Sub-item 6.7 prohibits hindering convulsive movements: it is necessary to prevent additional head injury and, after the seizure, to maintain airway patency, including by placing the victim in the recovery position.",
+      "source": "Order 220n, Appendix No. 2, item 6.7"
+    },
+    {
+      "id": "q9",
+      "type": "single",
+      "text": "Under what condition is first aid provided according to item 5 of the Procedure?",
+      "options": [
+        "If there is no refusal expressed by the citizen or their legal representative before first aid is provided",
+        "Only with the written consent of the victim",
+        "Only with the consent of the ambulance paramedic",
+        "Only if the victim is conscious"
+      ],
+      "correct": [0],
+      "explanation": "Item 5 of the Procedure: first aid may be provided if there is no refusal expressed by the citizen or their legal representative before first aid is provided.",
+      "source": "Order 220n, item 5 of the Procedure"
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "text": "Who has priority when providing first aid to two or more victims?",
+      "options": [
+        "Children (minors)",
+        "Elderly persons",
+        "Law enforcement officers",
+        "Victims who are conscious"
+      ],
+      "correct": [0],
+      "explanation": "Item 8 of the Procedure: priority is determined by the severity of the condition, and priority must be given to children (minors).",
+      "source": "Order 220n, item 8 of the Procedure"
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "text": "First aid is provided provided that…",
+      "options": [
+        "there are no factors threatening the life and health of the person providing it",
+        "a medical professional is present at the scene",
+        "a complete first aid kit is available",
+        "the victim gives written consent"
+      ],
+      "correct": [0],
+      "explanation": "Item 4 of the Procedure: first aid is provided provided that there are no factors threatening the life and health of the person providing it.",
+      "source": "Order 220n, item 4 of the Procedure"
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "text": "During cardiopulmonary resuscitation, the victim is placed on a firm, level surface because…",
+      "options": [
+        "compressions on a soft surface are ineffective: the force is not transmitted to the chest",
+        "occupational safety rules require it",
+        "it is more convenient to position the victim this way",
+        "it speeds up the arrival of the ambulance"
+      ],
+      "correct": [0],
+      "explanation": "Sub-item 4.1 expressly specifies a firm, level surface. On a soft surface part of the force goes into the sag, and the chest is not compressed with the required force.",
+      "source": "Order 220n, Appendix No. 2, item 4.1"
+    },
+    {
+      "id": "q13",
+      "type": "multiple",
+      "text": "What is part of the overview examination under item 2?",
+      "options": [
+        "Identifying ongoing external bleeding",
+        "Stopping bleeding with direct pressure on the wound",
+        "Applying a pressure bandage",
+        "Performing a detailed examination of the head, neck, chest, back, abdomen and limbs"
+      ],
+      "correct": [0, 1, 2],
+      "explanation": "The detailed examination is performed under item 5 and only if the victim is conscious. Item 2 is limited to identifying bleeding and temporarily stopping it.",
+      "source": "Order 220n, Appendix No. 2, items 2, 5"
+    },
+    {
+      "id": "q14",
+      "type": "input",
+      "text": "How many conditions are contained in the list of conditions in which first aid is provided (Appendix No. 1)?",
+      "correct": ["9", "nine"],
+      "explanation": "Appendix No. 1 to the Procedure contains 9 conditions: from absence of consciousness to acute psychological reactions to stress.",
+      "source": "Order 220n, Appendix No. 1"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "m11",
+  "title": "Head, chest, abdominal and limb injuries",
+  "lead": "Occlusive dressing, foreign body in a wound, immobilisation.",
+  "tags": ["injury", "bandage", "occlusive", "immobilisation", "fracture", "foreign body"],
+  "sections": [
+    {
+      "heading": "Order of the detailed examination",
+      "paras": [
+        "The detailed examination is carried out when the casualty is conscious, in the following sequence: head — neck — chest — back — abdomen and pelvis — limbs. The examination is accompanied by asking about complaints and the circumstances of the incident."
+      ]
+    },
+    {
+      "heading": "Head injuries",
+      "list": [
+        "Bleeding is stopped with direct pressure and a pressure bandage.",
+        "Signs of traumatic brain injury: loss of consciousness, repeated vomiting, headache, confusion, blood or clear fluid from the nose and ears, unequal pupils.",
+        "This condition requires an immediate call to the ambulance; if the casualty is unconscious — recovery position and monitoring of breathing."
+      ]
+    },
+    {
+      "heading": "Chest wound",
+      "paras": [
+        "If air is sucked into the wound on inhalation and blood bubbles in the wound on exhalation, this is a sign that the chest is no longer sealed. Primary sealing with the palm is required, then an occlusive (sealing) dressing (subpoint 6.1)."
+      ],
+      "list": [
+        "An airtight material is placed on the wound (the wrapper of a dressing pack, plastic, oilcloth).",
+        "Secure with adhesive plaster, leaving one corner unfixed — a pressure release valve.",
+        "On top — a pressure bandage; seat the casualty half-sitting leaning towards the injured side."
+      ]
+    },
+    {
+      "heading": "Abdominal and pelvic injuries",
+      "list": [
+        "If internal organs have protruded — do not push them back, cover with a gauze pad moistened with water, and place a waterproof material on top.",
+        "Do not give the casualty food or drink; do not give painkillers.",
+        "For a pelvic injury — lying on the back with the legs half-bent and brought together at the knee and ankle joints, with improvised support."
+      ]
+    },
+    {
+      "heading": "Limb injuries and immobilisation (subpoint 6.6)",
+      "list": [
+        "Signs of a fracture: deformity, pain, swelling, inability to bear weight on the limb, movement in an unusual place.",
+        "A splint is applied fixing the two joints above and below the fracture site.",
+        "Self-immobilisation: bandage the injured leg to the healthy one with soft material between them; fix the arm in a sling or bandage it to the torso.",
+        "Do not set bone fragments; for an open fracture apply a dressing and immobilise the limb."
+      ]
+    },
+    {
+      "heading": "Foreign body in a wound",
+      "paras": [
+        "A foreign body is not removed from a wound. In the absence of intensive bleeding the casualty's movement is restricted. With intensive bleeding from a limb, the tourniquet is applied above the wound; if this is impossible, the object is padded with bandages and fixed with a bandage without pressure."
+      ]
+    }
+  ],
+  "sources": [
+    { "label": "subpoints 6.1, 6.5, 6.6 of point 6 of the List of Measures", "href": "alg.html#node-6.6" },
+    { "label": "point 5 of the List of Measures", "href": "alg.html#node-5" }
+  ]
+}

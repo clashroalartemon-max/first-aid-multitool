@@ -1,0 +1,43 @@
+{
+  "id": "m09",
+  "title": "Hypothermia and frostbite",
+  "lead": "Thermal insulation, warming, specifics of winter call-outs and road accidents.",
+  "tags": ["hypothermia", "frostbite", "thermal insulation", "warming", "cold"],
+  "sections": [
+    {
+      "heading": "Hypothermia",
+      "paras": [
+        "Hypothermia develops during prolonged exposure to cold, in wet clothing or in a cold room. Signs: shivering, pallor, drowsiness, slurred speech and confused consciousness, clumsiness of movements, slowed breathing and pulse. In severe cases — loss of consciousness and respiratory arrest."
+      ]
+    },
+    {
+      "heading": "Frostbite",
+      "paras": [
+        "Frostbite is local damage to tissues caused by low temperature. Signs: loss of sensation, white painless areas of skin, firmness of the tissues. The fingers and toes, ears, nose and cheeks are most often affected."
+      ]
+    },
+    {
+      "heading": "First aid (subpoint 6.4)",
+      "list": [
+        "Move the casualty to a warm room or into a car, remove wet clothing.",
+        "Apply a thermal insulating bandage to the frostbitten areas (cotton wool, blanket, clothing), provide additional thermal insulation.",
+        "Cover the casualty with an emergency isothermal blanket with the silver side towards the body.",
+        "Give warm drinks if the casualty is conscious. Do not give alcohol.",
+        "In hypothermia, warm the torso first, not the limbs.",
+        "If the casualty is unconscious — recovery position and monitoring of breathing."
+      ]
+    },
+    {
+      "heading": "What must not be done",
+      "list": [
+        "Rub frostbitten areas with snow, wool or alcohol.",
+        "Immerse the limbs in hot water or apply a hot water bottle.",
+        "Open blisters on a frostbitten area.",
+        "Give alcohol to \"warm up\"."
+      ]
+    }
+  ],
+  "sources": [
+    { "label": "subpoint 6.4 of point 6 of the List of Measures", "href": "alg.html#node-6.4" }
+  ]
+}

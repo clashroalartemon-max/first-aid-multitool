@@ -1,0 +1,40 @@
+{
+  "id": "m12",
+  "title": "Seizure",
+  "lead": "What to do and what not to do, and when to call an ambulance immediately.",
+  "tags": ["seizure", "attack", "epilepsy", "loss of consciousness"],
+  "sections": [
+    {
+      "heading": "What a seizure looks like",
+      "paras": [
+        "A seizure with loss of consciousness is accompanied by involuntary muscle contractions, falling, sometimes a cry at the beginning, impaired breathing and foaming at the mouth. This condition is included in the list of conditions for which first aid is provided (Appendix No. 1, point 8)."
+      ]
+    },
+    {
+      "heading": "Rules (subpoint 6.7)",
+      "list": [
+        "Remove objects the casualty could hit and move furniture away.",
+        "Place something soft under the head — clothing, a bag, a folded jacket.",
+        "Do not hold the arms and legs, do not press the casualty to the floor.",
+        "Do not force the teeth apart or put objects into the mouth — this is dangerous both for the casualty and for you.",
+        "Note the time the seizure started.",
+        "After the seizure ends, place the casualty in the recovery position and maintain airway patency.",
+        "Assess the condition: breathing, skin colour, consciousness. Provide psychological support."
+      ]
+    },
+    {
+      "heading": "When to call an ambulance immediately",
+      "list": [
+        "The seizure lasts more than 5 minutes.",
+        "Seizures follow one another without recovery of consciousness.",
+        "The seizure occurred while the casualty was in water or at height.",
+        "The casualty has a head injury, does not regain consciousness, and breathing does not recover.",
+        "This is the person's first seizure ever."
+      ]
+    }
+  ],
+  "sources": [
+    { "label": "subpoint 6.7 of point 6 of the List of Measures", "href": "alg.html#node-6.7" },
+    { "label": "Appendix No. 1, point 8", "href": "npa.html#prikaz-220n/prilozhenie-1" }
+  ]
+}

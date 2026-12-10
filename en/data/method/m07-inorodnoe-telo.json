@@ -1,0 +1,59 @@
+{
+  "id": "m07",
+  "title": "Airway obstruction by a foreign body",
+  "lead": "Signs of complete and partial obstruction, back blows, abdominal thrusts, specifics in children.",
+  "tags": ["foreign body", "obstruction", "Heimlich manoeuvre", "choking", "airway"],
+  "sections": [
+    {
+      "heading": "Partial and complete obstruction",
+      "table": {
+        "head": ["Sign", "Partial", "Complete"],
+        "rows": [
+          ["Speech", "The casualty is coughing and answers a question", "Cannot speak"],
+          ["Breathing", "Difficult, but present", "Cannot breathe, or breathing is extremely difficult, noisy, wheezing"],
+          ["Behaviour", "Coughing, holding the throat", "Clutching the throat, nodding, face turning blue"],
+          ["Actions", "Encourage coughing, observe", "Remove the foreign body immediately"]
+        ]
+      }
+    },
+    {
+      "heading": "Removing a foreign body in an adult",
+      "list": [
+        "Stand to the side and slightly behind the casualty.",
+        "Supporting the casualty with one hand, lean them forward — so that when dislodged the foreign body goes into the mouth rather than descending further.",
+        "Give 5 sharp blows with the heel of the hand between the shoulder blades.",
+        "After each blow, check whether the obstruction has been cleared.",
+        "If the foreign body has not come out after 5 blows, stand behind the casualty and wrap your arms around them at the level of the upper abdomen.",
+        "Make a fist with one hand and place it above the navel with the thumb towards you, clasp the fist with the other hand.",
+        "Leaning the casualty slightly forward, press sharply on the abdomen inwards and upwards; up to 5 times, checking the result.",
+        "Alternate 5 back blows with 5 abdominal thrusts until the foreign body is removed. If coughing and breathing return, stop the actions.",
+        "If the casualty loses consciousness, start cardiopulmonary resuscitation 30:2 and check the mouth for the foreign body."
+      ],
+      "figure": { "src": "media/method/priem-geimliha.svg", "caption": "Diagram: blows between the shoulder blades and abdominal thrusts." }
+    },
+    {
+      "heading": "Obese person and pregnant woman",
+      "paras": [
+        "Start the same way — with 5 blows between the shoulder blades. Then, instead of abdominal pressure, give chest thrusts to the lower chest. Alternate 5 back blows and 5 chest thrusts; if consciousness is lost — cardiopulmonary resuscitation."
+      ]
+    },
+    {
+      "heading": "Children",
+      "paras": [
+        "For children over one year, back blows and abdominal thrusts are performed in the same way as for adults, with force adjusted to age.",
+        "A child under one year is placed on the forearm head down, supporting the head. Give 5 blows with the heel of the other hand on the back, counting aloud and checking the result after each blow.",
+        "If there is no effect, the child is turned onto the other arm, holding the head and cheek, and 5 presses are given with two fingers to the centre of the chest. Alternate 5 blows and 5 presses, checking the mouth. If consciousness is lost — cardiopulmonary resuscitation."
+      ]
+    },
+    {
+      "heading": "Self-help",
+      "paras": [
+        "With complete obstruction, if no one is nearby, press the upper abdomen against a protruding object — the back of a chair, the edge of a table, a window sill. Repeat until the foreign body is expelled."
+      ]
+    }
+  ],
+  "sources": [
+    { "label": "point 1 of the List of Measures (maintaining airway patency in obstruction by a foreign body)", "href": "alg.html#node-1" },
+    { "label": "Appendix No. 1, point 3", "href": "npa.html#prikaz-220n/prilozhenie-1" }
+  ]
+}

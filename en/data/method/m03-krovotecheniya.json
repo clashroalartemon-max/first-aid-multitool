@@ -1,0 +1,107 @@
+{
+  "id": "m03",
+  "title": "External bleeding",
+  "lead": "Direct pressure, pressure bandage, tourniquet: application rules and common mistakes.",
+  "tags": ["bleeding", "tourniquet", "pressure bandage", "direct pressure", "types of bleeding"],
+  "sections": [
+    {
+      "heading": "Signs of blood loss",
+      "paras": [
+        "Bleeding is the outflow of blood from a damaged vessel. External bleeding involves damage to the skin or mucous membrane, and blood flows out into the environment.",
+        "Signs of blood loss: severe general weakness, thirst, dizziness, \"floaters\" before the eyes, fainting, pale clammy cold skin, rapid heartbeat and breathing. These signs may persist after the bleeding has been stopped — they indicate blood loss that has already occurred."
+      ]
+    },
+    {
+      "heading": "Types of external bleeding",
+      "table": {
+        "head": ["Type", "Signs", "Danger"],
+        "rows": [
+          ["Arterial", "Bright red blood, pulsating jet, rapidly growing pool, clothing soaked within seconds", "The most dangerous: loss of a large volume of blood in a short time"],
+          ["Venous", "Dark cherry-red blood, flowing in a stream, without pulsation", "Slower, but still requires stopping"],
+          ["Capillary", "Abrasions, cuts, blood oozing over the whole surface of the wound", "As a rule, does not pose an immediate threat to life"],
+          ["Mixed", "Combines signs of arterial and venous bleeding, for example when a limb is torn off", "Dangerous because of the arterial component"]
+        ]
+      },
+      "paras": [
+        "At the scene it can be difficult to determine the type of bleeding. Focus on the intensity: if the bleeding is profuse and continues, stop it by any available method or combination of methods."
+      ]
+    },
+    {
+      "heading": "Rapid survey",
+      "paras": [
+        "The rapid survey is carried out to detect continuing external bleeding and takes 1–2 seconds, from head to toe. Signs: blood-soaked clothing, a significant amount of blood on the ground next to the casualty, visible wounds with blood flowing out intensively.",
+        "As soon as signs of threatening bleeding are detected, stopping it begins immediately."
+      ]
+    },
+    {
+      "heading": "Methods of temporary bleeding control",
+      "subsections": [
+        {
+          "heading": "Direct pressure on the wound",
+          "paras": [
+            "The simplest method. The wound is covered with gauze pads, a bandage or cloth, then pressure is applied with a gloved hand strongly enough to stop the bleeding.",
+            "The casualty can be asked to press on the wound themselves as self-help while you prepare the bandage."
+          ]
+        },
+        {
+          "heading": "Pressure bandage",
+          "paras": [
+            "The bandage is applied with firm tension. Sterile gauze pads, an opened bandage or folded cloth are placed on the wound; a second bandage is rolled around the injured part of the body under tension, with a twist if necessary. The free end is secured.",
+            "If the bandage begins to soak through with blood, a second one is applied on top. If the bandage is soaked through or the second one has not stopped the bleeding, a tourniquet is applied."
+          ]
+        },
+        {
+          "heading": "Foreign body in the wound",
+          "paras": [
+            "In the absence of intensive bleeding the foreign body is not removed: the casualty's movement is restricted.",
+            "With intensive bleeding from a limb with a foreign body, the tourniquet is applied above the wound. If the tourniquet cannot be applied, the edges of the wound and the foreign body are padded with bandages so as to fix the object, and a bandage is applied without pressure on it."
+          ]
+        },
+        {
+          "heading": "Haemostatic tourniquet",
+          "paras": [
+            "The tourniquet is used for severe bleeding from a limb when direct pressure and a pressure bandage are impossible or ineffective, and also when a limb is torn off. Applying a tourniquet stops blood flow in the limb and causes severe pain."
+          ],
+          "list": [
+            "Only on a limb, above the wound, between the wound and the heart.",
+            "At a distance of 5–7 cm from the wound. If the wound site is unknown — as close as possible to the torso.",
+            "Do not apply over a joint: if necessary — 5–7 cm above the joint.",
+            "Only over clothing or a cloth pad; the exception is tourniquet models that are applied to bare skin according to their instructions.",
+            "The bleeding is stopped by the first (stretched) turn; subsequent turns overlap the previous one by about half.",
+            "Pressure — the minimum sufficient to stop the bleeding.",
+            "After application — a pressure bandage on the wound; the tourniquet must not be covered with a bandage or clothing.",
+            "Write the time of application with a marker on an open area of the body (cheek, forehead) or on a note placed under the tourniquet.",
+            "Do not apply a tourniquet below the wound to stop venous bleeding."
+          ]
+        }
+      ],
+      "figure": { "src": "media/method/zhgut.svg", "caption": "Tourniquet placement: 5–7 cm above the wound, not over a joint, over clothing or a pad." }
+    },
+    {
+      "heading": "Stopping bleeding by body area",
+      "table": {
+        "head": ["Area", "Methods"],
+        "rows": [
+          ["Head", "Direct pressure on the wound, pressure bandage"],
+          ["Neck", "Direct pressure, pressure bandage through the opposite armpit or the arm on the side of the injury"],
+          ["Chest, abdomen, pelvis", "Direct pressure on the wound, pressure bandage"],
+          ["Limbs", "Direct pressure, pressure bandage, tourniquet"],
+          ["Junctional zones (where a limb or the neck meets the torso)", "Direct pressure on the wound is preferable"]
+        ]
+      }
+    },
+    {
+      "heading": "What not to do",
+      "list": [
+        "Do not use feminine hygiene products to stop external bleeding in trauma.",
+        "Do not apply a tourniquet to bare skin, except models where this is provided for by the instructions.",
+        "Do not cover the tourniquet with clothing or a bandage — it must remain visible.",
+        "Do not remove a foreign body from a wound.",
+        "Do not wash deep wounds with water and do not remove bone fragments."
+      ]
+    }
+  ],
+  "sources": [
+    { "label": "point 2 of the List of Measures (Appendix No. 2 to Order No. 220n)", "href": "alg.html#node-2" }
+  ]
+}

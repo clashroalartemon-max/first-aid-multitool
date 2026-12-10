@@ -1,0 +1,46 @@
+{
+  "id": "m08",
+  "title": "Thermal and chemical burns",
+  "lead": "Cooling, estimating the area, airway burns, self-help mistakes.",
+  "tags": ["burn", "thermal", "chemical", "cooling", "heat exhaustion"],
+  "sections": [
+    {
+      "heading": "Signs and depth",
+      "table": {
+        "head": ["Degree", "Signs"],
+        "rows": [
+          ["Superficial burn", "Redness, swelling, sharp pain"],
+          ["Burn with blistering", "Blisters with clear contents, severe pain"],
+          ["Deep burn", "Blisters with bloody contents, white or charred areas, sensation reduced or absent"]
+        ]
+      }
+    },
+    {
+      "heading": "First aid",
+      "list": [
+        "Stop the action of the damaging factor: move the casualty away from the heat source, put out burning clothing, remove smouldering clothing without tearing off stuck fabric.",
+        "Cool the burn area with water of a comfortable temperature (not ice-cold) or a cold object through cloth for at least 20 minutes (subpoint 6.3 of point 6 of the List of Measures).",
+        "For a chemical burn — copious rinsing with running water for at least 20 minutes; for an alkali burn the rinsing time is increased.",
+        "Cover with a dry clean cloth. Do not open blisters, do not apply oil, cream, alcohol or toothpaste.",
+        "For extensive burns — keep the casualty warm to prevent hypothermia, monitor breathing.",
+        "Call the ambulance; for burns of the face, neck or airway — immediately."
+      ]
+    },
+    {
+      "heading": "Airway burn",
+      "paras": [
+        "Signs: burns of the face and oral mucosa, singed hairs in the nose, soot in the mouth, hoarse voice, difficult breathing, productive cough with soot. This condition requires an immediate call to the ambulance: airway swelling develops rapidly."
+      ]
+    },
+    {
+      "heading": "Overheating",
+      "paras": [
+        "Prolonged exposure to heat or staying in a closed car leads to overheating: headache, nausea, dizziness, weakness, loss of consciousness, seizures, rapid breathing. The casualty is moved into the shade, cooled, clothing is loosened, water is given to drink if consciousness is preserved. If the casualty is unconscious — recovery position and calling the ambulance."
+      ]
+    }
+  ],
+  "sources": [
+    { "label": "subpoint 6.3 of point 6 of the List of Measures", "href": "alg.html#node-6.3" },
+    { "label": "Appendix No. 1, point 5", "href": "npa.html#prikaz-220n/prilozhenie-1" }
+  ]
+}
