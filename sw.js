@@ -1,5 +1,5 @@
 /* Офлайн-кэш сайта. Работает только по http(s), в APK не регистрируется. */
-var CACHE = "pp-v6.1";
+var CACHE = "pp-v7.1";
 
 var CORE = [
   "./",
@@ -78,7 +78,38 @@ var CORE = [
   "./en/tests/test-02-algoritm.json",
   "./en/tests/test-03-slr-and.json",
   "./en/tests/test-04-krovotecheniya.json",
-  "./en/tests/test-05-situacii.json"
+  "./en/tests/test-05-situacii.json",
+  "./zh/data/algorithm.json",
+  "./zh/data/faq.json",
+  "./zh/data/glossary.json",
+  "./zh/data/method-index.json",
+  "./zh/data/npa-220n.json",
+  "./zh/data/npa-323.json",
+  "./zh/data/npa-list.json",
+  "./zh/data/npa-police.json",
+  "./zh/data/method/m01-pravovye-osnovy.json",
+  "./zh/data/method/m02-osmotr-obstanovki.json",
+  "./zh/data/method/m03-krovotecheniya.json",
+  "./zh/data/method/m04-slr.json",
+  "./zh/data/method/m05-and.json",
+  "./zh/data/method/m06-ustoychivoe-polozhenie.json",
+  "./zh/data/method/m07-inorodnoe-telo.json",
+  "./zh/data/method/m08-ozhogi.json",
+  "./zh/data/method/m09-pereohlazhdenie.json",
+  "./zh/data/method/m10-otravleniya.json",
+  "./zh/data/method/m11-travmy.json",
+  "./zh/data/method/m12-sudorogi.json",
+  "./zh/data/method/m13-psihologicheskaya-podderzhka.json",
+  "./zh/data/method/m14-polozhenie-tela.json",
+  "./zh/scenarios/bank.json",
+  "./zh/scenarios/index.json",
+  "./zh/tests/index.json",
+  "./zh/tests/test-01-obiazannosti.json",
+  "./zh/tests/test-02-algoritm.json",
+  "./zh/tests/test-03-slr-and.json",
+  "./zh/tests/test-04-krovotecheniya.json",
+  "./zh/tests/test-05-situacii.json",
+  "./js/i18n-zh.js"
 ];
 
 self.addEventListener("install", function (event) {

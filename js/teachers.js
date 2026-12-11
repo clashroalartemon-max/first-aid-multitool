@@ -3,6 +3,7 @@
   "use strict";
 
   var sel = document.getElementById("tp-test");
+  var levelSel = document.getElementById("tp-level");
   var printTestBtn = document.getElementById("tp-print-test");
   var printBlankBtn = document.getElementById("tp-print-test-blank");
   var printPlanBtn = document.getElementById("tp-print-plan");
@@ -17,12 +18,22 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
-  function isEn() {
-    return document.documentElement.getAttribute("lang") === "en";
+  function t(ru, en) {
+    return window.PP && PP.t ? PP.t(ru, en) : ru;
   }
 
-  function t(ru, en) {
-    return isEn() ? en : ru;
+  function countSuffix() {
+    var lang = window.PP && PP.getLang ? PP.getLang() : "ru";
+    return lang === "zh" ? " 题" : lang === "en" ? " q." : " вопр.";
+  }
+
+  function levelWord(n) {
+    var lang = window.PP && PP.getLang ? PP.getLang() : "ru";
+    var ru = ["", "базовый", "средний", "продвинутый"];
+    var en = ["", "basic", "intermediate", "advanced"];
+    var zh = ["", "基础", "中级", "高级"];
+    var arr = lang === "en" ? en : lang === "zh" ? zh : ru;
+    return arr[n] || "";
   }
 
   if (printPlanBtn) {
@@ -39,13 +50,17 @@
       if (!sel) return;
       sel.innerHTML = tests.map(function (test) {
         return '<option value="' + esc(test.file) + '">' + esc(test.title) + " · " +
-          (test.count || "?") + t(" вопр.", " q.") + "</option>";
+          (test.count || "?") + countSuffix() + "</option>";
       }).join("");
     })
     .catch(function () {});
 
-  function renderSheet(test, withAnswers) {
-    var qs = test.questions.slice().sort(function (a, b) {
+  function renderSheet(test, withAnswers, level) {
+    var lvl = Number(level) || 0;
+    var all = test.questions || [];
+    var qs = all.filter(function (q) {
+      return !lvl || (Number(q.level) || 2) === lvl;
+    }).sort(function (a, b) {
       return (Number(a.level) || 2) - (Number(b.level) || 2);
     });
 
@@ -54,6 +69,7 @@
     html += '<p class="tp-sheet-sub">' +
       t("Учебный тест · ", "Training test · ") +
       (withAnswers ? t("с ответами · ", "with answers · ") : t("без ответов · ", "without answers · ")) +
+      (lvl ? levelWord(lvl) + " · " : "") +
       qs.length + t(" вопросов", " questions") + "</p>";
     html += '<ol class="tp-questions">';
 
@@ -108,6 +124,7 @@
     if (!btn) return;
     btn.addEventListener("click", function () {
       var file = sel ? sel.value : "";
+      var level = levelSel ? Number(levelSel.value) || 0 : 0;
       if (!file) {
         if (status) status.textContent = t("Выберите тест.", "Choose a test.");
         return;
@@ -115,7 +132,17 @@
       if (status) status.textContent = t("Готовлю печатную версию…", "Preparing the printable version…");
       PP.loadJson("tests/" + file)
         .then(function (test) {
-          renderSheet(test, withAnswers);
+          var count = (test.questions || []).filter(function (q) {
+            return !level || (Number(q.level) || 2) === level;
+          }).length;
+          if (!count) {
+            if (status) status.textContent = t(
+              "В этом тесте нет вопросов выбранного уровня.",
+              "This test has no questions of the selected level."
+            );
+            return;
+          }
+          renderSheet(test, withAnswers, level);
           if (wrap) wrap.hidden = false;
           document.body.classList.add("print-test");
           if (status) status.textContent = t(

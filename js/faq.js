@@ -13,7 +13,8 @@
 
   function tr(text) {
     if (!window.PP_SETTINGS || typeof window.PP_SETTINGS.translate !== "function") return text;
-    if (document.documentElement.getAttribute("lang") !== "en") return text;
+    var l = document.documentElement.getAttribute("lang") || "ru";
+    if (l === "ru") return text;
     var out = window.PP_SETTINGS.translate(text);
     return out || text;
   }

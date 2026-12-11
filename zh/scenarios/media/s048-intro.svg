@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="使用自动体外除颤器并继续进行复苏。">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#f0f3ff"/><stop offset="1" stop-color="#e3e9ff"/></linearGradient></defs>
+<rect width="1280" height="720" fill="url(#bg)"/>
+<circle cx="1080" cy="140" r="260" fill="#3f4bb8" opacity=".08"/>
+<circle cx="200" cy="640" r="220" fill="#3f4bb8" opacity=".06"/>
+<rect x="72" y="72" width="1136" height="576" rx="36" fill="#ffffff" opacity=".7"/>
+<rect x="72" y="72" width="1136" height="576" rx="36" fill="none" stroke="#e1e7f4" stroke-width="1.5"/>
+<g transform="translate(150 250)"><g transform="scale(1.0)" fill="none" stroke="#3f4bb8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M120 196 c-52 -32 -84 -62 -84 -100 a42 42 0 0 1 84 -12 a42 42 0 0 1 84 12 c0 38 -32 68 -84 100 z" fill="#3f4bb8" opacity=".12"/><path d="M120 196 c-52 -32 -84 -62 -84 -100 a42 42 0 0 1 84 -12 a42 42 0 0 1 84 12 c0 38 -32 68 -84 100 z"/><path d="M64 112 h30 l12 -22 l14 44 l12 -22 h44" stroke="#3f4bb8" stroke-width="8"/></g></g>
+<text x="470" y="250" font-family="'PT Sans','Segoe UI',Arial,sans-serif" font-size="15" font-weight="bold" fill="#8792a6" letter-spacing="2">情况</text>
+<text x="470" y="316" font-family="'PT Sans','Segoe UI',Arial,sans-serif" font-size="42" font-weight="bold" fill="#0f172a">首次推出 AED</text>
+<text x="470" y="372" font-family="'PT Sans','Segoe UI',Arial,sans-serif" font-size="22" fill="#5c6779">办公室·白天</text>
+<rect x="470" y="404" width="150" height="42" rx="21" fill="#3f4bb8" opacity=".12"/>
+<text x="545" y="432" font-family="'PT Sans','Segoe UI',Arial,sans-serif" font-size="19" font-weight="bold" fill="#3f4bb8" text-anchor="middle">根据</text>
+<text x="470" y="520" font-family="'PT Sans','Segoe UI',Arial,sans-serif" font-size="21" fill="#3b465a">选择在第一秒内要做什么。</text>
+</svg>

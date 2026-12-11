@@ -357,13 +357,14 @@ html[data-theme="dark"] .page-head h1::after{background:linear-gradient(90deg,#7
 
 /* ---------- 8. Кнопки и круг метронома в тёмной теме ---------- */
 .btn.ghost{
-  background:var(--v2-panel-2) !important;
-  color:var(--v2-ink-2) !important;
-  border:1px solid var(--v2-line-2) !important;
-  box-shadow:none !important;
+  background:linear-gradient(180deg,#5c7aff,#6a5cff) !important;
+  color:#ffffff !important;
+  border:1px solid transparent !important;
+  box-shadow:0 8px 20px -8px rgba(79,109,255,.6),inset 0 1px 0 rgba(255,255,255,.28) !important;
+  text-shadow:0 1px 2px rgba(30,20,80,.35);
 }
-html[data-theme="dark"] .btn.ghost{background:var(--v2-panel-2) !important;color:var(--v2-ink) !important}
-.btn.ghost:hover{color:var(--v2-ink) !important;border-color:var(--v2-accent) !important}
+html[data-theme="dark"] .btn.ghost{background:linear-gradient(180deg,#5b7bff,#7b61ff) !important;color:#ffffff !important}
+.btn.ghost:hover{color:#ffffff !important;border-color:transparent !important;filter:brightness(1.07);box-shadow:0 12px 26px -8px rgba(79,109,255,.7),inset 0 1px 0 rgba(255,255,255,.25) !important}
 .btn.danger{
   background-image:linear-gradient(180deg,#f2586f,#d63c57) !important;
   color:#fff !important;border-color:transparent !important;

@@ -1,0 +1,976 @@
+{
+  "items": [
+    {
+      "id": "s001",
+      "file": "bank.json#s001",
+      "title": "拒绝帮助",
+      "description": "一名意识清醒的男子从自行车上摔下来后躺在路边附近。愿意提供帮助...",
+      "level": "基础",
+      "topic": "pravo",
+      "thumb": "scenarios/media/s001-cover.svg"
+    },
+    {
+      "id": "s002",
+      "file": "bank.json#s002",
+      "title": "两名伤员",
+      "description": "撞到行人后，现场有两个人：一个昏迷不醒的成年人和一个青少年……",
+      "level": "中级",
+      "topic": "pravo",
+      "thumb": "scenarios/media/s002-cover.svg"
+    },
+    {
+      "id": "s003",
+      "file": "bank.json#s003",
+      "title": "使用武力后",
+      "description": "被拘留者进行抵抗，并使用了一种技术。他的头上有瘀伤，鼻子也在流血，他……",
+      "level": "基础",
+      "topic": "pravo",
+      "thumb": "scenarios/media/s003-cover.svg"
+    },
+    {
+      "id": "s004",
+      "file": "bank.json#s004",
+      "title": "下班协助",
+      "description": "一名警察在度假时看到一名男子在商店外摔倒并没有站起来。附近没有人。",
+      "level": "中级",
+      "topic": "pravo",
+      "thumb": "scenarios/media/s004-cover.svg"
+    },
+    {
+      "id": "s005",
+      "file": "bank.json#s005",
+      "title": "请给我一颗药丸",
+      "description": "一名老人抱怨胸痛，并要求从急救箱中获取“发自内心的东西”。",
+      "level": "基础",
+      "topic": "pravo",
+      "thumb": "scenarios/media/s005-cover.svg"
+    },
+    {
+      "id": "s006",
+      "file": "bank.json#s006",
+      "title": "意识不清、没有证件",
+      "description": "一名男子昏迷不醒地倒在路上。没有任何文件，目击者说他“只是......",
+      "level": "高级",
+      "topic": "pravo",
+      "thumb": "scenarios/media/s006-cover.svg"
+    },
+    {
+      "id": "s007",
+      "file": "bank.json#s007",
+      "title": "拒绝和文件",
+      "description": "一名眉毛上有伤口的妇女拒绝帮助，并要求“不要将任何事情正式化”。",
+      "level": "中级",
+      "topic": "pravo",
+      "thumb": "scenarios/media/s007-cover.svg"
+    },
+    {
+      "id": "s008",
+      "file": "bank.json#s008",
+      "title": "见证反对援助",
+      "description": "男子将孩子从水中拉出，孩子已不省人事。一名目击者喊道：“别碰，你不...",
+      "level": "高级",
+      "topic": "pravo",
+      "thumb": "scenarios/media/s008-cover.svg"
+    },
+    {
+      "id": "s009",
+      "file": "bank.json#s009",
+      "title": "逮捕期间的协助",
+      "description": "被拘留者抱怨弯腰后手臂疼痛，手臂肿胀，动作......",
+      "level": "中级",
+      "topic": "pravo",
+      "thumb": "scenarios/media/s009-cover.svg"
+    },
+    {
+      "id": "s010",
+      "file": "bank.json#s010",
+      "title": "转移到大队",
+      "description": "救护队已经到达。这名警察用压力绷带止住了出血。",
+      "level": "基础",
+      "topic": "pravo",
+      "thumb": "scenarios/media/s010-cover.svg"
+    },
+    {
+      "id": "s011",
+      "file": "bank.json#s011",
+      "title": "高速公路上发生事故",
+      "description": "车子撞上了一个停车位，司机神志清醒。第二排没堵，车在动……",
+      "level": "基础",
+      "topic": "safety",
+      "thumb": "scenarios/media/s011-cover.svg"
+    },
+    {
+      "id": "s012",
+      "file": "bank.json#s012",
+      "title": "地上有电线",
+      "description": "湿漉漉的柏油路上有一根断掉的电线，旁边是一个不省人事的男子。路人纷纷伸出手……",
+      "level": "高级",
+      "topic": "safety",
+      "thumb": "scenarios/media/s012-cover.svg"
+    },
+    {
+      "id": "s013",
+      "file": "bank.json#s013",
+      "title": "入口处冒烟",
+      "description": "楼梯间冒出浓烟，五楼公寓内传出尖叫声。",
+      "level": "基础",
+      "topic": "safety",
+      "thumb": "scenarios/media/s013-cover.svg"
+    },
+    {
+      "id": "s014",
+      "file": "bank.json#s014",
+      "title": "地下室有煤气",
+      "description": "地下室里可以闻到煤气味，一个男人靠墙躺着。附近有一个电灯开关。",
+      "level": "中级",
+      "topic": "safety",
+      "thumb": "scenarios/media/s014-cover.svg"
+    },
+    {
+      "id": "s015",
+      "file": "bank.json#s015",
+      "title": "伤员周围的人群",
+      "description": "一名男子倒在广场上，周围聚集了大约三十人，有人正在拍摄……",
+      "level": "中级",
+      "topic": "safety",
+      "thumb": "scenarios/media/s015-cover.svg"
+    },
+    {
+      "id": "s016",
+      "file": "bank.json#s016",
+      "title": "我手上有血",
+      "description": "伤员腿部受伤流血严重，手边没有手套，时间已经不多了。",
+      "level": "中级",
+      "topic": "safety",
+      "thumb": "scenarios/media/s016-cover.svg"
+    },
+    {
+      "id": "s017",
+      "file": "bank.json#s017",
+      "title": "狗靠近尸体",
+      "description": "该男子一动不动地躺着，一只大狗在附近咆哮，不让他靠近。",
+      "level": "高级",
+      "topic": "safety",
+      "thumb": "scenarios/media/s017-cover.svg"
+    },
+    {
+      "id": "s018",
+      "file": "bank.json#s018",
+      "title": "车在边缘",
+      "description": "车子停在坡边，司机在车内昏迷不醒，车门被卡住。",
+      "level": "高级",
+      "topic": "safety",
+      "thumb": "scenarios/media/s018-cover.svg"
+    },
+    {
+      "id": "s019",
+      "file": "bank.json#s019",
+      "title": "碎片已就位",
+      "description": "销售区的玻璃展示柜碎裂，卖家躺在碎片中，坚持...",
+      "level": "基础",
+      "topic": "safety",
+      "thumb": "scenarios/media/s019-cover.svg"
+    },
+    {
+      "id": "s020",
+      "file": "bank.json#s020",
+      "title": "夜晚路边",
+      "description": "一名行人在乡村道路旁被撞身亡。迎面驶来的汽车的车头灯令人眼花缭乱。",
+      "level": "中级",
+      "topic": "safety",
+      "thumb": "scenarios/media/s020-cover.svg"
+    },
+    {
+      "id": "s021",
+      "file": "bank.json#s021",
+      "title": "第一次通话",
+      "description": "男子已失去知觉，呼吸尚存。你需要叫救护车，不要浪费时间。",
+      "level": "基础",
+      "topic": "call",
+      "thumb": "scenarios/media/s021-cover.svg"
+    },
+    {
+      "id": "s022",
+      "file": "bank.json#s022",
+      "title": "无连接",
+      "description": "在森林里，伤员的胫骨有开放性骨折；手机上没有网络。",
+      "level": "中级",
+      "topic": "call",
+      "thumb": "scenarios/media/s022-cover.svg"
+    },
+    {
+      "id": "s023",
+      "file": "bank.json#s023",
+      "title": "应该告诉调度员什么",
+      "description": "调度员询问发生了什么事以及情况如何。",
+      "level": "基础",
+      "topic": "call",
+      "thumb": "scenarios/media/s023-cover.svg"
+    },
+    {
+      "id": "s024",
+      "file": "bank.json#s024",
+      "title": "给大队的指导",
+      "description": "地方是一栋长长的仓库建筑，看不到门牌号，占地面积很大。",
+      "level": "中级",
+      "topic": "call",
+      "thumb": "scenarios/media/s024-cover.svg"
+    },
+    {
+      "id": "s025",
+      "file": "bank.json#s025",
+      "title": "调度员发出指示",
+      "description": "调度员主动提出留在线路并指示复苏程序。",
+      "level": "中级",
+      "topic": "call",
+      "thumb": "scenarios/media/s025-cover.svg"
+    },
+    {
+      "id": "s026",
+      "file": "bank.json#s026",
+      "title": "告诉团队什么",
+      "description": "救援队到达时，伤员的大腿上绑着二十分钟前绑的止血带。",
+      "level": "基础",
+      "topic": "call",
+      "thumb": "scenarios/media/s026-cover.svg"
+    },
+    {
+      "id": "s027",
+      "file": "bank.json#s027",
+      "title": "两名伤员，一部电话",
+      "description": "现场有两名伤员：一名失去知觉，另一名正在呻吟并寻求帮助。电话…",
+      "level": "高级",
+      "topic": "call",
+      "thumb": "scenarios/media/s027-cover.svg"
+    },
+    {
+      "id": "s028",
+      "file": "bank.json#s028",
+      "title": "孩子没有呼吸",
+      "description": "五岁左右的孩子跌倒后不会呼吸。附近有一位成年人——你。",
+      "level": "中级",
+      "topic": "call",
+      "thumb": "scenarios/media/s028-cover.svg"
+    },
+    {
+      "id": "s029",
+      "file": "bank.json#s029",
+      "title": "自己开车去医院",
+      "description": "伤员被击中后出现胃痛，他请求“送他去医院，就在附近”。",
+      "level": "高级",
+      "topic": "call",
+      "thumb": "scenarios/media/s029-cover.svg"
+    },
+    {
+      "id": "s030",
+      "file": "bank.json#s030",
+      "title": "抵达前观察",
+      "description": "救护车正在路上，老妇人虚弱、面色苍白，意识清醒。",
+      "level": "基础",
+      "topic": "call",
+      "thumb": "scenarios/media/s030-cover.svg"
+    },
+    {
+      "id": "s031",
+      "file": "bank.json#s031",
+      "title": "前臂伤口",
+      "description": "一名男子用玻璃割伤了自己的前臂，血流了出来，脸色变得苍白。",
+      "level": "基础",
+      "topic": "bleed",
+      "thumb": "scenarios/media/s031-cover.svg"
+    },
+    {
+      "id": "s032",
+      "file": "bank.json#s032",
+      "title": "什么时候需要使用止血带？",
+      "description": "工人的胫骨被压伤，流血严重，压力绷带被浸透。",
+      "level": "中级",
+      "topic": "bleed",
+      "thumb": "scenarios/media/s032-cover.svg"
+    },
+    {
+      "id": "s033",
+      "file": "bank.json#s033",
+      "title": "止血带时间",
+      "description": "十分钟前就绑了止血带，伤员询问什么时候拆。",
+      "level": "中级",
+      "topic": "bleed",
+      "thumb": "scenarios/media/s033-cover.svg"
+    },
+    {
+      "id": "s034",
+      "file": "bank.json#s034",
+      "title": "静脉出血",
+      "description": "那人用斧子砍伤了小腿，血色漆黑，顺滑地流出，没有流淌。",
+      "level": "基础",
+      "topic": "bleed",
+      "thumb": "scenarios/media/s034-cover.svg"
+    },
+    {
+      "id": "s035",
+      "file": "bank.json#s035",
+      "title": "鼻子流血",
+      "description": "这名少年仰着头坐着，鼻子流血了五分钟。",
+      "level": "基础",
+      "topic": "bleed",
+      "thumb": "scenarios/media/s035-cover.svg"
+    },
+    {
+      "id": "s036",
+      "file": "bank.json#s036",
+      "title": "外伤性截肢",
+      "description": "工人的手被扯断，血流严重，意识清醒，断手就躺在附近……",
+      "level": "高级",
+      "topic": "bleed",
+      "thumb": "scenarios/media/s036-cover.svg"
+    },
+    {
+      "id": "s037",
+      "file": "bank.json#s037",
+      "title": "伤口里有弹片",
+      "description": "乘客的大腿上伸出了一大块玻璃，周围有血。",
+      "level": "高级",
+      "topic": "bleed",
+      "thumb": "scenarios/media/s037-cover.svg"
+    },
+    {
+      "id": "s038",
+      "file": "bank.json#s038",
+      "title": "一拳打到肚子上",
+      "description": "男子腹部被击中，自诉浑身无力，皮肤苍白粘稠，鲜血直流……",
+      "level": "高级",
+      "topic": "bleed",
+      "thumb": "scenarios/media/s038-cover.svg"
+    },
+    {
+      "id": "s039",
+      "file": "bank.json#s039",
+      "title": "大腿伤口",
+      "description": "那人摔倒在一根金属针上，大腿上有一道伤口，血流得很厉害，但不是流成的。",
+      "level": "中级",
+      "topic": "bleed",
+      "thumb": "scenarios/media/s039-cover.svg"
+    },
+    {
+      "id": "s040",
+      "file": "bank.json#s040",
+      "title": "止血带套在衣服上",
+      "description": "伤员穿着一件夹克，肩膀上流着大量血。没有时间脱衣服。",
+      "level": "中级",
+      "topic": "bleed",
+      "thumb": "scenarios/media/s040-cover.svg"
+    },
+    {
+      "id": "s041",
+      "file": "bank.json#s041",
+      "title": "血液不会凝结",
+      "description": "一位老人服用抗凝剂；摔倒后，头部受伤没有流血……",
+      "level": "高级",
+      "topic": "bleed",
+      "thumb": "scenarios/media/s041-cover.svg"
+    },
+    {
+      "id": "s042",
+      "file": "bank.json#s042",
+      "title": "颈部受伤",
+      "description": "男子脖子一侧有一道刀割伤，鲜血喷涌。",
+      "level": "高级",
+      "topic": "bleed",
+      "thumb": "scenarios/media/s042-cover.svg"
+    },
+    {
+      "id": "s043",
+      "file": "bank.json#s043",
+      "title": "呼气测试",
+      "description": "该男子昏迷不醒，不回应电话。",
+      "level": "基础",
+      "topic": "cpr",
+      "thumb": "scenarios/media/s043-cover.svg"
+    },
+    {
+      "id": "s044",
+      "file": "bank.json#s044",
+      "title": "压缩速度",
+      "description": "复苏已经开始，第二位救援人员询问多久施加一次压力。",
+      "level": "基础",
+      "topic": "cpr",
+      "thumb": "scenarios/media/s044-cover.svg"
+    },
+    {
+      "id": "s045",
+      "file": "bank.json#s045",
+      "title": "手的位置",
+      "description": "A man fell during training and was not breathing.我们需要开始按压。",
+      "level": "中级",
+      "topic": "cpr",
+      "thumb": "scenarios/media/s045-cover.svg"
+    },
+    {
+      "id": "s046",
+      "file": "bank.json#s046",
+      "title": "全振幅",
+      "description": "施救者迅速施压，但胸部几乎没有移动。",
+      "level": "中级",
+      "topic": "cpr",
+      "thumb": "scenarios/media/s046-cover.svg"
+    },
+    {
+      "id": "s047",
+      "file": "bank.json#s047",
+      "title": "更换救援人员",
+      "description": "复苏已经持续了几分钟，施救者已经筋疲力尽，按压力度也变弱了。",
+      "level": "中级",
+      "topic": "cpr",
+      "thumb": "scenarios/media/s047-cover.svg"
+    },
+    {
+      "id": "s048",
+      "file": "bank.json#s048",
+      "title": "首次推出 AED",
+      "description": "使用自动体外除颤器并继续进行复苏。",
+      "level": "基础",
+      "topic": "cpr",
+      "thumb": "scenarios/media/s048-cover.svg"
+    },
+    {
+      "id": "s049",
+      "file": "bank.json#s049",
+      "title": "潮湿的乳房",
+      "description": "男子被拉出水面，已没有呼吸。胸口湿漉漉的。",
+      "level": "中级",
+      "topic": "cpr",
+      "thumb": "scenarios/media/s049-cover.svg"
+    },
+    {
+      "id": "s050",
+      "file": "bank.json#s050",
+      "title": "贴片和起搏器",
+      "description": "伤员胸前贴有药贴；据邻居说，有一个起搏器。",
+      "level": "高级",
+      "topic": "cpr",
+      "thumb": "scenarios/media/s050-cover.svg"
+    },
+    {
+      "id": "s051",
+      "file": "bank.json#s051",
+      "title": "生命迹象",
+      "description": "在按压过程中，伤员呻吟并开始呼吸。",
+      "level": "中级",
+      "topic": "cpr",
+      "thumb": "scenarios/media/s051-cover.svg"
+    },
+    {
+      "id": "s052",
+      "file": "bank.json#s052",
+      "title": "何时停止",
+      "description": "复苏需要二十分钟，没有生命迹象，一队人已经赶到。",
+      "level": "中级",
+      "topic": "cpr",
+      "thumb": "scenarios/media/s052-cover.svg"
+    },
+    {
+      "id": "s053",
+      "file": "bank.json#s053",
+      "title": "软床",
+      "description": "伤员躺在柔软的床上，按压“进入”床垫。",
+      "level": "高级",
+      "topic": "cpr",
+      "thumb": "scenarios/media/s053-cover.svg"
+    },
+    {
+      "id": "s054",
+      "file": "bank.json#s054",
+      "title": "孩子的复苏",
+      "description": "一名七岁儿童从高处坠落后没有呼吸。",
+      "level": "高级",
+      "topic": "cpr",
+      "thumb": "scenarios/media/s054-cover.svg"
+    },
+    {
+      "id": "s055",
+      "file": "bank.json#s055",
+      "title": "剧烈咳嗽",
+      "description": "男子哽咽，咳嗽得大声而有力，能说简短的话。",
+      "level": "基础",
+      "topic": "choke",
+      "thumb": "scenarios/media/s055-cover.svg"
+    },
+    {
+      "id": "s056",
+      "file": "bank.json#s056",
+      "title": "无法咳嗽或说话",
+      "description": "女人捂着喉咙，脸色通红，没有咳嗽，没有声音。",
+      "level": "中级",
+      "topic": "choke",
+      "thumb": "scenarios/media/s056-cover.svg"
+    },
+    {
+      "id": "s057",
+      "file": "bank.json#s057",
+      "title": "孕",
+      "description": "怀孕后期的妇女噎住了，不能咳嗽。",
+      "level": "高级",
+      "topic": "choke",
+      "thumb": "scenarios/media/s057-cover.svg"
+    },
+    {
+      "id": "s058",
+      "file": "bank.json#s058",
+      "title": "孩子三岁了",
+      "description": "男孩被糖果噎住了，无声地哭泣，没有咳嗽。",
+      "level": "中级",
+      "topic": "choke",
+      "thumb": "scenarios/media/s058-cover.svg"
+    },
+    {
+      "id": "s059",
+      "file": "bank.json#s059",
+      "title": "婴儿",
+      "description": "一个一岁以下的孩子被噎住了，不发出声音，嘴唇发紫。",
+      "level": "高级",
+      "topic": "choke",
+      "thumb": "scenarios/media/s059-cover.svg"
+    },
+    {
+      "id": "s060",
+      "file": "bank.json#s060",
+      "title": "失去知觉",
+      "description": "几下推搡后，男子瘫软倒地，没有了呼吸。",
+      "level": "高级",
+      "topic": "choke",
+      "thumb": "scenarios/media/s060-cover.svg"
+    },
+    {
+      "id": "s061",
+      "file": "bank.json#s061",
+      "title": "可见异物",
+      "description": "一名老人被药片噎住，嘴里有一个物体的边缘，他神志清醒。",
+      "level": "中级",
+      "topic": "choke",
+      "thumb": "scenarios/media/s061-cover.svg"
+    },
+    {
+      "id": "s062",
+      "file": "bank.json#s062",
+      "title": "害羞的",
+      "description": "少年哽咽、咳嗽，但耸耸肩，不想让任何人接近他。",
+      "level": "基础",
+      "topic": "choke",
+      "thumb": "scenarios/media/s062-cover.svg"
+    },
+    {
+      "id": "s063",
+      "file": "bank.json#s063",
+      "title": "胫骨骨折",
+      "description": "该男子摔倒在冰面上，小腿变形，无法支撑自己。",
+      "level": "基础",
+      "topic": "trauma",
+      "thumb": "scenarios/media/s063-cover.svg"
+    },
+    {
+      "id": "s064",
+      "file": "bank.json#s064",
+      "title": "髋部骨折",
+      "description": "该工人从高处坠落，臀部变形，腿部外翻，疼痛剧烈。",
+      "level": "中级",
+      "topic": "trauma",
+      "thumb": "scenarios/media/s064-cover.svg"
+    },
+    {
+      "id": "s065",
+      "file": "bank.json#s065",
+      "title": "击中头部",
+      "description": "男子头部被撞，意识清醒，但不记得发生了什么。",
+      "level": "中级",
+      "topic": "trauma",
+      "thumb": "scenarios/media/s065-cover.svg"
+    },
+    {
+      "id": "s066",
+      "file": "bank.json#s066",
+      "title": "从高处坠落",
+      "description": "一名男子从楼梯上摔下来，抱怨脖子疼痛，手指发麻。",
+      "level": "高级",
+      "topic": "trauma",
+      "thumb": "scenarios/media/s066-cover.svg"
+    },
+    {
+      "id": "s067",
+      "file": "bank.json#s067",
+      "title": "肋骨骨折",
+      "description": "跌倒后，该男子主诉胸痛，呼吸又快又浅。",
+      "level": "中级",
+      "topic": "trauma",
+      "thumb": "scenarios/media/s067-cover.svg"
+    },
+    {
+      "id": "s068",
+      "file": "bank.json#s068",
+      "title": "胸部伤口",
+      "description": "该男子胸部一侧有刺伤，吸气时能听到空气的声音。",
+      "level": "高级",
+      "topic": "trauma",
+      "thumb": "scenarios/media/s068-cover.svg"
+    },
+    {
+      "id": "s069",
+      "file": "bank.json#s069",
+      "title": "肩关节脱位",
+      "description": "男子伸直手臂摔倒，肩膀变形，手臂无法抬起。",
+      "level": "基础",
+      "topic": "trauma",
+      "thumb": "scenarios/media/s069-cover.svg"
+    },
+    {
+      "id": "s070",
+      "file": "bank.json#s070",
+      "title": "前臂骨折",
+      "description": "这名少年从自行车上摔下来，前臂变形并有擦伤。",
+      "level": "中级",
+      "topic": "trauma",
+      "thumb": "scenarios/media/s070-cover.svg"
+    },
+    {
+      "id": "s071",
+      "file": "bank.json#s071",
+      "title": "跌倒后背部疼痛",
+      "description": "一名男子从高处坠落，意识清醒，主诉腰部疼痛，无法动弹……",
+      "level": "高级",
+      "topic": "trauma",
+      "thumb": "scenarios/media/s071-cover.svg"
+    },
+    {
+      "id": "s072",
+      "file": "bank.json#s072",
+      "title": "头部受伤",
+      "description": "男子头皮被割破，鲜血涌入脸上，但他已经清醒了。",
+      "level": "中级",
+      "topic": "trauma",
+      "thumb": "scenarios/media/s072-cover.svg"
+    },
+    {
+      "id": "s073",
+      "file": "bank.json#s073",
+      "title": "眼睛里有碎片",
+      "description": "该工人眼睛里有金属碎片，眼睛发红，视力下降。",
+      "level": "高级",
+      "topic": "trauma",
+      "thumb": "scenarios/media/s073-cover.svg"
+    },
+    {
+      "id": "s074",
+      "file": "bank.json#s074",
+      "title": "锁骨骨折",
+      "description": "一名青少年从单杠上摔下来，主诉锁骨疼痛，手臂下垂。",
+      "level": "基础",
+      "topic": "trauma",
+      "thumb": "scenarios/media/s074-cover.svg"
+    },
+    {
+      "id": "s075",
+      "file": "bank.json#s075",
+      "title": "手边有开水",
+      "description": "女子打翻了一锅开水，小臂通红，皮肤布满水泡。",
+      "level": "基础",
+      "topic": "burn",
+      "thumb": "scenarios/media/s075-cover.svg"
+    },
+    {
+      "id": "s076",
+      "file": "bank.json#s076",
+      "title": "衣服着火了",
+      "description": "男人的夹克着火了，他边跑边挥舞着手臂。",
+      "level": "中级",
+      "topic": "burn",
+      "thumb": "scenarios/media/s076-cover.svg"
+    },
+    {
+      "id": "s077",
+      "file": "bank.json#s077",
+      "title": "手上有酸",
+      "description": "罐中的酸沾到了手部皮肤上，组织开始恶化。",
+      "level": "高级",
+      "topic": "burn",
+      "thumb": "scenarios/media/s077-cover.svg"
+    },
+    {
+      "id": "s078",
+      "file": "bank.json#s078",
+      "title": "皮肤上有石灰",
+      "description": "生石灰沾到了我的腿上，皮肤潮湿，布料上还残留着灰尘。",
+      "level": "高级",
+      "topic": "burn",
+      "thumb": "scenarios/media/s078-cover.svg"
+    },
+    {
+      "id": "s079",
+      "file": "bank.json#s079",
+      "title": "电烧伤",
+      "description": "该工人触电，意识清醒，手掌有烧焦伤口，神志不清。",
+      "level": "高级",
+      "topic": "burn",
+      "thumb": "scenarios/media/s079-cover.svg"
+    },
+    {
+      "id": "s080",
+      "file": "bank.json#s080",
+      "title": "低温",
+      "description": "一个穿着薄外套的男人坐在长凳上，浑身颤抖，说话缓慢，双手不听使唤。",
+      "level": "基础",
+      "topic": "burn",
+      "thumb": "scenarios/media/s080-cover.svg"
+    },
+    {
+      "id": "s081",
+      "file": "bank.json#s081",
+      "title": "脚冻伤了",
+      "description": "男子的双脚发白，失去了敏感性，鞋子结了冰，变得坚硬。",
+      "level": "中级",
+      "topic": "burn",
+      "thumb": "scenarios/media/s081-cover.svg"
+    },
+    {
+      "id": "s082",
+      "file": "bank.json#s082",
+      "title": "严重冻结",
+      "description": "司机被发现在车内一动不动，呼吸稀少，皮肤冰凉。",
+      "level": "高级",
+      "topic": "burn",
+      "thumb": "scenarios/media/s082-cover.svg"
+    },
+    {
+      "id": "s083",
+      "file": "bank.json#s083",
+      "title": "中暑",
+      "description": "该男子长期在阳光下暴晒，皮肤又热又干，精神不振，反应不佳。",
+      "level": "中级",
+      "topic": "burn",
+      "thumb": "scenarios/media/s083-cover.svg"
+    },
+    {
+      "id": "s084",
+      "file": "bank.json#s084",
+      "title": "蒸气进入呼吸道",
+      "description": "男人俯身在一锅蒸汽上，咳嗽着，声音沙哑，脸色通红。",
+      "level": "高级",
+      "topic": "burn",
+      "thumb": "scenarios/media/s084-cover.svg"
+    },
+    {
+      "id": "s085",
+      "file": "bank.json#s085",
+      "title": "一氧化碳",
+      "description": "公寓内有燃气热水器，两个人正在睡觉，敲门声没有吵醒。",
+      "level": "中级",
+      "topic": "poison",
+      "thumb": "scenarios/media/s085-cover.svg"
+    },
+    {
+      "id": "s086",
+      "file": "bank.json#s086",
+      "title": "儿童平板电脑",
+      "description": "一名四岁的孩子吃了一包药片，嘴里有残留物，昏昏欲睡。",
+      "level": "中级",
+      "topic": "poison",
+      "thumb": "scenarios/media/s086-cover.svg"
+    },
+    {
+      "id": "s087",
+      "file": "bank.json#s087",
+      "title": "未知液体",
+      "description": "一名男子喝了一个没有标签的瓶子，并抱怨嘴里有烧灼感，并有化学气味。",
+      "level": "高级",
+      "topic": "poison",
+      "thumb": "scenarios/media/s087-cover.svg"
+    },
+    {
+      "id": "s088",
+      "file": "bank.json#s088",
+      "title": "食物中毒",
+      "description": "该男子进食后出现恶心和腹泻，身体虚弱，但意识清醒。",
+      "level": "基础",
+      "topic": "poison",
+      "thumb": "scenarios/media/s088-cover.svg"
+    },
+    {
+      "id": "s089",
+      "file": "bank.json#s089",
+      "title": "蛇咬伤",
+      "description": "一名男子的胫骨被蛇咬伤，腿部肿胀，他很害怕。",
+      "level": "高级",
+      "topic": "poison",
+      "thumb": "scenarios/media/s089-cover.svg"
+    },
+    {
+      "id": "s090",
+      "file": "bank.json#s090",
+      "title": "狗咬伤",
+      "description": "一名男子的手被狗咬伤，伤口被撕裂，流血。",
+      "level": "中级",
+      "topic": "poison",
+      "thumb": "scenarios/media/s090-cover.svg"
+    },
+    {
+      "id": "s091",
+      "file": "bank.json#s091",
+      "title": "被黄蜂蜇伤后肿胀",
+      "description": "一名男子被黄蜂蜇伤后，面部肿胀、声音嘶哑、呼吸粗重。",
+      "level": "高级",
+      "topic": "poison",
+      "thumb": "scenarios/media/s091-cover.svg"
+    },
+    {
+      "id": "s092",
+      "file": "bank.json#s092",
+      "title": "皮肤上有毒",
+      "description": "我的前臂接触到了农药喷雾，皮肤变红了。",
+      "level": "中级",
+      "topic": "poison",
+      "thumb": "scenarios/media/s092-cover.svg"
+    },
+    {
+      "id": "s093",
+      "file": "bank.json#s093",
+      "title": "溺水",
+      "description": "该男子被拉上岸，失去知觉，没有呼吸。",
+      "level": "中级",
+      "topic": "water",
+      "thumb": "scenarios/media/s093-cover.svg"
+    },
+    {
+      "id": "s094",
+      "file": "bank.json#s094",
+      "title": "抽搐发作",
+      "description": "那人摔倒了，身体绷紧，开始抽搐，周围还有人。",
+      "level": "基础",
+      "topic": "water",
+      "thumb": "scenarios/media/s094-cover.svg"
+    },
+    {
+      "id": "s095",
+      "file": "bank.json#s095",
+      "title": "晕倒",
+      "description": "女子脸色苍白，四肢无力，但还有呼吸。",
+      "level": "基础",
+      "topic": "water",
+      "thumb": "scenarios/media/s095-cover.svg"
+    },
+    {
+      "id": "s096",
+      "file": "bank.json#s096",
+      "title": "糖尿病引起的虚弱",
+      "description": "一名患有糖尿病的男子面色苍白、出汗、颤抖、说话混乱、索要糖。",
+      "level": "高级",
+      "topic": "water",
+      "thumb": "scenarios/media/s096-cover.svg"
+    },
+    {
+      "id": "s097",
+      "file": "bank.json#s097",
+      "title": "中风",
+      "description": "男人脸色扭曲，右手举不起来，说话也难以听懂。",
+      "level": "高级",
+      "topic": "water",
+      "thumb": "scenarios/media/s097-cover.svg"
+    },
+    {
+      "id": "s098",
+      "file": "bank.json#s098",
+      "title": "惊恐发作",
+      "description": "女人喘着粗气，颤抖着，重复着她没有足够的空气，尽管在外面……",
+      "level": "中级",
+      "topic": "water",
+      "thumb": "scenarios/media/s098-cover.svg"
+    },
+    {
+      "id": "s099",
+      "file": "bank.json#s099",
+      "title": "事件的目击者",
+      "description": "一名女子目睹从高处坠落，无法停止：她在哭泣，在颤抖，而不是……",
+      "level": "中级",
+      "topic": "water",
+      "thumb": "scenarios/media/s099-cover.svg"
+    },
+    {
+      "id": "s100",
+      "file": "bank.json#s100",
+      "title": "水下的人",
+      "description": "这名游泳者潜入水中，超过一分钟没有重新浮出水面。",
+      "level": "高级",
+      "topic": "water",
+      "thumb": "scenarios/media/s100-cover.svg"
+    },
+    {
+      "id": "k01",
+      "file": "bank.json#k01",
+      "title": "车祸造成两名遇难者",
+      "description": "五个阶段​​：指定地点、呼叫、支援命令、放血、归队。",
+      "level": "高级",
+      "topic": "safety",
+      "thumb": "scenarios/media/k01-cover.svg"
+    },
+    {
+      "id": "k02",
+      "file": "bank.json#k02",
+      "title": "健身房里心脏骤停",
+      "description": "四个阶段：检查、呼叫和 AED、使用设备、转移到团队。",
+      "level": "高级",
+      "topic": "cpr",
+      "thumb": "scenarios/media/k02-cover.svg"
+    },
+    {
+      "id": "k03",
+      "file": "bank.json#k03",
+      "title": "厨房里烧开水",
+      "description": "三个阶段：冷却、处理气泡、决定叫救护车。",
+      "level": "基础",
+      "topic": "burn",
+      "thumb": "scenarios/media/k03-cover.svg"
+    },
+    {
+      "id": "k04",
+      "file": "bank.json#k04",
+      "title": "在咖啡馆窒息",
+      "description": "四个阶段是背部打击、颠簸、意识丧失和观察。",
+      "level": "中级",
+      "topic": "choke",
+      "thumb": "scenarios/media/k04-cover.svg"
+    },
+    {
+      "id": "k05",
+      "file": "bank.json#k05",
+      "title": "公寓内一氧化碳",
+      "description": "四个阶段：疏散、呼叫、昏迷位置、转移至大队。",
+      "level": "中级",
+      "topic": "poison",
+      "thumb": "scenarios/media/k05-cover.svg"
+    },
+    {
+      "id": "k06",
+      "file": "bank.json#k06",
+      "title": "大腿被刀伤",
+      "description": "五个阶段​​：护手、加压、止血带、防震动作、转移。",
+      "level": "高级",
+      "topic": "bleed",
+      "thumb": "scenarios/media/k06-cover.svg"
+    },
+    {
+      "id": "k07",
+      "file": "bank.json#k07",
+      "title": "路边体温过低",
+      "description": "三个阶段：加热、逐渐升温和控制。",
+      "level": "中级",
+      "topic": "burn",
+      "thumb": "scenarios/media/k07-cover.svg"
+    },
+    {
+      "id": "k08",
+      "file": "bank.json#k08",
+      "title": "现场从高处坠落",
+      "description": "四个阶段：固定、状态控制、保持位置、转移。",
+      "level": "高级",
+      "topic": "trauma",
+      "thumb": "scenarios/media/k08-cover.svg"
+    }
+  ]
+}

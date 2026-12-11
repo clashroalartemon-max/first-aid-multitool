@@ -8,11 +8,26 @@
   /* Русский -> английский. Интерфейс целиком; правовые и учебные тексты
      остаются на русском (это юридический корпус). */
   var DICT = {
+    "Пять тестов с разбором: обязанности сотрудника, алгоритм, сердечно-легочная реанимация и АНД, кровотечения и травмы, практические решения. По умолчанию не сохраняется; включить сохранение баллов можно в «Моём прогрессе».": "Five tests with explanations: officer duties, the algorithm, CPR and AED, bleeding and injuries, practical decisions. Not stored by default; you can turn on saving points in My progress.",
+    "Печать статьи": "Print article",
+    "Источники и связанные разделы": "Sources and related sections",
+    "4.5 от 11 декабря 2026 года": "4.5 as of 11 December 2026",
+    "Версия 4.5 · декабрь 2026 ·": "Version 4.5 · December 2026 ·",
+    "Английская и китайская версии.": "English and Chinese versions.",
+    "Переключатель языка переводит интерфейс, учебные материалы и тексты актов. Переводы неофициальные: юридическую силу имеет только русская редакция.": "The language switch translates the interface, training materials and the texts of legal acts. The translations are unofficial; only the Russian edition has legal force.",
+    "Китайская версия, синие кнопки, вкладка «Инструменты» на всех страницах, печать тестов по уровню сложности, проверка английского перевода": "Chinese version, blue buttons, the Tools tab on every page, printing tests by difficulty level, review of the English translation",
+    "Полная проверка сайта и приложения: двуязычный поиск, локализация форм, офлайн-кэш, плавность и тёмный фон APK": "Full review of the site and app: bilingual search, localisation of forms, offline cache, smooth performance and a dark APK background",
+    "Обратная связь на почту, английский интерфейс для всех разделов, оформление поиска в тёмной теме": "Feedback by email, an English interface across all sections, dark-theme search styling",
     "Пять тестов с разбором: обязанности сотрудника, алгоритм, сердечно-легочная реанимация и AED, кровотечения и травмы, практические решения. По умолчанию не сохраняется; включить сохранение баллов можно в «Моём прогрессе».": "Five tests with explanations: officer duties, the algorithm, CPR and AED, bleeding and injuries, practical decisions. Not stored by default; you can turn on saving points in My progress.",
     "Пять тестов с автопроверкой и разбором. Включите перемешивание вопросов, чтобы исключить запоминание порядка. По умолчанию результат не сохраняется; включить сохранение баллов можно в «Моём прогрессе».": "Five tests with automatic checking and explanations. Turn on question shuffling to prevent memorising the order. The result is not stored by default; you can turn on saving points in My progress.",
     "Раздатка: тест": "Handout: test",
     "Печать с ответами": "Print with answers",
     "Печать без ответов": "Print without answers",
+    "Уровень сложности": "Difficulty level",
+    "Все уровни": "All levels",
+    "Базовый (1)": "Basic (1)",
+    "Средний (2)": "Intermediate (2)",
+    "Продвинутый (3)": "Advanced (3)",
     "Вопросы идут от простого к сложному. Вариант «с ответами» добавляет ключ, пояснение к каждому варианту и источник; вариант «без ответов» — только вопросы и варианты для раздатки.": "Questions go from easy to hard. The with answers option adds the key, an explanation for each option and the source; the without answers option gives only questions and options for a handout.",
     "Ситуации: право": "Scenarios: law",
     "Ситуации: безопасность": "Scenarios: safety",
@@ -1103,6 +1118,24 @@
     "about.html": "About — First aid"
   };
 
+  var TITLES_ZH = {
+    "index.html": "急救 — 面向警察",
+    "npa.html": "规范性法律文件 — 急救",
+    "alg.html": "急救流程 — 急救",
+    "method.html": "教学材料 — 急救",
+    "tests.html": "自我检测 — 急救",
+    "scenarios.html": "情景演练 — 急救",
+    "tools.html": "工具 — 急救",
+    "search.html": "站内搜索 — 急救",
+    "guide.html": "使用说明 — 急救",
+    "glossary.html": "术语表 — 急救",
+    "faq.html": "问答 — 急救",
+    "teachers.html": "教师专区 — 急救",
+    "progress.html": "我的进度 — 急救",
+    "feedback.html": "反馈 — 急救",
+    "about.html": "关于本站 — 急救"
+  };
+
   var CONTENT_RU = {
     "guide.html": 1,
     "glossary.html": 1,
@@ -1120,10 +1153,13 @@
   var origTitle = null;
   var translating = false;
   var AUTO = {};
+  var AUTO_ZH = {};
 
   function getLang() {
     try {
-      return localStorage.getItem(LANG_KEY) === "en" ? "en" : "ru";
+      var v = localStorage.getItem(LANG_KEY);
+      if (v === "en" || v === "zh") return v;
+      return "ru";
     } catch (e) {
       return "ru";
     }
@@ -1169,9 +1205,15 @@
     return null;
   }
 
+  function lookupZh(key) {
+    if (Object.prototype.hasOwnProperty.call(AUTO_ZH, key)) return AUTO_ZH[key];
+    return null;
+  }
+
   function translateString(raw) {
     var t = normalize(raw);
     if (!t) return raw;
+    if (getLang() === "zh") return translateStringZh(t, raw);
     if (/·\s*ключевая норма$/.test(t)) {
       return t.replace(/·\s*ключевая норма$/, "· key rule");
     }
@@ -1267,6 +1309,120 @@
     return raw;
   }
 
+  function translateStringZh(raw) {
+    var t = normalize(raw);
+    if (!t) return raw;
+    var hit = lookupZh(t);
+    if (hit !== null) return hit;
+
+    if (/·\s*ключевая норма$/.test(t)) {
+      var base = normalize(t.replace(/·\s*ключевая норма$/, ""));
+      var bh = lookupZh(base);
+      return (bh !== null ? bh : base) + " · 关键条款";
+    }
+    var m = /^(Порядок|Приказ|Приложение)\s*(№\s*[\d.]+)?\.?\s*(.*)$/.exec(t);
+    if (m) {
+      var rest = m[3] || "";
+      var rh = lookupZh(rest);
+      var mark = { "Порядок": "程序", "Приказ": "命令", "Приложение": "附件" }[m[1]];
+      return mark + (m[2] ? " " + m[2].replace("№", "第") + " 号" : "") + (rest ? "。" + (rh !== null ? rh : rest) : "");
+    }
+    if (t.charAt(0) === "/") {
+      var rr = normalize(t.slice(1));
+      var rh2 = lookupZh(rr);
+      if (rh2 !== null) return "/ " + rh2;
+      var mc = /^Часть\s+(\d+)$/.exec(rr);
+      if (mc) return "/ 第 " + mc[1] + " 部分";
+    }
+    if (t.indexOf(" / ") !== -1) {
+      var parts = t.split(" / ");
+      var changed = false;
+      var mapped = parts.map(function (p) {
+        var pp = normalize(p);
+        var lh = lookupZh(pp);
+        if (lh !== null) { changed = true; return lh; }
+        return p;
+      });
+      if (changed) return mapped.join(" / ");
+    }
+    m = /^Источник:\s*(.+)$/.exec(t);
+    if (m) {
+      var sh = lookupZh(m[1]);
+      return "来源：" + (sh !== null ? sh : m[1]);
+    }
+    m = /^(\d+)\s+из\s+(\d+)$/.exec(t);
+    if (m) return m[1] + " / " + m[2];
+    m = /^Этап\s+(\d+)\s+из\s+(\d+)(.*)$/.exec(t);
+    if (m) return "第 " + m[1] + " 阶段，共 " + m[2] + " 阶段" + m[3];
+    m = /^Вопросов:\s*(\d+)$/.exec(t);
+    if (m) return "题目数：" + m[1];
+    m = /^Вопрос\s+(\d+)\s+из\s+(\d+)$/.exec(t);
+    if (m) return "第 " + m[1] + " 题，共 " + m[2] + " 题";
+    m = /^Выполнено\s+(\d+)\s+из\s+(\d+)$/.exec(t);
+    if (m) return "已完成 " + m[1] + " / " + m[2];
+    m = /^(\d+)\s+(этап|этапа|этапов)$/.exec(t);
+    if (m) return m[1] + " 个阶段";
+    m = /^Часть\s+(\d+)\s*·\s*ключевая норма$/.exec(t);
+    if (m) return "第 " + m[1] + " 部分 · 关键条款";
+    m = /^Часть\s+(\d+)$/.exec(t);
+    if (m) return "第 " + m[1] + " 部分";
+    m = /^Наложен в\s+(\d{1,2}:\d{2})\s*·\s*прошло\s+(.+)$/.exec(t);
+    if (m) return "于 " + m[1] + " 绑扎 · 已过 " + translateDurationZh(m[2]);
+    m = /^(\d+)\s+ч\s+(\d+)\s+мин$/.exec(t);
+    if (m) return m[1] + " 小时 " + m[2] + " 分钟";
+    m = /^(\d+)\s+мин\s+(\d+)\s+с$/.exec(t);
+    if (m) return m[1] + " 分 " + m[2] + " 秒";
+    m = /^(\d+)\s+с$/.exec(t);
+    if (m) return m[1] + " 秒";
+    m = /^(\d+)\s+XP\s*·\s*до\s+«(.+)»\s+(\d+)\s+XP$/.exec(t);
+    if (m) {
+      var lv = lookupZh(m[2]);
+      return m[1] + " XP · 至“" + (lv !== null ? lv : m[2]) + "” " + m[3] + " XP";
+    }
+    m = /^(\d+)\s+XP\s*·\s*максимальный уровень$/.exec(t);
+    if (m) return m[1] + " XP · 最高等级";
+    m = /^Показано\s+(\d+)\s+из\s+(\d+)$/.exec(t);
+    if (m) return "显示 " + m[1] + " / " + m[2];
+    m = /^Найдено:\s*(\d+)\.?$/.exec(t);
+    if (m) return "找到：" + m[1] + "。";
+    m = /^Пункт\s+([\d.]+)\.\s*(.*)$/.exec(t);
+    if (m) {
+      var nt = lookupZh(m[2]);
+      return "第 " + m[1] + " 项。" + (nt !== null ? nt : m[2]);
+    }
+    m = /^Статья\s+([\d.]+)\.\s*(.*)$/.exec(t);
+    if (m) {
+      var st = lookupZh(m[2]);
+      return "第 " + m[1] + " 条。" + (st !== null ? st : m[2]);
+    }
+    m = /^Статья\s+([\d.]+)$/.exec(t);
+    if (m) return "第 " + m[1] + " 条";
+    m = /^(Пункт|Часть)\s+([\d.]+)\s*·\s*ключевая норма$/.exec(t);
+    if (m) return (m[1] === "Часть" ? "第 " : "第 ") + m[2] + (m[1] === "Часть" ? " 部分" : " 项") + " · 关键条款";
+    m = /^Подпункт\s+([\d.]+)\s*·\s*ключевая норма$/.exec(t);
+    if (m) return "第 " + m[1] + " 小项 · 关键条款";
+    m = /^Пункт\s+([\d.]+)\s+части\s+(\d+)\s*·\s*ключевая норма$/.exec(t);
+    if (m) return "第 " + m[2] + " 部分第 " + m[1] + " 项 · 关键条款";
+    m = /^Цикл\s+(\d+):\s*(.*)$/.exec(t);
+    if (m) {
+      var ct = lookupZh(m[2]);
+      return "第 " + m[1] + " 轮：" + (ct !== null ? ct : m[2]);
+    }
+    m = /^Ключ:\s*(.+)$/.exec(t);
+    if (m) return "答案：" + m[1];
+    return raw;
+  }
+
+  function translateDurationZh(s) {
+    var m = /^(\d+)\s+ч\s+(\d+)\s+мин$/.exec(s);
+    if (m) return m[1] + " 小时 " + m[2] + " 分钟";
+    m = /^(\d+)\s+мин\s+(\d+)\s+с$/.exec(s);
+    if (m) return m[1] + " 分 " + m[2] + " 秒";
+    m = /^(\d+)\s+с$/.exec(s);
+    if (m) return m[1] + " 秒";
+    return s;
+  }
+
   function translateDuration(s) {
     var m = /^(\d+)\s+ч\s+(\d+)\s+мин$/.exec(s);
     if (m) return m[1] + " h " + m[2] + " min";
@@ -1314,21 +1470,21 @@
   function translateNode(node) {
     var raw = node.nodeValue;
     if (!raw || !normalize(raw)) return;
-    if (getLang() === "en") {
+    var lang = getLang();
+    if (lang === "en" || lang === "zh") {
       if (!origText.has(node)) origText.set(node, raw);
-      var out = translateString(raw);
-      if (out !== raw) {
-        out = polish(out);
-        var lead = raw.match(/^\s*/)[0];
-        var tail = raw.match(/\s*$/)[0];
+      var src = origText.get(node);
+      var out = translateString(src);
+      var lead = raw.match(/^\s*/)[0];
+      var tail = raw.match(/\s*$/)[0];
+      if (out !== src) {
+        if (lang === "en") out = polish(out);
         node.nodeValue = lead + out.trim() + tail;
+      } else if (lang === "en") {
+        var pol = polish(src);
+        if (pol !== src) node.nodeValue = lead + pol.trim() + tail;
       } else {
-        var pol = polish(raw);
-        if (pol !== raw) {
-          var l2 = raw.match(/^\s*/)[0];
-          var t2 = raw.match(/\s*$/)[0];
-          node.nodeValue = l2 + pol.trim() + t2;
-        }
+        node.nodeValue = lead + src.trim() + tail;
       }
     } else if (origText.has(node)) {
       node.nodeValue = origText.get(node);
@@ -1337,16 +1493,23 @@
   }
 
   function translateAttrs(el) {
+    var lang = getLang();
     var ph = el.getAttribute && el.getAttribute("placeholder");
-    if (ph && getLang() === "en") {
+    if (ph && lang !== "ru") {
       var store = origAttr.get(el) || {};
       if (!store.ph) store.ph = ph;
       origAttr.set(el, store);
-      var phKey = normalize(ph);
-      var phOut = PLACEHOLDERS[phKey];
-      if (!phOut) { var lh = lookup(phKey); if (lh !== null) phOut = lh; }
+      var phOut = null;
+      if (lang === "en") {
+        phOut = PLACEHOLDERS[normalize(store.ph)] || null;
+        if (!phOut) {
+          var lh0 = lookup(normalize(store.ph));
+          if (lh0 !== null) phOut = lh0;
+        }
+      }
+      if (!phOut) phOut = translateString(store.ph);
       if (phOut) el.setAttribute("placeholder", phOut);
-    } else if (ph && getLang() !== "en") {
+    } else if (ph && lang === "ru") {
       var st = origAttr.get(el);
       if (st && st.ph) {
         el.setAttribute("placeholder", st.ph);
@@ -1355,10 +1518,9 @@
       }
     }
     var aria = el.getAttribute && el.getAttribute("aria-label");
-    if (aria && getLang() === "en") {
-      var a = normalize(aria);
-      var ah = lookup(a);
-      if (ah !== null) el.setAttribute("aria-label", ah);
+    if (aria && lang !== "ru") {
+      var ah = translateString(aria);
+      if (ah) el.setAttribute("aria-label", ah);
     }
   }
 
@@ -1381,33 +1543,32 @@
 
   function applyTitle() {
     var file = (location.pathname.split("/").pop() || "index.html").toLowerCase();
-    if (getLang() === "en") {
+    var lang = getLang();
+    if (lang !== "ru") {
       if (origTitle === null) origTitle = document.title;
-      if (TITLES[file]) document.title = TITLES[file];
+      var map = lang === "zh" ? TITLES_ZH : TITLES;
+      if (map[file]) document.title = map[file];
     } else if (origTitle !== null) {
       document.title = origTitle;
     }
   }
 
   function rewriteMedia() {
-    var en = getLang() === "en";
+    var lang = getLang();
+    var prefix = lang === "ru" ? "" : lang + "/";
     var imgs = document.querySelectorAll("img[src]");
     for (var i = 0; i < imgs.length; i++) {
       var img = imgs[i];
+      var orig = img.getAttribute("data-orig-src");
       var cur = img.getAttribute("src") || "";
-      if (en) {
-        if (cur.indexOf("scenarios/media/") === 0) {
-          img.setAttribute("data-orig-src", cur);
-          img.setAttribute("src", "en/" + cur);
+      if (!orig) {
+        if (cur.indexOf("scenarios/media/") === 0 || cur.indexOf("en/scenarios/media/") === 0 || cur.indexOf("zh/scenarios/media/") === 0) {
+          orig = cur.replace(/^(en|zh)\//, "");
+          img.setAttribute("data-orig-src", orig);
         }
-      } else {
-        var orig = img.getAttribute("data-orig-src");
-        if (orig) {
-          img.setAttribute("src", orig);
-          img.removeAttribute("data-orig-src");
-        } else if (cur.indexOf("en/scenarios/media/") === 0) {
-          img.setAttribute("src", cur.slice(3));
-        }
+      }
+      if (orig) {
+        img.setAttribute("src", prefix + orig);
       }
     }
   }
@@ -1423,11 +1584,10 @@
     } finally {
       translating = false;
     }
-    var langBtns = document.querySelectorAll("[data-lang-btn]");
+    var langBtns = document.querySelectorAll("[data-lang-select]");
     for (var j = 0; j < langBtns.length; j++) {
-      langBtns[j].textContent = lang === "en" ? "РУ" : "EN";
-      langBtns[j].setAttribute("title", lang === "en" ? "Русский" : "English");
-      langBtns[j].setAttribute("aria-label", lang === "en" ? "Переключить на русский" : "Switch to English");
+      langBtns[j].value = lang;
+      langBtns[j].setAttribute("aria-label", "Language: " + (lang === "ru" ? "Русский" : lang === "en" ? "English" : "中文"));
     }
   }
 
@@ -1452,15 +1612,26 @@
     });
     wrap.appendChild(themeBtn);
 
-    var langBtn = document.createElement("button");
-    langBtn.type = "button";
-    langBtn.className = "pp-icon-btn pp-lang";
-    langBtn.setAttribute("data-lang-btn", "1");
-    langBtn.textContent = getLang() === "en" ? "РУ" : "EN";
-    langBtn.title = "Language";
-    langBtn.addEventListener("click", function () {
-      var next = getLang() === "en" ? "ru" : "en";
+    var langBtn = document.createElement("select");
+    langBtn.className = "pp-icon-btn pp-lang pp-lang-select";
+    langBtn.setAttribute("data-lang-select", "1");
+    langBtn.setAttribute("aria-label", "Language");
+    langBtn.title = "Language / Язык / 语言";
+    [["ru", "РУ"], ["en", "EN"], ["zh", "中文"]].forEach(function (pair) {
+      var opt = document.createElement("option");
+      opt.value = pair[0];
+      opt.textContent = pair[1];
+      langBtn.appendChild(opt);
+    });
+    langBtn.value = getLang();
+    langBtn.addEventListener("change", function () {
+      var prev = getLang();
+      var next = langBtn.value;
       try { localStorage.setItem(LANG_KEY, next); } catch (e) {}
+      if (prev === "zh" || next === "zh") {
+        location.reload();
+        return;
+      }
       applyLang();
       applyTheme();
     });
@@ -1475,7 +1646,7 @@
     if (transTimer) return;
     transTimer = setTimeout(function () {
       transTimer = null;
-      if (getLang() !== "en") return;
+      if (getLang() === "ru") return;
       translating = true;
       try {
         walk(document.body);
@@ -1485,6 +1656,29 @@
         translating = false;
       }
     }, 80);
+  }
+
+  function ensureZh(done) {
+    if (window.PP_I18N_ZH && typeof window.PP_I18N_ZH === "object") {
+      AUTO_ZH = window.PP_I18N_ZH;
+      done();
+      return;
+    }
+    var tag = document.querySelector("script[data-i18n-zh]");
+    if (tag) {
+      tag.addEventListener("load", function () {
+        AUTO_ZH = window.PP_I18N_ZH || {};
+        done();
+      });
+      tag.addEventListener("error", done);
+      return;
+    }
+    var el = document.createElement("script");
+    el.src = "js/i18n-zh.js" + (location.protocol === "file:" ? "" : "?v=8.0");
+    el.setAttribute("data-i18n-zh", "1");
+    el.onload = function () { AUTO_ZH = window.PP_I18N_ZH || {}; done(); };
+    el.onerror = done;
+    document.head.appendChild(el);
   }
 
   function loadI18n(done) {
@@ -1504,8 +1698,15 @@
   function init() {
     ensureControls();
     loadI18n(function () {
-      applyLang();
-      applyTheme();
+      if (getLang() === "zh") {
+        ensureZh(function () {
+          applyLang();
+          applyTheme();
+        });
+      } else {
+        applyLang();
+        applyTheme();
+      }
     });
     if (typeof MutationObserver !== "undefined") {
       var mo = new MutationObserver(function (mutations) {

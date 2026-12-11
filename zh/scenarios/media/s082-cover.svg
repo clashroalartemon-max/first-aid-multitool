@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="教学情况">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#fff1ea"/><stop offset="1" stop-color="#ffe3d6"/></linearGradient></defs>
+<rect width="1280" height="720" fill="url(#bg)"/>
+<circle cx="1080" cy="130" r="300" fill="#c05a2b" opacity=".07"/>
+<circle cx="180" cy="660" r="240" fill="#c05a2b" opacity=".06"/>
+<g transform="translate(340 100) scale(2.5)"><g transform="scale(1.0)" fill="none" stroke="#c05a2b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M120 24 c14 30 44 44 44 80 c0 34 -20 56 -44 56 c-24 0 -44 -22 -44 -56 c0 -26 20 -38 28 -58 c6 16 16 22 16 34 c10 -16 10 -38 0 -56 z" fill="#c05a2b" opacity=".12"/><path d="M120 24 c14 30 44 44 44 80 c0 34 -20 56 -44 56 c-24 0 -44 -22 -44 -56 c0 -26 20 -38 28 -58 c6 16 16 22 16 34 c10 -16 10 -38 0 -56 z"/><path d="M120 160 c-8 -12 -16 -20 -16 -30 a16 16 0 0 1 32 0 c0 10 -8 18 -16 30 z" fill="#c05a2b" stroke="none" opacity=".7"/><path d="M64 186 h112" opacity=".5"/></g></g>
+</svg>

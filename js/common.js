@@ -37,10 +37,11 @@
   function loadJson(path) {
     var lang = "ru";
     try {
-      lang = localStorage.getItem("pp-lang") === "en" ? "en" : "ru";
+      lang = localStorage.getItem("pp-lang") || "ru";
+      if (lang !== "en" && lang !== "zh") lang = "ru";
     } catch (e) {}
-    if (lang === "en" && path.indexOf("en/") !== 0) {
-      return loadJsonRaw("en/" + path).catch(function () {
+    if (lang !== "ru" && path.indexOf(lang + "/") !== 0) {
+      return loadJsonRaw(lang + "/" + path).catch(function () {
         return loadJsonRaw(path);
       });
     }
@@ -67,6 +68,26 @@
   function query(name) {
     var m = new RegExp("[?&]" + name + "=([^&#]*)").exec(location.search);
     return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : "";
+  }
+
+  function currentLang() {
+    try {
+      var v = localStorage.getItem("pp-lang");
+      return v === "en" || v === "zh" ? v : "ru";
+    } catch (e) {
+      return "ru";
+    }
+  }
+
+  function tr(ru, en) {
+    var lang = currentLang();
+    if (lang === "en") return en != null ? en : ru;
+    if (lang === "zh" && window.PP_SETTINGS && window.PP_SETTINGS.translate) {
+      var zh = window.PP_SETTINGS.translate(ru);
+      if (zh && zh !== ru) return zh;
+      return en != null ? en : ru;
+    }
+    return ru;
   }
 
   function renderError(el, err) {
@@ -100,6 +121,8 @@
     escapeHtml: escapeHtml,
     normalizeText: normalizeText,
     query: query,
+    getLang: currentLang,
+    t: tr,
     renderError: renderError,
     scrollToTop: scrollToTop
   };

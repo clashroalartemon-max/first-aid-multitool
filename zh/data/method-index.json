@@ -1,0 +1,117 @@
+{
+  "intro": "方法材料根据俄罗斯卫生部《急救》（2025）培训手册和提供急救程序的说明编写。这些文章本质上是教育性的，不能取代实践培训。",
+  "articles": [
+    {
+      "id": "m01",
+      "file": "data/method/m01-pravovye-osnovy.json",
+      "group": "基础",
+      "title": "法律依据和警察责任",
+      "lead": "谁有义务提供急救、法律对警察的规定以及紧急情况如何处理。",
+      "time": "7分钟"
+    },
+    {
+      "id": "m02",
+      "file": "data/method/m02-osmotr-obstanovki.json",
+      "group": "基础",
+      "title": "情况评估和安全",
+      "lead": "威胁因素、防护设备、转移伤员并转移到安全地点。",
+      "time": "6分钟"
+    },
+    {
+      "id": "m03",
+      "file": "data/method/m03-krovotecheniya.json",
+      "group": "创伤",
+      "title": "外出血",
+      "lead": "直接压力、压力绷带、止血带：使用规则和常见错误。",
+      "time": "9分钟"
+    },
+    {
+      "id": "m04",
+      "file": "data/method/m04-slr.json",
+      "group": "心肺复苏",
+      "title": "心肺复苏",
+      "lead": "检查意识和呼吸，按压 30:2，深度和频率，两人一组。",
+      "time": "9分钟"
+    },
+    {
+      "id": "m05",
+      "file": "data/method/m05-and.json",
+      "group": "心肺复苏",
+      "title": "自动体外除颤器",
+      "lead": "何时以及如何使用 AED，使用语音命令的操作顺序。",
+      "time": "5分钟"
+    },
+    {
+      "id": "m06",
+      "file": "data/method/m06-ustoychivoe-polozhenie.json",
+      "group": "心肺复苏",
+      "title": "稳定的侧面位置",
+      "lead": "在失去知觉的情况下恢复呼吸道通畅。",
+      "time": "4分钟"
+    },
+    {
+      "id": "m07",
+      "file": "data/method/m07-inorodnoe-telo.json",
+      "group": "状态",
+      "title": "气道被异物堵塞",
+      "lead": "完全和部分阻塞的迹象，打击背部，推压腹部，尤其是儿童。",
+      "time": "7分钟"
+    },
+    {
+      "id": "m08",
+      "file": "data/method/m08-ozhogi.json",
+      "group": "状态",
+      "title": "热烧伤和化学烧伤",
+      "lead": "冷却、面积估计、气道灼伤、自助错误。",
+      "time": "6分钟"
+    },
+    {
+      "id": "m09",
+      "file": "data/method/m09-pereohlazhdenie.json",
+      "group": "状态",
+      "title": "体温过低和冻伤",
+      "lead": "保温、保暖、冬季出行特点及意外事故。",
+      "time": "5分钟"
+    },
+    {
+      "id": "m10",
+      "file": "data/method/m10-otravleniya.json",
+      "group": "状态",
+      "title": "中毒",
+      "lead": "禁忌洗胃时，一氧化碳中毒。",
+      "time": "6分钟"
+    },
+    {
+      "id": "m11",
+      "file": "data/method/m11-travmy.json",
+      "group": "创伤",
+      "title": "头部、胸部、腹部和四肢受伤",
+      "lead": "封闭敷料、伤口内异物、固定。",
+      "time": "8分钟"
+    },
+    {
+      "id": "m12",
+      "file": "data/method/m12-sudorogi.json",
+      "group": "状态",
+      "title": "抽搐发作",
+      "lead": "什么该做，什么不该做，何时立即叫救护车。",
+      "time": "4分钟"
+    },
+    {
+      "id": "m13",
+      "file": "data/method/m13-psihologicheskaya-podderzhka.json",
+      "group": "特殊情况",
+      "title": "心理支持",
+      "lead": "如何与伤员交谈、对压力的急性反应、支持儿童。",
+      "time": "7分钟"
+    },
+    {
+      "id": "m14",
+      "file": "data/method/m14-polozhenie-tela.json",
+      "group": "特殊情况",
+      "title": "伤员的最佳身体位置和转移",
+      "lead": "针对各种伤病的身体位置、状态监测、转移至团队。",
+      "time": "5分钟"
+    }
+  ]
+}

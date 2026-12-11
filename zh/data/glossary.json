@@ -1,0 +1,672 @@
+{
+  "version": "1.0",
+  "updated": "2026-12-09",
+  "items": [
+    {
+      "id": "pervaya-pomoshch",
+      "term": "急救",
+      "aliases": [
+        "急救"
+      ],
+      "definition": "在提供医疗援助之前向伤员提供的援助由法律要求提供援助的人员或接受过适当培训的人员提供。包括评估情况、呼叫救护车、根据情况采取措施以及将伤员转移至大队。",
+      "source": "第 323-FZ 号联邦法第 31 条",
+      "links": [
+        {
+          "label": "第31条FZ-323",
+          "href": "npa.html#fz-323/st-31"
+        },
+        {
+          "label": "法律依据",
+          "href": "method.html#m01"
+        }
+      ]
+    },
+    {
+      "id": "medicinskaya-pomoshch",
+      "term": "医疗救助",
+      "aliases": [],
+      "definition": "由医疗专业人员和医疗组织提供的帮助。急救是在其之前提供的，而不是取代它：在医疗队到达后，伤员被转移给医务人员。",
+      "source": "联邦法第 323-FZ 号",
+      "links": [
+        {
+          "label": "第31条FZ-323",
+          "href": "npa.html#fz-323/st-31"
+        }
+      ]
+    },
+    {
+      "id": "poterpevshiy",
+      "term": "伤员",
+      "aliases": [
+        "伤员"
+      ],
+      "definition": "健康受到损害或处于无助状态或生命和健康处于危险状态的人。在第 220n 号命令中，该术语用于指接受急救的人。",
+      "source": "订单号 220n",
+      "links": [
+        {
+          "label": "订单，第 1–10 页",
+          "href": "npa.html#prikaz-220n"
+        }
+      ]
+    },
+    {
+      "id": "poryadok-220n",
+      "term": "订单号 220n",
+      "aliases": [
+        "订单 220n",
+        "急救程序"
+      ],
+      "definition": "提供急救的程序，经俄罗斯卫生部第 220n 号命令批准，自 2024 年 9 月 1 日起适用。包含国家列表、活动列表及其实施顺序。",
+      "source": "俄罗斯卫生部令第 220n 号",
+      "links": [
+        {
+          "label": "命令全文",
+          "href": "npa.html#prikaz-220n"
+        },
+        {
+          "label": "算法",
+          "href": "alg.html"
+        }
+      ]
+    },
+    {
+      "id": "perechen-sostoyaniy",
+      "term": "州列表",
+      "aliases": [
+        "附录1"
+      ],
+      "definition": "提供急救的八种情况： 缺乏意识；呼吸和循环停止；外出血；上呼吸道异物；受伤；烧伤和暴露于高温；冻伤和暴露在低温下；中毒",
+      "source": "第 220n 号命令的附录 1",
+      "links": [
+        {
+          "label": "附录1",
+          "href": "npa.html#prikaz-220n"
+        }
+      ]
+    },
+    {
+      "id": "perechen-meropriyatiy",
+      "term": "活动一览",
+      "aliases": [
+        "附录2"
+      ],
+      "definition": "提供急救时执行的操作列表，以及应用的顺序和功能。交互式站点图是在此基础上构建的。",
+      "source": "第 220n 号命令的附录 2",
+      "links": [
+        {
+          "label": "附录2",
+          "href": "npa.html#prikaz-220n"
+        },
+        {
+          "label": "算法图",
+          "href": "alg.html"
+        }
+      ]
+    },
+    {
+      "id": "bezopasnost",
+      "term": "援助参与者的安全",
+      "aliases": [
+        "情况评估"
+      ],
+      "definition": "开始任何行动的先决条件是：评估情况、消除或避免威胁（交通、火灾、电力、攻击性人员）、使用手套和可用的防护设备。",
+      "source": "第 220n 号命令第 4 条",
+      "links": [
+        {
+          "label": "检查情况",
+          "href": "method.html#m02"
+        },
+        {
+          "label": "第4点",
+          "href": "alg.html#node-4"
+        }
+      ]
+    },
+    {
+      "id": "obzornyy-osmotr",
+      "term": "一般检查",
+      "aliases": [
+        "初步检查"
+      ],
+      "definition": "对伤员进行快速检查，以确定危及生命的情况，主要是外部出血，首先会停止。",
+      "source": "第 220n 号命令第 2 条",
+      "links": [
+        {
+          "label": "算法，第 2 点",
+          "href": "alg.html#node-2"
+        }
+      ]
+    },
+    {
+      "id": "podrobnyy-osmotr",
+      "term": "详细检查",
+      "aliases": [],
+      "definition": "消除直接生命威胁后对伤员进行检查：澄清损害、评估状况、面谈以及根据损害性质准备采取措施。",
+      "source": "第 220n 号命令第 5 条",
+      "links": [
+        {
+          "label": "算法，第 5 点",
+          "href": "alg.html#node-5"
+        }
+      ]
+    },
+    {
+      "id": "priznaki-zhizni",
+      "term": "生命迹象",
+      "aliases": [],
+      "definition": "意识和呼吸。出血停止后，他们会检查：意识是否存在、对治疗的反应、呼吸是否正常。如果它们不存在，则开始心肺复苏。",
+      "source": "第 220n 号命令第 3 条",
+      "links": [
+        {
+          "label": "算法，第 3 点",
+          "href": "alg.html#node-3"
+        }
+      ]
+    },
+    {
+      "id": "soznanie",
+      "term": "意识",
+      "aliases": [
+        "缺乏意识"
+      ],
+      "definition": "伤员感知讲话并做出反应的能力。维持呼吸时缺乏意识需要转移到稳定的侧卧位并控制呼吸。",
+      "source": "第 220n 号命令第 3 条",
+      "links": [
+        {
+          "label": "稳定的侧面位置",
+          "href": "method.html#m06"
+        }
+      ]
+    },
+    {
+      "id": "dyhanie",
+      "term": "气息",
+      "aliases": [
+        "呼吸停止"
+      ],
+      "definition": "通过呼吸运动的存在和正常进行评估。不频繁、嘈杂或痉挛的呼吸不被认为是正常的；如果没有，则需要复苏。",
+      "source": "第 220n 号命令第 3 条",
+      "links": [
+        {
+          "label": "心肺复苏",
+          "href": "method.html#m04"
+        }
+      ]
+    },
+    {
+      "id": "krovotechenie",
+      "term": "外出血",
+      "aliases": [
+        "出血"
+      ],
+      "definition": "伤口或自然开口流血。随着失血的继续，停止直到检查意识和呼吸。",
+      "source": "第 220n 号命令第 2 条",
+      "links": [
+        {
+          "label": "出血",
+          "href": "method.html#m03"
+        },
+        {
+          "label": "主题情况",
+          "href": "scenarios.html?topic=bleed"
+        }
+      ]
+    },
+    {
+      "id": "kriticheskoe-krovotechenie",
+      "term": "严重出血",
+      "aliases": [
+        "动脉出血",
+        "大量出血"
+      ],
+      "definition": "严重出血几分钟内就会危及生命。需要立即直接施压，如果无效，则使用止血带。",
+      "source": "第 220n 号命令第 2 条",
+      "links": [
+        {
+          "label": "止血",
+          "href": "method.html#m03"
+        }
+      ]
+    },
+    {
+      "id": "pryamoe-davlenie",
+      "term": "直接压力",
+      "aliases": [
+        "手指压力"
+      ],
+      "definition": "对伤口内或附近的出血血管施加压力以暂时止血。外出血的第一种也是主要方法。",
+      "source": "第 220n 号命令第 2 条",
+      "links": [
+        {
+          "label": "出血",
+          "href": "method.html#m03"
+        }
+      ]
+    },
+    {
+      "id": "davyashchaya-povyazka",
+      "term": "压力绷带",
+      "aliases": [
+        "紧绷带"
+      ],
+      "definition": "对伤口施加压力并止血的绷带。涂抹在无菌餐巾上；当湿的时候，它不会被去除，而是会补充一层新的层。",
+      "source": "第 220n 号命令第 2 条",
+      "links": [
+        {
+          "label": "出血",
+          "href": "method.html#m03"
+        }
+      ]
+    },
+    {
+      "id": "zhgut",
+      "term": "止血带",
+      "aliases": [
+        "止血止血带"
+      ],
+      "definition": "当直接压力无效时阻止动脉出血的一种方法。将其涂抹在伤口上方，记录涂抹时间并向医疗专业人员报告。",
+      "source": "第 220n 号命令第 2 条",
+      "links": [
+        {
+          "label": "止血带：使用顺序",
+          "href": "method.html#m03"
+        },
+        {
+          "label": "止血带计时器",
+          "href": "tools.html#main"
+        }
+      ]
+    },
+    {
+      "id": "vremya-zhguta",
+      "term": "止血带使用时间",
+      "aliases": [
+        "时间戳"
+      ],
+      "definition": "有关使用止血带的时间的信息会显示在明显的地方并传输给救护人员。需要时间控制；具体期限由条件和指南确定。",
+      "source": "第 220n 号命令第 2 条",
+      "links": [
+        {
+          "label": "止血带计时器",
+          "href": "tools.html#main"
+        }
+      ]
+    },
+    {
+      "id": "tamponada",
+      "term": "伤口填塞",
+      "aliases": [
+        "紧密填塞"
+      ],
+      "definition": "用敷料紧紧填充伤口，以在压力或止血带不足的区域（例如颈部或腋下）止血。",
+      "source": "第 220n 号命令第 2 条",
+      "links": [
+        {
+          "label": "出血",
+          "href": "method.html#m03"
+        }
+      ]
+    },
+    {
+      "id": "slr",
+      "term": "心肺复苏 (CPR)",
+      "aliases": [
+        "心肺复苏",
+        "复苏"
+      ],
+      "definition": "昏迷和呼吸套餐：按 30:2 的比例进行胸外按压和人工呼吸，一旦有 AED 就立即使用。",
+      "source": "第 220n 号命令第 4.1 款",
+      "links": [
+        {
+          "label": "心肺复苏",
+          "href": "method.html#m04"
+        },
+        {
+          "label": "心肺复苏节拍器",
+          "href": "tools.html#main"
+        }
+      ]
+    },
+    {
+      "id": "kompressiya",
+      "term": "胸外按压",
+      "aliases": [
+        "紧迫",
+        "间接心脏按摩"
+      ],
+      "definition": "有节奏地按压胸部，频率为每分钟100-120次，深度约5-6厘米。复苏的基础；干扰应该最小化。",
+      "source": "第 220n 号命令第 4.1 款",
+      "links": [
+        {
+          "label": "压缩技术",
+          "href": "method.html#m04"
+        },
+        {
+          "label": "节拍器110",
+          "href": "tools.html#main"
+        }
+      ]
+    },
+    {
+      "id": "iskusstvennoe-dyhanie",
+      "term": "人工呼吸",
+      "aliases": [
+        "呼吸",
+        "口对口呼吸"
+      ],
+      "definition": "按压 30 次后，向患者气道吹气两次。在没有自主呼吸的情况下进行；如果呼吸困难，则只能持续按压。",
+      "source": "第 220n 号命令第 4.1 款",
+      "links": [
+        {
+          "label": "心肺复苏",
+          "href": "method.html#m04"
+        }
+      ]
+    },
+    {
+      "id": "and",
+      "term": "自动体外除颤器 (AED)",
+      "aliases": [
+        "自动体外除颤器",
+        "除颤器"
+      ],
+      "definition": "一种分析心律并在心室颤动时发出电击的设备。在出现循环停止的情况下，按照语音提示和安全措施尽早使用。",
+      "source": "第 220n 号命令第 4.1 款",
+      "links": [
+        {
+          "label": "心肺复苏和自动体外除颤器",
+          "href": "method.html#m05"
+        }
+      ]
+    },
+    {
+      "id": "ustoychivoe-bokovoe-polozhenie",
+      "term": "稳定的侧面位置",
+      "aliases": [
+        "侧卧位",
+        "恢复位置"
+      ],
+      "definition": "侧卧，腿弯曲，头向后仰，确保呼吸道通畅。它用于没有意识但保留呼吸的情况。",
+      "source": "第 220n 号命令第 4.2 款",
+      "links": [
+        {
+          "label": "稳定的侧面位置",
+          "href": "method.html#m06"
+        }
+      ]
+    },
+    {
+      "id": "optimalnoe-polozhenie",
+      "term": "最佳身体姿势",
+      "aliases": [
+        "身体姿势"
+      ],
+      "definition": "在发生特定伤害时缓解伤员状况的姿势：例如，如果呼吸困难，则半坐；如果呕吐，则侧卧；如果有休克迹象，则抬高双腿。",
+      "source": "第 220n 号命令第 9 条",
+      "links": [
+        {
+          "label": "身体姿势",
+          "href": "method.html#m14"
+        }
+      ]
+    },
+    {
+      "id": "inorodnoe-telo",
+      "term": "上呼吸道异物",
+      "aliases": [
+        "窒息",
+        "异物进入"
+      ],
+      "definition": "物体阻塞气道。如果咳嗽持续，不要强迫帮助；如果发生窒息，则打击肩胛间区域并推入腹部（对于儿童和孕妇 - 胸部）。",
+      "source": "第 220n 号命令第 4.2 款",
+      "links": [
+        {
+          "label": "异物",
+          "href": "method.html#m07"
+        }
+      ]
+    },
+    {
+      "id": "priem-geymliha",
+      "term": "海姆立克急救法",
+      "aliases": [
+        "对胃的冲击"
+      ],
+      "definition": "从意识清醒的伤员身上取出异物的方法：用拳头猛烈地推入腹部肋骨下方。对于幼儿和孕妇，可以使用胸部冲击法。",
+      "source": "第 220n 号命令第 4.2 款",
+      "links": [
+        {
+          "label": "异物",
+          "href": "method.html#m07"
+        }
+      ]
+    },
+    {
+      "id": "ozhog",
+      "term": "烧伤",
+      "aliases": [
+        "热烧伤",
+        "化学烧伤"
+      ],
+      "definition": "热、辐射或化学物质对组织造成损害。帮助：停止曝晒，阴凉，用干净、干燥的绷带覆盖，不要打开水泡。",
+      "source": "第 220n 号命令第 6.3 款",
+      "links": [
+        {
+          "label": "烧伤",
+          "href": "method.html#m08"
+        }
+      ]
+    },
+    {
+      "id": "pereohlazhdenie",
+      "term": "低温",
+      "aliases": [
+        "冻疮",
+        "低温"
+      ],
+      "definition": "身体普遍变冷或身体部位冻伤。帮助：盖好衣服，脱掉湿衣服，注意保暖，意识清醒时给予温饮，不要揉搓患处。",
+      "source": "第 220n 号命令第 6.4 款",
+      "links": [
+        {
+          "label": "低温",
+          "href": "method.html#m09"
+        }
+      ]
+    },
+    {
+      "id": "otravlenie",
+      "term": "中毒",
+      "aliases": [
+        "中毒"
+      ],
+      "definition": "将有毒物质摄入体内。帮助：停止流动，提供空气流通，同时保持意识 - 如果需要洗胃，将物质包装保存给医生。",
+      "source": "第 220n 号命令第 6.2 款",
+      "links": [
+        {
+          "label": "中毒",
+          "href": "method.html#m10"
+        }
+      ]
+    },
+    {
+      "id": "utoplenie",
+      "term": "溺水",
+      "aliases": [],
+      "definition": "浸入水中后的状态。帮助首先从水中转移并评估呼吸；如果没有呼吸 - 复苏，如果保留呼吸 - 稳定的侧卧位和保暖。",
+      "source": "第 220n 号命令第 4.1 款",
+      "links": [
+        {
+          "label": "溺水",
+          "href": "method.html#m04"
+        }
+      ]
+    },
+    {
+      "id": "sudorogi",
+      "term": "抽搐发作",
+      "aliases": [
+        "抽搐",
+        "癫痫发作"
+      ],
+      "definition": "肌肉不自主收缩并伴有意识丧失。帮助：确保安全，不要抱住，不要将物体放入口中，发作后-保持稳定的侧卧位并控制呼吸。",
+      "source": "第 220n 号命令第 6.7 款",
+      "links": [
+        {
+          "label": "抽搐",
+          "href": "method.html#m12"
+        }
+      ]
+    },
+    {
+      "id": "travma",
+      "term": "受伤",
+      "aliases": [
+        "损害"
+      ],
+      "definition": "由于外部影响而破坏组织或器官的完整性。帮助取决于类型：止血、固定、胸部伤口封闭包扎。",
+      "source": "第 220n 号命令第 6.5 款",
+      "links": [
+        {
+          "label": "创伤",
+          "href": "method.html#m11"
+        }
+      ]
+    },
+    {
+      "id": "immobilizatsiya",
+      "term": "固定化",
+      "aliases": [
+        "固定"
+      ],
+      "definition": "使用夹板或临时方法固定身体受损部位。在移动伤员之前对骨折和脱臼进行检查。",
+      "source": "第 220n 号命令第 6.6 款",
+      "links": [
+        {
+          "label": "创伤",
+          "href": "method.html#m11"
+        }
+      ]
+    },
+    {
+      "id": "okklyuzionnaya-povyazka",
+      "term": "闭塞敷料",
+      "aliases": [
+        "密封绷带"
+      ],
+      "definition": "紧紧密封胸部伤口以使空气不会进入胸膜腔的绷带。适用于开放性胸部伤口。",
+      "source": "第 220n 号命令第 6.1 款",
+      "links": [
+        {
+          "label": "胸部受伤",
+          "href": "method.html#m11"
+        }
+      ]
+    },
+    {
+      "id": "psihologicheskaya-podderzhka",
+      "term": "心理支持",
+      "aliases": [
+        "心理援助"
+      ],
+      "definition": "与伤员冷静沟通，解释行为，保持联系和信心。包含在活动清单中并在整个援助过程中进行。",
+      "source": "第 220n 号命令第 9 条",
+      "links": [
+        {
+          "label": "心理支持",
+          "href": "method.html#m13"
+        }
+      ]
+    },
+    {
+      "id": "skoraya",
+      "term": "救护车",
+      "aliases": [
+        "救护车",
+        "SMP旅"
+      ],
+      "definition": "拨打 112 或 103 拨打医疗服务。电话会尽早拨打，说明伤员的位置、状况以及采取的措施。",
+      "source": "第 220n 号命令第 9 条",
+      "links": [
+        {
+          "label": "呼叫救护车",
+          "href": "method.html#m01"
+        }
+      ]
+    },
+    {
+      "id": "peredacha",
+      "term": "转移伤员",
+      "aliases": [
+        "转移到大队"
+      ],
+      "definition": "向到达的医务人员提供有关病情、使用止血带的时间、采取的措施和病情变化的信息。完成急救。",
+      "source": "第 220n 号命令第 9 条",
+      "links": [
+        {
+          "label": "转移到大队",
+          "href": "alg.html#node-9"
+        }
+      ]
+    },
+    {
+      "id": "krayynyaya-neobhodimost",
+      "term": "紧急需要",
+      "aliases": [],
+      "definition": "如果无法通过其他方式消除威胁生命和健康的危险，则造成伤害的法律依据是消除该危险。在评估警察的行为时使用。",
+      "source": "俄罗斯联邦刑法第39条；俄罗斯联邦行政违法法典第 2.7 条",
+      "links": [
+        {
+          "label": "法律依据",
+          "href": "method.html#m01"
+        }
+      ]
+    },
+    {
+      "id": "otkaz",
+      "term": "拒绝帮助",
+      "aliases": [
+        "伤员的拒绝"
+      ],
+      "definition": "伤员或其法律代表在援助开始前表达的意愿。帮助不会违背意愿，但呼叫救护车和提供心理支持的义务仍然存在。",
+      "source": "第 220n 号命令第 5 条",
+      "links": [
+        {
+          "label": "第5点",
+          "href": "alg.html#node-5"
+        },
+        {
+          "label": "“拒绝帮助”的情况",
+          "href": "scenarios.html"
+        }
+      ]
+    },
+    {
+      "id": "prioritet-detyam",
+      "term": "儿童优先",
+      "aliases": [
+        "帮助顺序"
+      ],
+      "definition": "如果有两名或两名以上伤员，则根据病情的严重程度确定优先顺序，但优先考虑儿童（未成年人）。",
+      "source": "第 220n 号命令第 8 条",
+      "links": [
+        {
+          "label": "第8条",
+          "href": "alg.html#node-8"
+        }
+      ]
+    },
+    {
+      "id": "specializirovannaya",
+      "term": "专业医疗护理",
+      "aliases": [],
+      "definition": "由专业专家使用特殊设备提供的医疗护理。急救是在收到之前提供的，并且不能替代急救。",
+      "source": "联邦法第 323-FZ 号",
+      "links": [
+        {
+          "label": "第31条FZ-323",
+          "href": "npa.html#fz-323/st-31"
+        }
+      ]
+    }
+  ]
+}

@@ -158,10 +158,10 @@ html[data-theme="dark"] .btn{color:var(--btn-ink)}
 }
 .btn.secondary:hover{box-shadow:var(--v2-shadow-md),inset 0 1px 0 #fff}
 .btn.ghost{
-  --btn-top:transparent;--btn-bottom:transparent;--btn-edge:var(--v2-line-2);--btn-ink:var(--v2-ink-2);
-  box-shadow:none;
+  --btn-top:#5c7aff;--btn-bottom:#6a5cff;--btn-edge:#4423b8;--btn-ink:#ffffff;
+  box-shadow:0 8px 20px -8px rgba(79,109,255,.6),inset 0 1px 0 rgba(255,255,255,.28);
 }
-.btn.ghost:hover{--btn-ink:var(--v2-ink);background:var(--v2-panel-2)}
+.btn.ghost:hover{--btn-ink:#ffffff;filter:brightness(1.06);box-shadow:0 12px 26px -8px rgba(79,109,255,.7),inset 0 1px 0 rgba(255,255,255,.25)}
 /* Приоритет над старым .hero .btn в main.css: hero-кнопки используют общую систему */
 .hero .btn{--btn-top:#5c7aff;--btn-bottom:#6a5cff;--btn-edge:#512fd0;--btn-ink:#ffffff;background-image:linear-gradient(180deg,var(--btn-top),var(--btn-bottom))}
 .hero .btn:hover{filter:brightness(1.05);background-image:linear-gradient(180deg,#5c7aff,#6a5cff)}

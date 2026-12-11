@@ -3,13 +3,13 @@
   "use strict";
 
   var EMAIL = "chem.artemon@yandex.ru";
-  var VERSION = "4.4";
+  var VERSION = "4.5";
 
   function isEn() {
     return document.documentElement.getAttribute("lang") === "en";
   }
   function t(ru, en) {
-    return isEn() ? en : ru;
+    return window.PP && PP.t ? PP.t(ru, en) : ru;
   }
 
   function val(id) {

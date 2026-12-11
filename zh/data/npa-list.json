@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "file": "data/npa-323.json",
+      "title": "2011 年 11 月 21 日联邦法第 323-FZ 号",
+      "short": "第三十一条“急救”",
+      "order": 1
+    },
+    {
+      "file": "data/npa-police.json",
+      "title": "2011 年 2 月 7 日联邦法律第 3-FZ 号“关于警察”",
+      "short": "第十二条、第十四条、第十九条、第二十七条",
+      "order": 2
+    },
+    {
+      "file": "data/npa-220n.json",
+      "title": "俄罗斯卫生部 2024 年 5 月 3 日第 220n 号命令",
+      "short": "程序，附录 1 和 2",
+      "order": 3
+    }
+  ]
+}

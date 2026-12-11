@@ -12,18 +12,25 @@
   var letter = "all";
   var query = "";
 
+  function lang() {
+    return document.documentElement.getAttribute("lang") || "ru";
+  }
   function isEn() {
-    return document.documentElement.getAttribute("lang") === "en";
+    return lang() === "en";
+  }
+  function isZh() {
+    return lang() === "zh";
   }
   function tr(text) {
     if (!window.PP_SETTINGS || typeof window.PP_SETTINGS.translate !== "function") return text;
-    if (!isEn()) return text;
+    if (lang() === "ru") return text;
     return window.PP_SETTINGS.translate(text) || text;
   }
 
   function t_none() {
-    return isEn()
-      ? "No terms match this query. Try another word or choose All."
+    return window.PP && PP.t
+      ? PP.t("По этому запросу терминов нет. Попробуйте другое слово или выберите «Все».",
+             "No terms match this query. Try another word or choose All.")
       : "По этому запросу терминов нет. Попробуйте другое слово или выберите «Все».";
   }
 
@@ -54,8 +61,8 @@
 
   function filtered() {
     return items.filter(function (it) {
-      var first = (isEn() ? tr(it.term) : it.term).charAt(0).toUpperCase();
-      if (letter !== "all" && first !== letter) return false;
+      var first = (lang() !== "ru" ? tr(it.term) : it.term).charAt(0).toUpperCase();
+      if (letter !== "all" && !isZh() && first !== letter) return false;
       if (!query) return true;
       var aliases = (it.aliases || []).join(" ");
       var hay = norm([
@@ -67,7 +74,8 @@
   }
 
   function azLetters() {
-    if (!isEn()) return letters;
+    if (isZh()) return [];
+    if (lang() === "ru") return letters;
     var out = [];
     items.forEach(function (it) {
       var ch = tr(it.term).charAt(0).toUpperCase();
@@ -77,10 +85,15 @@
   }
 
   function renderAz() {
+    if (isZh()) {
+      if (azEl) azEl.hidden = true;
+      return;
+    }
+    if (azEl) azEl.hidden = false;
     var present = {};
     var alpha = azLetters();
     items.forEach(function (it) {
-      var ch = (isEn() ? tr(it.term) : it.term).charAt(0).toUpperCase();
+      var ch = (lang() !== "ru" ? tr(it.term) : it.term).charAt(0).toUpperCase();
       present[ch] = true;
     });
     azEl.innerHTML = '<button type="button" data-l="all" class="' + (letter === "all" ? "is-on" : "") + '">' + (isEn() ? "All" : "Все") + "</button>" +
@@ -104,13 +117,15 @@
           "<h3>" + mark(tr(it.term)) + "</h3>" +
           ((it.aliases && it.aliases.length) ? '<div class="pp-term-alias">' + mark(it.aliases.map(tr).join(" · ")) + "</div>" : "") +
           "<p>" + mark(tr(it.definition)) + "</p>" +
-          (it.source ? '<div class="pp-term-src">' + (isEn() ? "Source: " : "Источник: ") + mark(tr(it.source)) + "</div>" : "") +
+          (it.source ? '<div class="pp-term-src">' + (isZh() ? "来源：" : isEn() ? "Source: " : "Источник: ") + mark(tr(it.source)) + "</div>" : "") +
           (links ? '<div class="pp-term-links">' + links + "</div>" : "") +
           "</article>"
         );
       }).join("");
     }
-    if (countEl) countEl.textContent = (isEn() ? "Showing " + list.length + " of " + items.length : "Показано " + list.length + " из " + items.length);
+    if (countEl) countEl.textContent = isZh()
+      ? "显示 " + list.length + " / " + items.length
+      : (isEn() ? "Showing " + list.length + " of " + items.length : "Показано " + list.length + " из " + items.length);
   }
 
   function render() {

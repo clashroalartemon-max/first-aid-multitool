@@ -210,3 +210,17 @@ html[data-theme="dark"] .scn-review h4 { color: #eef3fb; }
 html[data-theme="dark"] .scn-review-item { background: rgba(255, 255, 255, .05); }
 html[data-theme="dark"] .scn-review-item.ok { background: rgba(35, 211, 191, .12); }
 html[data-theme="dark"] .scn-review-item.no { background: rgba(255, 138, 128, .12); }
+
+/* ---------- Переключатель языка: РУ / EN / 中文 ---------- */
+.pp-controls{display:flex;align-items:center;gap:8px}
+.pp-lang-select{
+  width:auto!important;min-width:58px;height:38px;padding:0 9px;
+  font-size:13px;font-weight:800;letter-spacing:.02em;text-align:center;
+  border-radius:12px;cursor:pointer;appearance:auto;-webkit-appearance:auto;
+  background-image:none;
+}
+.pp-lang-select:focus-visible{outline:2px solid var(--v2-accent);outline-offset:2px}
+
+/* Китайский: алфавитный указатель глоссария не нужен */
+html[lang="zh"] #glossary-az,
+html[lang="zh"] .glossary-az{display:none!important}

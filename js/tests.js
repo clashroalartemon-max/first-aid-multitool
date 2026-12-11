@@ -62,11 +62,8 @@
     listEl.innerHTML = html;
   }
 
-  function isEn() {
-    return document.documentElement.getAttribute("lang") === "en";
-  }
   function t(ru, en) {
-    return isEn() ? en : ru;
+    return window.PP && PP.t ? PP.t(ru, en) : ru;
   }
 
   function shuffle(arr) {

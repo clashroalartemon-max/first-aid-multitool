@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="那人瘫软了，开始滑到地板上。没有呼吸。">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#f1f4fb"/><stop offset="1" stop-color="#e5eaf6"/></linearGradient></defs>
+<rect width="1280" height="720" fill="url(#bg)"/>
+<circle cx="1080" cy="140" r="260" fill="#3d5c94" opacity=".08"/>
+<circle cx="200" cy="640" r="220" fill="#3d5c94" opacity=".06"/>
+<rect x="72" y="72" width="1136" height="576" rx="36" fill="#ffffff" opacity=".7"/>
+<rect x="72" y="72" width="1136" height="576" rx="36" fill="none" stroke="#e1e7f4" stroke-width="1.5"/>
+<g transform="translate(150 250)"><g transform="scale(1.0)" fill="none" stroke="#3d5c94" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M120 40 a40 40 0 1 1 -1 0 z" fill="#fff"/><circle cx="120" cy="80" r="40"/><path d="M120 120 v54 M120 174 l-26 36 M120 174 l26 36"/><path d="M78 132 q42 -22 84 0" stroke="#3d5c94" stroke-width="11"/><circle cx="120" cy="146" r="12" fill="#3d5c94" stroke="none" opacity=".5"/></g></g>
+<text x="470" y="250" font-family="'PT Sans','Segoe UI',Arial,sans-serif" font-size="15" font-weight="bold" fill="#8792a6" letter-spacing="2">第 3 阶段（共 4 阶段）</text>
+<text x="470" y="316" font-family="'PT Sans','Segoe UI',Arial,sans-serif" font-size="42" font-weight="bold" fill="#0f172a">在咖啡馆窒息</text>
+<text x="470" y="372" font-family="'PT Sans','Segoe UI',Arial,sans-serif" font-size="22" fill="#5c6779">咖啡馆·白天</text>
+<rect x="470" y="404" width="150" height="42" rx="21" fill="#3d5c94" opacity=".12"/>
+<text x="545" y="432" font-family="'PT Sans','Segoe UI',Arial,sans-serif" font-size="19" font-weight="bold" fill="#3d5c94" text-anchor="middle">平均的</text>
+<text x="470" y="520" font-family="'PT Sans','Segoe UI',Arial,sans-serif" font-size="21" fill="#3b465a">选择在第一秒内要做什么。</text>
+</svg>
