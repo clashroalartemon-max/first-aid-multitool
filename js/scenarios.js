@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
   "use strict";
 
   function t(ru, en) {
@@ -101,6 +101,13 @@
     return out;
   }
 
+  function stepPhrase(n, total, finished) {
+    var lang = window.PP && PP.getLang ? PP.getLang() : "ru";
+    if (lang === "zh") return "第 " + n + " 阶段，共 " + total + " 阶段" + (finished ? " · 复盘" : "");
+    if (lang === "en") return "Stage " + n + " of " + total + (finished ? " · review" : "");
+    return "Этап " + n + " из " + total + (finished ? " · разбор" : "");
+  }
+
   function stagesWord(n) {
     var tail = n % 100;
     if (tail >= 11 && tail <= 14) return "этапов";
@@ -127,6 +134,28 @@
   function levelClass(level) {
     var code = levelCode(level);
     return code === 3 ? "hard" : code === 2 ? "mid" : "base";
+  }
+
+  function recommendNext(correct, total) {
+    var scn = state.scenario;
+    if (!scn || !state.items.length) return null;
+    var currentLevel = levelCode(scn.level);
+    var pct = total ? correct / total : 0;
+    var targetLevel = pct >= 1 ? Math.min(3, currentLevel + 1) : pct < 0.66 ? Math.max(1, currentLevel - 1) : currentLevel;
+    function pool(filterLevel, sameTopic) {
+      return state.items.filter(function (s) {
+        if (s.id === scn.id) return false;
+        if (s.steps && s.steps.length) return false;
+        if (sameTopic && s.topic !== scn.topic) return false;
+        if (filterLevel && levelCode(s.level) !== targetLevel) return false;
+        return true;
+      });
+    }
+    var list = pool(true, true);
+    if (!list.length) list = pool(false, true);
+    if (!list.length) list = pool(true, false);
+    if (!list.length) list = pool(false, false);
+    return list.length ? list[0] : null;
   }
 
   function matches(s) {
@@ -383,8 +412,7 @@
     box.hidden = false;
     box.innerHTML =
       '<ol class="scn-dots">' + dots + "</ol>" +
-      '<span class="scn-step-label">Этап ' + (idx + 1) + " из " + total +
-      (state.finished ? " · разбор" : "") + "</span>";
+      '<span class="scn-step-label">' + stepPhrase(idx + 1, total, state.finished) + '</span>';
   }
 
   function stepsSummary() {
@@ -470,9 +498,9 @@
 
     if (isChain()) {
       var idx = currentStepNumber();
-      badgeEl.textContent = "Этап " + (idx + 1) + " из " + state.scenario.steps.length;
+      badgeEl.textContent = stepPhrase(idx + 1, state.scenario.steps.length, false);
     } else {
-      badgeEl.textContent = state.finished ? "Разбор решения" : "Ситуация";
+      badgeEl.textContent = state.finished ? t("Разбор решения", "Decision review") : t("Ситуация", "Scenario");
     }
     renderSteps();
     renderMedia(scene.media);
@@ -505,8 +533,7 @@
       html += choicesReview(last);
       if (scene.continues) {
         var nIdx = state.scenario.steps.indexOf(scene.continues);
-        html += '<div class="btn-row"><button class="btn" type="button" id="scn-next">Дальше · этап ' +
-          (nIdx + 1) + " из " + state.scenario.steps.length + "</button>";
+        html += '<div class="btn-row"><button class="btn" type="button" id="scn-next">' + t("Дальше", "Next") + " · " + stepPhrase(nIdx + 1, state.scenario.steps.length, false) + "</button>";
         html += '<button class="btn secondary" type="button" id="scn-back">К списку ситуаций</button></div>';
         choicesEl.innerHTML = html;
         debriefEl.innerHTML = stepsSummary();
@@ -535,6 +562,15 @@
         '<span>' + t("Оценка: ", "Rating: ") + "<b>" + verdictText + "</b></span>" +
         (state.timed ? "<span>Время: <b>" + fmtTime(spent) + "</b></span>" : "") +
         "</div></div>";
+
+      var rec = recommendNext(correctChoices, totalChoices);
+      if (rec) {
+        html += '<div class="pp-card scn-next"><h3>' + t("Следующий шаг", "Next step") + '</h3>' +
+          "<p>" + t("Подобрано по вашему результату: уровень и тема учитывают текущую серию решений.",
+            "Selected from your result: the level and topic take the current decision series into account.") + "</p>" +
+          '<button class="btn" type="button" data-next="' + PP.escapeHtml(rec.id) + '">' +
+          t("Следующая ситуация", "Next scenario") + " · " + PP.escapeHtml(levelName(rec.level)) + "</button></div>";
+      }
 
       html += '<div class="btn-row"><button class="btn" type="button" id="scn-all">Показать все варианты</button>';
       html += '<button class="btn secondary" type="button" id="scn-restart">Начать заново</button>';
@@ -680,6 +716,12 @@
     if (opn) {
       e.preventDefault();
       openScenario(opn.getAttribute("data-open"));
+      return;
+    }
+    var nxt = e.target.closest("[data-next]");
+    if (nxt) {
+      e.preventDefault();
+      openScenario(nxt.getAttribute("data-next"));
       return;
     }
     var c = e.target.closest("[data-choice]");

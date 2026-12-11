@@ -91,12 +91,24 @@
   }
 
   function renderError(el, err) {
-    var hint =
-      location.protocol === "file:"
-        ? "Сайт открыт по протоколу file://. Браузер запрещает странице читать локальные JSON-файлы. Запустите сайт через локальный сервер или разместите его на статическом хостинге. Инструкция — в файле README.md."
-        : "Проверьте, что файл находится на месте и доступен серверу.";
+    var lang = currentLang();
+    var title = lang === "en" ? "Failed to load data." : lang === "zh" ? "无法加载数据。" : "Не удалось загрузить данные.";
+    var hint;
+    if (location.protocol === "file:") {
+      hint = lang === "en"
+        ? "The site is open via file://. The browser blocks reading local JSON files. Start a local server or host the site on a static server. See README.md for instructions."
+        : lang === "zh"
+          ? "网站通过 file:// 打开，浏览器禁止读取本地 JSON 文件。请通过本地服务器打开，或将网站部署到静态托管。说明见 README.md。"
+          : "Сайт открыт по протоколу file://. Браузер запрещает странице читать локальные JSON-файлы. Запустите сайт через локальный сервер или разместите его на статическом хостинге. Инструкция — в файле README.md.";
+    } else {
+      hint = lang === "en"
+        ? "Check that the file exists and is available to the server."
+        : lang === "zh"
+          ? "请检查文件是否存在且服务器可以访问。"
+          : "Проверьте, что файл находится на месте и доступен серверу.";
+    }
     el.innerHTML =
-      '<div class="notice danger"><strong>Не удалось загрузить данные.</strong><p>' +
+      '<div class="notice danger"><strong>' + escapeHtml(title) + "</strong><p>" +
       escapeHtml(err && err.message ? err.message : String(err)) +
       "</p><p>" +
       escapeHtml(hint) +

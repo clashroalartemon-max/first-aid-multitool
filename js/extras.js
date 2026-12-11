@@ -1,4 +1,4 @@
-/* Общие дополнения: меню «Ещё», ссылки в подвале, быстрый отчёт об ошибке. */
+﻿/* Общие дополнения: меню «Ещё», ссылки в подвале, быстрый отчёт об ошибке. */
 (function () {
   "use strict";
 
@@ -72,7 +72,7 @@
       var v = document.createElement("p");
       v.className = "footer-note footer-version";
       v.style.opacity = ".8";
-      v.innerHTML = "Версия 4.6 · декабрь 2026 · <a href=\"about.html#versions\" style=\"color:inherit;text-decoration:underline\">что нового</a>";
+      v.innerHTML = "Версия 4.7 · декабрь 2026 · <a href=\"about.html#versions\" style=\"color:inherit;text-decoration:underline\">что нового</a>";
       footer.appendChild(v);
     }
   }

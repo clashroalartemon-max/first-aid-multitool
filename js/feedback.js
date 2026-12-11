@@ -1,9 +1,9 @@
-/* Обратная связь: письмо на почту, без сервера и сбора данных. */
+﻿/* Обратная связь: письмо на почту, без сервера и сбора данных. */
 (function () {
   "use strict";
 
   var EMAIL = "chem.artemon@yandex.ru";
-  var VERSION = "4.6";
+  var VERSION = "4.7";
 
   function isEn() {
     return document.documentElement.getAttribute("lang") === "en";

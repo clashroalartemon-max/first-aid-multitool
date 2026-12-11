@@ -28,6 +28,7 @@
   }
 
   function t_none() {
+    if (lang() === "zh") return "没有符合该查询的术语。请尝试其他词语或选择“全部”。";
     return window.PP && PP.t
       ? PP.t("По этому запросу терминов нет. Попробуйте другое слово или выберите «Все».",
              "No terms match this query. Try another word or choose All.")
@@ -209,7 +210,7 @@
       var a = document.createElement("a");
       a.href = "glossary.html#g-" + m.id;
       a.className = "pp-term-link";
-      a.title = "Термин в глоссарии";
+      a.title = lang() === "en" ? "Glossary term" : lang() === "zh" ? "术语表词条" : "Термин в глоссарии";
       a.textContent = value;
       frag.appendChild(a);
       if (after) frag.appendChild(document.createTextNode(after));

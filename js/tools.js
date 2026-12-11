@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
   "use strict";
 
   function lang() {
@@ -20,6 +20,8 @@
   var cycles = 0;
   var audioCtx = null;
   var lastCycleNote = 0;
+  var inBreath = false;
+  var breathTimer = null;
 
   var btn = document.getElementById("met-btn");
   var startBtn = document.getElementById("met-start");
@@ -70,10 +72,12 @@
   }
 
   function tick() {
+    if (inBreath) return;
     compressions += 1;
     pulse();
     if (compressions % 30 === 0) {
       cycles += 1;
+      inBreath = true;
       click(880, 0.22, 0.09);
       if (stateEl) stateEl.textContent = L("2 вдоха", "2 breaths", "2 次人工呼吸");
       if (hintEl) hintEl.textContent = L(
@@ -82,7 +86,10 @@
         "第 " + cycles + " 轮：已完成 30 次按压，进行 2 次人工呼吸后继续。"
       );
       renderMet();
-      window.setTimeout(function () {
+      if (breathTimer) window.clearTimeout(breathTimer);
+      breathTimer = window.setTimeout(function () {
+        inBreath = false;
+        breathTimer = null;
         if (metRunning && stateEl) stateEl.textContent = L("Работа", "Running", "运行中");
       }, 2600);
       return;
@@ -95,6 +102,8 @@
   function startMet() {
     if (metRunning) return;
     metRunning = true;
+    inBreath = false;
+    if (breathTimer) { window.clearTimeout(breathTimer); breathTimer = null; }
     if (btn) btn.setAttribute("aria-pressed", "true");
     if (startBtn) startBtn.textContent = L("Пауза", "Pause", "暂停");
     if (stateEl) stateEl.textContent = L("Работа", "Running", "运行中");
@@ -109,6 +118,8 @@
 
   function stopMet() {
     metRunning = false;
+    inBreath = false;
+    if (breathTimer) { window.clearTimeout(breathTimer); breathTimer = null; }
     if (metTimer) window.clearInterval(metTimer);
     metTimer = null;
     if (btn) btn.setAttribute("aria-pressed", "false");

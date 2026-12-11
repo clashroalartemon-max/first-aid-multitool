@@ -136,7 +136,7 @@
   function renderArticle(a) {
     var html = '<article class="article-page">';
     html += '<div class="pp-actions no-print" style="margin-bottom:10px"><button class="btn ghost" type="button" data-print="1">Печать статьи</button></div>';
-    html += "<h1>" + highlight(a.title) + "</h1>";
+    html += "<h2 class=\"article-title\">" + highlight(a.title) + "</h2>";
     html += '<p class="a-lead">' + highlight(a.lead) + "</p>";
     (a.sections || []).forEach(function (s) {
       html += sectionHtml(s);
@@ -173,8 +173,8 @@
       found.forEach(function (a) {
         var full = state.articles[a.id];
         html +=
-          '<article class="article-page" style="margin-bottom:16px"><h1 style="font-size:21px">' +
-          highlight(full.title) + "</h1>";
+          '<article class="article-page" style="margin-bottom:16px"><h2 class="article-title" style="font-size:21px">' +
+          highlight(full.title) + "</h2>";
         html += '<p class="a-lead">' + highlight(full.lead) + "</p>";
         var shown = 0;
         (full.sections || []).forEach(function (s) {

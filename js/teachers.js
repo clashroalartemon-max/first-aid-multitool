@@ -1,4 +1,4 @@
-/* Преподавателю: печать плана и теста с ответами или без. */
+﻿/* Преподавателю: печать плана и теста с ответами или без. */
 (function () {
   "use strict";
 
@@ -65,7 +65,7 @@
     });
 
     var html = '<article class="tp-sheet">';
-    html += "<h1>" + esc(test.title) + "</h1>";
+    html += "<h2 class=\"tp-title\">" + esc(test.title) + "</h2>";
     html += '<p class="tp-sheet-sub">' +
       t("Учебный тест · ", "Training test · ") +
       (withAnswers ? t("с ответами · ", "with answers · ") : t("без ответов · ", "without answers · ")) +

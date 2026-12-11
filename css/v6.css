@@ -224,3 +224,51 @@ html[data-theme="dark"] .scn-review-item.no { background: rgba(255, 138, 128, .1
 /* Китайский: алфавитный указатель глоссария не нужен */
 html[lang="zh"] #glossary-az,
 html[lang="zh"] .glossary-az{display:none!important}
+
+/* Адаптивная рекомендация следующего шага в тренажёре */
+.scn-next{margin:16px 0;padding:16px 18px;border:1px solid var(--v2-line);border-radius:16px;background:var(--v2-panel)}
+.scn-next h3{margin:0 0 6px;font-size:17px;color:var(--v2-ink)}
+.scn-next p{margin:0 0 12px;color:var(--v2-ink-2);font-size:14.5px;line-height:1.55}
+html[data-theme=dark] .scn-next{border-color:#2a3b57}
+
+
+/* Узкая шапка: логотип, меню и переключатели не выходят за экран */
+@media (max-width: 520px){
+  .topbar-inner{gap:6px !important;padding-left:10px !important;padding-right:10px !important}
+  .brand{gap:7px;min-width:0}
+  .brand-mark{width:32px;height:32px;font-size:12.5px;border-radius:9px}
+  .brand-text{max-width:92px;min-width:0}
+  .brand-title{font-size:13.5px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nav-toggle{padding:7px 9px !important;font-size:12.5px !important;flex:0 0 auto}
+  .pp-controls{gap:3px !important;margin-left:auto;flex:0 0 auto}
+  .pp-icon-btn{width:32px !important;height:32px !important;border-radius:9px}
+  .pp-lang-select{width:56px !important;min-width:56px !important;height:32px !important;padding:0 5px !important;font-size:12px}
+}
+@media (max-width: 360px){
+  .brand-text{max-width:72px}
+  .brand-title{font-size:12.5px}
+  .pp-lang-select{width:52px !important;min-width:52px !important}
+}
+
+
+/* Контраст: приглушённый текст и ссылки читаются на светлом и тёмном фоне */
+:root{--v2-muted:#5b6982;--v2-accent:#3f5ce6}
+html[data-theme=dark]{--v2-muted:#a3b0c8;--v2-accent:#9db3ff;--accent:#2f63d9}
+html[data-theme=dark] .step-dot.done,
+html[data-theme=dark] .scn-dot.done{background:#3b5bd9 !important;border-color:#3b5bd9 !important;color:#fff !important}
+
+
+/* Заголовок статьи методички: h2, чтобы на странице был один h1 */
+.article-page .article-title{font-size:27px;margin:0 0 10px;color:var(--v2-ink);line-height:1.24;letter-spacing:-.3px}
+
+
+.tp-sheet .tp-title{font-size:20pt;margin:0 0 4mm;font-weight:700}
+
+
+@media (max-width: 520px){
+  .brand-text{flex:0 0 92px;width:92px}
+}
+@media (max-width: 360px){
+  .brand-text{flex:0 0 72px;width:72px}
+}
+

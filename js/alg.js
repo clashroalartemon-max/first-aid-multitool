@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
   "use strict";
 
   function tr3(ru, en, zh) {
@@ -60,15 +60,15 @@
     html += nodeButton("3", "");
     html +=
       '<div class="branch" style="margin-top:12px">' +
-      '<div class="branch-label">После пункта 3 — ветвление по состоянию пострадавшего</div>' +
+      '<div class="branch-label">' + tr3("После пункта 3 — ветвление по состоянию пострадавшего", "After item 3 — branching by the casualty's condition", "第3项之后——按伤员状态分支") + '</div>' +
       '<div class="branch-cols">' +
-      '<div class="branch-col"><div class="branch-cond yes">Есть сознание и дыхание → пункт 5</div>' +
+      '<div class="branch-col"><div class="branch-cond yes">' + tr3("Есть сознание и дыхание → пункт 5", "Conscious and breathing → item 5", "有意识和呼吸 → 第5项") + '</div>' +
       nodeButton("5", "") +
       "</div>" +
-      '<div class="branch-col"><div class="branch-cond no-life">Нет сознания, нет дыхания → пункт 4.1</div>' +
+      '<div class="branch-col"><div class="branch-cond no-life">' + tr3("Нет сознания, нет дыхания → пункт 4.1", "Unconscious, not breathing → item 4.1", "无意识、无呼吸 → 第4.1项") + '</div>' +
       nodeButton("4.1", "") +
       "</div>" +
-      '<div class="branch-col"><div class="branch-cond no-cons">Нет сознания, есть дыхание → пункт 4.2</div>' +
+      '<div class="branch-col"><div class="branch-cond no-cons">' + tr3("Нет сознания, есть дыхание → пункт 4.2", "Unconscious but breathing → item 4.2", "无意识但有呼吸 → 第4.2项") + '</div>' +
       nodeButton("4.2", "") +
       "</div>" +
       "</div>" +
@@ -76,7 +76,7 @@
       "</div>";
     html += arrow();
     html += nodeButton("6", "");
-    html += '<div class="branch-label" style="margin:10px 0 4px">Подпункты пункта 6 — карточки состояний</div>';
+    html += '<div class="branch-label" style="margin:10px 0 4px">' + tr3("Подпункты пункта 6 — карточки состояний", "Sub-items of item 6 — condition cards", "第6项各分段——状态卡") + '</div>';
     html += '<div class="state-cards">';
     state.data.nodes
       .filter(function (n) {
@@ -100,17 +100,17 @@
 
   function fillPanel(node) {
     var html = "";
-    html += '<h4>Текст Перечня мероприятий</h4>';
+    html +=  '<h4>' + tr3("Текст Перечня мероприятий", "Text of the list of measures", "措施清单文本") + '</h4>';
     html += '<p class="legal-text">' + PP.escapeHtml(node.full) + "</p>";
     if (node.how && node.how.length) {
-      html += "<h4>Как выполнять</h4><ul>";
+      html += tr3("<h4>Как выполнять</h4><ul>", "<h4>How to perform</h4><ul>", "<h4>如何操作</h4><ul>");
       node.how.forEach(function (h) {
         html += "<li>" + PP.escapeHtml(h) + "</li>";
       });
       html += "</ul>";
     }
     if (node.cards && node.cards.length) {
-      html += "<h4>Подпункты</h4><div class=\"btn-row\">";
+      html += tr3("<h4>Подпункты</h4><div class=\"btn-row\">", "<h4>Sub-items</h4><div class=\"btn-row\">", "<h4>子项</h4><div class=\"btn-row\">");
       node.cards.forEach(function (c) {
         var n = state.nodes[c];
         if (n) {
@@ -122,14 +122,14 @@
       html += "</div>";
     }
     html +=
-      '<p style="margin-top:14px;font-size:13.5px;color:var(--muted)">Источник: Приложение № 2 к Порядку оказания первой помощи (приказ Минздрава России от 03.05.2024 № 220н). <a href="npa.html#prikaz-220n/poryadok">Порядок и приложения</a></p>';
+      '<p style="margin-top:14px;font-size:13.5px;color:var(--muted)">' + tr3("Источник: Приложение № 2 к Порядку оказания первой помощи (приказ Минздрава России от 03.05.2024 № 220н).", "Source: Appendix No. 2 to the First Aid Procedure (Order of the Russian Ministry of Health No. 220n of 03.05.2024).", "来源：俄罗斯联邦卫生部2024年5月3日第220н号命令批准的《急救程序》附件2。") + ' <a href="npa.html#prikaz-220n/poryadok">' + tr3("Порядок и приложения", "Procedure and appendices", "程序及附件") + '</a></p>';
     return html;
   }
 
   function openNode(id, panel, titleEl, bodyEl) {
     var n = state.nodes[id];
     if (!n) return;
-    titleEl.textContent = "Пункт " + n.num + ". " + n.short;
+    titleEl.textContent = tr3("Пункт ", "Item ", "第 ") + n.num + tr3(". ", ". ", " 项。") + n.short;
     bodyEl.innerHTML = fillPanel(n);
     panel.hidden = false;
     panel.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -184,7 +184,7 @@
 
     var hist = "";
     if (state.history.length) {
-      hist = '<div class="step-history"><strong>Пройденный путь</strong><ol>';
+      hist = '<div class="step-history"><strong>' + tr3("Пройденный путь", "Path taken", "已走过路径") + '</strong><ol>';
       state.history.forEach(function (h) {
         hist += "<li>" + PP.escapeHtml(h.title) + " — " + PP.escapeHtml(h.answer) + "</li>";
       });
@@ -201,17 +201,17 @@
 
     if (a.note) {
       stepExtra.innerHTML =
-        '<div class="step-note"><strong>Важно.</strong> ' + PP.escapeHtml(a.note) + "</div>" +
+        '<div class="step-note"><strong>' + tr3("Важно.", "Important.", "重要。") + '</strong> ' + PP.escapeHtml(a.note) + "</div>" +
         stepExtra.innerHTML;
     }
 
     if (a.end) {
       stepCard.innerHTML =
-        '<div class="step-node">Алгоритм завершен</div>' +
-        "<h3>Действия завершены</h3>" +
+        '<div class="step-node">' + tr3("Алгоритм завершен", "Algorithm complete", "算法已完成") + '</div>' +
+        tr3("<h3>Действия завершены</h3>", "<h3>Actions completed</h3>", "<h3>操作已完成</h3>") +
         '<div class="step-done"><p style="margin-top:0"><strong>' + PP.escapeHtml(a.label) + "</strong></p><p>" +
         PP.escapeHtml(a.end) + "</p></div>";
-      var hist = '<div class="step-history"><strong>Пройденный путь</strong><ol>';
+      var hist = '<div class="step-history"><strong>' + tr3("Пройденный путь", "Path taken", "已走过路径") + '</strong><ol>';
       state.history.forEach(function (h) {
         hist += "<li>" + PP.escapeHtml(h.title) + " — " + PP.escapeHtml(h.answer) + "</li>";
       });

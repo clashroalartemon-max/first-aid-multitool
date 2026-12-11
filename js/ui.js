@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
   "use strict";
 
   var reduce =
@@ -71,35 +71,48 @@
 
   /* ---------- Командная палитра ---------- */
 
+  function pg(ru, en, zh, href) {
+    return { ru: ru.split("|"), en: en.split("|"), zh: zh.split("|"), href: href };
+  }
+
   var PAGES = [
-    { title: "Главная", text: "справочник обязанности сотрудника", href: "index.html" },
-    { title: "Нормативные правовые акты", text: "статьи законы приказ 220н", href: "npa.html" },
-    { title: "Алгоритм первой помощи", text: "схема шаги пошаговый режим", href: "alg.html" },
-    { title: "Методичка", text: "статьи кровотечения слр ожоги", href: "method.html" },
-    { title: "Проверь себя", text: "тесты вопросы результат", href: "tests.html" },
-    { title: "Ситуации", text: "сценарии решения разбор", href: "scenarios.html" },
-    { title: "Инструменты", text: "метроном таймер жгута чек-лист", href: "tools.html" },
-    { title: "Поиск по сайту", text: "найти термин", href: "search.html" },
-    { title: "Метроном СЛР", text: "темп 110 компрессии цикл 30:2", href: "tools.html#main" },
-    { title: "Таймер жгута", text: "время наложения кровотечение", href: "tools.html#main" },
-    { title: "Чек-лист выезда", text: "последовательность мероприятий", href: "tools.html#main" },
-    { title: "Как пользоваться", text: "карта разделов режимы горячие клавиши офлайн", href: "guide.html" },
-    { title: "Глоссарий", text: "термины определения первая помощь жгут слр", href: "glossary.html" },
-    { title: "Вопросы и ответы", text: "частые вопросы сохранение актуальность норм", href: "faq.html" },
-    { title: "Преподавателю", text: "планы занятий критерии печать теста с ключом", href: "teachers.html" },
-    { title: "Мой прогресс", text: "баллы уровни достижения", href: "progress.html" },
-    { title: "Обратная связь", text: "ошибка предложение вопрос отзыв", href: "feedback.html" },
-    { title: "О ресурсе", text: "паспорт ресурса безопасность версии", href: "about.html" }
+    pg("Главная|справочник обязанности сотрудника", "Home|officer duties reference", "首页|参考资料 警察职责", "index.html"),
+    pg("Нормативные правовые акты|статьи законы приказ 220н", "Legal acts|articles laws order 220n", "规范性法律文件|条款 法律 第220n号命令", "npa.html"),
+    pg("Алгоритм первой помощи|схема шаги пошаговый режим", "First aid algorithm|scheme steps step-by-step mode", "急救流程|流程图 步骤 分步模式", "alg.html"),
+    pg("Методичка|статьи кровотечения слр ожоги", "Study guide|articles bleeding CPR burns", "教学材料|文章 出血 心肺复苏 烧伤", "method.html"),
+    pg("Проверь себя|тесты вопросы результат", "Test yourself|tests questions result", "自我检测|测试 问题 结果", "tests.html"),
+    pg("Ситуации|сценарии решения разбор", "Scenarios|scenarios decisions review", "情景演练|情景 决策 分析", "scenarios.html"),
+    pg("Инструменты|метроном таймер жгута чек-лист", "Tools|metronome tourniquet timer checklist", "工具|节拍器 止血带计时器 清单", "tools.html"),
+    pg("Поиск по сайту|найти термин", "Site search|find a term", "站内搜索|查找术语", "search.html"),
+    pg("Метроном СЛР|темп 110 компрессии цикл 30:2", "CPR metronome|rate 110 compressions cycle 30:2", "心肺复苏节拍器|频率110 按压 30:2循环", "tools.html#main"),
+    pg("Таймер жгута|время наложения кровотечение", "Tourniquet timer|application time bleeding", "止血带计时器|绑扎时间 出血", "tools.html#main"),
+    pg("Чек-лист выезда|последовательность мероприятий", "Departure checklist|sequence of actions", "出警清单|措施顺序", "tools.html#main"),
+    pg("Как пользоваться|карта разделов режимы горячие клавиши офлайн", "How to use|site map modes hotkeys offline", "使用说明|栏目地图 模式 快捷键 离线", "guide.html"),
+    pg("Глоссарий|термины определения первая помощь жгут слр", "Glossary|terms definitions first aid tourniquet CPR", "术语表|术语 定义 急救 止血带 心肺复苏", "glossary.html"),
+    pg("Вопросы и ответы|частые вопросы сохранение актуальность норм", "FAQ|common questions saving current rules", "问答|常见问题 保存 规范时效", "faq.html"),
+    pg("Преподавателю|планы занятий критерии печать теста с ключом", "For teachers|lesson plans criteria printable test with key", "教师专区|课程计划 评价标准 打印测试含答案", "teachers.html"),
+    pg("Мой прогресс|баллы уровни достижения", "My progress|points levels achievements", "我的进度|积分 等级 成就", "progress.html"),
+    pg("Обратная связь|ошибка предложение вопрос отзыв", "Feedback|error suggestion question review", "反馈|错误 建议 问题 评价", "feedback.html"),
+    pg("О ресурсе|паспорт ресурса безопасность версии", "About|resource passport security versions", "关于本站|资源说明 安全 版本", "about.html")
 
   ];
 
   var index = null;
   var loading = null;
 
+  function uiLabel(ru, en, zh) {
+    var l = window.PP && PP.getLang ? PP.getLang() : "ru";
+    return l === "zh" ? zh : l === "en" ? en : ru;
+  }
+
   function buildIndex() {
     if (index) return Promise.resolve(index);
     if (loading) return loading;
-    var items = PAGES.slice();
+    var lang = window.PP && PP.getLang ? PP.getLang() : "ru";
+    var items = PAGES.map(function (p) {
+      var pair = p[lang] || p.ru;
+      return { title: pair[0], text: pair[1], href: p.href };
+    });
 
     loading = Promise.all([
       PP.loadJson("data/npa-list.json"),
@@ -120,14 +133,14 @@
           items.push({ title: a.title, text: a.lead || "", href: "method.html#" + a.id });
         });
         res[2].tests.forEach(function (t) {
-          items.push({ title: "Тест: " + t.title, text: t.description || "", href: "tests.html" });
+          items.push({ title: uiLabel("Тест: ", "Test: ", "测试：") + t.title, text: t.description || "", href: "tests.html" });
         });
         res[3].items.forEach(function (s) {
-          items.push({ title: "Ситуация: " + s.title, text: s.description || "", href: "scenarios.html" });
+          items.push({ title: uiLabel("Ситуация: ", "Scenario: ", "情景：") + s.title, text: s.description || "", href: "scenarios.html" });
         });
         res[4].nodes.forEach(function (n) {
           items.push({
-            title: "Пункт " + n.num + ". " + n.short,
+            title: uiLabel("Пункт ", "Item ", "第 ") + n.num + uiLabel("", "", " 项") + ". " + n.short,
             text: (n.how || []).join(" "),
             href: "alg.html#node-" + n.id
           });

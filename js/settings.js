@@ -1,4 +1,4 @@
-/* Настройки: тема и язык. Работает на всех страницах. */
+﻿/* Настройки: тема и язык. Работает на всех страницах. */
 (function () {
   "use strict";
 
@@ -13,6 +13,7 @@
     "Источники и связанные разделы": "Sources and related sections",
     "4.5 от 11 декабря 2026 года": "4.5 as of 11 December 2026",
     "4.6 от 11 декабря 2026 года": "4.6 as of 11 December 2026",
+    "Версия 4.7 · декабрь 2026 ·": "Version 4.7 · December 2026 ·",
     "Версия 4.6 · декабрь 2026 ·": "Version 4.6 · December 2026 ·",
     "Полный аудит: фильтры уровней в трёх языках, локализация динамических строк, CSP, ленивая загрузка словарей, права APK, исправление формы опроса": "Full audit: level filters in three languages, localisation of dynamic strings, CSP, lazy loading of dictionaries, APK permissions, survey form fix",
     "Версия 4.5 · декабрь 2026 ·": "Version 4.5 · December 2026 ·",
@@ -1190,7 +1191,12 @@
     var btns = document.querySelectorAll("[data-theme-btn]");
     for (var i = 0; i < btns.length; i++) {
       var b = btns[i];
-      b.setAttribute("aria-label", cur === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      var themeLang = getLang();
+      var themeLabel = cur === "dark"
+        ? (themeLang === "zh" ? "切换到浅色主题" : themeLang === "en" ? "Switch to light theme" : "Светлая тема")
+        : (themeLang === "zh" ? "切换到深色主题" : themeLang === "en" ? "Switch to dark theme" : "Тёмная тема");
+      b.setAttribute("aria-label", themeLabel);
+      b.title = themeLang === "zh" ? "主题" : themeLang === "en" ? "Theme" : "Тема";
       b.innerHTML =
         cur === "dark"
           ? '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>'
@@ -1590,7 +1596,7 @@
     var langBtns = document.querySelectorAll("[data-lang-select]");
     for (var j = 0; j < langBtns.length; j++) {
       langBtns[j].value = lang;
-      langBtns[j].setAttribute("aria-label", "Language: " + (lang === "ru" ? "Русский" : lang === "en" ? "English" : "中文"));
+      langBtns[j].setAttribute("aria-label", (lang === "zh" ? "语言：" : lang === "en" ? "Language: " : "Язык: ") + (lang === "ru" ? "Русский" : lang === "en" ? "English" : "中文"));
     }
   }
 
@@ -1605,8 +1611,8 @@
     themeBtn.type = "button";
     themeBtn.className = "pp-icon-btn";
     themeBtn.setAttribute("data-theme-btn", "1");
-    themeBtn.setAttribute("aria-label", "Dark theme");
-    themeBtn.title = "Theme";
+    themeBtn.setAttribute("aria-label", "Тёмная тема");
+    themeBtn.title = "Тема / Theme / 主题";
     themeBtn.addEventListener("click", function () {
       var t = getTheme();
       var next = t === "dark" ? "light" : "dark";
@@ -1618,7 +1624,7 @@
     var langBtn = document.createElement("select");
     langBtn.className = "pp-icon-btn pp-lang pp-lang-select";
     langBtn.setAttribute("data-lang-select", "1");
-    langBtn.setAttribute("aria-label", "Language");
+    langBtn.setAttribute("aria-label", "Язык");
     langBtn.title = "Language / Язык / 语言";
     [["ru", "РУ"], ["en", "EN"], ["zh", "中文"]].forEach(function (pair) {
       var opt = document.createElement("option");
@@ -1671,7 +1677,7 @@
       return;
     }
     var el = document.createElement("script");
-    el.src = "js/i18n-zh.js" + (location.protocol === "file:" ? "" : "?v=9.4");
+    el.src = "js/i18n-zh.js" + (location.protocol === "file:" ? "" : "?v=9.10");
     el.setAttribute("data-i18n-zh", "1");
     el.onload = function () { AUTO_ZH = window.PP_I18N_ZH || {}; done(); };
     el.onerror = done;
@@ -1694,7 +1700,7 @@
       return;
     }
     var el = document.createElement("script");
-    el.src = "js/i18n.js" + (location.protocol === "file:" ? "" : "?v=8.2");
+    el.src = "js/i18n.js" + (location.protocol === "file:" ? "" : "?v=9.10");
     el.setAttribute("data-i18n-en", "1");
     el.onload = function () { AUTO = window.PP_I18N || {}; done(); };
     el.onerror = done;
