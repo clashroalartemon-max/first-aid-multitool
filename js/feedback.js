@@ -3,7 +3,7 @@
   "use strict";
 
   var EMAIL = "chem.artemon@yandex.ru";
-  var VERSION = "4.3";
+  var VERSION = "4.4";
 
   function isEn() {
     return document.documentElement.getAttribute("lang") === "en";
