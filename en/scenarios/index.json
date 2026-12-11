@@ -5,7 +5,7 @@
       "file": "bank.json#s001",
       "title": "Refusal of help",
       "description": "A conscious man lies near the curb after falling from his bicycle. On offer to help...",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "pravo",
       "thumb": "scenarios/media/s001-cover.svg"
     },
@@ -14,7 +14,7 @@
       "file": "bank.json#s002",
       "title": "Two victims",
       "description": "After hitting pedestrians, there are two people on the spot: an unconscious adult and a teenager who...",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "pravo",
       "thumb": "scenarios/media/s002-cover.svg"
     },
@@ -23,7 +23,7 @@
       "file": "bank.json#s003",
       "title": "After using force",
       "description": "The detainee resisted and a technique was used. He has a bruise on his head and a bloody nose, he...",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "pravo",
       "thumb": "scenarios/media/s003-cover.svg"
     },
@@ -32,7 +32,7 @@
       "file": "bank.json#s004",
       "title": "Off-duty assistance",
       "description": "An employee on vacation sees a man fall outside a store and not get up. There are no people nearby.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "pravo",
       "thumb": "scenarios/media/s004-cover.svg"
     },
@@ -41,7 +41,7 @@
       "file": "bank.json#s005",
       "title": "Please give me a pill",
       "description": "An elderly man complains of chest pain and asks for “something from the heart” from the first aid kit.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "pravo",
       "thumb": "scenarios/media/s005-cover.svg"
     },
@@ -50,7 +50,7 @@
       "file": "bank.json#s006",
       "title": "Unconscious, without documents",
       "description": "A man lies unconscious on the path. There are no documents, witnesses say that he “just...",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "pravo",
       "thumb": "scenarios/media/s006-cover.svg"
     },
@@ -59,7 +59,7 @@
       "file": "bank.json#s007",
       "title": "Refusal and documents",
       "description": "A woman with a cut on her eyebrow refuses help and asks “not to formalize anything.”",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "pravo",
       "thumb": "scenarios/media/s007-cover.svg"
     },
@@ -68,7 +68,7 @@
       "file": "bank.json#s008",
       "title": "Witness against aid",
       "description": "The man pulled the child out of the water, the child was unconscious. An eyewitness shouts: “Don’t touch, you’re not...",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "pravo",
       "thumb": "scenarios/media/s008-cover.svg"
     },
@@ -77,7 +77,7 @@
       "file": "bank.json#s009",
       "title": "Assistance during arrest",
       "description": "The detainee complains of pain in his arm after bending behind his back, the arm is swollen, movements...",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "pravo",
       "thumb": "scenarios/media/s009-cover.svg"
     },
@@ -86,7 +86,7 @@
       "file": "bank.json#s010",
       "title": "Transfer to the brigade",
       "description": "The ambulance team has arrived. The employee contained the bleeding with a pressure bandage.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "pravo",
       "thumb": "scenarios/media/s010-cover.svg"
     },
@@ -95,7 +95,7 @@
       "file": "bank.json#s011",
       "title": "Accident on the highway",
       "description": "The car crashed into a bump stop, the driver was conscious. The second row is not blocked, cars are moving...",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "safety",
       "thumb": "scenarios/media/s011-cover.svg"
     },
@@ -104,7 +104,7 @@
       "file": "bank.json#s012",
       "title": "Wire on the ground",
       "description": "A broken wire lies on the wet asphalt, next to an unconscious man. Passers-by are reaching out...",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "safety",
       "thumb": "scenarios/media/s012-cover.svg"
     },
@@ -113,7 +113,7 @@
       "file": "bank.json#s013",
       "title": "Smoke in the entrance",
       "description": "There is heavy smoke in the stairwell, and screams can be heard from the apartment on the fifth floor.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "safety",
       "thumb": "scenarios/media/s013-cover.svg"
     },
@@ -122,7 +122,7 @@
       "file": "bank.json#s014",
       "title": "Gas in the basement",
       "description": "You can smell gas in the basement, and a man is lying against the wall. Nearby is a light switch.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "safety",
       "thumb": "scenarios/media/s014-cover.svg"
     },
@@ -131,7 +131,7 @@
       "file": "bank.json#s015",
       "title": "Crowd around the victim",
       "description": "A man fell in the square, about thirty people gathered around, someone was filming…",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "safety",
       "thumb": "scenarios/media/s015-cover.svg"
     },
@@ -140,7 +140,7 @@
       "file": "bank.json#s016",
       "title": "Blood on my hands",
       "description": "The victim is bleeding heavily from a wound on his leg, there are no gloves at hand, time is running out.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "safety",
       "thumb": "scenarios/media/s016-cover.svg"
     },
@@ -149,7 +149,7 @@
       "file": "bank.json#s017",
       "title": "Dog near the body",
       "description": "The man lies motionless, a large dog growls nearby and does not let him near.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "safety",
       "thumb": "scenarios/media/s017-cover.svg"
     },
@@ -158,7 +158,7 @@
       "file": "bank.json#s018",
       "title": "Car on the edge",
       "description": "The car is standing on the edge of the slope, the driver is unconscious inside, the door is jammed.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "safety",
       "thumb": "scenarios/media/s018-cover.svg"
     },
@@ -167,7 +167,7 @@
       "file": "bank.json#s019",
       "title": "The fragments are in place",
       "description": "Glass display cases have shattered in the sales area, the seller lies among the fragments and holds on...",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "safety",
       "thumb": "scenarios/media/s019-cover.svg"
     },
@@ -176,7 +176,7 @@
       "file": "bank.json#s020",
       "title": "Night roadside",
       "description": "A pedestrian is hit and killed on the side of a country road. The headlights of oncoming cars are blinding.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "safety",
       "thumb": "scenarios/media/s020-cover.svg"
     },
@@ -185,7 +185,7 @@
       "file": "bank.json#s021",
       "title": "First call",
       "description": "The man is unconscious, breathing is preserved. You need to call an ambulance and not waste time.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "call",
       "thumb": "scenarios/media/s021-cover.svg"
     },
@@ -194,7 +194,7 @@
       "file": "bank.json#s022",
       "title": "No connection",
       "description": "In the forest, the victim has an open fracture of the tibia; there is no network on the phone.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "call",
       "thumb": "scenarios/media/s022-cover.svg"
     },
@@ -203,7 +203,7 @@
       "file": "bank.json#s023",
       "title": "What to tell the dispatcher",
       "description": "The dispatcher asks what happened and what the condition is.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "call",
       "thumb": "scenarios/media/s023-cover.svg"
     },
@@ -212,7 +212,7 @@
       "file": "bank.json#s024",
       "title": "Guide for the brigade",
       "description": "The place is a long warehouse building, the house number is not visible, the territory is large.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "call",
       "thumb": "scenarios/media/s024-cover.svg"
     },
@@ -221,7 +221,7 @@
       "file": "bank.json#s025",
       "title": "Dispatcher gives instructions",
       "description": "The dispatcher offers to stay on the line and dictate the procedure for resuscitation.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "call",
       "thumb": "scenarios/media/s025-cover.svg"
     },
@@ -230,7 +230,7 @@
       "file": "bank.json#s026",
       "title": "What to tell the team",
       "description": "The team arrived, the victim had a tourniquet on his thigh, applied twenty minutes ago.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "call",
       "thumb": "scenarios/media/s026-cover.svg"
     },
@@ -239,7 +239,7 @@
       "file": "bank.json#s027",
       "title": "Two victims, one phone",
       "description": "There are two victims at the scene: one is unconscious, the second is moaning and asking for help. Telephone…",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "call",
       "thumb": "scenarios/media/s027-cover.svg"
     },
@@ -248,7 +248,7 @@
       "file": "bank.json#s028",
       "title": "Child without breathing",
       "description": "A child of about five years does not breathe after a fall. There is one adult nearby - you.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "call",
       "thumb": "scenarios/media/s028-cover.svg"
     },
@@ -257,7 +257,7 @@
       "file": "bank.json#s029",
       "title": "Your own car to the hospital",
       "description": "The victim has stomach pain after the blow, he asks “to give him a lift to the hospital, it’s nearby.”",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "call",
       "thumb": "scenarios/media/s029-cover.svg"
     },
@@ -266,7 +266,7 @@
       "file": "bank.json#s030",
       "title": "Observation before arrival",
       "description": "The ambulance is on the way, the elderly woman is weak and pale, she is conscious.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "call",
       "thumb": "scenarios/media/s030-cover.svg"
     },
@@ -275,7 +275,7 @@
       "file": "bank.json#s031",
       "title": "Forearm wound",
       "description": "A man cuts his forearm with glass, blood streams out, he turns pale.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "bleed",
       "thumb": "scenarios/media/s031-cover.svg"
     },
@@ -284,7 +284,7 @@
       "file": "bank.json#s032",
       "title": "When is a tourniquet needed?",
       "description": "The worker's shin is crushed, the bleeding is severe, the pressure bandage is soaked through.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "bleed",
       "thumb": "scenarios/media/s032-cover.svg"
     },
@@ -293,7 +293,7 @@
       "file": "bank.json#s033",
       "title": "Tourniquet time",
       "description": "The tourniquet was applied ten minutes ago, the victim asks when it will be removed.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "bleed",
       "thumb": "scenarios/media/s033-cover.svg"
     },
@@ -302,7 +302,7 @@
       "file": "bank.json#s034",
       "title": "Venous bleeding",
       "description": "The man injured his shin with an axe, the blood is dark and flows out smoothly, without a stream.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "bleed",
       "thumb": "scenarios/media/s034-cover.svg"
     },
@@ -311,7 +311,7 @@
       "file": "bank.json#s035",
       "title": "Bleeding from the nose",
       "description": "The teenager has been sitting with his head thrown back, his nose bleeding for five minutes.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "bleed",
       "thumb": "scenarios/media/s035-cover.svg"
     },
@@ -320,7 +320,7 @@
       "file": "bank.json#s036",
       "title": "Traumatic amputation",
       "description": "The worker’s hand was torn off, the bleeding was severe, he was conscious, and the severed one lay nearby...",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "bleed",
       "thumb": "scenarios/media/s036-cover.svg"
     },
@@ -329,7 +329,7 @@
       "file": "bank.json#s037",
       "title": "Shrapnel in the wound",
       "description": "The passenger has a large piece of glass sticking out of his thigh, with blood around it.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "bleed",
       "thumb": "scenarios/media/s037-cover.svg"
     },
@@ -338,7 +338,7 @@
       "file": "bank.json#s038",
       "title": "Punch to the stomach",
       "description": "The man was hit in the stomach, complains of weakness, the skin is pale and sticky, blood is coming out...",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "bleed",
       "thumb": "scenarios/media/s038-cover.svg"
     },
@@ -347,7 +347,7 @@
       "file": "bank.json#s039",
       "title": "Thigh wound",
       "description": "The man fell on a metal pin, there was a wound on his thigh, the blood was flowing heavily, but not in a stream.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "bleed",
       "thumb": "scenarios/media/s039-cover.svg"
     },
@@ -356,7 +356,7 @@
       "file": "bank.json#s040",
       "title": "Tourniquet over clothing",
       "description": "The victim is wearing a jacket and is bleeding heavily from his shoulder; there is no time to undress.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "bleed",
       "thumb": "scenarios/media/s040-cover.svg"
     },
@@ -365,7 +365,7 @@
       "file": "bank.json#s041",
       "title": "Blood doesn't clot",
       "description": "An elderly man takes anticoagulants; after a fall, there is no bleeding from a head wound...",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "bleed",
       "thumb": "scenarios/media/s041-cover.svg"
     },
@@ -374,7 +374,7 @@
       "file": "bank.json#s042",
       "title": "Neck wound",
       "description": "The man has an incised wound on the side of his neck, and the blood flows in spurts.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "bleed",
       "thumb": "scenarios/media/s042-cover.svg"
     },
@@ -383,7 +383,7 @@
       "file": "bank.json#s043",
       "title": "Breath test",
       "description": "The man lies unconscious and does not respond to calls.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "cpr",
       "thumb": "scenarios/media/s043-cover.svg"
     },
@@ -392,7 +392,7 @@
       "file": "bank.json#s044",
       "title": "Compression tempo",
       "description": "Resuscitation has begun, the second rescuer asks how often to apply pressure.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "cpr",
       "thumb": "scenarios/media/s044-cover.svg"
     },
@@ -401,7 +401,7 @@
       "file": "bank.json#s045",
       "title": "Hand position",
       "description": "A man fell during training and was not breathing. We need to start compressions.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "cpr",
       "thumb": "scenarios/media/s045-cover.svg"
     },
@@ -410,7 +410,7 @@
       "file": "bank.json#s046",
       "title": "Full amplitude",
       "description": "The rescuer presses quickly, but the chest hardly moves.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "cpr",
       "thumb": "scenarios/media/s046-cover.svg"
     },
@@ -419,7 +419,7 @@
       "file": "bank.json#s047",
       "title": "Change of rescuers",
       "description": "Resuscitation has been going on for several minutes, the rescuer is exhausted, the compressions have become weaker.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "cpr",
       "thumb": "scenarios/media/s047-cover.svg"
     },
@@ -428,7 +428,7 @@
       "file": "bank.json#s048",
       "title": "First launch of the AED",
       "description": "An automated external defibrillator is brought in and resuscitation continues.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "cpr",
       "thumb": "scenarios/media/s048-cover.svg"
     },
@@ -437,7 +437,7 @@
       "file": "bank.json#s049",
       "title": "Wet breasts",
       "description": "The man was pulled out of the water, he is not breathing. The chest is wet.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "cpr",
       "thumb": "scenarios/media/s049-cover.svg"
     },
@@ -446,7 +446,7 @@
       "file": "bank.json#s050",
       "title": "Patch and pacemaker",
       "description": "The victim has a medicinal patch on his chest; according to neighbors, there is a pacemaker.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "cpr",
       "thumb": "scenarios/media/s050-cover.svg"
     },
@@ -455,7 +455,7 @@
       "file": "bank.json#s051",
       "title": "Signs of life",
       "description": "During the compressions, the victim groaned and began to breathe.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "cpr",
       "thumb": "scenarios/media/s051-cover.svg"
     },
@@ -464,7 +464,7 @@
       "file": "bank.json#s052",
       "title": "When to stop",
       "description": "Resuscitation takes twenty minutes, there are no signs of life, a team has arrived.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "cpr",
       "thumb": "scenarios/media/s052-cover.svg"
     },
@@ -473,7 +473,7 @@
       "file": "bank.json#s053",
       "title": "Soft bed",
       "description": "The victim lies on a soft bed, the compressions “go” into the mattress.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "cpr",
       "thumb": "scenarios/media/s053-cover.svg"
     },
@@ -482,7 +482,7 @@
       "file": "bank.json#s054",
       "title": "Resuscitation of a child",
       "description": "A seven-year-old child is not breathing after falling from a height.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "cpr",
       "thumb": "scenarios/media/s054-cover.svg"
     },
@@ -491,7 +491,7 @@
       "file": "bank.json#s055",
       "title": "Severe cough",
       "description": "The man is choking, coughing loudly and forcefully, and can speak in short words.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "choke",
       "thumb": "scenarios/media/s055-cover.svg"
     },
@@ -500,7 +500,7 @@
       "file": "bank.json#s056",
       "title": "Can't cough or talk",
       "description": "The woman is holding her throat, her face is red, there is no cough, there is no sound.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "choke",
       "thumb": "scenarios/media/s056-cover.svg"
     },
@@ -509,7 +509,7 @@
       "file": "bank.json#s057",
       "title": "Pregnant",
       "description": "A woman in late pregnancy has choked and cannot cough.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "choke",
       "thumb": "scenarios/media/s057-cover.svg"
     },
@@ -518,7 +518,7 @@
       "file": "bank.json#s058",
       "title": "Child three years old",
       "description": "The boy choked on candy, cried silently, and had no cough.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "choke",
       "thumb": "scenarios/media/s058-cover.svg"
     },
@@ -527,7 +527,7 @@
       "file": "bank.json#s059",
       "title": "Baby",
       "description": "A child under one year old choked, does not make sounds, and his lips turn blue.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "choke",
       "thumb": "scenarios/media/s059-cover.svg"
     },
@@ -536,7 +536,7 @@
       "file": "bank.json#s060",
       "title": "Lost consciousness",
       "description": "After several pushes, the man went limp and fell, there was no breathing.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "choke",
       "thumb": "scenarios/media/s060-cover.svg"
     },
@@ -545,7 +545,7 @@
       "file": "bank.json#s061",
       "title": "Foreign body visible",
       "description": "An elderly man choked on a pill, the edge of an object is visible in his mouth, he is conscious.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "choke",
       "thumb": "scenarios/media/s061-cover.svg"
     },
@@ -554,7 +554,7 @@
       "file": "bank.json#s062",
       "title": "Shy",
       "description": "The teenager choked, coughed, but shrugged it off and did not want anyone to approach him.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "choke",
       "thumb": "scenarios/media/s062-cover.svg"
     },
@@ -563,7 +563,7 @@
       "file": "bank.json#s063",
       "title": "Tibia fracture",
       "description": "The man fell on the ice, his lower leg was deformed and he could not support himself.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "trauma",
       "thumb": "scenarios/media/s063-cover.svg"
     },
@@ -572,7 +572,7 @@
       "file": "bank.json#s064",
       "title": "Hip fracture",
       "description": "The worker fell from a height, the hip was deformed, the leg was turned outward, the pain was severe.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "trauma",
       "thumb": "scenarios/media/s064-cover.svg"
     },
@@ -581,7 +581,7 @@
       "file": "bank.json#s065",
       "title": "Hit to the head",
       "description": "The man hit his head, he is conscious, but does not remember what happened.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "trauma",
       "thumb": "scenarios/media/s065-cover.svg"
     },
@@ -590,7 +590,7 @@
       "file": "bank.json#s066",
       "title": "Fall from height",
       "description": "A man fell down the stairs and complains of pain in his neck and his fingers are going numb.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "trauma",
       "thumb": "scenarios/media/s066-cover.svg"
     },
@@ -599,7 +599,7 @@
       "file": "bank.json#s067",
       "title": "Fractured ribs",
       "description": "After a fall, the man complains of chest pain, breathing quickly and shallowly.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "trauma",
       "thumb": "scenarios/media/s067-cover.svg"
     },
@@ -608,7 +608,7 @@
       "file": "bank.json#s068",
       "title": "Chest wound",
       "description": "The man has a puncture wound in the side of his chest and the sound of air is heard when he inhales.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "trauma",
       "thumb": "scenarios/media/s068-cover.svg"
     },
@@ -617,7 +617,7 @@
       "file": "bank.json#s069",
       "title": "Shoulder dislocation",
       "description": "The man fell on his outstretched arm, his shoulder was deformed, his arm could not rise.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "trauma",
       "thumb": "scenarios/media/s069-cover.svg"
     },
@@ -626,7 +626,7 @@
       "file": "bank.json#s070",
       "title": "Forearm fracture",
       "description": "The teenager fell off his bicycle, his forearm was deformed and there was an abrasion.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "trauma",
       "thumb": "scenarios/media/s070-cover.svg"
     },
@@ -635,7 +635,7 @@
       "file": "bank.json#s071",
       "title": "Back pain after a fall",
       "description": "A man fell from a height, is conscious, complains of pain in the lower back and cannot move...",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "trauma",
       "thumb": "scenarios/media/s071-cover.svg"
     },
@@ -644,7 +644,7 @@
       "file": "bank.json#s072",
       "title": "Head wound",
       "description": "The man's scalp is cut, blood is pouring into his face, and he is conscious.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "trauma",
       "thumb": "scenarios/media/s072-cover.svg"
     },
@@ -653,7 +653,7 @@
       "file": "bank.json#s073",
       "title": "Splinter in the eye",
       "description": "The worker has a metal fragment in his eye, the eye is red, and his vision is reduced.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "trauma",
       "thumb": "scenarios/media/s073-cover.svg"
     },
@@ -662,7 +662,7 @@
       "file": "bank.json#s074",
       "title": "Clavicle fracture",
       "description": "A teenager fell from the horizontal bar, complains of pain in the collarbone, and his arm hangs down.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "trauma",
       "thumb": "scenarios/media/s074-cover.svg"
     },
@@ -671,7 +671,7 @@
       "file": "bank.json#s075",
       "title": "Boiling water on hand",
       "description": "The woman knocked over a pot of boiling water, her forearm was red, her skin was covered with blisters.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "burn",
       "thumb": "scenarios/media/s075-cover.svg"
     },
@@ -680,7 +680,7 @@
       "file": "bank.json#s076",
       "title": "Clothes are on fire",
       "description": "The man's jacket is on fire, he runs and waves his arms.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "burn",
       "thumb": "scenarios/media/s076-cover.svg"
     },
@@ -689,7 +689,7 @@
       "file": "bank.json#s077",
       "title": "Acid on hand",
       "description": "Acid from the canister got on the skin of the hand, and the tissue began to deteriorate.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "burn",
       "thumb": "scenarios/media/s077-cover.svg"
     },
@@ -698,7 +698,7 @@
       "file": "bank.json#s078",
       "title": "Lime on the skin",
       "description": "Quicklime got on my leg, the skin was damp, and dust remained on the fabric.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "burn",
       "thumb": "scenarios/media/s078-cover.svg"
     },
@@ -707,7 +707,7 @@
       "file": "bank.json#s079",
       "title": "Electric burn",
       "description": "The worker was electrocuted, he is conscious, there is a charred wound on his palm, he is disoriented.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "burn",
       "thumb": "scenarios/media/s079-cover.svg"
     },
@@ -716,7 +716,7 @@
       "file": "bank.json#s080",
       "title": "Hypothermia",
       "description": "A man in a light jacket sits on a bench, trembles, speaks slowly, his hands do not obey.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "burn",
       "thumb": "scenarios/media/s080-cover.svg"
     },
@@ -725,7 +725,7 @@
       "file": "bank.json#s081",
       "title": "Frostbite of the feet",
       "description": "The man’s feet turned white and lost sensitivity, and his shoes were hard with ice.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "burn",
       "thumb": "scenarios/media/s081-cover.svg"
     },
@@ -734,7 +734,7 @@
       "file": "bank.json#s082",
       "title": "Severe freezing",
       "description": "The driver was found motionless in the car, breathing was rare, and his skin was cold.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "burn",
       "thumb": "scenarios/media/s082-cover.svg"
     },
@@ -743,7 +743,7 @@
       "file": "bank.json#s083",
       "title": "Heatstroke",
       "description": "The man has been in the sun for a long time, his skin is hot and dry, he is lethargic and does not respond well.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "burn",
       "thumb": "scenarios/media/s083-cover.svg"
     },
@@ -752,7 +752,7 @@
       "file": "bank.json#s084",
       "title": "Steam into the respiratory tract",
       "description": "The man is leaning over a pan of steam, coughing, his voice is hoarse, his face is red.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "burn",
       "thumb": "scenarios/media/s084-cover.svg"
     },
@@ -761,7 +761,7 @@
       "file": "bank.json#s085",
       "title": "Carbon monoxide",
       "description": "There is a gas water heater in the apartment, two people are sleeping and do not wake up when there is a knock.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "poison",
       "thumb": "scenarios/media/s085-cover.svg"
     },
@@ -770,7 +770,7 @@
       "file": "bank.json#s086",
       "title": "Tablets for a child",
       "description": "A four-year-old child ate part of a package of tablets, there are residues in his mouth, and he is lethargic.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "poison",
       "thumb": "scenarios/media/s086-cover.svg"
     },
@@ -779,7 +779,7 @@
       "file": "bank.json#s087",
       "title": "Unknown liquid",
       "description": "A man drank from a bottle without a label and complains of a burning sensation in his mouth and a chemical smell.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "poison",
       "thumb": "scenarios/media/s087-cover.svg"
     },
@@ -788,7 +788,7 @@
       "file": "bank.json#s088",
       "title": "Food poisoning",
       "description": "The man has nausea and diarrhea after eating, he is weak, but conscious.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "poison",
       "thumb": "scenarios/media/s088-cover.svg"
     },
@@ -797,7 +797,7 @@
       "file": "bank.json#s089",
       "title": "Snake bite",
       "description": "A man was bitten by a snake on the shin, his leg is swelling, he is scared.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "poison",
       "thumb": "scenarios/media/s089-cover.svg"
     },
@@ -806,7 +806,7 @@
       "file": "bank.json#s090",
       "title": "Dog bite",
       "description": "A man was bitten by a dog on the hand, the wound was lacerated and bleeding.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "poison",
       "thumb": "scenarios/media/s090-cover.svg"
     },
@@ -815,7 +815,7 @@
       "file": "bank.json#s091",
       "title": "Swelling after a wasp sting",
       "description": "After a wasp sting, a man has facial swelling, hoarseness, and is breathing heavily.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "poison",
       "thumb": "scenarios/media/s091-cover.svg"
     },
@@ -824,7 +824,7 @@
       "file": "bank.json#s092",
       "title": "Poison on the skin",
       "description": "A spray of pesticide came into contact with my forearm and my skin turned red.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "poison",
       "thumb": "scenarios/media/s092-cover.svg"
     },
@@ -833,7 +833,7 @@
       "file": "bank.json#s093",
       "title": "Drowning",
       "description": "The man was pulled ashore, unconscious and not breathing.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "water",
       "thumb": "scenarios/media/s093-cover.svg"
     },
@@ -842,7 +842,7 @@
       "file": "bank.json#s094",
       "title": "Convulsive attack",
       "description": "The man fell, his body tensed, convulsions began, there were people around.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "water",
       "thumb": "scenarios/media/s094-cover.svg"
     },
@@ -851,7 +851,7 @@
       "file": "bank.json#s095",
       "title": "Fainting",
       "description": "The woman has turned pale and limp, but is breathing.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "water",
       "thumb": "scenarios/media/s095-cover.svg"
     },
@@ -860,7 +860,7 @@
       "file": "bank.json#s096",
       "title": "Weakness due to diabetes",
       "description": "A man with diabetes appears pale, sweats, trembles, speaks in a confused manner, and asks for sugar.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "water",
       "thumb": "scenarios/media/s096-cover.svg"
     },
@@ -869,7 +869,7 @@
       "file": "bank.json#s097",
       "title": "Stroke",
       "description": "The man's face is distorted, he cannot raise his right hand, and his speech is unintelligible.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "water",
       "thumb": "scenarios/media/s097-cover.svg"
     },
@@ -878,7 +878,7 @@
       "file": "bank.json#s098",
       "title": "Panic attack",
       "description": "The woman is breathing heavily, trembling, repeating that she does not have enough air, although external...",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "water",
       "thumb": "scenarios/media/s098-cover.svg"
     },
@@ -887,7 +887,7 @@
       "file": "bank.json#s099",
       "title": "Witness to the incident",
       "description": "A woman witnessed a fall from a height and cannot stop: she is crying, shaking, not...",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "water",
       "thumb": "scenarios/media/s099-cover.svg"
     },
@@ -896,7 +896,7 @@
       "file": "bank.json#s100",
       "title": "Man underwater",
       "description": "The swimmer dived and did not resurface for more than a minute.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "water",
       "thumb": "scenarios/media/s100-cover.svg"
     },
@@ -905,7 +905,7 @@
       "file": "bank.json#k01",
       "title": "Road accident with two victims",
       "description": "Five stages: designation of the place, call, order of assistance, bleeding and transfer to the team.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "safety",
       "thumb": "scenarios/media/k01-cover.svg"
     },
@@ -914,7 +914,7 @@
       "file": "bank.json#k02",
       "title": "Cardiac arrest in the gym",
       "description": "Four stages: check, call and AED, work with the device, transfer to the team.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "cpr",
       "thumb": "scenarios/media/k02-cover.svg"
     },
@@ -923,7 +923,7 @@
       "file": "bank.json#k03",
       "title": "Boiling water in the kitchen",
       "description": "Three stages: cooling, treatment of bubbles, decision to call an ambulance.",
-      "level": "Базовый",
+      "level": "Basic",
       "topic": "burn",
       "thumb": "scenarios/media/k03-cover.svg"
     },
@@ -932,7 +932,7 @@
       "file": "bank.json#k04",
       "title": "Choking in a cafe",
       "description": "The four stages are blows to the back, jolts, loss of consciousness and observation.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "choke",
       "thumb": "scenarios/media/k04-cover.svg"
     },
@@ -941,7 +941,7 @@
       "file": "bank.json#k05",
       "title": "Carbon monoxide in the apartment",
       "description": "Four stages: evacuation, call, unconscious position, transfer to the brigade.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "poison",
       "thumb": "scenarios/media/k05-cover.svg"
     },
@@ -950,7 +950,7 @@
       "file": "bank.json#k06",
       "title": "Knife wound to thigh",
       "description": "Five stages: hand protection, pressure, tourniquet, anti-shock action, transfer.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "bleed",
       "thumb": "scenarios/media/k06-cover.svg"
     },
@@ -959,7 +959,7 @@
       "file": "bank.json#k07",
       "title": "Hypothermia on the side of the road",
       "description": "Three stages: heat, gradual warming and control.",
-      "level": "Средний",
+      "level": "Intermediate",
       "topic": "burn",
       "thumb": "scenarios/media/k07-cover.svg"
     },
@@ -968,7 +968,7 @@
       "file": "bank.json#k08",
       "title": "Fall from height on site",
       "description": "Four stages: immobilization, condition control, position holding, transfer.",
-      "level": "Сложный",
+      "level": "Advanced",
       "topic": "trauma",
       "thumb": "scenarios/media/k08-cover.svg"
     }

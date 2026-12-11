@@ -4,120 +4,120 @@
   "items": [
     {
       "id": "faq-registraciya",
-      "category": "О сайте",
-      "q": "Нужно ли регистрироваться или устанавливать приложение?",
+      "category": "About the site",
+      "q": "Do I need to register or install an application?",
       "a": [
-        "Нет. Все разделы открываются в браузере без учётной записи. Для работы без интернета можно установить APK-файл на устройство Android или добавить сайт на главный экран — после первого открытия основные материалы доступны офлайн."
+        "No. All sections can be opened in a browser without an account. To work without the Internet, you can install the APK file on your Android device or add the site to the home screen - after the first opening, the main materials are available offline."
       ],
       "links": [
         {
-          "label": "Как пользоваться",
+          "label": "How to use",
           "href": "guide.html"
         },
         {
-          "label": "О ресурсе",
+          "label": "About the resource",
           "href": "about.html"
         }
       ]
     },
     {
       "id": "faq-hranenie",
-      "category": "О сайте",
-      "q": "Сохраняются ли результаты тестов и пройденные ситуации?",
+      "category": "About the site",
+      "q": "Are test results and completed situations saved?",
       "a": [
-        "По умолчанию нет: результаты живут только в открытой вкладке и исчезают при перезагрузке. Исключение — необязательный режим «Мой прогресс»: если вы сами включите сохранение, баллы и достижения будут храниться только в этом браузере и никуда не отправляться."
+        "The default is no: the results live only in the open tab and disappear on reboot. The exception is the optional “My Progress” mode: if you enable saving yourself, points and achievements will be stored only in this browser and will not be sent anywhere."
       ],
       "links": [
         {
-          "label": "Мой прогресс",
+          "label": "My progress",
           "href": "progress.html"
         }
       ]
     },
     {
       "id": "faq-aktualnost",
-      "category": "О сайте",
-      "q": "Насколько актуальны нормативные тексты?",
+      "category": "About the site",
+      "q": "How relevant are regulatory texts?",
       "a": [
-        "Основной документ — Порядок оказания первой помощи, утверждённый приказом Минздрава России № 220н и действующий с 1 сентября 2024 года. Тексты статей приведены по официальным публикациям, дата актуализации указана на странице «О ресурсе». Перед применением в служебной деятельности сверяйте редакцию с официальным порталом правовой информации."
+        "The main document is the Procedure for Providing First Aid, approved by Order of the Ministry of Health of Russia No. 220n and valid from September 1, 2024. The texts of the articles are based on official publications; the date of updating is indicated on the “About the resource” page. Before using it in your professional activities, check the edition with the official legal information portal."
       ],
       "links": [
         {
-          "label": "Нормативные акты",
+          "label": "Regulatory acts",
           "href": "npa.html"
         },
         {
-          "label": "О ресурсе",
+          "label": "About the resource",
           "href": "about.html"
         }
       ]
     },
     {
       "id": "faq-english",
-      "category": "О сайте",
-      "q": "Есть ли английская версия?",
+      "category": "About the site",
+      "q": "Is there an English version?",
       "a": [
-        "Да, интерфейс и учебные иллюстрации переключаются на английский кнопкой EN в верхней панели. Юридические тексты остаются на русском языке: официальное значение имеет только русская редакция."
+        "Yes, the interface and educational illustrations are switched to English using the EN button in the top panel. Legal texts remain in Russian: only the Russian edition has official significance."
       ],
       "links": []
     },
     {
       "id": "faq-obiazannost",
-      "category": "Правовые вопросы",
-      "q": "Обязан ли сотрудник полиции оказывать первую помощь?",
+      "category": "Legal issues",
+      "q": "Is a police officer required to provide first aid?",
       "a": [
-        "Да. Пункт 3 части 1 статьи 12 Федерального закона № 3-ФЗ «О полиции» обязывает оказывать первую помощь лицам, пострадавшим от преступлений, административных правонарушений и несчастных случаев, а также лицам в беспомощном или опасном для жизни состоянии, если специализированная помощь не может быть получена своевременно или отсутствует.",
-        "Обязанность не зависит от должности, места и времени суток. После применения физической силы, специальных средств или оружия первая помощь оказывается в обязательном порядке."
+        "Yes. Clause 3 of Part 1 of Article 12 of Federal Law No. 3-FZ “On the Police” obliges to provide first aid to persons affected by crimes, administrative offenses and accidents, as well as to persons in a helpless or life-threatening condition if specialized assistance cannot be received in a timely manner or is not available.",
+        "The responsibility does not depend on the position, place or time of day. After the use of physical force, special means or weapons, first aid is mandatory."
       ],
       "links": [
         {
-          "label": "Статья 12 ФЗ-3",
+          "label": "Article 12 Federal Law-3",
           "href": "npa.html#fz-3/st-12"
         },
         {
-          "label": "Тест по обязанностям",
+          "label": "Responsibilities test",
           "href": "tests.html"
         }
       ]
     },
     {
       "id": "faq-otkaz",
-      "category": "Правовые вопросы",
-      "q": "Что делать, если пострадавший отказывается от помощи?",
+      "category": "Legal issues",
+      "q": "What to do if the victim refuses help?",
       "a": [
-        "Выраженный до начала помощи отказ учитывается: помощь в объёме, противоречащем воле человека, не оказывается. При этом обязанность вызвать скорую медицинскую помощь и оказать психологическую поддержку сохраняется. Документальное оформление отказа Порядком не предусмотрено."
+        "Refusal expressed before the start of assistance is taken into account: assistance in an amount that is contrary to the will of the person is not provided. At the same time, the obligation to call an ambulance and provide psychological support remains. Documentary registration of refusal is not provided for by the Procedure."
       ],
       "links": [
         {
-          "label": "Пункт 5 Порядка",
+          "label": "Clause 5 of the Procedure",
           "href": "alg.html#node-5"
         }
       ]
     },
     {
       "id": "faq-otlichie",
-      "category": "Правовые вопросы",
-      "q": "Чем первая помощь отличается от медицинской?",
+      "category": "Legal issues",
+      "q": "How is first aid different from medical aid?",
       "a": [
-        "Первая помощь оказывается до медицинской лицами, обязанными её оказывать, и включает ограниченный перечень мероприятий: оценка обстановки, вызов скорой, остановка кровотечения, реанимация, помощь при других состояниях, передача бригаде. Медицинскую помощь оказывают медицинские работники."
+        "First aid is provided by the medical personnel required to provide it, and includes a limited list of activities: assessment of the situation, calling an ambulance, stopping bleeding, resuscitation, assistance for other conditions, transfer to the team. Medical care is provided by medical workers."
       ],
       "links": [
         {
-          "label": "Статья 31 ФЗ-323",
+          "label": "Article 31 FZ-323",
           "href": "npa.html#fz-323/st-31"
         }
       ]
     },
     {
       "id": "faq-zhgut",
-      "category": "Практика",
-      "q": "Сколько времени можно держать жгут?",
+      "category": "Practice",
+      "q": "How long can you keep the tourniquet?",
       "a": [
-        "Главное требование Порядка — зафиксировать время наложения жгута, указать его на видном месте и сообщить бригаде скорой помощи. Конкретные предельные сроки зависят от условий, времени года и методических рекомендаций, поэтому ориентируйтесь на контроль времени и максимально быструю эвакуацию. В разделе «Инструменты» есть таймер жгута."
+        "The main requirement of the Order is to record the time of application of the tourniquet, indicate it in a visible place and inform the ambulance crew. Specific deadlines depend on conditions, time of year and guidelines, so focus on time control and evacuation as quickly as possible. There is a harness timer in the Tools section."
       ],
       "links": [
         {
-          "label": "Таймер жгута",
+          "label": "Harness timer",
           "href": "tools.html#main"
         },
         {
@@ -128,10 +128,10 @@
     },
     {
       "id": "faq-zhgut-net",
-      "category": "Практика",
-      "q": "Что делать, если жгута нет?",
+      "category": "Practice",
+      "q": "What to do if there is no tourniquet?",
       "a": [
-        "Начинайте с прямого давления на рану и давящей повязки. При артериальном кровотечении, которое не останавливается, используйте импровизированный жгут из подручных средств, но помните о риске недостаточного сдавления и повреждения тканей. Решение зависит от характера кровотечения и доступных средств."
+        "Start with direct pressure on the wound and a pressure bandage. For arterial bleeding that does not stop, use a makeshift tourniquet from available means, but remember the risk of insufficient compression and tissue damage. The decision depends on the nature of the bleeding and the available treatments."
       ],
       "links": [
         {
@@ -142,10 +142,10 @@
     },
     {
       "id": "faq-and-net",
-      "category": "Практика",
-      "q": "Что делать, если нет автоматического дефибриллятора?",
+      "category": "Practice",
+      "q": "What to do if you don't have an automatic defibrillator?",
       "a": [
-        "Продолжайте компрессии грудной клетки с частотой 100–120 в минуту и минимальными перерывами, при возможности выполняйте искусственное дыхание 30:2. АНД применяется, как только он оказался доступен."
+        "Continue chest compressions at a rate of 100–120 per minute with minimal interruption, and perform 30:2 rescue breaths if possible. The AED is used as soon as it is available."
       ],
       "links": [
         {
@@ -153,67 +153,67 @@
           "href": "method.html#m05"
         },
         {
-          "label": "Метроном СЛР",
+          "label": "CPR metronome",
           "href": "tools.html#main"
         }
       ]
     },
     {
       "id": "faq-deti",
-      "category": "Практика",
-      "q": "Как учитывается приоритет детей при нескольких пострадавших?",
+      "category": "Practice",
+      "q": "How is the priority of children taken into account when there are several victims?",
       "a": [
-        "Очерёдность определяется тяжестью состояния, но при прочих равных приоритет отдаётся детям (несовершеннолетним). Собственная безопасность участника оказания помощи остаётся обязательным условием."
+        "The priority is determined by the severity of the condition, but other things being equal, priority is given to children (minors). The personal safety of the participant in the provision of assistance remains a prerequisite."
       ],
       "links": [
         {
-          "label": "Пункт 8 Порядка",
+          "label": "Clause 8 of the Procedure",
           "href": "alg.html#node-8"
         }
       ]
     },
     {
       "id": "faq-situacii",
-      "category": "Практика",
-      "q": "Чем ситуации отличаются от тестов?",
+      "category": "Practice",
+      "q": "How are situations different from tests?",
       "a": [
-        "Тест проверяет знание норм и последовательности, а ситуация моделирует выезд: нужно выбрать действие, увидеть его последствия и получить разбор со ссылкой на источник. Восемь ситуаций построены как цепочки из 3–5 последовательных решений."
+        "The test tests knowledge of norms and consistency, and the situation simulates a departure: you need to choose an action, see its consequences and receive an analysis with a link to the source. Eight situations are constructed as chains of 3–5 sequential decisions."
       ],
       "links": [
         {
-          "label": "Ситуации",
+          "label": "Situations",
           "href": "scenarios.html"
         },
         {
-          "label": "Проверь себя",
+          "label": "Test yourself",
           "href": "tests.html"
         }
       ]
     },
     {
       "id": "faq-prepodavatel",
-      "category": "Для преподавателя",
-      "q": "Можно ли использовать материалы на занятии?",
+      "category": "For the teacher",
+      "q": "Can the materials be used in class?",
       "a": [
-        "Да. В разделе «Преподавателю» есть планы занятий на 45 и 90 минут, контрольные точки, критерии оценивания и печать теста с ключом. Материалы можно выводить на экран, печатать и раздавать."
+        "Yes. The “Teacher” section includes lesson plans for 45 and 90 minutes, checkpoints, grading criteria, and a printed test with a key. Materials can be displayed, printed and distributed."
       ],
       "links": [
         {
-          "label": "Преподавателю",
+          "label": "To the teacher",
           "href": "teachers.html"
         }
       ]
     },
     {
       "id": "faq-oshibka",
-      "category": "О сайте",
-      "q": "Как сообщить об ошибке или предложить материал?",
+      "category": "About the site",
+      "q": "How do I report a bug or suggest material?",
       "a": [
-        "На странице «Обратная связь» есть формы для сообщения об ошибке и предложения. Сообщение можно отправить в публичный канал обсуждения — оно будет видно разработчику. Укажите раздел, версию и ожидаемое поведение: так ошибку быстрее воспроизвести."
+        "The Feedback page has forms for reporting bugs and suggestions. The message can be sent to a public discussion channel - it will be visible to the developer. Specify the section, version and expected behavior: this will make it easier to reproduce the error."
       ],
       "links": [
         {
-          "label": "Обратная связь",
+          "label": "Feedback",
           "href": "feedback.html"
         }
       ]

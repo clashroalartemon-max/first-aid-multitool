@@ -56,7 +56,7 @@
     {
       "id": "s001",
       "topic": "pravo",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "Refusal of help",
       "place": "Street · day",
       "description": "A conscious man lies near the curb after falling from his bicycle. When asked to help, he responds: “Don’t touch...",
@@ -128,7 +128,7 @@
     {
       "id": "s002",
       "topic": "pravo",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Two victims",
       "place": "Courtyard · evening",
       "description": "After hitting pedestrians, there are two people at the scene: an unconscious adult and a teenager who is crying and holding his hand.",
@@ -200,7 +200,7 @@
     {
       "id": "s003",
       "topic": "pravo",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "After using force",
       "place": "Yard · night",
       "description": "The detainee resisted and a technique was used. He has an abrasion on his head and a bloody nose, and he is sitting on the ground.",
@@ -290,7 +290,7 @@
     {
       "id": "s004",
       "topic": "pravo",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Off-duty assistance",
       "place": "Holiday village · day off",
       "description": "An employee on vacation sees a man fall outside a store and not get up. There are no people nearby.",
@@ -362,7 +362,7 @@
     {
       "id": "s005",
       "topic": "pravo",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "Please give me a pill",
       "place": "Apartment · day",
       "description": "An elderly man complains of chest pain and asks for “something from the heart” from the first aid kit.",
@@ -452,7 +452,7 @@
     {
       "id": "s006",
       "topic": "pravo",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Unconscious, without documents",
       "place": "Park · morning",
       "description": "A man lies unconscious on the path. There are no documents; witnesses say he “just fell.”",
@@ -524,7 +524,7 @@
     {
       "id": "s007",
       "topic": "pravo",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Refusal and documents",
       "place": "Entrance · evening",
       "description": "A woman with a cut on her eyebrow refuses help and asks “not to formalize anything.”",
@@ -596,7 +596,7 @@
     {
       "id": "s008",
       "topic": "pravo",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Witness against aid",
       "place": "Beach · day",
       "description": "The man pulled the child out of the water, the child was unconscious. An eyewitness shouts: “Don’t touch me, you’re not a doctor, they will...",
@@ -668,7 +668,7 @@
     {
       "id": "s009",
       "topic": "pravo",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Assistance during arrest",
       "place": "Street · night",
       "description": "The detainee complains of pain in his arm after bending over his back, the arm is swollen, and movements are limited.",
@@ -740,7 +740,7 @@
     {
       "id": "s010",
       "topic": "pravo",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "Transfer to the brigade",
       "place": "Courtyard · evening",
       "description": "The ambulance team has arrived. The employee contained the bleeding with a pressure bandage.",
@@ -812,7 +812,7 @@
     {
       "id": "s011",
       "topic": "safety",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "Accident on the highway",
       "place": "Road · evening",
       "description": "The car crashed into a bump stop, the driver was conscious. The second row is not blocked, cars pass by at speed.",
@@ -902,7 +902,7 @@
     {
       "id": "s012",
       "topic": "safety",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Wire on the ground",
       "place": "Yard · rain",
       "description": "A broken wire lies on the wet asphalt, next to an unconscious man. Passers-by are drawn to him.",
@@ -974,7 +974,7 @@
     {
       "id": "s013",
       "topic": "safety",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "Smoke in the entrance",
       "place": "Entrance · night",
       "description": "There is heavy smoke in the stairwell, and screams can be heard from the apartment on the fifth floor.",
@@ -1046,7 +1046,7 @@
     {
       "id": "s014",
       "topic": "safety",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Gas in the basement",
       "place": "Basement · day",
       "description": "You can smell gas in the basement, and a man is lying against the wall. Nearby is a light switch.",
@@ -1118,7 +1118,7 @@
     {
       "id": "s015",
       "topic": "safety",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Crowd around the victim",
       "place": "Square · evening",
       "description": "A man fell in the square, about thirty people gathered around, someone was filming on their phone, giving advice...",
@@ -1190,7 +1190,7 @@
     {
       "id": "s016",
       "topic": "safety",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Blood on my hands",
       "place": "Apartment · day",
       "description": "The victim is bleeding heavily from a wound on his leg, there are no gloves at hand, time is running out.",
@@ -1280,7 +1280,7 @@
     {
       "id": "s017",
       "topic": "safety",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Dog near the body",
       "place": "Courtyard · evening",
       "description": "The man lies motionless, a large dog growls nearby and does not let him near.",
@@ -1352,7 +1352,7 @@
     {
       "id": "s018",
       "topic": "safety",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Car on the edge",
       "place": "Break · day",
       "description": "The car is standing on the edge of the slope, the driver is unconscious inside, the door is jammed.",
@@ -1424,7 +1424,7 @@
     {
       "id": "s019",
       "topic": "safety",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "The fragments are in place",
       "place": "Shop · day",
       "description": "Glass display cases have shattered in the sales area; the seller lies among the fragments and holds his side.",
@@ -1478,7 +1478,7 @@
     {
       "id": "s020",
       "topic": "safety",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Night roadside",
       "place": "Route · night",
       "description": "A pedestrian is hit and killed on the side of a country road. The headlights of oncoming cars are blinding.",
@@ -1550,7 +1550,7 @@
     {
       "id": "s021",
       "topic": "call",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "First call",
       "place": "Yard · day",
       "description": "The man is unconscious, breathing is preserved. You need to call an ambulance and not waste time.",
@@ -1640,7 +1640,7 @@
     {
       "id": "s022",
       "topic": "call",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "No connection",
       "place": "Forest · day",
       "description": "In the forest, the victim has an open fracture of the tibia; there is no network on the phone.",
@@ -1712,7 +1712,7 @@
     {
       "id": "s023",
       "topic": "call",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "What to tell the dispatcher",
       "place": "Street · day",
       "description": "The dispatcher asks what happened and what the condition is.",
@@ -1784,7 +1784,7 @@
     {
       "id": "s024",
       "topic": "call",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Guide for the brigade",
       "place": "Industrial zone · evening",
       "description": "The place is a long warehouse building, the house number is not visible, the territory is large.",
@@ -1856,7 +1856,7 @@
     {
       "id": "s025",
       "topic": "call",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Dispatcher gives instructions",
       "place": "Apartment · day",
       "description": "The dispatcher offers to stay on the line and dictate the procedure for resuscitation.",
@@ -1928,7 +1928,7 @@
     {
       "id": "s026",
       "topic": "call",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "What to tell the team",
       "place": "Street · day",
       "description": "The team arrived, the victim had a tourniquet on his thigh, applied twenty minutes ago.",
@@ -2000,7 +2000,7 @@
     {
       "id": "s027",
       "topic": "call",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Two victims, one phone",
       "place": "Accident · day",
       "description": "There are two victims at the scene: one is unconscious, the second is moaning and asking for help. There is only one phone.",
@@ -2072,7 +2072,7 @@
     {
       "id": "s028",
       "topic": "call",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Child without breathing",
       "place": "Yard · day",
       "description": "A child of about five years does not breathe after a fall. There is one adult nearby - you.",
@@ -2144,7 +2144,7 @@
     {
       "id": "s029",
       "topic": "call",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Your own car to the hospital",
       "place": "Street · evening",
       "description": "The victim has stomach pain after the blow, he asks “to give him a lift to the hospital, it’s nearby.”",
@@ -2216,7 +2216,7 @@
     {
       "id": "s030",
       "topic": "call",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "Observation before arrival",
       "place": "Apartment · evening",
       "description": "The ambulance is on the way, the elderly woman is weak and pale, she is conscious.",
@@ -2288,7 +2288,7 @@
     {
       "id": "s031",
       "topic": "bleed",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "Forearm wound",
       "place": "Entrance · day",
       "description": "A man cuts his forearm with glass, blood streams out, he turns pale.",
@@ -2378,7 +2378,7 @@
     {
       "id": "s032",
       "topic": "bleed",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "When is a tourniquet needed?",
       "place": "Construction day",
       "description": "The worker's shin is crushed, the bleeding is severe, the pressure bandage is soaked through.",
@@ -2450,7 +2450,7 @@
     {
       "id": "s033",
       "topic": "bleed",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Tourniquet time",
       "place": "Street · evening",
       "description": "The tourniquet was applied ten minutes ago, the victim asks when it will be removed.",
@@ -2522,7 +2522,7 @@
     {
       "id": "s034",
       "topic": "bleed",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "Venous bleeding",
       "place": "Dacha · day",
       "description": "The man injured his shin with an axe, the blood is dark and flows out smoothly, without a stream.",
@@ -2594,7 +2594,7 @@
     {
       "id": "s035",
       "topic": "bleed",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "Bleeding from the nose",
       "place": "School · day",
       "description": "The teenager has been sitting with his head thrown back, his nose bleeding for five minutes.",
@@ -2666,7 +2666,7 @@
     {
       "id": "s036",
       "topic": "bleed",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Traumatic amputation",
       "place": "Workshop · day",
       "description": "The worker’s hand was torn off, the bleeding was severe, he was conscious, and a severed fragment lay nearby.",
@@ -2738,7 +2738,7 @@
     {
       "id": "s037",
       "topic": "bleed",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Shrapnel in the wound",
       "place": "Accident · day",
       "description": "The passenger has a large piece of glass sticking out of his thigh, with blood around it.",
@@ -2810,7 +2810,7 @@
     {
       "id": "s038",
       "topic": "bleed",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Punch to the stomach",
       "place": "Courtyard · evening",
       "description": "The man was hit in the stomach, complains of weakness, the skin is pale and sticky, the blood is not visible.",
@@ -2882,7 +2882,7 @@
     {
       "id": "s039",
       "topic": "bleed",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Thigh wound",
       "place": "Dacha · day",
       "description": "The man fell on a metal pin, there was a wound on his thigh, the blood was flowing heavily, but not in a stream.",
@@ -2954,7 +2954,7 @@
     {
       "id": "s040",
       "topic": "bleed",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Tourniquet over clothing",
       "place": "Yard · winter",
       "description": "The victim is wearing a jacket and is bleeding heavily from his shoulder; there is no time to undress.",
@@ -3026,7 +3026,7 @@
     {
       "id": "s041",
       "topic": "bleed",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Blood doesn't clot",
       "place": "Apartment · day",
       "description": "An elderly man takes anticoagulants; after a fall, the bleeding from his head wound does not stop.",
@@ -3098,7 +3098,7 @@
     {
       "id": "s042",
       "topic": "bleed",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Neck wound",
       "place": "Street · night",
       "description": "The man has an incised wound on the side of his neck, and the blood flows in spurts.",
@@ -3170,7 +3170,7 @@
     {
       "id": "s043",
       "topic": "cpr",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "Breath test",
       "place": "Apartment · day",
       "description": "The man lies unconscious and does not respond to calls.",
@@ -3260,7 +3260,7 @@
     {
       "id": "s044",
       "topic": "cpr",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "Compression tempo",
       "place": "Street · day",
       "description": "Resuscitation has begun, the second rescuer asks how often to apply pressure.",
@@ -3332,7 +3332,7 @@
     {
       "id": "s045",
       "topic": "cpr",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Hand position",
       "place": "Gym · day",
       "description": "A man fell during training and was not breathing. We need to start compressions.",
@@ -3422,7 +3422,7 @@
     {
       "id": "s046",
       "topic": "cpr",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Full amplitude",
       "place": "Apartment · evening",
       "description": "The rescuer presses quickly, but the chest hardly moves.",
@@ -3494,7 +3494,7 @@
     {
       "id": "s047",
       "topic": "cpr",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Change of rescuers",
       "place": "Street · day",
       "description": "Resuscitation has been going on for several minutes, the rescuer is exhausted, the compressions have become weaker.",
@@ -3566,7 +3566,7 @@
     {
       "id": "s048",
       "topic": "cpr",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "First launch of the AED",
       "place": "Office · day",
       "description": "An automated external defibrillator is brought in and resuscitation continues.",
@@ -3638,7 +3638,7 @@
     {
       "id": "s049",
       "topic": "cpr",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Wet breasts",
       "place": "Pool day",
       "description": "The man was pulled out of the water, he is not breathing. The chest is wet.",
@@ -3710,7 +3710,7 @@
     {
       "id": "s050",
       "topic": "cpr",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Patch and pacemaker",
       "place": "Apartment · day",
       "description": "The victim has a medicinal patch on his chest; according to neighbors, there is a pacemaker.",
@@ -3782,7 +3782,7 @@
     {
       "id": "s051",
       "topic": "cpr",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Signs of life",
       "place": "Courtyard · evening",
       "description": "During the compressions, the victim groaned and began to breathe.",
@@ -3854,7 +3854,7 @@
     {
       "id": "s052",
       "topic": "cpr",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "When to stop",
       "place": "Street · day",
       "description": "Resuscitation takes twenty minutes, there are no signs of life, a team has arrived.",
@@ -3926,7 +3926,7 @@
     {
       "id": "s053",
       "topic": "cpr",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Soft bed",
       "place": "Apartment · night",
       "description": "The victim lies on a soft bed, the compressions “go” into the mattress.",
@@ -3998,7 +3998,7 @@
     {
       "id": "s054",
       "topic": "cpr",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Resuscitation of a child",
       "place": "Yard · day",
       "description": "A seven-year-old child is not breathing after falling from a height.",
@@ -4070,7 +4070,7 @@
     {
       "id": "s055",
       "topic": "choke",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "Severe cough",
       "place": "Cafe · day",
       "description": "The man is choking, coughing loudly and forcefully, and can speak in short words.",
@@ -4142,7 +4142,7 @@
     {
       "id": "s056",
       "topic": "choke",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Can't cough or talk",
       "place": "Dining room · day",
       "description": "The woman is holding her throat, her face is red, there is no cough, there is no sound.",
@@ -4214,7 +4214,7 @@
     {
       "id": "s057",
       "topic": "choke",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Pregnant",
       "place": "Office · day",
       "description": "A woman in late pregnancy has choked and cannot cough.",
@@ -4268,7 +4268,7 @@
     {
       "id": "s058",
       "topic": "choke",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Child three years old",
       "place": "Kindergarten day",
       "description": "The boy choked on candy, cried silently, and had no cough.",
@@ -4340,7 +4340,7 @@
     {
       "id": "s059",
       "topic": "choke",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Baby",
       "place": "Apartment · evening",
       "description": "A child under one year old choked, does not make sounds, and his lips turn blue.",
@@ -4412,7 +4412,7 @@
     {
       "id": "s060",
       "topic": "choke",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Lost consciousness",
       "place": "Cafe · day",
       "description": "After several pushes, the man went limp and fell, there was no breathing.",
@@ -4484,7 +4484,7 @@
     {
       "id": "s061",
       "topic": "choke",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Foreign body visible",
       "place": "Apartment · day",
       "description": "An elderly man choked on a pill, the edge of an object is visible in his mouth, he is conscious.",
@@ -4556,7 +4556,7 @@
     {
       "id": "s062",
       "topic": "choke",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "Shy",
       "place": "School · day",
       "description": "The teenager choked, coughed, but shrugged it off and did not want anyone to approach him.",
@@ -4610,7 +4610,7 @@
     {
       "id": "s063",
       "topic": "trauma",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "Tibia fracture",
       "place": "Yard · winter",
       "description": "The man fell on the ice, his lower leg was deformed and he could not support himself.",
@@ -4700,7 +4700,7 @@
     {
       "id": "s064",
       "topic": "trauma",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Hip fracture",
       "place": "Construction day",
       "description": "The worker fell from a height, the hip was deformed, the leg was turned outward, the pain was severe.",
@@ -4772,7 +4772,7 @@
     {
       "id": "s065",
       "topic": "trauma",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Hit to the head",
       "place": "Courtyard · evening",
       "description": "The man hit his head, he is conscious, but does not remember what happened.",
@@ -4844,7 +4844,7 @@
     {
       "id": "s066",
       "topic": "trauma",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Fall from height",
       "place": "Construction day",
       "description": "A man fell down the stairs and complains of pain in his neck and his fingers are going numb.",
@@ -4916,7 +4916,7 @@
     {
       "id": "s067",
       "topic": "trauma",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Fractured ribs",
       "place": "Apartment · day",
       "description": "After a fall, the man complains of chest pain, breathing quickly and shallowly.",
@@ -5006,7 +5006,7 @@
     {
       "id": "s068",
       "topic": "trauma",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Chest wound",
       "place": "Yard · night",
       "description": "The man has a puncture wound in the side of his chest and the sound of air is heard when he inhales.",
@@ -5078,7 +5078,7 @@
     {
       "id": "s069",
       "topic": "trauma",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "Shoulder dislocation",
       "place": "Gym · day",
       "description": "The man fell on his outstretched arm, his shoulder was deformed, his arm could not rise.",
@@ -5150,7 +5150,7 @@
     {
       "id": "s070",
       "topic": "trauma",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Forearm fracture",
       "place": "Yard · day",
       "description": "The teenager fell off his bicycle, his forearm was deformed and there was an abrasion.",
@@ -5222,7 +5222,7 @@
     {
       "id": "s071",
       "topic": "trauma",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Back pain after a fall",
       "place": "Warehouse · day",
       "description": "The man fell from a height, is conscious, complains of pain in the lower back and cannot move his legs.",
@@ -5294,7 +5294,7 @@
     {
       "id": "s072",
       "topic": "trauma",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Head wound",
       "place": "Courtyard · evening",
       "description": "The man's scalp is cut, blood is pouring into his face, and he is conscious.",
@@ -5366,7 +5366,7 @@
     {
       "id": "s073",
       "topic": "trauma",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Splinter in the eye",
       "place": "Workshop · day",
       "description": "The worker has a metal fragment in his eye, the eye is red, and his vision is reduced.",
@@ -5438,7 +5438,7 @@
     {
       "id": "s074",
       "topic": "trauma",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "Clavicle fracture",
       "place": "Yard · day",
       "description": "A teenager fell from the horizontal bar, complains of pain in the collarbone, and his arm hangs down.",
@@ -5510,7 +5510,7 @@
     {
       "id": "s075",
       "topic": "burn",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "Boiling water on hand",
       "place": "Kitchen · day",
       "description": "The woman knocked over a pot of boiling water, her forearm was red, her skin was covered with blisters.",
@@ -5600,7 +5600,7 @@
     {
       "id": "s076",
       "topic": "burn",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Clothes are on fire",
       "place": "Yard · day",
       "description": "The man's jacket is on fire, he runs and waves his arms.",
@@ -5672,7 +5672,7 @@
     {
       "id": "s077",
       "topic": "burn",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Acid on hand",
       "place": "Warehouse · day",
       "description": "Acid from the canister got on the skin of the hand, and the tissue began to deteriorate.",
@@ -5744,7 +5744,7 @@
     {
       "id": "s078",
       "topic": "burn",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Lime on the skin",
       "place": "Construction day",
       "description": "Quicklime got on my leg, the skin was damp, and dust remained on the fabric.",
@@ -5816,7 +5816,7 @@
     {
       "id": "s079",
       "topic": "burn",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Electric burn",
       "place": "Workshop · day",
       "description": "The worker was electrocuted, he is conscious, there is a charred wound on his palm, he is disoriented.",
@@ -5888,7 +5888,7 @@
     {
       "id": "s080",
       "topic": "burn",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "Hypothermia",
       "place": "Street · winter",
       "description": "A man in a light jacket sits on a bench, trembles, speaks slowly, his hands do not obey.",
@@ -5978,7 +5978,7 @@
     {
       "id": "s081",
       "topic": "burn",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Frostbite of the feet",
       "place": "Fishing · winter",
       "description": "The man’s feet turned white and lost sensitivity, and his shoes were hard with ice.",
@@ -6050,7 +6050,7 @@
     {
       "id": "s082",
       "topic": "burn",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Severe freezing",
       "place": "Route · night",
       "description": "The driver was found motionless in the car, breathing was rare, and his skin was cold.",
@@ -6122,7 +6122,7 @@
     {
       "id": "s083",
       "topic": "burn",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Heatstroke",
       "place": "Beach · summer",
       "description": "The man has been in the sun for a long time, his skin is hot and dry, he is lethargic and does not respond well.",
@@ -6194,7 +6194,7 @@
     {
       "id": "s084",
       "topic": "burn",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Steam into the respiratory tract",
       "place": "Kitchen · day",
       "description": "The man is leaning over a pan of steam, coughing, his voice is hoarse, his face is red.",
@@ -6266,7 +6266,7 @@
     {
       "id": "s085",
       "topic": "poison",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Carbon monoxide",
       "place": "Apartment · night",
       "description": "There is a gas water heater in the apartment, two people are sleeping and do not wake up when there is a knock.",
@@ -6320,7 +6320,7 @@
     {
       "id": "s086",
       "topic": "poison",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Tablets for a child",
       "place": "Apartment · day",
       "description": "A four-year-old child ate part of a package of tablets, there are residues in his mouth, and he is lethargic.",
@@ -6410,7 +6410,7 @@
     {
       "id": "s087",
       "topic": "poison",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Unknown liquid",
       "place": "Garage · evening",
       "description": "A man drank from a bottle without a label and complains of a burning sensation in his mouth and a chemical smell.",
@@ -6482,7 +6482,7 @@
     {
       "id": "s088",
       "topic": "poison",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "Food poisoning",
       "place": "Home · day",
       "description": "The man has nausea and diarrhea after eating, he is weak, but conscious.",
@@ -6536,7 +6536,7 @@
     {
       "id": "s089",
       "topic": "poison",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Snake bite",
       "place": "Forest · summer",
       "description": "A man was bitten by a snake on the shin, his leg is swelling, he is scared.",
@@ -6608,7 +6608,7 @@
     {
       "id": "s090",
       "topic": "poison",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Dog bite",
       "place": "Courtyard · evening",
       "description": "A man was bitten by a dog on the hand, the wound was lacerated and bleeding.",
@@ -6680,7 +6680,7 @@
     {
       "id": "s091",
       "topic": "poison",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Swelling after a wasp sting",
       "place": "Dacha · day",
       "description": "After a wasp sting, a man has facial swelling, hoarseness, and is breathing heavily.",
@@ -6752,7 +6752,7 @@
     {
       "id": "s092",
       "topic": "poison",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Poison on the skin",
       "place": "Field · summer",
       "description": "A spray of pesticide came into contact with my forearm and my skin turned red.",
@@ -6824,7 +6824,7 @@
     {
       "id": "s093",
       "topic": "water",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Drowning",
       "place": "Pond · summer",
       "description": "The man was pulled ashore, unconscious and not breathing.",
@@ -6914,7 +6914,7 @@
     {
       "id": "s094",
       "topic": "water",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "Convulsive attack",
       "place": "Shopping center day",
       "description": "The man fell, his body tensed, convulsions began, there were people around.",
@@ -6986,7 +6986,7 @@
     {
       "id": "s095",
       "topic": "water",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "Fainting",
       "place": "Shop · day",
       "description": "The woman has turned pale and limp, but is breathing.",
@@ -7058,7 +7058,7 @@
     {
       "id": "s096",
       "topic": "water",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Weakness due to diabetes",
       "place": "Office · day",
       "description": "A man with diabetes appears pale, sweats, trembles, speaks in a confused manner, and asks for sugar.",
@@ -7130,7 +7130,7 @@
     {
       "id": "s097",
       "topic": "water",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Stroke",
       "place": "Apartment morning",
       "description": "The man's face is distorted, he cannot raise his right hand, and his speech is unintelligible.",
@@ -7220,7 +7220,7 @@
     {
       "id": "s098",
       "topic": "water",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Panic attack",
       "place": "Metro · evening",
       "description": "The woman is breathing heavily, trembling, repeating that she does not have enough air, although there are no external injuries.",
@@ -7292,7 +7292,7 @@
     {
       "id": "s099",
       "topic": "water",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Witness to the incident",
       "place": "Street · day",
       "description": "A woman witnessed a fall from a height and cannot stop: she cries, shakes, does not hear questions.",
@@ -7364,7 +7364,7 @@
     {
       "id": "s100",
       "topic": "water",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Man underwater",
       "place": "River · summer",
       "description": "The swimmer dived and did not resurface for more than a minute.",
@@ -7436,7 +7436,7 @@
     {
       "id": "k01",
       "topic": "safety",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Road accident with two victims",
       "place": "Route · evening",
       "description": "Five stages: designation of the place, call, order of assistance, bleeding and transfer to the team.",
@@ -7768,7 +7768,7 @@
     {
       "id": "k02",
       "topic": "cpr",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Cardiac arrest in the gym",
       "place": "Gym · day",
       "description": "Four stages: check, call and AED, work with the device, transfer to the team.",
@@ -8036,7 +8036,7 @@
     {
       "id": "k03",
       "topic": "burn",
-      "level": "Базовый",
+      "level": "Basic",
       "title": "Boiling water in the kitchen",
       "place": "Kitchen · evening",
       "description": "Three stages: cooling, treatment of bubbles, decision to call an ambulance.",
@@ -8239,7 +8239,7 @@
     {
       "id": "k04",
       "topic": "choke",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Choking in a cafe",
       "place": "Cafe · day",
       "description": "The four stages are blows to the back, jolts, loss of consciousness and observation.",
@@ -8507,7 +8507,7 @@
     {
       "id": "k05",
       "topic": "poison",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Carbon monoxide in the apartment",
       "place": "Apartment · night",
       "description": "Four stages: evacuation, call, unconscious position, transfer to the brigade.",
@@ -8774,7 +8774,7 @@
     {
       "id": "k06",
       "topic": "bleed",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Knife wound to thigh",
       "place": "Courtyard · evening",
       "description": "Five stages: hand protection, pressure, tourniquet, anti-shock action, transfer.",
@@ -9106,7 +9106,7 @@
     {
       "id": "k07",
       "topic": "burn",
-      "level": "Средний",
+      "level": "Intermediate",
       "title": "Hypothermia on the side of the road",
       "place": "Route · winter",
       "description": "Three stages: heat, gradual warming and control.",
@@ -9309,7 +9309,7 @@
     {
       "id": "k08",
       "topic": "trauma",
-      "level": "Сложный",
+      "level": "Advanced",
       "title": "Fall from height on site",
       "place": "Construction day",
       "description": "Four stages: immobilization, condition control, position holding, transfer.",

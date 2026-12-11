@@ -4,148 +4,148 @@
   "items": [
     {
       "id": "pervaya-pomoshch",
-      "term": "Первая помощь",
+      "term": "First aid",
       "aliases": [
-        "доврачебная помощь"
+        "first aid"
       ],
-      "definition": "Помощь, оказываемая пострадавшему до оказания медицинской помощи лицами, обязанными её оказывать по закону или имеющими соответствующую подготовку. Включает оценку обстановки, вызов скорой, мероприятия по перечню состояний и передачу пострадавшего бригаде.",
-      "source": "Статья 31 Федерального закона № 323-ФЗ",
+      "definition": "Assistance provided to the victim before medical assistance is provided by persons required to provide it by law or who have appropriate training. Includes assessing the situation, calling an ambulance, taking measures according to the list of conditions and transferring the victim to the brigade.",
+      "source": "Article 31 of Federal Law No. 323-FZ",
       "links": [
         {
-          "label": "Статья 31 ФЗ-323",
+          "label": "Article 31 FZ-323",
           "href": "npa.html#fz-323/st-31"
         },
         {
-          "label": "Правовые основы",
+          "label": "Legal basis",
           "href": "method.html#m01"
         }
       ]
     },
     {
       "id": "medicinskaya-pomoshch",
-      "term": "Медицинская помощь",
+      "term": "Medical assistance",
       "aliases": [],
-      "definition": "Помощь, оказываемая медицинскими работниками и медицинскими организациями. Первая помощь оказывается до неё и не заменяет её: после прибытия бригады пострадавший передаётся медицинским работникам.",
-      "source": "Федеральный закон № 323-ФЗ",
+      "definition": "Assistance provided by medical professionals and medical organizations. First aid is provided before it and does not replace it: after the arrival of the team, the victim is transferred to medical workers.",
+      "source": "Federal Law No. 323-FZ",
       "links": [
         {
-          "label": "Статья 31 ФЗ-323",
+          "label": "Article 31 FZ-323",
           "href": "npa.html#fz-323/st-31"
         }
       ]
     },
     {
       "id": "poterpevshiy",
-      "term": "Пострадавший",
+      "term": "Victim",
       "aliases": [
-        "потерпевший"
+        "victim"
       ],
-      "definition": "Лицо, которому причинён вред здоровью либо которое находится в беспомощном состоянии или состоянии, опасном для жизни и здоровья. В Порядке № 220н термин используется для лица, которому оказывается первая помощь.",
-      "source": "Порядок № 220н",
+      "definition": "A person who has suffered harm to health or who is in a helpless state or in a state dangerous to life and health. In Order No. 220n the term is used for the person receiving first aid.",
+      "source": "Order No. 220n",
       "links": [
         {
-          "label": "Порядок, пп. 1–10",
+          "label": "Order, pp. 1–10",
           "href": "npa.html#prikaz-220n"
         }
       ]
     },
     {
       "id": "poryadok-220n",
-      "term": "Порядок № 220н",
+      "term": "Order No. 220n",
       "aliases": [
-        "приказ 220н",
-        "Порядок оказания первой помощи"
+        "order 220n",
+        "First aid procedure"
       ],
-      "definition": "Порядок оказания первой помощи, утверждённый приказом Минздрава России № 220н и применяемый с 1 сентября 2024 года. Содержит перечень состояний, перечень мероприятий и последовательность их выполнения.",
-      "source": "Приказ Минздрава России № 220н",
+      "definition": "The procedure for providing first aid, approved by order of the Ministry of Health of Russia No. 220n and applied from September 1, 2024. Contains a list of states, a list of activities and the sequence of their implementation.",
+      "source": "Order of the Russian Ministry of Health No. 220n",
       "links": [
         {
-          "label": "Полный текст Порядка",
+          "label": "Full text of the Order",
           "href": "npa.html#prikaz-220n"
         },
         {
-          "label": "Алгоритм",
+          "label": "Algorithm",
           "href": "alg.html"
         }
       ]
     },
     {
       "id": "perechen-sostoyaniy",
-      "term": "Перечень состояний",
+      "term": "List of states",
       "aliases": [
-        "Приложение № 1"
+        "Appendix No. 1"
       ],
-      "definition": "Восемь состояний, при которых оказывается первая помощь: отсутствие сознания; остановка дыхания и кровообращения; наружное кровотечение; инородные тела верхних дыхательных путей; травмы; ожоги и воздействие высоких температур; отморожение и воздействие низких температур; отравления.",
-      "source": "Приложение № 1 к Порядку № 220н",
+      "definition": "Eight conditions for which first aid is provided: lack of consciousness; respiratory and circulatory arrest; external bleeding; foreign bodies of the upper respiratory tract; injuries; burns and exposure to high temperatures; frostbite and exposure to low temperatures; poisoning",
+      "source": "Appendix No. 1 to Order No. 220n",
       "links": [
         {
-          "label": "Приложение № 1",
+          "label": "Appendix No. 1",
           "href": "npa.html#prikaz-220n"
         }
       ]
     },
     {
       "id": "perechen-meropriyatiy",
-      "term": "Перечень мероприятий",
+      "term": "List of events",
       "aliases": [
-        "Приложение № 2"
+        "Appendix No. 2"
       ],
-      "definition": "Перечень действий, которые выполняются при оказании первой помощи, с последовательностью и особенностями применения. На его основе построена интерактивная схема сайта.",
-      "source": "Приложение № 2 к Порядку № 220н",
+      "definition": "A list of actions that are performed when providing first aid, with the sequence and features of application. An interactive site diagram is built on its basis.",
+      "source": "Appendix No. 2 to Order No. 220n",
       "links": [
         {
-          "label": "Приложение № 2",
+          "label": "Appendix No. 2",
           "href": "npa.html#prikaz-220n"
         },
         {
-          "label": "Схема алгоритма",
+          "label": "Algorithm diagram",
           "href": "alg.html"
         }
       ]
     },
     {
       "id": "bezopasnost",
-      "term": "Безопасность участника оказания помощи",
+      "term": "Safety of the assistance participant",
       "aliases": [
-        "оценка обстановки"
+        "assessment of the situation"
       ],
-      "definition": "Обязательное условие начала любых действий: оценка обстановки, устранение или обход угроз (движение транспорта, огонь, электричество, агрессивные лица), использование перчаток и подручных средств защиты.",
-      "source": "Пункт 4 Порядка № 220н",
+      "definition": "A prerequisite for starting any action: assessing the situation, eliminating or avoiding threats (traffic, fire, electricity, aggressive persons), using gloves and available protective equipment.",
+      "source": "Clause 4 of Order No. 220n",
       "links": [
         {
-          "label": "Осмотр обстановки",
+          "label": "Inspection of the situation",
           "href": "method.html#m02"
         },
         {
-          "label": "Пункт 4",
+          "label": "Point 4",
           "href": "alg.html#node-4"
         }
       ]
     },
     {
       "id": "obzornyy-osmotr",
-      "term": "Обзорный осмотр",
+      "term": "General inspection",
       "aliases": [
-        "первичный осмотр"
+        "initial examination"
       ],
-      "definition": "Быстрый осмотр пострадавшего для выявления угрожающих жизни состояний, прежде всего наружного кровотечения, которое останавливается в первую очередь.",
-      "source": "Пункт 2 Порядка № 220н",
+      "definition": "A quick examination of the victim to identify life-threatening conditions, primarily external bleeding, which stops first.",
+      "source": "Clause 2 of Order No. 220n",
       "links": [
         {
-          "label": "Алгоритм, пункт 2",
+          "label": "Algorithm, point 2",
           "href": "alg.html#node-2"
         }
       ]
     },
     {
       "id": "podrobnyy-osmotr",
-      "term": "Подробный осмотр",
+      "term": "Detailed inspection",
       "aliases": [],
-      "definition": "Осмотр пострадавшего после устранения непосредственной угрозы жизни: уточнение повреждений, оценка состояния, опрос и подготовка к мероприятиям по характеру повреждения.",
-      "source": "Пункт 5 Порядка № 220н",
+      "definition": "Examination of the victim after eliminating the immediate threat to life: clarification of damage, assessment of condition, interview and preparation for measures based on the nature of the damage.",
+      "source": "Clause 5 of Order No. 220n",
       "links": [
         {
-          "label": "Алгоритм, пункт 5",
+          "label": "Algorithm, point 5",
           "href": "alg.html#node-5"
         }
       ]
@@ -154,23 +154,23 @@
       "id": "priznaki-zhizni",
       "term": "Signs of life",
       "aliases": [],
-      "definition": "Сознание и дыхание. Проверяются после остановки кровотечения: наличие сознания, реакция на обращение, нормальное дыхание. При их отсутствии начинается сердечно-лёгочная реанимация.",
-      "source": "Пункт 3 Порядка № 220н",
+      "definition": "Consciousness and breathing. They check after the bleeding stops: presence of consciousness, reaction to treatment, normal breathing. If they are absent, cardiopulmonary resuscitation begins.",
+      "source": "Clause 3 of Order No. 220n",
       "links": [
         {
-          "label": "Алгоритм, пункт 3",
+          "label": "Algorithm, point 3",
           "href": "alg.html#node-3"
         }
       ]
     },
     {
       "id": "soznanie",
-      "term": "Сознание",
+      "term": "Consciousness",
       "aliases": [
-        "отсутствие сознания"
+        "lack of consciousness"
       ],
-      "definition": "Способность пострадавшего воспринимать обращённую речь и реагировать на неё. Отсутствие сознания при сохранённом дыхании требует перевода в устойчивое боковое положение и контроля дыхания.",
-      "source": "Пункт 3 Порядка № 220н",
+      "definition": "The victim’s ability to perceive addressed speech and respond to it. Lack of consciousness while breathing is maintained requires transfer to a stable lateral position and control of breathing.",
+      "source": "Clause 3 of Order No. 220n",
       "links": [
         {
           "label": "Stable side position",
@@ -180,62 +180,62 @@
     },
     {
       "id": "dyhanie",
-      "term": "Дыхание",
+      "term": "Breath",
       "aliases": [
-        "остановка дыхания"
+        "respiratory arrest"
       ],
-      "definition": "Оценивается по наличию и нормальности дыхательных движений. Редкое, шумное или судорожное дыхание не считается нормальным; при его отсутствии показана реанимация.",
-      "source": "Пункт 3 Порядка № 220н",
+      "definition": "Assessed by the presence and normality of respiratory movements. Infrequent, noisy or spasmodic breathing is not considered normal; in its absence, resuscitation is indicated.",
+      "source": "Clause 3 of Order No. 220n",
       "links": [
         {
-          "label": "СЛР",
+          "label": "CPR",
           "href": "method.html#m04"
         }
       ]
     },
     {
       "id": "krovotechenie",
-      "term": "Наружное кровотечение",
+      "term": "External bleeding",
       "aliases": [
-        "кровотечение"
+        "bleeding"
       ],
-      "definition": "Истечение крови из раны или естественного отверстия. Останавливается до проверки сознания и дыхания, поскольку продолжается потеря крови.",
-      "source": "Пункт 2 Порядка № 220н",
+      "definition": "Bleeding from a wound or natural opening. Stops until consciousness and breathing are checked as blood loss continues.",
+      "source": "Clause 2 of Order No. 220n",
       "links": [
         {
           "label": "Bleeding",
           "href": "method.html#m03"
         },
         {
-          "label": "Ситуации по теме",
+          "label": "Situations on the topic",
           "href": "scenarios.html?topic=bleed"
         }
       ]
     },
     {
       "id": "kriticheskoe-krovotechenie",
-      "term": "Критическое кровотечение",
+      "term": "Critical bleeding",
       "aliases": [
-        "артериальное кровотечение",
-        "массивное кровотечение"
+        "arterial bleeding",
+        "massive bleeding"
       ],
-      "definition": "Сильное кровотечение, угрожающее жизни в считаные минуты. Требует немедленного прямого давления, а при его неэффективности — наложения жгута.",
-      "source": "Пункт 2 Порядка № 220н",
+      "definition": "Severe bleeding that threatens life within minutes. Requires immediate direct pressure, and if it is ineffective, application of a tourniquet.",
+      "source": "Clause 2 of Order No. 220n",
       "links": [
         {
-          "label": "Остановка кровотечения",
+          "label": "Stop bleeding",
           "href": "method.html#m03"
         }
       ]
     },
     {
       "id": "pryamoe-davlenie",
-      "term": "Прямое давление",
+      "term": "Direct pressure",
       "aliases": [
-        "пальцевое прижатие"
+        "finger pressure"
       ],
-      "definition": "Прижатие кровоточащего сосуда в ране или рядом с ней для временной остановки кровотечения. Первый и основной способ при наружном кровотечении.",
-      "source": "Пункт 2 Порядка № 220н",
+      "definition": "Applying pressure to a bleeding vessel in or near a wound to temporarily stop bleeding. The first and main method for external bleeding.",
+      "source": "Clause 2 of Order No. 220n",
       "links": [
         {
           "label": "Bleeding",
@@ -245,12 +245,12 @@
     },
     {
       "id": "davyashchaya-povyazka",
-      "term": "Давящая повязка",
+      "term": "Pressure bandage",
       "aliases": [
-        "тугая повязка"
+        "tight bandage"
       ],
-      "definition": "Повязка, создающая давление на рану и останавливающая кровотечение. Накладывается поверх стерильной салфетки; при промокании не снимается, а дополняется новым слоем.",
-      "source": "Пункт 2 Порядка № 220н",
+      "definition": "A bandage that applies pressure to the wound and stops bleeding. Apply over a sterile napkin; When wet, it is not removed, but is supplemented with a new layer.",
+      "source": "Clause 2 of Order No. 220n",
       "links": [
         {
           "label": "Bleeding",
@@ -260,46 +260,46 @@
     },
     {
       "id": "zhgut",
-      "term": "Жгут",
+      "term": "Tourniquet",
       "aliases": [
-        "кровоостанавливающий жгут"
+        "hemostatic tourniquet"
       ],
-      "definition": "Средство остановки артериального кровотечения при неэффективности прямого давления. Накладывается выше раны, время наложения фиксируется и сообщается медицинским работникам.",
-      "source": "Пункт 2 Порядка № 220н",
+      "definition": "A means of stopping arterial bleeding when direct pressure is ineffective. It is applied above the wound, the time of application is recorded and reported to medical professionals.",
+      "source": "Clause 2 of Order No. 220n",
       "links": [
         {
-          "label": "Жгут: порядок наложения",
+          "label": "Tourniquet: order of application",
           "href": "method.html#m03"
         },
         {
-          "label": "Таймер жгута",
+          "label": "Harness timer",
           "href": "tools.html#main"
         }
       ]
     },
     {
       "id": "vremya-zhguta",
-      "term": "Время наложения жгута",
+      "term": "Tourniquet application time",
       "aliases": [
-        "отметка времени"
+        "timestamp"
       ],
-      "definition": "Сведения о времени наложения жгута, которые указываются на видном месте и передаются бригаде скорой помощи. Контроль времени обязателен; конкретные предельные сроки определяются условиями и методическими рекомендациями.",
-      "source": "Пункт 2 Порядка № 220н",
+      "definition": "Information about the time of application of the tourniquet, which is indicated in a visible place and transmitted to the ambulance crew. Time control is required; Specific deadlines are determined by the conditions and guidelines.",
+      "source": "Clause 2 of Order No. 220n",
       "links": [
         {
-          "label": "Таймер жгута",
+          "label": "Harness timer",
           "href": "tools.html#main"
         }
       ]
     },
     {
       "id": "tamponada",
-      "term": "Тампонада раны",
+      "term": "Wound tamponade",
       "aliases": [
-        "тугая тампонада"
+        "tight tamponade"
       ],
-      "definition": "Плотное заполнение раны перевязочным материалом для остановки кровотечения в местах, где давление или жгут недостаточны (например, в области шеи или подмышки).",
-      "source": "Пункт 2 Порядка № 220н",
+      "definition": "Filling the wound tightly with a dressing to stop bleeding in areas where pressure or a tourniquet is insufficient (for example, in the neck or armpit).",
+      "source": "Clause 2 of Order No. 220n",
       "links": [
         {
           "label": "Bleeding",
@@ -309,69 +309,69 @@
     },
     {
       "id": "slr",
-      "term": "Сердечно-лёгочная реанимация (СЛР)",
+      "term": "Cardiopulmonary resuscitation (CPR)",
       "aliases": [
-        "СЛР",
-        "реанимация"
+        "CPR",
+        "resuscitation"
       ],
-      "definition": "Комплекс мер при отсутствии сознания и дыхания: компрессии грудной клетки и искусственное дыхание в соотношении 30:2, с использованием АНД, как только он доступен.",
-      "source": "Подпункт 4.1 Порядка № 220н",
+      "definition": "Unconscious and breathing package: chest compressions and artificial respiration in a ratio of 30:2, using an AED as soon as one is available.",
+      "source": "Subclause 4.1 of Order No. 220n",
       "links": [
         {
-          "label": "СЛР",
+          "label": "CPR",
           "href": "method.html#m04"
         },
         {
-          "label": "Метроном СЛР",
+          "label": "CPR metronome",
           "href": "tools.html#main"
         }
       ]
     },
     {
       "id": "kompressiya",
-      "term": "Компрессия грудной клетки",
+      "term": "Chest compression",
       "aliases": [
-        "надавливания",
-        "непрямой массаж сердца"
+        "pressing",
+        "indirect cardiac massage"
       ],
-      "definition": "Ритмичные надавливания на грудную клетку с частотой 100–120 в минуту и глубиной около 5–6 см. Основа реанимации; прерывания должны быть минимальными.",
-      "source": "Подпункт 4.1 Порядка № 220н",
+      "definition": "Rhythmic pressure on the chest with a frequency of 100–120 per minute and a depth of about 5–6 cm. The basis of resuscitation; interruptions should be minimal.",
+      "source": "Subclause 4.1 of Order No. 220n",
       "links": [
         {
-          "label": "Техника компрессий",
+          "label": "Compression technique",
           "href": "method.html#m04"
         },
         {
-          "label": "Метроном 110",
+          "label": "Metronome 110",
           "href": "tools.html#main"
         }
       ]
     },
     {
       "id": "iskusstvennoe-dyhanie",
-      "term": "Искусственное дыхание",
+      "term": "Artificial respiration",
       "aliases": [
-        "вдохи",
-        "дыхание рот в рот"
+        "breaths",
+        "mouth to mouth breathing"
       ],
-      "definition": "Два вдувания воздуха в дыхательные пути пострадавшего после 30 компрессий. Выполняется при отсутствии самостоятельного дыхания; при отказе от вдохов допускается только непрерывная компрессия.",
-      "source": "Подпункт 4.1 Порядка № 220н",
+      "definition": "Two blows of air into the victim’s airway after 30 compressions. Performed in the absence of spontaneous breathing; If breathing is refused, only continuous compression is allowed.",
+      "source": "Subclause 4.1 of Order No. 220n",
       "links": [
         {
-          "label": "СЛР",
+          "label": "CPR",
           "href": "method.html#m04"
         }
       ]
     },
     {
       "id": "and",
-      "term": "Автоматический наружный дефибриллятор (АНД)",
+      "term": "Automated external defibrillator (AED)",
       "aliases": [
-        "АНД",
-        "дефибриллятор"
+        "AED",
+        "defibrillator"
       ],
-      "definition": "Прибор, который анализирует ритм сердца и подаёт разряд при фибрилляции желудочков. Применяется как можно раньше при остановке кровообращения, с соблюдением голосовых подсказок и мер безопасности.",
-      "source": "Подпункт 4.1 Порядка № 220н",
+      "definition": "A device that analyzes the heart rhythm and delivers a shock in case of ventricular fibrillation. It is used as early as possible in case of circulatory arrest, in compliance with voice prompts and safety measures.",
+      "source": "Subclause 4.1 of Order No. 220n",
       "links": [
         {
           "label": "CPR and AED",
@@ -383,11 +383,11 @@
       "id": "ustoychivoe-bokovoe-polozhenie",
       "term": "Stable side position",
       "aliases": [
-        "боковое положение",
-        "восстановительное положение"
+        "lateral position",
+        "recovery position"
       ],
-      "definition": "Положение на боку с согнутой ногой и запрокинутой головой, обеспечивающее проходимость дыхательных путей. Применяется при отсутствии сознания, но сохранённом дыхании.",
-      "source": "Подпункт 4.2 Порядка № 220н",
+      "definition": "Position on the side with the leg bent and the head thrown back, ensuring patency of the airway. It is used in the absence of consciousness, but preserved breathing.",
+      "source": "Subclause 4.2 of Order No. 220n",
       "links": [
         {
           "label": "Stable side position",
@@ -397,62 +397,62 @@
     },
     {
       "id": "optimalnoe-polozhenie",
-      "term": "Оптимальное положение тела",
+      "term": "Optimal body position",
       "aliases": [
-        "положение тела"
+        "body position"
       ],
-      "definition": "Положение, облегчающее состояние пострадавшего при конкретном повреждении: например, полусидя при затруднении дыхания, на боку при рвоте, с приподнятыми ногами при признаках шока.",
-      "source": "Пункт 9 Порядка № 220н",
+      "definition": "A position that alleviates the condition of the victim in case of a specific injury: for example, half-sitting if there is difficulty breathing, on the side if vomiting, with legs elevated if there are signs of shock.",
+      "source": "Clause 9 of Order No. 220n",
       "links": [
         {
-          "label": "Положение тела",
+          "label": "Body position",
           "href": "method.html#m14"
         }
       ]
     },
     {
       "id": "inorodnoe-telo",
-      "term": "Инородное тело верхних дыхательных путей",
+      "term": "Foreign body of the upper respiratory tract",
       "aliases": [
-        "удушье",
-        "попадание инородного тела"
+        "suffocation",
+        "foreign body entry"
       ],
-      "definition": "Предмет, перекрывающий дыхательные пути. При сохранённом кашле помощь не форсируется; при удушье выполняются удары в межлопаточную область и толчки в живот (для детей и беременных — в грудь).",
-      "source": "Подпункт 4.2 Порядка № 220н",
+      "definition": "An object blocking the airway. If the cough persists, help is not forced; in case of suffocation, blows are performed in the interscapular area and pushes in the stomach (for children and pregnant women - in the chest).",
+      "source": "Subclause 4.2 of Order No. 220n",
       "links": [
         {
-          "label": "Инородное тело",
+          "label": "Foreign body",
           "href": "method.html#m07"
         }
       ]
     },
     {
       "id": "priem-geymliha",
-      "term": "Приём Геймлиха",
+      "term": "Heimlich maneuver",
       "aliases": [
-        "толчки в живот"
+        "shocks to the stomach"
       ],
-      "definition": "Способ удаления инородного тела у пострадавшего в сознании: резкие толчки кулаком в живот под рёбрами. У детей младшего возраста и беременных применяются толчки в грудь.",
-      "source": "Подпункт 4.2 Порядка № 220н",
+      "definition": "Method for removing a foreign body from a conscious victim: sharp pushes with a fist in the stomach under the ribs. In young children and pregnant women, chest thrusts are used.",
+      "source": "Subclause 4.2 of Order No. 220n",
       "links": [
         {
-          "label": "Инородное тело",
+          "label": "Foreign body",
           "href": "method.html#m07"
         }
       ]
     },
     {
       "id": "ozhog",
-      "term": "Ожог",
+      "term": "Burn",
       "aliases": [
-        "термический ожог",
-        "химический ожог"
+        "thermal burn",
+        "chemical burn"
       ],
-      "definition": "Повреждение тканей высокой температурой, излучением или химическим веществом. Помощь: прекратить воздействие, охладить, накрыть чистой сухой повязкой, не вскрывать пузыри.",
-      "source": "Подпункт 6.3 Порядка № 220н",
+      "definition": "Damage to tissue from heat, radiation, or chemicals. Help: stop exposure, cool, cover with a clean, dry bandage, do not open blisters.",
+      "source": "Subclause 6.3 of Order No. 220n",
       "links": [
         {
-          "label": "Ожоги",
+          "label": "Burns",
           "href": "method.html#m08"
         }
       ]
@@ -461,11 +461,11 @@
       "id": "pereohlazhdenie",
       "term": "Hypothermia",
       "aliases": [
-        "отморожение",
-        "гипотермия"
+        "frostbite",
+        "hypothermia"
       ],
-      "definition": "Общее охлаждение организма или отморожение участков тела. Помощь: укрыть, убрать мокрую одежду, согревать, при сознании дать тёплое питьё, не растирать поражённые участки.",
-      "source": "Подпункт 6.4 Порядка № 220н",
+      "definition": "General cooling of the body or frostbite of parts of the body. Help: cover, remove wet clothes, keep warm, give warm drink if conscious, do not rub the affected areas.",
+      "source": "Subclause 6.4 of Order No. 220n",
       "links": [
         {
           "label": "Hypothermia",
@@ -475,15 +475,15 @@
     },
     {
       "id": "otravlenie",
-      "term": "Отравление",
+      "term": "Poisoning",
       "aliases": [
-        "интоксикация"
+        "intoxication"
       ],
-      "definition": "Поступление в организм токсичного вещества. Помощь: прекратить поступление, обеспечить доступ воздуха, при сохранении сознания — промывание желудка по показаниям, сохранить упаковку вещества для врачей.",
-      "source": "Подпункт 6.2 Порядка № 220н",
+      "definition": "Ingestion of a toxic substance into the body. Help: stop the flow, provide access to air, while maintaining consciousness - gastric lavage if indicated, save the package of the substance for doctors.",
+      "source": "Subclause 6.2 of Order No. 220n",
       "links": [
         {
-          "label": "Отравления",
+          "label": "Poisoning",
           "href": "method.html#m10"
         }
       ]
@@ -492,8 +492,8 @@
       "id": "utoplenie",
       "term": "Drowning",
       "aliases": [],
-      "definition": "Состояние после погружения в воду. Помощь начинается с извлечения из воды и оценки дыхания; при отсутствии дыхания — реанимация, при сохранённом — устойчивое боковое положение и согревание.",
-      "source": "Подпункт 4.1 Порядка № 220н",
+      "definition": "Condition after immersion in water. Help begins with removal from the water and assessment of breathing; if there is no breathing - resuscitation, if breathing is preserved - a stable lateral position and warming.",
+      "source": "Subclause 4.1 of Order No. 220n",
       "links": [
         {
           "label": "Drowning",
@@ -505,26 +505,26 @@
       "id": "sudorogi",
       "term": "Convulsive attack",
       "aliases": [
-        "судороги",
-        "эпилептический приступ"
+        "convulsions",
+        "epileptic seizure"
       ],
-      "definition": "Непроизвольные сокращения мышц с потерей сознания. Помощь: обеспечить безопасность, не удерживать, не вставлять предметы в рот, после приступа — устойчивое боковое положение и контроль дыхания.",
-      "source": "Подпункт 6.7 Порядка № 220н",
+      "definition": "Involuntary muscle contractions with loss of consciousness. Help: ensure safety, do not hold, do not insert objects into the mouth, after an attack - a stable lateral position and control breathing.",
+      "source": "Subclause 6.7 of Order No. 220n",
       "links": [
         {
-          "label": "Судороги",
+          "label": "Convulsions",
           "href": "method.html#m12"
         }
       ]
     },
     {
       "id": "travma",
-      "term": "Травма",
+      "term": "Injury",
       "aliases": [
-        "повреждение"
+        "damage"
       ],
-      "definition": "Нарушение целостности тканей или органов в результате внешнего воздействия. Помощь зависит от вида: остановка кровотечения, иммобилизация, окклюзионная повязка при ранении груди.",
-      "source": "Подпункт 6.5 Порядка № 220н",
+      "definition": "Violation of the integrity of tissues or organs as a result of external influences. Help depends on the type: stopping bleeding, immobilization, occlusive dressing for chest wounds.",
+      "source": "Subclause 6.5 of Order No. 220n",
       "links": [
         {
           "label": "Injuries",
@@ -534,12 +534,12 @@
     },
     {
       "id": "immobilizatsiya",
-      "term": "Иммобилизация",
+      "term": "Immobilization",
       "aliases": [
-        "фиксация"
+        "fixation"
       ],
-      "definition": "Обездвиживание повреждённой части тела с помощью шины или подручных средств. Выполняется при переломах и вывихах до перемещения пострадавшего.",
-      "source": "Подпункт 6.6 Порядка № 220н",
+      "definition": "Immobilization of the damaged part of the body using a splint or improvised means. Performed for fractures and dislocations before moving the victim.",
+      "source": "Subclause 6.6 of Order No. 220n",
       "links": [
         {
           "label": "Injuries",
@@ -549,58 +549,58 @@
     },
     {
       "id": "okklyuzionnaya-povyazka",
-      "term": "Окклюзионная повязка",
+      "term": "Occlusive dressing",
       "aliases": [
         "sealing bandage"
       ],
-      "definition": "Повязка, закрывающая рану грудной клетки герметично, чтобы воздух не поступал в плевральную полость. Накладывается при открытом ранении груди.",
-      "source": "Подпункт 6.1 Порядка № 220н",
+      "definition": "A bandage that seals the chest wound tightly so that air does not enter the pleural cavity. Apply to open chest wounds.",
+      "source": "Subclause 6.1 of Order No. 220n",
       "links": [
         {
-          "label": "Травмы груди",
+          "label": "Chest injuries",
           "href": "method.html#m11"
         }
       ]
     },
     {
       "id": "psihologicheskaya-podderzhka",
-      "term": "Психологическая поддержка",
+      "term": "Psychological support",
       "aliases": [
-        "психологическая помощь"
+        "psychological assistance"
       ],
-      "definition": "Спокойное общение с пострадавшим, объяснение действий, поддержание контакта и уверенности. Входит в перечень мероприятий и выполняется на протяжении всей помощи.",
-      "source": "Пункт 9 Порядка № 220н",
+      "definition": "Calm communication with the victim, explanation of actions, maintaining contact and confidence. Included in the list of activities and carried out throughout the entire assistance.",
+      "source": "Clause 9 of Order No. 220n",
       "links": [
         {
-          "label": "Психологическая поддержка",
+          "label": "Psychological support",
           "href": "method.html#m13"
         }
       ]
     },
     {
       "id": "skoraya",
-      "term": "Скорая медицинская помощь",
+      "term": "Ambulance",
       "aliases": [
-        "скорая",
-        "бригада СМП"
+        "ambulance",
+        "SMP brigade"
       ],
-      "definition": "Медицинская служба, вызываемая по номеру 112 или 103. Вызов выполняется как можно раньше, с указанием места, состояния пострадавшего и выполненных мероприятий.",
-      "source": "Пункт 9 Порядка № 220н",
+      "definition": "Medical service called by number 112 or 103. The call is made as early as possible, indicating the location, condition of the victim and the measures taken.",
+      "source": "Clause 9 of Order No. 220n",
       "links": [
         {
-          "label": "Вызов скорой",
+          "label": "Calling an ambulance",
           "href": "method.html#m01"
         }
       ]
     },
     {
       "id": "peredacha",
-      "term": "Передача пострадавшего",
+      "term": "Transfer of the victim",
       "aliases": [
-        "передача бригаде"
+        "transfer to the brigade"
       ],
-      "definition": "Сообщение прибывшим медицинским работникам сведений о состоянии, времени наложения жгута, выполненных мероприятиях и изменении состояния. Завершает оказание первой помощи.",
-      "source": "Пункт 9 Порядка № 220н",
+      "definition": "Providing information to arriving medical workers about the condition, time of application of the tourniquet, measures taken and changes in condition. Completes first aid.",
+      "source": "Clause 9 of Order No. 220n",
       "links": [
         {
           "label": "Transfer to the brigade",
@@ -610,13 +610,13 @@
     },
     {
       "id": "krayynyaya-neobhodimost",
-      "term": "Крайняя необходимость",
+      "term": "Urgent necessity",
       "aliases": [],
-      "definition": "Правовое основание причинения вреда для устранения опасности, угрожающей жизни и здоровью, если она не могла быть устранена иными средствами. Применяется при оценке действий сотрудника.",
-      "source": "Статья 39 УК РФ; статья 2.7 КоАП РФ",
+      "definition": "The legal basis for causing harm to eliminate a danger that threatens life and health, if it could not be eliminated by other means. Used when assessing an employee's actions.",
+      "source": "Article 39 of the Criminal Code of the Russian Federation; Article 2.7 of the Code of Administrative Offenses of the Russian Federation",
       "links": [
         {
-          "label": "Правовые основы",
+          "label": "Legal basis",
           "href": "method.html#m01"
         }
       ]
@@ -625,45 +625,45 @@
       "id": "otkaz",
       "term": "Refusal of help",
       "aliases": [
-        "отказ пострадавшего"
+        "refusal of the victim"
       ],
-      "definition": "Выраженное до начала помощи волеизъявление пострадавшего или его законного представителя. Помощь вопреки воле не оказывается, но обязанность вызвать скорую и оказать психологическую поддержку сохраняется.",
-      "source": "Пункт 5 Порядка № 220н",
+      "definition": "The will of the victim or his legal representative expressed before assistance begins. Help is not provided against the will, but the obligation to call an ambulance and provide psychological support remains.",
+      "source": "Clause 5 of Order No. 220n",
       "links": [
         {
-          "label": "Пункт 5",
+          "label": "Point 5",
           "href": "alg.html#node-5"
         },
         {
-          "label": "Ситуация «Отказ от помощи»",
+          "label": "Situation \"Refusal of help\"",
           "href": "scenarios.html"
         }
       ]
     },
     {
       "id": "prioritet-detyam",
-      "term": "Приоритет детям",
+      "term": "Priority for children",
       "aliases": [
-        "очередность помощи"
+        "order of help"
       ],
-      "definition": "При двух и более пострадавших очередность определяется тяжестью состояния, но приоритет отдаётся детям (несовершеннолетним).",
-      "source": "Пункт 8 Порядка № 220н",
+      "definition": "In case of two or more victims, the priority is determined by the severity of the condition, but priority is given to children (minors).",
+      "source": "Clause 8 of Order No. 220n",
       "links": [
         {
-          "label": "Пункт 8",
+          "label": "Clause 8",
           "href": "alg.html#node-8"
         }
       ]
     },
     {
       "id": "specializirovannaya",
-      "term": "Специализированная медицинская помощь",
+      "term": "Specialized medical care",
       "aliases": [],
-      "definition": "Медицинская помощь, оказываемая профильными специалистами с использованием специального оборудования. Первая помощь оказывается до её получения и не подменяет её.",
-      "source": "Федеральный закон № 323-ФЗ",
+      "definition": "Medical care provided by specialized specialists using special equipment. First aid is provided before it is received and does not replace it.",
+      "source": "Federal Law No. 323-FZ",
       "links": [
         {
-          "label": "Статья 31 ФЗ-323",
+          "label": "Article 31 FZ-323",
           "href": "npa.html#fz-323/st-31"
         }
       ]
