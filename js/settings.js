@@ -12,6 +12,9 @@
     "Печать статьи": "Print article",
     "Источники и связанные разделы": "Sources and related sections",
     "4.5 от 11 декабря 2026 года": "4.5 as of 11 December 2026",
+    "4.6 от 11 декабря 2026 года": "4.6 as of 11 December 2026",
+    "Версия 4.6 · декабрь 2026 ·": "Version 4.6 · December 2026 ·",
+    "Полный аудит: фильтры уровней в трёх языках, локализация динамических строк, CSP, ленивая загрузка словарей, права APK, исправление формы опроса": "Full audit: level filters in three languages, localisation of dynamic strings, CSP, lazy loading of dictionaries, APK permissions, survey form fix",
     "Версия 4.5 · декабрь 2026 ·": "Version 4.5 · December 2026 ·",
     "Английская и китайская версии.": "English and Chinese versions.",
     "Переключатель языка переводит интерфейс, учебные материалы и тексты актов. Переводы неофициальные: юридическую силу имеет только русская редакция.": "The language switch translates the interface, training materials and the texts of legal acts. The translations are unofficial; only the Russian edition has legal force.",
@@ -1213,7 +1216,7 @@
   function translateString(raw) {
     var t = normalize(raw);
     if (!t) return raw;
-    if (getLang() === "zh") return translateStringZh(t, raw);
+    if (getLang() === "zh") return translateStringZh(raw);
     if (/·\s*ключевая норма$/.test(t)) {
       return t.replace(/·\s*ключевая норма$/, "· key rule");
     }
@@ -1625,15 +1628,9 @@
     });
     langBtn.value = getLang();
     langBtn.addEventListener("change", function () {
-      var prev = getLang();
       var next = langBtn.value;
       try { localStorage.setItem(LANG_KEY, next); } catch (e) {}
-      if (prev === "zh" || next === "zh") {
-        location.reload();
-        return;
-      }
-      applyLang();
-      applyTheme();
+      location.reload();
     });
     wrap.appendChild(langBtn);
 
@@ -1674,40 +1671,53 @@
       return;
     }
     var el = document.createElement("script");
-    el.src = "js/i18n-zh.js" + (location.protocol === "file:" ? "" : "?v=8.0");
+    el.src = "js/i18n-zh.js" + (location.protocol === "file:" ? "" : "?v=9.4");
     el.setAttribute("data-i18n-zh", "1");
     el.onload = function () { AUTO_ZH = window.PP_I18N_ZH || {}; done(); };
     el.onerror = done;
     document.head.appendChild(el);
   }
 
-  function loadI18n(done) {
+  function ensureEn(done) {
     if (window.PP_I18N && typeof window.PP_I18N === "object") {
       AUTO = window.PP_I18N;
       done();
       return;
     }
-    if (typeof fetch !== "function") { done(); return; }
-    fetch("js/i18n.json", { cache: "force-cache" })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { if (d && typeof d === "object") AUTO = d; })
-      .catch(function () {})
-      .then(done, done);
+    var tag = document.querySelector("script[data-i18n-en]");
+    if (tag) {
+      tag.addEventListener("load", function () {
+        AUTO = window.PP_I18N || {};
+        done();
+      });
+      tag.addEventListener("error", done);
+      return;
+    }
+    var el = document.createElement("script");
+    el.src = "js/i18n.js" + (location.protocol === "file:" ? "" : "?v=8.2");
+    el.setAttribute("data-i18n-en", "1");
+    el.onload = function () { AUTO = window.PP_I18N || {}; done(); };
+    el.onerror = done;
+    document.head.appendChild(el);
   }
 
   function init() {
     ensureControls();
-    loadI18n(function () {
-      if (getLang() === "zh") {
-        ensureZh(function () {
-          applyLang();
-          applyTheme();
-        });
-      } else {
+    var lang = getLang();
+    if (lang === "en") {
+      ensureEn(function () {
         applyLang();
         applyTheme();
-      }
-    });
+      });
+    } else if (lang === "zh") {
+      ensureZh(function () {
+        applyLang();
+        applyTheme();
+      });
+    } else {
+      applyLang();
+      applyTheme();
+    }
     if (typeof MutationObserver !== "undefined") {
       var mo = new MutationObserver(function (mutations) {
         if (translating) return;

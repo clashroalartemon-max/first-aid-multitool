@@ -55,7 +55,28 @@
     return state.perm[sceneId];
   }
 
-  var LEVEL_ORDER = { "Базовый": 0, "Средний": 1, "Сложный": 2 };
+  var LEVEL_ORDER = { 1: 0, 2: 1, 3: 2 };
+  var LEVEL_NAMES = {
+    1: { ru: "Базовый", en: "Basic", zh: "基础" },
+    2: { ru: "Средний", en: "Intermediate", zh: "中级" },
+    3: { ru: "Сложный", en: "Advanced", zh: "高级" }
+  };
+
+  function levelCode(value) {
+    if (value === 1 || value === 2 || value === 3) return value;
+    var s = String(value == null ? "" : value).toLowerCase();
+    if (s.indexOf("базов") !== -1 || s.indexOf("basic") !== -1 || s.indexOf("基础") !== -1) return 1;
+    if (s.indexOf("средн") !== -1 || s.indexOf("intermediat") !== -1 || s.indexOf("中级") !== -1) return 2;
+    if (s.indexOf("сложн") !== -1 || s.indexOf("advanc") !== -1 || s.indexOf("高级") !== -1) return 3;
+    return 1;
+  }
+
+  function levelName(value) {
+    var code = levelCode(value);
+    var lang = window.PP && PP.getLang ? PP.getLang() : "ru";
+    var names = LEVEL_NAMES[code];
+    return names[lang] || names.ru;
+  }
 
   function choicesReview(last) {
     if (!last || !last.sceneId) return "";
@@ -89,12 +110,27 @@
     return "этапов";
   }
 
+  function ofTotal(a, b) {
+    var lang = window.PP && PP.getLang ? PP.getLang() : "ru";
+    if (lang === "zh") return a + " / " + b;
+    if (lang === "en") return a + " of " + b;
+    return a + " из " + b;
+  }
+
+  function qualityCount(correct, total) {
+    var lang = window.PP && PP.getLang ? PP.getLang() : "ru";
+    if (lang === "zh") return "正确决策：" + correct + " / " + total;
+    if (lang === "en") return "Correct decisions: " + correct + " of " + total;
+    return "Верных решений: " + correct + " из " + total;
+  }
+
   function levelClass(level) {
-    return level === "Сложный" ? "hard" : level === "Средний" ? "mid" : "base";
+    var code = levelCode(level);
+    return code === 3 ? "hard" : code === 2 ? "mid" : "base";
   }
 
   function matches(s) {
-    if (state.level !== "all" && s.level !== state.level) return false;
+    if (state.level !== "all" && levelCode(s.level) !== Number(state.level)) return false;
     if (state.topic !== "all" && s.topic !== state.topic) return false;
     if (state.chainsOnly && !(s.steps && s.steps.length)) return false;
     if (!state.query) return true;
@@ -109,9 +145,9 @@
     return (
       '<article class="scn-card">' +
       '<a class="thumb" href="#" data-open="' + PP.escapeHtml(s.id) + '">' +
-      '<img src="' + PP.escapeHtml(s.thumb) + '" alt="" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async"></a>' +
+      '<img src="' + PP.escapeHtml(s.thumb) + '" alt="' + PP.escapeHtml(s.title) + '" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async"></a>' +
       '<div class="body">' +
-      '<div class="scn-tags"><span class="lvl lvl-' + levelClass(s.level) + '">' + PP.escapeHtml(s.level) + "</span>" +
+      '<div class="scn-tags"><span class="lvl lvl-' + levelClass(s.level) + '">' + PP.escapeHtml(levelName(s.level)) + "</span>" +
       (topic ? '<span class="scn-topic">' + PP.escapeHtml(topic) + "</span>" : "") +
       (s.steps && s.steps.length ? '<span class="scn-chain">' + s.steps.length + " " + stagesWord(s.steps.length) + "</span>" : "") +
       "</div>" +
@@ -124,13 +160,15 @@
   }
 
   function renderList() {
-    var levels = ["all", "Базовый", "Средний", "Сложный"];
+    var levels = ["all", 1, 2, 3];
     var chips = '<div class="chips" role="group" aria-label="Фильтр по уровню">';
     levels.forEach(function (l) {
+      var label = l === "all" ? t("Все уровни", "All levels") : levelName(l);
+      var on = state.level === String(l);
       chips +=
-        '<button type="button" class="chip' + (state.level === l ? " is-on" : "") + '" data-lvl="' +
-        PP.escapeHtml(l) + '" aria-pressed="' + (state.level === l) + '">' +
-        (l === "all" ? "Все уровни" : l) + "</button>";
+        '<button type="button" class="chip' + (on ? " is-on" : "") + '" data-lvl="' +
+        PP.escapeHtml(l) + '" aria-pressed="' + on + '">' +
+        PP.escapeHtml(label) + "</button>";
     });
     chips += "</div>";
 
@@ -147,7 +185,7 @@
     var all = state.items.filter(matches).slice();
     all.sort(function (a, b) {
       if (state.sort === "level") {
-        var d = (LEVEL_ORDER[a.level] || 0) - (LEVEL_ORDER[b.level] || 0);
+        var d = (LEVEL_ORDER[levelCode(a.level)] || 0) - (LEVEL_ORDER[levelCode(b.level)] || 0);
         if (d) return d;
       } else if (state.sort === "topic") {
         var t = (state.topics[a.topic] || "").localeCompare(state.topics[b.topic] || "", "ru");
@@ -188,7 +226,7 @@
       '<button type="button" class="chip' + (state.sort === "level" ? " is-on" : "") + '" data-sort="level">' + t("По сложности", "By difficulty") + '</button>' +
       '<button type="button" class="chip' + (state.sort === "topic" ? " is-on" : "") + '" data-sort="topic">' + t("По темам", "By topic") + '</button>' +
       "</div>" +
-      '<span class="scn-count" id="scn-count">' + items.length + t(" из ", " of ") + all.length + "</span>" +
+      '<span class="scn-count" id="scn-count">' + ofTotal(items.length, all.length) + "</span>" +
       "</div>";
 
     var more = all.length > items.length
@@ -260,7 +298,7 @@
     if (titleEl) titleEl.textContent = scn.title;
     if (metaEl) {
       metaEl.innerHTML =
-        '<span class="lvl lvl-' + levelClass(scn.level) + '">' + PP.escapeHtml(scn.level) + "</span>" +
+        '<span class="lvl lvl-' + levelClass(scn.level) + '">' + PP.escapeHtml(levelName(scn.level)) + "</span>" +
         '<span class="scn-topic">' + PP.escapeHtml(state.topics[scn.topic] || "") + "</span>" +
         '<span class="scn-place">' + PP.escapeHtml(scn.place || "") + "</span>";
     }
@@ -373,8 +411,8 @@
   }
 
   function timerLimit() {
-    var lv = state.scenario ? state.scenario.level : "Базовый";
-    return lv === "Сложный" ? 60 : lv === "Средний" ? 45 : 30;
+    var code = state.scenario ? levelCode(state.scenario.level) : 1;
+    return code === 3 ? 60 : code === 2 ? 45 : 30;
   }
 
   function timerEl() {
@@ -413,7 +451,7 @@
       left -= 1;
       if (left <= 0) {
         clearTimer();
-        el.textContent = "⏱ 0:00 · время вышло";
+        el.textContent = t("⏱ 0:00 · время вышло", "⏱ 0:00 · time is up");
         el.classList.add("is-low");
         return;
       }
@@ -493,7 +531,7 @@
             ? t("Требует повторения", "Needs review")
             : t("Разберите алгоритм заново", "Review the algorithm again");
       html += '<div class="pp-quality"><strong>' + t("Качество помощи: ", "Quality of care: ") + qpct + "%</strong>" +
-        '<div class="pp-q-row"><span>' + t("Верных решений: ", "Correct decisions: ") + "<b>" + correctChoices + t(" из ", " of ") + totalChoices + "</b></span>" +
+        '<div class="pp-q-row"><span>' + qualityCount(correctChoices, totalChoices) + "</span>" +
         '<span>' + t("Оценка: ", "Rating: ") + "<b>" + verdictText + "</b></span>" +
         (state.timed ? "<span>Время: <b>" + fmtTime(spent) + "</b></span>" : "") +
         "</div></div>";
@@ -510,7 +548,7 @@
           detail: {
             id: state.currentId,
             title: scn.title,
-            level: scn.level,
+            level: levelCode(scn.level),
             chain: isChain(),
             correct: correctChoices,
             total: totalChoices,

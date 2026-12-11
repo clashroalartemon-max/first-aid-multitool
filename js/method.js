@@ -1,6 +1,11 @@
 (function () {
   "use strict";
 
+  function tr3(ru, en, zh) {
+    var lang = window.PP && PP.getLang ? PP.getLang() : "ru";
+    return lang === "en" ? en : lang === "zh" ? zh : ru;
+  }
+
   var state = {
     index: null,
     articles: {},
@@ -157,11 +162,14 @@
       });
       if (!found.length) {
         contentEl.innerHTML =
-          '<div class="notice"><p>По запросу «' + PP.escapeHtml(q) + "» совпадений в методичке не найдено.</p></div>";
-        statusEl.textContent = "Ничего не найдено.";
+          '<div class="notice"><p>' + tr3("По запросу «", "Nothing found for “", "未找到与“") + PP.escapeHtml(q) +
+          tr3("» совпадений в методичке не найдено.</p></div>",
+              "” in the handbook.</p></div>",
+              "”匹配的教学材料。</p></div>");
+        statusEl.textContent = tr3("Ничего не найдено.", "Nothing found.", "未找到内容。");
         return;
       }
-      var html = '<p class="search-meta">Найдено статей: ' + found.length + "</p>";
+      var html = '<p class="search-meta">' + tr3("Найдено статей: ", "Articles found: ", "找到文章：") + found.length + "</p>";
       found.forEach(function (a) {
         var full = state.articles[a.id];
         html +=
@@ -217,7 +225,7 @@
     if (window.matchMedia("(max-width: 980px)").matches && sideEl && toggleEl) {
       sideEl.classList.remove("is-open");
       toggleEl.setAttribute("aria-expanded", "false");
-      toggleEl.textContent = "Показать";
+      toggleEl.textContent = tr3("Показать", "Show", "显示");
     }
     history.replaceState(null, "", "#" + id);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -245,7 +253,7 @@
     toggleEl.addEventListener("click", function () {
       var open = sideEl.classList.toggle("is-open");
       toggleEl.setAttribute("aria-expanded", open ? "true" : "false");
-      toggleEl.textContent = open ? "Скрыть" : "Показать";
+      toggleEl.textContent = open ? tr3("Скрыть", "Hide", "隐藏") : tr3("Показать", "Show", "显示");
     });
   }
 

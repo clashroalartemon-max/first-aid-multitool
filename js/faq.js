@@ -2,6 +2,11 @@
 (function () {
   "use strict";
 
+  function tr3(ru, en, zh) {
+    var lang = window.PP && PP.getLang ? PP.getLang() : "ru";
+    return lang === "en" ? en : lang === "zh" ? zh : ru;
+  }
+
   var listEl = document.getElementById("faq-list");
   if (!listEl) return;
 
@@ -81,7 +86,7 @@
       });
     });
     listEl.innerHTML = html;
-    if (countEl) countEl.textContent = "Найдено: " + list.length;
+    if (countEl) countEl.textContent = tr3("Найдено: ", "Found: ", "找到：") + list.length;
   }
 
   if (searchEl) {
@@ -97,7 +102,7 @@
       var opened = openBtn.getAttribute("data-open") === "1";
       listEl.querySelectorAll("details").forEach(function (d) { d.open = !opened; });
       openBtn.setAttribute("data-open", opened ? "0" : "1");
-      openBtn.textContent = opened ? "Развернуть все" : "Свернуть все";
+      openBtn.textContent = opened ? tr3("Развернуть все", "Expand all", "全部展开") : tr3("Свернуть все", "Collapse all", "全部收起");
     });
   }
 

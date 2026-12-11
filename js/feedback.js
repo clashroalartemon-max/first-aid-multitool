@@ -3,7 +3,7 @@
   "use strict";
 
   var EMAIL = "chem.artemon@yandex.ru";
-  var VERSION = "4.5";
+  var VERSION = "4.6";
 
   function isEn() {
     return document.documentElement.getAttribute("lang") === "en";
@@ -74,8 +74,9 @@
   function download(text) {
     var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     var a = document.createElement("a");
+    var lang = window.PP && PP.getLang ? PP.getLang() : "ru";
     a.href = URL.createObjectURL(blob);
-    a.download = isEn() ? "feedback-first-aid.txt" : "otzyv-pervaya-pomoshch.txt";
+    a.download = lang === "zh" ? "first-aid-survey-zh.txt" : isEn() ? "feedback-first-aid.txt" : "otzyv-pervaya-pomoshch.txt";
     document.body.appendChild(a);
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -92,10 +93,13 @@
       copy.hidden = false;
       copy.onclick = function () { copyText(body, statusId); };
     }
-    show(statusId, t(
-      "Письмо сформировано. Нажмите «Отправить на почту» — откроется почтовая программа с адресом " + EMAIL + ". Если она не настроена, скопируйте текст и отправьте его вручную.",
-      "Email prepared. Press Send by email — your mail program opens with the address " + EMAIL + ". If it is not configured, copy the text and send it manually."
-    ));
+    show(statusId,
+      t("Письмо сформировано. Нажмите «Отправить на почту» — откроется почтовая программа с адресом",
+        "Email prepared. Press Send by email — your mail program opens with the address") +
+      " " + EMAIL +
+      t(". Если она не настроена, скопируйте текст и отправьте его вручную.",
+        ". If it is not configured, copy the text and send it manually.")
+    );
   }
 
   /* ---------- Ошибка ---------- */
@@ -162,7 +166,9 @@
       }
       var text =
         t("Опрос по ресурсу «Первая помощь»", "Survey on the First Aid resource") + "\n" +
-        t("Дата: ", "Date: ") + new Date().toLocaleString(isEn() ? "en-GB" : "ru-RU") + "\n\n" +
+        t("Дата: ", "Date: ") + new Date().toLocaleString(
+          window.PP && PP.getLang && PP.getLang() === "zh" ? "zh-CN" : isEn() ? "en-GB" : "ru-RU"
+        ) + "\n\n" +
         t("1. Насколько ресурс полезен: ", "1. How useful is the resource: ") + use.value + t(" из 5", " of 5") + "\n" +
         t("2. Насколько понятны материалы: ", "2. How clear are the materials: ") + clear.value + t(" из 5", " of 5") + "\n" +
         t("3. Помог ли ресурс разобраться в порядке действий: ", "3. Did the resource help you understand the sequence of actions: ") + help.value + t(" из 5", " of 5") + "\n" +
@@ -182,12 +188,17 @@
         copy.onclick = function () { copyText(text, "fb-survey-status"); };
       }
       var save = document.getElementById("fb-survey-save");
-      if (save) save.onclick = function () { download(text); };
+      if (save) {
+        save.hidden = false;
+        save.onclick = function () { download(text); };
+      }
 
-      show("fb-survey-status", t(
-        "Отчёт сформирован. Отправьте его на " + EMAIL + " кнопкой «Отправить на почту» или сохраните в файл.",
-        "Report prepared. Send it to " + EMAIL + " with Send by email or save it to a file."
-      ));
+      show("fb-survey-status",
+        t("Отчёт сформирован. Отправьте его на", "Report prepared. Send it to") +
+        " " + EMAIL +
+        t(" кнопкой «Отправить на почту» или сохраните в файл.",
+          " with Send by email or save it to a file.")
+      );
     });
   }
 })();

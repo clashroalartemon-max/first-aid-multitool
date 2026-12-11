@@ -66,6 +66,13 @@
     return window.PP && PP.t ? PP.t(ru, en) : ru;
   }
 
+  function scoreLine(score, total) {
+    var lang = window.PP && PP.getLang ? PP.getLang() : "ru";
+    if (lang === "zh") return "得分：" + score + " / " + total;
+    if (lang === "en") return "Score: " + score + " of " + total;
+    return "Итог: " + score + " из " + total;
+  }
+
   function shuffle(arr) {
     var a = arr.slice();
     for (var i = a.length - 1; i > 0; i--) {
@@ -314,7 +321,7 @@
     html +=
       '<div class="result-head">' +
       '<div class="score-ring" style="--p:' + pct + '%"><span>' + pct + "%</span></div>" +
-      '<div class="result-summary"><h3>' + t("Итог: ", "Score: ") + score + t(" из ", " of ") + total + "</h3>" +
+      '<div class="result-summary"><h3>' + scoreLine(score, total) + "</h3>" +
       "<p>По умолчанию результат не сохраняется и исчезает при перезагрузке. Включите сохранение в «Моём прогрессе», чтобы баллы остались в этом браузере.</p></div></div>";
     if (pct < 100) {
       var reco = RECO[state.currentSourceFile] || [];

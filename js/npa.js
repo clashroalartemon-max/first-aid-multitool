@@ -13,6 +13,11 @@
   var searchEl = document.getElementById("npa-search");
   var clearEl = document.getElementById("npa-clear");
 
+  function t(ru, en, zh) {
+    var lang = window.PP && PP.getLang ? PP.getLang() : "ru";
+    return lang === "en" ? en : lang === "zh" ? zh : ru;
+  }
+
   function docAnchor(doc) {
     return doc.id;
   }
@@ -153,13 +158,19 @@
 
     if (!html) {
       html =
-        '<div class="notice"><p>По запросу «' + PP.escapeHtml(q) +
-        "» совпадений не найдено. Проверьте написание или сократите запрос.</p></div>";
+        '<div class="notice"><p>' + t("По запросу «", "Nothing found for “", "未找到与“") + PP.escapeHtml(q) +
+        t("» совпадений не найдено. Проверьте написание или сократите запрос.</p></div>",
+          "”. Check the spelling or shorten the query.</p></div>",
+          "”匹配的内容。请检查拼写或缩短查询。</p></div>");
     }
     contentEl.innerHTML = html;
 
     if (q) {
-      statusEl.textContent = "Найдено разделов: " + hits + ". Совпадения выделены.";
+      statusEl.textContent = t(
+        "Найдено разделов: " + hits + ". Совпадения выделены.",
+        "Found sections: " + hits + ". Matches are highlighted.",
+        "找到分区：" + hits + "。已高亮匹配项。"
+      );
     } else {
       statusEl.textContent = "";
     }

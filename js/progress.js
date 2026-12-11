@@ -120,14 +120,25 @@
 
   function announce(xp, unlocked) {
     if (unlocked && unlocked.length) {
-      var names = unlocked.map(function (a) { return a.icon + " " + a.title; }).join(", ");
-      toast((xp > 0 ? "<b>+" + xp + " XP</b> · " : "") + "достижение: " + names);
+      var lang = window.PP && PP.getLang ? PP.getLang() : "ru";
+      var names = unlocked.map(function (a) {
+        var title = lang === "ru" ? a.title : (window.PP_SETTINGS && PP_SETTINGS.translate ? PP_SETTINGS.translate(a.title) : a.title);
+        return a.icon + " " + title;
+      }).join(", ");
+      var prefix = lang === "zh" ? "成就：" : lang === "en" ? "achievement: " : "достижение: ";
+      toast((xp > 0 ? "<b>+" + xp + " XP</b> · " : "") + prefix + names);
       return;
     }
     if (!enabled) {
       if (toastShown) return;
       toastShown = true;
-      toast("Начислено <b>" + xp + " XP</b>, но прогресс не сохраняется. <a href=\"progress.html\">Включить сохранение</a>");
+      var tl = window.PP && PP.getLang ? PP.getLang() : "ru";
+      var offMsg = tl === "zh"
+        ? "已获得 <b>+" + xp + " XP</b>，但进度未保存。<a href=\"progress.html\">启用保存</a>"
+        : tl === "en"
+          ? "Earned <b>+" + xp + " XP</b>, but progress is not saved. <a href=\"progress.html\">Enable saving</a>"
+          : "Начислено <b>" + xp + " XP</b>, но прогресс не сохраняется. <a href=\"progress.html\">Включить сохранение</a>";
+      toast(offMsg);
       return;
     }
     toast("<b>+" + xp + " XP</b>");

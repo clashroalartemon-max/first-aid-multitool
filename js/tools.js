@@ -1,6 +1,15 @@
 (function () {
   "use strict";
 
+  function lang() {
+    return window.PP && PP.getLang ? PP.getLang() : "ru";
+  }
+
+  function L(ru, en, zh) {
+    var l = lang();
+    return l === "en" ? en : l === "zh" ? zh : ru;
+  }
+
   /* ---------- Метроном СЛР ---------- */
 
   var BPM = 110;
@@ -66,16 +75,20 @@
     if (compressions % 30 === 0) {
       cycles += 1;
       click(880, 0.22, 0.09);
-      if (stateEl) stateEl.textContent = "2 вдоха";
-      if (hintEl) hintEl.textContent = "Цикл " + cycles + ": 30 надавливаний выполнены, сделайте 2 вдоха и продолжайте.";
+      if (stateEl) stateEl.textContent = L("2 вдоха", "2 breaths", "2 次人工呼吸");
+      if (hintEl) hintEl.textContent = L(
+        "Цикл " + cycles + ": 30 надавливаний выполнены, сделайте 2 вдоха и продолжайте.",
+        "Cycle " + cycles + ": 30 compressions done, give 2 breaths and continue.",
+        "第 " + cycles + " 轮：已完成 30 次按压，进行 2 次人工呼吸后继续。"
+      );
       renderMet();
       window.setTimeout(function () {
-        if (metRunning && stateEl) stateEl.textContent = "Работа";
+        if (metRunning && stateEl) stateEl.textContent = L("Работа", "Running", "运行中");
       }, 2600);
       return;
     }
     click(440, 0.13, 0.05);
-    if (stateEl) stateEl.textContent = "Работа";
+    if (stateEl) stateEl.textContent = L("Работа", "Running", "运行中");
     renderMet();
   }
 
@@ -83,9 +96,13 @@
     if (metRunning) return;
     metRunning = true;
     if (btn) btn.setAttribute("aria-pressed", "true");
-    if (startBtn) startBtn.textContent = "Пауза";
-    if (stateEl) stateEl.textContent = "Работа";
-    if (hintEl) hintEl.textContent = "Темп 110 в минуту. Считайте надавливания, после 30 — два вдоха.";
+    if (startBtn) startBtn.textContent = L("Пауза", "Pause", "暂停");
+    if (stateEl) stateEl.textContent = L("Работа", "Running", "运行中");
+    if (hintEl) hintEl.textContent = L(
+      "Темп 110 в минуту. Считайте надавливания, после 30 — два вдоха.",
+      "Rate 110 per minute. Count compressions; after 30, give two breaths.",
+      "频率为每分钟 110 次。计数按压，每 30 次后进行两次人工呼吸。"
+    );
     tick();
     metTimer = window.setInterval(tick, interval);
   }
@@ -95,8 +112,8 @@
     if (metTimer) window.clearInterval(metTimer);
     metTimer = null;
     if (btn) btn.setAttribute("aria-pressed", "false");
-    if (startBtn) startBtn.textContent = "Начать";
-    if (stateEl) stateEl.textContent = "Пауза";
+    if (startBtn) startBtn.textContent = L("Начать", "Start", "开始");
+    if (stateEl) stateEl.textContent = L("Пауза", "Paused", "已暂停");
     if (phaseEl) phaseEl.textContent = "—";
   }
 
@@ -104,9 +121,13 @@
     stopMet();
     compressions = 0;
     cycles = 0;
-    if (stateEl) stateEl.textContent = "Старт";
+    if (stateEl) stateEl.textContent = L("Старт", "Start", "开始");
     if (phaseEl) phaseEl.textContent = "—";
-    if (hintEl) hintEl.textContent = "Звук включается после нажатия кнопки. Громкость регулируется системная.";
+    if (hintEl) hintEl.textContent = L(
+      "Звук включается после нажатия кнопки. Громкость регулируется системная.",
+      "Sound starts after pressing the button. Volume is controlled by the system.",
+      "按下按钮后开始发声。音量由系统控制。"
+    );
     renderMet();
   }
 
@@ -149,28 +170,33 @@
     if (!tqClock) return;
     if (!tqStart) {
       tqClock.textContent = "00:00";
-      if (tqStatus) tqStatus.textContent = "Таймер не запущен";
-      if (tqNote) tqNote.textContent = "Нажмите «Жгут наложен», чтобы зафиксировать время.";
+      if (tqStatus) tqStatus.textContent = L("Таймер не запущен", "Timer is not running", "计时器未启动");
+      if (tqNote) tqNote.textContent = L(
+        "Нажмите «Жгут наложен», чтобы зафиксировать время.",
+        "Press “Tourniquet applied” to record the time.",
+        "点击“已绑止血带”以记录时间。"
+      );
       return;
     }
     var sec = Math.floor((Date.now() - tqStart) / 1000);
     var m = Math.floor(sec / 60);
     var s = sec % 60;
     tqClock.textContent = two(m) + ":" + two(s);
-    if (tqStatus) tqStatus.textContent = "Идёт отсчёт";
+    if (tqStatus) tqStatus.textContent = L("Идёт отсчёт", "Counting", "正在计时");
     if (tqNote) {
       var hh = Math.floor(m / 60);
       var mm = m % 60;
       var elapsed = hh
-        ? hh + " ч " + mm + " мин"
+        ? L(hh + " ч " + mm + " мин", hh + " h " + mm + " min", hh + " 小时 " + mm + " 分钟")
         : m > 0
-        ? mm + " мин " + s + " с"
-        : s + " с";
-      tqNote.textContent =
-        "Наложен в " +
-        new Date(tqStart).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) +
-        " · прошло " +
-        elapsed;
+        ? L(mm + " мин " + s + " с", mm + " min " + s + " s", mm + " 分 " + s + " 秒")
+        : L(s + " с", s + " s", s + " 秒");
+      var locale = lang() === "en" ? "en-GB" : lang() === "zh" ? "zh-CN" : "ru-RU";
+      tqNote.textContent = L(
+        "Наложен в " + new Date(tqStart).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }) + " · прошло " + elapsed,
+        "Applied at " + new Date(tqStart).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }) + " · " + elapsed + " elapsed",
+        "于 " + new Date(tqStart).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }) + " 绑扎 · 已过 " + elapsed
+      );
     }
   }
 
@@ -193,11 +219,11 @@
   if (tqStartBtn)
     tqStartBtn.addEventListener("click", function () {
       startTq();
-      tqStartBtn.textContent = "Отметить заново";
+      tqStartBtn.textContent = L("Отметить заново", "Mark again", "重新标记");
     });
   if (tqResetBtn) tqResetBtn.addEventListener("click", function () {
     resetTq();
-    if (tqStartBtn) tqStartBtn.textContent = "Жгут наложен";
+    if (tqStartBtn) tqStartBtn.textContent = L("Жгут наложен", "Tourniquet applied", "已绑止血带");
   });
 
   /* ---------- Чек-лист ---------- */
@@ -213,7 +239,11 @@
     }).length;
     var pct = checks.length ? Math.round((done / checks.length) * 100) : 0;
     if (bar) bar.style.width = pct + "%";
-    if (progress) progress.textContent = "Выполнено " + done + " из " + checks.length;
+    if (progress) progress.textContent = L(
+      "Выполнено " + done + " из " + checks.length,
+      "Completed " + done + " of " + checks.length,
+      "已完成 " + done + " / " + checks.length
+    );
     checks.forEach(function (c) {
       var li = c.closest("li");
       if (li) li.classList.toggle("done", c.checked);
