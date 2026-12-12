@@ -1177,6 +1177,183 @@
     return "auto";
   }
 
+  var STYLE_KEY = "pp-style";
+  var ACCENT_KEY = "pp-accent";
+  var STYLE_IDS = ["classic", "ocean", "forest", "sunset", "rose", "graphite"];
+
+  function T(ru, en, zh) {
+    var l = getLang();
+    return l === "zh" ? zh : l === "en" ? en : ru;
+  }
+
+  function styleLabel(id) {
+    if (id === "ocean") return T("Океан", "Ocean", "海洋");
+    if (id === "forest") return T("Лес", "Forest", "森林");
+    if (id === "sunset") return T("Закат", "Sunset", "日落");
+    if (id === "rose") return T("Вишня", "Cherry", "樱桃");
+    if (id === "graphite") return T("Графит", "Graphite", "石墨");
+    return T("Классика", "Classic", "经典");
+  }
+
+  function getStyle() {
+    try {
+      var v = localStorage.getItem(STYLE_KEY);
+      if (STYLE_IDS.indexOf(v) !== -1) return v;
+    } catch (e) {}
+    return "classic";
+  }
+
+  function getAccent() {
+    try {
+      var v = localStorage.getItem(ACCENT_KEY);
+      if (/^#[0-9a-f]{6}$/i.test(v || "")) return v.toLowerCase();
+    } catch (e) {}
+    return "";
+  }
+
+  function hexRgb(hex) {
+    return {
+      r: parseInt(hex.slice(1, 3), 16),
+      g: parseInt(hex.slice(3, 5), 16),
+      b: parseInt(hex.slice(5, 7), 16)
+    };
+  }
+
+  function rgbHex(c) {
+    function h(n) { n = Math.max(0, Math.min(255, Math.round(n))); return (n < 16 ? "0" : "") + n.toString(16); }
+    return "#" + h(c.r) + h(c.g) + h(c.b);
+  }
+
+  function rgbCsv(c) {
+    return Math.round(c.r) + "," + Math.round(c.g) + "," + Math.round(c.b);
+  }
+
+  function colorLum(c) {
+    function ch(n) {
+      n = n / 255;
+      return n <= 0.03928 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
+    }
+    return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
+  }
+
+  function colorContrast(a, b) {
+    var x = colorLum(a), y = colorLum(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  }
+
+  function colorMix(a, b, t) {
+    return {
+      r: a.r + (b.r - a.r) * t,
+      g: a.g + (b.g - a.g) * t,
+      b: a.b + (b.b - a.b) * t
+    };
+  }
+
+  function ensureContrast(fg, bg, ratio) {
+    if (colorContrast(fg, bg) >= ratio) return fg;
+    var target = colorLum(bg) > 0.45 ? { r: 0, g: 0, b: 0 } : { r: 255, g: 255, b: 255 };
+    for (var i = 1; i <= 20; i++) {
+      var c = colorMix(fg, target, i / 20);
+      if (colorContrast(c, bg) >= ratio) return c;
+    }
+    return target;
+  }
+
+  function cssColor(prop, fallback) {
+    var v = getComputedStyle(document.documentElement).getPropertyValue(prop).trim();
+    if (/^#[0-9a-f]{6}$/i.test(v)) return hexRgb(v);
+    var m = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(v);
+    if (m) return { r: +m[1], g: +m[2], b: +m[3] };
+    return fallback;
+  }
+
+  var ACCENT_PROPS = [
+    "--v2-accent", "--v2-accent-rgb", "--v2-accent-2", "--v2-accent-2-rgb",
+    "--v2-accent-fill", "--v2-accent-fill-rgb", "--v2-accent-fill-2",
+    "--v2-accent-2-fill-rgb", "--v2-accent-ink", "--v2-accent-edge",
+    "--v2-grad", "--v2-grad-soft", "--v2-grad-text", "--accent", "--accent-2", "--navy-3", "--blue"
+  ];
+
+  function applyAccent() {
+    var root = document.documentElement;
+    var hex = getAccent();
+    for (var k = 0; k < ACCENT_PROPS.length; k++) root.style.removeProperty(ACCENT_PROPS[k]);
+    if (!hex) return;
+
+    var panel = cssColor("--v2-panel", { r: 255, g: 255, b: 255 });
+    var page = cssColor("--v2-bg", { r: 238, g: 242, b: 249 });
+    var raw = hexRgb(hex);
+    var text = ensureContrast(raw, panel, 4.5);
+    var fill = ensureContrast(raw, page, 3);
+    var white = { r: 255, g: 255, b: 255 };
+    var black = { r: 0, g: 0, b: 0 };
+    var ink = colorContrast(fill, white) >= 4.5 ? white : (colorContrast(fill, black) >= 4.5 ? black : white);
+    if (ink === white && colorContrast(fill, white) < 4.5) fill = ensureContrast(fill, white, 4.5);
+    if (ink === black && colorContrast(fill, black) < 4.5) fill = ensureContrast(fill, black, 4.5);
+    var fill2 = colorMix(fill, ink === white ? black : white, 0.14);
+    if (colorContrast(fill2, ink) < 4.5) fill2 = fill;
+    var edge = colorMix(fill, ink === white ? white : black, 0.35);
+    var accent2 = ensureContrast(colorMix(raw, { r: 124, g: 58, b: 237 }, 0.3), panel, 4.5);
+
+    function set(name, value) { root.style.setProperty(name, value); }
+    set("--v2-accent", rgbHex(text));
+    set("--v2-accent-rgb", rgbCsv(text));
+    set("--v2-accent-2", rgbHex(accent2));
+    set("--v2-accent-2-rgb", rgbCsv(accent2));
+    set("--v2-accent-fill", rgbHex(fill));
+    set("--v2-accent-fill-rgb", rgbCsv(fill));
+    set("--v2-accent-fill-2", rgbHex(fill2));
+    set("--v2-accent-2-fill-rgb", rgbCsv(fill2));
+    set("--v2-accent-ink", rgbHex(ink));
+    set("--v2-accent-edge", rgbHex(edge));
+    set("--v2-grad", "linear-gradient(120deg," + rgbHex(fill) + "," + rgbHex(fill2) + ")");
+    set("--v2-grad-soft", "linear-gradient(120deg,rgba(" + rgbCsv(fill) + ",.14),rgba(" + rgbCsv(accent2) + ",.10) 55%,rgba(" + rgbCsv(fill2) + ",.12))");
+    set("--v2-grad-text", "linear-gradient(120deg," + rgbHex(text) + "," + rgbHex(accent2) + ")");
+    set("--accent", rgbHex(fill));
+    set("--accent-2", rgbHex(accent2));
+    set("--navy-3", rgbHex(text));
+    set("--blue", rgbHex(fill));
+  }
+
+  function setTheme(next) {
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    applyTheme();
+  }
+
+  function setStyle(next) {
+    try { localStorage.setItem(STYLE_KEY, next); } catch (e) {}
+    applyStyle();
+  }
+
+  function setAccent(next) {
+    if (!/^#[0-9a-f]{6}$/i.test(next || "")) return;
+    try { localStorage.setItem(ACCENT_KEY, next.toLowerCase()); } catch (e) {}
+    applyAccent();
+    syncStylePanel();
+  }
+
+  function clearAccent() {
+    try { localStorage.removeItem(ACCENT_KEY); } catch (e) {}
+    applyAccent();
+    syncStylePanel();
+  }
+
+  function applyStyle() {
+    document.documentElement.setAttribute("data-style", getStyle());
+    applyAccent();
+    syncStylePanel();
+  }
+
+  function resetAppearance() {
+    try {
+      localStorage.removeItem(THEME_KEY);
+      localStorage.removeItem(STYLE_KEY);
+      localStorage.removeItem(ACCENT_KEY);
+    } catch (e) {}
+    applyTheme();
+    applyStyle();
+  }
+
   function applyTheme() {
     var t = getTheme();
     if (t === "auto") {
@@ -1202,6 +1379,8 @@
           ? '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>'
           : '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
     }
+    applyAccent();
+    syncStylePanel();
   }
 
   function normalize(s) {
@@ -1600,6 +1779,101 @@
     }
   }
 
+  var styleModal = null;
+  var styleLastFocus = null;
+
+  function buildStylePanel() {
+    if (styleModal) return styleModal;
+    styleModal = document.createElement("div");
+    styleModal.className = "pp-style-modal";
+    styleModal.hidden = true;
+    styleModal.innerHTML =
+      '<div class="pp-style-panel" role="dialog" aria-modal="true" aria-labelledby="pp-style-title">' +
+        '<div class="pp-style-head">' +
+          '<div><h2 id="pp-style-title">' + T("Оформление", "Appearance", "外观") + "</h2>" +
+          "<p>" + T("Светлая или тёмная основа, цветовая схема и свой акцент.", "Light or dark base, a colour scheme and your own accent.", "浅色或深色基础、配色方案和自定义强调色。") + "</p></div>" +
+          '<button type="button" class="pp-style-close" data-style-close aria-label="' + T("Закрыть", "Close", "关闭") + '">×</button>' +
+        "</div>" +
+        '<section class="pp-style-section"><h3>' + T("Режим", "Mode", "模式") + '</h3><div class="pp-style-modes">' +
+          '<button type="button" data-style-mode="light">' + T("Светлая", "Light", "浅色") + "</button>" +
+          '<button type="button" data-style-mode="dark">' + T("Тёмная", "Dark", "深色") + "</button>" +
+          '<button type="button" data-style-mode="auto">' + T("Как в системе", "System", "跟随系统") + "</button>" +
+        "</div></section>" +
+        '<section class="pp-style-section"><h3>' + T("Цветовая схема", "Colour scheme", "配色方案") + '</h3><div class="pp-style-grid" id="pp-style-grid"></div></section>' +
+        '<section class="pp-style-section"><h3>' + T("Свой акцент", "Custom accent", "自定义强调色") + '</h3>' +
+          '<div class="pp-style-custom"><label for="pp-accent-input"><input type="color" id="pp-accent-input" value="#3f5ce6"><span>' + T("Выбрать цвет", "Choose colour", "选择颜色") + '</span></label><code id="pp-accent-value"></code></div>' +
+          '<div class="pp-style-actions"><button type="button" class="pp-style-reset" data-accent-reset>' + T("Сбросить акцент", "Reset accent", "重置强调色") + "</button></div>" +
+        "</section>" +
+        '<p class="pp-style-hint">' + T("Настройка сохраняется в этом браузере. Все кнопки остаются на плотном фоне и не сливаются с фоном.", "The setting is saved in this browser. All buttons keep an opaque background and stay readable.", "设置保存在此浏览器中。所有按钮保持不透明背景，不会与页面背景混在一起。") + "</p>" +
+        '<div class="pp-style-actions"><button type="button" class="pp-style-reset" data-style-reset>' + T("Сбросить оформление", "Reset appearance", "重置外观") + '</button><button type="button" class="pp-style-done" data-style-close>' + T("Готово", "Done", "完成") + "</button></div>" +
+      "</div>";
+    document.body.appendChild(styleModal);
+
+    var grid = styleModal.querySelector("#pp-style-grid");
+    for (var i = 0; i < STYLE_IDS.length; i++) {
+      var id = STYLE_IDS[i];
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.setAttribute("data-style-option", id);
+      btn.innerHTML = '<span class="pp-style-swatch ' + id + '"></span><span>' + styleLabel(id) + "</span>";
+      grid.appendChild(btn);
+    }
+
+    styleModal.addEventListener("click", function (e) {
+      var mode = e.target.closest("[data-style-mode]");
+      if (mode) { setTheme(mode.getAttribute("data-style-mode")); return; }
+      var option = e.target.closest("[data-style-option]");
+      if (option) { setStyle(option.getAttribute("data-style-option")); return; }
+      if (e.target.closest("[data-accent-reset]")) { clearAccent(); return; }
+      if (e.target.closest("[data-style-reset]")) { resetAppearance(); return; }
+      if (e.target.closest("[data-style-close]") || e.target === styleModal) { closeStylePanel(); return; }
+    });
+
+    var color = styleModal.querySelector("#pp-accent-input");
+    color.addEventListener("input", function () { setAccent(color.value); });
+    color.addEventListener("change", function () { setAccent(color.value); });
+    return styleModal;
+  }
+
+  function syncStylePanel() {
+    if (!styleModal) return;
+    var mode = getTheme();
+    var modes = styleModal.querySelectorAll("[data-style-mode]");
+    for (var i = 0; i < modes.length; i++) {
+      modes[i].setAttribute("aria-pressed", modes[i].getAttribute("data-style-mode") === mode ? "true" : "false");
+    }
+    var style = getStyle();
+    var options = styleModal.querySelectorAll("[data-style-option]");
+    for (var j = 0; j < options.length; j++) {
+      options[j].setAttribute("aria-pressed", options[j].getAttribute("data-style-option") === style ? "true" : "false");
+    }
+    var accent = getAccent();
+    var input = styleModal.querySelector("#pp-accent-input");
+    var code = styleModal.querySelector("#pp-accent-value");
+    var current = accent || rgbHex(cssColor("--v2-accent-fill", { r: 63, g: 92, b: 230 }));
+    if (input) input.value = current;
+    if (code) code.textContent = accent ? accent : T("из схемы", "from scheme", "来自配色");
+    var reset = styleModal.querySelector("[data-accent-reset]");
+    if (reset) reset.disabled = !accent;
+  }
+
+  function openStylePanel() {
+    buildStylePanel();
+    syncStylePanel();
+    styleLastFocus = document.activeElement;
+    styleModal.hidden = false;
+    document.body.classList.add("pp-style-open");
+    var close = styleModal.querySelector(".pp-style-close");
+    if (close) close.focus();
+  }
+
+  function closeStylePanel() {
+    if (!styleModal || styleModal.hidden) return;
+    styleModal.hidden = true;
+    document.body.classList.remove("pp-style-open");
+    if (styleLastFocus && styleLastFocus.focus) styleLastFocus.focus();
+  }
+
   function ensureControls() {
     var topbar = document.querySelector(".topbar-inner");
     if (!topbar) return;
@@ -1607,19 +1881,16 @@
     var wrap = document.createElement("div");
     wrap.className = "pp-controls";
 
-    var themeBtn = document.createElement("button");
-    themeBtn.type = "button";
-    themeBtn.className = "pp-icon-btn";
-    themeBtn.setAttribute("data-theme-btn", "1");
-    themeBtn.setAttribute("aria-label", "Тёмная тема");
-    themeBtn.title = "Тема / Theme / 主题";
-    themeBtn.addEventListener("click", function () {
-      var t = getTheme();
-      var next = t === "dark" ? "light" : "dark";
-      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
-      applyTheme();
-    });
-    wrap.appendChild(themeBtn);
+    var styleBtn = document.createElement("button");
+    styleBtn.type = "button";
+    styleBtn.className = "pp-icon-btn";
+    styleBtn.setAttribute("data-style-btn", "1");
+    styleBtn.setAttribute("aria-label", T("Оформление", "Appearance", "外观"));
+    styleBtn.title = "Theme / Тема / 主题";
+    styleBtn.innerHTML =
+      '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.3a2.7 2.7 0 0 0 0-5.4H12a2.2 2.2 0 0 1 0-4.4h4.7A4.3 4.3 0 0 0 21 7.3 4.3 4.3 0 0 0 16.7 3H12z"/><circle cx="7.2" cy="8.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="10" cy="5.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.4" cy="5.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="17.2" cy="8.2" r="1.1" fill="currentColor" stroke="none"/></svg>';
+    styleBtn.addEventListener("click", openStylePanel);
+    wrap.appendChild(styleBtn);
 
     var langBtn = document.createElement("select");
     langBtn.className = "pp-icon-btn pp-lang pp-lang-select";
@@ -1677,7 +1948,7 @@
       return;
     }
     var el = document.createElement("script");
-    el.src = "js/i18n-zh.js" + (location.protocol === "file:" ? "" : "?v=9.11");
+    el.src = "js/i18n-zh.js" + (location.protocol === "file:" ? "" : "?v=9.21");
     el.setAttribute("data-i18n-zh", "1");
     el.onload = function () { AUTO_ZH = window.PP_I18N_ZH || {}; done(); };
     el.onerror = done;
@@ -1700,7 +1971,7 @@
       return;
     }
     var el = document.createElement("script");
-    el.src = "js/i18n.js" + (location.protocol === "file:" ? "" : "?v=9.11");
+    el.src = "js/i18n.js" + (location.protocol === "file:" ? "" : "?v=9.21");
     el.setAttribute("data-i18n-en", "1");
     el.onload = function () { AUTO = window.PP_I18N || {}; done(); };
     el.onerror = done;
@@ -1708,6 +1979,8 @@
   }
 
   function init() {
+    buildStylePanel();
+    applyStyle();
     ensureControls();
     var lang = getLang();
     if (lang === "en") {
@@ -1736,7 +2009,19 @@
       });
       mo.observe(document.body, { childList: true, subtree: true });
     }
+    if (window.matchMedia) {
+      var mq = window.matchMedia("(prefers-color-scheme: dark)");
+      var onScheme = function () { if (getTheme() === "auto") applyTheme(); };
+      if (mq.addEventListener) mq.addEventListener("change", onScheme);
+      else if (mq.addListener) mq.addListener(onScheme);
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeStylePanel();
+    });
   }
+
+  applyStyle();
+  applyTheme();
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
