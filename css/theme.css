@@ -646,3 +646,28 @@ html[data-theme="dark"] .scn-topic{
   border-color:var(--v2-line) !important;
   color:var(--v2-ink-2) !important;
 }
+
+.pp-style-panel > .pp-style-actions:last-child{
+  position:static;
+  bottom:auto;
+  margin:16px 0 0;
+  padding:0;
+  background:transparent;
+  border-top:0;
+}
+
+@media (min-width:360px) and (max-width:520px){
+  .pp-style-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pp-style-grid button{padding:8px 9px;gap:8px;font-size:13px}
+  .pp-style-swatch{width:26px;height:26px;flex:0 0 26px}
+}
+
+.pp-style-head{margin-bottom:12px}
+.pp-style-section{margin:12px 0 0;padding-top:12px}
+.pp-style-hint{margin:8px 0 0;font-size:11.5px}
+.pp-style-actions{gap:6px;margin-top:12px}
+.pp-style-modes button,.pp-style-grid button{min-height:40px}
+.pp-style-custom{padding:8px 10px}
+@media (max-width:520px){
+  .pp-style-panel{padding-bottom:10px}
+}
