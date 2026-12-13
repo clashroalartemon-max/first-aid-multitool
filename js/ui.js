@@ -246,7 +246,7 @@
   }
 
   function open() {
-    lastFocus = document.activeElement;
+    lastFocus = document.activeElement === document.body ? triggerButton : document.activeElement;
     overlay.hidden = false;
     if (triggerButton) triggerButton.setAttribute("aria-expanded", "true");
     document.body.classList.add("cmdk-open");
