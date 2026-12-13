@@ -2685,10 +2685,10 @@
               "source": "Appendix No. 2 to order No. 220n (bleeding)"
             },
             {
-              "text": "Apply a tourniquet above the stump, wrap the fragment in a clean cloth, place in a bag and cool outside",
+              "text": "Stop the bleeding, place the amputated hand in a bag, then put that bag in a second bag with cold water and ice",
               "next": "o2",
               "correct": true,
-              "comment": "Correct: the tourniquet stops the bleeding, and the fragment is kept in a clean package, applying cold from the outside, without touching the tissue.",
+              "comment": "For amputation of a large part of a limb, a tourniquet may be used to stop bleeding. Place the amputated part in a bag, then place that bag in another bag containing cold water and ice; hand it to medical staff.",
               "source": "Appendix No. 2 to order No. 220n (bleeding)"
             },
             {
@@ -8089,10 +8089,10 @@
           "caption": "The woman knocked over the pan and splashed boiling water on her forearm. The skin is red and the pain is severe.",
           "choices": [
             {
-              "text": "Cool with cool water for fifteen to twenty minutes.",
+              "text": "Cool the burned area with cool water for at least 20 minutes",
               "next": "e1-o1",
               "correct": true,
-              "comment": "Cooling with cool water in the first minutes reduces the depth of the burn and pain. Fifteen to twenty minutes is enough.",
+              "comment": "Correct: cool the burned area with cool (room-temperature) water for at least 20 minutes. This reduces pain, swelling and burn depth.",
               "source": "Appendix No. 2 to Order No. 220n (burns)"
             },
             {
