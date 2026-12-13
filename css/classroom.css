@@ -87,3 +87,8 @@
 .pc-quiz-import .pc-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pc-test-fields input[readonly]{background:var(--bg,#f4f6fb);font-weight:700}
 @media(max-width:600px){.pc-quiz-import .pc-fields{grid-template-columns:1fr}}
+.pc-demo-tools{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:14px 0;padding:14px;border:1px dashed var(--line-2,#d3d9e6);border-radius:14px;background:var(--bg,#f4f6fb)}
+.pc-demo-tools>div:first-child{min-width:220px;flex:1}
+.pc-demo-tools p{margin:4px 0 0}
+.pc-demo-tools .pc-actions{margin-top:0}
+.pc-demo-tools .btn{flex:0 0 auto}
