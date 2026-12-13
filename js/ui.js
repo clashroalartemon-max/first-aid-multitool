@@ -163,15 +163,23 @@
 
   var overlay = document.createElement("div");
   overlay.className = "cmdk";
+  overlay.id = "cmdk-overlay";
   overlay.hidden = true;
   overlay.innerHTML =
     '<div class="cmdk-panel" role="dialog" aria-modal="true" aria-label="Быстрый переход">' +
-    '<input id="cmdk-input" type="search" autocomplete="off" placeholder="Раздел, пункт, тема: жгут, судороги, СЛР" aria-controls="cmdk-list">' +
+    '<input id="cmdk-input" type="search" autocomplete="off" placeholder="Раздел, пункт, тема: жгут, судороги, СЛР" aria-label="Поиск по разделам" aria-controls="cmdk-list">' +
     '<ul id="cmdk-list" role="listbox" aria-label="Результаты"></ul>' +
     '<div class="cmdk-foot"><span>↑ ↓ — выбор</span><span>Enter — открыть</span><span>Esc — закрыть</span></div>' +
     "</div>";
   document.body.appendChild(overlay);
 
+  var lastFocus = null;
+  var triggerButton = document.querySelector(".search-jump button");
+  if (triggerButton) {
+    triggerButton.setAttribute("aria-haspopup", "dialog");
+    triggerButton.setAttribute("aria-controls", "cmdk-overlay");
+    triggerButton.setAttribute("aria-expanded", "false");
+  }
   var input = overlay.querySelector("#cmdk-input");
   var list = overlay.querySelector("#cmdk-list");
   var current = -1;
@@ -238,7 +246,9 @@
   }
 
   function open() {
+    lastFocus = document.activeElement;
     overlay.hidden = false;
+    if (triggerButton) triggerButton.setAttribute("aria-expanded", "true");
     document.body.classList.add("cmdk-open");
     input.value = "";
     renderResults("");
@@ -250,7 +260,10 @@
 
   function close() {
     overlay.hidden = true;
+    if (triggerButton) triggerButton.setAttribute("aria-expanded", "false");
     document.body.classList.remove("cmdk-open");
+    if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+    lastFocus = null;
   }
 
   function go(i) {
@@ -259,6 +272,14 @@
     close();
     location.href = r.href;
   }
+
+  // The search input is the only tab stop in this listbox-style dialog.
+  overlay.addEventListener("keydown", function (e) {
+    if (e.key === "Tab" && !overlay.hidden) {
+      e.preventDefault();
+      input.focus();
+    }
+  });
 
   input.addEventListener("input", function () {
     var v = input.value;
