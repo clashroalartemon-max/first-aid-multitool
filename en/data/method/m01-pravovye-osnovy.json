@@ -2,7 +2,15 @@
   "id": "m01",
   "title": "Legal basis and the officer's duties",
   "lead": "Who is obliged to give first aid, what the law says about police officers, and how extreme necessity applies.",
-  "tags": ["law", "duties", "police officer", "extreme necessity", "Article 31", "Part 3 of Article 12", "Article 27"],
+  "tags": [
+    "law",
+    "duties",
+    "police officer",
+    "extreme necessity",
+    "Article 31",
+    "Part 3 of Article 12",
+    "Article 27"
+  ],
   "sections": [
     {
       "heading": "What first aid means under the law",
@@ -22,9 +30,9 @@
     {
       "heading": "Liability and extreme necessity",
       "paras": [
-        "For persons obliged to provide first aid, inaction entails legal liability up to criminal liability (Articles 124 and 125 of the Criminal Code of the Russian Federation — failure to render assistance to a patient and leaving a person in danger).",
-        "Causing harm while providing first aid in a state of extreme necessity is not recognised as an offence (Article 39 of the Criminal Code of the Russian Federation, Article 2.7 of the Code of Administrative Offences of the Russian Federation, Article 1067 of the Civil Code of the Russian Federation). The very attempt to save a life is valued more highly than a possible mistake.",
-        "Providing first aid is taken into account by the court as a circumstance mitigating punishment (point \"k\" of Part 1 of Article 61 of the Criminal Code of the Russian Federation, points 5 and 6 of Part 1 of Article 4.2 of the Code of Administrative Offences of the Russian Federation)."
+        "For persons legally obliged to provide first aid, inaction may entail legal liability if all elements required by the relevant offence are present. Articles 124 and 125 of the Criminal Code apply only when the conditions set out in those articles are met; liability does not arise automatically in every case where aid is not provided.",
+        "Causing harm may be justified by extreme necessity only when its legal conditions are met: the danger could not be eliminated by other means and the harm caused is less than the harm prevented (Article 39 of the Criminal Code, Article 2.7 of the Code of Administrative Offences and Article 1067 of the Civil Code). This does not automatically exempt every mistake from liability.",
+        "Point (k) of Part 1 of Article 61 of the Criminal Code expressly treats the provision of medical and other assistance to the victim immediately after a crime as a mitigating circumstance. In administrative proceedings, first aid is not listed as a separate automatic mitigating circumstance; other circumstances may be recognised as mitigating under Part 2 of Article 4.2 of the Code of Administrative Offences."
       ]
     },
     {
@@ -32,16 +40,31 @@
       "list": [
         "Assess your own safety: point 4 of the Procedure expressly makes it a condition for providing aid.",
         "Record your actions: the time the tourniquet was applied, the time the ambulance was called, the casualty's response — this simplifies handover to the ambulance crew.",
-        "A casualty's refusal does not remove the duty to call an ambulance and to provide psychological support (point 5 of the Procedure).",
+        "If an explicit refusal was expressed before first aid began, do not provide first aid against the casualty's will (point 5 of Procedure No. 220n). Explain the possible consequences and offer to call an ambulance; if the person's ability to express their will is uncertain or there are signs of a life threat, call 112 and tell the dispatcher about the refusal. Do not force treatment.",
         "With several casualties, priority goes to children and the most severe conditions (point 8 of the Procedure)."
       ]
     }
   ],
   "sources": [
-    { "label": "Article 31 of Federal Law No. 323-FZ", "href": "npa.html#fz-323/st-31" },
-    { "label": "Part 3 of Article 12, Part 1 of Federal Law No. 3-FZ", "href": "npa.html#fz-3/st-12" },
-    { "label": "Part 2 of Article 27 of Federal Law No. 3-FZ", "href": "npa.html#fz-3/st-27" },
-    { "label": "Part 4 of Article 19 of Federal Law No. 3-FZ", "href": "npa.html#fz-3/st-19" },
-    { "label": "points 4, 5, 8 of Procedure No. 220n", "href": "npa.html#prikaz-220n/poryadok" }
+    {
+      "label": "Article 31 of Federal Law No. 323-FZ",
+      "href": "npa.html#fz-323/st-31"
+    },
+    {
+      "label": "Part 3 of Article 12, Part 1 of Federal Law No. 3-FZ",
+      "href": "npa.html#fz-3/st-12"
+    },
+    {
+      "label": "Part 2 of Article 27 of Federal Law No. 3-FZ",
+      "href": "npa.html#fz-3/st-27"
+    },
+    {
+      "label": "Part 4 of Article 19 of Federal Law No. 3-FZ",
+      "href": "npa.html#fz-3/st-19"
+    },
+    {
+      "label": "points 4, 5, 8 of Procedure No. 220n",
+      "href": "npa.html#prikaz-220n/poryadok"
+    }
   ]
 }
