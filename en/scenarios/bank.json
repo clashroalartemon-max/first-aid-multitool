@@ -7552,7 +7552,7 @@
         },
         "e2": {
           "media": "scenarios/media/k01-e2.svg",
-          "caption": "After the crash, the passenger is unresponsive but breathing. A spinal injury is possible. The driver has severe forearm bleeding.",
+          "caption": "The place is marked. The driver complains of chest pain, the passenger is unresponsive and does not move.",
           "choices": [
             {
               "text": "Check the passenger's breathing and call an ambulance",
