@@ -7552,7 +7552,7 @@
         },
         "e2": {
           "media": "scenarios/media/k01-e2.svg",
-          "caption": "The place is marked. The driver complains of chest pain, the passenger is unresponsive and does not move.",
+          "caption": "After the crash, the passenger is unresponsive but breathing. A spinal injury is possible. The driver has severe forearm bleeding.",
           "choices": [
             {
               "text": "Check the passenger's breathing and call an ambulance",
@@ -7579,7 +7579,7 @@
         },
         "e3-o1": {
           "media": "scenarios/media/k01-e3-o1.svg",
-          "caption": "Position and bandage",
+          "caption": "Head and neck stabilised",
           "end": true,
           "verdict": true,
           "statuses": {
@@ -7615,14 +7615,14 @@
         },
         "e3": {
           "media": "scenarios/media/k01-e3.svg",
-          "caption": "The passenger is breathing but is unconscious. The driver is bleeding from his forearm, the blood is coming out in a stream.",
+          "caption": "After the crash, the passenger is unresponsive but breathing. A spinal injury is possible. The driver has severe forearm bleeding.",
           "choices": [
             {
-              "text": "Place the passenger in a stable lateral position, then stop the bleeding",
+              "text": "Do not move the passenger unless necessary. Keep the head and neck in the position found, monitor breathing and maintain the airway. If vomiting or an airway emergency makes this impossible, carefully roll the whole body onto the side with helpers, keeping the body aligned.",
               "next": "e3-o1",
               "correct": true,
-              "comment": "Without consciousness and still breathing, you need a stable side, otherwise the tongue and vomit will block the path. The bleeding stops immediately after this.",
-              "source": "clause 7 of Order No. 220n"
+              "comment": "A spinal injury is possible after a road crash. Do not automatically turn the person: keep the head and neck in the position found, monitor breathing and maintain the airway. If vomiting or another threat makes it impossible to protect the airway, ask helpers to carefully roll the whole body as one unit, keeping the head, neck and torso aligned.",
+              "source": "Order No. 220n, Appendix No. 2, clauses 4.2 and 8; ERC Guidelines 2025"
             },
             {
               "text": "Begin chest compressions for the passenger",
@@ -7642,7 +7642,7 @@
         },
         "e4-o1": {
           "media": "scenarios/media/k01-e4-o1.svg",
-          "caption": "Breathe freely",
+          "caption": "Airway supported",
           "end": true,
           "verdict": true,
           "statuses": {
@@ -7678,20 +7678,20 @@
         },
         "e4": {
           "media": "scenarios/media/k01-e4.svg",
-          "caption": "The bleeding was stopped with a pressure bandage. The passenger is breathing, but wheezing is heard.",
+          "caption": "The driver's bleeding has been stopped. The passenger is breathing, but wheezing is heard; a neck injury is possible.",
           "choices": [
             {
-              "text": "Turn the passenger onto their side and control their breathing",
+              "text": "Keep the head and neck in a neutral position and maintain the airway. If vomiting or another airway threat makes this impossible, roll the whole body as one unit with helpers, keeping it aligned.",
               "next": "e4-o1",
               "correct": true,
-              "comment": "Wheezing when breathing is a sign of tongue retraction and fluid accumulation. Turning on your side and controlling your breathing solves this problem.",
-              "source": "clause 7 of Order No. 220n"
+              "comment": "After a road crash, do not turn only the head or torso. Stabilise the head and neck and maintain the airway. If vomiting or another threat makes airway protection impossible, ask helpers to roll the whole body as one unit, keeping the head, neck and torso aligned.",
+              "source": "Order No. 220n, Appendix No. 2, clauses 4.2 and 8; ERC Guidelines 2025"
             },
             {
-              "text": "Leave on your back and watch your breathing",
+              "text": "Turn only the head to the side without stabilising the neck and torso",
               "next": "e4-o2",
               "correct": false,
-              "comment": "On the back, the tongue and vomit block the airways, the wheezing intensifies. Observation without changing position is not enough.",
+              "comment": "Turning only the head twists the neck and may worsen an injury. If a turn is needed to protect the airway, helpers should move the whole body as one aligned unit.",
               "source": "clause 7 of Order No. 220n"
             },
             {
@@ -7738,7 +7738,7 @@
         },
         "e5": {
           "media": "scenarios/media/k01-e5.svg",
-          "caption": "The ambulance team has arrived. The passenger is in a blindfold and in a side position, the driver is nearby.",
+          "caption": "The ambulance team has arrived. The passenger's airway has been supported and the head and neck stabilised; the driver is nearby.",
           "choices": [
             {
               "text": "Report the time of the accident, the condition of the victims and everything that was done",
@@ -7751,7 +7751,7 @@
               "text": "Leave silently, the team continues to work",
               "next": "e5-o2",
               "correct": false,
-              "comment": "Without transfer, the time of the event and the actions performed are lost, and the team starts from scratch. Information about the sling and lateral position is especially important.",
+              "comment": "Without the crash mechanism, the passenger's condition and the airway measures, the team loses important information. Also report whether the person was moved and why.",
               "source": "clause 5 of Order No. 220n"
             },
             {
