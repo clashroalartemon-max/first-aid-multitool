@@ -51,6 +51,8 @@ if sw_path.is_file():
             fail("sw.js: static asset cache lookup must ignore version query strings")
         if "cache.addAll(requests)" not in sw_text:
             fail("sw.js: required precache assets must be installed as one complete batch")
+        if 'k.indexOf("pp-v") === 0 && k !== CACHE' not in sw_text:
+            fail("sw.js: activation must only delete caches owned by this app")
         core_assets = set(re.findall(r"""["'](\./[^"']+)["']""", match.group(1)))
         required_assets = {
             "./js/alg.js", "./js/faq.js", "./js/feedback.js", "./js/glossary.js",
