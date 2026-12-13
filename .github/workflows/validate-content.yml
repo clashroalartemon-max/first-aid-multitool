@@ -10,6 +10,7 @@ on:
       - "en/tests/**"
       - "zh/tests/**"
       - "tools/validate_content.py"
+      - "tools/validate_scenario_parity.py"
       - "tools/validate_medical_review.py"
       - "data/medical-review.json"
       - "docs/**"
@@ -56,6 +57,8 @@ jobs:
           python-version: "3.x"
       - name: Validate scenarios and quizzes
         run: python tools/validate_content.py
+      - name: Validate RU/EN/ZH scenario decision parity
+        run: python tools/validate_scenario_parity.py
       - name: Validate medical review register and legal-content regressions
         run: python tools/validate_medical_review.py
       - name: Check JavaScript syntax
