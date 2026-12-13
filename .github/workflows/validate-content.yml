@@ -57,5 +57,7 @@ jobs:
         run: find js -type f -name "*.js" -print0 | xargs -0 -n1 node --check
       - name: Test progress persistence and event validation
         run: node tests/test-progress.js
+      - name: Test tourniquet timer persistence and recovery
+        run: node tests/test-tourniquet-timer.js
       - name: Validate site links, assets, JSON and PWA manifest
         run: python tools/validate_site.py
