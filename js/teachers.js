@@ -7,6 +7,7 @@
   var printTestBtn = document.getElementById("tp-print-test");
   var printBlankBtn = document.getElementById("tp-print-test-blank");
   var printPlanBtn = document.getElementById("tp-print-plan");
+  var printProtocolBtn = document.getElementById("tp-print-protocol");
   var wrap = document.getElementById("tp-print-wrap");
   var sheet = document.getElementById("tp-sheet");
   var status = document.getElementById("tp-status");
@@ -34,6 +35,10 @@
     var zh = ["", "基础", "中级", "高级"];
     var arr = lang === "en" ? en : lang === "zh" ? zh : ru;
     return arr[n] || "";
+  }
+
+  if (printProtocolBtn) {
+    printProtocolBtn.addEventListener("click", function () { window.print(); });
   }
 
   if (printPlanBtn) {
