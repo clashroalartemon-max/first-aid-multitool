@@ -15,7 +15,7 @@
     var session = current();
     if (!session) { host.innerHTML = '<p class="pc-empty">Создайте занятие и добавьте участников.</p>'; return; }
     var report = core.groupAnalytics(session);
-    var html = '<div class="pc-analytics-summary"><article><span>Участников</span><strong>' + report.students + '</strong></article><article><span>Входной тест · среднее</span><strong>' + (report.preAverage == null ? "—" : report.preAverage + "%") + '</strong><small>' + report.preCount + " из " + report.students + " заполнено</small></article><article><span>Итоговый тест · среднее</span><strong>' + (report.postAverage == null ? "—" : report.postAverage + "%") + '</strong><small>' + report.postCount + " из " + report.students + " заполнено</small></article><article><span>Динамика группы</span><strong>' + (report.delta == null ? "—" : (report.delta > 0 ? "+" : "") + report.delta + " п.п.") + '</strong><small>по участникам с двумя результатами</small></article></div>';
+    var html = `<div class="pc-analytics-summary"><article><span>Участников</span><strong>${report.students}</strong></article><article><span>Входной тест · среднее</span><strong>${report.preAverage == null ? "—" : report.preAverage + "%"}</strong><small>${report.preCount} из ${report.students} заполнено</small></article><article><span>Итоговый тест · среднее</span><strong>${report.postAverage == null ? "—" : report.postAverage + "%"}</strong><small>${report.postCount} из ${report.students} заполнено</small></article><article><span>Динамика группы</span><strong>${report.delta == null ? "—" : (report.delta > 0 ? "+" : "") + report.delta + " п.п."}</strong><small>по участникам с двумя результатами</small></article></div>`;
     html += '<div class="pc-analytics-tools"><div><h4>Слабые темы группы</h4><p class="pc-note">Количество участников, которым по теме требуется повторение (оценка 0 или 1).</p><div class="pc-topic-bars">';
     report.topics.forEach(function (topic) {
       var pct = report.students ? Math.round(topic.weak / report.students * 100) : 0;
@@ -110,6 +110,8 @@
   app.render = function () { originalRender(); render(); };
   var originalRoster = app.renderRoster;
   app.renderRoster = function () { originalRoster(); render(); };
-  root.addEventListener("change", function (event) { if (event.target.id === "pc-session" || event.target.matches("#pc-roster select[data-student]")) render(); });
+  root.addEventListener("change", function (event) { if (event.target.id === "pc-session" || event.target.id === "pc-consent" || event.target.matches("#pc-roster select[data-student]")) render(); });
+  root.addEventListener("submit", function () { render(); });
+  root.addEventListener("click", function (event) { if (event.target.closest("#pc-delete-session, #pc-delete-all, #pc-roster [data-remove]")) render(); });
   render();
 })();
