@@ -62,7 +62,9 @@ if sw_path.is_file():
         if missing_required:
             fail("sw.js: required offline assets missing from CORE: " + ", ".join(missing_required))
         for asset in sorted(core_assets):
-            safe_repo_file(asset.removeprefix("./"), "sw.js CORE")
+            # The root URL resolves to the site entry point during precaching.
+            relative = "index.html" if asset == "./" else asset.removeprefix("./")
+            safe_repo_file(relative, "sw.js CORE")
 
 # Parse every tracked JSON data file (skip generated translation bundles in js/).
 for path in sorted(ROOT.rglob("*.json")):
