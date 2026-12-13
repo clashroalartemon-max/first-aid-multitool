@@ -195,11 +195,36 @@ def validate_test_localization():
             fail(f"{prefix or 'ru'} tests: question IDs/types/order differ from Russian catalog")
 
 
+
+def validate_offline_assets():
+    """Fail CI if the service worker precaches a missing or escaping local path."""
+    sw_path = ROOT / "sw.js"
+    if not sw_path.is_file():
+        fail("sw.js: service worker file not found")
+        return
+    source = sw_path.read_text(encoding="utf-8-sig")
+    match = re.search(r"var\\s+CORE\\s*=\\s*\\[([\\s\\S]*?)\\];", source)
+    if not match:
+        fail("sw.js: CORE asset list not found")
+        return
+    assets = re.findall(r"[\"'](\\./[^\"']+)[\"']", match.group(1))
+    if not assets:
+        fail("sw.js: CORE asset list is empty")
+    if len(assets) != len(set(assets)):
+        fail("sw.js: CORE asset list contains duplicates")
+    for asset in assets:
+        relative = Path(asset[2:])
+        target = (ROOT / relative).resolve()
+        if relative.is_absolute() or ".." in relative.parts or not target.is_relative_to(ROOT) or not target.is_file():
+            fail(f"sw.js: missing or unsafe offline asset {asset}")
+
+
 ERRORS = []
 for language in LANGS:
     validate_scenarios(language)
     validate_tests(language)
 validate_test_localization()
+validate_offline_assets()
 
 if ERRORS:
     print(f"Content validation failed: {len(ERRORS)} error(s)")
@@ -207,4 +232,4 @@ if ERRORS:
         print(f" - {error}")
     sys.exit(1)
 
-print("Content validation passed: 108 scenarios and 5 tests in RU, EN and ZH.")
+print("Content validation passed: 108 scenarios, 5 aligned tests and offline assets in RU, EN and ZH.")
