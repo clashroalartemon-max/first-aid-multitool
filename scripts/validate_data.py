@@ -79,18 +79,18 @@ for page_name in live_pages:
         fail(f"{page_name}: live page is missing")
         continue
     html = page.read_text(encoding="utf-8-sig")
-    csp = re.search(r'Content-Security-Policy"\\s+content="([^"]+)', html, re.I)
+    csp = re.search(r'Content-Security-Policy"\s+content="([^"]+)', html, re.I)
     if not csp:
         fail(f"{page_name}: Content Security Policy meta tag is missing")
-    elif not re.search(r"(?:^|;\\s*)script-src\\s+'self'(?:\\s|;|$)", csp.group(1)):
+    elif not re.search(r"(?:^|;\s*)script-src\s+'self'(?:\s|;|$)", csp.group(1)):
         fail(f"{page_name}: script-src must be restricted to self")
     elif "'unsafe-inline'" in re.search(r"script-src[^;]*", csp.group(1)).group(0):
         fail(f"{page_name}: script-src must not allow unsafe-inline")
-    if re.search(r"\\son[a-z]+\\s*=", html, re.I):
+    if re.search(r"\son[a-z]+\s*=", html, re.I):
         fail(f"{page_name}: inline event-handler attribute found")
-    for script in re.finditer(r"<script\\b([^>]*)>([\\s\\S]*?)</script>", html, re.I):
+    for script in re.finditer(r"<script\b([^>]*)>([\s\S]*?)</script>", html, re.I):
         attrs, body = script.group(1), script.group(2)
-        if "src=" not in attrs.lower() and body.strip() and not re.search(r'type=["\\']application/json["\\']', attrs, re.I):
+        if "src=" not in attrs.lower() and body.strip() and not re.search(r"type=['\"]application/json['\"]", attrs, re.I):
             fail(f"{page_name}: inline script block found")
 
 # Parse every tracked JSON data file (skip generated translation bundles in js/).
@@ -112,7 +112,7 @@ if isinstance(test_index, dict):
             fail("tests/index.json: test entry must be an object")
             continue
         name = entry.get("file")
-        if not isinstance(name, str) or not name.endswith(".json") or "/" in name or "\\\\" in name:
+        if not isinstance(name, str) or not name.endswith(".json") or "/" in name or chr(92) in name:
             fail(f"tests/index.json: unsafe or missing test filename: {name!r}")
             continue
         if name in seen_files:
