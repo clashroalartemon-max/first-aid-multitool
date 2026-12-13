@@ -1786,6 +1786,7 @@
     if (styleModal) return styleModal;
     styleModal = document.createElement("div");
     styleModal.className = "pp-style-modal";
+    styleModal.id = "pp-style-modal";
     styleModal.hidden = true;
     styleModal.innerHTML =
       '<div class="pp-style-panel" role="dialog" aria-modal="true" aria-labelledby="pp-style-title">' +
@@ -1885,6 +1886,8 @@
     syncStylePanel();
     styleLastFocus = document.activeElement;
     styleModal.hidden = false;
+    var trigger = document.querySelector("[data-style-btn]");
+    if (trigger) trigger.setAttribute("aria-expanded", "true");
     document.body.classList.add("pp-style-open");
     var close = styleModal.querySelector(".pp-style-close");
     if (close) close.focus();
@@ -1893,6 +1896,8 @@
   function closeStylePanel() {
     if (!styleModal || styleModal.hidden) return;
     styleModal.hidden = true;
+    var trigger = document.querySelector("[data-style-btn]");
+    if (trigger) trigger.setAttribute("aria-expanded", "false");
     document.body.classList.remove("pp-style-open");
     if (styleLastFocus && styleLastFocus.focus) styleLastFocus.focus();
   }
@@ -1908,6 +1913,9 @@
     styleBtn.type = "button";
     styleBtn.className = "pp-icon-btn";
     styleBtn.setAttribute("data-style-btn", "1");
+    styleBtn.setAttribute("aria-haspopup", "dialog");
+    styleBtn.setAttribute("aria-controls", "pp-style-modal");
+    styleBtn.setAttribute("aria-expanded", "false");
     styleBtn.setAttribute("aria-label", T("Оформление", "Appearance", "外观"));
     styleBtn.title = "Theme / Тема / 主题";
     styleBtn.innerHTML =
