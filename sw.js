@@ -1,5 +1,5 @@
 ﻿/* Офлайн-кэш сайта. Работает только по http(s), в APK не регистрируется. */
-var CACHE = "pp-v9.44";
+var CACHE = "pp-v9.45";
 
 var CORE = [
   "./",
@@ -42,6 +42,8 @@ var CORE = [
   "./js/scenarios.js",
   "./js/search.js",
   "./js/teachers.js",
+  "./js/classroom-core.js",
+  "./js/classroom.js",
   "./js/tests.js",
   "./js/tools.js",
   "./js/i18n-zh.json",
@@ -81,6 +83,7 @@ var CORE = [
   "./css/v5.css",
   "./css/v6.css",
   "./css/theme.css",
+  "./css/classroom.css",
   "./en/data/algorithm.json",
   "./en/data/faq.json",
   "./en/data/glossary.json",

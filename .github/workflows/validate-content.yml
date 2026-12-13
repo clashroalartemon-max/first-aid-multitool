@@ -65,6 +65,8 @@ jobs:
         run: find js -type f -name "*.js" -print0 | xargs -0 -n1 node --check
       - name: Test common browser utilities
         run: node tests/test-common.js
+      - name: Test local classroom register
+        run: node tests/test-classroom.js
       - name: Test progress persistence and event validation
         run: node tests/test-progress.js
       - name: Test tourniquet timer persistence and recovery

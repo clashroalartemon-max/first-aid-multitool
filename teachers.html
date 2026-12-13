@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="css/v6.css?v=9.23">
 <link rel="stylesheet" href="css/mobile.css?v=9.23">
   <link rel="stylesheet" href="css/theme.css?v=9.23">
+  <link rel="stylesheet" href="css/classroom.css?v=1.0">
 </head>
 <body>
 <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -201,6 +202,34 @@
       </div>
     </section>
 
+
+    <section class="pp-section" id="classroom-register">
+      <h2>Локальный журнал практических занятий</h2>
+      <div class="pc-panel">
+        <p class="pc-intro">Фиксируйте ход практической отработки по условным кодам участников. Журнал работает только в этом браузере, без аккаунта и отправки данных на сервер.</p>
+        <div class="pc-consent"><input type="checkbox" id="pc-consent"><label for="pc-consent"><strong>Включить локальный журнал на этом устройстве.</strong><br><span class="pc-note">При отключении журнал удаляется. Используйте только псевдонимные коды: не вводите ФИО, телефоны, табельные номера или сведения о здоровье.</span></label></div>
+        <p id="pc-disabled" class="pc-note">Журнал выключен. Для начала работы включите локальное сохранение.</p>
+        <div id="pc-workspace" hidden>
+          <form id="pc-session-form"><h3>Новое занятие</h3><div class="pc-fields">
+            <label class="pc-field" for="pc-date">Дата<input id="pc-date" type="date" required></label>
+            <label class="pc-field" for="pc-group">Условный код группы<input id="pc-group" maxlength="60" required placeholder="Например, Группа-А"></label>
+            <label class="pc-field" for="pc-title">Тема занятия<input id="pc-title" maxlength="100" required placeholder="Например, Практика СЛР"></label>
+          </div><div class="pc-actions"><button class="btn" type="submit">Создать занятие</button></div></form>
+          <div class="pc-section" style="margin-top:20px"><label class="pc-field" for="pc-session"><strong>Выбранное занятие</strong><select id="pc-session"></select></label><p id="pc-session-summary" class="pc-note" aria-live="polite"></p></div>
+          <form id="pc-student-form" class="pc-fields" style="margin-top:12px"><label class="pc-field" for="pc-student-code">Анонимный код участника<input id="pc-student-code" maxlength="24" required placeholder="Например, К-01" autocomplete="off"></label><div class="pc-field" style="justify-content:end"><button class="btn" type="submit">Добавить код</button></div></form>
+          <p class="pc-note">Шкала: 0 — не выполнено; 1 — частично / с подсказкой; 2 — выполнено по критерию. Пустое значение означает «не оценено». Это учебная рубрика, не медицинская аттестация.</p>
+          <div id="pc-roster"></div>
+          <div class="pc-actions">
+            <button class="btn" type="button" id="pc-export-csv" data-requires-consent>Экспорт CSV</button><button class="btn secondary" type="button" id="pc-export-json" data-requires-consent>Резервная копия JSON</button>
+            <button class="btn secondary" type="button" id="pc-import-json" data-requires-consent>Импорт копии</button><button class="btn secondary" type="button" id="pc-print" data-requires-consent>Печать листа</button>
+            <button class="btn ghost pc-danger" type="button" id="pc-delete-session" data-requires-consent>Удалить занятие</button><button class="btn ghost pc-danger" type="button" id="pc-delete-all" data-requires-consent>Очистить журнал</button>
+            <input id="pc-import-file" type="file" accept="application/json,.json" hidden>
+          </div>
+          <p class="pc-note">Экспорт может содержать учебные результаты. Защищайте файлы и соблюдайте правила вашей организации при их хранении и передаче.</p>
+        </div><p id="pc-status" role="status" aria-live="polite"></p>
+      </div><div id="pc-print-area" hidden></div>
+    </section>
+
     <section id="tp-print-wrap" hidden>
       <div id="tp-sheet"></div>
     </section>
@@ -248,5 +277,7 @@
 <script src="js/progress.js?v=9.23"></script>
 <script src="js/pwa.js?v=9.23"></script>
 <script src="js/teachers.js?v=9.23"></script>
+<script src="js/classroom-core.js?v=1.0"></script>
+<script src="js/classroom.js?v=1.0"></script>
 </body>
 </html>
