@@ -1,5 +1,5 @@
 ﻿/* Офлайн-кэш сайта. Работает только по http(s), в APK не регистрируется. */
-var CACHE = "pp-v9.23";
+var CACHE = "pp-v9.31";
 
 var CORE = [
   "./",
@@ -32,6 +32,19 @@ var CORE = [
   "./js/common.js",
   "./js/ui.js",
   "./js/extras.js",
+  "./js/alg.js",
+  "./js/faq.js",
+  "./js/feedback.js",
+  "./js/glossary.js",
+  "./js/method.js",
+  "./js/npa.js",
+  "./js/progress-page.js",
+  "./js/scenarios.js",
+  "./js/search.js",
+  "./js/teachers.js",
+  "./js/tests.js",
+  "./js/tools.js",
+  "./js/i18n-zh.json",
   "./js/progress.js",
   "./js/pwa.js",
   "./data/npa-list.json",
@@ -39,12 +52,30 @@ var CORE = [
   "./data/method-index.json",
   "./data/glossary.json",
   "./data/faq.json",
+  "./data/npa-220n.json",
+  "./data/npa-323.json",
+  "./data/npa-police.json",
+  "./data/method/m01-pravovye-osnovy.json",
+  "./data/method/m02-osmotr-obstanovki.json",
+  "./data/method/m03-krovotecheniya.json",
+  "./data/method/m04-slr.json",
+  "./data/method/m05-and.json",
+  "./data/method/m06-ustoychivoe-polozhenie.json",
+  "./data/method/m07-inorodnoe-telo.json",
+  "./data/method/m08-ozhogi.json",
+  "./data/method/m09-pereohlazhdenie.json",
+  "./data/method/m10-otravleniya.json",
+  "./data/method/m11-travmy.json",
+  "./data/method/m12-sudorogi.json",
+  "./data/method/m13-psihologicheskaya-podderzhka.json",
+  "./data/method/m14-polozhenie-tela.json",
   "./tests/index.json",
   "./scenarios/index.json",
   "./scenarios/bank.json",
   "./favicon.svg",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
+  "./icons/icon-512-maskable.png",
   "./icons/icon-180.png",
   "./manifest.webmanifest",
   "./css/v5.css",
@@ -74,6 +105,11 @@ var CORE = [
   "./en/data/npa-police.json",
   "./en/scenarios/bank.json",
   "./en/scenarios/index.json",
+  "./tests/test-01-obiazannosti.json",
+  "./tests/test-02-algoritm.json",
+  "./tests/test-03-slr-and.json",
+  "./tests/test-04-krovotecheniya.json",
+  "./tests/test-05-situacii.json",
   "./en/tests/index.json",
   "./en/tests/test-01-obiazannosti.json",
   "./en/tests/test-02-algoritm.json",
@@ -104,23 +140,26 @@ var CORE = [
   "./zh/data/method/m14-polozhenie-tela.json",
   "./zh/scenarios/bank.json",
   "./zh/scenarios/index.json",
-  "./zh/tests/index.json",
   "./zh/tests/test-01-obiazannosti.json",
   "./zh/tests/test-02-algoritm.json",
   "./zh/tests/test-03-slr-and.json",
   "./zh/tests/test-04-krovotecheniya.json",
   "./zh/tests/test-05-situacii.json",
+  "./zh/tests/index.json",
   "./js/i18n-zh.js"
 ];
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(CACHE).then(function (cache) {
-      return Promise.all(
-        CORE.map(function (url) {
-          return cache.add(new Request(url, { cache: "reload" })).catch(function () {});
-        })
-      );
+      // De-duplicate entries and fail installation if any required offline asset
+      // cannot be fetched. A partially populated cache is unsafe for offline use.
+      var requests = Array.from(new Set(CORE)).map(function (url) {
+        return new Request(url, { cache: "reload" });
+      });
+      return cache.addAll(requests).catch(function (err) {
+        return caches.delete(CACHE).then(function () { throw err; });
+      });
     }).then(function () { return self.skipWaiting(); })
   );
 });
@@ -129,7 +168,7 @@ self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(
-        keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })
+        keys.filter(function (k) { return k.indexOf("pp-v") === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); })
       );
     }).then(function () { return self.clients.claim(); })
   );
@@ -145,12 +184,19 @@ self.addEventListener("fetch", function (event) {
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req, { cache: "no-store" }).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        if (res.ok) {
+          var copy = res.clone();
+          event.waitUntil(caches.open(CACHE).then(function (c) { return c.put(req, copy); }).catch(function () {}));
+        }
         return res;
       }).catch(function () {
+        // Navigation query strings (for example search.html?q=...) are not
+        // part of the precache key. Retry by pathname before falling back home.
         return caches.match(req).then(function (hit) {
-          return hit || caches.match("./index.html");
+          if (hit) return hit;
+          return caches.match(url.pathname).then(function (pathHit) {
+            return pathHit || caches.match("./index.html");
+          });
         });
       })
     );
@@ -160,11 +206,15 @@ self.addEventListener("fetch", function (event) {
   var dest = req.destination;
   if (dest === "script" || dest === "style" || dest === "image" || dest === "font") {
     event.respondWith(
-      caches.match(req).then(function (hit) {
+      // Static assets use versioned query strings in HTML; ignore the query so
+      // the freshly installed precache is used instead of stale HTTP-cache copies.
+      caches.match(req, { ignoreSearch: true }).then(function (hit) {
         if (hit) return hit;
         return fetch(req).then(function (res) {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+          if (res.ok) {
+            var copy = res.clone();
+            event.waitUntil(caches.open(CACHE).then(function (c) { return c.put(req, copy); }).catch(function () {}));
+          }
           return res;
         }).catch(function () {
           return caches.match(new URL(req.url).pathname);
@@ -176,8 +226,10 @@ self.addEventListener("fetch", function (event) {
 
   event.respondWith(
     fetch(req).then(function (res) {
-      var copy = res.clone();
-      caches.open(CACHE).then(function (c) { c.put(req, copy); });
+      if (res.ok) {
+        var copy = res.clone();
+        event.waitUntil(caches.open(CACHE).then(function (c) { return c.put(req, copy); }).catch(function () {}));
+      }
       return res;
     }).catch(function () { return caches.match(req); })
   );
