@@ -8357,10 +8357,10 @@
           "caption": "Five blows were delivered, the object did not come out. The man turns blue and cannot breathe.",
           "choices": [
             {
-              "text": "Perform abdominal thrusts until the object comes out",
+              "text": "Give up to five abdominal thrusts; if the object is not expelled, alternate five back blows with five abdominal thrusts",
               "next": "e2-o1",
               "correct": true,
-              "comment": "Blows to the back are alternated with pushes to the stomach until the object comes out. The thrusts create pressure that pushes the piece out.",
+              "comment": "After five back blows, give up to five abdominal thrusts. If the object is not expelled, alternate cycles of five back blows and five abdominal thrusts until the obstruction is relieved or the person becomes unresponsive.",
               "source": "Appendix 2 to order No. 220n"
             },
             {
