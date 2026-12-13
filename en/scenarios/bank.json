@@ -131,7 +131,7 @@
       "level": 2,
       "title": "Two victims",
       "place": "Courtyard · evening",
-      "description": "After hitting pedestrians, there are two people at the scene: an unconscious adult and a teenager who is crying and holding his hand.",
+      "description": "After a pedestrian collision there are two casualties: an adult is unconscious and not breathing normally; a teenager is conscious, crying and holding their arm.",
       "thumb": "scenarios/media/s002-cover.svg",
       "start": "start",
       "scenes": {
@@ -147,10 +147,10 @@
               "source": "clause 8 of Order No. 220n"
             },
             {
-              "text": "Check the adult’s breathing and begin resuscitation, call an ambulance immediately",
+              "text": "Ask a bystander to call an ambulance and assist the teenager; check the adult’s breathing and start CPR if normal breathing is absent",
               "next": "o2",
               "correct": true,
-              "comment": "Lack of consciousness and breathing problems are a critical condition, so first they check breathing and begin resuscitation, and call an ambulance right away. The conscious child will wait a few minutes while resuscitation takes place.",
+              "comment": "The order of assistance is based on the severity of each casualty’s condition, while priority is given to minors. Here the adult has an immediate life threat because normal breathing is absent, so CPR must not be delayed. If another helper is available, ask them to call an ambulance and assist the teenager.",
               "source": "clause 8 of Order No. 220n"
             },
             {
