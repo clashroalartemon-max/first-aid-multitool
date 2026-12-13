@@ -1,5 +1,5 @@
 ﻿/* Офлайн-кэш сайта. Работает только по http(s), в APK не регистрируется. */
-var CACHE = "pp-v9.29";
+var CACHE = "pp-v9.30";
 
 var CORE = [
   "./",
@@ -140,22 +140,12 @@ var CORE = [
   "./zh/data/method/m14-polozhenie-tela.json",
   "./zh/scenarios/bank.json",
   "./zh/scenarios/index.json",
-  "./en/tests/test-01-obiazannosti.json",
-  "./en/tests/test-02-algoritm.json",
-  "./en/tests/test-03-slr-and.json",
-  "./en/tests/test-04-krovotecheniya.json",
-  "./en/tests/test-05-situacii.json",
   "./zh/tests/test-01-obiazannosti.json",
   "./zh/tests/test-02-algoritm.json",
   "./zh/tests/test-03-slr-and.json",
   "./zh/tests/test-04-krovotecheniya.json",
   "./zh/tests/test-05-situacii.json",
   "./zh/tests/index.json",
-  "./zh/tests/test-01-obiazannosti.json",
-  "./zh/tests/test-02-algoritm.json",
-  "./zh/tests/test-03-slr-and.json",
-  "./zh/tests/test-04-krovotecheniya.json",
-  "./zh/tests/test-05-situacii.json",
   "./js/i18n-zh.js"
 ];
 
