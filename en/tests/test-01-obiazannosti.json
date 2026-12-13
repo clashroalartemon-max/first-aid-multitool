@@ -175,6 +175,7 @@
       "options": [
         "Persons affected by crimes",
         "Persons affected by administrative offenses",
+        "Persons affected by accidents",
         "Persons in a helpless state",
         "Persons in a condition dangerous to life and health",
         "Persons against whom criminal proceedings have been initiated"
@@ -183,16 +184,18 @@
         0,
         1,
         2,
-        3
+        3,
+        4
       ],
-      "explanation": "The norm lists victims of crimes, administrative offenses and accidents, as well as persons in a helpless or life-threatening condition. The criminal procedural status in itself is not included in this norm.",
+      "explanation": "The norm lists persons affected by crimes, administrative offenses and accidents, as well as persons in a helpless state or in a condition dangerous to life and health. Criminal-procedure status alone is not a listed category.",
       "source": "Federal Law-3, clause 3, part 1, art. 12",
       "explanations": [
-        "Correct: victims of crimes are the first category in the list of clause 3, part 1, art. 12 Federal Law-3.",
-        "Correct: victims of administrative offenses are the second category of the list.",
-        "Correct: persons in a helpless state are directly named normal.",
-        "Correct: persons in a condition dangerous to life and health are directly named as normal.",
-        "Incorrect: criminal procedural status (initiated case) is not a list category; the norm is based on the actual condition or character of the victim, and not on the status of the case."
+        "Correct: persons affected by crimes are expressly listed in paragraph 3, part 1, Article 12 of Federal Law No. 3-FZ.",
+        "Correct: persons affected by administrative offenses are expressly listed.",
+        "Correct: persons affected by accidents are expressly listed.",
+        "Correct: persons in a helpless state are expressly listed.",
+        "Correct: persons in a condition dangerous to life and health are expressly listed.",
+        "Incorrect: the fact that criminal proceedings have been initiated is not itself a listed category."
       ]
     },
     {
@@ -238,23 +241,23 @@
       "id": "q11",
       "type": "single",
       "level": 3,
-      "text": "How is the provision of first aid to the victim taken into account when the court considers the issue of liability for causing harm?",
+      "text": "Which circumstance is expressly listed in point (k) of part 1 of Article 61 of the Criminal Code of the Russian Federation?",
       "options": [
-        "As a circumstance mitigating punishment",
-        "As an aggravating circumstance if assistance is provided after harm has been caused",
-        "Not taken into account, since only the fact of causing harm is subject to assessment",
-        "As a basis for mandatory exemption from liability"
+        "Providing medical and other assistance to the victim immediately after the commission of the crime",
+        "Providing assistance only after the judgment has entered into force",
+        "Any harm caused to the victim, regardless of subsequent actions",
+        "Automatic exemption from criminal liability after calling an ambulance"
       ],
       "correct": [
         0
       ],
-      "explanation": "Clause “k” of part 1 of article 61 of the Criminal Code of the Russian Federation and clauses 5, 6 of part 1 of article 4.2 of the Code of Administrative Offenses of the Russian Federation classify the provision of first aid as mitigating circumstances.",
-      "source": "Criminal Code of the Russian Federation, clause “k”, part 1, art. 61",
+      "explanation": "Point (k) of part 1 of Article 61 of the Criminal Code expressly treats the provision of medical and other assistance to the victim immediately after the commission of the crime as a mitigating circumstance. This does not automatically exempt a person from criminal liability. Administrative offences are governed separately by Article 4.2 of the Code of Administrative Offences.",
+      "source": "Criminal Code of the Russian Federation, point (k), part 1, Article 61",
       "explanations": [
-        "Correct: clause “k”, part 1, art. 61 of the Criminal Code of the Russian Federation and clauses 5, 6, part 1, art. 4.2 of the Code of Administrative Offenses of the Russian Federation classifies the provision of first aid as mitigating circumstances.",
-        "Incorrect: the legislator classifies assistance as mitigating, not aggravating, circumstances; Consistency in the law does not make assistance aggravating.",
-        "Wrong: the provision of assistance is directly named in the lists of mitigating circumstances and is taken into account by the court.",
-        "Incorrect: This is a mitigating, not a liberating, basis; Such assistance in itself does not relieve one from responsibility."
+        "Correct: this is the wording of point (k), part 1, Article 61 of the Criminal Code.",
+        "Incorrect: the provision refers to assistance immediately after the crime, not after a judgment.",
+        "Incorrect: the mere fact of causing harm is not the mitigating circumstance described in point (k).",
+        "Incorrect: providing assistance may be considered in sentencing but does not automatically remove criminal liability."
       ]
     },
     {
