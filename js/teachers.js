@@ -37,28 +37,81 @@
     return arr[n] || "";
   }
 
-  if (printProtocolBtn) {
-    printProtocolBtn.addEventListener("click", function () { window.print(); });
+  var protocol = document.getElementById("tp-protocol");
+  var protocolKey = "pp-teacher-protocol-v1";
+  function loadProtocol() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(protocolKey) || "{}");
+      document.querySelectorAll("[data-protocol]").forEach(function (field) {
+        if (typeof saved[field.dataset.protocol] === "string") field.value = saved[field.dataset.protocol];
+      });
+    } catch (e) {}
   }
+  function saveProtocol() {
+    var values = {};
+    document.querySelectorAll("[data-protocol]").forEach(function (field) { values[field.dataset.protocol] = field.value; });
+    try { localStorage.setItem(protocolKey, JSON.stringify(values)); } catch (e) {
+      if (status) status.textContent = "Не удалось сохранить протокол в браузере. Заполненные поля останутся доступны до закрытия страницы.";
+    }
+  }
+  loadProtocol();
+  document.querySelectorAll("[data-protocol]").forEach(function (field) {
+    field.addEventListener("input", saveProtocol);
+    field.addEventListener("change", saveProtocol);
+  });
+  if (printProtocolBtn) {
+    printProtocolBtn.addEventListener("click", function () {
+      saveProtocol();
+      document.body.classList.add("print-protocol");
+      window.print();
+    });
+  }
+  var clearProtocol = document.getElementById("tp-clear-protocol");
+  if (clearProtocol) clearProtocol.addEventListener("click", function () {
+    if (!window.confirm("Очистить все поля протокола?")) return;
+    document.querySelectorAll("[data-protocol]").forEach(function (field) { field.value = ""; });
+    saveProtocol();
+  });
 
   if (printPlanBtn) {
     printPlanBtn.addEventListener("click", function () {
-      document.body.classList.remove("print-test");
+      document.body.classList.remove("print-test", "print-protocol");
       if (wrap) wrap.hidden = true;
+      document.body.classList.add("print-plan");
       window.print();
     });
   }
 
-  PP.loadJson("tests/index.json")
-    .then(function (data) {
+  var fallbackTests = [
+    { file: "test-01-obiazannosti.json", title: "Обязанности сотрудника полиции", count: 12 },
+    { file: "test-02-algoritm.json", title: "Алгоритм первой помощи", count: 14 },
+    { file: "test-03-slr-and.json", title: "СЛР и АНД", count: 12 },
+    { file: "test-04-krovotecheniya.json", title: "Кровотечения и травмы", count: 13 },
+    { file: "test-05-situacii.json", title: "Ситуации: практические решения", count: 12 }
+  ];
+  function renderTestOptions() {
+    if (!sel) return;
+    sel.innerHTML = tests.map(function (test) {
+      return '<option value="' + esc(test.file) + '">' + esc(test.title) + " · " +
+        esc(test.count == null ? "?" : test.count) + countSuffix() + "</option>";
+    }).join("");
+  }
+  if (sel) sel.innerHTML = '<option value="">Загружаю список тестов…</option>';
+  if (window.PP && PP.loadJson) {
+    PP.loadJson("tests/index.json").then(function (data) {
       tests = Array.isArray(data) ? data : data.tests || [];
-      if (!sel) return;
-      sel.innerHTML = tests.map(function (test) {
-        return '<option value="' + esc(test.file) + '">' + esc(test.title) + " · " +
-          esc(test.count == null ? "?" : test.count) + countSuffix() + "</option>";
-      }).join("");
-    })
-    .catch(function () {});
+      if (!tests.length) throw new Error("В индексе нет тестов.");
+      renderTestOptions();
+      if (status) status.textContent = "Список тестов загружен. Выберите тему и уровень сложности.";
+    }).catch(function (error) {
+      tests = fallbackTests.slice();
+      renderTestOptions();
+      if (status) status.textContent = "Не удалось получить индекс тестов. Показан встроенный список; если сам тест не откроется, проверьте соединение и обновите страницу.";
+    });
+  } else {
+    tests = fallbackTests.slice(); renderTestOptions();
+    if (status) status.textContent = "Не загрузился основной модуль сайта. Показан резервный список тестов.";
+  }
 
   function renderSheet(test, withAnswers, level) {
     var lvl = Number(level) || 0;
@@ -157,7 +210,7 @@
           setTimeout(function () { window.print(); }, 120);
         })
         .catch(function () {
-          if (status) status.textContent = t("Не удалось загрузить тест.", "Could not load the test.");
+          if (status) status.textContent = t("Не удалось загрузить файл теста. Проверьте соединение, обновите страницу и попробуйте ещё раз.", "Could not load the test file. Check your connection, refresh the page and try again.");
         });
     });
   }
@@ -166,7 +219,7 @@
   bindPrint(printBlankBtn, false);
 
   window.addEventListener("afterprint", function () {
-    document.body.classList.remove("print-test");
+    document.body.classList.remove("print-test", "print-protocol", "print-plan");
     if (wrap) wrap.hidden = true;
   });
 })();

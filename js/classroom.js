@@ -2,14 +2,31 @@
 (function () {
   "use strict";
   var core = window.PP_CLASSROOM_CORE, root = document.getElementById("pp-classroom");
-  if (!core || !root) return;
+  if (!root) return;
+  if (!core) {
+    var missingStatus = document.getElementById("pc-status");
+    if (missingStatus) missingStatus.textContent = "Журнал не запущен: не загрузился модуль данных. Обновите страницу без кэша и попробуйте снова.";
+    return;
+  }
   var KEY = "pp-classroom-v1", CONSENT = "pp-classroom-consent", state = core.blank(), activeId = "", enabled = false;
+  var volatileStorage = false, memoryStore = Object.create(null);
   var status = root.querySelector("#pc-status"), consent = root.querySelector("#pc-consent"), sessionForm = root.querySelector("#pc-session-form"), studentForm = root.querySelector("#pc-student-form"), sessionSelect = root.querySelector("#pc-session"), roster = root.querySelector("#pc-roster"), printArea = root.querySelector("#pc-print-area"), fileInput = root.querySelector("#pc-import-file");
   function say(message, error) { if (!status) return; status.textContent = message; status.setAttribute("data-state", error ? "error" : "ok"); }
   function esc(value) { return String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
   function localDate() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
-  function safeGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
-  function safeSet(key, value) { try { localStorage.setItem(key, value); return true; } catch (e) { return false; } }
+  function safeGet(key) {
+    try { return localStorage.getItem(key); }
+    catch (e) { volatileStorage = true; return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null; }
+  }
+  function safeSet(key, value) {
+    try { localStorage.setItem(key, value); return true; }
+    catch (e) { volatileStorage = true; memoryStore[key] = String(value); return true; }
+  }
+  function safeRemove(key) {
+    try { localStorage.removeItem(key); }
+    catch (e) { volatileStorage = true; }
+    delete memoryStore[key];
+  }
   function save() { if (!enabled) return false; if (!safeSet(KEY, JSON.stringify(state))) { say("Браузер не разрешил сохранение. Экспортируйте резервную копию или освободите место.", true); return false; } return true; }
   function active() { return state.sessions.find(function (s) { return s.id === activeId; }) || null; }
   function createId() { return "lesson-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8); }
@@ -64,9 +81,10 @@
       enabled = true;
       try { var raw = safeGet(KEY); state = raw ? core.normalizeState(JSON.parse(raw)) : core.blank(); }
       catch (e) { state = core.blank(); say("Сохранённый журнал повреждён. Начат пустой журнал; импортируйте резервную копию, если она есть.", true); }
-      save(); render(); say("Локальный журнал включён. Данные остаются в этом браузере.");
+      save(); render();
+      say(volatileStorage ? "Журнал включён во временном режиме: браузер запретил постоянное сохранение. Скачивайте резервную копию перед закрытием вкладки." : "Локальный журнал включён. Данные остаются в этом браузере.");
     } else {
-      enabled = false; try { localStorage.removeItem(CONSENT); localStorage.removeItem(KEY); } catch (e) {}
+      enabled = false; safeRemove(CONSENT); safeRemove(KEY);
       state = core.blank(); activeId = ""; render(); say("Сохранение выключено; локальный журнал удалён с этого устройства.");
     }
   });
@@ -99,6 +117,38 @@
     var index = Number(button.dataset.remove); if (!Number.isInteger(index) || !session.students[index]) return;
     session.students.splice(index, 1); save(); renderRoster(); say("Код участника удалён.");
   });
+  function loadDemoJournal() {
+    if (state.sessions.length && !window.confirm("Загрузить пример вместо текущего журнала? Сначала скачайте резервную копию. Продолжить?")) return;
+    if (!enabled) {
+      if (!safeSet(CONSENT, "1")) { say("Не удалось включить локальное хранилище.", true); return; }
+      enabled = true;
+    }
+    var now = Date.now(), today = localDate();
+    var demo = core.normalizeState({ version: core.version, sessions: [{
+      id: "demo-training-90", date: today, group: "DEMO-TRAINING", title: "Демонстрационное занятие — первая помощь", createdAt: now,
+      students: [
+        { code: "DEMO-01", scores: [2,2,1,2,1], preTest: 45, postTest: 80, topicScores: { cpr: { score: 2, reviewedAt: today }, bleeding: { score: 1, reviewedAt: today } },
+          quizResults: [{ file: "test-03-slr-and.json", title: "СЛР и АНД", stage: "pre", score: 5, total: 10, percent: 50, completedAt: now-86400000 }, { file: "test-03-slr-and.json", title: "СЛР и АНД", stage: "post", score: 8, total: 10, percent: 80, completedAt: now }],
+          scenarioResults: [{ scenarioId: "demo-bleeding", title: "Контроль кровотечения", stage: "practice", level: 1, chain: false, correct: 3, total: 4, percent: 75, timed: false, elapsedSeconds: 240, completedAt: now, decisions: [{text:"Оценить безопасность",correct:true,comment:"Верное начало.",source:"Демонстрационный пример"},{text:"Оценить состояние",correct:true,comment:"Действие выполнено.",source:"Демонстрационный пример"},{text:"Выбрать способ остановки кровотечения",correct:true,comment:"Выбор соответствует условию.",source:"Демонстрационный пример"},{text:"Передать сведения",correct:false,comment:"Нужно отработать полноту передачи.",source:"Демонстрационный пример"}] }] },
+        { code: "DEMO-02", scores: [2,1,2,1,2], preTest: 55, postTest: 70, topicScores: { law: { score: 1, reviewedAt: today } }, quizResults: [], scenarioResults: [] },
+        { code: "DEMO-03", scores: [1,1,1,0,1], preTest: 35, postTest: 55, topicScores: { cpr: { score: 0, reviewedAt: today } }, quizResults: [], scenarioResults: [] },
+        { code: "DEMO-04", scores: [2,2,2,2,2], preTest: 70, postTest: 90, topicScores: { bleeding: { score: 2, reviewedAt: today } }, quizResults: [], scenarioResults: [] }
+      ]
+    }] });
+    state = demo; activeId = demo.sessions[0].id;
+    save(); render();
+    say(volatileStorage ? "Демонстрационный пример загружен во временный режим. Он исчезнет после закрытия вкладки; экспортируйте резервную копию." : "Демонстрационный пример загружен. Посмотрите таблицу, аналитику и карточки. Удалите пример перед реальной работой.");
+  }
+  function clearDemoJournal() {
+    var before = state.sessions.length;
+    state.sessions = state.sessions.filter(function (session) { return session.group !== "DEMO-TRAINING"; });
+    if (state.sessions.length === before) { say("Демонстрационных занятий не найдено."); return; }
+    activeId = state.sessions.length ? state.sessions[0].id : "";
+    save(); render(); say("Демонстрационные данные удалены. Реальные занятия не затронуты.");
+  }
+  var demoLoad = root.querySelector("#pc-demo-load"), demoClear = root.querySelector("#pc-demo-clear");
+  if (demoLoad) demoLoad.addEventListener("click", loadDemoJournal);
+  if (demoClear) demoClear.addEventListener("click", clearDemoJournal);
   root.querySelector("#pc-export-csv").addEventListener("click", function () { if (!enabled) return; download("zhurnal-praktiki.csv", "text/csv;charset=utf-8", core.exportCSV(state)); say("CSV-выгрузка подготовлена. Проверьте файл перед передачей."); });
   root.querySelector("#pc-export-json").addEventListener("click", function () { if (!enabled) return; download("zhurnal-praktiki-backup.json", "application/json;charset=utf-8", JSON.stringify(state, null, 2)); say("Резервная копия JSON подготовлена."); });
   root.querySelector("#pc-import-json").addEventListener("click", function () { fileInput.click(); });
@@ -139,4 +189,5 @@
     setActive: function (id) { if (state.sessions.some(function (s) { return s.id === id; })) { activeId = id; render(); } }
   };
   root.querySelector("#pc-date").value = localDate(); render();
+  if (status && !enabled) say("Модуль журнала загружен. Включите сохранение или нажмите «Показать пример журнала», чтобы попробовать функции.");
 })();

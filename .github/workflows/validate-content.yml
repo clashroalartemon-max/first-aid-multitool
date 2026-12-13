@@ -69,6 +69,8 @@ jobs:
         run: node tests/test-classroom.js
       - name: Test teacher analytics and spaced repetition
         run: node tests/test-classroom-analytics.js
+      - name: Test teacher page regressions
+        run: node tests/test-teacher-page.js
       - name: Test progress persistence and event validation
         run: node tests/test-progress.js
       - name: Test tourniquet timer persistence and recovery
