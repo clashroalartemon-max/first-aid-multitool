@@ -52,19 +52,7 @@
   }
 
   function highlight(text, q) {
-    var safe = PP.escapeHtml(text);
-    if (!q) return safe;
-    var norm = PP.normalizeText(safe);
-    var qn = PP.normalizeText(q);
-    if (qn.length < 2) return safe;
-    var out = "";
-    var i = 0;
-    var idx;
-    while ((idx = norm.indexOf(qn, i)) !== -1) {
-      out += safe.slice(i, idx) + "<mark>" + safe.slice(idx, idx + qn.length) + "</mark>";
-      i = idx + qn.length;
-    }
-    return out + safe.slice(i);
+    return PP.highlightHtml(text, q);
   }
 
   function blockHtml(blk, q) {
