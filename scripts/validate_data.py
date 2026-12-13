@@ -45,7 +45,7 @@ def validate_local_href(value: str, owner: str) -> None:
     if not isinstance(value, str) or not value.strip():
         fail(f"{owner}: empty or invalid href")
         return
-    if "\\" in value or re.search(r"[\\x00-\\x20\\x7f]", value):
+    if "\\" in value or re.search(r"[\x00-\x20\x7f]", value):
         fail(f"{owner}: href contains a backslash or control/space character: {value!r}")
         return
     parsed = urlsplit(value)
@@ -62,7 +62,7 @@ def validate_external_url(value: str, owner: str) -> None:
     if not isinstance(value, str) or not value.strip():
         fail(f"{owner}: empty or invalid source URL")
         return
-    if "\\" in value or re.search(r"[\\x00-\\x20\\x7f]", value):
+    if "\\" in value or re.search(r"[\x00-\x20\x7f]", value):
         fail(f"{owner}: source URL contains a backslash or control/space character: {value!r}")
         return
     parsed = urlsplit(value)
