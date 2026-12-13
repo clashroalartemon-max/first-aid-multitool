@@ -8152,10 +8152,10 @@
           "caption": "The burn has cooled down, blisters appeared on the skin, and wet clothes stuck to the hand.",
           "choices": [
             {
-              "text": "Cover with a clean, dry cloth, do not remove clothing.",
+              "text": "Remove clothing and jewellery that are not stuck to the skin; do not pull off stuck or charred fabric, and cover the burn with a clean, dry dressing",
               "next": "e2-o1",
               "correct": true,
-              "comment": "Do not open the bubbles, do not remove the stuck tissue: apply a clean, dry cloth. Clothes are left where they are.",
+              "comment": "Carefully remove clothing and jewellery that are not stuck to the skin to stop the heat exposure. Do not pull off stuck or charred fabric or open blisters; cover the burn with a clean, dry dressing.",
               "source": "Appendix 2 to order No. 220n"
             },
             {
