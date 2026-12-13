@@ -46,18 +46,7 @@
   }
 
   function mark(text) {
-    var safe = esc(text);
-    var q = norm(query);
-    if (q.length < 2) return safe;
-    var lower = safe.toLowerCase().replace(/ё/g, "е");
-    var out = "";
-    var i = 0;
-    var idx;
-    while ((idx = lower.indexOf(q, i)) !== -1) {
-      out += safe.slice(i, idx) + "<mark>" + safe.slice(idx, idx + q.length) + "</mark>";
-      i = idx + q.length;
-    }
-    return out + safe.slice(i);
+    return PP.highlightHtml(text, query);
   }
 
   function filtered() {
