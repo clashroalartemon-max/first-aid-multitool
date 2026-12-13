@@ -24,6 +24,7 @@ function runtime(storageValues) {
         id,
         textContent: "",
         className: "",
+        style: {},
         attrs: {},
         classList: {
           add(name) { this[name] = true; },
