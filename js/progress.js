@@ -52,6 +52,11 @@
     try { localStorage.removeItem(key); } catch (e) {}
   }
 
+  function safeCount(value, max) {
+    var n = Number(value);
+    return isFinite(n) && n > 0 ? Math.min(Math.floor(n), max || 1000000000) : 0;
+  }
+
   function load() {
     enabled = safeGet(CONSENT) === "1";
     if (!enabled) { state = blank(); return; }
@@ -59,12 +64,27 @@
     if (!raw) { state = blank(); return; }
     try {
       var d = JSON.parse(raw);
+      var scn = d.scn && typeof d.scn === "object" ? d.scn : {};
+      var history = Array.isArray(d.history) ? d.history.slice(0, MAX_HISTORY).filter(function (h) {
+        return h && typeof h === "object" && isFinite(Number(h.t));
+      }).map(function (h) {
+        return {
+          t: Number(h.t),
+          type: String(h.type || "action").slice(0, 40),
+          title: String(h.title || "").slice(0, 160),
+          xp: safeCount(h.xp, 10000)
+        };
+      }) : [];
       state = {
-        xp: Number(d.xp) || 0,
-        history: Array.isArray(d.history) ? d.history.slice(0, MAX_HISTORY) : [],
-        ach: d.ach && typeof d.ach === "object" ? d.ach : {},
-        tests: d.tests && typeof d.tests === "object" ? d.tests : {},
-        scn: d.scn && typeof d.scn === "object" ? d.scn : { done: 0, perfect: 0, chains: 0 }
+        xp: safeCount(d.xp),
+        history: history,
+        ach: d.ach && typeof d.ach === "object" && !Array.isArray(d.ach) ? d.ach : {},
+        tests: d.tests && typeof d.tests === "object" && !Array.isArray(d.tests) ? d.tests : {},
+        scn: {
+          done: safeCount(scn.done),
+          perfect: safeCount(scn.perfect),
+          chains: safeCount(scn.chains)
+        }
       };
     } catch (e) {
       state = blank();
