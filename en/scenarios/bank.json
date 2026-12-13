@@ -6926,10 +6926,10 @@
           "caption": "The man fell, his body tensed, convulsions began, there were people around.",
           "choices": [
             {
-              "text": "Remove dangerous objects, place something soft under your head, note the time",
+              "text": "Remove dangerous objects, protect the head with something soft, note the time; after the seizure, check breathing, call emergency services, and place the person in the recovery position if breathing",
               "next": "o2",
               "correct": true,
-              "comment": "The task is to protect the person from injury, protect the head and remember the onset of the attack: the duration is important for doctors. The attack goes away on its own.",
+              "comment": "During the seizure, do not restrain the person or put anything in their mouth: remove dangerous objects and protect the head. After the seizure ends, check for severe bleeding, assess breathing, and call emergency services; if breathing is present, place the person in the recovery position and monitor them until help arrives.",
               "source": "Appendix No. 2 to Order No. 220n (convulsions)"
             },
             {
@@ -6961,12 +6961,12 @@
         },
         "o2": {
           "media": "scenarios/media/s094-o2.svg",
-          "caption": "Attack protected",
+          "caption": "Seizure ended, breathing checked",
           "end": true,
           "verdict": true,
           "statuses": {
             "conscious": "No",
-            "breath": "violated",
+            "breath": "present",
             "bleed": "No"
           }
         },
