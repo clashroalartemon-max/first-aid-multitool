@@ -2,7 +2,11 @@
   "id": "m05",
   "title": "Automated external defibrillator",
   "lead": "When and how to use an AED, and the sequence of actions according to voice prompts.",
-  "tags": ["AED", "defibrillator", "resuscitation"],
+  "tags": [
+    "AED",
+    "defibrillator",
+    "resuscitation"
+  ],
   "sections": [
     {
       "heading": "What an AED is",
@@ -17,6 +21,7 @@
         "Switch on the device and follow the voice prompts.",
         "Expose the casualty's chest, cutting the clothing if necessary.",
         "Attach the electrodes as shown on the diagram on the electrodes themselves: one to the right of the sternum below the collarbone, the second over the apex of the heart on the left.",
+        "Dry the chest. If a medication patch is in the electrode placement area, remove it and wipe the skin dry. Do not place an electrode directly over an implanted pacemaker or defibrillator; follow the electrode diagram and do not delay AED use.",
         "Make sure that no one is touching the casualty while the device analyses the rhythm.",
         "If the device advises a shock — command loudly \"Stand clear!\", make sure no one is touching the casualty, and press the shock button (on fully automatic models the shock is delivered automatically).",
         "Immediately after the shock, continue compressions; the device will re-analyse the rhythm after 2 minutes."
@@ -30,7 +35,13 @@
     }
   ],
   "sources": [
-    { "label": "subpoint 4.1 of point 4 of the List of Measures", "href": "alg.html#node-4.1" },
-    { "label": "point 9 of Procedure No. 220n (equipment)", "href": "npa.html#prikaz-220n/poryadok" }
+    {
+      "label": "subpoint 4.1 of point 4 of the List of Measures",
+      "href": "alg.html#node-4.1"
+    },
+    {
+      "label": "point 9 of Procedure No. 220n (equipment)",
+      "href": "npa.html#prikaz-220n/poryadok"
+    }
   ]
 }
