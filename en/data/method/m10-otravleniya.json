@@ -2,7 +2,12 @@
   "id": "m10",
   "title": "Poisoning",
   "lead": "Gastric lavage, when it is contraindicated, carbon monoxide poisoning.",
-  "tags": ["poisoning", "gastric lavage", "carbon monoxide", "toxic substances"],
+  "tags": [
+    "poisoning",
+    "gastric lavage",
+    "carbon monoxide",
+    "toxic substances"
+  ],
   "sections": [
     {
       "heading": "Routes of entry of poison",
@@ -13,32 +18,37 @@
     {
       "heading": "Poisoning by mouth (subpoint 6.2)",
       "list": [
-        "Find out which substance and in what quantity was taken and when it happened; keep the packaging or the remains of the substance to hand over to the crew.",
-        "Lay the casualty on their side, make sure they are conscious.",
-        "Give 1–1.5 litres of warm water to drink and induce vomiting by irritating the back of the throat.",
-        "Do not induce vomiting in an unconscious casualty, during seizures, or in pregnant women.",
-        "Do not perform gastric lavage in poisoning with acids and alkalis (risk of repeated burns to the oesophagus), petrol and petroleum products.",
-        "Call the ambulance, monitor consciousness and breathing."
+        "Call 112/103 immediately. Find out which substance and in what quantity was taken and when it happened; keep the packaging or remains of the substance for the emergency crew.",
+        "Subpoint 6.2 of Procedure No. 220n provides for gastric lavage with water and induced vomiting in oral poisoning. The 2025 Ministry of Health training manual describes 5–6 glasses of water and stimulation of the root of the tongue. This is not universal advice: consider contraindications and follow the emergency dispatcher's instructions.",
+        "Do not induce vomiting if the casualty is unconscious or markedly drowsy, cannot swallow safely, is having seizures, or may have swallowed acids, alkalis, petrol or petroleum products. Do not induce vomiting during pregnancy.",
+        "If the casualty is unconscious but breathing normally, maintain airway patency by placing them in the recovery position. Do not give liquids or put anything in the mouth.",
+        "Monitor consciousness and breathing until help arrives. If normal breathing is absent, start CPR."
       ]
     },
     {
       "heading": "Carbon monoxide poisoning",
       "paras": [
-        "Signs: headache, nausea, ringing in the ears, drowsiness, reddening of the skin, loss of consciousness. The source may be a running engine in a closed garage, a stove or a heater.",
-        "Move the casualty outside into fresh air immediately, loosen clothing, ensure access to oxygen. If there is no breathing — cardiopulmonary resuscitation. Call the ambulance. Your own safety: do not enter a gas-filled room without breathing protection."
+        "Signs: headache, nausea, ringing in the ears, drowsiness, reddening of the skin and loss of consciousness. Sources may include a running engine in a closed garage, a stove or a heater.",
+        "Do not enter a hazardous area or expose yourself to the gas. Move the casualty into fresh air only if this can be done without risk to you; otherwise wait for rescuers. Call 112 and the gas emergency service. Loosen tight clothing and monitor breathing. If normal breathing is absent, start CPR. Oxygen should be given only by trained personnel with appropriate equipment."
       ]
     },
     {
       "heading": "Poisoning through the skin and by injection",
       "list": [
-        "If the substance gets on the skin — remove contaminated clothing and rinse the area with plenty of running water.",
-        "For a snake bite — immobilise the limb, cool the bite site, give plenty of fluids, call the ambulance immediately.",
-        "For an insect bite — cooling, observation for signs of an allergic reaction (facial swelling, difficulty breathing): if they appear — call the ambulance immediately."
+        "If a substance gets on the skin, remove contaminated clothing while avoiding contact with the substance, and rinse the area with plenty of running water.",
+        "For a snake bite, call an ambulance, keep the casualty at rest, limit movement and immobilise the bitten limb. Do not suck out venom, cut the wound or apply a tourniquet.",
+        "After an insect sting, watch for signs of a systemic allergic reaction. If the face or tongue swells, the voice becomes hoarse or breathing becomes difficult, call 112 immediately. If the casualty has their own prescribed adrenaline auto-injector, assist them in using it according to its instructions; help them sit if breathing is severely difficult."
       ]
     }
   ],
   "sources": [
-    { "label": "subpoint 6.2 of point 6 of the List of Measures", "href": "alg.html#node-6.2" },
-    { "label": "Appendix No. 1, points 6 and 7", "href": "npa.html#prikaz-220n/prilozhenie-1" }
+    {
+      "label": "subpoint 6.2 of point 6 of the List of Measures",
+      "href": "alg.html#node-6.2"
+    },
+    {
+      "label": "Appendix No. 1, points 6 and 7",
+      "href": "npa.html#prikaz-220n/prilozhenie-1"
+    }
   ]
 }
