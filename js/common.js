@@ -31,6 +31,11 @@
           return JSON.parse(t);
         });
     cache[path] = p;
+    // Do not permanently cache a failed request: transient network/server errors
+    // must be retryable when the user opens the section again.
+    p.catch(function () {
+      if (cache[path] === p) delete cache[path];
+    });
     return p;
   }
 
