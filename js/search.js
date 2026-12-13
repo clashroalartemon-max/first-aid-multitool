@@ -244,7 +244,15 @@
 
   function ensureLoaded() {
     if (loaded) return Promise.resolve();
-    if (!loading) loading = loadAll();
+    if (!loading) {
+      loading = loadAll().catch(function (err) {
+        // A temporary network error must not poison future attempts.
+        // Clear partial results too, otherwise a retry can duplicate entries.
+        src = { npa: [], method: [], alg: [], glossary: [], faq: [], pages: [] };
+        loading = null;
+        throw err;
+      });
+    }
     return loading;
   }
 
