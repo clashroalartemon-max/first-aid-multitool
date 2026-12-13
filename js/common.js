@@ -72,7 +72,14 @@
 
   function query(name) {
     var m = new RegExp("[?&]" + name + "=([^&#]*)").exec(location.search);
-    return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : "";
+    if (!m) return "";
+    var value = m[1].replace(/\+/g, " ");
+    // A malformed percent-encoding in the URL must not break page startup.
+    try {
+      return decodeURIComponent(value);
+    } catch (e) {
+      return value;
+    }
   }
 
   function currentLang() {
