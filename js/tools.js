@@ -86,11 +86,20 @@
         "第 " + cycles + " 轮：已完成 30 次按压，进行 2 次人工呼吸后继续。"
       );
       renderMet();
+      // Stop the cadence timer during the breathing pause. The old interval
+      // kept firing (and being ignored) throughout this phase.
+      if (metTimer) {
+        window.clearInterval(metTimer);
+        metTimer = null;
+      }
       if (breathTimer) window.clearTimeout(breathTimer);
       breathTimer = window.setTimeout(function () {
         inBreath = false;
         breathTimer = null;
-        if (metRunning && stateEl) stateEl.textContent = L("Работа", "Running", "运行中");
+        if (metRunning) {
+          if (stateEl) stateEl.textContent = L("Работа", "Running", "运行中");
+          metTimer = window.setInterval(tick, interval);
+        }
       }, 2600);
       return;
     }
