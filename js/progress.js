@@ -178,18 +178,22 @@
   }
 
   function onTest(d) {
-    if (!d || !d.total) return;
-    var pct = Math.round((d.score / d.total) * 100);
-    var prev = state.tests[d.file] || 0;
-    if (pct > prev) state.tests[d.file] = pct;
-    var xp = d.score * 2 + (pct >= 80 ? 10 : 0);
+    if (!d || typeof d !== "object") return;
+    var total = safeCount(d.total, 1000);
+    var score = safeCount(d.score, total);
+    var file = typeof d.file === "string" ? d.file.trim().slice(0, 100) : "";
+    if (!total || !file || score > total) return;
+    var pct = Math.round((score / total) * 100);
+    var prev = state.tests[file] || 0;
+    if (pct > prev) state.tests[file] = pct;
+    var xp = score * 2 + (pct >= 80 ? 10 : 0);
     var unlocked = [];
     var a = unlock("first_test"); if (a) unlocked.push(a);
     if (pct >= 80) { a = unlock("test_80"); if (a) unlocked.push(a); }
     if (pct === 100) { a = unlock("test_100"); if (a) unlocked.push(a); }
     if (Object.keys(state.tests).length >= 5) { a = unlock("all_tests"); if (a) unlocked.push(a); }
     state.xp += xp;
-    state.history.unshift({ t: Date.now(), type: "test", title: d.title || d.file, xp: xp });
+    state.history.unshift({ t: Date.now(), type: "test", title: (typeof d.title === "string" ? d.title : file).slice(0, 160), xp: xp });
     state.history = state.history.slice(0, MAX_HISTORY);
     if (state.xp >= 300) { a = unlock("xp_300"); if (a) unlocked.push(a); }
     save();
@@ -198,20 +202,22 @@
   }
 
   function onScenario(d) {
-    if (!d) return;
-    var total = d.total || 0;
-    var correct = d.correct || 0;
+    if (!d || typeof d !== "object") return;
+    var total = safeCount(d.total, 1000);
+    var correct = safeCount(d.correct, total);
+    var chain = d.chain === true;
+    if (!total || correct > total) return;
     state.scn.done += 1;
-    if (total && correct === total) state.scn.perfect += 1;
-    if (d.chain) state.scn.chains += 1;
-    var xp = correct * 3 + (d.chain && total && correct === total ? 10 : 0);
+    if (correct === total) state.scn.perfect += 1;
+    if (chain) state.scn.chains += 1;
+    var xp = correct * 3 + (chain && correct === total ? 10 : 0);
     var unlocked = [];
     var a = unlock("first_scn"); if (a) unlocked.push(a);
     if (total && correct === total) { a = unlock("scn_perfect"); if (a) unlocked.push(a); }
-    if (d.chain && total >= 3 && correct === total) { a = unlock("chain"); if (a) unlocked.push(a); }
+    if (chain && total >= 3 && correct === total) { a = unlock("chain"); if (a) unlocked.push(a); }
     if (state.scn.done >= 10) { a = unlock("ten_scn"); if (a) unlocked.push(a); }
     state.xp += xp;
-    state.history.unshift({ t: Date.now(), type: "scenario", title: d.title || d.id, xp: xp });
+    state.history.unshift({ t: Date.now(), type: "scenario", title: (typeof d.title === "string" ? d.title : (typeof d.id === "string" ? d.id : "Ситуация")).slice(0, 160), xp: xp });
     state.history = state.history.slice(0, MAX_HISTORY);
     if (state.xp >= 300) { a = unlock("xp_300"); if (a) unlocked.push(a); }
     save();
