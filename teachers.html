@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="css/mobile.css?v=9.23">
   <link rel="stylesheet" href="css/theme.css?v=9.23">
   <link rel="stylesheet" href="css/classroom.css?v=1.3">
-<link rel="stylesheet" href="css/teacher-page.css?v=1.0">
+<link rel="stylesheet" href="css/teacher-page.css?v=1.1">
 </head>
 <body class="teacher-page">
 <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -65,6 +65,31 @@
     <div class="notice">
       <p><strong>Печать без потерь.</strong> Кнопка «Печать плана» выводит только содержание страницы, без меню и подвала. Кнопка «Печать теста с ключом» формирует отдельный лист с вопросами, вариантами, ответами и источниками.</p>
     </div>
+    <section class="pp-section tp-builder" id="tp-lesson-builder">
+      <div class="tp-builder-head"><div><span class="pp-kicker">Инструмент преподавателя</span><h2>Конструктор учебного занятия</h2><p class="pp-lead">Соберите занятие из действующих материалов сайта. План можно редактировать, сохранить в этом браузере, скачать в JSON или распечатать.</p></div><span class="tp-builder-count">10 тем · 100 ситуаций · 5 тестов</span></div>
+      <div class="tp-builder-controls">
+        <label>Продолжительность<select id="tl-duration"><option value="45">45 минут</option><option value="90">90 минут</option></select></label>
+        <label>Тематический блок<select id="tl-topic"></select></label>
+        <label>Уровень группы<select id="tl-level"><option value="1">Базовый</option><option value="2" selected>Средний</option><option value="3">Продвинутый</option></select></label>
+        <label>Код группы (необязательно)<input id="tl-group" maxlength="60" placeholder="Например, Группа-А"></label>
+        <label class="tp-builder-wide">Название занятия<input id="tl-title" maxlength="120" value="Практическое занятие по первой помощи"></label>
+      </div>
+      <div class="tp-builder-materials">
+        <div><h3>Ситуационные задачи</h3><p class="pp-hint">Выберите задачи из действующего банка. В списке учитываются тема и уровень сложности.</p><div id="tl-scenarios" class="tp-scenario-picks"><p>Загружаю банк ситуаций…</p></div></div>
+        <div><h3>Контроль знаний</h3><label for="tl-test">Тест для занятия</label><select id="tl-test"><option value="">Загружаю список тестов…</option></select><p class="pp-hint">В план будет добавлена ссылка на выбранный тест.</p></div>
+      </div>
+      <div class="tp-builder-toolbar pp-actions">
+        <button class="btn" type="button" id="tl-generate">Собрать план</button>
+        <button class="btn secondary" type="button" id="tl-add-stage">Добавить этап</button>
+        <button class="btn secondary" type="button" id="tl-save">Сохранить план</button>
+        <button class="btn ghost" type="button" id="tl-load">Загрузить сохранённый</button>
+        <button class="btn ghost" type="button" id="tl-export">Скачать JSON</button>
+        <button class="btn ghost" type="button" id="tl-print">Печать плана</button>
+      </div>
+      <p id="tl-status" class="pp-hint" role="status" aria-live="polite">Загрузка тематических материалов…</p>
+      <div id="tl-plan" class="tp-builder-plan" aria-live="polite"><div class="tp-builder-empty">Выберите тему и нажмите «Собрать план».</div></div>
+    </section>
+
     <section class="pp-section pc-howto" id="pc-howto">
       <h2>Понятная инструкция: как пользоваться журналом</h2>
       <p class="pp-lead">Если вы впервые открыли этот раздел, начните отсюда. Для обычной работы достаточно выполнить шаги по порядку. Никакой регистрации и отдельной программы не требуется.</p>
@@ -296,6 +321,7 @@
 <script src="js/extras.js?v=9.23"></script>
 <script src="js/progress.js?v=9.23"></script>
 <script src="js/pwa.js?v=9.23"></script>
+<script src="js/lesson-builder.js?v=1.0"></script>
 <script src="js/teachers.js?v=9.24"></script>
 <script src="js/classroom-core.js?v=1.3"></script>
 <script src="js/classroom.js?v=1.3"></script>

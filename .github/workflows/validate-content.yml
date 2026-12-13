@@ -71,6 +71,8 @@ jobs:
         run: node tests/test-classroom-analytics.js
       - name: Test teacher page regressions
         run: node tests/test-teacher-page.js
+      - name: Test lesson builder
+        run: node tests/test-lesson-builder.js
       - name: Test progress persistence and event validation
         run: node tests/test-progress.js
       - name: Test tourniquet timer persistence and recovery
