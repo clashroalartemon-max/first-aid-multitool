@@ -59,5 +59,7 @@ jobs:
         run: node tests/test-progress.js
       - name: Test tourniquet timer persistence and recovery
         run: node tests/test-tourniquet-timer.js
+      - name: Test metronome cadence and background recovery
+        run: node tests/test-metronome.js
       - name: Validate site links, assets, JSON and PWA manifest
         run: python tools/validate_site.py

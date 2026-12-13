@@ -72,12 +72,12 @@
           <div class="metronome">
             <button class="pulse-disc" type="button" id="met-btn" aria-pressed="false">
               <span class="pulse-ring" aria-hidden="true"></span>
-              <span class="pulse-core"><span id="met-state">Старт</span></span>
+              <span class="pulse-core"><span id="met-state" aria-live="polite">Старт</span></span>
             </button>
             <div class="metronome-stats">
               <div class="stat"><span class="stat-value" id="met-count">0</span><span class="stat-label">надавливаний</span></div>
               <div class="stat"><span class="stat-value" id="met-cycles">0</span><span class="stat-label">циклов 30:2</span></div>
-              <div class="stat"><span class="stat-value" id="met-phase">—</span><span class="stat-label">фаза</span></div>
+              <div class="stat"><span class="stat-value" id="met-phase" aria-live="polite">—</span><span class="stat-label">фаза</span></div>
             </div>
           </div>
           <div class="btn-row" style="margin-top:16px">
@@ -101,7 +101,7 @@
             <button class="btn danger" type="button" id="tq-start">Жгут наложен</button>
             <button class="btn ghost" type="button" id="tq-reset">Сброс</button>
           </div>
-          <p class="tool-hint">Время отсчитывается от нажатия кнопки и никуда не записывается. При передаче пострадавшего назовите время наложения жгута.</p>
+          <p class="tool-hint">Время наложения сохраняется только в локальном хранилище этого браузера и восстанавливается после перезагрузки. Данные не отправляются на сервер. При передаче пострадавшего назовите время наложения жгута.</p>
         </div>
       </div>
     </div>
@@ -216,7 +216,7 @@
 <script src="js/effects.js?v=9.23"></script>
 <script src="js/common.js?v=9.23"></script>
 <script src="js/ui.js?v=9.24"></script>
-<script src="js/tools.js?v=9.23"></script>
+<script src="js/tools.js?v=9.24"></script>
 <script src="js/extras.js?v=9.23"></script>
 <script src="js/progress.js?v=9.23"></script>
 <script src="js/pwa.js?v=9.23"></script>
