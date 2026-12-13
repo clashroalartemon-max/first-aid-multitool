@@ -66,6 +66,33 @@ if sw_path.is_file():
             relative = "index.html" if asset == "./" else asset.removeprefix("./")
             safe_repo_file(relative, "sw.js CORE")
 
+# Security baseline for the live HTML pages: no inline JS or event-handler attributes.
+live_pages = [
+    "index.html", "npa.html", "alg.html", "method.html", "tests.html",
+    "scenarios.html", "tools.html", "search.html", "guide.html",
+    "glossary.html", "faq.html", "teachers.html", "feedback.html",
+    "about.html", "progress.html",
+]
+for page_name in live_pages:
+    page = ROOT / page_name
+    if not page.is_file():
+        fail(f"{page_name}: live page is missing")
+        continue
+    html = page.read_text(encoding="utf-8-sig")
+    csp = re.search(r'Content-Security-Policy"\\s+content="([^"]+)', html, re.I)
+    if not csp:
+        fail(f"{page_name}: Content Security Policy meta tag is missing")
+    elif not re.search(r"(?:^|;\\s*)script-src\\s+'self'(?:\\s|;|$)", csp.group(1)):
+        fail(f"{page_name}: script-src must be restricted to self")
+    elif "'unsafe-inline'" in re.search(r"script-src[^;]*", csp.group(1)).group(0):
+        fail(f"{page_name}: script-src must not allow unsafe-inline")
+    if re.search(r"\\son[a-z]+\\s*=", html, re.I):
+        fail(f"{page_name}: inline event-handler attribute found")
+    for script in re.finditer(r"<script\\b([^>]*)>([\\s\\S]*?)</script>", html, re.I):
+        attrs, body = script.group(1), script.group(2)
+        if "src=" not in attrs.lower() and body.strip() and not re.search(r'type=["\\']application/json["\\']', attrs, re.I):
+            fail(f"{page_name}: inline script block found")
+
 # Parse every tracked JSON data file (skip generated translation bundles in js/).
 for path in sorted(ROOT.rglob("*.json")):
     if ".git" not in path.parts and "node_modules" not in path.parts:
@@ -201,6 +228,72 @@ if isinstance(bank, dict) and isinstance(scenario_index, dict):
             fail("scenarios/index.json: duplicate scenario ids")
         if set(index_ids) != bank_ids:
             fail("scenarios/index.json: ids do not match scenarios/bank.json")
+
+# Keep translated scenario banks and quizzes structurally aligned with Russian.
+if isinstance(bank, dict):
+    ru_items = bank.get("items", [])
+    ru_by_id = {item.get("id"): item for item in ru_items if isinstance(item, dict)}
+    for locale in ("en", "zh"):
+        translated_bank = read_json(ROOT / locale / "scenarios" / "bank.json")
+        if isinstance(translated_bank, dict):
+            translated_items = translated_bank.get("items", [])
+            translated_by_id = {item.get("id"): item for item in translated_items if isinstance(item, dict)}
+            if set(translated_by_id) != set(ru_by_id):
+                fail(f"{locale}/scenarios/bank.json: scenario ids differ from Russian bank")
+            for sid in set(ru_by_id) & set(translated_by_id):
+                ru_scenes = ru_by_id[sid].get("scenes", {})
+                tr_scenes = translated_by_id[sid].get("scenes", {})
+                if set(ru_scenes) != set(tr_scenes):
+                    fail(f"{locale}/scenarios/bank.json: scene ids differ for {sid}")
+                    continue
+                for scene_id in set(ru_scenes) & set(tr_scenes):
+                    ru_choices = ru_scenes[scene_id].get("choices", []) or []
+                    tr_choices = tr_scenes[scene_id].get("choices", []) or []
+                    if len(ru_choices) != len(tr_choices):
+                        fail(f"{locale}/scenarios/bank.json: choice count differs for {sid}/{scene_id}")
+                    if tr_choices and sum(1 for choice in tr_choices if isinstance(choice, dict) and choice.get("correct") is True) != 1:
+                        fail(f"{locale}/scenarios/bank.json: expected one correct choice for {sid}/{scene_id}")
+
+# Translated quizzes must preserve question identity, type, option count and valid answer indices.
+ru_test_entries = test_index.get("tests", []) if isinstance(test_index, dict) else []
+for locale in ("en", "zh"):
+    locale_index = read_json(ROOT / locale / "tests" / "index.json")
+    if not isinstance(locale_index, dict):
+        continue
+    locale_entries = locale_index.get("tests", [])
+    if {entry.get("file") for entry in locale_entries if isinstance(entry, dict)} != {
+        entry.get("file") for entry in ru_test_entries if isinstance(entry, dict)
+    }:
+        fail(f"{locale}/tests/index.json: test file list differs from Russian index")
+    for entry in ru_test_entries:
+        if not isinstance(entry, dict) or not isinstance(entry.get("file"), str):
+            continue
+        name = entry["file"]
+        ru_path = safe_repo_file(f"tests/{name}", "tests/index.json")
+        tr_path = safe_repo_file(f"{locale}/tests/{name}", f"{locale}/tests/index.json")
+        if ru_path is None or tr_path is None:
+            continue
+        ru_data = read_json(ru_path)
+        tr_data = read_json(tr_path)
+        ru_questions = ru_data.get("questions", []) if isinstance(ru_data, dict) else []
+        tr_questions = tr_data.get("questions", []) if isinstance(tr_data, dict) else []
+        if len(ru_questions) != len(tr_questions):
+            fail(f"{locale}/tests/{name}: question count differs from Russian test")
+            continue
+        for number, (ru_q, tr_q) in enumerate(zip(ru_questions, tr_questions), 1):
+            where = f"{locale}/tests/{name} question {number}"
+            if ru_q.get("id") != tr_q.get("id") or ru_q.get("type") != tr_q.get("type"):
+                fail(f"{where}: question id or type differs from Russian test")
+            ru_options = ru_q.get("options", [])
+            tr_options = tr_q.get("options", [])
+            if len(ru_options) != len(tr_options):
+                fail(f"{where}: option count differs from Russian test")
+            correct = tr_q.get("correct", [])
+            if tr_q.get("type") != "input" and (
+                not isinstance(correct, list)
+                or any(type(i) is not int or i < 0 or i >= len(tr_options) for i in correct)
+            ):
+                fail(f"{where}: translated answer index is invalid")
 
 if errors:
     print(f"FAILED: {len(errors)} issue(s) across {checks} JSON reads")
