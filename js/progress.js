@@ -187,9 +187,9 @@
     var file = typeof d.file === "string" ? d.file.trim().slice(0, 100) : "";
     if (!total || !file || score > total) return;
     var pct = Math.round((score / total) * 100);
+    var firstAttempt = !Object.prototype.hasOwnProperty.call(state.tests, file);
     var prev = state.tests[file] || 0;
     if (pct > prev) state.tests[file] = pct;
-    var firstAttempt = !Object.prototype.hasOwnProperty.call(state.tests, file);
     var xp = firstAttempt ? score * 2 + (pct >= 80 ? 10 : 0) : 0;
     var unlocked = [];
     var a = unlock("first_test"); if (a) unlocked.push(a);
