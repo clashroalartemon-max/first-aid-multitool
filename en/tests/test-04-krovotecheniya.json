@@ -170,7 +170,7 @@
       "id": "q8",
       "type": "single",
       "level": 2,
-      "text": "How many joints should a splint be applied to when a limb is fractured?",
+      "text": "If a limb injury makes carrying or transport unavoidable, how many joints should a splint immobilize?",
       "options": [
         "On two joints - above and below the fracture site",
         "Only one joint below the fracture",
@@ -186,7 +186,7 @@
         "Only one joint above the fracture - the same mistake on the other side: the lower part of the limb dangles, and when moving, the fragments are displaced. Clause 6.6 requires fixing two joints - above and below.",
         "Three joints with a misalignment “one above and two below” is redundant and incorrect fixation: unnecessary restriction is unnecessary and can mask the incorrect position, and rule 6.6 provides for exactly two adjacent joints. Such immobilization interferes with inspection and does not provide better fixation."
       ],
-      "explanation": "Immobilization is performed with fixation of two joints - above and below the fracture site. This prevents the fragments from moving and reduces pain.",
+      "explanation": "If special circumstances make carrying or transport necessary, immobilize at least two joints — one above and one below the fracture. In the usual situation, wait for the ambulance and support the injured limb manually in the position found.",
       "source": "order 220n, Appendix No. 2, clause 6.6"
     },
     {
