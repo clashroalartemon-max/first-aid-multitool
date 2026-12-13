@@ -270,9 +270,11 @@
 
     var q = document.getElementById("scn-q");
     if (q) {
+      // Bound free-text filtering work on low-powered mobile devices.
+      q.maxLength = 120;
       var searchTimer = null;
       q.addEventListener("input", function () {
-        var value = q.value;
+        var value = q.value.slice(0, 120);
         clearTimeout(searchTimer);
         searchTimer = setTimeout(function () {
           state.query = value;
