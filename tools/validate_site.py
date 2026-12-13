@@ -165,12 +165,46 @@ def validate_manifest(known):
             check_local_reference("manifest.webmanifest", icon["src"], known, "PWA icon")
 
 
+
+def validate_service_worker(known):
+    path = ROOT / "sw.js"
+    if not path.is_file():
+        fail("sw.js: missing service worker")
+        return
+    content = path.read_text(encoding="utf-8-sig")
+    cache_match = re.search(r'var\\s+CACHE\\s*=\\s*["\\']([^"\\']+)["\\']', content)
+    if not cache_match or not cache_match.group(1).strip():
+        fail("sw.js: cache version is missing")
+    core_match = re.search(r'var\\s+CORE\\s*=\\s*\\[([\\s\\S]*?)\\];', content)
+    if not core_match:
+        fail("sw.js: CORE precache list is missing or malformed")
+        return
+    entries = re.findall(r'["\\']([^"\\']+)["\\']', core_match.group(1))
+    seen = set()
+    for entry in entries:
+        parsed = urlsplit(entry)
+        if parsed.scheme or parsed.netloc:
+            fail(f"sw.js: precache entry must be same-origin: {entry}")
+            continue
+        target = posixpath.normpath(unquote(parsed.path).lstrip("./"))
+        if target in seen:
+            fail(f"sw.js: duplicate precache entry: {entry}")
+        seen.add(target)
+        if target in {"", "."}:
+            target = "index.html"
+        if target not in known:
+            fail(f"sw.js: precache entry does not exist: {entry} (resolved: {target})")
+    if not re.search(r'cache\\.addAll\\(requests\\)', content):
+        fail("sw.js: install handler must precache the complete CORE request list")
+
+
 def main():
     known = tracked_files()
     validate_html(known)
     validate_css(known)
     validate_json(known)
     validate_manifest(known)
+    validate_service_worker(known)
     if ERRORS:
         print(f"Site integrity validation failed: {len(ERRORS)} issue(s)")
         for error in ERRORS:
