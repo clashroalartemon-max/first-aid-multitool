@@ -17,8 +17,13 @@ function createRuntime() {
   function element(id) {
     if (!elements[id]) {
       const handlers = Object.create(null);
+      let textValue = "";
+      let textWrites = 0;
       elements[id] = {
-        id, textContent: "", style: {}, attrs: {},
+        id, style: {}, attrs: {},
+        get textContent() { return textValue; },
+        set textContent(value) { textWrites += 1; textValue = String(value); },
+        get textWriteCount() { return textWrites; },
         classList: {
           add(name) { this[name] = true; },
           remove(name) { delete this[name]; },
@@ -99,7 +104,8 @@ function createRuntime() {
       document.dispatch("visibilitychange");
     },
     start() { element("met-start").click(); },
-    reset() { element("met-reset").click(); }
+    reset() { element("met-reset").click(); },
+    textWriteCount(id) { return element(id).textWriteCount; }
   };
 }
 
@@ -111,6 +117,11 @@ function createRuntime() {
   assert.equal(app.elements["met-count"].textContent, "1", "first beat is immediate");
   app.advance(beat);
   assert.equal(app.elements["met-count"].textContent, "2");
+  const stateWrites = app.textWriteCount("met-state");
+  const phaseWrites = app.textWriteCount("met-phase");
+  app.advance(beat);
+  assert.equal(app.textWriteCount("met-state"), stateWrites, "live status must not announce on every beat");
+  assert.equal(app.textWriteCount("met-phase"), phaseWrites, "live phase must not announce on every beat");
 
   app.visibility(true);
   assert.match(app.elements["met-state"].textContent, /Пауза|Paused/);
