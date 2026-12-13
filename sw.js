@@ -1,5 +1,5 @@
 ﻿/* Офлайн-кэш сайта. Работает только по http(s), в APK не регистрируется. */
-var CACHE = "pp-v9.28";
+var CACHE = "pp-v9.29";
 
 var CORE = [
   "./",
@@ -200,8 +200,13 @@ self.addEventListener("fetch", function (event) {
         }
         return res;
       }).catch(function () {
+        // Navigation query strings (for example search.html?q=...) are not
+        // part of the precache key. Retry by pathname before falling back home.
         return caches.match(req).then(function (hit) {
-          return hit || caches.match("./index.html");
+          if (hit) return hit;
+          return caches.match(url.pathname).then(function (pathHit) {
+            return pathHit || caches.match("./index.html");
+          });
         });
       })
     );
