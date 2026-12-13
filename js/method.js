@@ -69,19 +69,7 @@
   }
 
   function highlight(text) {
-    var safe = PP.escapeHtml(text);
-    var q = state.query;
-    if (!q || norm(q).length < 2) return safe;
-    var n = PP.normalizeText(safe);
-    var qn = norm(q);
-    var out = "";
-    var i = 0;
-    var idx;
-    while ((idx = n.indexOf(qn, i)) !== -1) {
-      out += safe.slice(i, idx) + "<mark>" + safe.slice(idx, idx + qn.length) + "</mark>";
-      i = idx + qn.length;
-    }
-    return out + safe.slice(i);
+    return PP.highlightHtml(text, state.query);
   }
 
   function sectionHtml(s) {
