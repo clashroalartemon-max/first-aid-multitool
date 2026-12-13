@@ -53,6 +53,7 @@ if sw_path.is_file():
             "./js/method.js", "./js/npa.js", "./js/progress-page.js",
             "./js/scenarios.js", "./js/search.js", "./js/teachers.js",
             "./js/tests.js", "./js/tools.js",
+            "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-512-maskable.png", "./icons/icon-180.png", "./favicon.svg",
             "./data/npa-220n.json", "./data/npa-323.json", "./data/npa-police.json",
             "./tests/test-01-obiazannosti.json", "./tests/test-02-algoritm.json",
             "./tests/test-03-slr-and.json", "./tests/test-04-krovotecheniya.json",
@@ -65,6 +66,13 @@ if sw_path.is_file():
             # The root URL resolves to the site entry point during precaching.
             relative = "index.html" if asset == "./" else asset.removeprefix("./")
             safe_repo_file(relative, "sw.js CORE")
+
+# Ensure every icon declared by the installable PWA manifest exists.
+manifest = read_json(ROOT / "manifest.webmanifest")
+if isinstance(manifest, dict):
+    for icon in manifest.get("icons", []):
+        if isinstance(icon, dict) and isinstance(icon.get("src"), str):
+            safe_repo_file(icon["src"], "manifest.webmanifest")
 
 # Security baseline for the live HTML pages: no inline JS or event-handler attributes.
 live_pages = [
