@@ -101,6 +101,8 @@ def validate_html(known):
             fail(f"{page}: missing lang attribute on html element")
         if not parser.has_viewport:
             fail(f"{page}: missing responsive viewport meta")
+        for duplicate_id in sorted(parser.duplicate_ids):
+            fail(f"{page}: duplicate id '{duplicate_id}'")
         if not parser.csp:
             fail(f"{page}: missing Content-Security-Policy meta")
         else:
@@ -128,8 +130,8 @@ def validate_html(known):
             check_local_reference(page, value, known, f"{tag}[{attr}]")
             if tag == "a" and (attrs.get("target") or "").lower() == "_blank":
                 rel = set((attrs.get("rel") or "").lower().split())
-                if "noopener" not in rel:
-                    fail(f"{page}: target=_blank link lacks rel=noopener: {value}")
+                if "noopener" not in rel or "noreferrer" not in rel:
+                    fail(f"{page}: target=_blank link must include rel=noopener noreferrer: {value}")
 
 
 def validate_css(known):
