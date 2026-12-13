@@ -599,7 +599,7 @@
       "level": 3,
       "title": "Witness against aid",
       "place": "Beach · day",
-      "description": "The man pulled the child out of the water, the child was unconscious. An eyewitness shouts: “Don’t touch me, you’re not a doctor, they will...",
+      "description": "A man has pulled a child from the water; the child is unconscious and not breathing normally. A bystander shouts: “Don't touch them, you're not a medic…”",
       "thumb": "scenarios/media/s008-cover.svg",
       "start": "start",
       "scenes": {
@@ -615,10 +615,10 @@
               "source": "Art. 31 FZ-323"
             },
             {
-              "text": "Start resuscitation according to the algorithm, asking to call an ambulance",
+              "text": "Call 112 on speakerphone and start CPR: give five initial rescue breaths, then alternate 30 compressions with 2 breaths",
               "next": "o2",
               "correct": true,
-              "comment": "This is the correct sequence: resuscitation begins immediately according to the algorithm, and the call is assigned to the witness. First aid does not require medical education or the consent of eyewitnesses, so assistance is provided without delay.",
+              "comment": "After removing a drowning casualty from the water, if normal breathing is absent, start CPR with five initial rescue breaths, then use cycles of 30 compressions and 2 breaths. Arrange the emergency call immediately, using speakerphone or asking a bystander.",
               "source": "Art. 31 FZ-323; Appendix No. 2 to Order No. 220n"
             },
             {
@@ -2084,10 +2084,10 @@
           "caption": "A child of about five years does not breathe after a fall. There is one adult nearby - you.",
           "choices": [
             {
-              "text": "Immediately begin resuscitation and after about a minute of indirect massage call an ambulance without interrupting assistance",
+              "text": "Call 112 on speakerphone and start CPR with five initial rescue breaths, then alternate 30 compressions with 2 breaths",
               "next": "o1",
               "correct": true,
-              "comment": "That’s right: when a child stops breathing, the minutes count, so help begins immediately, and the call is made after a short cycle, if there is no one else to help.",
+              "comment": "If a child is not breathing normally, start CPR; five initial rescue breaths may improve its effectiveness. If you are alone, call 112 on speakerphone and do not delay starting help for a minute.",
               "source": "Appendix No. 2 to Order No. 220n"
             },
             {
@@ -6836,10 +6836,10 @@
           "caption": "The man was pulled ashore, unconscious and not breathing.",
           "choices": [
             {
-              "text": "Start resuscitation: breaths and compressions without delay",
+              "text": "After removing the casualty from the water, check breathing; if absent, call 112 and start CPR with five initial breaths, then 30:2",
               "next": "o2",
               "correct": true,
-              "comment": "In the event of drowning, resuscitation begins immediately, without wasting time removing water. Compressions and breaths return oxygen to the brain, and breathing is restored.",
+              "comment": "After a drowning casualty is removed from the water, if normal breathing is absent, begin with five rescue breaths and then use cycles of 30 compressions and 2 breaths. Arrange emergency assistance immediately; do not waste time trying to remove water from the airways.",
               "source": "Appendix No. 2 to Order No. 220n (drowning)"
             },
             {
