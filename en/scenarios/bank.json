@@ -6692,10 +6692,10 @@
           "caption": "After a wasp sting, a man has facial swelling, hoarseness, and is breathing heavily.",
           "choices": [
             {
-              "text": "Call an ambulance immediately, sit half-sitting, watch your breathing",
+              "text": "Call 112 immediately; if the casualty has their own prescribed adrenaline auto-injector, assist them in using it according to its instructions; help them sit if breathing is difficult and monitor breathing",
               "next": "o2",
               "correct": true,
-              "comment": "Hoarseness and heavy breathing after a bite mean swelling of the airways - a team is needed immediately. A semi-sitting position makes breathing easier, and observation allows you to notice deterioration in time.",
+              "comment": "Hoarseness and difficulty breathing after a sting may indicate anaphylaxis with a risk of airway swelling. Call 112 immediately. If the casualty has their own prescribed adrenaline auto-injector, help them use it according to the device instructions; do not use someone else's medication or ampoules. Help them sit if breathing is severely difficult and monitor breathing.",
               "source": "Appendix No. 2 to Order No. 220n (bites)"
             },
             {
