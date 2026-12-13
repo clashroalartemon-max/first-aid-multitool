@@ -3785,7 +3785,7 @@
       "level": 2,
       "title": "Signs of life",
       "place": "Courtyard · evening",
-      "description": "During the compressions, the victim groaned and began to breathe.",
+      "description": "During compressions, the casualty groans and normal breathing returns, but consciousness has not yet returned.",
       "thumb": "scenarios/media/s051-cover.svg",
       "start": "start",
       "scenes": {
@@ -3801,10 +3801,10 @@
               "source": "Appendix No. 2 to Order No. 220n (resuscitation)"
             },
             {
-              "text": "Stop compressions, check breathing again and place the victim in a stable position on his side",
+              "text": "Stop compressions, recheck breathing and place them in the recovery position while continuing to monitor",
               "next": "o2",
               "correct": true,
-              "comment": "Once spontaneous breathing is restored, compressions are not needed. The victim is placed on his side so that the airway is not blocked, and is observed until the team arrives.",
+              "comment": "If normal breathing returns, stop compressions. If the casualty remains unconscious but is breathing normally, maintain airway patency in the recovery position and monitor breathing until the crew arrives.",
               "source": "Appendix No. 2 to Order No. 220n"
             },
             {
@@ -4017,10 +4017,10 @@
               "source": "Appendix No. 2 to Order No. 220n (resuscitation)"
             },
             {
-              "text": "Compressions with one or two hands, with a depth of about a third of the thickness of the chest",
+              "text": "Call 112 and start CPR with five initial rescue breaths, then 30:2; compress to about one third of the chest depth using one or two hands",
               "next": "o2",
               "correct": true,
-              "comment": "A seven-year-old child has one or two arms and a smaller depth corresponding to his chest. The depth is about a third of the thickness of the chest to ensure efficient blood flow without injury.",
+              "comment": "If a child is not breathing normally, CPR may begin with five initial rescue breaths, followed by cycles of 30 compressions and 2 breaths. Compression depth is about one third of the chest's front-to-back diameter; use one or two hands depending on the child's size.",
               "source": "Appendix No. 2 to Order No. 220n (resuscitation)"
             },
             {
