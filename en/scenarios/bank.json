@@ -381,10 +381,10 @@
               "source": "Art. 31 FZ-323; list of measures of order No. 220n"
             },
             {
-              "text": "Call an ambulance, help him get into a comfortable position and calm him down.",
+              "text": "Call an ambulance, help the person take a comfortable position and reassure them; do not give medicines from the first-aid kit",
               "next": "o2",
               "correct": true,
-              "comment": "For chest pain, rest, a semi-sitting position and calling an ambulance help. Medicines are prescribed by a medical worker, so the request for a pill is not fulfilled, but the person is calmed down and the team waits.",
+              "comment": "For chest pain, call an ambulance immediately, keep the person at rest and help them take the position in which breathing is easiest (often semi-sitting). Do not give medicines from the kit; assist only with the person's own previously prescribed medicine, if requested.",
               "source": "Art. 31 FZ-323"
             },
             {
@@ -2163,10 +2163,10 @@
               "source": "Art. 31 FZ-323"
             },
             {
-              "text": "Call an ambulance, help him get into a comfortable semi-sitting position and do not give him food or water.",
+              "text": "Call an ambulance, help the person take a comfortable position, give no food or drink and do not transport them yourself",
               "next": "o2",
               "correct": true,
-              "comment": "Correct: if internal bleeding is suspected, a team is needed, and drinking and eating are prohibited - surgery is possible. The position is selected based on how you feel.",
+              "comment": "Internal injuries are possible after an abdominal blow. Call an ambulance, give no food or drink and do not transport the casualty yourself. Help them remain in a comfortable position and monitor their condition.",
               "source": "Art. 31 FZ-323"
             },
             {
