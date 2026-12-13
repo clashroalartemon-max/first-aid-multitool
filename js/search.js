@@ -56,18 +56,7 @@
     if (idx === -1) idx = 0;
     var start = Math.max(0, idx - 90);
     var chunk = (start > 0 ? "… " : "") + flat.slice(start, start + 280) + (flat.length > start + 280 ? " …" : "");
-    var safe = esc(chunk);
-    var n = norm(safe);
-    var qn = norm(q);
-    if (!qn) return safe;
-    var out = "";
-    var i = 0;
-    var p;
-    while ((p = n.indexOf(qn, i)) !== -1) {
-      out += safe.slice(i, p) + "<mark>" + safe.slice(p, p + qn.length) + "</mark>";
-      i = p + qn.length;
-    }
-    return out + safe.slice(i);
+    return PP.highlightHtml(chunk, q);
   }
 
   function collectNpa(doc) {
