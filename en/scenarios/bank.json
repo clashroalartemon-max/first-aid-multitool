@@ -6620,10 +6620,10 @@
           "caption": "A man was bitten by a dog on the hand, the wound was lacerated and bleeding.",
           "choices": [
             {
-              "text": "Apply pressure to the wound, then wash with soap and water and cover with a clean bandage.",
+              "text": "Control the bleeding, then thoroughly wash the wound with soap and running water for at least 15 minutes and seek medical care immediately",
               "next": "o1",
               "correct": true,
-              "comment": "After bleeding has stopped, wash the wound with soap and water: this reduces the risk of infection and rabies. Then you need to go to a medical facility - the issue of vaccination is resolved on the first day.",
+              "comment": "First control significant bleeding. Then immediately wash the wound thoroughly with soap and running water for at least 15 minutes and seek medical assessment for rabies, tetanus and bacterial infection risk. Do not wait until the next day.",
               "source": "Appendix No. 2 to Order No. 220n (bites)"
             },
             {
