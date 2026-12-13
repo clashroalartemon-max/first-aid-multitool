@@ -166,11 +166,12 @@
   window.addEventListener("afterprint", function () { document.body.classList.remove("print-lesson"); });
   Promise.all([
     fetch("scenarios/index.json").then(function (r) { if (!r.ok) throw new Error("Не удалось загрузить банк ситуаций."); return r.json(); }),
+    fetch("scenarios/bank.json").then(function (r) { if (!r.ok) throw new Error("Не удалось загрузить список тематических блоков."); return r.json(); }),
     fetch("tests/index.json").then(function (r) { if (!r.ok) throw new Error("Не удалось загрузить список тестов."); return r.json(); })
   ]).then(function (data) {
     scenarios = Array.isArray(data[0].items) ? data[0].items : [];
-    tests = Array.isArray(data[1].tests) ? data[1].tests : [];
-    topics = (data[0].topics || []).slice();
+    tests = Array.isArray(data[2].tests) ? data[2].tests : [];
+    topics = (data[1].topics || []).slice();
     topic.innerHTML = topics.map(function (item) { return '<option value="' + esc(item.id) + '">' + esc(item.title) + '</option>'; }).join("");
     testSelect.innerHTML = '<option value="">Без отдельного теста</option>' + tests.map(function (item) {
       return '<option value="' + esc(item.file) + '">' + esc(item.title) + ' · ' + esc(item.count) + ' вопросов</option>';
