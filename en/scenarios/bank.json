@@ -921,10 +921,10 @@
               "source": "clause 4 of Order No. 220n"
             },
             {
-              "text": "Drive people away, call emergency services and an ambulance, cut off the power line",
+              "text": "Keep everyone away, call 112 and the electricity emergency service; do not approach the wire and wait for specialists to confirm the line is de-energized",
               "next": "o2",
               "correct": true,
-              "comment": "Help begins with eliminating the source of danger: people are driven away, emergency services and an ambulance are called, and the line is de-energized. You cannot move one step closer to the blackout, otherwise the rescuer becomes the second victim.",
+              "comment": "A fallen wire may still be live even if it is not sparking. Keep people away, call 112 and the electricity emergency service, and wait until specialists confirm that the line is de-energized. Do not try to switch off the line or pull the victim away yourself.",
               "source": "clause 4 of Order No. 220n"
             },
             {
@@ -7070,10 +7070,10 @@
           "caption": "A man with diabetes appears pale, sweats, trembles, speaks in a confused manner, and asks for sugar.",
           "choices": [
             {
-              "text": "Give a sweet drink if swallowing persists",
+              "text": "Check that the man is fully responsive and can swallow safely; only then give 15–20 g of fast-acting carbohydrate. If he is markedly confused or cannot swallow safely, give nothing by mouth and call 112",
               "next": "o1",
               "correct": true,
-              "comment": "Pallor, sweating, trembling and confusion in diabetes are signs of low sugar. Sweet drinks, when swallowed, quickly raise sugar levels.",
+              "comment": "Sweating, trembling and confusion may indicate hypoglycaemia. Give fast-acting carbohydrate (15–20 g) only to someone who is responsive and can swallow safely. If consciousness is reduced, the person is drowsy or swallowing is impaired, do not give food or drink because of aspiration risk; call 112 and monitor breathing.",
               "source": "Appendix No. 2 to Order No. 220n"
             },
             {
