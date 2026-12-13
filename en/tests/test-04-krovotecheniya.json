@@ -228,12 +228,12 @@
         0
       ],
       "explanations": [
-        "Correct: clause 6.2 provides for gastric lavage in case of poisoning through the mouth - taking water and inducing vomiting to remove the poison before it is absorbed. This is the only indication listed.",
+        "Correct: subclause 6.2 describes this measure for oral poisoning. Important limitations apply: never induce vomiting in an unconscious person; it is not recommended after swallowing a corrosive substance.",
         "If the chest is injured, gastric lavage is not performed: vomit and water are dangerous for the respiratory tract, and first aid consists of an occlusive bandage (section 6.1). It's a mix of different events.",
         "During a convulsive attack, you cannot induce vomiting: the victim does not control swallowing, and vomit can enter the respiratory tract. Paragraph 6.7 requires something else - not to prevent convulsions and protect the head.",
         "When exposed to low temperatures, thermal insulation and warming are used (clause 6.4), rather than gastric lavage. Inducing vomiting is not intended here and does not help."
       ],
-      "explanation": "Subclause 6.2: in case of poisoning by mouth - gastric lavage by drinking water and inducing vomiting.",
+      "explanation": "Subclause 6.2 of Appendix No. 2 to Order No. 220n describes gastric lavage by drinking water and inducing vomiting in cases of oral poisoning. This must not be treated as universal advice: the 2025 Ministry of Health training manual says not to induce vomiting in an unconscious person and does not recommend this procedure after swallowing a corrosive substance that can cause chemical burns of the oesophagus.",
       "source": "order 220n, Appendix No. 2, clause 6.2"
     },
     {
