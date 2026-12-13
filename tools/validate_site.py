@@ -172,14 +172,14 @@ def validate_service_worker(known):
         fail("sw.js: missing service worker")
         return
     content = path.read_text(encoding="utf-8-sig")
-    cache_match = re.search(r'var\\s+CACHE\\s*=\\s*["\\']([^"\\']+)["\\']', content)
+    cache_match = re.search(r"var\\s+CACHE\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]", content)
     if not cache_match or not cache_match.group(1).strip():
         fail("sw.js: cache version is missing")
-    core_match = re.search(r'var\\s+CORE\\s*=\\s*\\[([\\s\\S]*?)\\];', content)
+    core_match = re.search(r"var\\s+CORE\\s*=\\s*\\[([\\s\\S]*?)\\];", content)
     if not core_match:
         fail("sw.js: CORE precache list is missing or malformed")
         return
-    entries = re.findall(r'["\\']([^"\\']+)["\\']', core_match.group(1))
+    entries = re.findall(r"['\\\"]([^'\\\"]+)['\\\"]", core_match.group(1))
     seen = set()
     for entry in entries:
         parsed = urlsplit(entry)
