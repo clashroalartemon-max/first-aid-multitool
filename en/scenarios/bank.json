@@ -5907,10 +5907,10 @@
               "source": "Appendix No. 2 to Order No. 220n (hypothermia)"
             },
             {
-              "text": "Take him into a warm room, take off his wet jacket, cover him and give him warm tea.",
+              "text": "Move them to a warm room, remove wet clothing and cover them; give a warm drink only if fully alert and able to swallow safely",
               "next": "o2",
               "correct": true,
-              "comment": "Gradual warming up and dry clothing stops heat loss. Warm drinks help to warm up from the inside if the person is conscious and able to swallow.",
+              "comment": "Warm the casualty gradually, insulate them from cold surfaces and cover them with dry clothing or a blanket. A warm drink is appropriate only if they are fully alert and can swallow safely; call an ambulance for significant hypothermia.",
               "source": "Appendix No. 2 to Order No. 220n (hypothermia)"
             },
             {
@@ -9222,10 +9222,10 @@
           "caption": "The car is warm, the man is still shaking, his fingers are white.",
           "choices": [
             {
-              "text": "Cover, give warm drink, call an ambulance",
+              "text": "Cover them, offer a warm drink only if fully alert and able to swallow safely, and call an ambulance",
               "next": "e2-o1",
               "correct": true,
-              "comment": "Warming continues gradually, but severe hypothermia requires medical examination. An ambulance is called without waiting for the situation to worsen.",
+              "comment": "Continue gradual warming. Give a warm drink only to someone who is fully alert and can swallow safely; significant hypothermia requires medical assessment.",
               "source": "clause 5 of Order No. 220n"
             },
             {
