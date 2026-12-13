@@ -52,6 +52,13 @@
     try { localStorage.removeItem(key); } catch (e) {}
   }
 
+  function safeCount(value, max) {
+    // Progress events and persisted state are JSON data: accept only actual
+    // non-negative safe integers, not booleans, strings, fractions or Infinity.
+    if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) return 0;
+    return Math.min(value, max == null ? 1000000000 : max);
+  }
+
   function load() {
     enabled = safeGet(CONSENT) === "1";
     if (!enabled) { state = blank(); return; }
@@ -59,12 +66,27 @@
     if (!raw) { state = blank(); return; }
     try {
       var d = JSON.parse(raw);
+      var scn = d.scn && typeof d.scn === "object" ? d.scn : {};
+      var history = Array.isArray(d.history) ? d.history.slice(0, MAX_HISTORY).filter(function (h) {
+        return h && typeof h === "object" && isFinite(Number(h.t));
+      }).map(function (h) {
+        return {
+          t: Number(h.t),
+          type: String(h.type || "action").slice(0, 40),
+          title: String(h.title || "").slice(0, 160),
+          xp: safeCount(h.xp, 10000)
+        };
+      }) : [];
       state = {
-        xp: Number(d.xp) || 0,
-        history: Array.isArray(d.history) ? d.history.slice(0, MAX_HISTORY) : [],
-        ach: d.ach && typeof d.ach === "object" ? d.ach : {},
-        tests: d.tests && typeof d.tests === "object" ? d.tests : {},
-        scn: d.scn && typeof d.scn === "object" ? d.scn : { done: 0, perfect: 0, chains: 0 }
+        xp: safeCount(d.xp),
+        history: history,
+        ach: d.ach && typeof d.ach === "object" && !Array.isArray(d.ach) ? d.ach : {},
+        tests: d.tests && typeof d.tests === "object" && !Array.isArray(d.tests) ? d.tests : {},
+        scn: {
+          done: safeCount(scn.done),
+          perfect: safeCount(scn.perfect),
+          chains: safeCount(scn.chains)
+        }
       };
     } catch (e) {
       state = blank();
@@ -109,7 +131,7 @@
     var el = document.createElement("div");
     el.className = "pp-toast";
     el.setAttribute("role", "status");
-    el.innerHTML = html;
+    el.textContent = String(html);
     document.body.appendChild(el);
     requestAnimationFrame(function () { el.classList.add("is-on"); });
     setTimeout(function () {
@@ -126,7 +148,7 @@
         return a.icon + " " + title;
       }).join(", ");
       var prefix = lang === "zh" ? "成就：" : lang === "en" ? "achievement: " : "достижение: ";
-      toast((xp > 0 ? "<b>+" + xp + " XP</b> · " : "") + prefix + names);
+      toast((xp > 0 ? "+" + xp + " XP · " : "") + prefix + names);
       return;
     }
     if (!enabled) {
@@ -134,14 +156,14 @@
       toastShown = true;
       var tl = window.PP && PP.getLang ? PP.getLang() : "ru";
       var offMsg = tl === "zh"
-        ? "已获得 <b>+" + xp + " XP</b>，但进度未保存。<a href=\"progress.html\">启用保存</a>"
+        ? "已获得 +" + xp + " XP，但进度未保存。请打开 progress.html 启用保存。"
         : tl === "en"
-          ? "Earned <b>+" + xp + " XP</b>, but progress is not saved. <a href=\"progress.html\">Enable saving</a>"
-          : "Начислено <b>" + xp + " XP</b>, но прогресс не сохраняется. <a href=\"progress.html\">Включить сохранение</a>";
+          ? "Earned +" + xp + " XP, but progress is not saved. Open progress.html to enable saving."
+          : "Начислено +" + xp + " XP, но прогресс не сохраняется. Откройте progress.html, чтобы включить сохранение.";
       toast(offMsg);
       return;
     }
-    toast("<b>+" + xp + " XP</b>");
+    toast("+" + xp + " XP");
   }
 
   function addXp(xp, title, type) {
@@ -158,18 +180,22 @@
   }
 
   function onTest(d) {
-    if (!d || !d.total) return;
-    var pct = Math.round((d.score / d.total) * 100);
-    var prev = state.tests[d.file] || 0;
-    if (pct > prev) state.tests[d.file] = pct;
-    var xp = d.score * 2 + (pct >= 80 ? 10 : 0);
+    if (!d || typeof d !== "object") return;
+    var total = safeCount(d.total, 1000);
+    var score = safeCount(d.score, total);
+    var file = typeof d.file === "string" ? d.file.trim().slice(0, 100) : "";
+    if (!total || !file || score > total) return;
+    var pct = Math.round((score / total) * 100);
+    var prev = state.tests[file] || 0;
+    if (pct > prev) state.tests[file] = pct;
+    var xp = score * 2 + (pct >= 80 ? 10 : 0);
     var unlocked = [];
     var a = unlock("first_test"); if (a) unlocked.push(a);
     if (pct >= 80) { a = unlock("test_80"); if (a) unlocked.push(a); }
     if (pct === 100) { a = unlock("test_100"); if (a) unlocked.push(a); }
     if (Object.keys(state.tests).length >= 5) { a = unlock("all_tests"); if (a) unlocked.push(a); }
     state.xp += xp;
-    state.history.unshift({ t: Date.now(), type: "test", title: d.title || d.file, xp: xp });
+    state.history.unshift({ t: Date.now(), type: "test", title: (typeof d.title === "string" ? d.title : file).slice(0, 160), xp: xp });
     state.history = state.history.slice(0, MAX_HISTORY);
     if (state.xp >= 300) { a = unlock("xp_300"); if (a) unlocked.push(a); }
     save();
@@ -178,20 +204,22 @@
   }
 
   function onScenario(d) {
-    if (!d) return;
-    var total = d.total || 0;
-    var correct = d.correct || 0;
+    if (!d || typeof d !== "object") return;
+    var total = safeCount(d.total, 1000);
+    var correct = safeCount(d.correct, total);
+    var chain = d.chain === true;
+    if (!total || correct > total) return;
     state.scn.done += 1;
-    if (total && correct === total) state.scn.perfect += 1;
-    if (d.chain) state.scn.chains += 1;
-    var xp = correct * 3 + (d.chain && total && correct === total ? 10 : 0);
+    if (correct === total) state.scn.perfect += 1;
+    if (chain) state.scn.chains += 1;
+    var xp = correct * 3 + (chain && correct === total ? 10 : 0);
     var unlocked = [];
     var a = unlock("first_scn"); if (a) unlocked.push(a);
     if (total && correct === total) { a = unlock("scn_perfect"); if (a) unlocked.push(a); }
-    if (d.chain && total >= 3 && correct === total) { a = unlock("chain"); if (a) unlocked.push(a); }
+    if (chain && total >= 3 && correct === total) { a = unlock("chain"); if (a) unlocked.push(a); }
     if (state.scn.done >= 10) { a = unlock("ten_scn"); if (a) unlocked.push(a); }
     state.xp += xp;
-    state.history.unshift({ t: Date.now(), type: "scenario", title: d.title || d.id, xp: xp });
+    state.history.unshift({ t: Date.now(), type: "scenario", title: (typeof d.title === "string" ? d.title : (typeof d.id === "string" ? d.id : "Ситуация")).slice(0, 160), xp: xp });
     state.history = state.history.slice(0, MAX_HISTORY);
     if (state.xp >= 300) { a = unlock("xp_300"); if (a) unlocked.push(a); }
     save();
