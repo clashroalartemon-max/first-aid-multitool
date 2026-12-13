@@ -161,11 +161,14 @@ var CORE = [
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(CACHE).then(function (cache) {
-      return Promise.all(
-        CORE.map(function (url) {
-          return cache.add(new Request(url, { cache: "reload" })).catch(function () {});
-        })
-      );
+      // De-duplicate entries and fail installation if any required offline asset
+      // cannot be fetched. A partially populated cache is unsafe for offline use.
+      var requests = Array.from(new Set(CORE)).map(function (url) {
+        return new Request(url, { cache: "reload" });
+      });
+      return cache.addAll(requests).catch(function (err) {
+        return caches.delete(CACHE).then(function () { throw err; });
+      });
     }).then(function () { return self.skipWaiting(); })
   );
 });
@@ -190,8 +193,10 @@ self.addEventListener("fetch", function (event) {
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req, { cache: "no-store" }).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        if (res.ok) {
+          var copy = res.clone();
+          event.waitUntil(caches.open(CACHE).then(function (c) { return c.put(req, copy); }).catch(function () {}));
+        }
         return res;
       }).catch(function () {
         return caches.match(req).then(function (hit) {
@@ -208,8 +213,10 @@ self.addEventListener("fetch", function (event) {
       caches.match(req).then(function (hit) {
         if (hit) return hit;
         return fetch(req).then(function (res) {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+          if (res.ok) {
+            var copy = res.clone();
+            event.waitUntil(caches.open(CACHE).then(function (c) { return c.put(req, copy); }).catch(function () {}));
+          }
           return res;
         }).catch(function () {
           return caches.match(new URL(req.url).pathname);
@@ -221,8 +228,10 @@ self.addEventListener("fetch", function (event) {
 
   event.respondWith(
     fetch(req).then(function (res) {
-      var copy = res.clone();
-      caches.open(CACHE).then(function (c) { c.put(req, copy); });
+      if (res.ok) {
+        var copy = res.clone();
+        event.waitUntil(caches.open(CACHE).then(function (c) { return c.put(req, copy); }).catch(function () {}));
+      }
       return res;
     }).catch(function () { return caches.match(req); })
   );
