@@ -52,3 +52,21 @@ assert.throws(() => core.normalizeState({ version: 1, sessions: [{ id: "duplicat
 assert.equal(core.stagePercent({ preTest: 44, postTest: null, quizResults: [] }, "pre"), 44);
 assert.match(core.exportCSV(importedState), /75/);
 console.log("Quiz receipt import tests passed: strict privacy schema, score validation, weighted stage averages, duplicate rejection and legacy manual-score fallback.");
+
+const scenarioReceipt = { kind: "pp-scenario-result", version: 1, scenarioId: "s001", title: "Безопасность места происшествия",
+ level: 1, chain: true, correct: 1, total: 2, timed: false, elapsedSeconds: 42, completedAt: 1797200000000,
+ decisions: [{ text: "Оценить безопасность", correct: true, comment: "Верное начало.", source: "Учебный алгоритм" }, { text: "Начать помощь без оценки", correct: false, comment: "Пропущена оценка угроз.", source: "Учебный алгоритм" }] };
+const parsedScenario = core.parseScenarioResult(JSON.stringify(scenarioReceipt));
+assert.equal(parsedScenario.percent, 50);
+assert.equal(parsedScenario.decisions.length, 2);
+assert.throws(() => core.parseScenarioResult(JSON.stringify({ ...scenarioReceipt, participantName: "Личные данные" })), /неподдерживаемые поля/);
+assert.throws(() => core.parseScenarioResult(JSON.stringify({ ...scenarioReceipt, correct: 2 })), /не совпадают/);
+const withScenario = core.normalizeState({ version: 1, sessions: [{ id: "scenario-check", date: "2026-12-14", students: [{ code: "S-01", scores: [null,null,null,null,null],
+ scenarioResults: [{ scenarioId: "s001", title: "Безопасность", stage: "pre", level: 1, chain: true, correct: 1, total: 2, percent: 50, timed: false, elapsedSeconds: 42, completedAt: 1797200000000, decisions: parsedScenario.decisions }] }] }] });
+assert.equal(withScenario.sessions[0].students[0].scenarioResults[0].percent, 50);
+assert.throws(() => core.normalizeState({ version: 1, sessions: [{ id: "scenario-duplicate", date: "2026-12-14", students: [{ code: "S-02", scores: [null,null,null,null,null], scenarioResults: [
+ { scenarioId: "s001", title: "A", stage: "pre", correct: 1, total: 1, percent: 100, completedAt: 1797200000000, decisions: [{text:"x",correct:true,comment:"",source:""}] },
+ { scenarioId: "s001", title: "A", stage: "pre", correct: 1, total: 1, percent: 100, completedAt: 1797200000001, decisions: [{text:"x",correct:true,comment:"",source:""}] }
+] }] }] }), /Повтор результата одной ситуации/);
+assert.match(core.exportCSV(withScenario), /Средний результат ситуаций %/);
+console.log("Scenario receipt tests passed: strict schema, decision consistency, safe fields, duplicate protection and journal persistence.");

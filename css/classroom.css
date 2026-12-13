@@ -22,6 +22,23 @@
 .pc-note{font-size:13px;color:var(--muted,#5c6779)}
 .pc-danger{border-color:var(--red,#c0392b)!important;color:var(--red,#c0392b)!important}
 @media(max-width:720px){.pc-fields{grid-template-columns:1fr}.pc-actions .btn{flex:1 1 100%;text-align:center}}
+ .pc-howto{scroll-margin-top:90px}
+.pc-howto-callout{padding:15px 17px;border:1px solid var(--accent,#2f6fed);border-radius:13px;background:var(--bg,#f4f6fb);margin:14px 0}
+.pc-howto-steps{padding-left:24px;display:grid;gap:12px}
+.pc-howto-steps>li{padding:12px 14px;border:1px solid var(--line,#dbe2ef);border-radius:12px}
+.pc-howto-steps h3,.pc-howto-grid h3{margin:0 0 6px;font-size:16px}
+.pc-howto-steps p{margin:5px 0 0}
+.pc-howto-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.pc-howto-grid>div{padding:14px;border:1px solid var(--line,#dbe2ef);border-radius:12px}
+.pc-howto-grid ul{padding-left:20px;margin:8px 0}
+.pc-howto-grid li{margin:6px 0}
+.pc-scenario-import{border-color:var(--accent,#2f6fed)}
+.pc-scenario-results details{margin:7px 0 0}
+.pc-scenario-results summary{cursor:pointer;color:var(--accent,#2f6fed);font-weight:600}
+.pc-scenario-results details li{margin:7px 0}
+.pc-scenario-results details p{margin:3px 0;color:var(--muted,#5c6779)}
+.scn-export-note{margin:14px 0;padding:12px 14px;border:1px solid var(--line,#dbe2ef);border-radius:12px;background:var(--bg,#f4f6fb)}
+@media(max-width:600px){.pc-howto-grid{grid-template-columns:1fr}}
 @media print{
  body.print-classroom>*{display:none!important}
  body.print-classroom #main{display:block!important;position:static!important}

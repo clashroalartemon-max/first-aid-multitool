@@ -85,7 +85,7 @@
     try { core.normalizeState({ version: 1, sessions: [{ id: "check", date: localDate(), group: "", title: "", students: [{ code: code, scores: [null, null, null, null, null] }] }] }); }
     catch (e) { say(e.message, true); return; }
     if (session.students.some(function (s) { return s.code.toLocaleLowerCase() === code.toLocaleLowerCase(); })) { say("Такой код уже есть в занятии.", true); return; }
-    session.students.push({ code: code, scores: [null, null, null, null, null], preTest: null, postTest: null, topicScores: {} }); input.value = ""; save(); render(); say("Код участника добавлен.");
+    session.students.push({ code: code, scores: [null, null, null, null, null], preTest: null, postTest: null, topicScores: {}, quizResults: [], scenarioResults: [] }); input.value = ""; save(); render(); say("Код участника добавлен.");
   });
   sessionSelect.addEventListener("change", function () { activeId = sessionSelect.value; renderRoster(); });
   roster.addEventListener("change", function (event) {

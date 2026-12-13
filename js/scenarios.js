@@ -576,7 +576,8 @@
           t("Следующая ситуация", "Next scenario") + " · " + PP.escapeHtml(levelName(rec.level)) + "</button></div>";
       }
 
-      html += '<div class="btn-row"><button class="btn" type="button" id="scn-all">Показать все варианты</button>';
+      html += '<div class="scn-export-note"><strong>Для преподавателя?</strong> Скачайте обезличенный файл результата и передайте его преподавателю. Он импортирует его в журнал под вашим условным кодом.</div>';
+      html += '<div class="btn-row"><button class="btn" type="button" id="scn-export">Скачать результат для преподавателя</button><button class="btn secondary" type="button" id="scn-all">Показать все варианты</button>';
       html += '<button class="btn secondary" type="button" id="scn-restart">Начать заново</button>';
       html += '<button class="btn secondary" type="button" id="scn-back">К списку ситуаций</button></div>';
       choicesEl.innerHTML = html;
@@ -597,6 +598,7 @@
         }));
       }
 
+      document.getElementById("scn-export").addEventListener("click", exportScenarioResult);
       document.getElementById("scn-all").addEventListener("click", toggleAll);
       document.getElementById("scn-restart").addEventListener("click", function () {
         openScenario(state.currentId);
@@ -616,6 +618,22 @@
     });
     choicesEl.innerHTML = buttons;
     debriefEl.innerHTML = "";
+  }
+
+  function exportScenarioResult() {
+    if (!state.scenario || !state.path.length) return;
+    var correct = state.path.filter(function (step) { return step.correct; }).length;
+    var payload = { kind: "pp-scenario-result", version: 1, scenarioId: state.currentId, title: state.scenario.title,
+      level: levelCode(state.scenario.level), chain: isChain(), correct: correct, total: state.path.length,
+      timed: !!state.timed, elapsedSeconds: state.openTime ? Math.max(0, Math.min(86400, Math.round((Date.now() - state.openTime) / 1000))) : 0,
+      completedAt: Date.now(),
+      decisions: state.path.map(function (step) { return { text: step.text, correct: !!step.correct, comment: step.comment || "", source: step.source || "" }; })
+    };
+    var url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+    var link = document.createElement("a"); link.href = url;
+    link.download = "rezultat-situatsii-" + String(state.currentId).replace(/[^a-z0-9_-]/gi, "-") + ".json";
+    link.hidden = true; document.body.appendChild(link); link.click(); link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
 
   function toggleAll() {

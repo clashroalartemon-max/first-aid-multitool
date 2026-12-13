@@ -27,6 +27,32 @@
   }
   function blank() { return { version: VERSION, sessions: [] }; }
   var QUIZ_FILES = ["test-01-obiazannosti.json", "test-02-algoritm.json", "test-03-slr-and.json", "test-04-krovotecheniya.json", "test-05-situacii.json"];
+  function parseScenarioResult(raw) {
+    if (typeof raw !== "string" || raw.length > 40000) throw new Error("Файл результата ситуации пуст или превышает 40 КБ.");
+    var data;
+    try { data = JSON.parse(raw); } catch (e) { throw new Error("Файл результата ситуации не является корректным JSON."); }
+    if (!data || typeof data !== "object" || Array.isArray(data) || data.kind !== "pp-scenario-result" || data.version !== 1) throw new Error("Это не файл результата ситуации First Aid Multitool.");
+    var allowed = ["kind", "version", "scenarioId", "title", "level", "chain", "correct", "total", "timed", "elapsedSeconds", "completedAt", "decisions"];
+    if (Object.keys(data).some(function (key) { return allowed.indexOf(key) === -1; })) throw new Error("Файл содержит неподдерживаемые поля. Скачайте результат ситуации повторно.");
+    if (typeof data.scenarioId !== "string" || !/^[a-z0-9_-]{1,48}$/i.test(data.scenarioId) ||
+        typeof data.title !== "string" || !data.title.trim() || data.title.length > 180 ||
+        !Number.isInteger(data.level) || data.level < 1 || data.level > 3 ||
+        typeof data.chain !== "boolean" || typeof data.timed !== "boolean" ||
+        !Number.isInteger(data.correct) || !Number.isInteger(data.total) || data.total < 1 || data.total > 20 || data.correct < 0 || data.correct > data.total ||
+        !Number.isInteger(data.elapsedSeconds) || data.elapsedSeconds < 0 || data.elapsedSeconds > 86400 ||
+        !Number.isSafeInteger(data.completedAt) || data.completedAt < 1 ||
+        !Array.isArray(data.decisions) || data.decisions.length !== data.total) throw new Error("В файле результата ситуации неверные поля, баллы или дата.");
+    var decisions = data.decisions.map(function (item) {
+      if (!item || typeof item !== "object" || Array.isArray(item) ||
+          Object.keys(item).some(function (key) { return ["text", "correct", "comment", "source"].indexOf(key) === -1; }) ||
+          typeof item.text !== "string" || !item.text.trim() || item.text.length > 500 ||
+          typeof item.correct !== "boolean" || typeof item.comment !== "string" || item.comment.length > 1200 ||
+          typeof item.source !== "string" || item.source.length > 300) throw new Error("В файле повреждён разбор одного из решений.");
+      return { text: item.text.trim(), correct: item.correct, comment: item.comment, source: item.source };
+    });
+    if (decisions.filter(function (item) { return item.correct; }).length !== data.correct) throw new Error("Баллы не совпадают с последовательностью решений.");
+    return { scenarioId: data.scenarioId, title: data.title.trim(), level: data.level, chain: data.chain, correct: data.correct, total: data.total, percent: Math.round(data.correct / data.total * 100), timed: data.timed, elapsedSeconds: data.elapsedSeconds, completedAt: data.completedAt, decisions: decisions };
+  }
   function normalizeState(input) {
     if (!input || typeof input !== "object" || Array.isArray(input) || input.version !== VERSION || !Array.isArray(input.sessions) || input.sessions.length > MAX_SESSIONS) throw new Error("Неверный формат журнала или неподдерживаемая версия.");
     var seenSessions = Object.create(null);
@@ -73,7 +99,27 @@
           if (!title || !Number.isInteger(score) || !Number.isInteger(total) || total < 1 || total > 1000 || score < 0 || score > total || percent !== Math.round(score / total * 100) || !Number.isSafeInteger(completedAt) || completedAt < 1) throw new Error("Некорректные баллы или дата импортированного теста.");
           quizResults.push({ file: item.file, title: title, stage: item.stage, score: score, total: total, percent: percent, completedAt: completedAt });
         });
-        return { code: code, scores: scores, preTest: preTest, postTest: postTest, topicScores: topicScores, quizResults: quizResults };
+        var scenarioResults = [];
+        if (student.scenarioResults != null && (!Array.isArray(student.scenarioResults) || student.scenarioResults.length > 30)) throw new Error("Неверный список результатов ситуационных задач.");
+        var seenScenarios = Object.create(null);
+        (student.scenarioResults || []).forEach(function (item) {
+          if (!item || typeof item !== "object" || Array.isArray(item) || typeof item.scenarioId !== "string" ||
+              !/^[a-z0-9_-]{1,48}$/i.test(item.scenarioId) || (item.stage !== "pre" && item.stage !== "post" && item.stage !== "practice")) throw new Error("Неизвестный формат результата ситуационной задачи.");
+          var key = item.stage + ":" + item.scenarioId;
+          if (seenScenarios[key]) throw new Error("Повтор результата одной ситуации на одном этапе.");
+          seenScenarios[key] = true;
+          var title = text(item.title, 180), correct = item.correct, total = item.total, percent = item.percent, completedAt = item.completedAt;
+          if (!title || !Number.isInteger(correct) || !Number.isInteger(total) || total < 1 || total > 20 || correct < 0 || correct > total ||
+              percent !== Math.round(correct / total * 100) || !Number.isSafeInteger(completedAt) || completedAt < 1 ||
+              !Array.isArray(item.decisions) || item.decisions.length !== total || item.decisions.length > 20) throw new Error("Некорректные баллы или дата результата ситуации.");
+          var decisions = item.decisions.map(function (decision) {
+            if (!decision || typeof decision.text !== "string" || decision.text.length > 500 || typeof decision.correct !== "boolean" ||
+                typeof decision.comment !== "string" || decision.comment.length > 1200 || typeof decision.source !== "string" || decision.source.length > 300) throw new Error("Повреждён разбор решения в журнале.");
+            return { text: decision.text, correct: decision.correct, comment: decision.comment, source: decision.source };
+          });
+          scenarioResults.push({ scenarioId: item.scenarioId, title: title, stage: item.stage, level: item.level, chain: !!item.chain, correct: correct, total: total, percent: percent, timed: !!item.timed, elapsedSeconds: Number.isInteger(item.elapsedSeconds) ? Math.max(0, Math.min(86400, item.elapsedSeconds)) : 0, completedAt: completedAt, decisions: decisions });
+        });
+        return { code: code, scores: scores, preTest: preTest, postTest: postTest, topicScores: topicScores, quizResults: quizResults, scenarioResults: scenarioResults };
       });
       return { id: id, date: date, group: text(s.group, 60), title: text(s.title, 100), createdAt: Number.isSafeInteger(s.createdAt) && s.createdAt > 0 ? s.createdAt : 0, students: students };
     });
@@ -150,13 +196,13 @@
     return '"' + s.replace(/"/g, '""') + '"';
   }
   function exportCSV(state) {
-    var rows = [["Дата", "Группа", "Занятие", "Код", "Безопасность", "Приоритет", "Выбор мероприятия", "Коммуникация", "Передача", "Оценено критериев", "Баллы", "Максимум баллов", "Входной тест %", "Итоговый тест %", "Динамика п.п.", "Слабые темы", "Повторить к", "Достижения"]];
+    var rows = [["Дата", "Группа", "Занятие", "Код", "Безопасность", "Приоритет", "Выбор мероприятия", "Коммуникация", "Передача", "Оценено критериев", "Баллы", "Максимум баллов", "Входной тест %", "Итоговый тест %", "Динамика п.п.", "Слабые темы", "Повторить к", "Достижения", "Ситуаций импортировано", "Средний результат ситуаций %"]];
     state.sessions.forEach(function (session) {
       session.students.forEach(function (student) {
         var scored = student.scores.filter(function (x) { return x === 0 || x === 1 || x === 2; });
         var sum = scored.reduce(function (a, b) { return a + b; }, 0), analytics = studentAnalytics(student);
         var dueDates = analytics.topics.filter(function (t) { return t.nextReview; }).map(function (t) { return t.nextReview; }).sort();
-        rows.push([session.date, session.group, session.title, student.code].concat(student.scores.map(function (x) { return x == null ? "" : x; }), [scored.length, sum, scored.length * 2, stagePercent(student, "pre") == null ? "" : stagePercent(student, "pre"), stagePercent(student, "post") == null ? "" : stagePercent(student, "post"), analytics.delta == null ? "" : analytics.delta, analytics.weakTopics.map(function (t) { return t.label; }).join(", "), dueDates[0] || "", analytics.achievements.join(", ")]));
+        rows.push([session.date, session.group, session.title, student.code].concat(student.scores.map(function (x) { return x == null ? "" : x; }), [scored.length, sum, scored.length * 2, stagePercent(student, "pre") == null ? "" : stagePercent(student, "pre"), stagePercent(student, "post") == null ? "" : stagePercent(student, "post"), analytics.delta == null ? "" : analytics.delta, analytics.weakTopics.map(function (t) { return t.label; }).join(", "), dueDates[0] || "", analytics.achievements.join(", "), (student.scenarioResults || []).length, (student.scenarioResults || []).length ? Math.round(student.scenarioResults.reduce(function (n, item) { return n + item.percent; }, 0) / student.scenarioResults.length) : ""]));
       });
     });
     return "\uFEFF" + rows.map(function (row) { return row.map(csvCell).join(";"); }).join("\r\n");
@@ -167,5 +213,5 @@
     try { parsed = JSON.parse(raw); } catch (e) { throw new Error("Файл не является корректным JSON."); }
     return normalizeState(parsed);
   }
-  root.PP_CLASSROOM_CORE = { version: VERSION, rubric: RUBRIC, topics: TOPICS, blank: blank, normalizeState: normalizeState, stats: stats, studentAnalytics: studentAnalytics, groupAnalytics: groupAnalytics, stagePercent: stagePercent, quizResultsSummary: quizResultsSummary, parseQuizResult: parseQuizResult, csvCell: csvCell, exportCSV: exportCSV, parseImport: parseImport, limits: { sessions: MAX_SESSIONS, students: MAX_STUDENTS } };
+  root.PP_CLASSROOM_CORE = { version: VERSION, rubric: RUBRIC, topics: TOPICS, blank: blank, normalizeState: normalizeState, stats: stats, studentAnalytics: studentAnalytics, groupAnalytics: groupAnalytics, stagePercent: stagePercent, quizResultsSummary: quizResultsSummary, parseQuizResult: parseQuizResult, parseScenarioResult: parseScenarioResult, csvCell: csvCell, exportCSV: exportCSV, parseImport: parseImport, limits: { sessions: MAX_SESSIONS, students: MAX_STUDENTS } };
 })(typeof window !== "undefined" ? window : globalThis);
