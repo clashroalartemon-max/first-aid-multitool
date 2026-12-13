@@ -2,7 +2,15 @@
   "id": "m01",
   "title": "Legal basis and the officer's duties",
   "lead": "Who is obliged to give first aid, what the law says about police officers, and how extreme necessity applies.",
-  "tags": ["law", "duties", "police officer", "extreme necessity", "Article 31", "Part 3 of Article 12", "Article 27"],
+  "tags": [
+    "law",
+    "duties",
+    "police officer",
+    "extreme necessity",
+    "Article 31",
+    "Part 3 of Article 12",
+    "Article 27"
+  ],
   "sections": [
     {
       "heading": "What first aid means under the law",
@@ -23,7 +31,7 @@
       "heading": "Liability and extreme necessity",
       "paras": [
         "For persons obliged to provide first aid, inaction entails legal liability up to criminal liability (Articles 124 and 125 of the Criminal Code of the Russian Federation — failure to render assistance to a patient and leaving a person in danger).",
-        "Causing harm while providing first aid in a state of extreme necessity is not recognised as an offence (Article 39 of the Criminal Code of the Russian Federation, Article 2.7 of the Code of Administrative Offences of the Russian Federation, Article 1067 of the Civil Code of the Russian Federation). The very attempt to save a life is valued more highly than a possible mistake.",
+        "Article 39 of the Criminal Code excludes criminal liability for harm caused in a state of extreme necessity only when its legal conditions are met: the danger directly threatened a person, their rights or other legally protected interests, could not be eliminated by other means, and the limits of extreme necessity were not exceeded. Article 2.7 of the Code of Administrative Offences provides a corresponding rule for administrative liability. Article 1067 of the Civil Code governs compensation for harm caused in a state of extreme necessity: as a general rule, the person who caused the harm must compensate it, although a court may, having regard to the circumstances, assign the duty to a third party or release either party from compensation in whole or in part. An intention to help therefore does not automatically remove every form of liability or civil-law consequence.",
         "Providing first aid is taken into account by the court as a circumstance mitigating punishment (point \"k\" of Part 1 of Article 61 of the Criminal Code of the Russian Federation, points 5 and 6 of Part 1 of Article 4.2 of the Code of Administrative Offences of the Russian Federation)."
       ]
     },
@@ -38,10 +46,33 @@
     }
   ],
   "sources": [
-    { "label": "Article 31 of Federal Law No. 323-FZ", "href": "npa.html#fz-323/st-31" },
-    { "label": "Part 3 of Article 12, Part 1 of Federal Law No. 3-FZ", "href": "npa.html#fz-3/st-12" },
-    { "label": "Part 2 of Article 27 of Federal Law No. 3-FZ", "href": "npa.html#fz-3/st-27" },
-    { "label": "Part 4 of Article 19 of Federal Law No. 3-FZ", "href": "npa.html#fz-3/st-19" },
-    { "label": "points 4, 5, 8 of Procedure No. 220n", "href": "npa.html#prikaz-220n/poryadok" }
+    {
+      "label": "Article 31 of Federal Law No. 323-FZ",
+      "href": "npa.html#fz-323/st-31"
+    },
+    {
+      "label": "Part 3 of Article 12, Part 1 of Federal Law No. 3-FZ",
+      "href": "npa.html#fz-3/st-12"
+    },
+    {
+      "label": "Part 2 of Article 27 of Federal Law No. 3-FZ",
+      "href": "npa.html#fz-3/st-27"
+    },
+    {
+      "label": "Part 4 of Article 19 of Federal Law No. 3-FZ",
+      "href": "npa.html#fz-3/st-19"
+    },
+    {
+      "label": "points 4, 5, 8 of Procedure No. 220n",
+      "href": "npa.html#prikaz-220n/poryadok"
+    },
+    {
+      "label": "Article 39 of the Criminal Code — extreme necessity",
+      "href": "https://www.consultant.ru/document/cons_doc_LAW_10699/68eac2d2c39341d4a45238bffce4ea253949a106/"
+    },
+    {
+      "label": "Article 1067 of the Civil Code — compensation for harm in extreme necessity",
+      "href": "https://www.consultant.ru/document/cons_doc_LAW_9027/69b1a61aae63206bfa3a92ea2bdf2ca7ece582ce/"
+    }
   ]
 }

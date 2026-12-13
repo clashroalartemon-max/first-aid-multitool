@@ -10,6 +10,9 @@ on:
       - "en/tests/**"
       - "zh/tests/**"
       - "tools/validate_content.py"
+      - "tools/validate_medical_review.py"
+      - "data/medical-review.json"
+      - "docs/**"
       - "js/**"
       - "tools/validate_site.py"
       - "manifest.webmanifest"
@@ -53,6 +56,8 @@ jobs:
           python-version: "3.x"
       - name: Validate scenarios and quizzes
         run: python tools/validate_content.py
+      - name: Validate medical review register and legal-content regressions
+        run: python tools/validate_medical_review.py
       - name: Check JavaScript syntax
         run: find js -type f -name "*.js" -print0 | xargs -0 -n1 node --check
       - name: Test progress persistence and event validation
