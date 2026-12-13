@@ -296,7 +296,22 @@
 
   /* ---------- Чек-лист ---------- */
 
+  var CHECKLIST_STORAGE_KEY = "pp-first-aid-checklist-v1";
   var checks = Array.prototype.slice.call(document.querySelectorAll("#checklist input[type=checkbox]"));
+  function readChecklist() {
+    try {
+      var raw = window.localStorage.getItem(CHECKLIST_STORAGE_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(function (id) { return typeof id === "string" && checks.some(function (c) { return c.getAttribute("data-check") === id; }); });
+    } catch (e) { return []; }
+  }
+  function saveChecklist() {
+    try {
+      var selected = checks.filter(function (c) { return c.checked; }).map(function (c) { return c.getAttribute("data-check"); }).filter(Boolean);
+      window.localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(selected));
+    } catch (e) { /* Keep the checklist usable for this session. */ }
+  }
   var bar = document.getElementById("cl-bar");
   var progress = document.getElementById("cl-progress");
   var clReset = document.getElementById("cl-reset");
@@ -318,14 +333,17 @@
     });
   }
 
+  var savedChecks = readChecklist();
   checks.forEach(function (c) {
-    c.addEventListener("change", renderChecklist);
+    c.checked = savedChecks.indexOf(c.getAttribute("data-check")) !== -1;
+    c.addEventListener("change", function () { saveChecklist(); renderChecklist(); });
   });
   if (clReset)
     clReset.addEventListener("click", function () {
       checks.forEach(function (c) {
         c.checked = false;
       });
+      saveChecklist();
       renderChecklist();
     });
 
