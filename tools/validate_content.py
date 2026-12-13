@@ -203,11 +203,11 @@ def validate_offline_assets():
         fail("sw.js: service worker file not found")
         return
     source = sw_path.read_text(encoding="utf-8-sig")
-    match = re.search(r"var\\s+CORE\\s*=\\s*\\[([\\s\\S]*?)\\];", source)
+    match = re.search(r"var\s+CORE\s*=\s*\[([\s\S]*?)\];", source)
     if not match:
         fail("sw.js: CORE asset list not found")
         return
-    assets = re.findall(r"[\"'](\\./[^\"']+)[\"']", match.group(1))
+    assets = re.findall(r"""["\'](\./[^"\']+)["\']""", match.group(1))
     if not assets:
         fail("sw.js: CORE asset list is empty")
     if len(assets) != len(set(assets)):
