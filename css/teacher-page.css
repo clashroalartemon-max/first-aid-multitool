@@ -47,3 +47,44 @@
   body.print-plan .tp-plan-step{break-inside:avoid;box-shadow:none!important}
 }
 @media print{.teacher-page .topbar,.teacher-page .site-footer{display:none!important}}
+
+/* Editable lesson constructor */
+.tp-builder{border:1px solid var(--pp-line-2);border-radius:20px;padding:clamp(16px,3vw,26px);background:var(--pp-panel);box-shadow:var(--pp-shadow)}
+.tp-builder-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.tp-builder-head h2{margin-top:5px}
+.tp-builder-count{flex:0 0 auto;padding:8px 11px;border-radius:999px;background:var(--pp-panel-2);font-size:12px;font-weight:800;color:var(--pp-muted)}
+.tp-builder-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.tp-builder-controls label,.tp-builder-materials label{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px;font-weight:700}
+.tp-builder-controls input,.tp-builder-controls select,.tp-builder-materials select,.tp-stage-card input,.tp-stage-card textarea{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--pp-line-2);border-radius:10px;background:var(--pp-panel-2);color:var(--pp-ink);font:inherit}
+.tp-builder-wide{grid-column:1/-1}
+.tp-builder-materials{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr);gap:16px;padding:16px;border:1px solid var(--pp-line);border-radius:14px;background:var(--pp-panel-2)}
+.tp-builder-materials h3{margin:0 0 5px}
+.tp-builder-materials .pp-hint{margin:4px 0 10px}
+.tp-scenario-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:250px;overflow:auto}
+.tp-scenario-pick{display:flex;align-items:flex-start;gap:8px;padding:8px;border:1px solid var(--pp-line);border-radius:10px;font-size:13px;line-height:1.35}
+.tp-scenario-pick input{margin-top:2px;flex:0 0 auto}
+.tp-builder-toolbar{margin:16px 0 8px}
+.tp-builder-plan{display:grid;gap:10px;margin-top:12px}
+.tp-stage-card{display:grid;grid-template-columns:74px minmax(0,1fr) 92px;gap:12px;align-items:start;padding:14px;border:1px solid var(--pp-line-2);border-radius:14px;background:var(--pp-panel);box-shadow:var(--pp-shadow)}
+.tp-stage-card .tp-stage-minutes{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--pp-muted);font-weight:700}
+.tp-stage-card .tp-stage-minutes input{text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.tp-stage-card .tp-stage-fields{display:grid;gap:7px;min-width:0}
+.tp-stage-card .tp-stage-fields input{font-weight:800}
+.tp-stage-card .tp-stage-fields textarea{min-height:64px;resize:vertical;font-size:13px;line-height:1.45}
+.tp-stage-actions{display:grid;gap:6px}
+.tp-stage-actions button{padding:7px 5px;border:1px solid var(--pp-line);border-radius:8px;background:var(--pp-panel-2);color:var(--pp-ink);font-size:12px}
+.tp-builder-total{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 15px;border-radius:12px;background:var(--pp-panel-2);font-weight:800}
+.tp-builder-total output{font-variant-numeric:tabular-nums}
+.tp-builder-empty{padding:22px;border:1px dashed var(--pp-line-2);border-radius:14px;color:var(--pp-muted);text-align:center}
+.tp-builder .is-invalid{border-color:#c43d4b!important;box-shadow:0 0 0 2px rgba(196,61,75,.12)}
+@media(max-width:760px){.tp-builder-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.tp-builder-materials{grid-template-columns:1fr}}
+@media(max-width:520px){.tp-builder-head{display:block}.tp-builder-count{display:inline-flex;margin-top:8px}.tp-scenario-picks{grid-template-columns:1fr}.tp-stage-card{grid-template-columns:60px minmax(0,1fr)}.tp-stage-actions{grid-column:2;display:flex;flex-wrap:wrap}.tp-stage-actions button{flex:1}.tp-builder-controls{grid-template-columns:1fr}.tp-builder-wide{grid-column:auto}.tp-builder-total{align-items:flex-start;flex-direction:column}}
+@media print{
+  body.print-lesson main .container>*{display:none!important}
+  body.print-lesson #tp-lesson-builder{display:block!important;position:static!important;border:0!important;box-shadow:none!important;padding:0!important;background:#fff!important;color:#000!important}
+  body.print-lesson #tp-lesson-builder .tp-builder-head .pp-kicker,body.print-lesson #tp-lesson-builder .tp-builder-controls,body.print-lesson #tp-lesson-builder .tp-builder-materials,body.print-lesson #tp-lesson-builder .tp-builder-toolbar,body.print-lesson #tp-lesson-builder #tl-status,body.print-lesson #tp-lesson-builder .tp-stage-actions{display:none!important}
+  body.print-lesson #tp-lesson-builder .tp-stage-card{break-inside:avoid;box-shadow:none!important;border-color:#aaa!important;background:#fff!important}
+  body.print-lesson #tp-lesson-builder .tp-stage-card input,body.print-lesson #tp-lesson-builder .tp-stage-card textarea{border:0!important;background:#fff!important;color:#000!important;padding:2px 0!important;resize:none!important}
+  body.print-lesson #tp-lesson-builder .tp-builder-total{background:#eee!important;color:#000!important}
+  body.print-lesson .teacher-page .topbar,body.print-lesson .teacher-page .site-footer{display:none!important}
+}
