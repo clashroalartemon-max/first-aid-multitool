@@ -85,7 +85,10 @@ if sw_path.is_file():
             fail("sw.js: required precache assets must be installed as one complete batch")
         if 'k.indexOf("pp-v") === 0 && k !== CACHE' not in sw_text:
             fail("sw.js: activation must only delete caches owned by this app")
-        core_assets = set(re.findall(r"""["'](\./[^"']+)["']""", match.group(1)))
+        core_entries = re.findall(r"""["'](\./[^"']+)["']""", match.group(1))
+        if len(core_entries) != len(set(core_entries)):
+            fail("sw.js: CORE precache list contains duplicate URLs")
+        core_assets = set(core_entries)
         required_assets = {
             "./js/alg.js", "./js/faq.js", "./js/feedback.js", "./js/glossary.js",
             "./js/method.js", "./js/npa.js", "./js/progress-page.js",
