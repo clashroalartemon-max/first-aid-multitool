@@ -26,6 +26,7 @@
     return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
   }
   function blank() { return { version: VERSION, sessions: [] }; }
+  var QUIZ_FILES = ["test-01-obiazannosti.json", "test-02-algoritm.json", "test-03-slr-and.json", "test-04-krovotecheniya.json", "test-05-situacii.json"];
   function normalizeState(input) {
     if (!input || typeof input !== "object" || Array.isArray(input) || input.version !== VERSION || !Array.isArray(input.sessions) || input.sessions.length > MAX_SESSIONS) throw new Error("Неверный формат журнала или неподдерживаемая версия.");
     var seenSessions = Object.create(null);
@@ -60,7 +61,19 @@
           if (!item || typeof item !== "object" || (item.score !== 0 && item.score !== 1 && item.score !== 2) || !validDate(item.reviewedAt)) throw new Error("Неверная оценка или дата повторения по теме.");
           topicScores[topicId] = { score: item.score, reviewedAt: item.reviewedAt };
         });
-        return { code: code, scores: scores, preTest: preTest, postTest: postTest, topicScores: topicScores };
+        var quizResults = [];
+        if (student.quizResults != null && (!Array.isArray(student.quizResults) || student.quizResults.length > 10)) throw new Error("Неверный список импортированных результатов тестов.");
+        var seenQuiz = Object.create(null);
+        (student.quizResults || []).forEach(function (item) {
+          if (!item || typeof item !== "object" || Array.isArray(item) || QUIZ_FILES.indexOf(item.file) === -1 || (item.stage !== "pre" && item.stage !== "post")) throw new Error("Неизвестный формат результата теста.");
+          var key = item.stage + ":" + item.file;
+          if (seenQuiz[key]) throw new Error("Повтор результата одного теста на одном этапе.");
+          seenQuiz[key] = true;
+          var title = text(item.title, 160), score = item.score, total = item.total, percent = item.percent, completedAt = item.completedAt;
+          if (!title || !Number.isInteger(score) || !Number.isInteger(total) || total < 1 || total > 1000 || score < 0 || score > total || percent !== Math.round(score / total * 100) || !Number.isSafeInteger(completedAt) || completedAt < 1) throw new Error("Некорректные баллы или дата импортированного теста.");
+          quizResults.push({ file: item.file, title: title, stage: item.stage, score: score, total: total, percent: percent, completedAt: completedAt });
+        });
+        return { code: code, scores: scores, preTest: preTest, postTest: postTest, topicScores: topicScores, quizResults: quizResults };
       });
       return { id: id, date: date, group: text(s.group, 60), title: text(s.title, 100), createdAt: Number.isSafeInteger(s.createdAt) && s.createdAt > 0 ? s.createdAt : 0, students: students };
     });
@@ -77,6 +90,26 @@
   function addDays(date, days) {
     var d = new Date(date + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10);
   }
+  function parseQuizResult(raw) {
+    if (typeof raw !== "string" || raw.length > 20000) throw new Error("Файл результата пуст или превышает 20 КБ.");
+    var data;
+    try { data = JSON.parse(raw); } catch (e) { throw new Error("Файл результата не является корректным JSON."); }
+    if (!data || typeof data !== "object" || Array.isArray(data) || data.kind !== "pp-quiz-result" || data.version !== 1) throw new Error("Это не файл результата теста First Aid Multitool.");
+    var allowed = ["kind", "version", "file", "title", "score", "total", "completedAt"];
+    if (Object.keys(data).some(function (key) { return allowed.indexOf(key) === -1; })) throw new Error("Файл содержит неподдерживаемые поля. Экспортируйте результат повторно со страницы теста.");
+    if (QUIZ_FILES.indexOf(data.file) === -1 || typeof data.title !== "string" || !data.title.trim() || data.title.length > 160 || !Number.isInteger(data.score) || !Number.isInteger(data.total) || data.total < 1 || data.total > 1000 || data.score < 0 || data.score > data.total || !Number.isSafeInteger(data.completedAt) || data.completedAt < 1) throw new Error("В файле результата неверные тест, баллы или дата.");
+    return { file: data.file, title: data.title.trim(), score: data.score, total: data.total, percent: Math.round(data.score / data.total * 100), completedAt: data.completedAt };
+  }
+  function stagePercent(student, stage) {
+    var entries = (student.quizResults || []).filter(function (item) { return item.stage === stage; });
+    if (!entries.length) return stage === "pre" ? student.preTest : student.postTest;
+    var score = entries.reduce(function (sum, item) { return sum + item.score; }, 0);
+    var total = entries.reduce(function (sum, item) { return sum + item.total; }, 0);
+    return total ? Math.round(score / total * 100) : null;
+  }
+  function quizResultsSummary(student, stage) {
+    return (student.quizResults || []).filter(function (item) { return item.stage === stage; }).length;
+  }
   function studentAnalytics(student) {
     var topics = TOPICS.map(function (topic) {
       var record = student.topicScores && student.topicScores[topic.id];
@@ -88,9 +121,10 @@
     var weak = topics.filter(function (t) { return t.score !== null && t.score < 2; });
     var today = new Date().toISOString().slice(0, 10);
     var due = topics.filter(function (t) { return t.nextReview && t.nextReview <= today; });
-    var delta = student.preTest == null || student.postTest == null ? null : student.postTest - student.preTest;
+    var preTest = stagePercent(student, "pre"), postTest = stagePercent(student, "post");
+    var delta = preTest == null || postTest == null ? null : postTest - preTest;
     var achievements = [];
-    if (student.preTest !== null) achievements.push("Входная точка зафиксирована");
+    if (preTest !== null) achievements.push("Входная точка зафиксирована");
     if (delta !== null && delta >= 10) achievements.push("Заметный рост +" + delta + " п.п.");
     if (assessed.length >= 5) achievements.push("Пять тем оценены");
     if (assessed.length === TOPICS.length && assessed.every(function (t) { return t.score === 2; })) achievements.push("Все темы на уровне 2");
@@ -99,8 +133,8 @@
   }
   function groupAnalytics(session) {
     var students = session && Array.isArray(session.students) ? session.students : [];
-    var pre = students.filter(function (s) { return s.preTest !== null; }).map(function (s) { return s.preTest; });
-    var post = students.filter(function (s) { return s.postTest !== null; }).map(function (s) { return s.postTest; });
+    var pre = students.map(function (s) { return stagePercent(s, "pre"); }).filter(function (x) { return x !== null; });
+    var post = students.map(function (s) { return stagePercent(s, "post"); }).filter(function (x) { return x !== null; });
     function average(a) { return a.length ? Math.round(a.reduce(function (x, y) { return x + y; }, 0) / a.length) : null; }
     var topics = TOPICS.map(function (topic) {
       var entries = students.map(function (s) { return s.topicScores && s.topicScores[topic.id]; }).filter(Boolean);
@@ -122,7 +156,7 @@
         var scored = student.scores.filter(function (x) { return x === 0 || x === 1 || x === 2; });
         var sum = scored.reduce(function (a, b) { return a + b; }, 0), analytics = studentAnalytics(student);
         var dueDates = analytics.topics.filter(function (t) { return t.nextReview; }).map(function (t) { return t.nextReview; }).sort();
-        rows.push([session.date, session.group, session.title, student.code].concat(student.scores.map(function (x) { return x == null ? "" : x; }), [scored.length, sum, scored.length * 2, student.preTest == null ? "" : student.preTest, student.postTest == null ? "" : student.postTest, analytics.delta == null ? "" : analytics.delta, analytics.weakTopics.map(function (t) { return t.label; }).join(", "), dueDates[0] || "", analytics.achievements.join(", ")]));
+        rows.push([session.date, session.group, session.title, student.code].concat(student.scores.map(function (x) { return x == null ? "" : x; }), [scored.length, sum, scored.length * 2, stagePercent(student, "pre") == null ? "" : stagePercent(student, "pre"), stagePercent(student, "post") == null ? "" : stagePercent(student, "post"), analytics.delta == null ? "" : analytics.delta, analytics.weakTopics.map(function (t) { return t.label; }).join(", "), dueDates[0] || "", analytics.achievements.join(", ")]));
       });
     });
     return "\uFEFF" + rows.map(function (row) { return row.map(csvCell).join(";"); }).join("\r\n");
@@ -133,5 +167,5 @@
     try { parsed = JSON.parse(raw); } catch (e) { throw new Error("Файл не является корректным JSON."); }
     return normalizeState(parsed);
   }
-  root.PP_CLASSROOM_CORE = { version: VERSION, rubric: RUBRIC, topics: TOPICS, blank: blank, normalizeState: normalizeState, stats: stats, studentAnalytics: studentAnalytics, groupAnalytics: groupAnalytics, csvCell: csvCell, exportCSV: exportCSV, parseImport: parseImport, limits: { sessions: MAX_SESSIONS, students: MAX_STUDENTS } };
+  root.PP_CLASSROOM_CORE = { version: VERSION, rubric: RUBRIC, topics: TOPICS, blank: blank, normalizeState: normalizeState, stats: stats, studentAnalytics: studentAnalytics, groupAnalytics: groupAnalytics, stagePercent: stagePercent, quizResultsSummary: quizResultsSummary, parseQuizResult: parseQuizResult, csvCell: csvCell, exportCSV: exportCSV, parseImport: parseImport, limits: { sessions: MAX_SESSIONS, students: MAX_STUDENTS } };
 })(typeof window !== "undefined" ? window : globalThis);
