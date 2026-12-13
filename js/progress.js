@@ -29,6 +29,7 @@
   var enabled = false;
   var state = blank();
   var toastShown = false;
+  var storageErrorShown = false;
 
   function blank() {
     return {
@@ -66,27 +67,51 @@
     if (!raw) { state = blank(); return; }
     try {
       var d = JSON.parse(raw);
-      var scn = d.scn && typeof d.scn === "object" ? d.scn : {};
+      if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("Invalid progress data");
+      var scn = d.scn && typeof d.scn === "object" && !Array.isArray(d.scn) ? d.scn : {};
       var history = Array.isArray(d.history) ? d.history.slice(0, MAX_HISTORY).filter(function (h) {
-        return h && typeof h === "object" && isFinite(Number(h.t));
+        return h && typeof h === "object" && !Array.isArray(h) && typeof h.t === "number" && Number.isFinite(h.t) && h.t > 0;
       }).map(function (h) {
         return {
-          t: Number(h.t),
-          type: String(h.type || "action").slice(0, 40),
-          title: String(h.title || "").slice(0, 160),
+          t: h.t,
+          type: typeof h.type === "string" ? h.type.slice(0, 40) : "action",
+          title: typeof h.title === "string" ? h.title.slice(0, 160) : "",
           xp: safeCount(h.xp, 10000)
         };
       }) : [];
+      var tests = {};
+      if (d.tests && typeof d.tests === "object" && !Array.isArray(d.tests)) {
+        Object.keys(d.tests).slice(0, 100).forEach(function (key) {
+          if (!key || key.length > 100 || key === "__proto__" || key === "constructor" || key === "prototype") return;
+          var value = d.tests[key];
+          if (typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 100) tests[key] = value;
+        });
+      }
+      var completed = {};
+      if (scn.completed && typeof scn.completed === "object" && !Array.isArray(scn.completed)) {
+        Object.keys(scn.completed).slice(0, 5000).forEach(function (key) {
+          if (!key || key.length > 120 || key === "__proto__" || key === "constructor" || key === "prototype") return;
+          var value = scn.completed[key];
+          if (typeof value === "number" && Number.isFinite(value) && value > 0) completed[key] = value;
+        });
+      }
+      var achievements = {};
+      if (d.ach && typeof d.ach === "object" && !Array.isArray(d.ach)) {
+        ACHIEVEMENTS.forEach(function (item) {
+          var value = d.ach[item.id];
+          if (typeof value === "number" && Number.isFinite(value) && value > 0) achievements[item.id] = value;
+        });
+      }
       state = {
         xp: safeCount(d.xp),
         history: history,
-        ach: d.ach && typeof d.ach === "object" && !Array.isArray(d.ach) ? d.ach : {},
-        tests: d.tests && typeof d.tests === "object" && !Array.isArray(d.tests) ? d.tests : {},
+        ach: achievements,
+        tests: tests,
         scn: {
-          done: safeCount(scn.done),
-          perfect: safeCount(scn.perfect),
-          chains: safeCount(scn.chains),
-          completed: scn.completed && typeof scn.completed === "object" && !Array.isArray(scn.completed) ? scn.completed : {}
+          done: safeCount(scn.done, 100000),
+          perfect: safeCount(scn.perfect, 100000),
+          chains: safeCount(scn.chains, 100000),
+          completed: completed
         }
       };
     } catch (e) {
@@ -95,8 +120,14 @@
   }
 
   function save() {
-    if (!enabled) return;
-    safeSet(KEY, JSON.stringify(state));
+    if (!enabled) return false;
+    var ok = safeSet(KEY, JSON.stringify(state));
+    if (!ok && !storageErrorShown) {
+      storageErrorShown = true;
+      toast("Не удалось сохранить прогресс на устройстве. Проверьте свободное место и настройки хранения браузера.");
+    }
+    if (ok) storageErrorShown = false;
+    return ok;
   }
 
   function levelOf(xp) {
@@ -250,8 +281,16 @@
   function setEnabled(on) {
     enabled = !!on;
     if (enabled) {
-      safeSet(CONSENT, "1");
-      save();
+      if (!safeSet(CONSENT, "1")) {
+        enabled = false;
+        if (!storageErrorShown) {
+          storageErrorShown = true;
+          toast("Браузер запретил сохранение. Разрешите локальное хранилище и повторите попытку.");
+        }
+      } else {
+        storageErrorShown = false;
+        save();
+      }
     } else {
       safeRemove(CONSENT);
       safeRemove(KEY);
