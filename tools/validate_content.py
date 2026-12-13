@@ -45,6 +45,23 @@ def validate_scenarios(prefix):
         sid = item.get("id", "<unknown>")
         scenes = item.get("scenes")
         start = item.get("start")
+        if isinstance(scenes, dict):
+            for scene_id, scene in scenes.items():
+                if not isinstance(scene, dict) or not scene.get("media"):
+                    continue
+                media = scene["media"]
+                if (
+                    not isinstance(media, str)
+                    or media.startswith("/")
+                    or "\\" in media
+                    or ".." in Path(media).parts
+                    or re.match(r"^[a-z][a-z0-9+.-]*:", media, re.I)
+                ):
+                    fail(f"{prefix or 'ru'} {sid}/{scene_id}: unsafe media path")
+                    continue
+                media_path = (ROOT / media).resolve()
+                if not media_path.is_relative_to(ROOT) or not media_path.is_file():
+                    fail(f"{prefix or 'ru'} {sid}/{scene_id}: missing media file {media}")
         if not isinstance(scenes, dict) or start not in scenes:
             fail(f"{prefix or 'ru'} {sid}: missing scenes or start scene")
             continue
