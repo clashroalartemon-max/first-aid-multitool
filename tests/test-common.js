@@ -34,10 +34,12 @@ function runtime(options = {}) {
   assert.equal(en.PP.getLang(), "en");
   assert.equal(en.PP.t("Привет", "Hello"), "Hello");
   assert.equal(runtime({ storage: { "pp-lang": "de" } }).PP.getLang(), "ru");
-  const embedded = runtime({ embedded: { "data/sample.json": { safe: true } }, fetch: async () => { throw new Error("unexpected fetch"); } });
+  const embeddedSource = { safe: true };
+  const embedded = runtime({ embedded: { "data/sample.json": embeddedSource }, fetch: async () => { throw new Error("unexpected fetch"); } });
   const first = await embedded.PP.loadJson("data/sample.json");
   first.safe = false;
-  assert.equal((await embedded.PP.loadJson("data/sample.json")).safe, true);
+  assert.equal(embeddedSource.safe, true, "embedded data must be cloned before entering the shared cache");
+  assert.equal((await embedded.PP.loadJson("data/sample.json")).safe, false, "cached reads reuse the isolated parsed object");
   let fallbackCalls = 0;
   const fallback = runtime({ storage: { "pp-lang": "en" }, fetch: async url => {
     fallbackCalls++;
