@@ -79,23 +79,23 @@
       "id": "q4",
       "type": "single",
       "level": 2,
-      "text": "The victim in the gas-filled apartment is unconscious and not breathing. What does the employee do before entering the premises?",
+      "text": "A person is unconscious in a room where a gas leak is suspected. What should the employee do?",
       "options": [
-        "Nothing, help starts immediately after logging in",
-        "Turns off the gas, ensures air flow, calls the gas service and ambulance, organizes respiratory protection",
-        "Opens only the window and enters without protection",
-        "Knocks down the door and carries out the victim"
+        "Enter without protection and immediately carry the person out",
+        "Do not enter the danger zone; evacuate people only if this can be done without risk, call 112 and the gas emergency service, and wait for specialists",
+        "Enter wearing a filter mask after opening a window",
+        "Switch the lights on or off to assess the scene"
       ],
       "correct": [
         1
       ],
       "explanations": [
-        "Clause 1 prohibits providing assistance in the presence of threatening factors without eliminating them. Without turning off the gas and respiratory protection, the employee himself loses consciousness after a few breaths and becomes the second victim; help will not begin at all.",
-        "Correct: first they eliminate the threatening factor - turn off the gas, provide air flow, call the gas service and an ambulance, and only enter the room wearing respiratory protection. Point 4 requires not to expose yourself to danger.",
-        "One window is not enough: the gas concentration in the room decreases slowly, and without respiratory protection, entry is dangerous. This is almost the correct sequence with one error - gas shutoff and breathing protection were missed.",
-        "Knocking down the door and entering without protection is a gross violation: the employee inhales the gas and loses consciousness at the threshold, the victim is left without help. First, the cause is eliminated - gas and air access."
+        "Entering without protection in an atmosphere with an unknown gas concentration can make the rescuer unconscious and create a second victim. Protect yourself first and call specialists.",
+        "Correct: do not enter the danger zone. Evacuate people only if this can be done without risking yourself, call 112 and the gas emergency service, and wait for specialists equipped to assess the atmosphere and carry out rescue work.",
+        "A filter mask does not guarantee protection against an unknown gas and is not a substitute for an independent breathing apparatus. Do not enter or attempt a rescue yourself.",
+        "Do not switch electrical appliances or light switches on or off: a spark may ignite a gas-air mixture. Leave the danger zone and call the emergency service."
       ],
-      "explanation": "First aid is provided in the absence of threatening factors. Entering a gas-contaminated room without respiratory protection is dangerous for an employee.",
+      "explanation": "If a gas leak is suspected, do not expose yourself to an unknown atmosphere. Do not enter the danger zone; evacuate others only if it is safe and wait for specialist services.",
       "source": "order 220n, Appendix No. 2, clause 1; clause 4 of the Order"
     },
     {
