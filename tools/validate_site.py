@@ -194,6 +194,33 @@ def validate_service_worker(known):
             target = "index.html"
         if target not in known:
             fail(f"sw.js: precache entry does not exist: {entry} (resolved: {target})")
+
+    # Every local script and stylesheet referenced by a top-level page must
+    # be available in the offline precache, not merely exist on the server.
+    precached = {
+        posixpath.normpath(unquote(urlsplit(entry).path).lstrip("./"))
+        for entry in entries
+        if not urlsplit(entry).scheme and not urlsplit(entry).netloc
+    }
+    for page in sorted(p for p in known if p.endswith(".html") and "/" not in p):
+        parser = PageParser(page, known)
+        try:
+            parser.feed((ROOT / page).read_text(encoding="utf-8-sig"))
+            parser.close()
+        except (OSError, UnicodeError):
+            continue
+        for tag, attr, value, attrs in parser.refs:
+            is_script = tag == "script" and attr == "src"
+            is_stylesheet = tag == "link" and attr == "href" and "stylesheet" in (attrs.get("rel") or "").lower().split()
+            if not (is_script or is_stylesheet):
+                continue
+            parsed = urlsplit(value)
+            if parsed.scheme or parsed.netloc or not parsed.path:
+                continue
+            target = posixpath.normpath(unquote(parsed.path).lstrip("./"))
+            if target not in precached:
+                fail(f"{page}: offline-critical asset is missing from sw.js CORE: {value}")
+
     if not re.search(r"\.addAll\(\s*requests\s*\)", content):
         fail("sw.js: install handler must precache the complete CORE request list")
 
