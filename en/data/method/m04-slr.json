@@ -2,7 +2,14 @@
   "id": "m04",
   "title": "Cardiopulmonary resuscitation",
   "lead": "Checking consciousness and breathing, 30:2 compressions, depth and rate, working in a pair.",
-  "tags": ["CPR", "resuscitation", "compressions", "rescue breaths", "30:2", "respiratory arrest"],
+  "tags": [
+    "CPR",
+    "resuscitation",
+    "compressions",
+    "rescue breaths",
+    "30:2",
+    "respiratory arrest"
+  ],
   "sections": [
     {
       "heading": "When resuscitation is performed",
@@ -17,9 +24,12 @@
         "Gently shake the casualty by the shoulders and ask loudly: \"What's wrong? Do you need help?\". No response means no consciousness.",
         "If the casualty is unconscious, place one hand on the forehead, take the chin with two fingers of the other hand — the head is tilted back with the chin lifted.",
         "Lean with your ear and cheek to the casualty's mouth and nose and for 10 seconds listen for breathing, feel the exhaled air with your cheek, and watch the movement of the chest.",
-        "If there is no breathing, involve a helper and instruct them to call the ambulance on 103 or 112."
+        "If normal breathing is absent, ask a bystander to call emergency services and bring an AED. If you are alone, call 112 on speakerphone while starting CPR."
       ],
-      "figure": { "src": "media/method/proverka-dyhaniya.svg", "caption": "Head tilt with chin lift and assessment of breathing for 10 seconds." }
+      "figure": {
+        "src": "media/method/proverka-dyhaniya.svg",
+        "caption": "Head tilt with chin lift and assessment of breathing for 10 seconds."
+      }
     },
     {
       "heading": "Compression technique",
@@ -44,12 +54,27 @@
     {
       "heading": "Specific situations",
       "table": {
-        "head": ["Situation", "Action"],
+        "head": [
+          "Situation",
+          "Action"
+        ],
         "rows": [
-          ["Two rescuers", "Switch every 2 minutes, without stopping compressions if possible"],
-          ["Drowning", "Start with 5 rescue breaths, then the 30:2 cycle"],
-          ["In a child", "Compressions are performed with one or two hands with less force in proportion to age; the ratio and depth are determined by age"],
-          ["No possibility of giving rescue breaths", "Continue compressions only, without stopping, until help arrives"]
+          [
+            "Two rescuers",
+            "Switch every 2 minutes, without stopping compressions if possible"
+          ],
+          [
+            "Drowning",
+            "Start with 5 rescue breaths, then the 30:2 cycle"
+          ],
+          [
+            "In a child",
+            "After identifying absent normal breathing in a child, five initial rescue breaths may improve effectiveness; then continue with cycles of 30:2. Use one or two hands for compressions; depth is about one third of the chest's front-to-back diameter."
+          ],
+          [
+            "No possibility of giving rescue breaths",
+            "Continue compressions only, without stopping, until help arrives"
+          ]
         ]
       }
     },
@@ -66,7 +91,13 @@
     }
   ],
   "sources": [
-    { "label": "subpoint 4.1 of point 4 of the List of Measures", "href": "alg.html#node-4.1" },
-    { "label": "subpoint 4.2 of point 4 of the List of Measures", "href": "alg.html#node-4.2" }
+    {
+      "label": "subpoint 4.1 of point 4 of the List of Measures",
+      "href": "alg.html#node-4.1"
+    },
+    {
+      "label": "subpoint 4.2 of point 4 of the List of Measures",
+      "href": "alg.html#node-4.2"
+    }
   ]
 }
