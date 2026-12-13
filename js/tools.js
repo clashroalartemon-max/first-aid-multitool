@@ -19,7 +19,6 @@
   var compressions = 0;
   var cycles = 0;
   var audioCtx = null;
-  var lastCycleNote = 0;
   var inBreath = false;
   var breathTimer = null;
 
@@ -68,8 +67,31 @@
   function renderMet() {
     if (countEl) countEl.textContent = String(compressions);
     if (cyclesEl) cyclesEl.textContent = String(cycles);
-    if (phaseEl) phaseEl.textContent = metRunning ? "30:2" : "—";
+    if (phaseEl) phaseEl.textContent = inBreath ? L("2 вдоха", "2 breaths", "2 次人工呼吸") : metRunning ? "30:2" : "—";
   }
+
+  function scheduleMetTick(delay) {
+    if (!metRunning || inBreath || document.hidden) return;
+    if (metTimer) window.clearTimeout(metTimer);
+    metTimer = window.setTimeout(function () {
+      metTimer = null;
+      tick();
+      if (metRunning && !inBreath) scheduleMetTick(interval);
+    }, delay == null ? interval : delay);
+  }
+
+  function finishBreath() {
+    if (!metRunning || !inBreath) return;
+    if (breathTimer) window.clearTimeout(breathTimer);
+    breathTimer = null;
+    breathDeadline = null;
+    inBreath = false;
+    if (stateEl) stateEl.textContent = L("Работа", "Running", "运行中");
+    renderMet();
+    scheduleMetTick(interval);
+  }
+
+  var breathDeadline = null;
 
   function tick() {
     if (inBreath) return;
@@ -93,14 +115,8 @@
         metTimer = null;
       }
       if (breathTimer) window.clearTimeout(breathTimer);
-      breathTimer = window.setTimeout(function () {
-        inBreath = false;
-        breathTimer = null;
-        if (metRunning) {
-          if (stateEl) stateEl.textContent = L("Работа", "Running", "运行中");
-          metTimer = window.setInterval(tick, interval);
-        }
-      }, 2600);
+      breathDeadline = Date.now() + 2600;
+      if (!document.hidden) breathTimer = window.setTimeout(finishBreath, 2600);
       return;
     }
     click(440, 0.13, 0.05);
@@ -113,6 +129,7 @@
     metRunning = true;
     inBreath = false;
     if (breathTimer) { window.clearTimeout(breathTimer); breathTimer = null; }
+    breathDeadline = null;
     if (btn) btn.setAttribute("aria-pressed", "true");
     if (startBtn) startBtn.textContent = L("Пауза", "Pause", "暂停");
     if (stateEl) stateEl.textContent = L("Работа", "Running", "运行中");
@@ -122,14 +139,15 @@
       "频率为每分钟 110 次。计数按压，每 30 次后进行两次人工呼吸。"
     );
     tick();
-    metTimer = window.setInterval(tick, interval);
+    if (!inBreath) scheduleMetTick(interval);
   }
 
   function stopMet() {
     metRunning = false;
     inBreath = false;
     if (breathTimer) { window.clearTimeout(breathTimer); breathTimer = null; }
-    if (metTimer) window.clearInterval(metTimer);
+    breathDeadline = null;
+    if (metTimer) window.clearTimeout(metTimer);
     metTimer = null;
     if (btn) btn.setAttribute("aria-pressed", "false");
     if (startBtn) startBtn.textContent = L("Начать", "Start", "开始");
@@ -168,6 +186,39 @@
       e.preventDefault();
       if (metRunning) stopMet();
       else startMet();
+    }
+  });
+
+  // Pause cadence while the page is hidden: throttled browser timers must not
+  // create irregular ticks or a burst of missed beats when the page returns.
+  document.addEventListener("visibilitychange", function () {
+    if (!metRunning) return;
+    if (document.hidden) {
+      if (metTimer) window.clearTimeout(metTimer);
+      metTimer = null;
+      if (breathTimer) window.clearTimeout(breathTimer);
+      breathTimer = null;
+      if (stateEl) stateEl.textContent = L("Пауза: вкладка скрыта", "Paused while hidden", "页面隐藏时已暂停");
+      if (hintEl) hintEl.textContent = L(
+        "Ритм приостановлен, пока страница скрыта. После возвращения отсчёт продолжится без пропущенных быстрых сигналов.",
+        "Cadence pauses while this page is hidden and resumes when you return, without catch-up ticks.",
+        "页面隐藏时节拍暂停；返回页面后继续，不会补发积压节拍。"
+      );
+      return;
+    }
+    if (inBreath) {
+      var remaining = Math.max(0, (breathDeadline || Date.now()) - Date.now());
+      if (remaining === 0) finishBreath();
+      else breathTimer = window.setTimeout(finishBreath, remaining);
+    } else {
+      if (stateEl) stateEl.textContent = L("Работа", "Running", "运行中");
+      if (hintEl) hintEl.textContent = L(
+        "Темп 110 в минуту. Считайте надавливания, после 30 — два вдоха.",
+        "Rate 110 per minute. Count compressions; after 30, give two breaths.",
+        "频率为每分钟 110 次。计数按压，每 30 次后进行两次人工呼吸。"
+      );
+      renderMet();
+      scheduleMetTick(interval);
     }
   });
 
