@@ -474,11 +474,13 @@
     var limit = timerLimit();
     el.hidden = false;
     el.classList.remove("is-low");
-    var left = limit;
-    el.textContent = "⏱ " + fmtTime(left);
+    var deadline = Date.now() + limit * 1000;
+    el.textContent = "⏱ " + fmtTime(limit);
     state.sceneStart = Date.now();
     state.timerId = setInterval(function () {
-      left -= 1;
+      // Derive the remaining time from a wall-clock deadline. Interval callbacks
+      // are throttled in background tabs, so decrementing a counter drifts.
+      var left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
       if (left <= 0) {
         clearTimer();
         el.textContent = t("⏱ 0:00 · время вышло", "⏱ 0:00 · time is up");
