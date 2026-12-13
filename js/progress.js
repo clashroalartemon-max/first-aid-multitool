@@ -129,7 +129,7 @@
     var el = document.createElement("div");
     el.className = "pp-toast";
     el.setAttribute("role", "status");
-    el.innerHTML = html;
+    el.textContent = String(html);
     document.body.appendChild(el);
     requestAnimationFrame(function () { el.classList.add("is-on"); });
     setTimeout(function () {
@@ -146,7 +146,7 @@
         return a.icon + " " + title;
       }).join(", ");
       var prefix = lang === "zh" ? "成就：" : lang === "en" ? "achievement: " : "достижение: ";
-      toast((xp > 0 ? "<b>+" + xp + " XP</b> · " : "") + prefix + names);
+      toast((xp > 0 ? "+" + xp + " XP · " : "") + prefix + names);
       return;
     }
     if (!enabled) {
@@ -154,10 +154,10 @@
       toastShown = true;
       var tl = window.PP && PP.getLang ? PP.getLang() : "ru";
       var offMsg = tl === "zh"
-        ? "已获得 <b>+" + xp + " XP</b>，但进度未保存。<a href=\"progress.html\">启用保存</a>"
+        ? "已获得 +" + xp + " XP，但进度未保存。请打开 progress.html 启用保存。"
         : tl === "en"
-          ? "Earned <b>+" + xp + " XP</b>, but progress is not saved. <a href=\"progress.html\">Enable saving</a>"
-          : "Начислено <b>" + xp + " XP</b>, но прогресс не сохраняется. <a href=\"progress.html\">Включить сохранение</a>";
+          ? "Earned +" + xp + " XP, but progress is not saved. Open progress.html to enable saving."
+          : "Начислено +" + xp + " XP, но прогресс не сохраняется. Откройте progress.html, чтобы включить сохранение.";
       toast(offMsg);
       return;
     }
