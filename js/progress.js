@@ -36,7 +36,7 @@
       history: [],
       ach: {},
       tests: {},
-      scn: { done: 0, perfect: 0, chains: 0 }
+      scn: { done: 0, perfect: 0, chains: 0, completed: {} }
     };
   }
 
@@ -85,7 +85,8 @@
         scn: {
           done: safeCount(scn.done),
           perfect: safeCount(scn.perfect),
-          chains: safeCount(scn.chains)
+          chains: safeCount(scn.chains),
+          completed: scn.completed && typeof scn.completed === "object" && !Array.isArray(scn.completed) ? scn.completed : {}
         }
       };
     } catch (e) {
@@ -188,18 +189,21 @@
     var pct = Math.round((score / total) * 100);
     var prev = state.tests[file] || 0;
     if (pct > prev) state.tests[file] = pct;
-    var xp = score * 2 + (pct >= 80 ? 10 : 0);
+    var firstAttempt = !Object.prototype.hasOwnProperty.call(state.tests, file);
+    var xp = firstAttempt ? score * 2 + (pct >= 80 ? 10 : 0) : 0;
     var unlocked = [];
     var a = unlock("first_test"); if (a) unlocked.push(a);
     if (pct >= 80) { a = unlock("test_80"); if (a) unlocked.push(a); }
     if (pct === 100) { a = unlock("test_100"); if (a) unlocked.push(a); }
     if (Object.keys(state.tests).length >= 5) { a = unlock("all_tests"); if (a) unlocked.push(a); }
-    state.xp += xp;
-    state.history.unshift({ t: Date.now(), type: "test", title: (typeof d.title === "string" ? d.title : file).slice(0, 160), xp: xp });
-    state.history = state.history.slice(0, MAX_HISTORY);
+    if (xp > 0) {
+      state.xp += xp;
+      state.history.unshift({ t: Date.now(), type: "test", title: (typeof d.title === "string" ? d.title : file).slice(0, 160), xp: xp });
+      state.history = state.history.slice(0, MAX_HISTORY);
+    }
     if (state.xp >= 300) { a = unlock("xp_300"); if (a) unlocked.push(a); }
     save();
-    announce(xp, unlocked);
+    if (xp > 0 || unlocked.length) announce(xp, unlocked);
     document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() }));
   }
 
@@ -208,7 +212,10 @@
     var total = safeCount(d.total, 1000);
     var correct = safeCount(d.correct, total);
     var chain = d.chain === true;
-    if (!total || correct > total) return;
+    var id = typeof d.id === "string" ? d.id.trim().slice(0, 120) : "";
+    if (!total || correct > total || !id) return;
+    if (Object.prototype.hasOwnProperty.call(state.scn.completed, id)) return;
+    state.scn.completed[id] = Date.now();
     state.scn.done += 1;
     if (correct === total) state.scn.perfect += 1;
     if (chain) state.scn.chains += 1;
