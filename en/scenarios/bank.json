@@ -1643,7 +1643,7 @@
       "level": 2,
       "title": "No connection",
       "place": "Forest · day",
-      "description": "In the forest, the victim has an open fracture of the tibia; there is no network on the phone.",
+      "description": "In the forest, a casualty has an open lower-leg fracture with external bleeding; you have a partner, but there is no mobile signal.",
       "thumb": "scenarios/media/s022-cover.svg",
       "start": "start",
       "scenes": {
@@ -1659,10 +1659,10 @@
               "source": "Appendix No. 2 to Order No. 220n"
             },
             {
-              "text": "Secure the leg, and then go out into the open with the phone, leaving the victim with an assistant",
+              "text": "Dress the wound and support the leg in the position found; ask your partner to find a signal while you stay with the casualty",
               "next": "o2",
               "correct": true,
-              "comment": "That’s right: help is provided immediately based on the condition, and communication is sought without leaving the person without control. One person remains nearby and monitors breathing and consciousness.",
+              "comment": "For an open fracture, first control external bleeding and cover the wound with a dressing, then support the limb in the position found. Your partner can look for a signal and call for help, while the casualty remains under observation.",
               "source": "Appendix No. 2 to Order No. 220n"
             },
             {
