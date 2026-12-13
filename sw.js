@@ -1,5 +1,5 @@
 ﻿/* Офлайн-кэш сайта. Работает только по http(s), в APK не регистрируется. */
-var CACHE = "pp-v9.26";
+var CACHE = "pp-v9.27";
 
 var CORE = [
   "./",
@@ -211,7 +211,9 @@ self.addEventListener("fetch", function (event) {
   var dest = req.destination;
   if (dest === "script" || dest === "style" || dest === "image" || dest === "font") {
     event.respondWith(
-      caches.match(req).then(function (hit) {
+      // Static assets use versioned query strings in HTML; ignore the query so
+      // the freshly installed precache is used instead of stale HTTP-cache copies.
+      caches.match(req, { ignoreSearch: true }).then(function (hit) {
         if (hit) return hit;
         return fetch(req).then(function (res) {
           if (res.ok) {
