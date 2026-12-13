@@ -53,8 +53,10 @@
   }
 
   function safeCount(value, max) {
-    var n = Number(value);
-    return isFinite(n) && n > 0 ? Math.min(Math.floor(n), max || 1000000000) : 0;
+    // Progress events and persisted state are JSON data: accept only actual
+    // non-negative safe integers, not booleans, strings, fractions or Infinity.
+    if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) return 0;
+    return Math.min(value, max == null ? 1000000000 : max);
   }
 
   function load() {
