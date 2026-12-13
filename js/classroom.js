@@ -1,0 +1,132 @@
+/* Local-only classroom register. No names, accounts, network requests or server storage. */
+(function () {
+  "use strict";
+  var core = window.PP_CLASSROOM_CORE, root = document.getElementById("pp-classroom");
+  if (!core || !root) return;
+  var KEY = "pp-classroom-v1", CONSENT = "pp-classroom-consent", state = core.blank(), activeId = "", enabled = false;
+  var status = root.querySelector("#pc-status"), consent = root.querySelector("#pc-consent"), sessionForm = root.querySelector("#pc-session-form"), studentForm = root.querySelector("#pc-student-form"), sessionSelect = root.querySelector("#pc-session"), roster = root.querySelector("#pc-roster"), printArea = root.querySelector("#pc-print-area"), fileInput = root.querySelector("#pc-import-file");
+  function say(message, error) { if (!status) return; status.textContent = message; status.setAttribute("data-state", error ? "error" : "ok"); }
+  function esc(value) { return String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+  function localDate() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function safeGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  function safeSet(key, value) { try { localStorage.setItem(key, value); return true; } catch (e) { return false; } }
+  function save() { if (!enabled) return false; if (!safeSet(KEY, JSON.stringify(state))) { say("Браузер не разрешил сохранение. Экспортируйте резервную копию или освободите место.", true); return false; } return true; }
+  function active() { return state.sessions.find(function (s) { return s.id === activeId; }) || null; }
+  function createId() { return "lesson-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8); }
+  function renderSessions() {
+    sessionSelect.innerHTML = state.sessions.length ? state.sessions.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.date + " · " + (s.group || "Группа") + " · " + (s.title || "Занятие")) + "</option>"; }).join("") : '<option value="">Сначала создайте занятие</option>';
+    if (activeId && state.sessions.some(function (s) { return s.id === activeId; })) sessionSelect.value = activeId;
+    else { activeId = state.sessions.length ? state.sessions[0].id : ""; sessionSelect.value = activeId; }
+  }
+  function renderRoster() {
+    var session = active();
+    if (!session) { roster.innerHTML = '<p class="pc-empty">Пока нет занятия. Создайте занятие, чтобы добавить анонимные коды обучающихся.</p>'; root.querySelector("#pc-session-summary").textContent = "Нет выбранного занятия"; return; }
+    var summary = core.stats(session);
+    root.querySelector("#pc-session-summary").textContent = session.students.length + " участников · оценено " + summary.assessed + " из " + summary.possible + " критериев" + (summary.percent == null ? "" : " · средний результат по оценённым критериям: " + summary.percent + "%");
+    var html = '<div class="pc-table-wrap"><table class="pc-table"><thead><tr><th scope="col">Код</th>';
+    core.rubric.forEach(function (criterion) { html += '<th scope="col">' + esc(criterion.label) + "</th>"; });
+    html += '<th scope="col">Баллы</th><th scope="col">Действие</th></tr></thead><tbody>';
+    session.students.forEach(function (student, i) {
+      var scored = student.scores.filter(function (x) { return x === 0 || x === 1 || x === 2; }), sum = scored.reduce(function (a, b) { return a + b; }, 0);
+      html += '<tr><th scope="row">' + esc(student.code) + "</th>";
+      student.scores.forEach(function (score, k) {
+        html += '<td><label class="pc-score-label" for="pc-score-' + i + "-" + k + '"><span class="pc-sr-only">' + esc(student.code + ", " + core.rubric[k].label) + '</span><select id="pc-score-' + i + "-" + k + '" data-student="' + i + '" data-criterion="' + k + '" aria-label="' + esc(student.code + ": " + core.rubric[k].label) + '"><option value=""' + (score == null ? " selected" : "") + '>—</option><option value="0"' + (score === 0 ? " selected" : "") + '>0</option><option value="1"' + (score === 1 ? " selected" : "") + '>1</option><option value="2"' + (score === 2 ? " selected" : "") + '>2</option></select></label></td>';
+      });
+      html += "<td>" + sum + " / " + (scored.length * 2) + '</td><td><button class="btn ghost pc-remove" type="button" data-remove="' + i + '" aria-label="Удалить код ' + esc(student.code) + '">Удалить</button></td></tr>';
+    });
+    html += "</tbody></table></div>";
+    if (!session.students.length) html += '<p class="pc-empty">Добавьте коды участников. Не вводите ФИО, телефоны, табельные номера и другие персональные данные.</p>';
+    roster.innerHTML = html;
+  }
+  function render() {
+    renderSessions(); renderRoster(); consent.checked = enabled;
+    root.querySelectorAll("[data-requires-consent]").forEach(function (el) { el.disabled = !enabled; });
+    root.querySelector("#pc-workspace").hidden = !enabled; root.querySelector("#pc-disabled").hidden = enabled;
+  }
+  function download(name, type, content) {
+    var url = URL.createObjectURL(new Blob([content], { type: type })), a = document.createElement("a");
+    a.href = url; a.download = name; a.hidden = true; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+  function printCurrent() {
+    var session = active(); if (!session) { say("Сначала выберите занятие.", true); return; }
+    var html = '<h1>Лист оценивания практических навыков</h1><p>' + esc(session.date) + " · " + esc(session.group) + " · " + esc(session.title) + "</p><table><thead><tr><th>Код</th>" + core.rubric.map(function (r) { return "<th>" + esc(r.label) + "</th>"; }).join("") + "<th>Баллы</th></tr></thead><tbody>";
+    session.students.forEach(function (student) {
+      var vals = student.scores.map(function (x) { return x == null ? "—" : String(x); }), scored = student.scores.filter(function (x) { return x === 0 || x === 1 || x === 2; }), sum = scored.reduce(function (a, b) { return a + b; }, 0);
+      html += "<tr><th>" + esc(student.code) + "</th>" + vals.map(function (v) { return "<td>" + v + "</td>"; }).join("") + "<td>" + sum + " / " + (scored.length * 2) + "</td></tr>";
+    });
+    printArea.innerHTML = html + "</tbody></table><p>Учебная форма. Не является документом о квалификации или медицинской аттестации.</p>";
+    document.body.classList.add("print-classroom"); window.print();
+  }
+  consent.addEventListener("change", function () {
+    if (consent.checked) {
+      if (!safeSet(CONSENT, "1")) { consent.checked = false; say("Хранилище недоступно. Разрешите локальное сохранение в браузере.", true); return; }
+      enabled = true;
+      try { var raw = safeGet(KEY); state = raw ? core.normalizeState(JSON.parse(raw)) : core.blank(); }
+      catch (e) { state = core.blank(); say("Сохранённый журнал повреждён. Начат пустой журнал; импортируйте резервную копию, если она есть.", true); }
+      save(); render(); say("Локальный журнал включён. Данные остаются в этом браузере.");
+    } else {
+      enabled = false; try { localStorage.removeItem(CONSENT); localStorage.removeItem(KEY); } catch (e) {}
+      state = core.blank(); activeId = ""; render(); say("Сохранение выключено; локальный журнал удалён с этого устройства.");
+    }
+  });
+  sessionForm.addEventListener("submit", function (event) {
+    event.preventDefault(); if (!enabled) return;
+    if (state.sessions.length >= core.limits.sessions) { say("Достигнут лимит в 100 занятий. Экспортируйте архив.", true); return; }
+    var date = root.querySelector("#pc-date").value, group = root.querySelector("#pc-group").value.trim(), title = root.querySelector("#pc-title").value.trim();
+    if (!date || !group || !title) { say("Заполните дату, условное обозначение группы и тему занятия.", true); return; }
+    var item = { id: createId(), date: date, group: group, title: title, createdAt: Date.now(), students: [] };
+    state.sessions.unshift(item); activeId = item.id; save(); sessionForm.reset(); root.querySelector("#pc-date").value = localDate(); render(); say("Занятие создано.");
+  });
+  studentForm.addEventListener("submit", function (event) {
+    event.preventDefault(); var session = active(); if (!enabled || !session) { say("Сначала включите журнал и создайте занятие.", true); return; }
+    if (session.students.length >= core.limits.students) { say("В одном занятии допускается не более 60 кодов.", true); return; }
+    var input = root.querySelector("#pc-student-code"), code = input.value.trim();
+    try { core.normalizeState({ version: 1, sessions: [{ id: "check", date: localDate(), group: "", title: "", students: [{ code: code, scores: [null, null, null, null, null] }] }] }); }
+    catch (e) { say(e.message, true); return; }
+    if (session.students.some(function (s) { return s.code.toLocaleLowerCase() === code.toLocaleLowerCase(); })) { say("Такой код уже есть в занятии.", true); return; }
+    session.students.push({ code: code, scores: [null, null, null, null, null] }); input.value = ""; save(); render(); say("Код участника добавлен.");
+  });
+  sessionSelect.addEventListener("change", function () { activeId = sessionSelect.value; renderRoster(); });
+  roster.addEventListener("change", function (event) {
+    var select = event.target.closest("select[data-student]"), session = active(); if (!enabled || !select || !session) return;
+    var i = Number(select.dataset.student), k = Number(select.dataset.criterion);
+    if (!Number.isInteger(i) || !Number.isInteger(k) || !session.students[i] || k < 0 || k >= core.rubric.length) return;
+    session.students[i].scores[k] = select.value === "" ? null : Number(select.value); save(); renderRoster();
+  });
+  roster.addEventListener("click", function (event) {
+    var button = event.target.closest("button[data-remove]"), session = active(); if (!enabled || !button || !session) return;
+    var index = Number(button.dataset.remove); if (!Number.isInteger(index) || !session.students[index]) return;
+    session.students.splice(index, 1); save(); renderRoster(); say("Код участника удалён.");
+  });
+  root.querySelector("#pc-export-csv").addEventListener("click", function () { if (!enabled) return; download("zhurnal-praktiki.csv", "text/csv;charset=utf-8", core.exportCSV(state)); say("CSV-выгрузка подготовлена. Проверьте файл перед передачей."); });
+  root.querySelector("#pc-export-json").addEventListener("click", function () { if (!enabled) return; download("zhurnal-praktiki-backup.json", "application/json;charset=utf-8", JSON.stringify(state, null, 2)); say("Резервная копия JSON подготовлена."); });
+  root.querySelector("#pc-import-json").addEventListener("click", function () { fileInput.click(); });
+  fileInput.addEventListener("change", function () {
+    var file = fileInput.files && fileInput.files[0]; if (!enabled || !file) return;
+    if (file.size > 1000000) { say("Файл превышает 1 МБ.", true); fileInput.value = ""; return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      try { var imported = core.parseImport(String(reader.result || "")); if (!window.confirm("Заменить текущий локальный журнал данными из резервной копии?")) return; state = imported; activeId = ""; save(); render(); say("Резервная копия импортирована."); }
+      catch (e) { say(e.message || "Не удалось импортировать файл.", true); }
+      finally { fileInput.value = ""; }
+    };
+    reader.onerror = function () { say("Не удалось прочитать файл.", true); fileInput.value = ""; }; reader.readAsText(file, "utf-8");
+  });
+  root.querySelector("#pc-print").addEventListener("click", printCurrent);
+  root.querySelector("#pc-delete-session").addEventListener("click", function () {
+    if (!enabled || !active() || !window.confirm("Удалить выбранное занятие и все его оценки?")) return;
+    state.sessions = state.sessions.filter(function (s) { return s.id !== activeId; }); activeId = ""; save(); render(); say("Занятие удалено.");
+  });
+  root.querySelector("#pc-delete-all").addEventListener("click", function () {
+    if (!enabled || !window.confirm("Удалить весь локальный журнал на этом устройстве?")) return;
+    state = core.blank(); activeId = ""; save(); render(); say("Локальный журнал очищен.");
+  });
+  window.addEventListener("afterprint", function () { document.body.classList.remove("print-classroom"); printArea.innerHTML = ""; });
+  if (safeGet(CONSENT) === "1") {
+    enabled = true;
+    try { state = core.normalizeState(JSON.parse(safeGet(KEY) || '{"version":1,"sessions":[]}')); }
+    catch (e) { state = core.blank(); say("Не удалось прочитать журнал. Создан пустой журнал.", true); }
+  }
+  root.querySelector("#pc-date").value = localDate(); render();
+})();
