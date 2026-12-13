@@ -7,12 +7,14 @@ const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "js", "tools.js"), "utf8");
 const KEY = "pp-tourniquet-start-v1";
+const CHECKLIST_KEY = "pp-first-aid-checklist-v1";
 
 function runtime(storageValues) {
   let now = 1_800_000_000_000;
   let nextTimer = 1;
   const intervals = new Map();
   const elements = Object.create(null);
+  const checklist = ["1", "2", "3"].map(id => ({ checked: false, getAttribute(name) { return name === "data-check" ? id : null; }, addEventListener(type, fn) { this.change = fn; }, closest() { return null; } }));
   const values = new Map(Object.entries(storageValues || {}));
   const listeners = Object.create(null);
   const writes = [];
@@ -55,7 +57,7 @@ function runtime(storageValues) {
   const document = {
     activeElement: null,
     getElementById: element,
-    querySelectorAll() { return []; },
+    querySelectorAll(selector) { return selector === "#checklist input[type=checkbox]" ? checklist : []; },
     addEventListener(type, fn) { (listeners[type] || (listeners[type] = [])).push(fn); },
     dispatch(type) { (listeners[type] || []).forEach(fn => fn({ type })); },
     createElement() { return element("created"); }
@@ -76,7 +78,9 @@ function runtime(storageValues) {
   vm.runInNewContext(source, context, { filename: "js/tools.js" });
 
   return {
-    values, writes, intervals, elements, document,
+    values, writes, intervals, elements, document, checklist,
+    toggleCheck(index, checked) { checklist[index].checked = checked; checklist[index].change(); },
+    resetChecklist() { (element("cl-reset").handlers.click || []).forEach(fn => fn({ type: "click" })); },
     advance(ms) { now += ms; },
     tick() { for (const timer of Array.from(intervals.values())) timer.fn(); },
     start() { (element("tq-start").handlers.click || []).forEach(fn => fn({ type: "click" })); },
@@ -133,4 +137,21 @@ function runtime(storageValues) {
   assert.doesNotThrow(() => vm.runInNewContext(source, context));
 })();
 
-console.log("Tourniquet timer tests passed: persistence, reload restoration, elapsed-time accuracy, reset and storage failures.");
+(function checklistPersistsRestoresAndResets() {
+  const first = runtime();
+  first.toggleCheck(0, true);
+  first.toggleCheck(2, true);
+  assert.equal(first.values.get(CHECKLIST_KEY), '["1","3"]');
+  const restored = runtime({ [CHECKLIST_KEY]: '["1","3","unknown",4]' });
+  assert.deepEqual(restored.checklist.map(item => item.checked), [true, false, true]);
+  restored.resetChecklist();
+  assert.deepEqual(restored.checklist.map(item => item.checked), [false, false, false]);
+  assert.equal(restored.values.get(CHECKLIST_KEY), "[]");
+})();
+
+(function checklistRejectsCorruptStorage() {
+  const corrupt = runtime({ [CHECKLIST_KEY]: '{"unexpected":true}' });
+  assert.deepEqual(corrupt.checklist.map(item => item.checked), [false, false, false]);
+})();
+
+console.log("Tool tests passed: tourniquet timer and checklist persistence, validation and reset.");
