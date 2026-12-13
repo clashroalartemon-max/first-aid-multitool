@@ -16,6 +16,12 @@
     if (!session) { host.innerHTML = '<p class="pc-empty">Создайте занятие и добавьте участников.</p>'; return; }
     var report = core.groupAnalytics(session);
     var targetSelect = root.querySelector("#pc-quiz-student");
+    var scenarioTargetSelect = root.querySelector("#pc-scenario-student");
+    if (scenarioTargetSelect) {
+      var previousScenarioCode = scenarioTargetSelect.value;
+      scenarioTargetSelect.innerHTML = session.students.length ? session.students.map(function (student) { return '<option value="' + esc(student.code) + '">' + esc(student.code) + '</option>'; }).join("") : '<option value="">Сначала добавьте участника</option>';
+      if (session.students.some(function (student) { return student.code === previousScenarioCode; })) scenarioTargetSelect.value = previousScenarioCode;
+    }
     if (targetSelect) {
       var previousCode = targetSelect.value;
       targetSelect.innerHTML = session.students.length ? session.students.map(function (student) { return '<option value="' + esc(student.code) + '">' + esc(student.code) + '</option>'; }).join("") : '<option value="">Сначала добавьте участника</option>';
@@ -37,7 +43,14 @@
       var preCount = core.quizResultsSummary(student, "pre"), postCount = core.quizResultsSummary(student, "post");
       html += '<div class="pc-test-fields"><label class="pc-field">Входной тест, %<input type="number" min="0" max="100" step="1" value="' + (preValue == null ? "" : preValue) + '" data-code="' + esc(student.code) + '" data-field="preTest" placeholder="0–100"' + (preCount ? " readonly" : "") + '>' + (preCount ? '<small class="pc-note">Из ' + preCount + ' импортированных тестов</small>' : '<small class="pc-note">Можно внести вручную</small>') + '</label><label class="pc-field">Итоговый тест, %<input type="number" min="0" max="100" step="1" value="' + (postValue == null ? "" : postValue) + '" data-code="' + esc(student.code) + '" data-field="postTest" placeholder="0–100"' + (postCount ? " readonly" : "") + '>' + (postCount ? '<small class="pc-note">Из ' + postCount + ' импортированных тестов</small>' : '<small class="pc-note">Можно внести вручную</small>') + '</label></div>';
       if (student.quizResults && student.quizResults.length) {
-        html += '<div class="pc-imported-results"><strong>Импортированные результаты</strong><ul>' + student.quizResults.map(function (item) { return '<li>' + esc(item.stage === "pre" ? "Входной" : "Итоговый") + ': ' + esc(item.title) + ' — <strong>' + item.score + '/' + item.total + ' (' + item.percent + '%)</strong>, ' + new Date(item.completedAt).toLocaleDateString("ru-RU") + '</li>'; }).join("") + '</ul></div>';
+        html += '<div class="pc-imported-results"><strong>Результаты тестов</strong><ul>' + student.quizResults.map(function (item) { return '<li>' + esc(item.stage === "pre" ? "Входной" : "Итоговый") + ': ' + esc(item.title) + ' — <strong>' + item.score + '/' + item.total + ' (' + item.percent + '%)</strong>, ' + new Date(item.completedAt).toLocaleDateString("ru-RU") + '</li>'; }).join("") + '</ul></div>';
+      }
+      if (student.scenarioResults && student.scenarioResults.length) {
+        html += '<div class="pc-imported-results pc-scenario-results"><strong>Результаты ситуационных задач</strong><ul>' + student.scenarioResults.slice().sort(function (a,b) { return b.completedAt-a.completedAt; }).map(function (item) {
+          var stageLabel = item.stage === "pre" ? "Входная практика" : item.stage === "post" ? "Итоговая практика" : "Тренировка";
+          return '<li><strong>' + esc(stageLabel) + ':</strong> ' + esc(item.title) + ' — <strong>' + item.correct + '/' + item.total + ' (' + item.percent + '%)</strong>, ' + new Date(item.completedAt).toLocaleDateString("ru-RU") +
+            '<details><summary>Посмотреть последовательность решений</summary><ol>' + item.decisions.map(function (decision) { return '<li>' + esc(decision.text) + ' — ' + (decision.correct ? "верно" : "ошибка") + (decision.comment ? '<p>' + esc(decision.comment) + '</p>' : '') + '</li>'; }).join("") + '</ol></details></li>';
+        }).join("") + '</ul></div>';
       }
       html += '<div class="pc-topic-grid">';
       a.topics.forEach(function (topic) {
@@ -91,6 +104,38 @@
       reader.readAsText(file, "utf-8");
     });
   }
+  var scenarioImportButton = root.querySelector("#pc-scenario-import"), scenarioFileInput = root.querySelector("#pc-scenario-file");
+  if (scenarioImportButton && scenarioFileInput) {
+    scenarioImportButton.addEventListener("click", function () {
+      var session = current(), code = root.querySelector("#pc-scenario-student").value;
+      if (!app.isEnabled() || !session || !session.students.some(function (student) { return student.code === code; })) { setStatus("Сначала выберите занятие и код участника.", true); return; }
+      scenarioFileInput.click();
+    });
+    scenarioFileInput.addEventListener("change", function () {
+      var file = scenarioFileInput.files && scenarioFileInput.files[0];
+      if (!file || !app.isEnabled()) return;
+      if (file.size > 40000) { setStatus("Файл результата ситуации превышает 40 КБ.", true); scenarioFileInput.value = ""; return; }
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var result = core.parseScenarioResult(String(reader.result || ""));
+          var stage = root.querySelector("#pc-scenario-stage").value;
+          var code = root.querySelector("#pc-scenario-student").value;
+          var student = findStudent(code);
+          if (!student || ["pre", "post", "practice"].indexOf(stage) === -1) throw new Error("Выберите участника и этап практики.");
+          student.scenarioResults = student.scenarioResults || [];
+          var existing = student.scenarioResults.findIndex(function (item) { return item.scenarioId === result.scenarioId && item.stage === stage; });
+          if (existing >= 0 && !window.confirm("Результат этой ситуации на выбранном этапе уже есть. Заменить его новым?")) return;
+          var entry = { scenarioId: result.scenarioId, title: result.title, stage: stage, level: result.level, chain: result.chain, correct: result.correct, total: result.total, percent: result.percent, timed: result.timed, elapsedSeconds: result.elapsedSeconds, completedAt: result.completedAt, decisions: result.decisions };
+          if (existing >= 0) student.scenarioResults[existing] = entry; else student.scenarioResults.push(entry);
+          if (app.save()) { render(); setStatus("Результат ситуации импортирован для кода " + code + ". Откройте индивидуальную карточку участника ниже."); }
+        } catch (error) { setStatus(error.message || "Не удалось импортировать результат ситуации.", true); }
+        finally { scenarioFileInput.value = ""; }
+      };
+      reader.onerror = function () { setStatus("Не удалось прочитать файл результата ситуации.", true); scenarioFileInput.value = ""; };
+      reader.readAsText(file, "utf-8");
+    });
+  }
   host.addEventListener("change", function (event) {
     var el = event.target, student = el.dataset.code ? findStudent(el.dataset.code) : null;
     if (!student) return;
@@ -113,12 +158,16 @@
     report.topics.forEach(function (t) { html += "<tr><td>" + esc(t.label) + "</td><td>" + t.assessed + "</td><td>" + (t.average == null ? "—" : t.average) + "</td><td>" + t.weak + "</td><td>" + esc(t.task) + "</td></tr>"; });
     html += '</tbody></table><h2>Индивидуальная динамика</h2><table><thead><tr><th>Код</th><th>Входной тест</th><th>Итоговый тест</th><th>Динамика</th><th>Слабые темы</th><th>Достижения</th></tr></thead><tbody>';
     session.students.forEach(function (s) { var a = core.studentAnalytics(s); html += "<tr><th>" + esc(s.code) + "</th><td>" + (core.stagePercent(s, "pre") == null ? "—" : core.stagePercent(s, "pre") + "%") + "</td><td>" + (core.stagePercent(s, "post") == null ? "—" : core.stagePercent(s, "post") + "%") + "</td><td>" + (a.delta == null ? "—" : a.delta + " п.п.") + "</td><td>" + (a.weakTopics.map(function (t) { return t.label; }).map(esc).join(", ") || "—") + "</td><td>" + (a.achievements.map(esc).join(", ") || "—") + "</td></tr>"; });
+    html += '</tbody></table><h2>Результаты ситуационных задач</h2><table><thead><tr><th>Код</th><th>Ситуация</th><th>Этап</th><th>Верных решений</th><th>Дата</th></tr></thead><tbody>';
+    session.students.forEach(function (student) { (student.scenarioResults || []).forEach(function (item) {
+      html += '<tr><th>' + esc(student.code) + '</th><td>' + esc(item.title) + '</td><td>' + esc(item.stage === "pre" ? "Входная практика" : item.stage === "post" ? "Итоговая практика" : "Тренировка") + '</td><td>' + item.correct + ' / ' + item.total + ' (' + item.percent + '%)</td><td>' + new Date(item.completedAt).toLocaleDateString("ru-RU") + '</td></tr>';
+    }); });
     html += '</tbody></table><p>Учебная аналитика для обратной связи. Не является медицинской аттестацией или подтверждением профессиональной компетентности. Пустые значения не трактуются как нулевой результат.</p>';
     var printArea = root.querySelector("#pc-print-area"); printArea.innerHTML = html; document.body.classList.add("print-classroom"); window.print();
   }
   function exportAnalytics() {
     var session = current(); if (!session) return;
-    var data = { version: 1, session: { date: session.date, group: session.group, title: session.title }, summary: core.groupAnalytics(session), students: session.students.map(function (s) { return { code: s.code, preTest: core.stagePercent(s, "pre"), postTest: core.stagePercent(s, "post"), quizResults: s.quizResults || [], analytics: core.studentAnalytics(s) }; }) };
+    var data = { version: 1, session: { date: session.date, group: session.group, title: session.title }, summary: core.groupAnalytics(session), students: session.students.map(function (s) { return { code: s.code, preTest: core.stagePercent(s, "pre"), postTest: core.stagePercent(s, "post"), quizResults: s.quizResults || [], scenarioResults: s.scenarioResults || [], analytics: core.studentAnalytics(s) }; }) };
     var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })), a = document.createElement("a");
     a.href = url; a.download = "analitika-obucheniya.json"; a.click(); URL.revokeObjectURL(url);
     setStatus("Аналитика экспортирована в JSON.");
