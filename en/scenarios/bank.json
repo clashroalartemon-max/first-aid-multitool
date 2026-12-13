@@ -6989,26 +6989,26 @@
       "level": 1,
       "title": "Fainting",
       "place": "Shop · day",
-      "description": "The woman has turned pale and limp, but is breathing.",
+      "description": "The woman briefly fainted and has now regained consciousness. She is still weak and pale, but is breathing normally.",
       "thumb": "scenarios/media/s095-cover.svg",
       "start": "start",
       "scenes": {
         "start": {
           "media": "scenarios/media/s095-intro.svg",
-          "caption": "The woman has turned pale and limp, but is breathing.",
+          "caption": "The woman has regained consciousness after a brief faint, but remains weak and pale; breathing is normal.",
           "choices": [
             {
-              "text": "Lay down with legs raised, collar unbuttoned, provide air",
+              "text": "Keep her lying down, raise her legs slightly, loosen tight clothing and provide fresh air. If she becomes unresponsive again but is breathing normally, place her in the recovery position and call 112.",
               "next": "o2",
               "correct": true,
-              "comment": "Elevated legs improve blood flow to the brain, an open collar and fresh air help breathing. After waking up, a person is not allowed to stand up abruptly.",
+              "comment": "She is now conscious: after a brief faint without signs of injury, keep her lying down and raise her legs slightly. Do not let her stand up suddenly or give her a drink until consciousness and swallowing have fully recovered. If she becomes unresponsive again but is breathing normally, place her in the recovery position and call 112; if she is not breathing normally, start CPR.",
               "source": "Appendix No. 2 to Order No. 220n (fainting)"
             },
             {
               "text": "Sit him down, give him water and wait until he comes to his senses.",
               "next": "o1",
               "correct": false,
-              "comment": "In a sitting position, blood does not rush to the head as quickly as it should, and consciousness returns more slowly. Drinking in this state easily causes vomiting.",
+              "comment": "Do not sit someone up suddenly after a faint. Do not give water until consciousness and swallowing have fully recovered because of the risk of choking and aspiration. If the person remains unresponsive but is breathing, use the recovery position and call 112.",
               "source": "Appendix No. 2 to Order No. 220n (fainting)"
             },
             {
