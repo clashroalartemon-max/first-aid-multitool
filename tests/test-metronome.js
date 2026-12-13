@@ -115,11 +115,10 @@ function createRuntime() {
 
   app.start();
   assert.equal(app.elements["met-count"].textContent, "1", "first beat is immediate");
-  app.advance(beat);
-  assert.equal(app.elements["met-count"].textContent, "2");
   const stateWrites = app.textWriteCount("met-state");
   const phaseWrites = app.textWriteCount("met-phase");
   app.advance(beat);
+  assert.equal(app.elements["met-count"].textContent, "2");
   assert.equal(app.textWriteCount("met-state"), stateWrites, "live status must not announce on every beat");
   assert.equal(app.textWriteCount("met-phase"), phaseWrites, "live phase must not announce on every beat");
 
