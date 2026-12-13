@@ -2,7 +2,14 @@
   "id": "m11",
   "title": "Head, chest, abdominal and limb injuries",
   "lead": "Occlusive dressing, foreign body in a wound, immobilisation.",
-  "tags": ["injury", "bandage", "occlusive", "immobilisation", "fracture", "foreign body"],
+  "tags": [
+    "injury",
+    "bandage",
+    "occlusive",
+    "immobilisation",
+    "fracture",
+    "foreign body"
+  ],
   "sections": [
     {
       "heading": "Order of the detailed examination",
@@ -13,9 +20,9 @@
     {
       "heading": "Head injuries",
       "list": [
-        "Bleeding is stopped with direct pressure and a pressure bandage.",
+        "For bleeding from an ordinary scalp wound, use direct pressure and a pressure dressing. If there are signs of possible skull bone injury (depression, deformity, visible bone fragments) or an object is embedded in the wound, do not press directly on the injury: secure the object or dress around it.",
         "Signs of traumatic brain injury: loss of consciousness, repeated vomiting, headache, confusion, blood or clear fluid from the nose and ears, unequal pupils.",
-        "This condition requires an immediate call to the ambulance; if the casualty is unconscious — recovery position and monitoring of breathing."
+        "For signs of traumatic brain injury, call an ambulance immediately and monitor the casualty. If unconscious, maintain airway patency; if the injury makes the recovery position unsafe or impossible, keep the head tilted with the chin lifted as much as needed to maintain breathing."
       ]
     },
     {
@@ -40,10 +47,11 @@
     {
       "heading": "Limb injuries and immobilisation (subpoint 6.6)",
       "list": [
-        "Signs of a fracture: deformity, pain, swelling, inability to bear weight on the limb, movement in an unusual place.",
-        "A splint is applied fixing the two joints above and below the fracture site.",
-        "Self-immobilisation: bandage the injured leg to the healthy one with soft material between them; fix the arm in a sling or bandage it to the torso.",
-        "Do not set bone fragments; for an open fracture apply a dressing and immobilise the limb."
+        "Signs of a fracture: deformity, pain, swelling, inability to bear weight on the limb, or movement in an unusual place.",
+        "In most cases, call an ambulance and wait for the crew. Until they arrive, support the injured limb manually in a comfortable position found, keep it at rest and apply a cold pack.",
+        "If special circumstances make carrying or transport necessary, immobilise the limb: fix at least two joints, one above and one below the fracture; for a humerus or femur fracture, fix three joints. Do not straighten the limb.",
+        "For unavoidable transport, self-immobilisation may be used: the injured leg can be secured to the healthy leg with soft padding between them; the arm can be secured to the torso. Use this only when carrying is truly necessary.",
+        "For an open fracture, first control bleeding and cover the wound with a dressing; immobilise only after bleeding is controlled and only if transport requires it."
       ]
     },
     {
@@ -54,7 +62,13 @@
     }
   ],
   "sources": [
-    { "label": "subpoints 6.1, 6.5, 6.6 of point 6 of the List of Measures", "href": "alg.html#node-6.6" },
-    { "label": "point 5 of the List of Measures", "href": "alg.html#node-5" }
+    {
+      "label": "subpoints 6.1, 6.5, 6.6 of point 6 of the List of Measures",
+      "href": "alg.html#node-6.6"
+    },
+    {
+      "label": "point 5 of the List of Measures",
+      "href": "alg.html#node-5"
+    }
   ]
 }
