@@ -85,7 +85,7 @@
     try { core.normalizeState({ version: 1, sessions: [{ id: "check", date: localDate(), group: "", title: "", students: [{ code: code, scores: [null, null, null, null, null] }] }] }); }
     catch (e) { say(e.message, true); return; }
     if (session.students.some(function (s) { return s.code.toLocaleLowerCase() === code.toLocaleLowerCase(); })) { say("Такой код уже есть в занятии.", true); return; }
-    session.students.push({ code: code, scores: [null, null, null, null, null] }); input.value = ""; save(); render(); say("Код участника добавлен.");
+    session.students.push({ code: code, scores: [null, null, null, null, null], preTest: null, postTest: null, topicScores: {} }); input.value = ""; save(); render(); say("Код участника добавлен.");
   });
   sessionSelect.addEventListener("change", function () { activeId = sessionSelect.value; renderRoster(); });
   roster.addEventListener("change", function (event) {
@@ -128,5 +128,15 @@
     try { state = core.normalizeState(JSON.parse(safeGet(KEY) || '{"version":1,"sessions":[]}')); }
     catch (e) { state = core.blank(); say("Не удалось прочитать журнал. Создан пустой журнал.", true); }
   }
+  root.PP_CLASSROOM_APP = {
+    getState: function () { return state; },
+    getActive: function () { return active(); },
+    isEnabled: function () { return enabled; },
+    save: save,
+    render: function () { render(); },
+    renderRoster: renderRoster,
+    say: say,
+    setActive: function (id) { if (state.sessions.some(function (s) { return s.id === id; })) { activeId = id; render(); } }
+  };
   root.querySelector("#pc-date").value = localDate(); render();
 })();

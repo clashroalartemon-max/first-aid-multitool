@@ -1,0 +1,115 @@
+/* Teacher analytics: diagnostics, individual tasks, review intervals and lesson timer. */
+(function () {
+  "use strict";
+  var root = document.getElementById("pp-classroom"), core = window.PP_CLASSROOM_CORE;
+  if (!root || !core) return;
+  var host = root.querySelector("#pc-analytics-content"), app = window.PP_CLASSROOM_APP;
+  if (!host || !app) return;
+  var timer = { remaining: 0, running: false, deadline: 0, interval: 0 };
+  function esc(value) { return String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function current() { return app.getActive(); }
+  function setStatus(message, error) { app.say(message, error); }
+  function render() {
+    if (!app.isEnabled()) { host.innerHTML = '<p class="pc-empty">Включите журнал, чтобы пользоваться аналитикой.</p>'; return; }
+    var session = current();
+    if (!session) { host.innerHTML = '<p class="pc-empty">Создайте занятие и добавьте участников.</p>'; return; }
+    var report = core.groupAnalytics(session);
+    var html = '<div class="pc-analytics-summary"><article><span>Участников</span><strong>' + report.students + '</strong></article><article><span>Входной тест · среднее</span><strong>' + (report.preAverage == null ? "—" : report.preAverage + "%") + '</strong><small>' + report.preCount + " из " + report.students + " заполнено</small></article><article><span>Итоговый тест · среднее</span><strong>' + (report.postAverage == null ? "—" : report.postAverage + "%") + '</strong><small>' + report.postCount + " из " + report.students + " заполнено</small></article><article><span>Динамика группы</span><strong>' + (report.delta == null ? "—" : (report.delta > 0 ? "+" : "") + report.delta + " п.п.") + '</strong><small>по участникам с двумя результатами</small></article></div>';
+    html += '<div class="pc-analytics-tools"><div><h4>Слабые темы группы</h4><p class="pc-note">Количество участников, которым по теме требуется повторение (оценка 0 или 1).</p><div class="pc-topic-bars">';
+    report.topics.forEach(function (topic) {
+      var pct = report.students ? Math.round(topic.weak / report.students * 100) : 0;
+      html += '<div class="pc-topic-bar"><div><strong>' + esc(topic.label) + '</strong><span>' + topic.weak + " / " + report.students + " · оценено: " + topic.assessed + '</span></div><div class="pc-track"><i style="width:' + pct + '%"></i></div></div>';
+    });
+    html += '</div></div><div><h4>Контрольное занятие</h4><p class="pc-note">Таймер для организации учебного этапа. Он не измеряет время оказания реальной помощи.</p><label class="pc-field" for="pc-timer-preset">Лимит времени<select id="pc-timer-preset"><option value="600">10 минут</option><option value="900" selected>15 минут</option><option value="1200">20 минут</option><option value="1800">30 минут</option></select></label><div class="pc-timer" id="pc-timer-display" aria-live="off">15:00</div><div class="pc-actions"><button class="btn" type="button" id="pc-timer-start">Старт</button><button class="btn secondary" type="button" id="pc-timer-pause">Пауза</button><button class="btn ghost" type="button" id="pc-timer-reset">Сброс</button></div><p class="pc-note" id="pc-timer-status" role="status" aria-live="polite">Готов к запуску.</p></div></div>';
+    html += '<div class="pc-actions"><button class="btn" type="button" id="pc-analytics-print">Отчёт группы / PDF</button><button class="btn secondary" type="button" id="pc-analytics-csv">Экспорт аналитики CSV</button></div>';
+    html += '<h4>Индивидуальные карточки прогресса</h4><p class="pc-note">Динамика считается в процентных пунктах. Тематические отметки планируют повторение: оценка 0 — через 1 день, 1 — через 3 дня, 2 — через 7 дней.</p>';
+    session.students.forEach(function (student) {
+      var a = core.studentAnalytics(student);
+      html += '<article class="pc-student-card"><div class="pc-student-head"><div><strong>' + esc(student.code) + '</strong><span>Прогресс по темам: ' + a.completion + '%</span></div><span class="pc-delta">' + (a.delta == null ? "Нет сравнения" : (a.delta > 0 ? "+" : "") + a.delta + " п.п.") + '</span></div>';
+      html += '<div class="pc-test-fields"><label class="pc-field">Входной тест, %<input type="number" min="0" max="100" step="1" value="' + (student.preTest == null ? "" : student.preTest) + '" data-code="' + esc(student.code) + '" data-field="preTest" placeholder="0–100"></label><label class="pc-field">Итоговый тест, %<input type="number" min="0" max="100" step="1" value="' + (student.postTest == null ? "" : student.postTest) + '" data-code="' + esc(student.code) + '" data-field="postTest" placeholder="0–100"></label></div>';
+      html += '<div class="pc-topic-grid">';
+      a.topics.forEach(function (topic) {
+        html += '<label class="pc-field">' + esc(topic.label) + '<select data-code="' + esc(student.code) + '" data-topic="' + topic.id + '" aria-label="' + esc(student.code + ": " + topic.label) + '"><option value=""' + (topic.score == null ? " selected" : "") + '>Не оценено</option><option value="0"' + (topic.score === 0 ? " selected" : "") + '>0 · повторить</option><option value="1"' + (topic.score === 1 ? " selected" : "") + '>1 · с подсказкой</option><option value="2"' + (topic.score === 2 ? " selected" : "") + '>2 · самостоятельно</option></select></label>';
+      });
+      html += '</div><div class="pc-student-bottom"><div><strong>Персональные задания</strong>';
+      if (!a.weakTopics.length) html += '<p class="pc-note">Слабые темы пока не отмечены. Заполните тематические оценки.</p>';
+      else html += '<ul>' + a.weakTopics.map(function (t) { return '<li><strong>' + esc(t.label) + ':</strong> ' + esc(t.task) + '</li>'; }).join("") + '</ul>';
+      html += '</div><div><strong>Повторение и достижения</strong>';
+      if (a.dueTopics.length) html += '<p class="pc-note">Пора повторить: ' + a.dueTopics.map(function (t) { return esc(t.label); }).join(", ") + '.</p>';
+      else html += '<p class="pc-note">Просроченных повторений пока нет.</p>';
+      if (a.achievements.length) html += '<ul class="pc-achievements">' + a.achievements.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+      else html += '<p class="pc-note">Достижения появятся после заполнения результатов.</p>';
+      html += '</div></div></article>';
+    });
+    if (!session.students.length) html += '<p class="pc-empty">Добавьте участников, чтобы сформировать индивидуальные карточки.</p>';
+    host.innerHTML = html;
+    resetTimerDisplay();
+  }
+  function findStudent(code) { var s = current(); return s && s.students.find(function (x) { return x.code === code; }); }
+  function saveChange(message) { if (app.save()) { render(); setStatus(message || "Аналитика сохранена локально."); } }
+  host.addEventListener("change", function (event) {
+    var el = event.target, student = el.dataset.code ? findStudent(el.dataset.code) : null;
+    if (!student) return;
+    if (el.dataset.field === "preTest" || el.dataset.field === "postTest") {
+      var value = el.value === "" ? null : Number(el.value);
+      if (value !== null && (!Number.isInteger(value) || value < 0 || value > 100)) { setStatus("Введите целое число от 0 до 100.", true); return; }
+      student[el.dataset.field] = value; saveChange("Результат тестирования сохранён.");
+    } else if (el.dataset.topic) {
+      var score = el.value === "" ? null : Number(el.value), topicId = el.dataset.topic;
+      if (score === null) delete student.topicScores[topicId];
+      else student.topicScores[topicId] = { score: score, reviewedAt: today() };
+      saveChange("Тематическая оценка и график повторения обновлены.");
+    }
+  });
+  function renderReport() {
+    var session = current(); if (!session) return;
+    var report = core.groupAnalytics(session);
+    var html = '<h1>Отчёт об учебном прогрессе</h1><p>' + esc(session.date) + " · " + esc(session.group) + " · " + esc(session.title) + "</p><p>Участников: " + report.students + ". Входной тест: " + (report.preAverage == null ? "нет данных" : report.preAverage + "%") + ". Итоговый тест: " + (report.postAverage == null ? "нет данных" : report.postAverage + "%") + ". Средняя динамика: " + (report.delta == null ? "нет данных" : report.delta + " п.п.") + ".</p>";
+    html += '<h2>Пробелы по темам</h2><table><thead><tr><th>Тема</th><th>Оценено</th><th>Средний уровень</th><th>Нужно повторить</th><th>Рекомендованная работа</th></tr></thead><tbody>';
+    report.topics.forEach(function (t) { html += "<tr><td>" + esc(t.label) + "</td><td>" + t.assessed + "</td><td>" + (t.average == null ? "—" : t.average) + "</td><td>" + t.weak + "</td><td>" + esc(t.task) + "</td></tr>"; });
+    html += '</tbody></table><h2>Индивидуальная динамика</h2><table><thead><tr><th>Код</th><th>Входной тест</th><th>Итоговый тест</th><th>Динамика</th><th>Слабые темы</th><th>Достижения</th></tr></thead><tbody>';
+    session.students.forEach(function (s) { var a = core.studentAnalytics(s); html += "<tr><th>" + esc(s.code) + "</th><td>" + (s.preTest == null ? "—" : s.preTest + "%") + "</td><td>" + (s.postTest == null ? "—" : s.postTest + "%") + "</td><td>" + (a.delta == null ? "—" : a.delta + " п.п.") + "</td><td>" + (a.weakTopics.map(function (t) { return t.label; }).map(esc).join(", ") || "—") + "</td><td>" + (a.achievements.map(esc).join(", ") || "—") + "</td></tr>"; });
+    html += '</tbody></table><p>Учебная аналитика для обратной связи. Не является медицинской аттестацией или подтверждением профессиональной компетентности. Пустые значения не трактуются как нулевой результат.</p>';
+    var printArea = root.querySelector("#pc-print-area"); printArea.innerHTML = html; document.body.classList.add("print-classroom"); window.print();
+  }
+  function exportAnalytics() {
+    var session = current(); if (!session) return;
+    var data = { version: 1, session: { date: session.date, group: session.group, title: session.title }, summary: core.groupAnalytics(session), students: session.students.map(function (s) { return { code: s.code, preTest: s.preTest, postTest: s.postTest, analytics: core.studentAnalytics(s) }; }) };
+    var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })), a = document.createElement("a");
+    a.href = url; a.download = "analitika-obucheniya.json"; a.click(); URL.revokeObjectURL(url);
+    setStatus("Аналитика экспортирована в JSON.");
+  }
+  function resetTimerDisplay() {
+    var display = host.querySelector("#pc-timer-display"); if (!display) return;
+    var seconds = Math.max(0, Math.ceil(timer.remaining / 1000));
+    display.textContent = String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
+  }
+  function stopTimer() { if (timer.interval) window.clearInterval(timer.interval); timer.interval = 0; timer.running = false; }
+  function tick() {
+    timer.remaining = Math.max(0, timer.deadline - Date.now()); resetTimerDisplay();
+    if (timer.remaining <= 0) { stopTimer(); var label = host.querySelector("#pc-timer-status"); if (label) label.textContent = "Время этапа завершено. Перейдите к разбору."; }
+  }
+  host.addEventListener("click", function (event) {
+    var id = event.target.id;
+    if (id === "pc-analytics-print") renderReport();
+    if (id === "pc-analytics-csv") { var s = app.getState(); var csv = core.exportCSV({ version: 1, sessions: [current()] }); var url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })), a = document.createElement("a"); a.href = url; a.download = "analitika-obucheniya.csv"; a.click(); URL.revokeObjectURL(url); setStatus("CSV с аналитикой экспортирован."); }
+    if (id === "pc-timer-start" && !timer.running) {
+      if (!timer.remaining) timer.remaining = Number(host.querySelector("#pc-timer-preset").value) * 1000;
+      timer.deadline = Date.now() + timer.remaining; timer.running = true; timer.interval = window.setInterval(tick, 250);
+      host.querySelector("#pc-timer-status").textContent = "Контрольный этап идёт.";
+    }
+    if (id === "pc-timer-pause" && timer.running) { tick(); stopTimer(); host.querySelector("#pc-timer-status").textContent = "Таймер на паузе."; }
+    if (id === "pc-timer-reset") { stopTimer(); timer.remaining = Number(host.querySelector("#pc-timer-preset").value) * 1000; resetTimerDisplay(); host.querySelector("#pc-timer-status").textContent = "Таймер сброшен."; }
+  });
+  host.addEventListener("change", function (event) {
+    if (event.target.id === "pc-timer-preset" && !timer.running) { timer.remaining = Number(event.target.value) * 1000; resetTimerDisplay(); }
+  });
+  window.addEventListener("afterprint", function () { document.body.classList.remove("print-classroom"); });
+  var originalRender = app.render;
+  app.render = function () { originalRender(); render(); };
+  var originalRoster = app.renderRoster;
+  app.renderRoster = function () { originalRoster(); render(); };
+  root.addEventListener("change", function (event) { if (event.target.id === "pc-session") render(); });
+  render();
+})();
