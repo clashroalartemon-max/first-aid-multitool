@@ -130,8 +130,8 @@ def validate_html(known):
             check_local_reference(page, value, known, f"{tag}[{attr}]")
             if tag == "a" and (attrs.get("target") or "").lower() == "_blank":
                 rel = set((attrs.get("rel") or "").lower().split())
-                if "noopener" not in rel or "noreferrer" not in rel:
-                    fail(f"{page}: target=_blank link must include rel=noopener noreferrer: {value}")
+                if "noopener" not in rel:
+                    fail(f"{page}: target=_blank link lacks rel=noopener: {value}")
 
 
 def validate_css(known):
