@@ -5,6 +5,13 @@
   var KEY = "pp-progress-v1";
   var CONSENT = "pp-progress-consent";
   var MAX_HISTORY = 60;
+  var TEST_FILES = [
+    "test-01-obiazannosti.json",
+    "test-02-algoritm.json",
+    "test-03-slr-and.json",
+    "test-04-krovotecheniya.json",
+    "test-05-situacii.json"
+  ];
 
   var LEVELS = [
     { min: 0, name: "Новичок" },
@@ -82,7 +89,7 @@
       var tests = {};
       if (d.tests && typeof d.tests === "object" && !Array.isArray(d.tests)) {
         Object.keys(d.tests).slice(0, 100).forEach(function (key) {
-          if (!key || key.length > 100 || key === "__proto__" || key === "constructor" || key === "prototype") return;
+          if (TEST_FILES.indexOf(key) === -1) return;
           var value = d.tests[key];
           if (typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 100) tests[key] = value;
         });
@@ -216,7 +223,7 @@
     var total = safeCount(d.total, 1000);
     var score = safeCount(d.score, total);
     var file = typeof d.file === "string" ? d.file.trim().slice(0, 100) : "";
-    if (!total || !file || score > total) return;
+    if (!total || TEST_FILES.indexOf(file) === -1 || score > total) return;
     var pct = Math.round((score / total) * 100);
     var firstAttempt = !Object.prototype.hasOwnProperty.call(state.tests, file);
     var prev = state.tests[file] || 0;
