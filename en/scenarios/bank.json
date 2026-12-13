@@ -3873,10 +3873,10 @@
               "source": "Appendix No. 2 to Order No. 220n (resuscitation)"
             },
             {
-              "text": "Continue compressions until transferred to the team and then act according to their instructions",
+              "text": "Continue compressions until the crew takes over; stop earlier only if signs of life return, the scene becomes unsafe or you are physically unable to continue",
               "next": "o2",
               "correct": true,
-              "comment": "The reasons for stopping resuscitation are determined by the team: the rescuer does not have the authority to decide this himself. Compression is continued before transfer to preserve the chance.",
+              "comment": "In this scenario the ambulance crew has arrived, so continue CPR until they take over and give instructions. Stop earlier if signs of life return, the scene becomes unsafe or you are physically unable to continue.",
               "source": "Appendix No. 2 to Order No. 220n (resuscitation)"
             },
             {
