@@ -165,6 +165,7 @@
   /* ---------- Таймер жгута ---------- */
 
   var tqStart = null;
+  var tqStartTick = null;
   var tqTimer = null;
   var tqClock = document.getElementById("tq-clock");
   var tqNote = document.getElementById("tq-note");
@@ -189,7 +190,11 @@
       );
       return;
     }
-    var sec = Math.floor((Date.now() - tqStart) / 1000);
+    // performance.now() is monotonic: system clock changes must not distort elapsed time.
+    var elapsedMs = tqStartTick !== null && window.performance && typeof performance.now === "function"
+      ? performance.now() - tqStartTick
+      : Date.now() - tqStart;
+    var sec = Math.max(0, Math.floor(elapsedMs / 1000));
     var m = Math.floor(sec / 60);
     var s = sec % 60;
     tqClock.textContent = two(m) + ":" + two(s);
@@ -213,6 +218,7 @@
 
   function startTq() {
     tqStart = Date.now();
+    tqStartTick = window.performance && typeof performance.now === "function" ? performance.now() : null;
     if (tqPanel) tqPanel.classList.add("is-running");
     if (tqTimer) window.clearInterval(tqTimer);
     tqTimer = window.setInterval(renderTq, 1000);
@@ -221,6 +227,7 @@
 
   function resetTq() {
     tqStart = null;
+    tqStartTick = null;
     if (tqTimer) window.clearInterval(tqTimer);
     tqTimer = null;
     if (tqPanel) tqPanel.classList.remove("is-running");
