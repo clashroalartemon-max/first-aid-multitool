@@ -219,6 +219,7 @@
           <form id="pc-student-form" class="pc-fields" style="margin-top:12px"><label class="pc-field" for="pc-student-code">Анонимный код участника<input id="pc-student-code" maxlength="24" required placeholder="Например, К-01" autocomplete="off"></label><div class="pc-field" style="justify-content:end"><button class="btn" type="submit">Добавить код</button></div></form>
           <p class="pc-note">Шкала: 0 — не выполнено; 1 — частично / с подсказкой; 2 — выполнено по критерию. Пустое значение означает «не оценено». Это учебная рубрика, не медицинская аттестация.</p>
           <div id="pc-roster"></div>
+          <section id="pc-analytics" class="pc-analytics" aria-labelledby="pc-analytics-title"><h3 id="pc-analytics-title">Аналитика обучения и повторение</h3><p class="pc-note">Введите результаты входного и итогового тестов в процентах. Тематические отметки — 0 (нужно повторить), 1 (с подсказкой), 2 (самостоятельно). Не вводите персональные данные.</p><div id="pc-analytics-content"></div></section>
           <div class="pc-actions">
             <button class="btn" type="button" id="pc-export-csv" data-requires-consent>Экспорт CSV</button><button class="btn secondary" type="button" id="pc-export-json" data-requires-consent>Резервная копия JSON</button>
             <button class="btn secondary" type="button" id="pc-import-json" data-requires-consent>Импорт копии</button><button class="btn secondary" type="button" id="pc-print" data-requires-consent>Печать листа</button>
@@ -278,6 +279,7 @@
 <script src="js/pwa.js?v=9.23"></script>
 <script src="js/teachers.js?v=9.23"></script>
 <script src="js/classroom-core.js?v=1.0"></script>
-<script src="js/classroom.js?v=1.0"></script>
+<script src="js/classroom.js?v=1.1"></script>
+<script src="js/classroom-analytics.js?v=1.0"></script>
 </body>
 </html>
