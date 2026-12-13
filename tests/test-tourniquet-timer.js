@@ -26,6 +26,7 @@ function runtime(storageValues) {
         className: "",
         style: {},
         attrs: {},
+        handlers: callbacks,
         classList: {
           add(name) { this[name] = true; },
           remove(name) { delete this[name]; },
@@ -78,8 +79,8 @@ function runtime(storageValues) {
     values, writes, intervals, elements, document,
     advance(ms) { now += ms; },
     tick() { for (const timer of Array.from(intervals.values())) timer.fn(); },
-    start() { element("tq-start").click(); },
-    reset() { element("tq-reset").click(); }
+    start() { (element("tq-start").handlers.click || []).forEach(fn => fn({ type: "click" })); },
+    reset() { (element("tq-reset").handlers.click || []).forEach(fn => fn({ type: "click" })); }
   };
 }
 
