@@ -173,9 +173,44 @@
 
   /* ---------- Таймер жгута ---------- */
 
+  // Keep the applied-at timestamp locally so a reload or tab suspension
+  // cannot silently reset the elapsed-time display.
+  var TQ_STORAGE_KEY = "pp-tourniquet-start-v1";
   var tqStart = null;
   var tqTimer = null;
   var tqClock = document.getElementById("tq-clock");
+
+  function readTqStart() {
+    try {
+      var raw = window.localStorage.getItem(TQ_STORAGE_KEY);
+      if (raw === null) return null;
+      var value = Number(raw);
+      if (!Number.isFinite(value) || value <= 0 || value > Date.now() + 60000) {
+        window.localStorage.removeItem(TQ_STORAGE_KEY);
+        return null;
+      }
+      return value;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function storeTqStart(value) {
+    try {
+      window.localStorage.setItem(TQ_STORAGE_KEY, String(value));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function clearStoredTqStart() {
+    try {
+      window.localStorage.removeItem(TQ_STORAGE_KEY);
+    } catch (e) {
+      // The visible timer can still be reset if browser storage is unavailable.
+    }
+  }
   var tqNote = document.getElementById("tq-note");
   var tqPanel = document.getElementById("tq-panel");
   var tqStatus = document.getElementById("tq-status-text");
@@ -222,6 +257,7 @@
 
   function startTq() {
     tqStart = Date.now();
+    storeTqStart(tqStart);
     if (tqPanel) tqPanel.classList.add("is-running");
     if (tqTimer) window.clearInterval(tqTimer);
     tqTimer = window.setInterval(renderTq, 1000);
@@ -230,11 +266,22 @@
 
   function resetTq() {
     tqStart = null;
+    clearStoredTqStart();
     if (tqTimer) window.clearInterval(tqTimer);
     tqTimer = null;
     if (tqPanel) tqPanel.classList.remove("is-running");
     renderTq();
   }
+
+  // Restore an active timer after reload. The display is based on the
+  // timestamp, not interval tick count, so background throttling is harmless.
+  tqStart = readTqStart();
+  if (tqStart) {
+    if (tqPanel) tqPanel.classList.add("is-running");
+    if (tqStartBtn) tqStartBtn.textContent = L("Отметить заново", "Mark again", "重新标记");
+    tqTimer = window.setInterval(renderTq, 1000);
+  }
+  document.addEventListener("visibilitychange", renderTq);
 
   if (tqStartBtn)
     tqStartBtn.addEventListener("click", function () {
