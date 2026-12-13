@@ -51,7 +51,7 @@
         '<article class="test-card">' +
         "<h3>" + PP.escapeHtml(t.title) + "</h3>" +
         '<div class="meta">' + PP.escapeHtml(t.description || "") + "</div>" +
-        '<div class="meta">Вопросов: ' + (t.count || "—") + "</div>" +
+        '<div class="meta">Вопросов: ' + PP.escapeHtml(t.count == null ? "—" : t.count) + "</div>" +
         '<button class="btn" type="button" data-test="' + PP.escapeHtml(t.file) + '">Начать</button>' +
         "</article>";
     });
@@ -110,6 +110,10 @@
   }
 
   function start(file) {
+    if (!Object.prototype.hasOwnProperty.call(RECO, file)) {
+      PP.renderError(listEl, new Error("Недопустимый файл теста."));
+      return;
+    }
     PP.loadJson("tests/" + file)
       .then(function (test) {
         test.questions = test.questions.map(prepareQuestion);
