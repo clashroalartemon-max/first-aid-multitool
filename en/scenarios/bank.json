@@ -4629,10 +4629,10 @@
               "source": "Appendix No. 2 to Order No. 220n (injuries)"
             },
             {
-              "text": "Do not straighten the leg: fix it in the position in which it is, through two joints, and call an ambulance",
+              "text": "Do not straighten or move the leg; support it in the position found and call an ambulance",
               "next": "o2",
               "correct": true,
-              "comment": "Immobilization prevents movement of fragments. The splint is placed over clothing, covering the knee and ankle joints; the leg is not straightened.",
+              "comment": "Do not try to straighten a suspected fracture. In the usual situation, call an ambulance and support the injured leg manually in the position found; apply a splint if special circumstances require carrying or transport.",
               "source": "Appendix No. 2 to Order No. 220n (injuries)"
             },
             {
@@ -4719,10 +4719,10 @@
               "source": "Appendix No. 2 to Order No. 220n (injuries)"
             },
             {
-              "text": "Do not move the leg: fix the thigh together with the other leg and pelvis, call an ambulance",
+              "text": "Do not straighten or move the leg; leave it in the position found, call an ambulance and monitor the casualty",
               "next": "o2",
               "correct": true,
-              "comment": "Fixation of both limbs and the pelvis reduces displacement, blood loss and pain. The victim is not lifted or shifted unless necessary.",
+              "comment": "If a femur fracture is suspected, do not try to correct the leg position or move the casualty yourself. Call an ambulance, support the limb in the position found and monitor the casualty; immobilization is needed if transport is unavoidable.",
               "source": "Appendix No. 2 to Order No. 220n (injuries)"
             },
             {
@@ -5162,10 +5162,10 @@
           "caption": "The teenager fell off his bicycle, his forearm was deformed and there was an abrasion.",
           "choices": [
             {
-              "text": "Apply a splint from the base of the hand to the elbow and suspend the arm",
+              "text": "Support the forearm in the position found, do not straighten it, call an ambulance; splint only if transport is unavoidable",
               "next": "o1",
               "correct": true,
-              "comment": "When a forearm is fractured, two joints are fixed - the wrist and the elbow. The splint, covering the arm from the hand to the elbow, eliminates the movement of fragments.",
+              "comment": "In the usual situation, call an ambulance and support the arm manually in a comfortable position. Do not try to straighten it. If carrying is unavoidable, immobilize both the wrist and elbow joints.",
               "source": "Appendix No. 2 to Order No. 220n (injuries)"
             },
             {
