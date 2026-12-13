@@ -111,7 +111,7 @@
       // Stop the cadence timer during the breathing pause. The old interval
       // kept firing (and being ignored) throughout this phase.
       if (metTimer) {
-        window.clearInterval(metTimer);
+        window.clearTimeout(metTimer);
         metTimer = null;
       }
       if (breathTimer) window.clearTimeout(breathTimer);
