@@ -25,8 +25,11 @@
 @media print{
  body.print-classroom>*{display:none!important}
  body.print-classroom #main{display:block!important;position:static!important}
- body.print-classroom #main>*{display:none!important}
- body.print-classroom #main #pc-print-area{display:block!important;padding:0!important;margin:0!important}
+ body.print-classroom #main>.container{display:block!important}
+ body.print-classroom #main>.container>*{display:none!important}
+ body.print-classroom #main>.container>#pp-classroom{display:block!important}
+ body.print-classroom #pp-classroom>*{display:none!important}
+ body.print-classroom #pp-classroom>#pc-print-area{display:block!important;padding:0!important;margin:0!important}
  body.print-classroom #pc-print-area table{width:100%;border-collapse:collapse;font-size:9pt}
  body.print-classroom #pc-print-area th,body.print-classroom #pc-print-area td{border:1px solid #777;padding:5px;text-align:left}
  body.print-classroom #pc-print-area h1{font-size:18pt}
