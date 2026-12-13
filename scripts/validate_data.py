@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -37,6 +38,31 @@ def safe_repo_file(relative: str, owner: str) -> Path | None:
         return None
     return candidate
 
+
+# Verify the offline precache manifest includes existing assets and critical page dependencies.
+sw_path = ROOT / "sw.js"
+if sw_path.is_file():
+    sw_text = sw_path.read_text(encoding="utf-8-sig")
+    match = re.search(r"var CORE = \\[(.*?)\\];", sw_text, re.S)
+    if not match:
+        fail("sw.js: CORE precache list was not found")
+    else:
+        core_assets = set(re.findall(r"""["'](\\./[^"']+)["']""", match.group(1)))
+        required_assets = {
+            "./js/alg.js", "./js/faq.js", "./js/feedback.js", "./js/glossary.js",
+            "./js/method.js", "./js/npa.js", "./js/progress-page.js",
+            "./js/scenarios.js", "./js/search.js", "./js/teachers.js",
+            "./js/tests.js", "./js/tools.js",
+            "./data/npa-220n.json", "./data/npa-323.json", "./data/npa-police.json",
+            "./tests/test-01-obiazannosti.json", "./tests/test-02-algoritm.json",
+            "./tests/test-03-slr-and.json", "./tests/test-04-krovotecheniya.json",
+            "./tests/test-05-situacii.json",
+        }
+        missing_required = sorted(required_assets - core_assets)
+        if missing_required:
+            fail("sw.js: required offline assets missing from CORE: " + ", ".join(missing_required))
+        for asset in sorted(core_assets):
+            safe_repo_file(asset.removeprefix("./"), "sw.js CORE")
 
 # Parse every tracked JSON data file (skip generated translation bundles in js/).
 for path in sorted(ROOT.rglob("*.json")):
