@@ -159,10 +159,47 @@ def validate_tests(prefix):
                 fail(f"{prefix or 'ru'} {filename} q{number}: unknown question type {kind}")
 
 
+
+def validate_test_localization():
+    """Keep translated quizzes structurally aligned without requiring identical option order."""
+    reference = None
+    for prefix in LANGS:
+        base = ROOT / prefix / "tests" if prefix else ROOT / "tests"
+        index = load_json(base / "index.json")
+        if not isinstance(index, dict) or not isinstance(index.get("tests"), list):
+            fail(f"{prefix or 'ru'} tests: invalid localization index")
+            continue
+        entries = index["tests"]
+        filenames = [entry.get("file") for entry in entries if isinstance(entry, dict)]
+        if len(filenames) != len(entries) or len(filenames) != len(set(filenames)):
+            fail(f"{prefix or 'ru'} tests: invalid or duplicate test entries")
+        if reference is None:
+            reference = filenames
+        elif filenames != reference:
+            fail(f"{prefix or 'ru'} tests: test order/files differ from Russian catalog")
+        signatures = []
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            filename = entry.get("file")
+            if not isinstance(filename, str) or Path(filename).name != filename:
+                continue
+            data = load_json(base / filename)
+            if not isinstance(data, dict) or not isinstance(data.get("questions"), list):
+                continue
+            questions = data["questions"]
+            signatures.append((filename, [(q.get("id"), q.get("type")) for q in questions if isinstance(q, dict)]))
+        if prefix == "":
+            reference_signatures = signatures
+        elif "reference_signatures" in locals() and signatures != reference_signatures:
+            fail(f"{prefix or 'ru'} tests: question IDs/types/order differ from Russian catalog")
+
+
 ERRORS = []
 for language in LANGS:
     validate_scenarios(language)
     validate_tests(language)
+validate_test_localization()
 
 if ERRORS:
     print(f"Content validation failed: {len(ERRORS)} error(s)")
