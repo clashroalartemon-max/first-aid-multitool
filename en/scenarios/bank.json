@@ -7376,10 +7376,10 @@
           "caption": "The swimmer dived and did not resurface for more than a minute.",
           "choices": [
             {
-              "text": "Call rescuers and an ambulance, mark the place, use available means",
+              "text": "Call rescuers and emergency services, mark the last-seen location, throw a flotation aid or extend a rope from shore; do not enter the water without training",
               "next": "o2",
               "correct": true,
-              "comment": "Water rescue requires skill and insurance. Before rescuers arrive, call for help, mark the area, and use a board, rope, or boat.",
+              "comment": "Do not put yourself at risk or enter the water without specific training and safety equipment. Call rescuers and emergency services, mark the last-seen location, and use a lifebuoy, rope or long object from the shore.",
               "source": "Appendix No. 2 to Order No. 220n (drowning)"
             },
             {
