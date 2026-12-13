@@ -35,6 +35,9 @@ class PageParser(HTMLParser):
         self.duplicate_ids = set()
         self.has_lang = False
         self.has_viewport = False
+        self.csp = ""
+        self.inline_handlers = []
+        self.javascript_urls = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -42,6 +45,14 @@ class PageParser(HTMLParser):
             self.has_lang = bool(attrs.get("lang", "").strip())
         if tag == "meta" and (attrs.get("name") or "").lower() == "viewport":
             self.has_viewport = True
+        if tag == "meta" and (attrs.get("http-equiv") or "").lower() == "content-security-policy":
+            self.csp = attrs.get("content", "")
+        for name, value in attrs.items():
+            if name.lower().startswith("on") and len(name) > 2:
+                self.inline_handlers.append(name)
+            if name.lower() in {"href", "src", "action", "formaction"} and isinstance(value, str):
+                if value.lstrip().lower().startswith("javascript:"):
+                    self.javascript_urls.append(value)
 
         element_id = attrs.get("id")
         if element_id:
@@ -90,6 +101,29 @@ def validate_html(known):
             fail(f"{page}: missing lang attribute on html element")
         if not parser.has_viewport:
             fail(f"{page}: missing responsive viewport meta")
+        if not parser.csp:
+            fail(f"{page}: missing Content-Security-Policy meta")
+        else:
+            directives = {}
+            for directive in parser.csp.split(";"):
+                parts = directive.strip().split()
+                if parts:
+                    directives[parts[0].lower()] = [part.lower() for part in parts[1:]]
+            required = {
+                "default-src": {"'self'"},
+                "script-src": {"'self'"},
+                "object-src": {"'none'"},
+                "base-uri": {"'none'"},
+            }
+            for name, values in required.items():
+                if not values.issubset(set(directives.get(name, []))):
+                    fail(f"{page}: CSP directive {name} must include {', '.join(sorted(values))}")
+            if "'unsafe-inline'" in directives.get("script-src", []):
+                fail(f"{page}: CSP script-src must not allow unsafe-inline")
+        for handler in parser.inline_handlers:
+            fail(f"{page}: inline event handler {handler} is blocked by the site's CSP")
+        for value in parser.javascript_urls:
+            fail(f"{page}: unsafe javascript: URL '{value[:80]}'")
         for tag, attr, value, attrs in parser.refs:
             check_local_reference(page, value, known, f"{tag}[{attr}]")
             if tag == "a" and (attrs.get("target") or "").lower() == "_blank":
