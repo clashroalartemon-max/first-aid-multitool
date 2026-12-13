@@ -1829,6 +1829,29 @@
       if (e.target.closest("[data-style-close]") || e.target === styleModal) { closeStylePanel(); return; }
     });
 
+    // Keep keyboard focus inside the modal while aria-modal is active.
+    styleModal.addEventListener("keydown", function (e) {
+      if (e.key !== "Tab" || styleModal.hidden) return;
+      var focusable = Array.prototype.slice.call(styleModal.querySelectorAll(
+        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+      )).filter(function (el) {
+        return el.offsetParent !== null;
+      });
+      if (!focusable.length) {
+        e.preventDefault();
+        return;
+      }
+      var first = focusable[0];
+      var last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
+
     var color = styleModal.querySelector("#pp-accent-input");
     color.addEventListener("input", function () { setAccent(color.value); });
     color.addEventListener("change", function () { setAccent(color.value); });
