@@ -30,6 +30,13 @@ on:
       - "zh/tests/**"
       - "tools/validate_content.py"
       - "js/**"
+      - "tools/validate_site.py"
+      - "manifest.webmanifest"
+      - "zh/data/**"
+      - "en/data/**"
+      - "data/**"
+      - "css/**"
+      - "*.html"
       - "sw.js"
       - ".github/workflows/validate-content.yml"
 
