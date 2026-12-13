@@ -55,7 +55,7 @@
       if (!sel) return;
       sel.innerHTML = tests.map(function (test) {
         return '<option value="' + esc(test.file) + '">' + esc(test.title) + " · " +
-          (test.count || "?") + countSuffix() + "</option>";
+          esc(test.count == null ? "?" : test.count) + countSuffix() + "</option>";
       }).join("");
     })
     .catch(function () {});
