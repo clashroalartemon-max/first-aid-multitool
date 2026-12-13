@@ -7618,10 +7618,10 @@
           "caption": "After the crash, the passenger is unresponsive but breathing. A spinal injury is possible. The driver has severe forearm bleeding.",
           "choices": [
             {
-              "text": "Do not move the passenger unless necessary. Keep the head and neck in the position found, monitor breathing and maintain the airway. If vomiting or an airway emergency makes this impossible, carefully roll the whole body onto the side with helpers, keeping the body aligned.",
+              "text": "Do not move the passenger unless necessary. Stabilise the head and neck, and check and monitor breathing. If the airway must be opened, carefully use the head-tilt/chin-lift method under clause 4.2 while minimising neck movement; if vomiting or aspiration threatens, roll the whole body onto the side with helpers, keeping it aligned.",
               "next": "e3-o1",
               "correct": true,
-              "comment": "A spinal injury is possible after a road crash. Do not automatically turn the person: keep the head and neck in the position found, monitor breathing and maintain the airway. If vomiting or another threat makes it impossible to protect the airway, ask helpers to carefully roll the whole body as one unit, keeping the head, neck and torso aligned.",
+              "comment": "A spinal injury is possible after a road crash. Do not automatically turn the person: stabilise the head and neck and monitor breathing. If the airway must be opened, follow clause 4.2 of Order No. 220n while minimising neck movement. If vomiting or aspiration threatens, ask helpers to roll the whole body as one unit, keeping the head, neck and torso aligned.",
               "source": "Order No. 220n, Appendix No. 2, clauses 4.2 and 8; ERC Guidelines 2025"
             },
             {
@@ -7681,10 +7681,10 @@
           "caption": "The driver's bleeding has been stopped. The passenger is breathing, but wheezing is heard; a neck injury is possible.",
           "choices": [
             {
-              "text": "Keep the head and neck in a neutral position and maintain the airway. If vomiting or another airway threat makes this impossible, roll the whole body as one unit with helpers, keeping it aligned.",
+              "text": "Stabilise the head and neck and maintain the airway while minimising neck movement. If vomiting or aspiration threatens, roll the whole body onto the side with helpers, keeping it aligned.",
               "next": "e4-o1",
               "correct": true,
-              "comment": "After a road crash, do not turn only the head or torso. Stabilise the head and neck and maintain the airway. If vomiting or another threat makes airway protection impossible, ask helpers to roll the whole body as one unit, keeping the head, neck and torso aligned.",
+              "comment": "After a road crash, do not turn only the head or torso. Stabilise the head and neck and maintain the airway under the clause 4.2 approach while minimising neck movement. If vomiting or another threat makes airway protection impossible, ask helpers to roll the whole body as one unit, keeping the head, neck and torso aligned.",
               "source": "Order No. 220n, Appendix No. 2, clauses 4.2 and 8; ERC Guidelines 2025"
             },
             {
