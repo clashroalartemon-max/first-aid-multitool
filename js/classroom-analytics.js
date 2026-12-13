@@ -5,7 +5,7 @@
   if (!root || !core) return;
   var host = root.querySelector("#pc-analytics-content"), app = window.PP_CLASSROOM_APP;
   if (!host || !app) return;
-  var timer = { remaining: 0, running: false, deadline: 0, interval: 0 };
+  var timer = { remaining: 900000, running: false, deadline: 0, interval: 0 };
   function esc(value) { return String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
   function today() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function current() { return app.getActive(); }
@@ -110,6 +110,6 @@
   app.render = function () { originalRender(); render(); };
   var originalRoster = app.renderRoster;
   app.renderRoster = function () { originalRoster(); render(); };
-  root.addEventListener("change", function (event) { if (event.target.id === "pc-session") render(); });
+  root.addEventListener("change", function (event) { if (event.target.id === "pc-session" || event.target.matches("#pc-roster select[data-student]")) render(); });
   render();
 })();
