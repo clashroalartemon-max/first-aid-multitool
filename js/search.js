@@ -254,7 +254,7 @@
       ensureLoaded().then(run).catch(function (err) { PP.renderError(resEl, err); });
       return;
     }
-    var q = qEl.value.trim();
+    var q = qEl.value.trim().slice(0, 120);
     if (!q || norm(q).length < 2) {
       resEl.innerHTML = "";
       statusEl.textContent = T("Введите не менее двух символов.", "Type at least two characters.");
@@ -321,6 +321,9 @@
     resEl.innerHTML = html;
     statusEl.textContent = T("Найдено: ", "Found: ") + scored.length + (scored.length > 80 ? T(" (показаны первые 80)", " (first 80 shown)") : "") + ".";
   }
+
+  // Bound query length to keep typo suggestions and scoring predictable on mobile.
+  qEl.maxLength = 120;
 
   var t;
   qEl.addEventListener("input", function () {
