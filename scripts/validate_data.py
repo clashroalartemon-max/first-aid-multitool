@@ -51,26 +51,25 @@ if sw_path.is_file():
             fail("sw.js: static asset cache lookup must ignore version query strings")
         if "cache.addAll(requests)" not in sw_text:
             fail("sw.js: required precache assets must be installed as one complete batch")
-    else:
-        core_assets = set(re.findall(r"""["'](\./[^"']+)["']""", match.group(1)))
-        required_assets = {
-            "./js/alg.js", "./js/faq.js", "./js/feedback.js", "./js/glossary.js",
-            "./js/method.js", "./js/npa.js", "./js/progress-page.js",
-            "./js/scenarios.js", "./js/search.js", "./js/teachers.js",
-            "./js/tests.js", "./js/tools.js",
-            "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-512-maskable.png", "./icons/icon-180.png", "./favicon.svg",
-            "./data/npa-220n.json", "./data/npa-323.json", "./data/npa-police.json",
-            "./tests/test-01-obiazannosti.json", "./tests/test-02-algoritm.json",
-            "./tests/test-03-slr-and.json", "./tests/test-04-krovotecheniya.json",
-            "./tests/test-05-situacii.json",
-        }
-        missing_required = sorted(required_assets - core_assets)
-        if missing_required:
-            fail("sw.js: required offline assets missing from CORE: " + ", ".join(missing_required))
-        for asset in sorted(core_assets):
-            # The root URL resolves to the site entry point during precaching.
-            relative = "index.html" if asset == "./" else asset.removeprefix("./")
-            safe_repo_file(relative, "sw.js CORE")
+    core_assets = set(re.findall(r"""["'](\./[^"']+)["']""", match.group(1)))
+    required_assets = {
+        "./js/alg.js", "./js/faq.js", "./js/feedback.js", "./js/glossary.js",
+        "./js/method.js", "./js/npa.js", "./js/progress-page.js",
+        "./js/scenarios.js", "./js/search.js", "./js/teachers.js",
+        "./js/tests.js", "./js/tools.js",
+        "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-512-maskable.png", "./icons/icon-180.png", "./favicon.svg",
+        "./data/npa-220n.json", "./data/npa-323.json", "./data/npa-police.json",
+        "./tests/test-01-obiazannosti.json", "./tests/test-02-algoritm.json",
+        "./tests/test-03-slr-and.json", "./tests/test-04-krovotecheniya.json",
+        "./tests/test-05-situacii.json",
+    }
+    missing_required = sorted(required_assets - core_assets)
+    if missing_required:
+        fail("sw.js: required offline assets missing from CORE: " + ", ".join(missing_required))
+    for asset in sorted(core_assets):
+        # The root URL resolves to the site entry point during precaching.
+        relative = "index.html" if asset == "./" else asset.removeprefix("./")
+        safe_repo_file(relative, "sw.js CORE")
 
 # Ensure every icon declared by the installable PWA manifest exists.
 manifest = read_json(ROOT / "manifest.webmanifest")
