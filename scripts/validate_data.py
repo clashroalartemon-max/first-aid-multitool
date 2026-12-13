@@ -6,6 +6,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 errors: list[str] = []
@@ -37,6 +38,37 @@ def safe_repo_file(relative: str, owner: str) -> Path | None:
         fail(f"{owner}: referenced file does not exist: {relative}")
         return None
     return candidate
+
+
+def validate_local_href(value: str, owner: str) -> None:
+    """Reject active/external schemes in data-driven internal navigation links."""
+    if not isinstance(value, str) or not value.strip():
+        fail(f"{owner}: empty or invalid href")
+        return
+    if "\\" in value or re.search(r"[\\x00-\\x20\\x7f]", value):
+        fail(f"{owner}: href contains a backslash or control/space character: {value!r}")
+        return
+    parsed = urlsplit(value)
+    if parsed.scheme or parsed.netloc or value.startswith("//"):
+        fail(f"{owner}: internal href must not contain a URL scheme or host: {value!r}")
+        return
+    if parsed.path:
+        relative = parsed.path.lstrip("/")
+        safe_repo_file(relative, owner)
+
+
+def validate_external_url(value: str, owner: str) -> None:
+    """External source links must use an explicit HTTP(S) URL."""
+    if not isinstance(value, str) or not value.strip():
+        fail(f"{owner}: empty or invalid source URL")
+        return
+    if "\\" in value or re.search(r"[\\x00-\\x20\\x7f]", value):
+        fail(f"{owner}: source URL contains a backslash or control/space character: {value!r}")
+        return
+    parsed = urlsplit(value)
+    if parsed.scheme.lower() not in {"http", "https"} or not parsed.netloc or parsed.username or parsed.password:
+        fail(f"{owner}: source URL must be an absolute HTTP(S) URL without credentials: {value!r}")
+
 
 
 # Verify the offline precache manifest includes existing assets and critical page dependencies.
@@ -319,6 +351,50 @@ for locale in ("en", "zh"):
                 or any(type(i) is not int or i < 0 or i >= len(tr_options) for i in correct)
             ):
                 fail(f"{where}: translated answer index is invalid")
+
+
+# Validate URL-bearing fields used by HTML rendering sinks. Internal navigation
+# must remain local; external normative sources must use HTTP(S).
+method_index = read_json(ROOT / "data" / "method-index.json")
+if isinstance(method_index, dict):
+    for article in method_index.get("articles", []):
+        if not isinstance(article, dict) or not isinstance(article.get("file"), str):
+            fail("data/method-index.json: invalid article file reference")
+            continue
+        article_path = safe_repo_file(article["file"], "data/method-index.json")
+        if article_path is None:
+            continue
+        article_data = read_json(article_path)
+        if not isinstance(article_data, dict):
+            continue
+        for number, section in enumerate(article_data.get("sections", []), 1):
+            if isinstance(section, dict):
+                figure = section.get("figure")
+                if isinstance(figure, dict) and isinstance(figure.get("src"), str):
+                    safe_repo_file(figure["src"], f"{article_path.relative_to(ROOT)} section {number}")
+        for number, source in enumerate(article_data.get("sources", []), 1):
+            if isinstance(source, dict) and "href" in source:
+                validate_local_href(source["href"], f"{article_path.relative_to(ROOT)} source {number}")
+
+for data_name in ("glossary.json", "faq.json"):
+    data_path = ROOT / "data" / data_name
+    data = read_json(data_path)
+    if isinstance(data, dict):
+        for item_number, item in enumerate(data.get("items", []), 1):
+            if not isinstance(item, dict):
+                continue
+            for link_number, link in enumerate(item.get("links", []), 1):
+                if isinstance(link, dict) and "href" in link:
+                    validate_local_href(link["href"], f"data/{data_name} item {item_number} link {link_number}")
+
+for data_name in ("npa-220n.json", "npa-323.json", "npa-police.json"):
+    data_path = ROOT / "data" / data_name
+    data = read_json(data_path)
+    if isinstance(data, dict):
+        source = data.get("source")
+        if isinstance(source, dict) and "url" in source:
+            validate_external_url(source["url"], f"data/{data_name} source")
+
 
 if errors:
     print(f"FAILED: {len(errors)} issue(s) across {checks} JSON reads")
