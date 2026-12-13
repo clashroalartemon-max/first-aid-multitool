@@ -60,8 +60,12 @@ function createRuntime() {
     setInterval(fn, delay) { return addTimer(fn, delay, Math.max(1, Number(delay) || 1)); },
     clearInterval: clearTimer
   };
+  class FakeDate extends Date {
+    constructor(...args) { super(...(args.length ? args : [now])); }
+    static now() { return now; }
+  }
   const context = {
-    window, document, Date, Number, Math, Array, String, Object, JSON, console,
+    window, document, Date: FakeDate, Number, Math, Array, String, Object, JSON, console,
     setTimeout: window.setTimeout, clearTimeout: window.clearTimeout,
     setInterval: window.setInterval, clearInterval: window.clearInterval
   };
