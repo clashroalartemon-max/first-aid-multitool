@@ -2400,7 +2400,7 @@
               "text": "Apply a tourniquet above the wound, tighten until bleeding stops and write down the application time",
               "next": "o2",
               "correct": true,
-              "comment": "Correct: a tourniquet is used for arterial bleeding that is not stopped by pressure. The application time is in a visible place so that the team knows about it.",
+              "comment": "Correct: for severe bleeding from a limb that cannot be controlled with direct pressure and/or a pressure dressing, apply a tourniquet. Record the application time where it is clearly visible and tell the emergency team.",
               "source": "Appendix No. 2 to order No. 220n (bleeding)"
             },
             {
