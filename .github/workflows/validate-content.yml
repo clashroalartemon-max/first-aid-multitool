@@ -1,0 +1,37 @@
+name: Validate learning content
+
+on:
+  push:
+    paths:
+      - "scenarios/**"
+      - "en/scenarios/**"
+      - "zh/scenarios/**"
+      - "tests/**"
+      - "en/tests/**"
+      - "zh/tests/**"
+      - "tools/validate_content.py"
+      - ".github/workflows/validate-content.yml"
+  pull_request:
+    paths:
+      - "scenarios/**"
+      - "en/scenarios/**"
+      - "zh/scenarios/**"
+      - "tests/**"
+      - "en/tests/**"
+      - "zh/tests/**"
+      - "tools/validate_content.py"
+      - ".github/workflows/validate-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate scenarios and quizzes
+        run: python tools/validate_content.py
