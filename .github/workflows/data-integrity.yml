@@ -22,3 +22,5 @@ jobs:
           python-version: "3.x"
       - name: Validate JSON data and references
         run: python scripts/validate_data.py
+      - name: Check JavaScript syntax
+        run: for file in js/*.js; do node --check "$file"; done
