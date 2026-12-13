@@ -68,10 +68,10 @@
           "caption": "A conscious man lies near the curb after falling from his bicycle. When asked to help, he replies: “Don’t touch me, I’ll do it myself.”",
           "choices": [
             {
-              "text": "Clarify the refusal and offer help again, call an ambulance",
+              "text": "Clarify the refusal, explain possible risks and offer to call 112; do not provide first aid against an explicit refusal, and call emergency services if the person's ability to refuse is uncertain",
               "next": "o1",
               "correct": true,
-              "comment": "An expressed refusal before the start of assistance is taken into account: assistance in an amount that is contrary to the will of the person is not provided. The obligation to call an ambulance and provide psychological support remains, so the refusal is clarified, help is offered again and a team is called.",
+              "comment": "Point 5 of Procedure No. 220n permits first aid only when no explicit refusal was expressed before it began. Do not provide first aid against a clearly expressed will. Explain the risks calmly and offer to call an ambulance. If the person cannot clearly express their will or their capacity is uncertain, call 112, tell the dispatcher about the refusal and monitor the casualty without forcing treatment.",
               "source": "clause 5 of Order No. 220n"
             },
             {
@@ -543,10 +543,10 @@
               "source": "clause 5 of Order No. 220n"
             },
             {
-              "text": "Offer help, if they refuse, call an ambulance and observe, indicate the fact of refusal in the report",
+              "text": "Explain the possible consequences and offer an ambulance; if the refusal is clear, do not provide first aid against their will, and record the circumstances under service procedure",
               "next": "o2",
               "correct": true,
-              "comment": "This is a complete and correct sequence: the refusal is taken into account, an ambulance is called and observed until the brigade arrives, and the fact of the refusal is enough to be indicated in the report. The Order does not provide for a separate form of refusal, but this does not cancel the call and observation.",
+              "comment": "An explicit refusal is relevant under point 5 of Procedure No. 220n. Do not provide first aid against the person's will. Explain the possible consequences and offer an ambulance; if the person's condition or ability to express their will is uncertain, call 112 and inform the dispatcher of the refusal. Record the circumstances under the applicable service procedure.",
               "source": "clause 5 of Order No. 220n"
             },
             {
