@@ -215,7 +215,7 @@
               "text": "Assess the condition and stop the bleeding, call an ambulance",
               "next": "o1",
               "correct": true,
-              "comment": "After the use of physical force and special means, first aid is mandatory, no matter who initiated the conflict. Stop the bleeding with a pressure bandage or finger pressure and call an ambulance.",
+              "comment": "After physical force or special equipment is used, first aid must be provided. Control bleeding with direct pressure on the wound using a clean dressing or a pressure bandage, and call an ambulance.",
               "source": "Part 4 Art. 19 Federal Law-3 “On the Police”"
             },
             {
@@ -3113,14 +3113,14 @@
               "text": "Apply a tourniquet to the neck above the wound to compress the vessel",
               "next": "o1",
               "correct": false,
-              "comment": "A tourniquet around the neck is unacceptable: it compresses the airways and blood vessels of the brain, which is life-threatening. First, finger pressure of the wound through the tissue, a pressure bandage is applied carefully.",
+              "comment": "A tourniquet around the neck is unacceptable: it compresses the airways and blood vessels of the brain, which is life-threatening. First, direct pressure on the wound through a cloth, a pressure bandage is applied carefully.",
               "source": "Appendix No. 2 to order No. 220n (bleeding)"
             },
             {
-              "text": "Press the wound with your fingers through a clean cloth, apply a pressure bandage and call an ambulance",
+              "text": "Apply direct pressure to the wound with a clean cloth, apply a pressure dressing and call an ambulance",
               "next": "o2",
               "correct": true,
-              "comment": "When the neck is wounded, the blood flows in spurts - the vessel is large, and you cannot hesitate. Finger pressing through the fabric is the fastest method. A pressure bandage is applied without squeezing the airways and trachea, and an ambulance is called.",
+              "comment": "For a neck wound, control bleeding immediately with direct pressure on the wound through a clean cloth, then apply a pressure dressing without compressing the airway or trachea, and call an ambulance.",
               "source": "Appendix No. 2 to order No. 220n (bleeding)"
             },
             {
