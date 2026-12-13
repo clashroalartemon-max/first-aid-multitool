@@ -2,7 +2,12 @@
   "id": "m14",
   "title": "Optimal body position and handover of the casualty",
   "lead": "Body position for different injuries, monitoring the condition, handover to the ambulance crew.",
-  "tags": ["body position", "monitoring the condition", "handover", "transportation"],
+  "tags": [
+    "body position",
+    "monitoring the condition",
+    "handover",
+    "transportation"
+  ],
   "sections": [
     {
       "heading": "Why give a position",
@@ -13,15 +18,39 @@
     {
       "heading": "Position by condition",
       "table": {
-        "head": ["Condition", "Position"],
+        "head": [
+          "Condition",
+          "Position"
+        ],
         "rows": [
-          ["Chest injury", "Half-sitting, with the torso leaning towards the injured side"],
-          ["Pelvic injury", "Lying on the back, legs half-bent and brought together at the knee and ankle joints, support under the knees"],
-          ["Unconscious, breathing preserved", "Recovery position"],
-          ["After stopping severe bleeding", "Lying on the back with the legs raised, support under the legs"],
-          ["Spinal injury", "Firm, flat surface"],
-          ["Severe injury", "Wrap up, emergency blanket with the silver side towards the body"],
-          ["Limb injury", "The most comfortable position taking the injuries into account"]
+          [
+            "Chest injury",
+            "Half-sitting, with the torso leaning towards the injured side"
+          ],
+          [
+            "Pelvic injury",
+            "Lying on the back, legs half-bent and brought together at the knee and ankle joints, support under the knees"
+          ],
+          [
+            "Unconscious, breathing preserved",
+            "Recovery position if this can be done without worsening the injury; if spinal injury is suspected, support the head and neck and move only when needed to protect the airway."
+          ],
+          [
+            "After stopping severe bleeding",
+            "Lying on the back with the legs raised, support under the legs"
+          ],
+          [
+            "Spinal injury",
+            "Firm, flat surface"
+          ],
+          [
+            "Severe injury",
+            "If spinal injury is suspected, do not move the casualty unless necessary; support the head and neck manually. If emergency movement is required, use a firm, flat surface and several helpers."
+          ],
+          [
+            "Limb injury",
+            "The most comfortable position taking the injuries into account"
+          ]
         ]
       }
     },
@@ -49,6 +78,9 @@
     }
   ],
   "sources": [
-    { "label": "points 8 and 9 of the List of Measures", "href": "alg.html#node-8" }
+    {
+      "label": "points 8 and 9 of the List of Measures",
+      "href": "alg.html#node-8"
+    }
   ]
 }
