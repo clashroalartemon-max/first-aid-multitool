@@ -97,7 +97,9 @@
       var completed = {};
       if (scn.completed && typeof scn.completed === "object" && !Array.isArray(scn.completed)) {
         Object.keys(scn.completed).slice(0, 5000).forEach(function (key) {
-          if (!key || key.length > 120 || key === "__proto__" || key === "constructor" || key === "prototype") return;
+          // Scenario IDs are stable catalog identifiers: s001-s100 and k01-k08.
+          // Ignore arbitrary keys from edited or corrupted localStorage.
+          if (!/^(?:s(?:0[0-9]{2}|100)|k0[1-8])$/.test(key)) return;
           var value = scn.completed[key];
           if (typeof value === "number" && Number.isFinite(value) && value > 0) completed[key] = value;
         });
@@ -251,7 +253,7 @@
     var correct = safeCount(d.correct, total);
     var chain = d.chain === true;
     var id = typeof d.id === "string" ? d.id.trim().slice(0, 120) : "";
-    if (!total || correct > total || !id) return;
+    if (!total || correct > total || !/^(?:s(?:0[0-9]{2}|100)|k0[1-8])$/.test(id)) return;
     if (Object.prototype.hasOwnProperty.call(state.scn.completed, id)) return;
     state.scn.completed[id] = Date.now();
     state.scn.done += 1;
