@@ -54,25 +54,24 @@
       "level": 3,
       "text": "In what cases is a hemostatic tourniquet applied?",
       "options": [
-        "For extensive limb damage",
-        "When a limb is torn off",
-        "If bleeding does not stop with direct pressure on the wound and/or pressure bandage is ineffective",
+        "For any small cut to a limb",
+        "For extensive limb injury when bleeding cannot be stopped by direct pressure and/or a pressure dressing is ineffective",
+        "For limb amputation when bleeding cannot be stopped by direct pressure and/or a pressure dressing is ineffective",
         "For any bleeding from a head wound",
-        "For venous bleeding on the forearm in all cases"
+        "For any venous bleeding from the forearm"
       ],
       "correct": [
-        0,
         1,
         2
       ],
       "explanations": [
-        "True: with extensive damage to a limb with a violation of the integrity of tissue over a large area, it is almost impossible to stop the blood with pressure, and a tourniquet becomes the main method. Clause 2 directly relates such damage to indications.",
-        "Correct: when a limb is torn off (traumatic amputation), the blood vessels contract and are not compressed by pressure on the wound; the tourniquet is applied in an emergency and as close as possible to the wound or to the body. Paragraph 2 names limb separation as one of the indications.",
-        "Correct: If direct pressure and/or a pressure bandage do not stop the bleeding, the next step is a tourniquet. This is the main criterion for switching to a tourniquet when the pressure is not working.",
-        "A tourniquet is never applied to the head: on the head it pinches the carotid arteries and neck, can lead to suffocation and brain damage, and bleeding from a head wound must be stopped with a tight pressure bandage. Applying a tourniquet to the neck is a mistake that directly threatens life.",
-        "Even with venous bleeding on the forearm, a tourniquet is not used in every case: usually a pressure bandage is enough, and a tourniquet is used only when pressure is ineffective. Applying a tourniquet “in all cases” of venous bleeding is an unnecessary clamping of the limb, risking ischemia and nerve damage."
+        "Incorrect: a small cut is usually controlled with direct pressure and a pressure dressing. A tourniquet without an indication risks ischaemia and tissue damage.",
+        "Correct: for extensive limb injury, apply a tourniquet if bleeding cannot be controlled by direct pressure and/or a pressure dressing is ineffective.",
+        "Correct: after limb amputation, use a tourniquet if bleeding cannot be controlled by direct pressure and/or a pressure dressing is ineffective.",
+        "Incorrect: a tourniquet is not applied to the head. Control bleeding from a head wound with direct pressure and a pressure dressing, taking the nature of the injury into account.",
+        "Incorrect: for venous bleeding, start with direct pressure and a pressure dressing. Do not apply a tourniquet automatically based only on the presumed type or colour of bleeding."
       ],
-      "explanation": "A tourniquet is used for bleeding from a limb when direct pressure and a pressure bandage are ineffective, as well as for extensive damage and avulsion of the limb. If the head is injured, a tourniquet is not applied.",
+      "explanation": "A tourniquet is used for extensive limb injury or amputation when bleeding cannot be controlled by direct pressure and/or a pressure dressing is ineffective. It is not needed for small wounds or bleeding controlled by pressure.",
       "source": "order 220n, Appendix No. 2, clause 2"
     },
     {
