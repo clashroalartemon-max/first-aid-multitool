@@ -7,7 +7,7 @@ const source = fs.readFileSync("js/common.js", "utf8");
 function runtime(options = {}) {
   const values = new Map(Object.entries(options.storage || {}));
   let search = options.search || "";
-  const storage = {
+  const storage = options.storageApi || {
     getItem(key) { return values.has(key) ? values.get(key) : null; },
     setItem(key, value) { values.set(key, String(value)); },
     removeItem(key) { values.delete(key); }
@@ -55,8 +55,11 @@ function runtime(options = {}) {
   await assert.rejects(retry.PP.loadJson("data/retry.json"), /temporary network failure/);
   assert.equal((await retry.PP.loadJson("data/retry.json")).ok, true);
   assert.equal(attempts, 2);
-  const brokenStorage = runtime();
-  brokenStorage.values.getItem = () => { throw new Error("storage blocked"); };
+  const brokenStorage = runtime({ storageApi: {
+    getItem() { throw new Error("storage blocked"); },
+    setItem() { throw new Error("storage blocked"); },
+    removeItem() { throw new Error("storage blocked"); }
+  }});
   assert.equal(brokenStorage.PP.getLang(), "ru");
   console.log("Common utilities tests passed: escaping, highlighting, query parsing, language fallback, embedded JSON isolation and retryable loading.");
 })().catch(error => { console.error(error); process.exitCode = 1; });
