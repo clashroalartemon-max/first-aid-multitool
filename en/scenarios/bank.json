@@ -3729,10 +3729,10 @@
               "source": "Appendix No. 2 to Order No. 220n (use of AEDs)"
             },
             {
-              "text": "Remove the patch and place the electrodes no closer than eight centimeters from the pacemaker",
+              "text": "Remove the medication patch, dry the skin and place the AED pads according to the device diagram, not directly over the pacemaker",
               "next": "o2",
               "correct": true,
-              "comment": "When the device is implanted, the electrodes are displaced: the discharge should not pass through the pacemaker. The patch is removed to ensure contact and the device diagram is followed.",
+              "comment": "Remove the medication patch and dry the skin. Place AED pads according to the device diagram, avoiding direct placement over the implanted pacemaker.",
               "source": "Appendix No. 2 to Order No. 220n (use of AEDs)"
             },
             {
@@ -8561,10 +8561,10 @@
           "caption": "The apartment has a gas water heater. Two of them are sleeping and do not wake up when there is a knock; you can smell smoke in the entrance.",
           "choices": [
             {
-              "text": "Open the windows, turn off the gas, get people out into the air",
+              "text": "Do not enter the hazardous area; move people to fresh air only if it is safe, call emergency services and the gas emergency service",
               "next": "e1-o1",
               "correct": true,
-              "comment": "First, they stop the flow of gas, open the windows, and only then take people out into the air. It is safe for the rescuer.",
+              "comment": "If carbon monoxide is suspected, protect the rescuer first. Do not enter a hazardous area or expose yourself to the gas; move people out only if this can be done without risk. Call emergency services and the gas emergency service. Ventilation and shutting off the source are appropriate only if safely accessible.",
               "source": "clause 4 of Order No. 220n"
             },
             {
