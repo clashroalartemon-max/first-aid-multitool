@@ -254,12 +254,20 @@ if isinstance(bank, dict):
             translated_by_id = {item.get("id"): item for item in translated_items if isinstance(item, dict)}
             if set(translated_by_id) != set(ru_by_id):
                 fail(f"{locale}/scenarios/bank.json: scenario ids differ from Russian bank")
+            translated_index = read_json(ROOT / locale / "scenarios" / "index.json")
+            if isinstance(translated_index, dict):
+                index_items = translated_index.get("items", [])
+                index_ids = {item.get("id") for item in index_items if isinstance(item, dict)}
+                if index_ids != set(translated_by_id):
+                    fail(f"{locale}/scenarios/index.json: ids differ from translated scenario bank")
             for sid in set(ru_by_id) & set(translated_by_id):
                 ru_scenes = ru_by_id[sid].get("scenes", {})
                 tr_scenes = translated_by_id[sid].get("scenes", {})
                 if set(ru_scenes) != set(tr_scenes):
                     fail(f"{locale}/scenarios/bank.json: scene ids differ for {sid}")
                     continue
+                if "start" not in tr_scenes:
+                    fail(f"{locale}/scenarios/bank.json: start scene missing for {sid}")
                 for scene_id in set(ru_scenes) & set(tr_scenes):
                     ru_choices = ru_scenes[scene_id].get("choices", []) or []
                     tr_choices = tr_scenes[scene_id].get("choices", []) or []
@@ -267,6 +275,9 @@ if isinstance(bank, dict):
                         fail(f"{locale}/scenarios/bank.json: choice count differs for {sid}/{scene_id}")
                     if tr_choices and sum(1 for choice in tr_choices if isinstance(choice, dict) and choice.get("correct") is True) != 1:
                         fail(f"{locale}/scenarios/bank.json: expected one correct choice for {sid}/{scene_id}")
+                    for choice in tr_choices:
+                        if isinstance(choice, dict) and choice.get("next") and choice["next"] not in tr_scenes:
+                            fail(f"{locale}/scenarios/bank.json: invalid target in {sid}/{scene_id}")
 
 # Translated quizzes must preserve question identity, type, option count and valid answer indices.
 ru_test_entries = test_index.get("tests", []) if isinstance(test_index, dict) else []
