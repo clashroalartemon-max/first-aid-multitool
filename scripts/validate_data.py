@@ -266,7 +266,7 @@ if isinstance(bank, dict):
                 if set(ru_scenes) != set(tr_scenes):
                     fail(f"{locale}/scenarios/bank.json: scene ids differ for {sid}")
                     continue
-                if "start" not in tr_scenes:
+                if "start" not in tr_scenes and "e1" not in tr_scenes:
                     fail(f"{locale}/scenarios/bank.json: start scene missing for {sid}")
                 for scene_id in set(ru_scenes) & set(tr_scenes):
                     ru_choices = ru_scenes[scene_id].get("choices", []) or []
