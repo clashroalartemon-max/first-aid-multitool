@@ -194,7 +194,7 @@ def validate_service_worker(known):
             target = "index.html"
         if target not in known:
             fail(f"sw.js: precache entry does not exist: {entry} (resolved: {target})")
-    if not re.search(r'cache\\.addAll\\(requests\\)', content):
+    if not re.search(r"\\.addAll\\(\\s*requests\\s*\\)", content):
         fail("sw.js: install handler must precache the complete CORE request list")
 
 
