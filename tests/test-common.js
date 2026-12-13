@@ -62,6 +62,6 @@ function runtime(options = {}) {
     setItem() { throw new Error("storage blocked"); },
     removeItem() { throw new Error("storage blocked"); }
   }});
-  assert.equal(brokenStorage.PP.getLang(), "ru");
+  assert.equal(brokenStorage.PP.getLang(), "ru", "language lookup must tolerate blocked localStorage");
   console.log("Common utilities tests passed: escaping, highlighting, query parsing, language fallback, embedded JSON isolation and retryable loading.");
 })().catch(error => { console.error(error); process.exitCode = 1; });
