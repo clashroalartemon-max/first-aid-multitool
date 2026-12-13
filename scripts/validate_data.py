@@ -43,11 +43,11 @@ def safe_repo_file(relative: str, owner: str) -> Path | None:
 sw_path = ROOT / "sw.js"
 if sw_path.is_file():
     sw_text = sw_path.read_text(encoding="utf-8-sig")
-    match = re.search(r"var CORE = \\[(.*?)\\];", sw_text, re.S)
+    match = re.search(r"var CORE = \[(.*?)\];", sw_text, re.S)
     if not match:
         fail("sw.js: CORE precache list was not found")
     else:
-        core_assets = set(re.findall(r"""["'](\\./[^"']+)["']""", match.group(1)))
+        core_assets = set(re.findall(r"""["'](\./[^"']+)["']""", match.group(1)))
         required_assets = {
             "./js/alg.js", "./js/faq.js", "./js/feedback.js", "./js/glossary.js",
             "./js/method.js", "./js/npa.js", "./js/progress-page.js",
