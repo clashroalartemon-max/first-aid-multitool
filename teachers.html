@@ -219,7 +219,7 @@
           <form id="pc-student-form" class="pc-fields" style="margin-top:12px"><label class="pc-field" for="pc-student-code">Анонимный код участника<input id="pc-student-code" maxlength="24" required placeholder="Например, К-01" autocomplete="off"></label><div class="pc-field" style="justify-content:end"><button class="btn" type="submit">Добавить код</button></div></form>
           <p class="pc-note">Шкала: 0 — не выполнено; 1 — частично / с подсказкой; 2 — выполнено по критерию. Пустое значение означает «не оценено». Это учебная рубрика, не медицинская аттестация.</p>
           <div id="pc-roster"></div>
-          <section id="pc-analytics" class="pc-analytics" aria-labelledby="pc-analytics-title"><h3 id="pc-analytics-title">Аналитика обучения и повторение</h3><p class="pc-note">Введите результаты входного и итогового тестов в процентах. Тематические отметки — 0 (нужно повторить), 1 (с подсказкой), 2 (самостоятельно). Не вводите персональные данные.</p><div id="pc-analytics-content"></div></section>
+          <section id="pc-analytics" class="pc-analytics" aria-labelledby="pc-analytics-title"><h3 id="pc-analytics-title">Аналитика обучения и повторение</h3><p class="pc-note">Результаты тестов можно импортировать с сайта: обучающийся скачивает обезличенный JSON после завершения теста и передаёт файл преподавателю. Код участника назначается только здесь. Ответы на вопросы, имя и иные персональные данные в файл не попадают. Тематические отметки — 0 (нужно повторить), 1 (с подсказкой), 2 (самостоятельно).</p><div class="pc-quiz-import"><h4>Импорт результата теста</h4><div class="pc-fields"><label class="pc-field" for="pc-quiz-student">Код участника<select id="pc-quiz-student" data-requires-consent><option value="">Сначала добавьте участника</option></select></label><label class="pc-field" for="pc-quiz-stage">Этап тестирования<select id="pc-quiz-stage" data-requires-consent><option value="pre">Входной тест</option><option value="post">Итоговый тест</option></select></label></div><div class="pc-actions"><button class="btn secondary" type="button" id="pc-quiz-import" data-requires-consent>Выбрать файл результата JSON</button><input id="pc-quiz-file" type="file" accept="application/json,.json" hidden></div><p class="pc-note">Результаты нескольких разных тестов на одном этапе объединяются по общему числу правильных ответов и вопросов. Повторный импорт того же теста заменяет прежнюю запись.</p></div><div id="pc-analytics-content"></div></section>
           <div class="pc-actions">
             <button class="btn" type="button" id="pc-export-csv" data-requires-consent>Экспорт CSV</button><button class="btn secondary" type="button" id="pc-export-json" data-requires-consent>Резервная копия JSON</button>
             <button class="btn secondary" type="button" id="pc-import-json" data-requires-consent>Импорт копии</button><button class="btn secondary" type="button" id="pc-print" data-requires-consent>Печать листа</button>
@@ -278,8 +278,8 @@
 <script src="js/progress.js?v=9.23"></script>
 <script src="js/pwa.js?v=9.23"></script>
 <script src="js/teachers.js?v=9.23"></script>
-<script src="js/classroom-core.js?v=1.0"></script>
+<script src="js/classroom-core.js?v=1.1"></script>
 <script src="js/classroom.js?v=1.1"></script>
-<script src="js/classroom-analytics.js?v=1.0"></script>
+<script src="js/classroom-analytics.js?v=1.1"></script>
 </body>
 </html>

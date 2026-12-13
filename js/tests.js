@@ -291,6 +291,15 @@
       .join("; ");
   }
 
+  function downloadQuizResult(file, title, score, total) {
+    var payload = { kind: "pp-quiz-result", version: 1, file: file, title: title, score: score, total: total, completedAt: Date.now() };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    var url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = "rezultat-" + file.replace(/\.json$/i, "") + ".json";
+    a.hidden = true; document.body.appendChild(a); a.click(); a.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
   function renderResult() {
     var total = state.order.length;
     var score = 0;
@@ -326,7 +335,7 @@
       '<div class="result-head">' +
       '<div class="score-ring" style="--p:' + pct + '%"><span>' + pct + "%</span></div>" +
       '<div class="result-summary"><h3>' + scoreLine(score, total) + "</h3>" +
-      "<p>По умолчанию результат не сохраняется и исчезает при перезагрузке. Включите сохранение в «Моём прогрессе», чтобы баллы остались в этом браузере.</p></div></div>";
+      "<p>Ответы не сохраняются. Можно скачать обезличенный файл с итоговым баллом и передать его преподавателю для импорта в локальный журнал.</p></div></div>";
     if (pct < 100) {
       var reco = RECO[state.currentSourceFile] || [];
       html += '<div class="pp-card" style="margin:16px 0"><h3 style="margin-top:0">' + t("Что повторить", "What to review") + '</h3>' +
@@ -343,6 +352,7 @@
       '<div class="quiz-foot" style="padding-top:14px">' +
       '<button class="btn" type="button" id="r-again">' + t("Пройти заново", "Retake the test") + '</button>' +
       '<button class="btn secondary" type="button" id="r-print">' + t("Печать результата", "Print the result") + '</button>' +
+      '<button class="btn secondary" type="button" id="r-export">' + t("Скачать файл для преподавателя", "Download result for instructor") + '</button>' +
       '<button class="btn secondary" type="button" id="r-close">Закрыть</button></div>';
 
     quizPane.innerHTML = html;
@@ -360,6 +370,7 @@
     }
 
     document.getElementById("r-print").addEventListener("click", function () { window.print(); });
+    document.getElementById("r-export").addEventListener("click", function () { downloadQuizResult(state.currentSourceFile || "", state.current.title || "", score, total); });
 
     document.getElementById("r-again").addEventListener("click", function () {
       state.reported = false;
