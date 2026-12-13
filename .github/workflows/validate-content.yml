@@ -22,6 +22,7 @@ on:
       - "en/tests/**"
       - "zh/tests/**"
       - "tools/validate_content.py"
+      - "js/**"
       - "sw.js"
       - ".github/workflows/validate-content.yml"
 
