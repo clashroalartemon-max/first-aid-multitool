@@ -329,7 +329,7 @@
         '<p>' + t("Ошибки полезно закрыть сразу: откройте материал по теме и вернитесь к тесту через день.", "It helps to close gaps right away: open the material on the topic and come back to the test a day later.") + '</p>';
       if (reco.length) {
         html += '<div class="pp-actions">' + reco.map(function (r) {
-          return '<a class="btn ghost" href="' + r.href + '">' + PP.escapeHtml(r.label) + "</a>";
+          return '<a class="btn ghost" href="' + PP.escapeHtml(r.href) + '">' + PP.escapeHtml(r.label) + "</a>";
         }).join("") + "</div>";
       }
       html += "</div>";
