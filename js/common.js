@@ -70,6 +70,55 @@
       .trim();
   }
 
+
+  function highlightHtml(text, query) {
+    var raw = String(text == null ? "" : text);
+    var normalizedQuery = normalizeText(query);
+    if (!normalizedQuery) return escapeHtml(raw);
+
+    // Keep an index map so HTML escaping and collapsed whitespace cannot
+    // shift the match positions in the original text.
+    var normalized = "";
+    var positions = [];
+    var inSpace = true;
+    for (var i = 0; i < raw.length; i++) {
+      var ch = raw.charAt(i).toLowerCase().replace(/ё/g, "е");
+      if (/\s/.test(ch)) {
+        if (!inSpace) {
+          normalized += " ";
+          positions.push(i);
+        }
+        inSpace = true;
+      } else {
+        for (var j = 0; j < ch.length; j++) {
+          normalized += ch.charAt(j);
+          positions.push(i);
+        }
+        inSpace = false;
+      }
+    }
+    if (normalized.charAt(normalized.length - 1) === " ") {
+      normalized = normalized.slice(0, -1);
+      positions.pop();
+    }
+
+    var html = "";
+    var rawCursor = 0;
+    var searchFrom = 0;
+    var match;
+    while ((match = normalized.indexOf(normalizedQuery, searchFrom)) !== -1) {
+      var start = positions[match];
+      var end = positions[match + normalizedQuery.length - 1] + 1;
+      if (start >= rawCursor) {
+        html += escapeHtml(raw.slice(rawCursor, start));
+        html += "<mark>" + escapeHtml(raw.slice(start, end)) + "</mark>";
+        rawCursor = end;
+      }
+      searchFrom = match + normalizedQuery.length;
+    }
+    return html + escapeHtml(raw.slice(rawCursor));
+  }
+
   function query(name) {
     var m = new RegExp("[?&]" + name + "=([^&#]*)").exec(location.search);
     if (!m) return "";
@@ -144,6 +193,7 @@
     fetchText: fetchText,
     escapeHtml: escapeHtml,
     normalizeText: normalizeText,
+    highlightHtml: highlightHtml,
     query: query,
     getLang: currentLang,
     t: tr,
