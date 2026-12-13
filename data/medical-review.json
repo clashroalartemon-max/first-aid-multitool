@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "checked_on": "2026-12-14",
+  "scope": "Редакционный и источниковедческий аудит. Реестр не является клинической валидацией или юридическим заключением. Медицинские вопросы высокого риска остаются открытыми до проверки квалифицированными российскими специалистами.",
+  "review_policy": "Не менять спорную медицинскую инструкцию только на основании перевода международного руководства в российский контекст. Сверять приказ № 220н, учебное пособие Минздрава 2025 года и современные доказательные рекомендации; фиксировать специалиста, дату, решение и обоснование.",
+  "sources": [
+    {
+      "id": "RU-220N",
+      "title": "Приказ Минздрава России от 03.05.2024 № 220н",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_477698/"
+    },
+    {
+      "id": "RU-MINZDRAV-2025",
+      "title": "Учебное пособие Минздрава России «Первая помощь» (2025)",
+      "url": "https://minzdrav.gov.ru/special/pervaya-pomoshch"
+    },
+    {
+      "id": "ERC-BLS-2025",
+      "title": "ERC Guidelines 2025 — Adult Basic Life Support",
+      "url": "https://www.erc.edu/media/wrhj5sye/gl2025-04-bls-e.pdf"
+    },
+    {
+      "id": "ERC-FIRST-AID-2025",
+      "title": "ERC Guidelines 2025 — First Aid",
+      "url": "https://www.erc.edu/media/i2vllpae/gl2025-12-faid-e.pdf"
+    },
+    {
+      "id": "IFRC-FIRST-AID-2025",
+      "title": "IFRC International First Aid, Resuscitation and Education Guidelines 2025",
+      "url": "https://www.ifrc.org/sites/default/files/2026-03/IFRC%20International%20First%20Aid%2C%20Resuscitation%20and%20Education%20Guidelines%202025.pdf"
+    },
+    {
+      "id": "CHARITE-POISON",
+      "title": "Charité Poison Control Centre — What to do in a poisoning emergency",
+      "url": "https://giftnotruf.charite.de/en/what_to_do_in_a_poisoning_emergency"
+    },
+    {
+      "id": "UK-CRIMINAL-39",
+      "title": "УК РФ, статья 39 — крайняя необходимость",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_10699/68eac2d2c39341d4a45238bffce4ea253949a106/"
+    },
+    {
+      "id": "RU-CIVIL-1067",
+      "title": "ГК РФ, статья 1067 — возмещение вреда при крайней необходимости",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/69b1a61aae63206bfa3a92ea2bdf2ca7ece582ce/"
+    }
+  ],
+  "findings": [
+    {
+      "id": "MED-LAW-001",
+      "priority": "high",
+      "status": "corrected",
+      "title": "Неверное обобщение последствий крайней необходимости",
+      "summary": "Статья 1067 ГК РФ ошибочно была представлена как норма, исключающая уголовную/административную противоправность. Она регулирует возмещение вреда; статья 39 УК РФ и статья 2.7 КоАП РФ имеют собственные условия применения. Исправлены методические тексты и вопрос q7 во всех трёх языках.",
+      "paths": [
+        "data/method/m01-pravovye-osnovy.json",
+        "en/data/method/m01-pravovye-osnovy.json",
+        "zh/data/method/m01-pravovye-osnovy.json",
+        "tests/test-01-obiazannosti.json",
+        "en/tests/test-01-obiazannosti.json",
+        "zh/tests/test-01-obiazannosti.json"
+      ],
+      "sources": [
+        "UK-CRIMINAL-39",
+        "RU-CIVIL-1067"
+      ]
+    },
+    {
+      "id": "MED-CLIN-001",
+      "priority": "critical",
+      "status": "review_required",
+      "title": "Вызывание рвоты при отравлении через рот",
+      "summary": "m10 во всех языках предписывает 1–1,5 литра воды и механическое вызывание рвоты. Приказ № 220н, приложение № 2, подпункт 6.2, действительно говорит о промывании желудка приемом воды и вызыванием рвоты; однако IFRC 2025 не предлагает самостоятельное вызывание рвоты и рекомендует разведение химических веществ только по совету медработника/токсикологического центра, а Charité прямо запрещает вызывать рвоту. Объем жидкости не указан в самом подпункте 6.2.",
+      "paths": [
+        "data/method/m10-otravleniya.json",
+        "en/data/method/m10-otravleniya.json",
+        "zh/data/method/m10-otravleniya.json"
+      ],
+      "evidence": [
+        "Дайте выпить 1–1,5 литра теплой воды и вызовите рвоту",
+        "Give 1–1.5 litres of warm water to drink and induce vomiting",
+        "喝 1-1.5 升温水，并通过刺激喉咙后部催吐"
+      ],
+      "sources": [
+        "RU-220N",
+        "IFRC-FIRST-AID-2025",
+        "CHARITE-POISON"
+      ],
+      "required_action": "Совместное заключение российского специалиста по первой помощи/токсиколога и юриста: определить безопасную и законно корректную учебную формулировку, противопоказания, роль диспетчера/токсикологического центра и допустимый объем жидкости."
+    },
+    {
+      "id": "MED-CLIN-002",
+      "priority": "high",
+      "status": "review_required",
+      "title": "Укус змеи: охлаждение и обильное питье",
+      "summary": "m10 во всех языках предлагает охлаждение места укуса и обильное питье. Приказ № 220н, приложение № 2, подпункт 6.3, содержит общее мероприятие «охлаждение» при укусах/ужаливаниях ядовитых животных. ERC 2025 предостерегает от льда/охлаждения места укуса и рекомендует покой и иммобилизацию; IFRC 2025 указывает, что холодный компресс может причинить вред. Нужно уточнить смысл слова «охлаждение» в российском учебном контексте и оценить рекомендацию об обильном питье.",
+      "paths": [
+        "data/method/m10-otravleniya.json",
+        "en/data/method/m10-otravleniya.json",
+        "zh/data/method/m10-otravleniya.json"
+      ],
+      "evidence": [
+        "При укусе змеи — иммобилизация конечности, охлаждение места укуса, обильное питье",
+        "For a snake bite — immobilise the limb, cool the bite site, give plenty of fluids",
+        "如果您被蛇咬伤，请固定肢体，冷却咬伤部位，喝大量液体"
+      ],
+      "sources": [
+        "RU-220N",
+        "ERC-FIRST-AID-2025",
+        "IFRC-FIRST-AID-2025"
+      ],
+      "required_action": "Клинический эксперт должен уточнить, какое действие подразумевается под охлаждением, и оценить необходимость/безопасность обильного питья. Не заменять эту проверку произвольной международной формулировкой."
+    },
+    {
+      "id": "MED-CLIN-003",
+      "priority": "medium",
+      "status": "review_required",
+      "title": "Формулировка признаков жизни в разделе СЛР",
+      "summary": "m04 начинает описание СЛР фразой об отсутствии признаков жизни «дыхания и кровообращения», а затем уточняет, что по приказу № 220н отдельно оцениваются сознание и дыхание, пульс не проверяется. Начальная фраза может быть воспринята как необходимость самостоятельно искать пульс; сверить с пособием Минздрава 2025 и сделать критерий однозначным.",
+      "paths": [
+        "data/method/m04-slr.json",
+        "en/data/method/m04-slr.json",
+        "zh/data/method/m04-slr.json"
+      ],
+      "evidence": [
+        "отсутствии у пострадавшего признаков жизни — дыхания и кровообращения",
+        "no signs of life — no breathing and no circulation",
+        "没有生命迹象（呼吸和血液循环）"
+      ],
+      "sources": [
+        "RU-220N",
+        "RU-MINZDRAV-2025",
+        "ERC-BLS-2025"
+      ],
+      "required_action": "Клинический эксперт должен сверить точную формулировку с учебным пособием Минздрава 2025 и исключить трактовку, будто нужно задерживать СЛР поиском пульса."
+    },
+    {
+      "id": "MED-REF-001",
+      "priority": "medium",
+      "status": "corrected",
+      "title": "Недостаточно точная атрибуция техники наложения жгута",
+      "summary": "Подробности о расстоянии 5–7 см, положении относительно суставов и фиксации времени изложены в учебном пособии Минздрава 2025, а не в буквальном тексте подпункта 2 приказа № 220н. Добавлена ссылка на пособие в методический раздел; источники вопросов q2, q4 и q5 уточнены во всех языках.",
+      "paths": [
+        "data/method/m03-krovotecheniya.json",
+        "tests/test-04-krovotecheniya.json",
+        "en/tests/test-04-krovotecheniya.json",
+        "zh/tests/test-04-krovotecheniya.json"
+      ],
+      "sources": [
+        "RU-220N",
+        "RU-MINZDRAV-2025"
+      ]
+    }
+  ]
+}

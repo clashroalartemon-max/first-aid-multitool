@@ -150,7 +150,7 @@
       "level": 3,
       "text": "In what case is causing harm while providing first aid not considered an offence?",
       "options": [
-        "In a state of emergency, when the danger could not be eliminated by other means",
+        "In a state of extreme necessity, when the danger could not be eliminated by other means and the limits of extreme necessity were not exceeded",
         "Always: causing harm when providing first aid is not subject to legal assessment",
         "Only if assistance was provided by a medical professional with a diploma",
         "Only if the victim is conscious and has given written consent before assistance begins."
@@ -158,10 +158,10 @@
       "correct": [
         0
       ],
-      "explanation": "Article 39 of the Criminal Code of the Russian Federation, Article 2.7 of the Code of Administrative Offenses of the Russian Federation and Article 1067 of the Civil Code of the Russian Federation exclude the offense of causing harm in a state of extreme necessity.",
+      "explanation": "Articles 39 of the Criminal Code and 2.7 of the Code of Administrative Offences provide, respectively, for the exclusion of criminality and administrative unlawfulness when the conditions of extreme necessity are met. Article 1067 of the Civil Code does not automatically remove civil-law consequences: it governs compensation for the harm caused and allows a court, having regard to the circumstances, to allocate or waive the duty to compensate.",
       "source": "Criminal Code of the Russian Federation, Art. 39; Code of Administrative Offenses of the Russian Federation, art. 2.7",
       "explanations": [
-        "Correct: Art. 39 of the Criminal Code of the Russian Federation, art. 2.7 Code of Administrative Offenses of the Russian Federation and Art. 1067 of the Civil Code of the Russian Federation does not recognize as an offense harm caused in a state of extreme necessity, when the danger could not be eliminated by other means.",
+        "Correct: Articles 39 of the Criminal Code and 2.7 of the Code of Administrative Offences provide the respective exclusions when the conditions of extreme necessity are met. Article 1067 of the Civil Code governs compensation for harm and does not automatically remove civil-law consequences.",
         "Wrong: the state of extreme necessity is the legal basis for exemption, and not universal immunity; harm caused without such necessity is assessed according to general rules.",
         "Incorrect: the right to provide first aid, Part 4, Art. 31 Federal Law-323 relates to training and skills, and not to a medical diploma.",
         "Consent is an important ethical condition, but when life is at risk it is not required, so making release conditional on written consent is incorrect."
