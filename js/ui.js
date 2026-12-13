@@ -250,13 +250,20 @@
 
   function go(i) {
     var r = results[i];
-    if (!r) return;
+    if (!r || typeof r.href !== "string") return;
+    // The command index is loaded from JSON; only allow same-origin navigation.
+    var link = document.createElement("a");
+    link.href = r.href;
+    if (link.protocol !== "http:" && link.protocol !== "https:") return;
+    if (link.origin !== location.origin) return;
     close();
-    location.href = r.href;
+    location.href = link.href;
   }
 
+  // Keep command-palette filtering bounded on low-powered devices.
+  input.maxLength = 120;
   input.addEventListener("input", function () {
-    var v = input.value;
+    var v = input.value.slice(0, 120);
     if (!index) {
       buildIndex().then(function () {
         renderResults(v);
