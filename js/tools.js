@@ -279,6 +279,7 @@
   if (tqStart) {
     if (tqPanel) tqPanel.classList.add("is-running");
     if (tqStartBtn) tqStartBtn.textContent = L("Отметить заново", "Mark again", "重新标记");
+    renderTq();
     tqTimer = window.setInterval(renderTq, 1000);
   }
   document.addEventListener("visibilitychange", renderTq);
