@@ -98,6 +98,7 @@
   ];
 
   var index = null;
+  var indexLoaded = false;
   var loading = null;
 
   function uiLabel(ru, en, zh) {
@@ -106,7 +107,7 @@
   }
 
   function buildIndex() {
-    if (index) return Promise.resolve(index);
+    if (indexLoaded) return Promise.resolve(index);
     if (loading) return loading;
     var lang = window.PP && PP.getLang ? PP.getLang() : "ru";
     var items = PAGES.map(function (p) {
@@ -146,10 +147,14 @@
           });
         });
         index = items;
+        indexLoaded = true;
         return items;
       })
       .catch(function () {
+        // Keep the built-in page shortcuts usable, but allow a later retry
+        // for the data-backed entries when the network becomes available.
         index = items;
+        loading = null;
         return items;
       });
 
@@ -257,7 +262,7 @@
 
   input.addEventListener("input", function () {
     var v = input.value;
-    if (!index) {
+    if (!indexLoaded) {
       buildIndex().then(function () {
         renderResults(v);
       });
