@@ -161,7 +161,7 @@
       toast(offMsg);
       return;
     }
-    toast("<b>+" + xp + " XP</b>");
+    toast("+" + xp + " XP");
   }
 
   function addXp(xp, title, type) {
