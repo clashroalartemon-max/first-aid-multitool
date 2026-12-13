@@ -8242,7 +8242,7 @@
       "level": 2,
       "title": "在咖啡馆窒息",
       "place": "咖啡馆·白天",
-      "description": "四个阶段是背部打击、颠簸、意识丧失和观察。",
+      "description": "在咖啡馆，一名成年人被异物噎住，无法说话或有效咳嗽。先进行背部拍击，再进行冲击；如失去反应，则开始心肺复苏。",
       "thumb": "scenarios/media/k04-cover.svg",
       "start": "e1",
       "steps": [
