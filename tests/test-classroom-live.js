@@ -39,7 +39,7 @@ assert.match(live, /data-run-action/);
 assert.match(live, /scenarios\.html\?customIncident=/);
 assert.match(live, /localStorage\.removeItem\(KEY\)/);
 assert.match(live, /isEnabled\(\)/);
-assert.match(html, /не получают синхронные обновления/);
+assert.match(html, /создайте сетевую комнату выше/);
 assert.match(css, /\.pcl-setup/);
 assert.match(css, /\.pcl-participant/);
 assert.match(css, /\.pcl-stage-list/);
