@@ -1,7 +1,7 @@
 # Демонстрация и контроль готовности
 
 Дата среза: 14 декабря 2026 года  
-Проверенная версия: `main` — `8ff0c498a4b1e06b75bb029a8ea4470651bc7c64`  
+Проверенная версия приложения: `main` — `8ff0c498a4b1e06b75bb029a8ea4470651bc7c64` (последующие коммиты в этой ветке документации не меняли код приложения).  
 Полный CI: [run №456](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/49253586264) — **success**.  
 Браузерная проверка опубликованного сайта: [run №21](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/49253586301) — **success**.  
 GitHub Pages build/deploy — **success**.
@@ -62,7 +62,7 @@ GitHub Pages build/deploy — **success**.
 - CSV-файл скачивается, содержит UTF-8 BOM, коды и поручения;
 - кнопка протокола включает отдельную область печати, а после события `afterprint` режим сбрасывается.
 
-[Скриншоты настольного и мобильного отображения и пример CSV](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/49252069097/artifacts/16734111844) сохраняются в артефактах GitHub Actions на 7 дней.
+[Скриншоты настольного и мобильного отображения и пример CSV](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/49253586301/artifacts/16733674329) сохраняются в артефактах GitHub Actions на 7 дней.
 
 В ходе проверки исправлены два реальных дефекта: повторная загрузка журнала с результатами ситуаций и восстановление последнего пульта после перезагрузки страницы.
 
