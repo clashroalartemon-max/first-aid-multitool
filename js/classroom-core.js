@@ -65,8 +65,10 @@
     var data;
     try { data = JSON.parse(raw); } catch (e) { throw new Error("Файл миссии не является корректным JSON."); }
     if (!data || typeof data !== "object" || Array.isArray(data) || data.kind !== "pp-scenario-mission-result" || data.version !== 1 ||
-        Object.keys(data).some(function (key) { return ["kind", "version", "reportId", "assignmentId", "assignmentTitle", "studentCode", "startedAt", "completedAt", "elapsedSeconds", "results"].indexOf(key) === -1; }) ||
+        Object.keys(data).some(function (key) { return ["kind", "version", "reportId", "assignmentId", "lessonId", "groupLabel", "assignmentTitle", "studentCode", "startedAt", "completedAt", "elapsedSeconds", "results"].indexOf(key) === -1; }) ||
         typeof data.assignmentId !== "string" || !/^[a-z0-9_-]{1,64}$/i.test(data.assignmentId) ||
+        (data.lessonId != null && (typeof data.lessonId !== "string" || !/^[a-z0-9-]{1,48}$/i.test(data.lessonId))) ||
+        (data.groupLabel != null && (typeof data.groupLabel !== "string" || data.groupLabel.length > 60)) ||
         (data.reportId != null && (typeof data.reportId !== "string" || !/^r-[a-z0-9]{1,16}$/i.test(data.reportId))) ||
         typeof data.assignmentTitle !== "string" || !data.assignmentTitle.trim() || data.assignmentTitle.length > 120 ||
         typeof data.studentCode !== "string" || !/^[\p{L}\p{N}._-]{1,24}$/u.test(data.studentCode) ||
@@ -83,7 +85,7 @@
       parsed.reportId = data.reportId || "";
       return parsed;
     });
-    return { reportId: data.reportId || "", assignmentId: data.assignmentId, assignmentTitle: data.assignmentTitle.trim(), studentCode: data.studentCode, startedAt: data.startedAt, completedAt: data.completedAt, elapsedSeconds: data.elapsedSeconds, results: results };
+    return { reportId: data.reportId || "", assignmentId: data.assignmentId, lessonId: data.lessonId || "", groupLabel: String(data.groupLabel || "").trim(), assignmentTitle: data.assignmentTitle.trim(), studentCode: data.studentCode, startedAt: data.startedAt, completedAt: data.completedAt, elapsedSeconds: data.elapsedSeconds, results: results };
   }
   function normalizeState(input) {
     if (!input || typeof input !== "object" || Array.isArray(input) || input.version !== VERSION || !Array.isArray(input.sessions) || input.sessions.length > MAX_SESSIONS) throw new Error("Неверный формат журнала или неподдерживаемая версия.");
