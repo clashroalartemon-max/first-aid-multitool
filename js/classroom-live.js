@@ -251,7 +251,7 @@
       if (!team) person.role = "unassigned";
       log(run, team ? "Назначена команда " + team : "Участник исключён из команды", code);
     } else if (field === "role") {
-      if (!teams.isRole(value)) return;
+      if (!teams.isRole(value) || (!person.team && value !== "unassigned")) return;
       person.role = value;
       log(run, "Назначена роль: " + roleLabel(value), code);
     } else {
@@ -262,7 +262,7 @@
         { not_started: "не начато", working: "в работе", done: "выполнено" };
       log(run, (field === "attendance" ? "Присутствие: " : "Статус задания: ") + labels[value], code);
     }
-    persist(); render();
+    persist(); if (field === "team" || field === "role") syncNetworkTeams(run); render();
   }
   function distributeTeams() {
     var run = currentRun();
@@ -271,7 +271,7 @@
     run.teamCount = teams.normalizeCount(selector ? selector.value : run.teamCount, run.participants.length);
     run.participants = teams.distribute(run.participants, run.teamCount);
     log(run, "Курсанты распределены по " + run.teamCount + " командам с назначением ролей");
-    persist(); render(); say("Команды сформированы равномерно, роли назначены. При необходимости измените их вручную.");
+    persist(); syncNetworkTeams(run); render(); say("Команды сформированы равномерно, роли назначены. При необходимости измените их вручную.");
   }
   function download(name, data) {
     var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" }));
@@ -320,6 +320,16 @@
   function networkStatus(message, error) {
     var node = document.getElementById("pcl-network-status");
     if (node) { node.textContent = message; node.setAttribute("data-state", error ? "error" : "ok"); }
+  }
+  function networkTeamAssignments(run) {
+    return { version: 1, members: run.participants.map(function (person) {
+      var team = Number(person.team) || 0;
+      return { studentCode: person.code, team: team, role: team && teams.isRole(person.role) ? person.role : "unassigned" };
+    }) };
+  }
+  function syncNetworkTeams(run) {
+    if (!run || !networkRoom || networkRoom.runId !== run.id || !networkConnection) return;
+    networkConnection.send({ type: "team-assignments", teams: networkTeamAssignments(run) });
   }
   function networkAssignment(run) {
     var template = run && run.templateId ? templates().find(function (item) { return item.id === run.templateId; }) : null;
@@ -404,6 +414,7 @@
       networkResults = message.results || []; renderNetworkRoom();
       networkResults.forEach(function (item) { importNetworkResult(item); });
     }
+    if (message.type === "team-assignments-saved") networkStatus("Состав команд и роли сохранены в сетевой комнате; участники получат назначения при подключении.");
     if (message.type === "error") networkStatus(message.message || "Ошибка сетевой комнаты.", true);
     if (message.type === "room-closed") {
       if (networkConnection) networkConnection.close();
@@ -422,7 +433,7 @@
     renderNetworkRoom();
     networkConnection = window.PP_CLASSROOM_NETWORK.connect(room, { role: "host", token: room.hostToken }, {
       onStatus: networkStatus,
-      onAuthenticated: function () { networkConnection.send({ type: "refresh" }); },
+      onAuthenticated: function () { networkConnection.send({ type: "refresh" }); syncNetworkTeams(run); },
       onMessage: handleNetworkMessage
     });
   }
@@ -449,7 +460,7 @@
       localStorage.setItem("pp-classroom-api-url-v1", apiBase);
       var assignment = networkAssignment(run);
       var participants = run.participants.map(function (person) { return person.code; });
-      var room = await window.PP_CLASSROOM_NETWORK.createRoom(apiBase, { title: run.title, participants: participants, assignment: assignment });
+      var room = await window.PP_CLASSROOM_NETWORK.createRoom(apiBase, { title: run.title, participants: participants, assignment: assignment, teams: networkTeamAssignments(run) });
       room.runId = run.id; room.participants = run.participants.map(function (person) { return { code: person.code, online: false }; });
       sessionStorage.setItem(HOST_ROOM_KEY, JSON.stringify(room));
       connectHostRoom(room);
@@ -479,7 +490,7 @@
         run.teamCount = teams.normalizeCount(target.value, run.participants.length);
         run.participants.forEach(function (person) { if (Number(person.team) > run.teamCount) { person.team = 0; person.role = "unassigned"; } });
         log(run, "Изменено число команд: " + run.teamCount);
-        persist(); render(); say("Число команд обновлено. Проверьте распределение участников.");
+        persist(); syncNetworkTeams(run); render(); say("Число команд обновлено. Проверьте распределение участников.");
       }
     }
     if (target.hasAttribute("data-person")) updateParticipant(target.getAttribute("data-person"), target.getAttribute("data-person-field"), target.value);
