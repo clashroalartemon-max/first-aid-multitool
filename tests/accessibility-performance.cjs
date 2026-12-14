@@ -19,7 +19,7 @@ fs.mkdirSync(outputDir, { recursive: true });
     for (const width of [1365, 390]) {
       const page = await browser.newPage({ viewport: { width, height: width < 500 ? 844 : 900 }, reducedMotion: "reduce" });
       await page.addInitScript(() => {
-        window.__qualityVitals = { lcp: 0, cls: 0 };
+        window.__qualityVitals = { lcp: 0, cls: 0, shifts: [] };
         try {
           new PerformanceObserver(list => {
             const entries = list.getEntries();
@@ -28,7 +28,23 @@ fs.mkdirSync(outputDir, { recursive: true });
           }).observe({ type: "largest-contentful-paint", buffered: true });
           new PerformanceObserver(list => {
             for (const entry of list.getEntries()) {
-              if (!entry.hadRecentInput) window.__qualityVitals.cls += entry.value;
+              if (!entry.hadRecentInput) {
+                window.__qualityVitals.cls += entry.value;
+                window.__qualityVitals.shifts.push({
+                  value: entry.value,
+                  sources: (entry.sources || []).slice(0, 5).map(source => {
+                    const node = source.node;
+                    return {
+                      selector: node ? node.tagName.toLowerCase()
+                        + (node.id ? "#" + node.id : "")
+                        + (typeof node.className === "string" && node.className.trim()
+                          ? "." + node.className.trim().split(/\\s+/).slice(0, 3).join(".") : "") : null,
+                      previousRect: source.previousRect || null,
+                      currentRect: source.currentRect || null
+                    };
+                  })
+                });
+              }
             }
           }).observe({ type: "layout-shift", buffered: true });
         } catch (_) {}
@@ -52,7 +68,7 @@ fs.mkdirSync(outputDir, { recursive: true });
             totalEncodedKB: Math.round(resources.reduce((n, x) => n + (x.encodedBodySize || 0), 0) / 1024),
             resourceCount: resources.length,
             lcpMs: Math.round(vitals.lcp || 0),
-            cls: Number((vitals.cls || 0).toFixed(4)),
+            cls: Number((vitals.cls || 0).toFixed(4)),\n            clsSources: vitals.shifts || [],
             violations: axeResult.violations.map(v => ({
               id: v.id, impact: v.impact, help: v.help, helpUrl: v.helpUrl,
               nodes: v.nodes.slice(0, 12).map(n => ({
