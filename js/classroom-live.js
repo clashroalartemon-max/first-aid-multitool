@@ -321,6 +321,21 @@
     }
     persist(); if (field === "team" || field === "role")  render();
   }
+  function markAssignmentReport(lessonId, assignmentId, studentCode, reportId) {
+    if (!lessonId || !assignmentId || !studentCode) return false;
+    var run = store.runs.find(function (item) { return item.id === assignmentId && item.sessionId === lessonId; });
+    if (!run) return false;
+    var person = run.participants.find(function (item) { return String(item.code).toLocaleLowerCase() === String(studentCode).toLocaleLowerCase(); });
+    if (!person) return false;
+    if (reportId && person.assignmentReportId === reportId && person.taskStatus === "done") return true;
+    person.taskStatus = "done";
+    person.assignmentReportId = String(reportId || "").slice(0, 40);
+    person.assignmentCompletedAt = Date.now();
+    log(run, "Получен отчёт по назначенному заданию", person.code);
+    if (!persist()) return false;
+    if (activeRunId === run.id) render();
+    return true;
+  }
   function distributeTeams() {
     var run = currentRun();
     if (!run || run.status === "completed") return;
@@ -401,6 +416,7 @@
       }).join("") + '</tbody></table><h2>Хронология</h2><ol>' + run.events.map(function (event) { return '<li>' + clock(event.elapsedSeconds * 1000) + ' — ' + esc(event.text) + (event.code ? " · " + esc(event.code) : "") + '</li>'; }).join("") + '</ol><p class="pcl-print-note">Учебный организационный отчёт. Не является медицинской аттестацией, протоколом реального происшествия или подтверждением профессиональной компетентности.</p>';
     document.body.classList.add("print-live-classroom"); window.print();
   }
+  window.PP_CLASSROOM_LIVE = { markAssignmentReport: markAssignmentReport };
   root.addEventListener("click", function (event) {
     var button = event.target.closest("button"); if (!button) return;
     if (button.hasAttribute("data-create-run")) createRun();
