@@ -26,6 +26,7 @@
   moreButton.innerHTML = '<span class="android-nav-icon" aria-hidden="true">☰</span><span>Ещё</span>';
   moreButton.setAttribute('aria-expanded', 'false');
   moreButton.setAttribute('aria-controls', 'android-more-panel');
+  if (!primary.some(item => item.href === current)) moreButton.classList.add('is-active');
   nav.appendChild(moreButton);
   const backdrop = document.createElement('div');
   backdrop.className = 'android-more-backdrop';
@@ -49,6 +50,15 @@
     const label = (labelNode.textContent || a.textContent || file).replace(/\s+/g, ' ').trim();
     if (label) links.set(file, { href, label });
   });
+  [
+    ['teachers.html', 'Преподавателю'],
+    ['progress.html', 'Мой прогресс'],
+    ['glossary.html', 'Глоссарий'],
+    ['search.html', 'Поиск'],
+    ['faq.html', 'Вопросы и ответы'],
+    ['feedback.html', 'Обратная связь'],
+    ['about.html', 'О ресурсе']
+  ].forEach(([href, label]) => { if (!links.has(href)) links.set(href, { href, label }); });
   links.forEach(item => {
     const a = document.createElement('a');
     a.href = item.href;
