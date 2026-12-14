@@ -13,7 +13,8 @@ fs.mkdirSync(output, { recursive: true });
   const errors = [];
   const failedRequests = [];
 const failedResponses = [];
-const pageTimings = [];
+  const localeResponses = [];
+  const pageTimings = [];
   const context = await browser.newContext({
     viewport: { width: 1365, height: 900 },
     acceptDownloads: true,
