@@ -10,6 +10,8 @@ on:
       - "data/**"
       - "tests/browser-smoke.cjs"
       - "tests/static-integrity.cjs"
+      - "tests/cloudflare-worker.test.mjs"
+      - "cloudflare/**"
       - ".github/workflows/browser-smoke.yml"
   pull_request:
     branches: [main]
@@ -94,6 +96,9 @@ jobs:
           done
           echo "Timed out waiting for GitHub Pages deployment."
           exit 1
+
+      - name: Test Cloudflare classroom protocol validation
+        run: node --test tests/cloudflare-worker.test.mjs
 
       - name: Run static resource integrity audit
         run: node tests/static-integrity.cjs
