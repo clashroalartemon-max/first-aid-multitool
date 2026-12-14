@@ -1933,27 +1933,69 @@
     }, 80);
   }
 
+  var zhDictionaryLoad = null;
+
   function ensureZh(done) {
-    if (window.PP_I18N_ZH && typeof window.PP_I18N_ZH === "object") {
+    if (window.PP_I18N_ZH && typeof window.PP_I18N_ZH === "object" &&
+        Object.keys(window.PP_I18N_ZH).length > 0) {
       AUTO_ZH = window.PP_I18N_ZH;
       done();
       return;
     }
-    var tag = document.querySelector("script[data-i18n-zh]");
-    if (tag) {
-      tag.addEventListener("load", function () {
-        AUTO_ZH = window.PP_I18N_ZH || {};
-        done();
+
+    // Load the dictionary as JSON first. This avoids executing a large
+    // generated script and gives the browser a verifiable HTTP/JSON response.
+    // Keep the legacy script as a fallback for older deployments.
+    if (!zhDictionaryLoad) {
+      window.__ppZhLoadDiagnostics = {
+        source: null,
+        jsonStatus: null,
+        scriptStatus: null,
+        error: null
+      };
+      zhDictionaryLoad = fetch("js/i18n-zh.json?v=9.70", {
+        cache: "no-cache",
+        credentials: "same-origin"
+      }).then(function (response) {
+        window.__ppZhLoadDiagnostics.jsonStatus = response.status;
+        if (!response.ok) throw new Error("Chinese dictionary JSON HTTP " + response.status);
+        return response.json();
+      }).then(function (dictionary) {
+        if (!dictionary || typeof dictionary !== "object" ||
+            Object.keys(dictionary).length === 0 ||
+            !Object.prototype.hasOwnProperty.call(dictionary, "Главная")) {
+          throw new Error("Chinese dictionary JSON is empty or missing navigation keys");
+        }
+        AUTO_ZH = dictionary;
+        window.PP_I18N_ZH = dictionary;
+        window.__ppZhLoadDiagnostics.source = "json";
+      }).catch(function (jsonError) {
+        window.__ppZhLoadDiagnostics.error = String(jsonError && jsonError.message || jsonError);
+        return new Promise(function (resolve) {
+          var el = document.createElement("script");
+          el.src = "js/i18n-zh.js" + (location.protocol === "file:" ? "" : "?v=9.70");
+          el.setAttribute("data-i18n-zh", "1");
+          el.onload = function () {
+            var dictionary = window.PP_I18N_ZH;
+            if (dictionary && typeof dictionary === "object" && Object.keys(dictionary).length > 0) {
+              AUTO_ZH = dictionary;
+              window.__ppZhLoadDiagnostics.source = "script-fallback";
+            } else {
+              window.__ppZhLoadDiagnostics.error += "; fallback script did not expose a dictionary";
+            }
+            resolve();
+          };
+          el.onerror = function () {
+            window.__ppZhLoadDiagnostics.scriptStatus = "load-error";
+            window.__ppZhLoadDiagnostics.error += "; fallback script failed to load";
+            resolve();
+          };
+          document.head.appendChild(el);
+        });
       });
-      tag.addEventListener("error", done);
-      return;
     }
-    var el = document.createElement("script");
-    el.src = "js/i18n-zh.js" + (location.protocol === "file:" ? "" : "?v=9.23");
-    el.setAttribute("data-i18n-zh", "1");
-    el.onload = function () { AUTO_ZH = window.PP_I18N_ZH || {}; done(); };
-    el.onerror = done;
-    document.head.appendChild(el);
+
+    zhDictionaryLoad.then(done);
   }
 
   function ensureEn(done) {
