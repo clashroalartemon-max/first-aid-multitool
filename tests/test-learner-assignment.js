@@ -76,6 +76,7 @@ assert.match(learnerJs, /pp-learner-assignment-v1/);
 assert.match(learnerJs, /function loadScenarioCatalog/);
 assert.match(learnerJs, /function readHistory\(\)/);
 assert.match(learnerJs, /function renderHistory\(\)/);
+assert.match(learnerJs, /\\\\p\\{L\\}/);
 assert.match(learnerJs, /pp-learner-history-v1/);
 assert.match(learnerJs, /Стоит повторить/);
 assert.match(learnerJs, /historyClear.addEventListener\("click"/);
@@ -86,7 +87,7 @@ assert.doesNotMatch(learnerHtml + learnerJs + liveJs + scenariosJs, /PP_CLASSROO
 assert.match(learnerJs, /sessionStorage\.setItem/);
 assert.match(learnerJs, /scenarios\.html\?learnerAssignment=1/);
 assert.match(liveJs, /function exportAssignment/);
-assert.match(learnerHtml, /learner\.js\?v=1\.5/);
+assert.match(learnerHtml, /learner\.js\?v=1\.6/);
 assert.match(liveJs, /pp-learner-assignment/);
 assert.match(scenariosJs, /function startAssignedMission/);
 assert.match(scenariosJs, /function exportAssignedMissionResult/);
