@@ -10,6 +10,7 @@ on:
       - "data/**"
       - "tests/browser-smoke.cjs"
       - "tests/static-integrity.cjs"
+      - "tests/pwa-offline-smoke.cjs"
       - ".github/workflows/browser-smoke.yml"
   pull_request:
     branches: [main]
@@ -20,6 +21,7 @@ on:
       - "js/**"
       - "data/**"
       - "tests/browser-smoke.cjs"
+      - "tests/pwa-offline-smoke.cjs"
       - ".github/workflows/browser-smoke.yml"
   workflow_dispatch:
 
@@ -104,6 +106,12 @@ jobs:
           SMOKE_BASE_URL: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'https://clashroalartemon-max.github.io/first-aid-multitool' || 'http://127.0.0.1:4173' }}
           SMOKE_ARTIFACT_DIR: artifacts/browser-smoke
         run: node tests/browser-smoke.cjs
+
+      - name: Test service worker installation and offline navigation
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          PWA_BASE_URL: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'https://clashroalartemon-max.github.io/first-aid-multitool' || 'http://127.0.0.1:4173' }}
+        run: node tests/pwa-offline-smoke.cjs
 
       - name: Upload screenshots and demo export
         if: always()
