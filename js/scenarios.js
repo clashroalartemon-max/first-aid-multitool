@@ -214,7 +214,7 @@
     if (!pool.length) pool = shuffle(state.items);
     var count = Math.min(size, pool.length);
     if (!count) return;
-    state.mission = { ids: pool.slice(0, count).map(function (item) { return item.id; }), index: 0, results: [], startedAt: Date.now(), size: count, recordedFor: null, mode: state.missionMode, incident: true };
+    state.mission = { ids: pool.slice(0, count).map(function (item) { return item.id; }), index: 0, results: [], startedAt: Date.now(), size: count, recordedFor: null, mode: state.missionMode, incident: true, teamRoles: {}, resources: {} };
     document.body.classList.toggle("mission-exam", state.mission.mode === "exam");
     openScenario(state.mission.ids[0]);
   }
@@ -230,8 +230,29 @@
       return '<button type="button" class="btn secondary incident-case-btn" data-incident-open="' + item.index + '"><span>' + missionText("Пострадавший ", "Casualty ", "伤者 ") + (item.index + 1) + '</span><small>' + PP.escapeHtml(scenario ? scenario.title : item.id) + '</small></button>';
     }).join("");
     var done = mission.results.length;
+    var roles = [
+      ["coordinator", "Координатор", "Coordinator", "协调员"],
+      ["emergency_contact", "Связь с экстренными службами", "Emergency-services contact", "紧急服务联络员"],
+      ["access_guide", "Встреча и сопровождение служб", "Meet and guide responders", "接应并引导救援人员"],
+      ["recorder", "Фиксация времени и событий", "Time and event recorder", "时间与事件记录员"]
+    ];
+    var roleRows = roles.map(function (role) {
+      var options = '<option value="">' + missionText("Не назначено", "Unassigned", "未分配") + '</option>';
+      for (var n = 1; n <= 4; n++) options += '<option value="' + n + '"' + (String(mission.teamRoles[role[0]] || "") === String(n) ? " selected" : "") + '>' + missionText("Участник ", "Team member ", "队员 ") + n + '</option>';
+      return '<label class="incident-role-row"><span>' + missionText(role[1], role[2], role[3]) + '</span><select data-team-role="' + role[0] + '" aria-label="' + missionText(role[1], role[2], role[3]) + '">' + options + '</select></label>';
+    }).join("");
+    var resourceList = [
+      ["communication", "Средства связи", "Communication equipment", "通信设备"],
+      ["first_aid_kit", "Аптечка первой помощи", "First-aid kit", "急救包"],
+      ["aed", "АНД (если доступен)", "AED (if available)", "自动体外除颤器（如有）"],
+      ["access", "Доступ к месту происшествия", "Access to the incident site", "事故现场通道"]
+    ];
+    var resourceRows = resourceList.map(function (item) {
+      var value = mission.resources[item[0]] || "unknown";
+      return '<label class="incident-resource-row"><span>' + missionText(item[1], item[2], item[3]) + '</span><select data-team-resource="' + item[0] + '" aria-label="' + missionText(item[1], item[2], item[3]) + '"><option value="unknown"' + (value === "unknown" ? " selected" : "") + '>' + missionText("Не проверено", "Not checked", "未检查") + '</option><option value="available"' + (value === "available" ? " selected" : "") + '>' + missionText("Доступно", "Available", "可用") + '</option><option value="unavailable"' + (value === "unavailable" ? " selected" : "") + '>' + missionText("Недоступно", "Unavailable", "不可用") + '</option></select></label>';
+    }).join("");
     var finish = pending.length ? "" : '<button type="button" class="btn" data-incident-finish="1">' + missionText("Подвести итоги происшествия", "Complete incident report", "生成事件报告") + '</button>';
-    return '<section class="incident-board"><div class="incident-board-head"><strong>' + missionText("Обзор происшествия", "Incident overview", "事件概览") + '</strong><span>' + done + " / " + mission.ids.length + '</span></div><p>' + missionText("Выберите следующего пострадавшего. Порядок выбора не оценивается и не является медицинской сортировкой.", "Choose the next casualty to review. Selection order is not scored and is not medical triage.", "选择下一位伤者进行练习。选择顺序不计分，也不构成医疗检伤分类。") + '</p><div class="incident-case-list">' + buttons + '</div>' + finish + '</section>';
+    return '<section class="incident-board"><div class="incident-board-head"><strong>' + missionText("Обзор происшествия", "Incident overview", "事件概览") + '</strong><span>' + done + " / " + mission.ids.length + '</span></div><p>' + missionText("Выберите следующего пострадавшего. Порядок выбора не оценивается и не является медицинской сортировкой.", "Choose the next casualty to review. Selection order is not scored and is not medical triage.", "选择下一位伤者进行练习。选择顺序不计分，也不构成医疗检伤分类。") + '</p><div class="incident-coordination"><h3>' + missionText("Координация команды", "Team coordination", "团队协调") + '</h3><p>' + missionText("Распределите организационные роли и отметьте доступность ресурсов. Это учебная запись, она не оценивает медицинские приоритеты.", "Assign coordination roles and record resource availability. This is a training log, not an assessment of medical priorities.", "分配协调角色并记录资源可用性。这是训练记录，不评估医疗优先级。") + '</p><div class="incident-role-grid">' + roleRows + '</div><h4>' + missionText("Ресурсы и условия", "Resources and conditions", "资源与现场条件") + '</h4><div class="incident-resource-grid">' + resourceRows + '</div></div><div class="incident-case-list">' + buttons + '</div>' + finish + '</section>';
   }
 
   function advanceMission() {
@@ -264,7 +285,15 @@
     stageEl.innerHTML = '<div class="mission-finish-mark" aria-hidden="true">✓</div><span class="badge" id="scn-badge">' + missionText("Миссия завершена", "Mission complete", "任务完成") + '</span>';
     badgeEl = document.getElementById("scn-badge");
     capEl.textContent = missionText("Серия ситуаций завершена. Ниже — сводный результат; он рассчитан по учебным вариантам ответов и не является оценкой реальной готовности к оказанию помощи.", "The scenario series is complete. The summary reflects the training answer key and is not a measure of real-world first-aid competence.", "训练情景系列已完成。以下结果依据练习答案计算，不代表真实急救能力评估。");
-    choicesEl.innerHTML = '<section class="mission-summary"><div class="mission-score"><strong>' + pct + '%</strong><span>' + correct + ' / ' + total + ' ' + missionText("верных решений", "correct decisions", "个正确决策") + '</span></div><div class="mission-stats"><span>' + missionText("Ситуаций", "Scenarios", "情景") + '<b>' + mission.results.length + '</b></span><span>' + missionText("Время", "Time", "用时") + '<b>' + fmtTime(elapsed) + '</b></span></div><ol class="mission-results">' + rows + '</ol><div class="btn-row"><button class="btn" type="button" data-mission-retry="' + mission.size + '">' + missionText("Новая миссия", "New mission", "新任务") + '</button><button class="btn secondary" type="button" data-mission-back="1">' + missionText("К ситуациям", "Back to scenarios", "返回情景列表") + '</button></div></section>';
+    var coordinationReport = "";
+    if (mission.incident) {
+      var roleNames = { coordinator: ["Координатор", "Coordinator", "协调员"], emergency_contact: ["Связь с экстренными службами", "Emergency-services contact", "紧急服务联络员"], access_guide: ["Встреча и сопровождение служб", "Meet and guide responders", "接应并引导救援人员"], recorder: ["Фиксация времени и событий", "Time and event recorder", "时间与事件记录员"] };
+      var resourceNames = { communication: ["Средства связи", "Communication equipment", "通信设备"], first_aid_kit: ["Аптечка первой помощи", "First-aid kit", "急救包"], aed: ["АНД", "AED", "自动体外除颤器"], access: ["Доступ к месту", "Site access", "现场通道"] };
+      var roleReport = Object.keys(roleNames).map(function (key) { var v = mission.teamRoles[key]; return '<li>' + missionText(roleNames[key][0], roleNames[key][1], roleNames[key][2]) + ': <strong>' + (v ? missionText("Участник ", "Team member ", "队员 ") + v : missionText("Не назначено", "Unassigned", "未分配")) + '</strong></li>'; }).join("");
+      var resourceReport = Object.keys(resourceNames).map(function (key) { var v = mission.resources[key] || "unknown"; var labels = { unknown: ["Не проверено", "Not checked", "未检查"], available: ["Доступно", "Available", "可用"], unavailable: ["Недоступно", "Unavailable", "不可用"] }; return '<li>' + missionText(resourceNames[key][0], resourceNames[key][1], resourceNames[key][2]) + ': <strong>' + missionText(labels[v][0], labels[v][1], labels[v][2]) + '</strong></li>'; }).join("");
+      coordinationReport = '<section class="incident-report"><h3>' + missionText("Журнал координации", "Coordination log", "协调记录") + '</h3><div class="incident-report-grid"><div><h4>' + missionText("Роли", "Roles", "角色") + '</h4><ul>' + roleReport + '</ul></div><div><h4>' + missionText("Ресурсы и условия", "Resources and conditions", "资源与现场条件") + '</h4><ul>' + resourceReport + '</ul></div></div></section>';
+    }
+    choicesEl.innerHTML = '<section class="mission-summary"><div class="mission-score"><strong>' + pct + '%</strong><span>' + correct + ' / ' + total + ' ' + missionText("верных решений", "correct decisions", "个正确决策") + '</span></div><div class="mission-stats"><span>' + missionText("Ситуаций", "Scenarios", "情景") + '<b>' + mission.results.length + '</b></span><span>' + missionText("Время", "Time", "用时") + '<b>' + fmtTime(elapsed) + '</b></span></div><ol class="mission-results">' + rows + '</ol>' + coordinationReport + '<div class="btn-row"><button class="btn" type="button" data-mission-retry="' + mission.size + '">' + missionText("Новая миссия", "New mission", "新任务") + '</button><button class="btn secondary" type="button" data-mission-back="1">' + missionText("К ситуациям", "Back to scenarios", "返回情景列表") + '</button></div></section>';
     debriefEl.innerHTML = "";
     document.body.classList.remove("mission-exam");
     state.mission = null;
@@ -786,6 +815,18 @@
     // Остаёмся на прежнем месте, чтобы не листать заново
     window.scrollTo({ top: keepY, behavior: "auto" });
   }
+
+  document.addEventListener("change", function (e) {
+    if (!state.mission || !state.mission.incident) return;
+    var role = e.target.closest("[data-team-role]");
+    var resource = e.target.closest("[data-team-resource]");
+    if (role) state.mission.teamRoles[role.getAttribute("data-team-role")] = role.value;
+    if (resource) state.mission.resources[resource.getAttribute("data-team-resource")] = resource.value;
+    if (role || resource) {
+      var board = choicesEl.querySelector(".incident-board");
+      if (board) board.outerHTML = renderIncidentBoard();
+    }
+  });
 
   document.addEventListener("click", function (e) {
     var incident = e.target.closest("[data-incident]");
