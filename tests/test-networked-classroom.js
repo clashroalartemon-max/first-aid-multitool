@@ -31,7 +31,7 @@ const assert = require("node:assert/strict");
   assert.equal(api.validStudentCode("К-01"), true);
   assert.equal(api.validStudentCode("Иван Иванов"), false);
   const workerSource = require("node:fs").readFileSync("cloudflare/worker.mjs", "utf8");
-  assert.match(workerSource, /type === "close"/);
+  assert.match(workerSource, /type\s*===\s*"close"/);
   assert.match(workerSource, /ROOM_TTL_MS/);
   assert.equal(api.ROOM_CODE_RE.test("ABCD23"), true);
   assert.equal(api.ROOM_CODE_RE.test("O0I1LL"), false);
