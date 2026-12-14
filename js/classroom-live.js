@@ -1,4 +1,4 @@
-/* Instructor live-control board: local journal plus an optional network room connection. */
+/* Instructor live-control board: local journal and lesson controls. */
 (function () {
   "use strict";
   var root = document.getElementById("pc-live-control");
@@ -319,7 +319,7 @@
         { not_started: "не начато", working: "в работе", done: "выполнено" };
       log(run, (field === "attendance" ? "Присутствие: " : "Статус задания: ") + labels[value], code);
     }
-    persist(); if (field === "team" || field === "role") syncNetworkTeams(run); render();
+    persist(); if (field === "team" || field === "role")  render();
   }
   function distributeTeams() {
     var run = currentRun();
@@ -328,7 +328,7 @@
     run.teamCount = teams.normalizeCount(selector ? selector.value : run.teamCount, run.participants.length);
     run.participants = teams.distribute(run.participants, run.teamCount);
     log(run, "Курсанты распределены по " + run.teamCount + " командам с назначением ролей");
-    persist(); syncNetworkTeams(run); render(); say("Команды сформированы равномерно, роли назначены. При необходимости измените их вручную.");
+    persist();  render(); say("Команды сформированы равномерно, роли назначены. При необходимости измените их вручную.");
   }
   function download(name, data) {
     var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" }));
@@ -400,8 +400,6 @@
       }).join("") + '</tbody></table><h2>Хронология</h2><ol>' + run.events.map(function (event) { return '<li>' + clock(event.elapsedSeconds * 1000) + ' — ' + esc(event.text) + (event.code ? " · " + esc(event.code) : "") + '</li>'; }).join("") + '</ol><p class="pcl-print-note">Учебный организационный отчёт. Не является медицинской аттестацией, протоколом реального происшествия или подтверждением профессиональной компетентности.</p>';
     document.body.classList.add("print-live-classroom"); window.print();
   }
-  function syncNetworkTeams() {}
-  function syncNetworkTasks() {}
   root.addEventListener("click", function (event) {
     var button = event.target.closest("button"); if (!button) return;
     if (button.hasAttribute("data-create-run")) createRun();
@@ -423,7 +421,7 @@
         run.teamCount = teams.normalizeCount(target.value, run.participants.length);
         run.participants.forEach(function (person) { if (Number(person.team) > run.teamCount) { person.team = 0; person.role = "unassigned"; } });
         log(run, "Изменено число команд: " + run.teamCount);
-        persist(); syncNetworkTeams(run); render(); say("Число команд обновлено. Проверьте распределение участников.");
+        persist();  render(); say("Число команд обновлено. Проверьте распределение участников.");
       }
     }
     if (target.hasAttribute("data-person")) updateParticipant(target.getAttribute("data-person"), target.getAttribute("data-person-field"), target.value);
@@ -450,7 +448,7 @@
       });
       taskRun.teamTasks = teamTasks; taskRun.individualTasks = individualTasks;
       log(taskRun, "Обновлены задания команд и индивидуальные поручения");
-      persist(); syncNetworkTasks(taskRun); render(); say("Задания команд и индивидуальные поручения сохранены.");
+      persist();  render(); say("Задания команд и индивидуальные поручения сохранены.");
     }
     if (form.matches(".pcl-event-form")) {
       event.preventDefault(); var active = currentRun(), input = form.querySelector('[name="event"]');
