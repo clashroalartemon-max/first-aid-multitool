@@ -21,7 +21,7 @@ for (const id of [
 
 assert.match(html, /classroom-live\.js\?v=1\.6/);
 assert.match(html, /classroom-teams\.js\?v=1\.0/);
-assert.match(html, /classroom\.js\?v=1\.6/);
+assert.match(html, /classroom\.js\?v=1\.7/);
 assert.match(classroom, /window\.PP_CLASSROOM_APP = root\.PP_CLASSROOM_APP/);
 assert.match(live, /pp-live-classroom-v1/);
 assert.match(live, /pp-teacher-incidents-v1/);
