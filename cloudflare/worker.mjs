@@ -84,6 +84,7 @@ export class ClassroomRoom {
    const results=(room.results||[]).filter(x=>x.studentCode!==attachment.code);results.push({studentCode:attachment.code,receivedAt:Date.now(),result});room.results=results.slice(-MAX_ROOM_PARTICIPANTS);await this.state.storage.put("room",room);
    this.broadcast({type:"result",studentCode:attachment.code,receivedAt:Date.now(),result},"host");socket.send(JSON.stringify({type:"result-received",assignmentId:result.assignmentId}));return;
   }
+  if(attachment.role==="host"&&exactKeys(data,["type"])&&data.type==="close"){this.broadcast({type:"room-closed"});for(const client of this.state.getWebSockets()){try{client.close(1008,"Room closed")}catch{}}await this.state.storage.deleteAll();return}
   if(attachment.role==="host"&&exactKeys(data,["type"])&&data.type==="refresh"){socket.send(JSON.stringify({type:"participants",participants:this.onlineParticipants()}));const current=await this.state.storage.get("room");socket.send(JSON.stringify({type:"results",results:current.results||[]}));return}
   socket.send(JSON.stringify({type:"error",message:"Команда не поддерживается."}));
  }
@@ -91,6 +92,6 @@ export class ClassroomRoom {
  webSocketError(socket){try{socket.close(1011,"Connection error")}catch{}}
  broadcast(message,role){const payload=JSON.stringify(message);for(const socket of this.state.getWebSockets()){const a=socket.deserializeAttachment()||{};if(a.authenticated&&(!role||a.role===role)){try{socket.send(payload)}catch{}}}}
  onlineParticipants(){const online=new Set();for(const socket of this.state.getWebSockets()){const a=socket.deserializeAttachment()||{};if(a.authenticated&&a.role==="learner")online.add(a.code)}return Array.from(online)}
- async alarm(){const room=await this.state.storage.get("room");if(!room)return;for(const socket of this.state.getWebSockets()){try{socket.close(1001,"Room expired")}catch{}}await this.state.storage.deleteAll()}
+ async alarm(){const room=await this.state.storage.get("room");if(!room)return;for(const socket of this.state.getWebSockets()){try{socket.close(1008,"Room expired")}catch{}}await this.state.storage.deleteAll()}
 }
 export {validAssignment,validMissionResult,validStudentCode,randomRoomCode,ROOM_CODE_RE};
