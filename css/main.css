@@ -2316,3 +2316,26 @@ html[data-theme="dark"] .method-list a.active,
 html[data-theme="dark"] .npa-nav a.active{
   color:#fff;background:var(--accent);border-color:var(--accent);
 }
+
+
+/* Reserve first-viewport space for content rendered after asynchronous data loads.
+   This prevents the footer and following sections from jumping into/out of view. */
+#faq-list { min-height: 340px; }
+#method-content { min-height: 380px; }
+#flow { min-height: 360px; }
+#npa-content { min-height: 360px; }
+#scn-list { min-height: 360px; }
+#glossary-list { min-height: 240px; }
+#pp-progress-root { min-height: 360px; }
+#test-list { min-height: 300px; }
+
+@media (max-width: 520px) {
+  #faq-list { min-height: 280px; }
+  #method-content { min-height: 320px; }
+  #flow { min-height: 320px; }
+  #npa-content { min-height: 320px; }
+  #scn-list { min-height: 320px; }
+  #glossary-list { min-height: 200px; }
+  #pp-progress-root { min-height: 320px; }
+  #test-list { min-height: 260px; }
+}
