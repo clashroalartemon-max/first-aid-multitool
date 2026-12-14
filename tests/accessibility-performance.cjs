@@ -2,7 +2,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { chromium } = require("playwright");
-const axePath = require.resolve("axe-core");
 
 const base = (process.env.QUALITY_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/, "");
 const outputDir = process.env.QUALITY_ARTIFACT_DIR || "artifacts/quality";
@@ -37,7 +36,7 @@ fs.mkdirSync(outputDir, { recursive: true });
       for (const route of routes) {
         const response = await page.goto(base + "/" + route, { waitUntil: "networkidle", timeout: 45000 });
         if (!response || !response.ok()) throw new Error(route + " returned " + (response ? response.status() : "no response"));
-        await page.addScriptTag({ path: axePath });
+        await page.addScriptTag({ url: base + "/node_modules/axe-core/axe.min.js" });
         const result = await page.evaluate(async () => {
           const axeResult = await window.axe.run(document, {
             runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"] }
