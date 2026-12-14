@@ -46,7 +46,7 @@ WebSocket открывается по `websocketUrl`. Первое сообще�
 {"type":"auth","role":"learner","code":"К-01"}
 ```
 
-Преподаватель получает `participants`, `participant`, `result`, `results`; курсант — `assignment`, `result-received`. Преподаватель выдаёт задание сообщением `{"type":"assignment","assignment":{...}}`, курсант отправляет единый проверенный отчёт сообщением `{"type":"result","result":{...}}`. Снимок комнаты запрашивается командой `{"type":"refresh"}`.
+Преподаватель получает `participants`, `participant`, `result`, `results`; курсант — `assignment`, `result-received`. Преподаватель выдаёт задание сообщением `{"type":"assignment","assignment":{...}}`, курсант отправляет единый проверенный отчёт сообщением `{"type":"result","result":{...}}`. Снимок комнаты запрашивается командой `{"type":"refresh"}`. Преподаватель может завершить комнату командой `{"type":"close"}`; соединения участников закроются, а данные комнаты будут удалены.
 
 ## Ограничения первой версии
 
