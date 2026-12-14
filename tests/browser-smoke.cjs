@@ -128,7 +128,15 @@ const pageTimings = [];
       }));
     });
     await page.reload({ waitUntil: "networkidle" });
-    await page.waitForFunction(() => Array.from(document.querySelector("#pc-live-template")?.options || []).some(option => option.value === "browser-smoke-assignment"));
+    const assignmentSetupDebug = await page.evaluate(() => ({
+      templateStore: localStorage.getItem("pp-teacher-incidents-v1"),
+      journalEnabled: !!(window.PP_CLASSROOM_APP && window.PP_CLASSROOM_APP.isEnabled()),
+      workspaceHidden: document.querySelector("#pc-live-workspace")?.hidden,
+      templateOptions: Array.from(document.querySelector("#pc-live-template")?.options || []).map(option => ({ value: option.value, label: option.textContent })),
+      liveStatus: document.querySelector("#pc-live-status")?.innerText || ""
+    }));
+    console.log("Assignment setup state: " + JSON.stringify(assignmentSetupDebug));
+    await page.waitForFunction(() => Array.from(document.querySelector("#pc-live-template")?.options || []).some(option => option.value === "browser-smoke-assignment"), { timeout: 5000 });
     await page.locator("#pc-live-template").selectOption("browser-smoke-assignment");
     await page.locator("#pc-live-create").click();
     await page.locator('#pc-live-run [data-report="assignment"]').waitFor();
