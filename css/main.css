@@ -2325,7 +2325,7 @@ html[data-theme="dark"] .npa-nav a.active{
 #flow { min-height: 360px; }
 #npa-content { min-height: 360px; }
 #scn-list { min-height: 360px; }
-#glossary-list { min-height: 240px !important; }
+#glossary-list.pp-grid-terms { min-height: 360px !important; height: auto !important; max-height: none !important; }
 #pp-progress-root { min-height: 360px; }
 #test-list { min-height: 300px; }
 
@@ -2335,7 +2335,7 @@ html[data-theme="dark"] .npa-nav a.active{
   #flow { min-height: 320px; }
   #npa-content { min-height: 320px; }
   #scn-list { min-height: 320px; }
-  #glossary-list { min-height: 200px !important; }
+  #glossary-list.pp-grid-terms { min-height: 280px !important; height: auto !important; max-height: none !important; }
   #pp-progress-root { min-height: 320px; }
   #test-list { min-height: 260px; }
 }
