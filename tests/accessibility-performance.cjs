@@ -19,7 +19,7 @@ fs.mkdirSync(outputDir, { recursive: true });
     for (const width of [1365, 390]) {
       const page = await browser.newPage({ viewport: { width, height: width < 500 ? 844 : 900 }, reducedMotion: "reduce" });
       await page.addInitScript(() => {
-        window.__qualityVitals = { lcp: 0, cls: 0 };
+        window.__qualityVitals = { lcp: 0, cls: 0, shifts: [] };
         try {
           new PerformanceObserver(list => {
             const entries = list.getEntries();
@@ -28,7 +28,21 @@ fs.mkdirSync(outputDir, { recursive: true });
           }).observe({ type: "largest-contentful-paint", buffered: true });
           new PerformanceObserver(list => {
             for (const entry of list.getEntries()) {
-              if (!entry.hadRecentInput) window.__qualityVitals.cls += entry.value;
+              if (!entry.hadRecentInput) {
+                window.__qualityVitals.cls += entry.value;
+                if (entry.value >= 0.01) {
+                  window.__qualityVitals.shifts.push({
+                    value: Number(entry.value.toFixed(4)),
+                    sources: (entry.sources || []).slice(0, 3).map(source => ({
+                      node: source.node ? source.node.tagName : null,
+                      id: source.node && source.node.id ? source.node.id : "",
+                      className: source.node && typeof source.node.className === "string" ? source.node.className.slice(0, 120) : "",
+                      previousRect: source.previousRect || null,
+                      currentRect: source.currentRect || null
+                    }))
+                  });
+                }
+              }
             }
           }).observe({ type: "layout-shift", buffered: true });
         } catch (_) {}
@@ -36,13 +50,13 @@ fs.mkdirSync(outputDir, { recursive: true });
       for (const route of routes) {
         const response = await page.goto(base + "/" + route, { waitUntil: "networkidle", timeout: 45000 });
         if (!response || !response.ok()) throw new Error(route + " returned " + (response ? response.status() : "no response"));
-        await page.addScriptTag({ url: base + "/node_modules/axe-core/axe.min.js" });
-        const result = await page.evaluate(async () => {
-          const axeResult = await window.axe.run(document, {
-            runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"] }
-          });
+        // Capture page performance before injecting axe-core. The audit bundle
+        // is test infrastructure, not a resource the site ships to visitors.
+        const metrics = await page.evaluate(() => {
           const nav = performance.getEntriesByType("navigation")[0];
-          const resources = performance.getEntriesByType("resource").filter(x => x.name.startsWith(location.origin));
+          const resources = performance.getEntriesByType("resource").filter(x =>
+            x.name.startsWith(location.origin) && !new URL(x.name).pathname.startsWith("/node_modules/axe-core/")
+          );
           const vitals = window.__qualityVitals || {};
           return {
             title: document.title,
@@ -51,8 +65,23 @@ fs.mkdirSync(outputDir, { recursive: true });
             loadEventMs: Math.round(nav?.loadEventEnd || 0),
             totalEncodedKB: Math.round(resources.reduce((n, x) => n + (x.encodedBodySize || 0), 0) / 1024),
             resourceCount: resources.length,
+            topResources: resources.map(x => ({
+              path: new URL(x.name).pathname,
+              encodedKB: Math.round((x.encodedBodySize || 0) / 1024 * 10) / 10,
+              transferKB: Math.round((x.transferSize || 0) / 1024 * 10) / 10,
+              initiatorType: x.initiatorType
+            })).sort((a, b) => b.encodedKB - a.encodedKB).slice(0, 10),
             lcpMs: Math.round(vitals.lcp || 0),
             cls: Number((vitals.cls || 0).toFixed(4)),
+            layoutShifts: (vitals.shifts || []).slice(0, 10)
+          };
+        });
+        await page.addScriptTag({ url: base + "/node_modules/axe-core/axe.min.js" });
+        const accessibility = await page.evaluate(async () => {
+          const axeResult = await window.axe.run(document, {
+            runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"] }
+          });
+          return {
             violations: axeResult.violations.map(v => ({
               id: v.id, impact: v.impact, help: v.help, helpUrl: v.helpUrl,
               nodes: v.nodes.slice(0, 12).map(n => ({
@@ -65,6 +94,7 @@ fs.mkdirSync(outputDir, { recursive: true });
             incomplete: axeResult.incomplete.length
           };
         });
+        const result = { ...metrics, ...accessibility };
         const item = { route, viewport: width, ...result };
         report.routes.push(item);
         for (const violation of result.violations) {
@@ -79,8 +109,8 @@ fs.mkdirSync(outputDir, { recursive: true });
     fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + "\n");
     console.log("Quality audit summary: " + JSON.stringify(report.summary));
     console.log("Detailed report: " + reportPath);
-    if (report.summary.critical > 0) {
-      console.error("Critical accessibility violations found; see the report artifact.");
+    if (report.summary.critical > 0 || report.summary.serious > 0) {
+      console.error("Critical or serious accessibility violations found; see the report artifact.");
       process.exitCode = 1;
     }
   } finally {
