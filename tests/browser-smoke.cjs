@@ -267,8 +267,33 @@ const pageTimings = [];
       assert.ok(englishChrome.length > 0, "английская локализация шапки должна быть доступна");
       assert.doesNotMatch(englishChrome.join(" "), /[А-Яа-яЁё]{3,}/, "в английской шапке и навигации не должно оставаться русских фрагментов");
 
+      const zhJsonResponsePromise = page.waitForResponse(
+        response => response.url().includes("/js/i18n-zh.json"),
+        { timeout: 20000 }
+      ).catch(() => null);
       await languageSelect.selectOption("zh");
       await page.waitForFunction(() => document.documentElement.lang === "zh");
+      const zhJsonResponse = await zhJsonResponsePromise;
+      const zhDiagnostics = await page.evaluate(() => ({
+        loader: window.__ppZhLoadDiagnostics || null,
+        dictionaryKeys: Object.keys(window.PP_I18N_ZH || {}).length,
+        brand: document.querySelector(".brand-title")?.textContent?.trim() || "",
+        subtitle: document.querySelector(".brand-sub")?.textContent?.trim() || "",
+        navigation: Array.from(document.querySelectorAll(".topbar .nav a")).filter(node => ["index.html", "npa.html", "alg.html", "method.html", "tests.html", "scenarios.html", "tools.html"].includes(node.getAttribute("href"))).map(node => node.textContent.trim())
+      }));
+      console.log("Chinese locale network diagnostics: " + JSON.stringify({
+        jsonStatus: zhJsonResponse ? zhJsonResponse.status() : null,
+        contentLength: zhJsonResponse ? (await zhJsonResponse.body()).length : null,
+        ...zhDiagnostics
+      }));
+      assert.ok(zhJsonResponse && zhJsonResponse.ok(), "китайский словарь JSON должен загружаться по HTTP 200");
+      assert.ok(zhDiagnostics.dictionaryKeys > 0, "китайский словарь должен быть загружен и разобран");
+      assert.equal(zhDiagnostics.brand, "急救", "название сайта должно быть переведено на китайский");
+      assert.equal(zhDiagnostics.subtitle, "面向警察", "подзаголовок сайта должен быть переведён на китайский");
+      assert.deepEqual(zhDiagnostics.navigation.slice(0, 7), ["首页", "规范性法律文件", "急救流程", "教学材料", "自我检测", "情景演练", "工具"],
+        "основные семь пунктов навигации должны быть переведены на китайский");
+      assert.doesNotMatch(zhDiagnostics.navigation.join(" "), /[А-Яа-яЁё]{3,}/,
+        "дополнительные пункты навигации также не должны содержать русские фрагменты");
       const chineseChrome = await page.locator(".topbar .brand-text, .topbar .nav").allInnerTexts();
       assert.ok(chineseChrome.length > 0, "китайская локализация шапки должна быть доступна");
       assert.doesNotMatch(chineseChrome.join(" "), /[А-Яа-яЁё]{3,}/, "в китайской шапке и навигации не должно оставаться русских фрагментов");
