@@ -350,7 +350,7 @@
       '<div><span class="pp-badge ' + (s.enabled ? "ok" : "warn") + '">' +
       (s.enabled ? "Сохранение включено" : "Сохранение выключено") + "</span></div>" +
       "</div>" +
-      '<div class="pp-xp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="pp-xp-bar" role="progressbar" aria-label="Прогресс опыта" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
       "</div>" +
 
       '<div class="pp-section"><h2>Достижения</h2><div class="pp-ach-grid">' + achHtml + "</div></div>" +
