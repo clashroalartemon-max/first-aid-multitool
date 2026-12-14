@@ -105,6 +105,8 @@ assert.match(scenariosJs, /groupLabel: String\(assignment\.groupLabel/);
 assert.match(scenariosJs, /lessonId: mission\.lessonId \|\| ""/);
 assert.match(classroomJs, /parsed\.lessonId !== session\.id/);
 assert.match(classroomJs, /parsed\.groupLabel/);
+assert.match(classroomJs, /PP_CLASSROOM_LIVE\.markAssignmentReport/);
+assert.match(classroomJs, /pultUpdated/);
 assert.match(scenariosJs, /function startAssignedMission/);
 assert.match(scenariosJs, /function exportAssignedMissionResult/);
 assert.match(scenariosJs, /function saveLearnerHistory\(mission\)/);
