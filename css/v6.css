@@ -311,3 +311,16 @@ html[data-theme=dark] .scn-dot.done{background:#3b5bd9 !important;border-color:#
 .mission-result-item{list-style:none}
 body.mission-exam .verdict,body.mission-exam .scn-states,body.mission-exam .scn-comment,body.mission-exam .scn-source,body.mission-exam .scn-review,body.mission-exam .pp-quality,body.mission-exam .scn-next,body.mission-exam .scn-export-note{display:none!important}
 body.mission-exam .btn-row>button:not(#scn-mission-next):not(#scn-back):not(#scn-next){display:none!important}
+
+
+/* Multi-casualty incident board. Selection order is deliberately not scored as triage. */
+.incident-launch-label{font-size:12px!important;font-weight:700;color:var(--pp-ink-2);margin-left:8px}
+.incident-board{margin:16px 0;padding:clamp(14px,3vw,20px);border:1px solid var(--pp-line-2);border-radius:16px;background:var(--pp-panel)}
+.incident-board-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:800}
+.incident-board-head span{font-size:13px;color:var(--pp-accent)}
+.incident-board>p{font-size:13px;line-height:1.5;color:var(--pp-ink-2)}
+.incident-case-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:9px;margin:12px 0}
+.incident-case-btn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-width:0}
+.incident-case-btn small{font-size:12px;line-height:1.4;color:var(--pp-ink-2);white-space:normal}
+.incident-board [data-incident-finish]{margin-top:8px}
+@media(max-width:560px){.incident-launch-label{width:100%;margin-left:0}}
