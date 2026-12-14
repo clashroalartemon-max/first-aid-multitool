@@ -68,7 +68,8 @@ fs.mkdirSync(outputDir, { recursive: true });
             totalEncodedKB: Math.round(resources.reduce((n, x) => n + (x.encodedBodySize || 0), 0) / 1024),
             resourceCount: resources.length,
             lcpMs: Math.round(vitals.lcp || 0),
-            cls: Number((vitals.cls || 0).toFixed(4)),\n            clsSources: vitals.shifts || [],
+            cls: Number((vitals.cls || 0).toFixed(4)),
+            clsSources: vitals.shifts || [],
             violations: axeResult.violations.map(v => ({
               id: v.id, impact: v.impact, help: v.help, helpUrl: v.helpUrl,
               nodes: v.nodes.slice(0, 12).map(n => ({
