@@ -305,6 +305,7 @@ const pageTimings = [];
 
 
     // Verify language switching on every page that exposes the shared language selector.
+    // Exercise the shared locale control after every page has rendered its own navigation.
     const localeRoutes = [
       "about.html", "alg.html", "faq.html", "feedback.html", "glossary.html",
       "guide.html", "learner.html", "method.html", "npa.html", "progress.html",
