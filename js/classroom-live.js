@@ -3,7 +3,7 @@
   "use strict";
   var root = document.getElementById("pc-live-control");
   if (!root) return;
-  var app = window.PP_CLASSROOM_APP, core = window.PP_CLASSROOM_CORE;
+  var app = window.PP_CLASSROOM_APP, core = window.PP_CLASSROOM_CORE, teams = window.PP_CLASSROOM_TEAMS;
   var KEY = "pp-live-classroom-v1", TEMPLATE_KEY = "pp-teacher-incidents-v1";
   var store = { version: 1, runs: [] }, activeRunId = "";
   var timerHandle = 0, networkConnection = null, networkRoom = null, networkOnline = [], networkResults = [];
