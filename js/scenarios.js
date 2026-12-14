@@ -209,8 +209,37 @@
     openScenario(state.mission.ids[0]);
   }
 
+  function startIncident(size) {
+    var pool = shuffle(state.items.filter(matches));
+    if (!pool.length) pool = shuffle(state.items);
+    var count = Math.min(size, pool.length);
+    if (!count) return;
+    state.mission = { ids: pool.slice(0, count).map(function (item) { return item.id; }), index: 0, results: [], startedAt: Date.now(), size: count, recordedFor: null, mode: state.missionMode, incident: true };
+    document.body.classList.toggle("mission-exam", state.mission.mode === "exam");
+    openScenario(state.mission.ids[0]);
+  }
+
+  function renderIncidentBoard() {
+    var mission = state.mission;
+    if (!mission || !mission.incident) return "";
+    var pending = mission.ids.map(function (id, index) { return { id: id, index: index }; }).filter(function (item) {
+      return !mission.results.some(function (r) { return r.id === item.id; });
+    });
+    var buttons = pending.map(function (item) {
+      var scenario = state.items.filter(function (x) { return x.id === item.id; })[0];
+      return '<button type="button" class="btn secondary incident-case-btn" data-incident-open="' + item.index + '"><span>' + missionText("Пострадавший ", "Casualty ", "伤者 ") + (item.index + 1) + '</span><small>' + PP.escapeHtml(scenario ? scenario.title : item.id) + '</small></button>';
+    }).join("");
+    var done = mission.results.length;
+    var finish = pending.length ? "" : '<button type="button" class="btn" data-incident-finish="1">' + missionText("Подвести итоги происшествия", "Complete incident report", "生成事件报告") + '</button>';
+    return '<section class="incident-board"><div class="incident-board-head"><strong>' + missionText("Обзор происшествия", "Incident overview", "事件概览") + '</strong><span>' + done + " / " + mission.ids.length + '</span></div><p>' + missionText("Выберите следующего пострадавшего. Порядок выбора не оценивается и не является медицинской сортировкой.", "Choose the next casualty to review. Selection order is not scored and is not medical triage.", "选择下一位伤者进行练习。选择顺序不计分，也不构成医疗检伤分类。") + '</p><div class="incident-case-list">' + buttons + '</div>' + finish + '</section>';
+  }
+
   function advanceMission() {
     if (!state.mission) return;
+    if (state.mission.incident) {
+      if (state.mission.results.length >= state.mission.ids.length) renderMissionSummary();
+      return;
+    }
     if (state.mission.index + 1 < state.mission.ids.length) {
       state.mission.index += 1;
       openScenario(state.mission.ids[state.mission.index]);
@@ -305,7 +334,7 @@
       '<button type="button" class="chip' + (state.timed ? " is-on" : "") +
       '" data-timed="1" aria-pressed="' + state.timed + '">' + t("На время", "Timed") + '</button>' +
       '<button type="button" class="chip" data-random="1">' + t("Случайный вызов", "Random call") + '</button>' +
-      '<div class="mission-launch" role="group" aria-label="Учебная миссия"><span>' + missionText("Учебная миссия", "Training mission", "训练任务") + '</span><button type="button" class="chip" data-mission="3">3</button><button type="button" class="chip" data-mission="5">5</button><button type="button" class="chip" data-mission="8">8</button><span class="mission-mode-label">' + missionText("Режим:", "Mode:", "模式：") + '</span><button type="button" class="chip' + (state.missionMode === "practice" ? " is-on" : "") + '" data-mission-mode="practice">' + missionText("Тренировка", "Practice", "练习") + '</button><button type="button" class="chip' + (state.missionMode === "exam" ? " is-on" : "") + '" data-mission-mode="exam">' + missionText("Экзамен", "Exam", "考试") + '</button></div>' +
+      '<div class="mission-launch" role="group" aria-label="Учебная миссия"><span>' + missionText("Учебная миссия", "Training mission", "训练任务") + '</span><button type="button" class="chip" data-mission="3">3</button><button type="button" class="chip" data-mission="5">5</button><button type="button" class="chip" data-mission="8">8</button><span class="incident-launch-label">' + missionText("Происшествие:", "Incident:", "事件：") + '</span><button type="button" class="chip" data-incident="3">3</button><button type="button" class="chip" data-incident="5">5</button><span class="mission-mode-label">' + missionText("Режим:", "Mode:", "模式：") + '</span><button type="button" class="chip' + (state.missionMode === "practice" ? " is-on" : "") + '" data-mission-mode="practice">' + missionText("Тренировка", "Practice", "练习") + '</button><button type="button" class="chip' + (state.missionMode === "exam" ? " is-on" : "") + '" data-mission-mode="exam">' + missionText("Экзамен", "Exam", "考试") + '</button></div>' +
       '<div class="scn-sort" role="group" aria-label="' + t("Сортировка", "Sorting") + '">' +
       '<button type="button" class="chip' + (state.sort === "level" ? " is-on" : "") + '" data-sort="level">' + t("По сложности", "By difficulty") + '</button>' +
       '<button type="button" class="chip' + (state.sort === "topic" ? " is-on" : "") + '" data-sort="topic">' + t("По темам", "By topic") + '</button>' +
@@ -645,7 +674,7 @@
 
       if (!state.reported) {
         state.reported = true;
-        if (state.mission && state.mission.recordedFor !== state.currentId) {
+        if (state.mission && !state.mission.results.some(function (r) { return r.id === state.currentId; })) {
           state.mission.results.push({ id: state.currentId, title: scn.title, correct: correctChoices, total: totalChoices, elapsedSeconds: Math.max(0, Math.round((Date.now() - state.openTime) / 1000)), decisions: state.path.map(function (p) { return { text: p.text, correct: !!p.correct, comment: p.comment || "", source: p.source || "" }; }) });
           state.mission.recordedFor = state.currentId;
         }
@@ -663,7 +692,9 @@
       }
 
       document.getElementById("scn-export").addEventListener("click", exportScenarioResult);
-      if (state.mission) {
+      if (state.mission && state.mission.incident) {
+        choicesEl.insertAdjacentHTML("beforeend", renderIncidentBoard());
+      } else if (state.mission) {
         var missionBtn = document.createElement("button");
         missionBtn.type = "button"; missionBtn.className = "btn"; missionBtn.id = "scn-mission-next";
         missionBtn.textContent = state.mission.index + 1 < state.mission.ids.length ? missionText("Следующая ситуация", "Next scenario", "下一个情景") : missionText("Завершить миссию", "Finish mission", "完成任务");
@@ -757,6 +788,15 @@
   }
 
   document.addEventListener("click", function (e) {
+    var incident = e.target.closest("[data-incident]");
+    if (incident) { startIncident(Number(incident.getAttribute("data-incident"))); return; }
+    var incidentOpen = e.target.closest("[data-incident-open]");
+    if (incidentOpen && state.mission && state.mission.incident) {
+      state.mission.index = Number(incidentOpen.getAttribute("data-incident-open"));
+      openScenario(state.mission.ids[state.mission.index]); return;
+    }
+    var incidentFinish = e.target.closest("[data-incident-finish]");
+    if (incidentFinish && state.mission && state.mission.incident) { renderMissionSummary(); return; }
     var mission = e.target.closest("[data-mission]");
     var missionMode = e.target.closest("[data-mission-mode]");
     if (missionMode) { state.missionMode = missionMode.getAttribute("data-mission-mode"); renderList(); return; }
