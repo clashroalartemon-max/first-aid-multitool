@@ -266,7 +266,6 @@
       log(active, String(input.value).trim()); persist(); render(); say("Запись добавлена в хронологию.");
     }
   });
-  $("#pc-live-create").addEventListener("click", createRun);
   var journalRoot = document.getElementById("pp-classroom");
   if (journalRoot) {
     journalRoot.addEventListener("change", function (event) {
