@@ -69,6 +69,16 @@ export class ClassroomRoom {
    if(data.role==="host"&&data.token===room.hostToken){attachment.authenticated=true;attachment.role="host";attachment.code=""}
    else if(data.role==="learner"&&validStudentCode(data.code)&&room.participants.includes(data.code)){attachment.authenticated=true;attachment.role="learner";attachment.code=data.code}
    else{socket.close(1008,"Invalid room credentials");return}
+   if(attachment.role==="learner"){
+    // A participant code represents one active browser session. Replacing an old
+    // socket prevents duplicate submissions and misleading online indicators.
+    for(const existing of this.state.getWebSockets()){
+     const current=existing.deserializeAttachment()||{};
+     if(existing!==socket&&current.authenticated&&current.role==="learner"&&current.code===attachment.code){
+      try{existing.close(4001,"Session replaced")}catch{}
+     }
+    }
+   }
    socket.serializeAttachment(attachment);socket.send(JSON.stringify({type:"authenticated",role:attachment.role,roomCode:room.code,title:room.title,assignment:room.assignment,expiresAt:room.expiresAt}));
    if(attachment.role==="learner")this.broadcast({type:"participant",code:attachment.code,online:true},"host");
    if(attachment.role==="host"){socket.send(JSON.stringify({type:"participants",participants:this.onlineParticipants()}));socket.send(JSON.stringify({type:"results",results:room.results||[]}))}
@@ -88,7 +98,7 @@ export class ClassroomRoom {
   if(attachment.role==="host"&&exactKeys(data,["type"])&&data.type==="refresh"){socket.send(JSON.stringify({type:"participants",participants:this.onlineParticipants()}));const current=await this.state.storage.get("room");socket.send(JSON.stringify({type:"results",results:current.results||[]}));return}
   socket.send(JSON.stringify({type:"error",message:"Команда не поддерживается."}));
  }
- webSocketClose(socket){const a=socket.deserializeAttachment()||{};if(a.role==="learner"&&a.code)this.broadcast({type:"participant",code:a.code,online:false},"host")}
+ webSocketClose(socket){const a=socket.deserializeAttachment()||{};if(a.role==="learner"&&a.code&&!this.onlineParticipants().includes(a.code))this.broadcast({type:"participant",code:a.code,online:false},"host")}
  webSocketError(socket){try{socket.close(1011,"Connection error")}catch{}}
  broadcast(message,role){const payload=JSON.stringify(message);for(const socket of this.state.getWebSockets()){const a=socket.deserializeAttachment()||{};if(a.authenticated&&(!role||a.role===role)){try{socket.send(payload)}catch{}}}}
  onlineParticipants(){const online=new Set();for(const socket of this.state.getWebSockets()){const a=socket.deserializeAttachment()||{};if(a.authenticated&&a.role==="learner")online.add(a.code)}return Array.from(online)}
