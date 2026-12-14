@@ -40,7 +40,7 @@
     if (!session) { roster.innerHTML = '<p class="pc-empty">Пока нет занятия. Создайте занятие, чтобы добавить анонимные коды обучающихся.</p>'; root.querySelector("#pc-session-summary").textContent = "Нет выбранного занятия"; return; }
     var summary = core.stats(session);
     root.querySelector("#pc-session-summary").textContent = session.students.length + " участников · оценено " + summary.assessed + " из " + summary.possible + " критериев" + (summary.percent == null ? "" : " · средний результат по оценённым критериям: " + summary.percent + "%");
-    var html = '<div class="pc-table-wrap"><table class="pc-table"><thead><tr><th scope="col">Код</th>';
+    var html = '<div class="pc-table-wrap" role="region" tabindex="0" aria-label="Таблица оценок участников; прокручиваемая область"><table class="pc-table"><thead><tr><th scope="col">Код</th>';
     core.rubric.forEach(function (criterion) { html += '<th scope="col">' + esc(criterion.label) + "</th>"; });
     html += '<th scope="col">Баллы</th><th scope="col">Действие</th></tr></thead><tbody>';
     session.students.forEach(function (student, i) {

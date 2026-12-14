@@ -40,8 +40,7 @@
     var n = state.nodes[id];
     if (!n) return "";
     return (
-      '<button type="button" class="flow-node ' + (cls || "") + '" data-node="' + PP.escapeHtml(id) + '" aria-label="' +
-      tr3("Пункт ", "Clause ", "第 ") + PP.escapeHtml(n.num) + tr3(": ", ": ", " 项：") + PP.escapeHtml(n.short) + '">' +
+      '<button type="button" class="flow-node ' + (cls || "") + '" data-node="' + PP.escapeHtml(id) + '">' +
       '<span class="fn-head"><span class="num">' + PP.escapeHtml(n.num) + "</span>" +
       '<span class="fn-title">' + PP.escapeHtml(n.short) + "</span></span></button>"
     );

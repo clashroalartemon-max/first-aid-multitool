@@ -115,7 +115,7 @@
         }).join("");
         return (
           '<article class="pp-term" id="g-' + esc(it.id) + '">' +
-          "<h3>" + mark(tr(it.term)) + "</h3>" +
+          "<h3 role=\"heading\" aria-level=\"2\">" + mark(tr(it.term)) + "</h3>" +
           ((it.aliases && it.aliases.length) ? '<div class="pp-term-alias">' + mark(it.aliases.map(tr).join(" · ")) + "</div>" : "") +
           "<p>" + mark(tr(it.definition)) + "</p>" +
           (it.source ? '<div class="pp-term-src">' + (isZh() ? "来源：" : isEn() ? "Source: " : "Источник: ") + mark(tr(it.source)) + "</div>" : "") +

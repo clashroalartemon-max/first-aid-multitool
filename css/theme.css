@@ -671,3 +671,11 @@ html[data-theme="dark"] .scn-topic{
 @media (max-width:520px){
   .pp-style-panel{padding-bottom:10px}
 }
+
+
+/* Inline links must be distinguishable from surrounding prose without relying on colour alone. */
+main a:not(.btn):not(.quick-tile){
+  text-decoration:underline;
+  text-underline-offset:.18em;
+  text-decoration-thickness:1px;
+}
