@@ -279,7 +279,7 @@ const pageTimings = [];
         dictionaryKeys: Object.keys(window.PP_I18N_ZH || {}).length,
         brand: document.querySelector(".brand-title")?.textContent?.trim() || "",
         subtitle: document.querySelector(".brand-sub")?.textContent?.trim() || "",
-        navigation: Array.from(document.querySelectorAll(".topbar .nav a")).map(node => node.textContent.trim())
+        navigation: Array.from(document.querySelectorAll(".topbar .nav a")).filter(node => ["index.html", "npa.html", "alg.html", "method.html", "tests.html", "scenarios.html", "tools.html"].includes(node.getAttribute("href"))).map(node => node.textContent.trim())
       }));
       console.log("Chinese locale network diagnostics: " + JSON.stringify({
         jsonStatus: zhJsonResponse ? zhJsonResponse.status() : null,
