@@ -77,6 +77,8 @@ jobs:
         run: node tests/test-classroom-analytics.js
       - name: Test instructor live classroom control
         run: node tests/test-classroom-live.js
+      - name: Test team assignment and role distribution
+        run: node tests/test-classroom-teams.js
       - name: Test learner assignment workflow
         run: node tests/test-learner-assignment.js
       - name: Test network classroom protocol

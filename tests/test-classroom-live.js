@@ -13,7 +13,8 @@ for (const id of [
   "pc-live-run", "pc-live-status", "pc-live-print"
 ]) assert.match(html, new RegExp('id="' + id + '"'), "missing live control element " + id);
 
-assert.match(html, /classroom-live\.js\?v=1\.2/);
+assert.match(html, /classroom-live\.js\?v=1\.3/);
+assert.match(html, /classroom-teams\.js\?v=1\.0/);
 assert.match(html, /classroom\.js\?v=1\.6/);
 assert.match(classroom, /window\.PP_CLASSROOM_APP = root\.PP_CLASSROOM_APP/);
 assert.match(live, /pp-live-classroom-v1/);
@@ -23,6 +24,13 @@ assert.equal(live.includes('$("#pc-live-create").addEventListener("click", creat
 assert.match(live, /function runAction/);
 assert.match(live, /function stageAction/);
 assert.match(live, /function updateParticipant/);
+assert.match(live, /function distributeTeams/);
+assert.match(live, /renderTeamSummary/);
+assert.match(live, /networkPersonLabel/);
+assert.match(live, /data-team-distribute/);
+assert.match(live, /data-person-field="team"/);
+assert.match(live, /data-person-field="role"/);
+assert.match(live, /teams\.summarize/);
 assert.match(live, /function exportReport/);
 assert.match(live, /function createNetworkRoom/);
 assert.match(live, /function closeNetworkRoom/);
@@ -43,8 +51,12 @@ assert.match(live, /isEnabled\(\)/);
 assert.match(html, /создайте сетевую комнату выше/);
 assert.match(css, /\.pcl-setup/);
 assert.match(css, /\.pcl-participant/);
+assert.match(css, /\.pcl-team-tools/);
+assert.match(css, /\.pcl-team-summary/);
+assert.match(css, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
 assert.match(css, /\.pcl-stage-list/);
 assert.match(css, /print-live-classroom/);
-assert.match(sw, /pp-v9\.59/);
+assert.match(sw, /pp-v9\.60/);
+assert.match(sw, /"\.\/js\/classroom-teams\.js"/);
 assert.match(sw, /"\.\/js\/classroom-live\.js"/);
-console.log("Live classroom control tests passed: journal integration, roster attendance, task status, stages, timer, timeline, template launch, JSON/print report, local consent cleanup and offline cache.");
+console.log("Live classroom control tests passed: journal integration, roster attendance, teams and roles, stages, timer, timeline, template launch, JSON/print report, local consent cleanup and offline cache.");
