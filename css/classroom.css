@@ -263,3 +263,6 @@
 .learner-task-info section{padding:10px;border-radius:9px;background:var(--pp-panel-2)}
 .learner-task-info strong{display:block;font-size:14px}
 .learner-task-info p{margin:6px 0 0;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+
+/* Hidden learner panels must stay hidden even when their display layout is defined. */
+.learner-task-info[hidden],.learner-team-info[hidden]{display:none!important}
