@@ -220,7 +220,7 @@
           if (student.scenarioResults.length > 30) student.scenarioResults = student.scenarioResults.slice(-30);
           state = core.normalizeState(state);
           if (!save()) throw new Error("Не удалось сохранить импортированные результаты.");
-          render();
+          if (window.PP_CLASSROOM_APP && window.PP_CLASSROOM_APP.render) window.PP_CLASSROOM_APP.render(); else render();
           say("Импортировано ситуаций: " + results.length + " · курсант " + selectedCode + (assignmentTitle ? " · задание: " + assignmentTitle : "") + ". Проверьте карточку участника.");
         } catch (error) { say(error.message || "Не удалось импортировать результат ситуации.", true); }
         finally { scenarioFileInput.value = ""; }
