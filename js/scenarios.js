@@ -185,7 +185,7 @@
       (topic ? '<span class="scn-topic">' + PP.escapeHtml(topic) + "</span>" : "") +
       (s.steps && s.steps.length ? '<span class="scn-chain">' + s.steps.length + " " + stagesWord(s.steps.length) + "</span>" : "") +
       "</div>" +
-      "<h3>" + PP.escapeHtml(s.title) + "</h3>" +
+      "<h3 role=\"heading\" aria-level=\"2\">" + PP.escapeHtml(s.title) + "</h3>" +
       '<p class="scn-desc">' + PP.escapeHtml(s.description || "") + "</p>" +
       '<button class="btn" type="button" data-open="' + PP.escapeHtml(s.id) + '">' +
       (s.steps && s.steps.length ? missionText("Пройти цепочку", "Play sequence", "开始情景链") : missionText("Разобрать", "Review", "开始分析")) + "</button>" +
