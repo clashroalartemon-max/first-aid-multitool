@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LANGS = {"ru": "", "en": "en/", "zh": "zh/"}
 TERMS = {
- "ru": {"poisoning/vomiting": r"отравлен|рвот|промыван|яд", "snake/venom": r"зме|укус|ядовит", "resuscitation/breathing": r"с\\.?л\\.?р|реанимац|пульс|дыхани|анд", "bleeding/tourniquet": r"кровотеч|жгут|артериальн", "burns/temperature": r"ожог|охлажден|обморож|перегрев", "environmental hazards": r"электр|провод|газ|дым", "drowning": r"утоплен|вод[аые]"},
+ "ru": {"poisoning/vomiting": r"отравлен|рвот|промыван|яд", "snake/venom": r"зме|укус|ядовит", "resuscitation/breathing": r"с.?л.?р|реанимац|пульс|дыхани|анд", "bleeding/tourniquet": r"кровотеч|жгут|артериальн", "burns/temperature": r"ожог|охлажден|обморож|перегрев", "environmental hazards": r"электр|провод|газ|дым", "drowning": r"утоплен|вод[аые]"},
  "en": {"poisoning/vomiting": r"poison|vomit|induce|gastric", "snake/venom": r"snake|bite|venom", "resuscitation/breathing": r"cpr|pulse|breath|aed|resuscitat", "bleeding/tourniquet": r"bleed|tourniquet|arterial", "burns/temperature": r"burn|cool|frost|overheat", "environmental hazards": r"electric|wire|gas leak|smoke", "drowning": r"drown|water|submerg"},
  "zh": {"poisoning/vomiting": r"中毒|呕吐|催吐|毒", "snake/venom": r"蛇|咬伤|毒液", "resuscitation/breathing": r"心肺复苏|脉搏|呼吸|除颤", "bleeding/tourniquet": r"出血|止血带|动脉", "burns/temperature": r"烧伤|烫伤|冷却|冻伤", "environmental hazards": r"电|电线|煤气|烟", "drowning": r"溺水|水中|水"}
 }
