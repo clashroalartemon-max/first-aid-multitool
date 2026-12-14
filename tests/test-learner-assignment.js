@@ -31,7 +31,7 @@ assert.throws(() => core.parseScenarioResult(JSON.stringify({ ...assigned, stude
 assert.throws(() => core.parseScenarioResult(JSON.stringify({ ...assigned, assignmentId: "bad id" })), /учебного задания/);
 
 const mission = {
-  kind: "pp-scenario-mission-result", version: 1, assignmentId: "live-abc-123",
+  kind: "pp-scenario-mission-result", version: 1, assignmentId: "live-abc-123", lessonId: "lesson-1", groupLabel: "Группа-А",
   assignmentTitle: "Практика по первой помощи", studentCode: "К-01",
   startedAt: now - 120000, completedAt: now, elapsedSeconds: 120,
   results: [result("bleeding-01"), result("cpr-02")]
@@ -39,11 +39,15 @@ const mission = {
 const missionWithId = { ...mission, reportId: "r-" + mission.startedAt.toString(36) };
 const parsedMission = core.parseScenarioMissionResult(JSON.stringify(missionWithId));
 assert.equal(parsedMission.reportId, missionWithId.reportId);
+assert.equal(parsedMission.lessonId, "lesson-1");
+assert.equal(parsedMission.groupLabel, "Группа-А");
 assert.equal(parsedMission.results.length, 2);
 assert.equal(parsedMission.results[1].scenarioId, "cpr-02");
 assert.throws(() => core.parseScenarioMissionResult(JSON.stringify({ ...mission, results: [result("same"), result("same")] })), /повторяется/);
 assert.throws(() => core.parseScenarioMissionResult(JSON.stringify({ ...mission, studentCode: "К 01" })), /формат отчёта/);
 assert.throws(() => core.parseScenarioMissionResult(JSON.stringify({ ...mission, reportId: "bad id" })), /формат отчёта/);
+assert.throws(() => core.parseScenarioMissionResult(JSON.stringify({ ...mission, lessonId: "wrong lesson id" })), /формат отчёта/);
+assert.throws(() => core.parseScenarioMissionResult(JSON.stringify({ ...mission, groupLabel: "Г".repeat(61) })), /формат отчёта/);
 assert.throws(() => core.parseScenarioMissionResult("x".repeat(150001)), /150 КБ/);
 
 const normalized = core.normalizeState({
@@ -90,8 +94,17 @@ assert.doesNotMatch(learnerHtml + learnerJs + liveJs + scenariosJs, /PP_CLASSROO
 assert.match(learnerJs, /sessionStorage\.setItem/);
 assert.match(learnerJs, /scenarios\.html\?learnerAssignment=1/);
 assert.match(liveJs, /function exportAssignment/);
-assert.match(learnerHtml, /learner\.js\?v=1\.6/);
+assert.match(learnerHtml, /learner\.js\?v=1\.7/);
 assert.match(liveJs, /pp-learner-assignment/);
+assert.match(liveJs, /lessonId: run\.sessionId/);
+assert.match(liveJs, /groupLabel: String\(run\.groupLabel/);
+assert.match(learnerJs, /lessonId: data\.lessonId \|\| ""/);
+assert.match(learnerJs, /groupLabel: String\(data\.groupLabel \|\| ""\)/);
+assert.match(scenariosJs, /lessonId: assignment\.lessonId \|\| ""/);
+assert.match(scenariosJs, /groupLabel: assignment\.groupLabel/);
+assert.match(scenariosJs, /lessonId: mission\.lessonId \|\| ""/);
+assert.match(classroomJs, /parsed\.lessonId !== session\.id/);
+assert.match(classroomJs, /parsed\.groupLabel/);
 assert.match(scenariosJs, /function startAssignedMission/);
 assert.match(scenariosJs, /function exportAssignedMissionResult/);
 assert.match(scenariosJs, /function saveLearnerHistory\(mission\)/);
@@ -108,7 +121,7 @@ assert.match(classroomJs, /reportId: result\.reportId \|\| parsed\.reportId/);
 assert.match(coreSource, /reportId: reportId/);
 assert.match(classroomJs, /PP_CLASSROOM_APP\.render\(\)/);
 assert.match(classroomJs, /Код из файла/);
-assert.match(sw, /pp-v9\.79/);
+assert.match(sw, /pp-v9\.80/);
 assert.match(sw, /"\.\/learner\.html"/);
 assert.match(sw, /"\.\/css\/learning-hub\.css"/);
 assert.match(sw, /"\.\/scenarios\/index\.json"/);
