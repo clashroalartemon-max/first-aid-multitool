@@ -5,7 +5,7 @@
   var preview = document.getElementById("learner-assignment-preview");
   var startButton = document.getElementById("learner-start");
   var status = document.getElementById("learner-status");
-  var assignment = null, networkConnection = null, teamInfo = null, teamInfoReceived = false, learnerTasks = null, learnerTasksReceived = false;
+  var assignment = null, networkConnection = null, teamInfo = null, teamInfoReceived = false, learnerTasks = null, learnerTasksReceived = false, networkStudentCode = "";
   var networkApiInput = document.getElementById("learner-network-api");
   var roomCodeInput = document.getElementById("learner-room-code");
   var networkStatus = document.getElementById("learner-network-status");
@@ -67,7 +67,7 @@
     var keys = ["studentCode", "team", "role"], module = window.PP_CLASSROOM_TEAMS;
     if (!data || typeof data !== "object" || Array.isArray(data) ||
         Object.keys(data).length !== keys.length || Object.keys(data).some(function (key) { return keys.indexOf(key) === -1; }) ||
-        data.studentCode !== String(codeInput.value || "").trim() ||
+        data.studentCode !== (networkStudentCode || String(codeInput.value || "").trim()) ||
         !Number.isInteger(data.team) || data.team < 0 || data.team > 6 ||
         !module || !module.isRole(data.role) || (data.team === 0 && data.role !== "unassigned")) {
       teamInfo = null; renderTeamInfo(); networkSay("Получено некорректное назначение команды.", true); return;
@@ -131,7 +131,7 @@
     ws.protocol = ws.protocol === "https:" ? "wss:" : "ws:";
     if (networkConnection) networkConnection.close();
     try { localStorage.setItem("pp-classroom-api-url-v1", apiBase); } catch (error) {}
-    teamInfo = null; teamInfoReceived = false; renderTeamInfo();
+    teamInfo = null; teamInfoReceived = false; learnerTasks = null; learnerTasksReceived = false; networkStudentCode = studentCode; renderTeamInfo(); renderTaskInfo();
     var saved = { role: "learner", apiBase: apiBase, roomCode: roomCode, websocketUrl: ws.toString(), code: studentCode };
     if (!network.saveLearnerRoom(saved)) { networkSay("Не удалось сохранить параметры комнаты в текущей вкладке.", true); return; }
     networkConnection = network.connect({ websocketUrl: ws.toString() }, { role: "learner", code: studentCode }, {
@@ -148,7 +148,8 @@
         if (message.type === "result-received") networkSay("Преподаватель получил ваш отчёт.");
         if (message.type === "room-closed") {
           networkSay("Преподаватель закрыл комнату."); networkConnection = null; network.clearLearnerRoom();
-          teamInfo = null; teamInfoReceived = false; renderTeamInfo(); learnerTasks = null; learnerTasksReceived = false; renderTaskInfo();
+          teamInfo = null; teamInfoReceived = false; learnerTasks = null; learnerTasksReceived = false; networkStudentCode = "";
+          renderTeamInfo(); renderTaskInfo();
         }
         if (message.type === "error") networkSay(message.message || "Ошибка комнаты.", true);
       }
@@ -157,15 +158,21 @@
   }
   document.getElementById("learner-room-connect").addEventListener("click", connectToRoom);
   codeInput.addEventListener("input", function () {
-    if (teamInfo && teamInfo.studentCode !== String(codeInput.value || "").trim()) {
-      teamInfo = null; teamInfoReceived = false; renderTeamInfo(); learnerTasks = null; learnerTasksReceived = false; renderTaskInfo();
+    if (networkStudentCode && networkStudentCode !== String(codeInput.value || "").trim()) {
+      if (networkConnection) networkConnection.close();
+      networkConnection = null; networkStudentCode = "";
+      if (window.PP_CLASSROOM_NETWORK) window.PP_CLASSROOM_NETWORK.clearLearnerRoom();
+      teamInfo = null; teamInfoReceived = false; learnerTasks = null; learnerTasksReceived = false;
+      renderTeamInfo(); renderTaskInfo();
+      networkSay("Код участника изменён. Подключитесь к комнате повторно.");
     }
   });
   document.getElementById("learner-room-disconnect").addEventListener("click", function () {
     if (networkConnection) networkConnection.close();
     networkConnection = null;
     if (window.PP_CLASSROOM_NETWORK) window.PP_CLASSROOM_NETWORK.clearLearnerRoom();
-    teamInfo = null; teamInfoReceived = false; renderTeamInfo(); learnerTasks = null; learnerTasksReceived = false; renderTaskInfo();
+    teamInfo = null; teamInfoReceived = false; learnerTasks = null; learnerTasksReceived = false; networkStudentCode = "";
+    renderTeamInfo(); renderTaskInfo();
     networkSay("Сетевое подключение отключено.");
   });
   try {
