@@ -14,14 +14,22 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import androidx.webkit.WebViewAssetLoader;
 
 public final class MainActivity extends Activity {
-    private static final String START_URL = "file:///android_asset/www/index.html";
+    private static final String APP_HOST = "clashroalartemon-max.github.io";
+    private static final String START_URL = "https://" + APP_HOST + "/assets/www/index.html";
     private WebView webView;
+    private WebViewAssetLoader assetLoader;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         configureSystemBars();
+        assetLoader = new WebViewAssetLoader.Builder()
+            .setDomain(APP_HOST)
+            .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+            .build();
+
         webView = new WebView(this);
         webView.setBackgroundColor(Color.rgb(238, 242, 249));
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -31,10 +39,8 @@ public final class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(false);
-        settings.setAllowFileAccess(true);
+        settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
-        settings.setAllowFileAccessFromFileURLs(true);
-        settings.setAllowUniversalAccessFromFileURLs(false);
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
@@ -44,8 +50,16 @@ public final class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) settings.setSafeBrowsingEnabled(true);
+
         webView.setWebChromeClient(new WebChromeClient());
         webView.setWebViewClient(new WebViewClient() {
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return assetLoader.shouldInterceptRequest(request.getUrl());
+            }
+            @SuppressWarnings("deprecation")
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, String url) {
+                return assetLoader.shouldInterceptRequest(Uri.parse(url));
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return handleUrl(request.getUrl().toString());
             }
@@ -53,7 +67,7 @@ public final class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) { return handleUrl(url); }
             private boolean handleUrl(String url) {
                 if (url == null) return true;
-                if (url.startsWith("file:///android_asset/www/")) return false;
+                if (url.startsWith("https://" + APP_HOST + "/assets/www/")) return false;
                 if (url.startsWith("https://") || url.startsWith("mailto:") || url.startsWith("tel:")) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
                     catch (Exception ignored) { }
