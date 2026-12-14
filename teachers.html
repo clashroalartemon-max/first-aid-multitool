@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="css/theme.css?v=9.24">
   <link rel="stylesheet" href="css/classroom.css?v=1.6">
 <link rel="stylesheet" href="css/teacher-page.css?v=1.4">
+<link rel="stylesheet" href="css/learning-hub.css?v=1.0">
 <link rel="canonical" href="https://clashroalartemon-max.github.io/first-aid-multitool/teachers.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Первая помощь — сотрудникам полиции">
@@ -73,7 +74,18 @@
       <p class="pp-lead">Готовые планы занятий, контрольные точки, критерии оценивания и печать теста с ключом. Материалы рассчитаны на самостоятельную работу и на занятие в аудитории; всё можно вывести на экран или распечатать.</p>
     </div>
 
-    <div class="notice">
+    <section class="learning-hub teacher-hub" aria-labelledby="teacher-hub-title">
+  <div class="learning-hub-heading"><div><span class="pp-kicker">Рабочее пространство</span><h2 id="teacher-hub-title">Панель преподавателя</h2><p>Начните с нужного действия. Все инструменты ниже сгруппированы по ходу подготовки и проведения занятия.</p></div><span class="learning-hub-tag">Локальная работа · без регистрации</span></div>
+  <div class="learning-hub-grid">
+    <a class="learning-hub-card is-primary" href="#pp-classroom"><span class="learning-hub-number">01</span><span class="learning-hub-icon" aria-hidden="true">▤</span><strong>Журнал и результаты</strong><span>Создать занятие, добавить коды курсантов, оценить практику, импортировать результаты.</span><span class="learning-hub-action">Открыть журнал →</span></a>
+    <a class="learning-hub-card" href="#pc-live-control"><span class="learning-hub-number">02</span><span class="learning-hub-icon" aria-hidden="true">◉</span><strong>Пульт занятия</strong><span>Команды, роли, поручения, этапы и контроль групповой работы.</span><span class="learning-hub-action">Управлять занятием →</span></a>
+    <a class="learning-hub-card" href="#tp-lesson-builder"><span class="learning-hub-number">03</span><span class="learning-hub-icon" aria-hidden="true">▦</span><strong>Подготовить занятие</strong><span>Собрать план на 45 или 90 минут из тем, ситуаций и тестов.</span><span class="learning-hub-action">Создать план →</span></a>
+    <a class="learning-hub-card" href="#tp-incident-builder"><span class="learning-hub-number">04</span><span class="learning-hub-icon" aria-hidden="true">✚</span><strong>Учебная миссия</strong><span>Составить комплексное происшествие, распределить роли и подготовить вводные.</span><span class="learning-hub-action">Собрать миссию →</span></a>
+  </div>
+  <details class="learning-hub-more"><summary>Методические материалы и дополнительные инструменты</summary><div class="learning-hub-links"><a href="#pc-howto">Инструкция по работе</a><a href="#tp-protocol">Протокол апробации</a><a href="#tp-print-wrap">Раздаточные материалы</a><a href="#teacher-materials">Планы, критерии и контрольные точки</a></div></details>
+  <p class="learning-hub-note">Рекомендуемый порядок: подготовьте план → проведите занятие через пульт → зафиксируйте результаты в журнале → сформируйте отчёт.</p>
+</section>
+<div class="notice">
       <p><strong>Печать без потерь.</strong> Кнопка «Печать плана» выводит только содержание страницы, без меню и подвала. Кнопка «Печать теста с ключом» формирует отдельный лист с вопросами, вариантами, ответами и источниками.</p>
     </div>
     <section class="pp-section tp-builder" id="tp-lesson-builder">
@@ -178,6 +190,7 @@
       <p class="pc-note"><strong>Важно:</strong> баллы тестов и ситуаций — учебная обратная связь. Они не подтверждают фактический навык и не заменяют наблюдение преподавателя на манекене или тренажёре.</p>
     </section>
 
+    <div id="teacher-materials" class="teacher-materials-group">
     <section class="pp-section tp-plan tp-plan-45">
       <h2>Занятие на 45 минут</h2>
       <div class="tp-plan-list">
@@ -362,6 +375,7 @@
       <div id="pc-live-print" hidden></div>
     </section>
 
+    </div>
     <section id="tp-print-wrap" hidden>
       <div id="tp-sheet"></div>
     </section>
