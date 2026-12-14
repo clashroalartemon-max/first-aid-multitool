@@ -88,7 +88,7 @@ assert.match(scenariosJs, /pp-scenario-mission-result/);
 assert.match(classroomJs, /parseScenarioMissionResult/);
 assert.match(classroomJs, /PP_CLASSROOM_APP\.render\(\)/);
 assert.match(classroomJs, /Код из файла/);
-assert.match(sw, /pp-v9\.73/);
+assert.match(sw, /pp-v9\.74/);
 assert.match(sw, /"\.\/learner\.html"/);
 assert.match(sw, /"\.\/css\/learning-hub\.css"/);
 assert.match(sw, /"\.\/scenarios\/index\.json"/);
