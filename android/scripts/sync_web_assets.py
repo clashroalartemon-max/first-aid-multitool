@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""Copy current main-branch website into APK assets and apply Android-only UI."""
+from pathlib import Path
+import shutil
+import sys
+repo, project = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
+assets = project / "app/src/main/assets/www"
+if not (repo / "index.html").is_file(): raise SystemExit(f"Website root not found: {repo}")
+if assets.exists(): shutil.rmtree(assets)
+assets.mkdir(parents=True)
+for item in repo.iterdir():
+    if item.name in {".git", ".github", "android", "app", "build", "node_modules"}: continue
+    dest = assets / item.name
+    if item.is_dir(): shutil.copytree(item, dest, ignore=shutil.ignore_patterns(".DS_Store", "Thumbs.db"))
+    elif item.is_file(): shutil.copy2(item, dest)
+overlay = project / "overlay"
+shutil.copy2(overlay / "android-mobile.css", assets / "android-mobile.css")
+shutil.copy2(overlay / "android-mobile.js", assets / "android-mobile.js")
+pages = sorted(assets.rglob("*.html"))
+for page in pages:
+    source = page.read_text(encoding="utf-8-sig")
+    if "android-mobile.css" in source: continue
+    source = source.replace("</head>", '  <link rel="stylesheet" href="android-mobile.css?v=4.8">\\n</head>', 1)
+    source = source.replace("</body>", '  <script src="android-mobile.js?v=4.8" defer></script>\\n</body>', 1)
+    page.write_text(source, encoding="utf-8", newline="\\n")
+print(f"Synced {len(pages)} HTML pages and Android mobile overlay into {assets}")
