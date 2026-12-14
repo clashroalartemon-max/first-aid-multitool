@@ -155,6 +155,13 @@ test("participant codes and generated room codes follow strict formats", () => {
 
 test("websocket authentication is rate-limited per hashed client address", async () => {
   const values = new Map();
+  values.set("room", {
+    code: "ROOM23",
+    hostToken: "host-secret",
+    title: "Тестовая комната",
+    participants: ["CADET-01"],
+    expiresAt: Date.now() + 60000
+  });
   const storage = {
     async get(key) { return values.get(key); },
     async put(key, value) { values.set(key, structuredClone(value)); },
