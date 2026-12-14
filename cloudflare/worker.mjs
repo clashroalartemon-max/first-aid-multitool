@@ -12,6 +12,19 @@ function validAssignment(d){
  if(!exactKeys(d,keys)||d.kind!=="pp-learner-assignment"||d.version!==1||typeof d.assignmentId!=="string"||!ASSIGNMENT_ID_RE.test(d.assignmentId)||typeof d.title!=="string"||!d.title.trim()||d.title.length>120||typeof d.briefing!=="string"||d.briefing.length>600||!Array.isArray(d.scenarioIds)||d.scenarioIds.length<2||d.scenarioIds.length>5||d.scenarioIds.some(id=>typeof id!=="string"||!SCENARIO_ID_RE.test(id))||new Set(d.scenarioIds).size!==d.scenarioIds.length||(d.mode!=="practice"&&d.mode!=="exam")||!Number.isSafeInteger(d.createdAt)||d.createdAt<1)return null;
  return {kind:d.kind,version:1,assignmentId:d.assignmentId,title:d.title.trim(),briefing:d.briefing,scenarioIds:d.scenarioIds.slice(),mode:d.mode,createdAt:d.createdAt};
 }
+const TEAM_ROLES=new Set(["unassigned","commander","safety","call","first_aid","observer","participant"]);
+function validTeamAssignments(d,participants){
+ if(!exactKeys(d,["version","members"])||d.version!==1||!Array.isArray(d.members)||d.members.length!==participants.length||d.members.length>MAX_ROOM_PARTICIPANTS)return null;
+ const seen=new Set(),members=[];
+ for(const item of d.members){
+  if(!exactKeys(item,["studentCode","team","role"])||!validStudentCode(item.studentCode)||!participants.includes(item.studentCode)||seen.has(item.studentCode)||!Number.isInteger(item.team)||item.team<0||item.team>6||!TEAM_ROLES.has(item.role)||(item.team===0&&item.role!=="unassigned"))return null;
+  seen.add(item.studentCode);members.push({studentCode:item.studentCode,team:item.team,role:item.role});
+ }
+ if(seen.size!==participants.length)return null;
+ return {version:1,members};
+}
+function teamFor(room,code){return room.teams&&room.teams.members.find(item=>item.studentCode===code)||null;}
+
 function validMissionResult(d,a,code){
  const keys=["kind","version","assignmentId","assignmentTitle","studentCode","startedAt","completedAt","elapsedSeconds","results"];
  if(!exactKeys(d,keys)||d.kind!=="pp-scenario-mission-result"||d.version!==1||d.assignmentId!==a.assignmentId||typeof d.assignmentTitle!=="string"||!d.assignmentTitle.trim()||d.assignmentTitle.length>120||d.studentCode!==code||!validStudentCode(d.studentCode)||!Number.isSafeInteger(d.startedAt)||d.startedAt<1||!Number.isSafeInteger(d.completedAt)||d.completedAt<d.startedAt||!Number.isInteger(d.elapsedSeconds)||d.elapsedSeconds<0||d.elapsedSeconds>86400||!Array.isArray(d.results)||d.results.length!==a.scenarioIds.length)return null;
@@ -38,10 +51,11 @@ export default {async fetch(request,env){
  if(url.pathname==="/api/health"&&request.method==="GET")return json({ok:true,service:"first-aid-classroom",protocol:1},200,headers);
  if(url.pathname==="/api/rooms"&&request.method==="POST"){
   let body;try{body=await readJson(request)}catch(e){return fail(e.message,413)}
-  if(!exactKeys(body,["title","participants","assignment"])||typeof body.title!=="string"||!body.title.trim()||body.title.length>120||!Array.isArray(body.participants)||body.participants.length<1||body.participants.length>MAX_ROOM_PARTICIPANTS||body.participants.some(x=>!validStudentCode(x))||new Set(body.participants).size!==body.participants.length)return fail("Укажите название и 1–60 уникальных условных кодов участников.");
+  if(!exactKeys(body,["title","participants","assignment","teams"])||typeof body.title!=="string"||!body.title.trim()||body.title.length>120||!Array.isArray(body.participants)||body.participants.length<1||body.participants.length>MAX_ROOM_PARTICIPANTS||body.participants.some(x=>!validStudentCode(x))||new Set(body.participants).size!==body.participants.length)return fail("Укажите название и 1–60 уникальных условных кодов участников.");
   const assignment=body.assignment==null?null:validAssignment(body.assignment);if(body.assignment!=null&&!assignment)return fail("Формат учебного задания не прошёл проверку.");
+  const teams=body.teams==null?null:validTeamAssignments(body.teams,body.participants);if(body.teams!=null&&!teams)return fail("Распределение по командам не прошло проверку.");
   const code=randomRoomCode(),hostToken=randomHex(),createdAt=Date.now(),stub=env.CLASSROOM_ROOMS.get(env.CLASSROOM_ROOMS.idFromName(code));
-  const init=await stub.fetch("https://room.internal/_initialize",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code,hostToken,title:body.title.trim(),participants:body.participants,assignment,createdAt,expiresAt:createdAt+ROOM_TTL_MS})});
+  const init=await stub.fetch("https://room.internal/_initialize",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code,hostToken,title:body.title.trim(),participants:body.participants,assignment,teams,createdAt,expiresAt:createdAt+ROOM_TTL_MS})});
   if(!init.ok)return fail("Не удалось создать комнату.",503);
   const ws=new URL("/api/rooms/"+code+"/connect",url.origin);ws.protocol=ws.protocol==="https:"?"wss:":"ws:";
   return json({roomCode:code,hostToken,websocketUrl:ws.toString(),expiresAt:createdAt+ROOM_TTL_MS},201,headers);
@@ -79,10 +93,19 @@ export class ClassroomRoom {
      }
     }
    }
-   socket.serializeAttachment(attachment);socket.send(JSON.stringify({type:"authenticated",role:attachment.role,roomCode:room.code,title:room.title,assignment:room.assignment,expiresAt:room.expiresAt}));
+   socket.serializeAttachment(attachment);
+   const authenticatedMessage={type:"authenticated",role:attachment.role,roomCode:room.code,title:room.title,assignment:room.assignment,expiresAt:room.expiresAt};
+   if(attachment.role==="learner")authenticatedMessage.team=teamFor(room,attachment.code);
+   socket.send(JSON.stringify(authenticatedMessage));
    if(attachment.role==="learner")this.broadcast({type:"participant",code:attachment.code,online:true},"host");
    if(attachment.role==="host"){socket.send(JSON.stringify({type:"participants",participants:this.onlineParticipants()}));socket.send(JSON.stringify({type:"results",results:room.results||[]}))}
    return;
+  }
+  if(attachment.role==="host"&&exactKeys(data,["type","teams"])&&data.type==="team-assignments"){
+   const teams=validTeamAssignments(data.teams,room.participants);
+   if(!teams){socket.send(JSON.stringify({type:"error",message:"Распределение по командам не прошло проверку."}));return}
+   room.teams=teams;await this.state.storage.put("room",room);this.broadcastTeamAssignments(room);
+   socket.send(JSON.stringify({type:"team-assignments-saved",version:1}));return;
   }
   if(attachment.role==="host"&&exactKeys(data,["type","assignment"])&&data.type==="assignment"){
    const assignment=validAssignment(data.assignment);if(!assignment){socket.send(JSON.stringify({type:"error",message:"Задание не прошло проверку."}));return}
@@ -102,6 +125,7 @@ export class ClassroomRoom {
  webSocketError(socket){try{socket.close(1011,"Connection error")}catch{}}
  broadcast(message,role){const payload=JSON.stringify(message);for(const socket of this.state.getWebSockets()){const a=socket.deserializeAttachment()||{};if(a.authenticated&&(!role||a.role===role)){try{socket.send(payload)}catch{}}}}
  onlineParticipants(){const online=new Set();for(const socket of this.state.getWebSockets()){const a=socket.deserializeAttachment()||{};if(a.authenticated&&a.role==="learner")online.add(a.code)}return Array.from(online)}
+ broadcastTeamAssignments(room){for(const socket of this.state.getWebSockets()){const a=socket.deserializeAttachment()||{};if(a.authenticated&&a.role==="learner"){try{socket.send(JSON.stringify({type:"team-assignment",team:teamFor(room,a.code)}))}catch{}}}}
  async alarm(){const room=await this.state.storage.get("room");if(!room)return;for(const socket of this.state.getWebSockets()){try{socket.close(1008,"Room expired")}catch{}}await this.state.storage.deleteAll()}
 }
-export {validAssignment,validMissionResult,validStudentCode,randomRoomCode,ROOM_CODE_RE};
+export {validAssignment,validTeamAssignments,validMissionResult,validStudentCode,randomRoomCode,ROOM_CODE_RE};
