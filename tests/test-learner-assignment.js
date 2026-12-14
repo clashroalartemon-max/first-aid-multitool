@@ -69,7 +69,7 @@ for (const id of ["learner-assignment-file", "learner-assignment-preview", "lear
   assert.match(learnerHtml, new RegExp('id="' + id + '"'));
 }
 assert.match(learnerHtml, /Задание курсанту/);
-assert.match(learnerHtml, /class="[^"]*\\blearner-hub\\b/);
+assert.match(learnerHtml, /class="[^"]*learner-hub/);
 assert.match(learnerHtml, /Три шага до результата/);
 assert.match(learnerHtml, /learning-hub\.css\?v=1\.0/);
 assert.match(learnerJs, /pp-learner-assignment-v1/);
