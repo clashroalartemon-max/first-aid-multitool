@@ -43,6 +43,10 @@ const assert = require("node:assert/strict");
   assert.equal(api.validTaskAssignments({ ...taskPlan, individualTasks: [{ studentCode: "К-02", text: "Чужой код" }] }, ["К-01"]), null);
   assert.equal(api.validTaskAssignments({ ...taskPlan, individualTasks: [{ studentCode: "К-01", text: "x".repeat(241) }] }, ["К-01"]), null);
   assert.equal(api.validTaskAssignments({ ...taskPlan, unexpected: true }, ["К-01"]), null);
+  assert.equal(api.validTaskAssignments({ ...taskPlan, teamTasks: [{ team: 1, text: "x".repeat(241) }] }, ["К-01"]), null);
+  assert.equal(api.validTaskAssignments({ ...taskPlan, teamTasks: [{ team: 1, text: "A" }, { team: 1, text: "B" }] }, ["К-01"]), null);
+  assert.equal(api.validTaskAssignments({ ...taskPlan, individualTasks: [{ studentCode: "К-01", text: "A" }, { studentCode: "К-01", text: "B" }] }, ["К-01"]), null);
+  assert.equal(api.validTaskAssignments({ ...taskPlan, individualTasks: [{ studentCode: "К-01", text: " " }] }, ["К-01"]), null);
   const workerSource = require("node:fs").readFileSync("cloudflare/worker.mjs", "utf8");
   assert.match(workerSource, /type\s*===\s*"close"/);
   assert.match(workerSource, /ROOM_TTL_MS/);
@@ -83,5 +87,27 @@ const assert = require("node:assert/strict");
   durableRoom.webSocketClose(oldLearner);
   assert.equal(hostMessages.some(message => message.type === "participant" && message.code === "К-01" && message.online === false), false);
   assert.equal(hostMessages.some(message => message.type === "participant" && message.code === "К-01" && message.online === true), true);
+  const privateRoom = { code: "ZXCV23", hostToken: "private-host", title: "Приватность поручений", participants: ["К-01", "К-02"], assignment: null,
+    teams: { version: 1, members: [{ studentCode: "К-01", team: 1, role: "commander" }, { studentCode: "К-02", team: 2, role: "observer" }] },
+    tasks: { version: 1, teamTasks: [{ team: 1, text: "Только команда 1" }, { team: 2, text: "Только команда 2" }],
+      individualTasks: [{ studentCode: "К-01", text: "Личное поручение 1" }, { studentCode: "К-02", text: "Личное поручение 2" }] },
+    results: [], expiresAt: Date.now() + 60000 };
+  const makeLearnerSocket = () => ({ attachment: { authenticated: false, role: "", code: "" }, sent: [], closed: false,
+    deserializeAttachment() { return this.attachment; }, serializeAttachment(value) { this.attachment = value; },
+    send(value) { this.sent.push(JSON.parse(value)); }, close() { this.closed = true; } });
+  const learnerOne = makeLearnerSocket(), learnerTwo = makeLearnerSocket();
+  const privateState = { storage: { async get(key) { return key === "room" ? privateRoom : null; }, async put(key, value) { privateRoom[key] = value; } },
+    getWebSockets() { return [learnerOne, learnerTwo].filter(socket => !socket.closed); } };
+  const privateDurableRoom = new api.ClassroomRoom(privateState, {});
+  await privateDurableRoom.webSocketMessage(learnerOne, JSON.stringify({ type: "auth", role: "learner", code: "К-01" }));
+  await privateDurableRoom.webSocketMessage(learnerTwo, JSON.stringify({ type: "auth", role: "learner", code: "К-02" }));
+  const onePayload = learnerOne.sent.find(message => message.type === "authenticated");
+  const twoPayload = learnerTwo.sent.find(message => message.type === "authenticated");
+  assert.deepEqual(onePayload.tasks, { teamTask: { team: 1, text: "Только команда 1" }, individualTask: "Личное поручение 1" });
+  assert.deepEqual(twoPayload.tasks, { teamTask: { team: 2, text: "Только команда 2" }, individualTask: "Личное поручение 2" });
+  assert.equal(JSON.stringify(onePayload).includes("Личное поручение 2"), false);
+  assert.equal(JSON.stringify(onePayload).includes("Только команда 2"), false);
+  assert.equal(JSON.stringify(twoPayload).includes("Личное поручение 1"), false);
+  assert.equal(JSON.stringify(twoPayload).includes("Только команда 1"), false);
   console.log("Network classroom tests passed: assignment/team/task schema validation, private per-learner team and task delivery, participant binding, duplicate-session replacement, online state and room code format.");
 })().catch((error) => { console.error(error); process.exitCode = 1; });
