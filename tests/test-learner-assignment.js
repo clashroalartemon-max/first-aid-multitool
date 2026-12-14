@@ -52,7 +52,7 @@ const normalized = core.normalizeState({
     students: [{
       code: "К-01", scores: [null, null, null, null, null],
       scenarioResults: [{
-        scenarioId: "bleeding-01", title: "Кровотечение", stage: "practice", level: 1,
+        scenarioId: "bleeding-01", title: "Кровотечение", stage: "practice", reportId: "r-abc123", level: 1,
         chain: false, correct: 1, total: 2, percent: 50, timed: false, elapsedSeconds: 60,
         completedAt: now, decisions: decisions, assignmentId: "live-abc-123", assignmentTitle: "Практика по первой помощи"
       }]
@@ -60,6 +60,7 @@ const normalized = core.normalizeState({
   }]
 });
 assert.equal(normalized.sessions[0].students[0].scenarioResults[0].assignmentId, "live-abc-123");
+assert.equal(normalized.sessions[0].students[0].scenarioResults[0].reportId, "r-abc123");
 
 const learnerHtml = fs.readFileSync("learner.html", "utf8");
 const learnerJs = fs.readFileSync("js/learner.js", "utf8");
@@ -105,7 +106,7 @@ assert.match(classroomJs, /reportId: result\.reportId \|\| parsed\.reportId/);
 assert.match(coreSource, /reportId: reportId/);
 assert.match(classroomJs, /PP_CLASSROOM_APP\.render\(\)/);
 assert.match(classroomJs, /Код из файла/);
-assert.match(sw, /pp-v9\.75/);
+assert.match(sw, /pp-v9\.76/);
 assert.match(sw, /"\.\/learner\.html"/);
 assert.match(sw, /"\.\/css\/learning-hub\.css"/);
 assert.match(sw, /"\.\/scenarios\/index\.json"/);
