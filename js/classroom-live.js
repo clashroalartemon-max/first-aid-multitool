@@ -119,7 +119,8 @@
     if (!run) { host.innerHTML = '<div class="pcl-empty"><strong>Пульт ещё не запущен</strong><p>Выберите занятие из журнала, при необходимости подключите шаблон происшествия и создайте сессию управления.</p></div>'; return; }
     var summary = report(run), status = runStatus(run);
     var task = esc(run.assignment || "Задание группе ещё не задано.");
-    var templateLink = run.templateId ? '<a class="btn secondary" href="scenarios.html?customIncident=' + encodeURIComponent(run.templateId) + '">Открыть симулятор происшествия</a>' : "";
+    var template = run.templateId ? templates().find(function (item) { return item.id === run.templateId; }) : null;
+    var templateLink = template ? '<a class="btn secondary" href="scenarios.html?customIncident=' + encodeURIComponent(run.templateId) + '">Открыть симулятор происшествия</a><button type="button" class="btn secondary" data-report="assignment">Скачать задание курсанту</button>' : "";
     host.innerHTML = '<div class="pcl-run-head"><div><span class="pp-kicker">Пульт ведущего</span><h3>' + esc(run.title) + '</h3><p>' + esc(run.groupLabel) + ' · ' + esc(run.date) + '</p></div><span class="pcl-status ' + esc(run.status) + '">' + status + '</span></div>' +
       '<div class="pcl-kpis"><article><small>Участники</small><strong>' + summary.participants + '</strong></article><article><small>Присутствуют</small><strong>' + summary.present + '</strong></article><article><small>Задание выполнено</small><strong>' + summary.tasksDone + ' / ' + summary.participants + '</strong></article><article><small>Этапы</small><strong>' + summary.stagesDone + ' / ' + summary.stagesTotal + '</strong></article></div>' +
       '<div class="pcl-timer-panel"><div><small>Время занятия</small><strong id="pc-live-clock">' + summary.duration + '</strong></div><div class="pcl-actions">' +
@@ -229,6 +230,22 @@
     });
     say("Отчёт занятия экспортирован в JSON.");
   }
+  function exportAssignment() {
+    var run = currentRun(), template = run && run.templateId ? templates().find(function (item) { return item.id === run.templateId; }) : null;
+    if (!run || !template || !Array.isArray(template.casualties)) { say("Для выдачи задания выберите сохранённый шаблон с происшествием.", true); return; }
+    var ids = template.casualties.map(function (item) { return String(item && item.scenarioId || ""); })
+      .filter(function (id) { return /^[a-z0-9_-]{1,48}$/i.test(id); });
+    ids = ids.filter(function (id, index) { return ids.indexOf(id) === index; });
+    if (ids.length < 2 || ids.length > 5) { say("В шаблоне должно быть от двух до пяти уникальных ситуаций из банка.", true); return; }
+    var payload = {
+      kind: "pp-learner-assignment", version: 1, assignmentId: run.id,
+      title: String(template.title || run.title || "Учебное задание").trim().slice(0, 120),
+      briefing: String(template.briefing || "").slice(0, 600),
+      scenarioIds: ids, mode: "practice", createdAt: Date.now()
+    };
+    download("zadanie-kursantu-" + run.date + ".json", payload);
+    say("Файл задания подготовлен. Передайте его курсантам вместе с их условными кодами.");
+  }
   function printReport() {
     var run = currentRun(); if (!run) return;
     var summary = report(run), area = $("#pc-live-print");
@@ -247,6 +264,7 @@
     if (button.hasAttribute("data-open-run")) { activeRunId = button.getAttribute("data-open-run"); render(); }
     if (button.getAttribute("data-report") === "json") exportReport();
     if (button.getAttribute("data-report") === "print") printReport();
+    if (button.getAttribute("data-report") === "assignment") exportAssignment();
   });
   root.addEventListener("change", function (event) {
     var target = event.target;
