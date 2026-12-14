@@ -8,6 +8,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.WebView;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.rule.ActivityTestRule;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -24,7 +25,7 @@ public final class MainActivityWebViewTest {
     @Test
     public void localSiteAndJsonLoadThroughSecureAssetLoader() throws Exception {
         AtomicReference<WebView> webViewRef = new AtomicReference<>();
-        activityRule.runOnUiThread(() -> {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
             View content = activityRule.getActivity().findViewById(android.R.id.content);
             assertTrue("Activity content must be a ViewGroup", content instanceof ViewGroup);
             View child = ((ViewGroup) content).getChildAt(0);
