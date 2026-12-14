@@ -219,11 +219,52 @@
     openScenario(state.mission.ids[0]);
   }
 
-  function recordIncidentEvent(text) {
+  function startCustomIncident(templateId) {
+    var saved;
+    try { saved = JSON.parse(localStorage.getItem("pp-teacher-incidents-v1") || "{}"); } catch (error) { return false; }
+    if (!saved || saved.version !== 1 || !Array.isArray(saved.templates)) return false;
+    var template = saved.templates.find(function (item) { return item && item.id === templateId; });
+    if (!template || !Array.isArray(template.casualties)) return false;
+    var ids = template.casualties.slice(0, 5).map(function (item) { return String(item && item.scenarioId || ""); })
+      .filter(function (id) { return state.items.some(function (scenario) { return scenario.id === id; }); });
+    if (ids.length < 2) return false;
+    var teamSize = Math.max(2, Math.min(8, Number(template.teamSize) || 4));
+    var roles = {};
+    ["coordinator", "emergency_contact", "access_guide", "recorder"].forEach(function (key) {
+      var value = String(template.roles && template.roles[key] || "");
+      roles[key] = /^\d+$/.test(value) && Number(value) <= teamSize ? value : "";
+    });
+    var resources = {};
+    ["communication", "first_aid_kit", "aed", "access"].forEach(function (key) {
+      var value = String(template.resources && template.resources[key] || "unknown");
+      resources[key] = ["unknown", "available", "unavailable"].indexOf(value) !== -1 ? value : "unknown";
+    });
+    var plannedEvents = Array.isArray(template.events) ? template.events.slice(0, 30).map(function (event, index) {
+      return { minute: Math.max(0, Math.min(240, Math.round(Number(event && event.minute) || 0))),
+        text: String(event && event.text || "").slice(0, 180), order: index };
+    }).filter(function (event) { return event.text.trim(); }).sort(function (a, b) {
+      return a.minute - b.minute || a.order - b.order;
+    }).map(function (event) { return { minute: event.minute, text: event.text }; }) : [];
+    state.mission = {
+      ids: ids, index: 0, results: [], startedAt: Date.now(), size: ids.length,
+      recordedFor: null, mode: state.missionMode, incident: true, custom: true,
+      customId: String(template.id), customTitle: String(template.title || "Учебное происшествие").slice(0, 120),
+      customBriefing: String(template.briefing || "").slice(0, 600), teamSize: teamSize,
+      teamRoles: roles, resources: resources, eventLog: [], plannedEvents: plannedEvents,
+      customEventTotal: plannedEvents.length
+    };
+    document.body.classList.toggle("mission-exam", state.mission.mode === "exam");
+    openScenario(ids[0]);
+    return true;
+  }
+
+  function recordIncidentEvent(text, plannedMinute) {
     var mission = state.mission;
     if (!mission || !mission.incident || !text) return;
     if (!mission.eventLog) mission.eventLog = [];
-    mission.eventLog.push({ text: String(text).slice(0, 180), timestamp: Date.now(), elapsedSeconds: Math.max(0, Math.round((Date.now() - mission.startedAt) / 1000)) });
+    var entry = { text: String(text).slice(0, 180), timestamp: Date.now(), elapsedSeconds: Math.max(0, Math.round((Date.now() - mission.startedAt) / 1000)) };
+    if (plannedMinute !== null && plannedMinute !== undefined) entry.plannedMinute = Math.max(0, Math.min(240, Number(plannedMinute) || 0));
+    mission.eventLog.push(entry);
     if (mission.eventLog.length > 100) mission.eventLog.shift();
   }
 
@@ -252,7 +293,7 @@
     ];
     var roleRows = roles.map(function (role) {
       var options = '<option value="">' + missionText("Не назначено", "Unassigned", "未分配") + '</option>';
-      for (var n = 1; n <= 4; n++) options += '<option value="' + n + '"' + (String(mission.teamRoles[role[0]] || "") === String(n) ? " selected" : "") + '>' + missionText("Участник ", "Team member ", "队员 ") + n + '</option>';
+      for (var n = 1; n <= (mission.teamSize || 4); n++) options += '<option value="' + n + '"' + (String(mission.teamRoles[role[0]] || "") === String(n) ? " selected" : "") + '>' + missionText("Участник ", "Team member ", "队员 ") + n + '</option>';
       return '<label class="incident-role-row"><span>' + missionText(role[1], role[2], role[3]) + '</span><select data-team-role="' + role[0] + '" aria-label="' + missionText(role[1], role[2], role[3]) + '">' + options + '</select></label>';
     }).join("");
     var resourceList = [
