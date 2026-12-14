@@ -1,0 +1,22 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const js = fs.readFileSync("js/scenarios.js", "utf8");
+const html = fs.readFileSync("scenarios.html", "utf8");
+const css = fs.readFileSync("css/v6.css", "utf8");
+const sw = fs.readFileSync("sw.js", "utf8");
+for (const name of ["startMission", "advanceMission", "renderMissionSummary"]) {
+  assert.match(js, new RegExp("function " + name + "\\("), "missing " + name);
+}
+for (const size of [3, 5, 8]) assert.match(js, new RegExp('data-mission="' + size + '"'));
+assert.match(js, /state\.mission\.results\.push/);
+assert.match(js, /mission\.results\.forEach/);
+assert.match(js, /data-mission-retry=/);
+assert.match(js, /data-mission-back=/);
+assert.match(js, /recordedFor !== state\.currentId/, "mission result must be recorded once per scenario");
+assert.match(js, /state\.mission = null/, "mission state must be cleared after summary");
+assert.match(js, /not a measure of real-world first-aid competence/);
+assert.match(html, /scenarios\.js\?v=9\.25/);
+assert.match(css, /\.mission-summary/);
+assert.match(sw, /pp-v9\.51/);
+console.log("Scenario mission tests passed: mission lengths, sequential flow, aggregate results, one-time recording, summary and offline cache.");
