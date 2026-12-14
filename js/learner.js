@@ -5,7 +5,10 @@
   var preview = document.getElementById("learner-assignment-preview");
   var startButton = document.getElementById("learner-start");
   var status = document.getElementById("learner-status");
-  var assignment = null;
+  var assignment = null, networkConnection = null;
+  var networkApiInput = document.getElementById("learner-network-api");
+  var roomCodeInput = document.getElementById("learner-room-code");
+  var networkStatus = document.getElementById("learner-network-status");
   var STORAGE_KEY = "pp-learner-assignment-v1";
   function say(message, error) { status.textContent = message; status.setAttribute("data-state", error ? "error" : "ok"); }
   function validAssignment(data) {
@@ -38,6 +41,57 @@
   function escapeHtml(value) {
     return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
+  function networkSay(message, error) {
+    if (networkStatus) { networkStatus.textContent = message; networkStatus.setAttribute("data-state", error ? "error" : "ok"); }
+  }
+  function acceptNetworkAssignment(data) {
+    try {
+      assignment = validAssignment(data);
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(assignment));
+      render();
+      say("Задание получено из сетевой комнаты. Проверьте код участника и начните выполнение.");
+      networkSay("Задание от преподавателя получено.");
+    } catch (error) { networkSay(error.message || "Получено некорректное задание.", true); }
+  }
+  function connectToRoom() {
+    var network = window.PP_CLASSROOM_NETWORK;
+    if (!network) { networkSay("Модуль сетевого подключения не загрузился.", true); return; }
+    var apiBase, roomCode = String(roomCodeInput.value || "").trim().toUpperCase();
+    var studentCode = String(codeInput.value || "").trim();
+    try { apiBase = network.normalizeApiBase(networkApiInput.value); }
+    catch (error) { networkSay(error.message, true); return; }
+    if (!/^[A-HJ-NP-Z2-9]{6}$/.test(roomCode)) { networkSay("Введите шестизначный код комнаты.", true); roomCodeInput.focus(); return; }
+    if (!/^[\p{L}\p{N}._-]{1,24}$/u.test(studentCode)) { networkSay("Сначала введите свой условный код участника ниже.", true); codeInput.focus(); return; }
+    var ws = new URL("/api/rooms/" + roomCode + "/connect", apiBase);
+    ws.protocol = ws.protocol === "https:" ? "wss:" : "ws:";
+    if (networkConnection) networkConnection.close();
+    try { localStorage.setItem("pp-classroom-api-url-v1", apiBase); } catch (error) {}
+    var saved = { role: "learner", apiBase: apiBase, roomCode: roomCode, websocketUrl: ws.toString(), code: studentCode };
+    if (!network.saveLearnerRoom(saved)) { networkSay("Не удалось сохранить параметры комнаты в текущей вкладке.", true); return; }
+    networkConnection = network.connect({ websocketUrl: ws.toString() }, { role: "learner", code: studentCode }, {
+      onStatus: networkSay,
+      onMessage: function (message) {
+        if (message.type === "authenticated" && message.assignment) acceptNetworkAssignment(message.assignment);
+        if (message.type === "assignment") acceptNetworkAssignment(message.assignment);
+        if (message.type === "result-received") networkSay("Преподаватель получил ваш отчёт.");
+        if (message.type === "error") networkSay(message.message || "Ошибка комнаты.", true);
+      }
+    });
+    networkSay("Подключаемся к комнате " + roomCode + "…");
+  }
+  document.getElementById("learner-room-connect").addEventListener("click", connectToRoom);
+  document.getElementById("learner-room-disconnect").addEventListener("click", function () {
+    if (networkConnection) networkConnection.close();
+    networkConnection = null;
+    if (window.PP_CLASSROOM_NETWORK) window.PP_CLASSROOM_NETWORK.clearLearnerRoom();
+    networkSay("Сетевое подключение отключено.");
+  });
+  try {
+    networkApiInput.value = localStorage.getItem("pp-classroom-api-url-v1") || "";
+    var query = new URLSearchParams(window.location.search);
+    if (query.get("room")) roomCodeInput.value = query.get("room").toUpperCase();
+    if (query.get("server")) networkApiInput.value = query.get("server");
+  } catch (error) {}
   fileInput.addEventListener("change", function () {
     var file = fileInput.files && fileInput.files[0];
     if (!file) return;
@@ -68,6 +122,8 @@
   });
   document.getElementById("learner-clear").addEventListener("click", function () {
     assignment = null; codeInput.value = "";
+    if (networkConnection) networkConnection.close(); networkConnection = null;
+    if (window.PP_CLASSROOM_NETWORK) window.PP_CLASSROOM_NETWORK.clearLearnerRoom();
     try { sessionStorage.removeItem(STORAGE_KEY); sessionStorage.removeItem("pp-learner-code-v1"); } catch (error) {}
     render(); say("Загруженное задание и код очищены.");
   });
