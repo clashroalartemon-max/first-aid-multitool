@@ -17,7 +17,7 @@ for (const id of [
   assert.match(html, new RegExp('id="' + id + '"'), "missing incident builder control " + id);
 }
 assert.match(html, /incident-builder\.js\?v=1\.0/);
-assert.match(html, /teacher-page\\.css\\?v=1\\.3/);
+assert.match(html, /teacher-page\.css\?v=1\.3/);
 assert.match(builder, /pp-teacher-incidents-v1/);
 assert.match(builder, /scenarios\/index\.json/);
 assert.match(builder, /function normalizeTemplate/);
