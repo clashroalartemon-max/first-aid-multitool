@@ -4,7 +4,7 @@ const STUDENT_CODE_RE=/^[\p{L}\p{N}._-]{1,24}$/u;
 const SCENARIO_ID_RE=/^[a-z0-9_-]{1,48}$/i,ASSIGNMENT_ID_RE=/^[a-z0-9_-]{1,64}$/i;
 const ORIGIN_DEFAULT="https://clashroalartemon-max.github.io";
 function json(data,status=200,headers={}){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...headers}})}
-function fail(message,status=400){return json({error:message},status)}
+function fail(message,status=400,headers={}){return json({error:message},status,headers)}
 function exactKeys(v,keys){return !!v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).every(k=>keys.includes(k))}
 function validStudentCode(v){return typeof v==="string"&&STUDENT_CODE_RE.test(v)}
 function validAssignment(d){
