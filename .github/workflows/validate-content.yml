@@ -71,6 +71,8 @@ jobs:
         run: node tests/test-classroom.js
       - name: Test teacher analytics and spaced repetition
         run: node tests/test-classroom-analytics.js
+      - name: Test instructor live classroom control
+        run: node tests/test-classroom-live.js
       - name: Test teacher page regressions
         run: node tests/test-teacher-page.js
       - name: Test lesson builder

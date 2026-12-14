@@ -178,7 +178,7 @@
     try { state = core.normalizeState(JSON.parse(safeGet(KEY) || '{"version":1,"sessions":[]}')); }
     catch (e) { state = core.blank(); say("Не удалось прочитать журнал. Создан пустой журнал.", true); }
   }
-  root.PP_CLASSROOM_APP = {
+  window.PP_CLASSROOM_APP = root.PP_CLASSROOM_APP = {
     getState: function () { return state; },
     getActive: function () { return active(); },
     isEnabled: function () { return enabled; },

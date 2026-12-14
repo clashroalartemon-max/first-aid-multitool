@@ -1,0 +1,306 @@
+/* Local instructor live-control board. This is a single-device teaching aid, not a networked classroom. */
+(function () {
+  "use strict";
+  var root = document.getElementById("pc-live-control");
+  if (!root) return;
+  var app = window.PP_CLASSROOM_APP, core = window.PP_CLASSROOM_CORE;
+  var KEY = "pp-live-classroom-v1", TEMPLATE_KEY = "pp-teacher-incidents-v1";
+  var store = { version: 1, runs: [] }, activeRunId = "";
+  var timerHandle = 0;
+  var stagesDefault = [
+    { id: "briefing", title: "Вводная и правила занятия" },
+    { id: "roles", title: "Распределение ролей и ресурсов" },
+    { id: "scenario", title: "Разбор учебного происшествия" },
+    { id: "practice", title: "Практическая отработка" },
+    { id: "debrief", title: "Разбор и обратная связь" }
+  ];
+  var $ = function (selector) { return root.querySelector(selector); };
+  function esc(value) {
+    return String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function say(message, error) {
+    var node = $("#pc-live-status");
+    if (node) { node.textContent = message; node.setAttribute("data-state", error ? "error" : "ok"); }
+  }
+  function readStore() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return { version: 1, runs: [] };
+      var parsed = JSON.parse(raw);
+      if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.runs) || parsed.runs.length > 100) throw new Error("format");
+      parsed.runs = parsed.runs.filter(function (run) {
+        return run && typeof run.id === "string" && typeof run.sessionId === "string" &&
+          Array.isArray(run.participants) && Array.isArray(run.stages) && Array.isArray(run.events);
+      });
+      return parsed;
+    } catch (error) {
+      say("Не удалось прочитать пульт занятий. Существующий журнал не изменён; экспортируйте резервные копии, если они есть.", true);
+      return { version: 1, runs: [] };
+    }
+  }
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(store)); return true; }
+    catch (error) { say("Браузер не смог сохранить пульт. Освободите место и экспортируйте отчёт.", true); return false; }
+  }
+  function currentRun() { return store.runs.find(function (run) { return run.id === activeRunId; }) || null; }
+  function activeJournal() { return app && app.getActive ? app.getActive() : null; }
+  function elapsed(run) {
+    return Math.max(0, Number(run.elapsedMs) || 0) + (run.segmentStartedAt ? Math.max(0, Date.now() - run.segmentStartedAt) : 0);
+  }
+  function clock(ms) {
+    var seconds = Math.floor(Math.max(0, ms) / 1000);
+    return String(Math.floor(seconds / 3600)).padStart(2, "0") + ":" +
+      String(Math.floor(seconds % 3600 / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
+  }
+  function log(run, text, code) {
+    run.events.push({ at: Date.now(), elapsedSeconds: Math.floor(elapsed(run) / 1000), text: String(text).slice(0, 180), code: code || "" });
+    if (run.events.length > 200) run.events.shift();
+  }
+  function templates() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(TEMPLATE_KEY) || "{}");
+      return parsed && parsed.version === 1 && Array.isArray(parsed.templates) ? parsed.templates.filter(function (item) {
+        return item && typeof item.id === "string" && Array.isArray(item.casualties);
+      }) : [];
+    } catch (error) { return []; }
+  }
+  function renderSelectors() {
+    var journal = activeJournal(), sessionSelect = $("#pc-live-journal"), templateSelect = $("#pc-live-template");
+    var previous = sessionSelect.value;
+    var sessions = app && app.isEnabled() && app.getState ? app.getState().sessions : [];
+    sessionSelect.innerHTML = sessions.length ? sessions.map(function (session) {
+      return '<option value="' + esc(session.id) + '">' + esc(session.date + " · " + session.group + " · " + session.title) + '</option>';
+    }).join("") : '<option value="">Нет занятий в журнале</option>';
+    if (sessions.some(function (session) { return session.id === previous; })) sessionSelect.value = previous;
+    else if (journal) sessionSelect.value = journal.id;
+    var list = templates();
+    var templatePrevious = templateSelect.value;
+    templateSelect.innerHTML = '<option value="">Без шаблона происшествия</option>' + list.map(function (item) {
+      return '<option value="' + esc(item.id) + '">' + esc(item.title || "Учебное происшествие") + '</option>';
+    }).join("");
+    if (list.some(function (item) { return item.id === templatePrevious; })) templateSelect.value = templatePrevious;
+  }
+  function runStatus(run) {
+    return run.status === "running" ? "Идёт" : run.status === "paused" ? "Пауза" : run.status === "completed" ? "Завершено" : "Подготовлено";
+  }
+  function renderStages(run) {
+    return '<ol class="pcl-stage-list">' + run.stages.map(function (stage, index) {
+      var state = stage.status || "pending";
+      return '<li class="pcl-stage ' + esc(state) + '"><div><span class="pcl-stage-number">' + (index + 1) + '</span><strong>' + esc(stage.title) + '</strong><small>' +
+        (state === "done" ? "Завершён" : state === "active" ? "В работе" : "Ожидает") + '</small></div><div class="pcl-stage-actions">' +
+        (state !== "done" ? '<button type="button" class="btn secondary" data-stage="' + esc(stage.id) + '" data-stage-action="' + (state === "active" ? "done" : "start") + '">' + (state === "active" ? "Завершить этап" : "Начать этап") + '</button>' : '<span class="pcl-done-mark">✓</span>') + '</div></li>';
+    }).join("") + '</ol>';
+  }
+  function renderParticipants(run) {
+    return '<div class="pcl-participant-list">' + run.participants.map(function (person) {
+      var attendance = person.attendance || "unmarked", task = person.taskStatus || "not_started";
+      return '<article class="pcl-participant"><div class="pcl-person-code"><strong>' + esc(person.code) + '</strong><small>' +
+        (task === "done" ? "Задание выполнено" : task === "working" ? "В работе" : "Не начато") + '</small></div>' +
+        '<label>Присутствие<select data-person="' + esc(person.code) + '" data-person-field="attendance"><option value="unmarked"' + (attendance === "unmarked" ? " selected" : "") + '>Не отмечено</option><option value="present"' + (attendance === "present" ? " selected" : "") + '>Присутствует</option><option value="late"' + (attendance === "late" ? " selected" : "") + '>Опоздал(а)</option><option value="absent"' + (attendance === "absent" ? " selected" : "") + '>Отсутствует</option></select></label>' +
+        '<label>Задание<select data-person="' + esc(person.code) + '" data-person-field="taskStatus"><option value="not_started"' + (task === "not_started" ? " selected" : "") + '>Не начато</option><option value="working"' + (task === "working" ? " selected" : "") + '>В работе</option><option value="done"' + (task === "done" ? " selected" : "") + '>Выполнено</option></select></label></article>';
+    }).join("") + '</div>';
+  }
+  function renderEvents(run) {
+    if (!run.events.length) return '<p class="pc-empty">События появятся после начала занятия и изменения статусов.</p>';
+    return '<ol class="pcl-event-list">' + run.events.slice().reverse().map(function (event) {
+      return '<li><time>' + clock(event.elapsedSeconds * 1000) + '</time><span>' + esc(event.text) +
+        (event.code ? ' <small>· ' + esc(event.code) + '</small>' : '') + '</span><small>' + new Date(event.at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) + '</small></li>';
+    }).join("") + '</ol>';
+  }
+  function report(run) {
+    var present = run.participants.filter(function (p) { return p.attendance === "present" || p.attendance === "late"; }).length;
+    var done = run.participants.filter(function (p) { return p.taskStatus === "done"; }).length;
+    var completedStages = run.stages.filter(function (stage) { return stage.status === "done"; }).length;
+    return { participants: run.participants.length, present: present, tasksDone: done, stagesDone: completedStages, stagesTotal: run.stages.length, duration: clock(elapsed(run)) };
+  }
+  function renderRun() {
+    var run = currentRun(), host = $("#pc-live-run");
+    if (!run) { host.innerHTML = '<div class="pcl-empty"><strong>Пульт ещё не запущен</strong><p>Выберите занятие из журнала, при необходимости подключите шаблон происшествия и создайте сессию управления.</p></div>'; return; }
+    var summary = report(run), status = runStatus(run);
+    var task = esc(run.assignment || "Задание группе ещё не задано.");
+    var templateLink = run.templateId ? '<a class="btn secondary" href="scenarios.html?customIncident=' + encodeURIComponent(run.templateId) + '">Открыть симулятор происшествия</a>' : "";
+    host.innerHTML = '<div class="pcl-run-head"><div><span class="pp-kicker">Пульт ведущего</span><h3>' + esc(run.title) + '</h3><p>' + esc(run.groupLabel) + ' · ' + esc(run.date) + '</p></div><span class="pcl-status ' + esc(run.status) + '">' + status + '</span></div>' +
+      '<div class="pcl-kpis"><article><small>Участники</small><strong>' + summary.participants + '</strong></article><article><small>Присутствуют</small><strong>' + summary.present + '</strong></article><article><small>Задание выполнено</small><strong>' + summary.tasksDone + ' / ' + summary.participants + '</strong></article><article><small>Этапы</small><strong>' + summary.stagesDone + ' / ' + summary.stagesTotal + '</strong></article></div>' +
+      '<div class="pcl-timer-panel"><div><small>Время занятия</small><strong id="pc-live-clock">' + summary.duration + '</strong></div><div class="pcl-actions">' +
+      (run.status === "planned" || run.status === "paused" ? '<button type="button" class="btn" data-run-action="start">' + (run.status === "paused" ? "Продолжить" : "Начать занятие") + '</button>' : '') +
+      (run.status === "running" ? '<button type="button" class="btn secondary" data-run-action="pause">Пауза</button>' : '') +
+      (run.status !== "completed" ? '<button type="button" class="btn ghost" data-run-action="finish">Завершить занятие</button>' : '') +
+      '</div></div>' +
+      '<section class="pcl-panel"><div class="pcl-panel-heading"><h4>Задание группе</h4><small>Общее задание ведущего</small></div><p>' + task + '</p>' +
+      '<form class="pcl-assignment-form"><label class="pc-field">Текст задания<textarea name="assignment" maxlength="240" rows="2" placeholder="Например: пройти назначенные учебные ситуации и подготовить передачу бригаде">' + esc(run.assignment || "") + '</textarea></label><button class="btn secondary" type="submit">Сохранить задание</button></form></section>' +
+      '<section class="pcl-panel"><div class="pcl-panel-heading"><h4>Этапы занятия</h4><small>Отмечайте ход работы по мере проведения</small></div>' + renderStages(run) + '</section>' +
+      '<section class="pcl-panel"><div class="pcl-panel-heading"><h4>Участники и задания</h4><small>Только условные коды из локального журнала</small></div>' + renderParticipants(run) + '</section>' +
+      '<section class="pcl-panel"><div class="pcl-panel-heading"><h4>Хронология ведущего</h4><small>' + run.events.length + ' записей</small></div><form class="pcl-event-form"><label class="pc-field">Добавить заметку ведущего<input name="event" maxlength="180" placeholder="Краткая организационная запись"></label><button class="btn secondary" type="submit">Добавить в хронологию</button></form>' + renderEvents(run) + '</section>' +
+      '<section class="pcl-panel pcl-report"><div class="pcl-panel-heading"><h4>Итог занятия</h4><small>Обновляется автоматически</small></div><p>Продолжительность: <strong>' + summary.duration + '</strong>. Присутствовали: <strong>' + summary.present + ' из ' + summary.participants + '</strong>. Выполнили задание: <strong>' + summary.tasksDone + '</strong>. Завершено этапов: <strong>' + summary.stagesDone + ' из ' + summary.stagesTotal + '</strong>.</p><div class="pcl-actions"><button type="button" class="btn secondary" data-report="json">Экспорт отчёта JSON</button><button type="button" class="btn ghost" data-report="print">Печать / PDF</button>' + templateLink + '</div></section>';
+  }
+  function render() {
+    if (!app || !core || !app.isEnabled()) {
+      $("#pc-live-disabled").hidden = false; $("#pc-live-workspace").hidden = true;
+      return;
+    }
+    $("#pc-live-disabled").hidden = true; $("#pc-live-workspace").hidden = false;
+    renderSelectors();
+    var sessionId = $("#pc-live-journal").value;
+    var candidates = store.runs.filter(function (run) { return run.sessionId === sessionId; });
+    var history = $("#pc-live-history");
+    history.innerHTML = candidates.length ? candidates.map(function (run) {
+      return '<button type="button" class="pcl-history-item ' + (run.id === activeRunId ? "selected" : "") + '" data-open-run="' + esc(run.id) + '"><strong>' + esc(run.title) + '</strong><small>' + esc(run.date) + ' · ' + runStatus(run) + '</small></button>';
+    }).join("") : '<p class="pc-empty">Для этого занятия ещё нет сессий пульта.</p>';
+    renderRun();
+  }
+  function createRun() {
+    var session = activeJournal(), selectedId = $("#pc-live-journal").value;
+    if (!session || session.id !== selectedId) {
+      if (!app || !app.setActive || !app.setActive(selectedId)) { say("Сначала выберите занятие в журнале преподавателя.", true); return; }
+      session = activeJournal();
+    }
+    if (!session) { say("Нет выбранного занятия.", true); return; }
+    var templateId = $("#pc-live-template").value, template = templates().find(function (item) { return item.id === templateId; });
+    var run = {
+      id: "live-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
+      sessionId: session.id, templateId: template ? template.id : "", title: template ? String(template.title || "Учебное происшествие").slice(0, 120) : session.title,
+      groupLabel: session.group, date: session.date, status: "planned", createdAt: Date.now(), startedAt: 0, endedAt: 0,
+      elapsedMs: 0, segmentStartedAt: 0, assignment: "", stages: stagesDefault.map(function (stage) { return { id: stage.id, title: stage.title, status: "pending" }; }),
+      participants: session.students.map(function (student) { return { code: student.code, attendance: "unmarked", taskStatus: "not_started" }; }),
+      events: []
+    };
+    if (!run.participants.length) { say("Добавьте участников в локальный журнал перед созданием пульта.", true); return; }
+    store.runs.push(run);
+    if (store.runs.length > 100) store.runs.shift();
+    activeRunId = run.id;
+    log(run, "Создан пульт занятия" + (template ? " · " + run.title : ""));
+    if (!persist()) return;
+    render(); say("Пульт создан. Отметьте присутствие, задайте группе работу и начните занятие.");
+  }
+  function runAction(action) {
+    var run = currentRun(); if (!run) return;
+    if (action === "start" && (run.status === "planned" || run.status === "paused")) {
+      var firstStart = !run.startedAt, now = Date.now();
+      run.status = "running"; run.segmentStartedAt = now; if (firstStart) run.startedAt = now;
+      log(run, firstStart ? "Занятие начато" : "Занятие продолжено");
+    } else if (action === "pause" && run.status === "running") {
+      run.elapsedMs = elapsed(run); run.segmentStartedAt = 0; run.status = "paused"; log(run, "Пауза занятия");
+    } else if (action === "finish" && run.status !== "completed") {
+      if (run.status === "running") run.elapsedMs = elapsed(run);
+      run.segmentStartedAt = 0; run.status = "completed"; run.endedAt = Date.now(); log(run, "Занятие завершено");
+    }
+    persist(); render(); updateClock();
+  }
+  function updateClock() {
+    var run = currentRun(), clockNode = $("#pc-live-clock");
+    if (run && clockNode) clockNode.textContent = clock(elapsed(run));
+  }
+  function stageAction(id, action) {
+    var run = currentRun(); if (!run || run.status === "completed") return;
+    var stage = run.stages.find(function (item) { return item.id === id; });
+    if (!stage) return;
+    if (action === "start") {
+      run.stages.forEach(function (item) { if (item.status === "active") item.status = "pending"; });
+      stage.status = "active"; log(run, "Начат этап: " + stage.title);
+    } else if (action === "done") { stage.status = "done"; log(run, "Завершён этап: " + stage.title); }
+    persist(); render();
+  }
+  function updateParticipant(code, field, value) {
+    var run = currentRun(); if (!run || run.status === "completed") return;
+    var person = run.participants.find(function (item) { return item.code === code; });
+    if (!person) return;
+    var allowed = field === "attendance" ? ["unmarked", "present", "late", "absent"] : ["not_started", "working", "done"];
+    if (allowed.indexOf(value) === -1) return;
+    person[field] = value;
+    var labels = field === "attendance" ? { unmarked: "не отмечено", present: "присутствует", late: "опоздал(а)", absent: "отсутствует" } :
+      { not_started: "не начато", working: "в работе", done: "выполнено" };
+    log(run, (field === "attendance" ? "Присутствие: " : "Статус задания: ") + labels[value], code);
+    persist(); render();
+  }
+  function download(name, data) {
+    var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" }));
+    var link = document.createElement("a"); link.href = url; link.download = name; link.hidden = true;
+    document.body.appendChild(link); link.click(); link.remove(); window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+  function exportReport() {
+    var run = currentRun(); if (!run) return;
+    var summary = report(run);
+    download("otchet-zanyatiya-" + run.date + ".json", {
+      kind: "pp-live-classroom-report", version: 1, exportedAt: Date.now(),
+      session: { date: run.date, group: run.groupLabel, title: run.title },
+      summary: summary, assignment: run.assignment,
+      stages: run.stages, participants: run.participants, timeline: run.events
+    });
+    say("Отчёт занятия экспортирован в JSON.");
+  }
+  function printReport() {
+    var run = currentRun(); if (!run) return;
+    var summary = report(run), area = $("#pc-live-print");
+    area.innerHTML = '<h1>Отчёт о проведении учебного занятия</h1><p>' + esc(run.date) + ' · ' + esc(run.groupLabel) + ' · ' + esc(run.title) + '</p><p>Продолжительность: ' + summary.duration + ' · присутствовали: ' + summary.present + '/' + summary.participants + ' · выполнено заданий: ' + summary.tasksDone + ' · этапы: ' + summary.stagesDone + '/' + summary.stagesTotal + '</p>' +
+      '<h2>Задание группе</h2><p>' + esc(run.assignment || "Не задано") + '</p><h2>Этапы</h2><ol>' + run.stages.map(function (stage) { return '<li>' + esc(stage.title) + ' — ' + (stage.status === "done" ? "завершён" : stage.status === "active" ? "в работе" : "не начат") + '</li>'; }).join("") + '</ol>' +
+      '<h2>Участники</h2><table><thead><tr><th>Код</th><th>Присутствие</th><th>Задание</th></tr></thead><tbody>' + run.participants.map(function (person) {
+        return '<tr><td>' + esc(person.code) + '</td><td>' + ({ unmarked: "Не отмечено", present: "Присутствует", late: "Опоздал(а)", absent: "Отсутствует" }[person.attendance] || "Не отмечено") + '</td><td>' + ({ not_started: "Не начато", working: "В работе", done: "Выполнено" }[person.taskStatus] || "Не начато") + '</td></tr>';
+      }).join("") + '</tbody></table><h2>Хронология</h2><ol>' + run.events.map(function (event) { return '<li>' + clock(event.elapsedSeconds * 1000) + ' — ' + esc(event.text) + (event.code ? " · " + esc(event.code) : "") + '</li>'; }).join("") + '</ol><p class="pcl-print-note">Учебный организационный отчёт. Не является медицинской аттестацией, протоколом реального происшествия или подтверждением профессиональной компетентности.</p>';
+    document.body.classList.add("print-live-classroom"); window.print();
+  }
+  root.addEventListener("click", function (event) {
+    var button = event.target.closest("button"); if (!button) return;
+    if (button.hasAttribute("data-create-run")) createRun();
+    if (button.hasAttribute("data-run-action")) runAction(button.getAttribute("data-run-action"));
+    if (button.hasAttribute("data-stage")) stageAction(button.getAttribute("data-stage"), button.getAttribute("data-stage-action"));
+    if (button.hasAttribute("data-open-run")) { activeRunId = button.getAttribute("data-open-run"); render(); }
+    if (button.getAttribute("data-report") === "json") exportReport();
+    if (button.getAttribute("data-report") === "print") printReport();
+  });
+  root.addEventListener("change", function (event) {
+    var target = event.target;
+    if (target.id === "pc-live-journal") { if (app && app.setActive && target.value) app.setActive(target.value); activeRunId = ""; render(); }
+    if (target.hasAttribute("data-person")) updateParticipant(target.getAttribute("data-person"), target.getAttribute("data-person-field"), target.value);
+  });
+  root.addEventListener("submit", function (event) {
+    var form = event.target;
+    if (form.matches(".pcl-assignment-form")) {
+      event.preventDefault(); var run = currentRun(); if (!run || run.status === "completed") return;
+      var field = form.querySelector('[name="assignment"]'); run.assignment = String(field.value || "").trim().slice(0, 240);
+      log(run, "Обновлено задание группе"); persist(); render(); say("Задание группы сохранено.");
+    }
+    if (form.matches(".pcl-event-form")) {
+      event.preventDefault(); var active = currentRun(), input = form.querySelector('[name="event"]');
+      if (!active || active.status === "completed" || !String(input.value || "").trim()) return;
+      log(active, String(input.value).trim()); persist(); render(); say("Запись добавлена в хронологию.");
+    }
+  });
+  var journalRoot = document.getElementById("pp-classroom");
+  if (journalRoot) {
+    journalRoot.addEventListener("change", function (event) {
+      if (event.target.id === "pc-consent" && app && !app.isEnabled()) {
+        store = { version: 1, runs: [] }; activeRunId = "";
+        try { localStorage.removeItem(KEY); } catch (error) {}
+        say("Локальный журнал отключён: данные пульта также удалены с этого устройства.");
+      }
+      if (event.target.id === "pc-session") $("#pc-live-journal").value = event.target.value;
+      if (event.target.id === "pc-session" || event.target.id === "pc-consent") render();
+    });
+    journalRoot.addEventListener("submit", render);
+    journalRoot.addEventListener("click", function (event) {
+      var deleteAll = event.target.closest("#pc-delete-all");
+      var deleteSession = event.target.closest("#pc-delete-session");
+      var removedSessionId = deleteSession && activeJournal() ? activeJournal().id : "";
+      if (deleteAll) {
+        store = { version: 1, runs: [] }; activeRunId = "";
+        try { localStorage.removeItem(KEY); } catch (error) {}
+      } else if (removedSessionId) {
+        window.setTimeout(function () {
+          store.runs = store.runs.filter(function (run) { return run.sessionId !== removedSessionId; });
+          if (currentRun() && currentRun().sessionId === removedSessionId) activeRunId = "";
+          persist(); render();
+        }, 0);
+      }
+      if (event.target.closest("#pc-delete-session, #pc-delete-all, #pc-roster [data-remove], #pc-demo-load, #pc-demo-clear")) window.setTimeout(render, 0);
+    }, true);
+  }
+  window.addEventListener("afterprint", function () { document.body.classList.remove("print-live-classroom"); });
+  try {
+    if (app && app.isEnabled()) { if (localStorage.getItem(KEY)) store = readStore(); }
+    else localStorage.removeItem(KEY);
+  } catch (error) { say("Браузер запретил доступ к локальному хранилищу пульта.", true); }
+  render();
+  timerHandle = window.setInterval(updateClock, 1000);
+  window.addEventListener("pagehide", function () { if (timerHandle) window.clearInterval(timerHandle); });
+})();
