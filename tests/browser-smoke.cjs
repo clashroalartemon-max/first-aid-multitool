@@ -331,7 +331,7 @@ const pageTimings = [];
       assert.doesNotMatch(englishPageChrome.join(" "), /[А-Яа-яЁё]{3,}/,
         "на странице " + route + " не должно оставаться русских фрагментов в английской шапке и навигации");
       if (route === "learner.html") {
-        assert.match(englishPageChrome.join(" "), /Learner portal/,
+        assert.match(englishPageChrome.join(" "), /Learner assignment/,
           "название кабинета курсанта должно быть переведено на английский");
       }
 
@@ -345,7 +345,7 @@ const pageTimings = [];
       assert.doesNotMatch(chinesePageChrome.join(" "), /[А-Яа-яЁё]{3,}/,
         "на странице " + route + " не должно оставаться русских фрагментов в китайской шапке и навигации");
       if (route === "learner.html") {
-        assert.match(chinesePageChrome.join(" "), /学员中心/,
+        assert.match(chinesePageChrome.join(" "), /学员任务/,
           "название кабинета курсанта должно быть переведено на китайский");
       }
 
@@ -354,7 +354,7 @@ const pageTimings = [];
         && document.querySelector(".topbar .nav")?.innerText.includes("Главная"),
       null, { timeout: 15000 });
       const russianPageChrome = await page.locator(".topbar .brand-text, .topbar .nav").allInnerTexts();
-      assert.match(russianPageChrome.join(" "), /Кабинет курсанта|Главная/,
+      assert.match(russianPageChrome.join(" "), /Задание курсанту|Главная/,
         "возврат на русский должен восстановить исходную навигацию на " + route);
       console.log("Locale round-trip passed: " + route);
     }
