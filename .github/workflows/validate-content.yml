@@ -75,6 +75,8 @@ jobs:
         run: node tests/test-teacher-page.js
       - name: Test lesson builder
         run: node tests/test-lesson-builder.js
+      - name: Test teacher incident builder
+        run: node tests/test-incident-builder.js
       - name: Test scenario missions
         run: node tests/test-scenario-missions.js
       - name: Test progress persistence and event validation
