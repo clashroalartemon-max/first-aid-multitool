@@ -180,6 +180,7 @@ const pageTimings = [];
     assert.equal(reportPayload.groupLabel, assignmentPayload.groupLabel);
     assert.equal(reportPayload.studentCode, "DEMO-01");
     assert.equal(reportPayload.results.length, 2);
+    console.log("Mission report payload diagnostics: " + JSON.stringify({ file: reportDownload.suggestedFilename(), kind: reportPayload.kind, keys: Object.keys(reportPayload), firstResult: reportPayload.results[0] }));
 
     await page.goto(base + "/teachers.html", { waitUntil: "networkidle" });
     const importStatusBefore = await page.locator("#pc-status").innerText();
