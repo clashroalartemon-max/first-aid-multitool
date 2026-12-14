@@ -176,10 +176,22 @@ const pageTimings = [];
     await visit("index.html", 390, 844);
     await page.screenshot({ path: path.join(output, "home-mobile.png"), fullPage: true });
 
+
+    // Full public-site route sweep: every remaining page at desktop and mobile widths.
+    const remainingPages = [
+      "about.html", "alg.html", "faq.html", "feedback.html",
+      "glossary.html", "guide.html", "method.html", "npa.html",
+      "progress.html", "scenarios.html", "search.html", "tests.html", "tools.html"
+    ];
+    for (const route of remainingPages) {
+      await visit(route, 1365, 900);
+      await visit(route, 390, 844);
+    }
+
     assert.deepEqual(failedRequests, [], "ресурсы не должны завершаться сетевой ошибкой");
     assert.deepEqual(failedResponses, [], "страницы не должны запрашивать отсутствующие локальные ресурсы");
     assert.deepEqual(errors, [], "страницы не должны выдавать ошибки JavaScript/console");
-    console.log("Browser smoke passed: home/teacher/learner desktop/mobile, no horizontal page scroll, demo journal, live classroom, teams, attendance, team/individual tasks, 90-minute lesson, CSV download, protocol print scope and persistence.");
+    console.log("Browser smoke passed: all 16 public pages desktop/mobile, no horizontal page scroll, demo journal, live classroom, teams, attendance, team/individual tasks, 90-minute lesson, CSV download, protocol print scope and persistence.");
     console.log("Browser timing summary: " + JSON.stringify(pageTimings));
     console.log("Screenshots and CSV saved to " + output);
   } finally {
