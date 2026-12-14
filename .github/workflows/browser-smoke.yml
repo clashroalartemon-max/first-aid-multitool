@@ -9,6 +9,7 @@ on:
       - "js/**"
       - "data/**"
       - "tests/browser-smoke.cjs"
+      - "tests/static-integrity.cjs"
       - ".github/workflows/browser-smoke.yml"
   pull_request:
     branches: [main]
@@ -92,6 +93,9 @@ jobs:
           done
           echo "Timed out waiting for GitHub Pages deployment."
           exit 1
+
+      - name: Run static resource integrity audit
+        run: node tests/static-integrity.cjs
 
       - name: Run desktop/mobile browser smoke tests
         env:
