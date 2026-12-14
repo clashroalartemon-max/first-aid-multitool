@@ -52,6 +52,6 @@ assert.match(css, /\.incident-timeline/);
 assert.match(css, /\.incident-event-list/);
 assert.match(css, /\.incident-custom-intro/);
 assert.match(css, /\.incident-planned-panel/);
-assert.match(sw, /pp-v9.81/);
+assert.match(sw, /pp-v9.82/);
 assert.match(sw, /incident-builder\.js/);
 console.log("Scenario mission tests passed: multi-casualty incidents, practice/exam, team-role assignment, resource log, report and offline cache.");
