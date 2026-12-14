@@ -2321,7 +2321,7 @@ html[data-theme="dark"] .npa-nav a.active{
 /* Reserve first-viewport space for content rendered after asynchronous data loads.
    This prevents the footer and following sections from jumping into/out of view. */
 #faq-list { min-height: 340px; }
-#method-content { min-height: 650px; }
+#method-content { min-height: 650px !important; }
 #flow { min-height: 360px; }
 #npa-content { min-height: 360px; }
 #scn-list { min-height: 360px; }
@@ -2331,7 +2331,7 @@ html[data-theme="dark"] .npa-nav a.active{
 
 @media (max-width: 520px) {
   #faq-list { min-height: 280px; }
-  #method-content { min-height: 520px; }
+  #method-content { min-height: 520px !important; }
   #flow { min-height: 320px; }
   #npa-content { min-height: 320px; }
   #scn-list { min-height: 320px; }
