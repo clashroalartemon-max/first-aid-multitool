@@ -41,6 +41,10 @@ jobs:
           npm init -y
           npm install --no-audit --no-fund playwright axe-core
           npx playwright install --with-deps chromium
+      - name: Expose axe-core to the same-origin test server
+        run: |
+          mkdir -p node_modules
+          ln -sfn /tmp/pp-quality/node_modules/axe-core node_modules/axe-core
       - name: Start local static server
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/pp-quality-http.log 2>&1 &
