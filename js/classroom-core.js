@@ -149,7 +149,7 @@
           });
           var assignmentId = item.assignmentId == null ? "" : text(item.assignmentId, 64);
           var assignmentTitle = item.assignmentTitle == null ? "" : text(item.assignmentTitle, 120);
-          if ((item.assignmentId != null && !/^[a-z0-9_-]{1,64}$/i.test(assignmentId)) || (item.assignmentTitle != null && (!assignmentTitle || item.assignmentTitle.length > 120))) throw new Error("Неверная ссылка на учебное задание.");
+          if ((item.assignmentId != null && item.assignmentId !== "" && !/^[a-z0-9_-]{1,64}$/i.test(assignmentId)) || (item.assignmentTitle != null && item.assignmentTitle !== "" && (!assignmentTitle || item.assignmentTitle.length > 120))) throw new Error("Неверная ссылка на учебное задание.");
           scenarioResults.push({ scenarioId: item.scenarioId, title: title, stage: item.stage, level: item.level, chain: !!item.chain, correct: correct, total: total, percent: percent, timed: !!item.timed, elapsedSeconds: Number.isInteger(item.elapsedSeconds) ? Math.max(0, Math.min(86400, item.elapsedSeconds)) : 0, completedAt: completedAt, decisions: decisions, assignmentId: assignmentId, assignmentTitle: assignmentTitle });
         });
         return { code: code, scores: scores, preTest: preTest, postTest: postTest, topicScores: topicScores, quizResults: quizResults, scenarioResults: scenarioResults };
