@@ -105,6 +105,7 @@
           try { sessionStorage.setItem("pp-learner-assignment-v1", JSON.stringify(message.assignment)); } catch (error) {}
         }
         if (message.type === "result-received") root.dispatchEvent(new CustomEvent("pp:network-result-received"));
+        if (message.type === "room-closed") { clearLearnerRoom(); root.dispatchEvent(new CustomEvent("pp:network-room-closed")); }
         if (message.type === "error") root.dispatchEvent(new CustomEvent("pp:network-error", { detail: { message: message.message } }));
       },
       onStatus: function (message, error) {
@@ -127,6 +128,10 @@
   window.addEventListener("pp:network-result-received", function () {
     var note = document.querySelector(".scn-export-note");
     if (note) note.textContent = "Отчёт передан преподавателю и принят сетевой комнатой.";
+  });
+  window.addEventListener("pp:network-room-closed", function () {
+    var note = document.querySelector(".scn-export-note");
+    if (note) note.textContent = "Преподаватель закрыл сетевую комнату. Скачайте резервный файл и передайте его согласованным способом.";
   });
   window.addEventListener("pp:network-error", function (event) {
     var note = document.querySelector(".scn-export-note");
