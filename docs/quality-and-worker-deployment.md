@@ -4,7 +4,7 @@
 
 The `Accessibility and performance audit` workflow scans all 16 public HTML routes at desktop and mobile widths with axe-core (WCAG 2.0/2.1 A/AA and best-practice rules). It also records navigation timing, encoded resource size, LCP and CLS where available. The JSON report is uploaded as a GitHub Actions artifact. Critical and serious axe violations fail the workflow; moderate and minor findings are reported for prioritized remediation.
 
-These browser-lab metrics are regression signals, not substitutes for field Core Web Vitals measured from real users.
+These browser-lab metrics are regression signals, not substitutes for field Core Web Vitals measured from real users. The JSON report also records LayoutShift source selectors and previous/current rectangles to help diagnose CLS.
 
 ## Cloudflare classroom Worker
 
