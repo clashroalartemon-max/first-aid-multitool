@@ -17,6 +17,8 @@ on:
     branches: [main]
     paths:
       - "**.html"
+      - "cloudflare/**"
+      - "tests/cloudflare-worker.test.mjs"
       - "tests/static-integrity.cjs"
       - "css/**"
       - "js/**"
