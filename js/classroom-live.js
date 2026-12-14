@@ -249,7 +249,7 @@
   });
   root.addEventListener("change", function (event) {
     var target = event.target;
-    if (target.id === "pc-live-journal") { activeRunId = ""; render(); }
+    if (target.id === "pc-live-journal") { if (app && app.setActive && target.value) app.setActive(target.value); activeRunId = ""; render(); }
     if (target.hasAttribute("data-person")) updateParticipant(target.getAttribute("data-person"), target.getAttribute("data-person-field"), target.value);
   });
   root.addEventListener("submit", function (event) {
@@ -275,7 +275,7 @@
     });
   }
   window.addEventListener("afterprint", function () { document.body.classList.remove("print-live-classroom"); });
-  if (localStorage.getItem(KEY)) store = readStore();
+  try { if (localStorage.getItem(KEY)) store = readStore(); } catch (error) { say("Браузер запретил доступ к локальному хранилищу пульта.", true); }
   render();
   timerHandle = window.setInterval(updateClock, 1000);
   window.addEventListener("pagehide", function () { if (timerHandle) window.clearInterval(timerHandle); });
