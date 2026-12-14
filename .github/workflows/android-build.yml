@@ -19,6 +19,24 @@ on:
       - "manifest.webmanifest"
       - "sw.js"
       - "assets/**"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "android/**"
+      - ".github/workflows/android-build.yml"
+      - "*.html"
+      - "css/**"
+      - "js/**"
+      - "data/**"
+      - "scenarios/**"
+      - "tests/**"
+      - "en/**"
+      - "zh/**"
+      - "icons/**"
+      - "images/**"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "assets/**"
 permissions:
   contents: read
 jobs:
@@ -34,7 +52,7 @@ jobs:
       - name: Checkout current website
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           path: website-source
       - name: Sync current site and Android-only mobile layout
         run: python3 android/scripts/sync_web_assets.py "$GITHUB_WORKSPACE/website-source" "$GITHUB_WORKSPACE/android"
@@ -69,6 +87,15 @@ jobs:
           FIRSTAID_KEY_PASSWORD: ${{ secrets.FIRSTAID_KEY_PASSWORD }}
         run: |
           if [ -n "$FIRSTAID_KEYSTORE_PATH" ]; then gradle --no-daemon assembleRelease; else gradle --no-daemon assembleDebug; fi
+      - name: Run Android WebView instrumentation test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: cd android && gradle --no-daemon connectedDebugAndroidTest
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
