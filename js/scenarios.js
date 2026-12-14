@@ -351,7 +351,7 @@
       var review = mission.mode === "exam" ? '<details class="mission-review"><summary>' + missionText("Разбор ответов", "Review answers", "答案复盘") + '</summary><ol>' + (r.decisions || []).map(function (d) { return '<li><strong class="' + (d.correct ? "ok" : "fail") + '">' + PP.escapeHtml(d.text) + '</strong><p>' + PP.escapeHtml(d.comment || "") + '</p>' + (d.source ? '<small>' + missionText("Источник: ", "Source: ", "来源：") + PP.escapeHtml(d.source) + '</small>' : "") + '</li>'; }).join("") + '</ol></details>' : "";
       return '<li class="mission-result-item"><div class="mission-result-row"><span class="mission-result-number">' + (i + 1) + '</span><span class="mission-result-title">' + PP.escapeHtml(r.title) + '</span><strong>' + score + '%</strong><span class="mission-result-detail">' + r.correct + '/' + r.total + '</span></div>' + review + '</li>';
     }).join("");
-    titleEl.textContent = missionText("Итоги учебной миссии", "Training mission results", "训练任务结果");
+    titleEl.textContent = mission.custom ? (mission.customTitle + " — " + missionText("итоги", "results", "结果")) : missionText("Итоги учебной миссии", "Training mission results", "训练任务结果");
     if (metaEl) metaEl.innerHTML = '<span class="mission-tag">' + missionText("Завершено", "Completed", "已完成") + '</span>';
     badgeEl.textContent = missionText("Миссия завершена", "Mission complete", "任务完成");
     stageEl.innerHTML = '<div class="mission-finish-mark" aria-hidden="true">✓</div><span class="badge" id="scn-badge">' + missionText("Миссия завершена", "Mission complete", "任务完成") + '</span>';
