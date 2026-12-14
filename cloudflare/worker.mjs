@@ -68,9 +68,9 @@ export default {async fetch(request,env){
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers});
  if(url.pathname==="/api/health"&&request.method==="GET")return json({ok:true,service:"first-aid-classroom",protocol:1},200,headers);
  if(url.pathname==="/api/rooms"&&request.method==="POST"){
-  let body;try{body=await readJson(request)}catch(e){return fail(e.message,413)}
+  let body;try{body=await readJson(request,30000)}catch(e){return fail(e.message,413)}
   if(!exactKeys(body,["title","participants","assignment","teams","tasks"])||typeof body.title!=="string"||!body.title.trim()||body.title.length>120||!Array.isArray(body.participants)||body.participants.length<1||body.participants.length>MAX_ROOM_PARTICIPANTS||body.participants.some(x=>!validStudentCode(x))||new Set(body.participants).size!==body.participants.length)return fail("Укажите название и 1–60 уникальных условных кодов участников.");
-  const assignment=body.assignment==null?null:validAssignment(body.assignment);if(body.assignment!=null&&!assignment)return fail("Формат учебного задания не прошло проверку.");
+  const assignment=body.assignment==null?null:validAssignment(body.assignment);if(body.assignment!=null&&!assignment)return fail("Формат учебного задания не прошёл проверку.");
   const teams=body.teams==null?null:validTeamAssignments(body.teams,body.participants);if(body.teams!=null&&!teams)return fail("Распределение по командам не прошло проверку.");
   const tasks=body.tasks==null?null:validTaskAssignments(body.tasks,body.participants);if(body.tasks!=null&&!tasks)return fail("Командные или индивидуальные задания не прошли проверку.");
   const code=randomRoomCode(),hostToken=randomHex(),createdAt=Date.now(),stub=env.CLASSROOM_ROOMS.get(env.CLASSROOM_ROOMS.idFromName(code));
