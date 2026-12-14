@@ -229,7 +229,8 @@
     titleEl.textContent = missionText("Итоги учебной миссии", "Training mission results", "训练任务结果");
     if (metaEl) metaEl.innerHTML = '<span class="mission-tag">' + missionText("Завершено", "Completed", "已完成") + '</span>';
     badgeEl.textContent = missionText("Миссия завершена", "Mission complete", "任务完成");
-    stageEl.innerHTML = '<div class="mission-finish-mark" aria-hidden="true">✓</div>';
+    stageEl.innerHTML = '<div class="mission-finish-mark" aria-hidden="true">✓</div><span class="badge" id="scn-badge">' + missionText("Миссия завершена", "Mission complete", "任务完成") + '</span>';
+    badgeEl = document.getElementById("scn-badge");
     capEl.textContent = missionText("Серия ситуаций завершена. Ниже — сводный результат; он рассчитан по учебным вариантам ответов и не является оценкой реальной готовности к оказанию помощи.", "The scenario series is complete. The summary reflects the training answer key and is not a measure of real-world first-aid competence.", "训练情景系列已完成。以下结果依据练习答案计算，不代表真实急救能力评估。");
     choicesEl.innerHTML = '<section class="mission-summary"><div class="mission-score"><strong>' + pct + '%</strong><span>' + correct + ' / ' + total + ' ' + missionText("верных решений", "correct decisions", "个正确决策") + '</span></div><div class="mission-stats"><span>' + missionText("Ситуаций", "Scenarios", "情景") + '<b>' + mission.results.length + '</b></span><span>' + missionText("Время", "Time", "用时") + '<b>' + fmtTime(elapsed) + '</b></span></div><ol class="mission-results">' + rows + '</ol><div class="btn-row"><button class="btn" type="button" data-mission-retry="' + mission.size + '">' + missionText("Новая миссия", "New mission", "新任务") + '</button><button class="btn secondary" type="button" data-mission-back="1">' + missionText("К ситуациям", "Back to scenarios", "返回情景列表") + '</button></div></section>';
     debriefEl.innerHTML = "";
