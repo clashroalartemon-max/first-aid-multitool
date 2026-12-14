@@ -283,7 +283,10 @@
     });
   }
   window.addEventListener("afterprint", function () { document.body.classList.remove("print-live-classroom"); });
-  try { if (localStorage.getItem(KEY)) store = readStore(); } catch (error) { say("Браузер запретил доступ к локальному хранилищу пульта.", true); }
+  try {
+    if (app && app.isEnabled()) { if (localStorage.getItem(KEY)) store = readStore(); }
+    else localStorage.removeItem(KEY);
+  } catch (error) { say("Браузер запретил доступ к локальному хранилищу пульта.", true); }
   render();
   timerHandle = window.setInterval(updateClock, 1000);
   window.addEventListener("pagehide", function () { if (timerHandle) window.clearInterval(timerHandle); });
