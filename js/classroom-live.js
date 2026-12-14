@@ -190,7 +190,7 @@
     return '<section class="pcl-panel pcl-task-panel"><div class="pcl-panel-heading"><h4>Задания командам и курсантам</h4><small>До 240 символов на каждое поручение</small></div>' +
       '<form class="pcl-task-assignments-form"><h5>Групповые задания</h5><div class="pcl-task-grid">' + teamFields + '</div>' +
       '<details class="pcl-individual-task-details"><summary>Индивидуальные поручения (' + run.participants.length + ')</summary><div class="pcl-individual-task-list">' + individualFields + '</div></details>' +
-      '<button class="btn secondary" type="submit">Сохранить задания</button><p class="pc-note">В сетевом режиме каждый курсант получает задание своей команды и только собственное индивидуальное поручение.</p></form></section>';
+      '<button class="btn secondary" type="submit">Сохранить задания</button><p class="pc-note">Каждый курсант получает назначенное ему задание и только собственное индивидуальное поручение из локального файла.</p></form></section>';
   }
   function renderEvents(run) {
     if (!run.events.length) return '<p class="pc-empty">События появятся после начала занятия и изменения статусов.</p>';
