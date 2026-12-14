@@ -361,7 +361,7 @@
   }
 
   function exportAssignedMissionResult() {
-    var mission = state.mission;
+    var mission = state.mission && state.mission.assigned ? state.mission : state.completedMission;
     if (!mission || !mission.assigned || !mission.results.length) return;
     var completedAt = Date.now();
     var payload = {
@@ -418,6 +418,7 @@
     choicesEl.innerHTML = '<section class="mission-summary"><div class="mission-score"><strong>' + pct + '%</strong><span>' + correct + ' / ' + total + ' ' + missionText("верных решений", "correct decisions", "个正确决策") + '</span></div><div class="mission-stats"><span>' + missionText("Ситуаций", "Scenarios", "情景") + '<b>' + mission.results.length + '</b></span><span>' + missionText("Время", "Time", "用时") + '<b>' + fmtTime(elapsed) + '</b></span></div>' + learnerExport + '<ol class="mission-results">' + rows + '</ol>' + coordinationReport + '<div class="btn-row"><button class="btn" type="button" data-mission-retry="' + mission.size + '">' + missionText("Новая миссия", "New mission", "新任务") + '</button><button class="btn secondary" type="button" data-mission-back="1">' + missionText("К ситуациям", "Back to scenarios", "返回情景列表") + '</button></div></section>';
     debriefEl.innerHTML = "";
     document.body.classList.remove("mission-exam");
+    state.completedMission = mission && mission.assigned ? mission : null;
     state.mission = null;
     state.scenario = null;
   }
