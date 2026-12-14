@@ -242,3 +242,8 @@
 
 .pcl-kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:760px){.pcl-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.learner-team-info{margin:12px 0;padding:14px 16px;border:1px solid var(--pp-line-2);border-left:4px solid var(--pp-accent,#4f6dff);border-radius:11px;background:var(--pp-panel-2);color:var(--pp-ink)}
+.learner-team-info strong{display:block;font-size:16px}
+.learner-team-info p{margin:6px 0 3px;font-size:13px}
+.learner-team-info small{color:var(--pp-muted);font-size:11px}
