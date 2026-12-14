@@ -229,8 +229,12 @@
           }
           var student = session.students.find(function (item) { return item.code === selectedCode; });
           if (!student) throw new Error("Выберите код курсанта для импорта.");
-          if (parsed.reportId && (student.scenarioResults || []).some(function (item) { return item.reportId === parsed.reportId; })) {
-            throw new Error("Этот отчёт уже импортирован в выбранное занятие. Повторно начислять результаты не нужно.");
+          if (parsed.reportId && state.sessions.some(function (sessionItem) {
+            return sessionItem.students.some(function (studentItem) {
+              return (studentItem.scenarioResults || []).some(function (item) { return item.reportId === parsed.reportId; });
+            });
+          })) {
+            throw new Error("Этот отчёт уже импортирован в журнал. Повторно начислять результаты не нужно.");
           }
           var stage = scenarioStageSelect.value;
           var duplicates = results.filter(function (result) {
