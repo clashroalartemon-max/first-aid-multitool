@@ -118,6 +118,27 @@
     if (session.students.some(function (s) { return s.code.toLocaleLowerCase() === code.toLocaleLowerCase(); })) { say("Такой код уже есть в занятии.", true); return; }
     session.students.push({ code: code, scores: [null, null, null, null, null], preTest: null, postTest: null, topicScores: {}, quizResults: [], scenarioResults: [] }); input.value = ""; save(); render(); say("Код участника добавлен.");
   });
+  var bulkAddButton = root.querySelector("#pc-student-bulk-add");
+  if (bulkAddButton) bulkAddButton.addEventListener("click", function () {
+    var session = active(), field = root.querySelector("#pc-student-codes-bulk");
+    if (!enabled || !session) { say("Сначала включите журнал и создайте занятие.", true); return; }
+    var raw = field ? field.value : "";
+    var codes = raw.split(/[\\n,;]+/).map(function (value) { return value.trim(); }).filter(Boolean);
+    if (!codes.length) { say("Вставьте хотя бы один условный код.", true); return; }
+    var existing = Object.create(null), batch = Object.create(null), additions = [];
+    session.students.forEach(function (student) { existing[student.code.toLocaleLowerCase()] = true; });
+    for (var i = 0; i < codes.length; i++) {
+      var code = codes[i], key = code.toLocaleLowerCase();
+      try { core.normalizeState({ version: 1, sessions: [{ id: "check", date: localDate(), group: "", title: "", students: [{ code: code, scores: [null, null, null, null, null] }] }] }); }
+      catch (error) { say("Код «" + code + "» не принят: " + error.message + " Список не изменён.", true); return; }
+      if (!existing[key] && !batch[key]) { batch[key] = true; additions.push(code); }
+    }
+    if (!additions.length) { say("Новых кодов нет: все уже присутствуют в журнале или повторяются в списке."); return; }
+    if (session.students.length + additions.length > core.limits.students) { say("Можно добавить " + (core.limits.students - session.students.length) + " кодов; сократите список. Журнал не изменён.", true); return; }
+    additions.forEach(function (code) { session.students.push({ code: code, scores: [null, null, null, null, null], preTest: null, postTest: null, topicScores: {}, quizResults: [], scenarioResults: [] }); });
+    if (field) field.value = "";
+    save(); render(); say("Добавлено кодов: " + additions.length + ". Повторы и уже существующие коды пропущены.");
+  });
   sessionSelect.addEventListener("change", function () { activeId = sessionSelect.value; renderRoster(); });
   if (rosterSearch) rosterSearch.addEventListener("input", renderRoster);
   roster.addEventListener("change", function (event) {
