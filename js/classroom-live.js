@@ -150,6 +150,21 @@
         '</ul></article>';
     }).join("") + '</div>';
   }
+  function renderTaskAssignments(run) {
+    var groups = teams.summarize(run.participants);
+    var teamFields = groups.length ? groups.map(function (group) {
+      var value = run.teamTasks && run.teamTasks[String(group.number)] || "";
+      return '<label class="pcl-task-card"><strong>Команда ' + group.number + '</strong><small>' + group.members.length + ' участников</small><textarea data-team-task="' + group.number + '" maxlength="240" rows="2" placeholder="Например: согласовать порядок действий и подготовить общий доклад">' + esc(value) + '</textarea></label>';
+    }).join("") : '<p class="pc-empty">Сначала распределите участников по командам, чтобы назначить групповые задания.</p>';
+    var individualFields = run.participants.map(function (person) {
+      var value = run.individualTasks && run.individualTasks[person.code] || "";
+      return '<label class="pcl-individual-task"><strong>' + esc(person.code) + '</strong><textarea data-person-task="' + esc(person.code) + '" maxlength="240" rows="2" placeholder="Индивидуальное поручение (необязательно)">' + esc(value) + '</textarea></label>';
+    }).join("");
+    return '<section class="pcl-panel pcl-task-panel"><div class="pcl-panel-heading"><h4>Задания командам и курсантам</h4><small>До 240 символов на каждое поручение</small></div>' +
+      '<form class="pcl-task-assignments-form"><h5>Групповые задания</h5><div class="pcl-task-grid">' + teamFields + '</div>' +
+      '<details class="pcl-individual-task-details"><summary>Индивидуальные поручения (' + run.participants.length + ')</summary><div class="pcl-individual-task-list">' + individualFields + '</div></details>' +
+      '<button class="btn secondary" type="submit">Сохранить задания</button><p class="pc-note">В сетевом режиме каждый курсант получает задание своей команды и только собственное индивидуальное поручение.</p></form></section>';
+  }
   function renderEvents(run) {
     if (!run.events.length) return '<p class="pc-empty">События появятся после начала занятия и изменения статусов.</p>';
     return '<ol class="pcl-event-list">' + run.events.slice().reverse().map(function (event) {
@@ -181,6 +196,7 @@
       '<form class="pcl-assignment-form"><label class="pc-field">Текст задания<textarea name="assignment" maxlength="240" rows="2" placeholder="Например: пройти назначенные учебные ситуации и подготовить передачу бригаде">' + esc(run.assignment || "") + '</textarea></label><button class="btn secondary" type="submit">Сохранить задание</button></form></section>' +
       '<section class="pcl-panel"><div class="pcl-panel-heading"><h4>Этапы занятия</h4><small>Отмечайте ход работы по мере проведения</small></div>' + renderStages(run) + '</section>' +
       '<section class="pcl-panel"><div class="pcl-panel-heading"><h4>Участники, команды и роли</h4><small>Распределение сохраняется в локальном отчёте</small></div>' + renderParticipants(run) + '<h5 class="pcl-team-summary-title">Состав команд</h5>' + renderTeamSummary(run) + '</section>' +
+      renderTaskAssignments(run) +
       '<section class="pcl-panel"><div class="pcl-panel-heading"><h4>Хронология ведущего</h4><small>' + run.events.length + ' записей</small></div><form class="pcl-event-form"><label class="pc-field">Добавить заметку ведущего<input name="event" maxlength="180" placeholder="Краткая организационная запись"></label><button class="btn secondary" type="submit">Добавить в хронологию</button></form>' + renderEvents(run) + '</section>' +
       '<section class="pcl-panel pcl-report"><div class="pcl-panel-heading"><h4>Итог занятия</h4><small>Обновляется автоматически</small></div><p>Продолжительность: <strong>' + summary.duration + '</strong>. Присутствовали: <strong>' + summary.present + ' из ' + summary.participants + '</strong>. Выполнили задание: <strong>' + summary.tasksDone + '</strong>. Завершено этапов: <strong>' + summary.stagesDone + ' из ' + summary.stagesTotal + '</strong>.</p><div class="pcl-actions"><button type="button" class="btn secondary" data-report="json">Экспорт отчёта JSON</button><button type="button" class="btn ghost" data-report="print">Печать / PDF</button>' + templateLink + '</div></section>';
   }
@@ -296,6 +312,7 @@
       kind: "pp-live-classroom-report", version: 1, exportedAt: Date.now(),
       session: { date: run.date, group: run.groupLabel, title: run.title },
       summary: summary, assignment: run.assignment,
+      teamTasks: run.teamTasks || {}, individualTasks: run.individualTasks || {},
       stages: run.stages, participants: run.participants, timeline: run.events
     });
     say("Отчёт занятия экспортирован в JSON.");
@@ -321,6 +338,7 @@
     var summary = report(run), area = $("#pc-live-print");
     area.innerHTML = '<h1>Отчёт о проведении учебного занятия</h1><p>' + esc(run.date) + ' · ' + esc(run.groupLabel) + ' · ' + esc(run.title) + '</p><p>Продолжительность: ' + summary.duration + ' · присутствовали: ' + summary.present + '/' + summary.participants + ' · выполнено заданий: ' + summary.tasksDone + ' · этапы: ' + summary.stagesDone + '/' + summary.stagesTotal + '</p>' +
       '<h2>Задание группе</h2><p>' + esc(run.assignment || "Не задано") + '</p><h2>Этапы</h2><ol>' + run.stages.map(function (stage) { return '<li>' + esc(stage.title) + ' — ' + (stage.status === "done" ? "завершён" : stage.status === "active" ? "в работе" : "не начат") + '</li>'; }).join("") + '</ol>' +
+      '<h2>Задания команд</h2><ul>' + teams.summarize(run.participants).map(function (group) { return '<li>Команда ' + group.number + ': ' + esc(run.teamTasks && run.teamTasks[String(group.number)] || "Не задано") + '</li>'; }).join("") + '</ul><h2>Индивидуальные поручения</h2><ul>' + run.participants.map(function (person) { return '<li>' + esc(person.code) + ': ' + esc(run.individualTasks && run.individualTasks[person.code] || "Не задано") + '</li>'; }).join("") + '</ul>' +
       '<h2>Участники и команды</h2><table><thead><tr><th>Код</th><th>Команда</th><th>Роль</th><th>Присутствие</th><th>Задание</th></tr></thead><tbody>' + run.participants.map(function (person) {
         return '<tr><td>' + esc(person.code) + '</td><td>' + (person.team ? "Команда " + person.team : "Без команды") + '</td><td>' + esc(roleLabel(person.role)) + '</td><td>' + ({ unmarked: "Не отмечено", present: "Присутствует", late: "Опоздал(а)", absent: "Отсутствует" }[person.attendance] || "Не отмечено") + '</td><td>' + ({ not_started: "Не начато", working: "В работе", done: "Выполнено" }[person.taskStatus] || "Не начато") + '</td></tr>';
       }).join("") + '</tbody></table><h2>Хронология</h2><ol>' + run.events.map(function (event) { return '<li>' + clock(event.elapsedSeconds * 1000) + ' — ' + esc(event.text) + (event.code ? " · " + esc(event.code) : "") + '</li>'; }).join("") + '</ol><p class="pcl-print-note">Учебный организационный отчёт. Не является медицинской аттестацией, протоколом реального происшествия или подтверждением профессиональной компетентности.</p>';
