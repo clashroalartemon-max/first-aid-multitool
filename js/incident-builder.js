@@ -231,8 +231,9 @@
       return;
     }
     box.innerHTML = templates.slice().sort(function (a, b) { return String(b.savedAt).localeCompare(String(a.savedAt)); }).map(function (item) {
-      var launch = "scenarios.html?customIncident=" + encodeURIComponent(item.id);
-      return '<article class="ib-saved-card"><div class="ib-saved-main"><h4>' + esc(item.title) + '</h4><p>' + esc(item.briefing || "Без вводного описания") + '</p><small>' + item.casualties.length + ' участников · ' + item.events.length + ' вводных · команда ' + item.teamSize + ' чел.</small></div><div class="ib-saved-actions"><button type="button" data-template-action="edit" data-template-id="' + esc(item.id) + '">Изменить</button><button type="button" data-template-action="duplicate" data-template-id="' + esc(item.id) + '">Копия</button><a class="btn" href="' + esc(launch) + '">Запустить</a><button type="button" class="ib-danger" data-template-action="delete" data-template-id="' + esc(item.id) + '">Удалить</button></div></article>';
+      var safe = normalizeTemplate(item, true);
+      var launch = "scenarios.html?customIncident=" + encodeURIComponent(safe.id);
+      return '<article class="ib-saved-card"><div class="ib-saved-main"><h4>' + esc(safe.title) + '</h4><p>' + esc(safe.briefing || "Без вводного описания") + '</p><small>' + safe.casualties.length + ' участников · ' + safe.events.length + ' вводных · команда ' + safe.teamSize + ' чел.</small></div><div class="ib-saved-actions"><button type="button" data-template-action="edit" data-template-id="' + esc(safe.id) + '">Изменить</button><button type="button" data-template-action="duplicate" data-template-id="' + esc(safe.id) + '">Копия</button><a class="btn" href="' + esc(launch) + '">Запустить</a><button type="button" class="ib-danger" data-template-action="delete" data-template-id="' + esc(safe.id) + '">Удалить</button></div></article>';
     }).join("");
   }
 
