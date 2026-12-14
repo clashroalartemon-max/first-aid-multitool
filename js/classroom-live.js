@@ -381,6 +381,7 @@
     if (ids.length < 2 || ids.length > 5) { say("В шаблоне должно быть от двух до пяти уникальных ситуаций из банка.", true); return; }
     var payload = {
       kind: "pp-learner-assignment", version: 1, assignmentId: run.id,
+      lessonId: run.sessionId, groupLabel: String(run.groupLabel || "").trim().slice(0, 60),
       title: String(template.title || run.title || "Учебное задание").trim().slice(0, 120),
       briefing: String(template.briefing || "").slice(0, 600),
       scenarioIds: ids, mode: "practice", createdAt: Date.now()
