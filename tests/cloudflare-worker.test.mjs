@@ -172,7 +172,7 @@ test("websocket authentication is rate-limited per hashed client address", async
   const room = new ClassroomRoom(state, {});
   const makeSocket = () => {
     const socket = {
-      attachment: { authenticated: false, role: "", code: "", ip: "203.0.113.17" },
+      attachment: { authenticated: false, role: "", code: "", rateKey: "auth-rate:20301137test" },
       closed: false,
       closeCode: null,
       deserializeAttachment() { return this.attachment; },
@@ -197,6 +197,6 @@ test("websocket authentication is rate-limited per hashed client address", async
   }));
   assert.equal(next.closed, true, "blocked address must not bypass lockout with a correct code");
   assert.equal(next.closeCode, 4003);
-  assert.equal([...values.keys()].every(key => !key.includes("203.0.113.17")), true,
-    "the rate-limit key must not persist the raw client IP");
+  assert.equal(JSON.stringify([...values.keys(), next.attachment]).includes("203.0.113.17"), false,
+    "neither storage keys nor websocket attachments may persist the raw client IP");
 });
