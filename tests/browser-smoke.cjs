@@ -40,6 +40,14 @@ fs.mkdirSync(output, { recursive: true });
       document: document.documentElement.scrollWidth,
       body: document.body.scrollWidth
     }));
+    if (dimensions.document > dimensions.viewport + 1) {
+      const offenders = await page.evaluate(() => Array.from(document.querySelectorAll("body *")).map(el => {
+        const rect = el.getBoundingClientRect();
+        return { tag: el.tagName, id: el.id, className: typeof el.className === "string" ? el.className : "", left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width), scrollWidth: el.scrollWidth, clientWidth: el.clientWidth };
+      }).filter(item => item.width > 0 && (item.right > window.innerWidth + 1 || item.left < -1)).sort((a,b) => b.right-a.right).slice(0,30));
+      console.log("Horizontal overflow details for " + name + ": " + JSON.stringify(offenders));
+      await page.screenshot({ path: path.join(output, name.replace(".html", "") + "-overflow.png") });
+    }
     assert.ok(
       dimensions.document <= dimensions.viewport + 1,
       name + " имеет горизонтальное переполнение: " + JSON.stringify(dimensions)
