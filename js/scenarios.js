@@ -226,7 +226,7 @@
     if (!assignment || assignment.kind !== "pp-learner-assignment" || assignment.version !== 1 ||
         typeof assignment.assignmentId !== "string" || !/^[a-z0-9_-]{1,64}$/i.test(assignment.assignmentId) ||
         typeof assignment.title !== "string" || !assignment.title.trim() || assignment.title.length > 120 ||
-        !/^[\\p{L}\\p{N}._-]{1,24}$/u.test(code) || ids.length < 2 || ids.length > 5 ||
+        !/^[\p{L}\p{N}._-]{1,24}$/u.test(code) || ids.length < 2 || ids.length > 5 ||
         ids.some(function (id) { return typeof id !== "string" || !/^[a-z0-9_-]{1,48}$/i.test(id) || !state.items.some(function (item) { return item.id === id; }); } ) ||
         ids.filter(function (id, index) { return ids.indexOf(id) === index; }).length !== ids.length) return false;
     state.mission = {
