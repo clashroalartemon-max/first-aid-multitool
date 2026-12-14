@@ -64,6 +64,7 @@ const scenariosJs = fs.readFileSync("js/scenarios.js", "utf8");
 const liveJs = fs.readFileSync("js/classroom-live.js", "utf8");
 const classroomJs = fs.readFileSync("js/classroom.js", "utf8");
 const sw = fs.readFileSync("sw.js", "utf8");
+const classroomCss = fs.readFileSync("css/classroom.css", "utf8");
 for (const id of ["learner-assignment-file", "learner-assignment-preview", "learner-code", "learner-start", "learner-clear", "learner-status"]) {
   assert.match(learnerHtml, new RegExp('id="' + id + '"'));
 }
@@ -75,11 +76,14 @@ assert.match(liveJs, /function exportAssignment/);
 assert.match(learnerHtml, /learner-room-connect/);
 assert.match(learnerHtml, /learner-team-info/);
 assert.match(learnerHtml, /classroom-teams\.js\?v=1\.0/);
+assert.match(learnerHtml, /learner\.js\?v=1\.2/);
+assert.match(classroomCss, /\.learner-team-info/);
 assert.match(learnerJs, /function connectToRoom/);
 assert.match(learnerJs, /acceptNetworkAssignment/);
 assert.match(learnerJs, /acceptTeamAssignment/);
 assert.match(learnerJs, /renderTeamInfo/);
 assert.match(learnerJs, /team-assignment/);
+assert.match(learnerJs, /teamInfoReceived/);
 assert.match(liveJs, /function importNetworkResult/);
 assert.match(scenariosJs, /PP_CLASSROOM_NETWORK\.sendResult\(payload\)/);
 assert.match(liveJs, /pp-learner-assignment/);
