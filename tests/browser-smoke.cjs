@@ -125,7 +125,11 @@ fs.mkdirSync(output, { recursive: true });
     assert.equal(persistence.consent, "1", "согласие на локальное сохранение должно пережить перезагрузку");
     assert.ok(persistence.journal && persistence.journal.includes("DEMO-01"), "демонстрационный журнал должен сохраняться в localStorage");
     await page.locator('#pc-roster th[scope="row"]').filter({ hasText: "DEMO-01" }).waitFor();
-    await page.locator("#pc-live-run").getByText("Демонстрационное поручение команды", { exact: true }).waitFor();
+    const restoredTeamTask = page.locator('#pc-live-run textarea[data-team-task="1"]');
+    const restoredIndividualTask = page.locator('#pc-live-run textarea[data-person-task="DEMO-01"]');
+    await restoredTeamTask.waitFor();
+    assert.equal(await restoredTeamTask.inputValue(), "Демонстрационное поручение команды");
+    assert.equal(await restoredIndividualTask.inputValue(), "Демонстрационное индивидуальное поручение");
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: path.join(output, "teacher-desktop-persisted.png"), fullPage: true });
 
