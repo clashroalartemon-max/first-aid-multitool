@@ -277,3 +277,9 @@
 .pcl-progress-track{height:8px;overflow:hidden;border-radius:99px;background:var(--pp-line-2)}
 .pcl-progress-track span{display:block;height:100%;border-radius:inherit;background:var(--pp-accent,#4f6dff);transition:width .2s ease}
 .pcl-team-progress-card p{margin:0;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+
+.pcl-network-team-results{margin-top:14px;padding-top:12px;border-top:1px solid var(--pp-line-2)}
+.pcl-network-team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px;margin-top:9px}
+.pcl-network-team-grid article{display:grid;gap:6px;min-width:0;padding:11px;border:1px solid var(--pp-line-2);border-radius:9px;background:var(--pp-panel-2)}
+.pcl-network-team-grid article strong{font-size:13px}
+.pcl-network-team-grid article span{font-size:11px;color:var(--pp-muted);overflow-wrap:anywhere}
