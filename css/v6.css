@@ -357,3 +357,16 @@ body.mission-exam .btn-row>button:not(#scn-mission-next):not(#scn-back):not(#scn
 .incident-event-list time{font-variant-numeric:tabular-nums;font-weight:800;color:var(--pp-accent)}
 .incident-event-empty{color:var(--pp-ink-2)}
 @media(max-width:420px){.incident-custom-event>div{flex-direction:column}.incident-custom-event .btn{width:100%}}
+
+
+/* Teacher-authored incident templates in the scenario trainer. */
+.incident-custom-intro{margin:0 0 12px;padding:12px 14px;border:1px solid var(--pp-line-2);border-radius:11px;background:var(--pp-panel-2)}
+.incident-custom-intro h3{margin:0 0 5px;font-size:16px}
+.incident-custom-intro p{margin:0;color:var(--pp-ink-2);font-size:13px;line-height:1.5}
+.incident-planned-panel{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0;padding:11px 12px;border:1px dashed var(--pp-line-2);border-radius:10px;background:var(--pp-panel-2)}
+.incident-planned-panel p{flex:1 1 100%;margin:0;color:var(--pp-ink-2);font-size:12px;line-height:1.45}
+.incident-planned-panel button{white-space:normal}
+.incident-planned-panel span{font-size:12px;color:var(--pp-muted);font-weight:700}
+.incident-pending-note{margin:8px 0;color:var(--pp-ink-2);font-size:12px}
+.incident-event-list small{display:inline-block;margin-left:4px;color:var(--pp-muted);font-size:10px}
+@media(max-width:520px){.incident-planned-panel{align-items:flex-start;flex-direction:column}.incident-planned-panel button{width:100%}}
