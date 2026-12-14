@@ -24,12 +24,17 @@ const pageTimings = [];
     window.print = function () { window.__printCalls += 1; };
   });
   const page = await context.newPage();
-  page.on("pageerror", error => errors.push("pageerror: " + error.message));
+  page.on("pageerror", error => errors.push("pageerror at " + page.url() + ": " + (error.stack || error.message)));
   page.on("console", message => {
     if (message.type() === "error") errors.push("console: " + message.text());
   });
   page.on("requestfailed", request => {
-    if (request.url().startsWith(base)) failedRequests.push(request.url() + " — " + request.failure()?.errorText);
+    const reason = request.failure()?.errorText || "";
+    // Chromium reports an intentional navigation cancellation as ERR_ABORTED;
+    // it is not a missing or unreachable resource.
+    if (request.url().startsWith(base) && reason !== "net::ERR_ABORTED") {
+      failedRequests.push(request.url() + " — " + reason);
+    }
   });
   page.on("response", response => {
     if (response.url().startsWith(base) && response.status() >= 400) {
@@ -176,10 +181,137 @@ const pageTimings = [];
     await visit("index.html", 390, 844);
     await page.screenshot({ path: path.join(output, "home-mobile.png"), fullPage: true });
 
+
+    // Full public-site route sweep: every remaining page at desktop and mobile widths.
+    const remainingPages = [
+      "about.html", "alg.html", "faq.html", "feedback.html",
+      "glossary.html", "guide.html", "method.html", "npa.html",
+      "progress.html", "scenarios.html", "search.html", "tests.html", "tools.html"
+    ];
+    for (const route of remainingPages) {
+      await visit(route, 1365, 900);
+      await visit(route, 390, 844);
+    }
+
+
+    // Exercise core interactive learning flows, not only page navigation.
+    await visit("alg.html", 1365, 900);
+    await page.locator("#tab-steps").click();
+    await page.locator("#step-card").waitFor();
+    assert.ok((await page.locator("#step-card").innerText()).trim().length > 10, "пошаговый алгоритм должен отображать содержимое");
+    await page.locator("#tab-scheme").click();
+    await page.locator('#flow [data-node="1"]').click();
+    await page.locator("#node-panel:not([hidden])").waitFor();
+    assert.ok((await page.locator("#np-body").innerText()).length > 30, "узел алгоритма должен открывать подробное описание");
+
+    await visit("tests.html", 1365, 900);
+    await page.locator('#test-list [data-test]').first().waitFor();
+    await page.locator('#test-list [data-test]').first().click();
+    await page.locator("#q-next").waitFor();
+    assert.ok((await page.locator(".q-text").innerText()).length > 10, "тест должен загружать первый вопрос");
+    await page.locator(".q-opt input").first().check();
+    await page.locator("#q-next").click();
+    await page.waitForFunction(() => {
+      const count = document.querySelector(".q-count");
+      return count && /2\s/.test(count.textContent);
+    });
+    assert.ok((await page.locator(".q-text").innerText()).length > 10, "тест должен переходить к следующему вопрос");
+
+    await visit("scenarios.html", 1365, 900);
+    await page.locator('#scn-list [data-open]').first().waitFor();
+    await page.locator('#scn-list [data-open]').first().click();
+    await page.locator("#scn-title").waitFor();
+    await page.locator("#scn-choices [data-choice]").first().waitFor();
+    const scenarioCaptionBefore = (await page.locator("#scn-caption").innerText()).trim();
+    const scenarioChoicesBefore = await page.locator("#scn-choices [data-choice]").allTextContents();
+    await page.locator("#scn-choices [data-choice]").first().click();
+    const scenarioCaptionAfter = (await page.locator("#scn-caption").innerText()).trim();
+    const scenarioChoicesAfter = await page.locator("#scn-choices [data-choice]").allTextContents();
+    const scenarioFeedback = (await page.locator("#scn-note").innerText()).trim()
+      || (await page.locator("#scn-debrief").innerText()).trim();
+    assert.ok(scenarioFeedback || scenarioCaptionAfter !== scenarioCaptionBefore
+      || JSON.stringify(scenarioChoicesAfter) !== JSON.stringify(scenarioChoicesBefore),
+      "выбор в ситуации должен переводить на следующий этап или показывать обратную связь");
+
+    await visit("tools.html", 1365, 900);
+    await page.locator("#tq-start").click();
+    await page.waitForFunction(() => document.querySelector("#tq-status-text")?.textContent.length > 0);
+    assert.notEqual(await page.locator("#tq-clock").innerText(), "", "таймер жгута должен отображать время");
+    await page.locator("#tq-reset").click();
+    assert.equal((await page.locator("#tq-clock").innerText()).trim(), "00:00", "сброс таймера должен возвращать 00:00");
+    const checklist = page.locator("#checklist input[type=checkbox]").first();
+    if (await checklist.count()) {
+      await checklist.check();
+      assert.ok(await checklist.isChecked(), "пункт чек-листа должен отмечаться");
+      await checklist.uncheck();
+    }
+
+    await visit("method.html", 1365, 900);
+    await page.locator("#method-list a[data-art]").first().waitFor();
+    await page.locator("#method-search").fill("кровотечение");
+    await page.waitForFunction(() => document.querySelectorAll("#method-list a[data-art]").length > 0);
+    assert.ok((await page.locator("#method-content").innerText()).length > 30, "поиск по методичке должен показывать материал");
+
+    await visit("npa.html", 1365, 900);
+    await page.locator("#npa-content .article").first().waitFor();
+    await page.locator("#npa-search").fill("первая помощь");
+    await page.waitForFunction(() => document.querySelectorAll("#npa-content mark").length > 0);
+    assert.ok((await page.locator("#npa-content").innerText()).length > 30, "поиск по нормативным актам должен находить текст");
+
+    await visit("index.html", 1365, 900);
+    const languageSelect = page.locator("[data-lang-select]").first();
+    if (await languageSelect.count()) {
+      await languageSelect.selectOption("en");
+      await page.waitForFunction(() => document.documentElement.lang === "en");
+      const englishChrome = await page.locator(".topbar .brand-text, .topbar .nav").allInnerTexts();
+      assert.ok(englishChrome.length > 0, "английская локализация шапки должна быть доступна");
+      assert.doesNotMatch(englishChrome.join(" "), /[А-Яа-яЁё]{3,}/, "в английской шапке и навигации не должно оставаться русских фрагментов");
+
+      await languageSelect.selectOption("zh");
+      await page.waitForFunction(() => document.documentElement.lang === "zh");
+      const chineseChrome = await page.locator(".topbar .brand-text, .topbar .nav").allInnerTexts();
+      assert.ok(chineseChrome.length > 0, "китайская локализация шапки должна быть доступна");
+      assert.doesNotMatch(chineseChrome.join(" "), /[А-Яа-яЁё]{3,}/, "в китайской шапке и навигации не должно оставаться русских фрагментов");
+
+      await languageSelect.selectOption("ru");
+      await page.waitForFunction(() => document.documentElement.lang === "ru");
+      assert.match(await page.locator(".topbar .nav").innerText(), /Главная/, "возврат на русский должен восстановить исходную навигацию");
+    }
+
+
+    // Verify that the installed PWA service worker serves a core page offline.
+    const offlineContext = await browser.newContext({ serviceWorkers: "allow" });
+    const offlinePage = await offlineContext.newPage();
+    const offlineErrors = [];
+    offlinePage.on("pageerror", error => offlineErrors.push(error.message));
+    await offlinePage.goto(base + "/index.html", { waitUntil: "networkidle" });
+    await offlinePage.waitForFunction(() => "serviceWorker" in navigator);
+    await offlinePage.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+      if (!navigator.serviceWorker.controller) {
+        await new Promise(resolve => {
+          navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
+          setTimeout(resolve, 8000);
+        });
+      }
+    });
+    assert.equal(await offlinePage.evaluate(() => Boolean(navigator.serviceWorker.controller)), true,
+      "service worker должен управлять страницей до проверки офлайн-режима");
+    const offlineSession = await offlineContext.newCDPSession(offlinePage);
+    await offlineSession.send("Network.enable");
+    await offlineSession.send("Network.emulateNetworkConditions", {
+      offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0
+    });
+    const offlineResponse = await offlinePage.goto(base + "/alg.html", { waitUntil: "domcontentloaded" });
+    assert.ok(offlineResponse && offlineResponse.ok(), "алгоритм должен открываться без сети из офлайн-кэша");
+    assert.ok((await offlinePage.locator("main").innerText()).length > 100, "офлайн-страница должна содержать учебный материал");
+    assert.deepEqual(offlineErrors, [], "офлайн-режим не должен вызывать ошибки JavaScript");
+    await offlineContext.close();
+
     assert.deepEqual(failedRequests, [], "ресурсы не должны завершаться сетевой ошибкой");
     assert.deepEqual(failedResponses, [], "страницы не должны запрашивать отсутствующие локальные ресурсы");
     assert.deepEqual(errors, [], "страницы не должны выдавать ошибки JavaScript/console");
-    console.log("Browser smoke passed: home/teacher/learner desktop/mobile, no horizontal page scroll, demo journal, live classroom, teams, attendance, team/individual tasks, 90-minute lesson, CSV download, protocol print scope and persistence.");
+    console.log("Browser smoke passed: all 16 public pages desktop/mobile plus algorithm, quiz, scenario, first-aid tools, manual/NPA search, language switching with mixed-language chrome assertions, service-worker offline navigation, teacher journal, live classroom, teams, attendance, tasks, lesson builder, CSV, print scope and persistence.");
     console.log("Browser timing summary: " + JSON.stringify(pageTimings));
     console.log("Screenshots and CSV saved to " + output);
   } finally {
