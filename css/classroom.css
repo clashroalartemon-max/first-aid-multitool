@@ -247,3 +247,19 @@
 .learner-team-info strong{display:block;font-size:16px}
 .learner-team-info p{margin:6px 0 3px;font-size:13px}
 .learner-team-info small{color:var(--pp-muted);font-size:11px}
+
+/* Team and individual task assignment controls */
+.pcl-task-panel h5{margin:8px 0;font-size:13px}
+.pcl-task-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:9px}
+.pcl-task-card,.pcl-individual-task{display:grid;gap:6px;min-width:0;padding:11px;border:1px solid var(--pp-line-2);border-radius:10px;background:var(--pp-panel-2)}
+.pcl-task-card strong,.pcl-individual-task strong{font-size:13px}
+.pcl-task-card small{color:var(--pp-muted);font-size:11px}
+.pcl-task-card textarea,.pcl-individual-task textarea{width:100%;min-width:0;max-width:100%;padding:9px;border:1px solid var(--pp-line-2);border-radius:8px;background:var(--pp-panel);color:var(--pp-ink);font:inherit;font-size:12px;resize:vertical}
+.pcl-individual-task-details{margin:14px 0}
+.pcl-individual-task-details summary{cursor:pointer;padding:9px 0;font-size:13px;font-weight:700}
+.pcl-individual-task-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin:8px 0}
+.pcl-task-assignments-form>.btn{margin-top:8px}
+.learner-task-info{display:grid;gap:10px;margin:12px 0;padding:14px 16px;border:1px solid var(--pp-line-2);border-radius:11px;background:var(--pp-panel)}
+.learner-task-info section{padding:10px;border-radius:9px;background:var(--pp-panel-2)}
+.learner-task-info strong{display:block;font-size:14px}
+.learner-task-info p{margin:6px 0 0;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
