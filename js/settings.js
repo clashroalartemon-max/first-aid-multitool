@@ -1953,7 +1953,7 @@
         scriptStatus: null,
         error: null
       };
-      zhDictionaryLoad = fetch("js/i18n-zh.json?v=9.70", {
+      zhDictionaryLoad = fetch("js/i18n-zh.json?v=9.71", {
         cache: "no-cache",
         credentials: "same-origin"
       }).then(function (response) {
@@ -1973,7 +1973,7 @@
         window.__ppZhLoadDiagnostics.error = String(jsonError && jsonError.message || jsonError);
         return new Promise(function (resolve) {
           var el = document.createElement("script");
-          el.src = "js/i18n-zh.js" + (location.protocol === "file:" ? "" : "?v=9.70");
+          el.src = "js/i18n-zh.js" + (location.protocol === "file:" ? "" : "?v=9.71");
           el.setAttribute("data-i18n-zh", "1");
           el.onload = function () {
             var dictionary = window.PP_I18N_ZH;
@@ -1982,12 +1982,14 @@
               window.__ppZhLoadDiagnostics.source = "script-fallback";
             } else {
               window.__ppZhLoadDiagnostics.error += "; fallback script did not expose a dictionary";
+              zhDictionaryLoad = null;
             }
             resolve();
           };
           el.onerror = function () {
             window.__ppZhLoadDiagnostics.scriptStatus = "load-error";
             window.__ppZhLoadDiagnostics.error += "; fallback script failed to load";
+            zhDictionaryLoad = null;
             resolve();
           };
           document.head.appendChild(el);
@@ -2014,7 +2016,7 @@
       return;
     }
     var el = document.createElement("script");
-    el.src = "js/i18n.js" + (location.protocol === "file:" ? "" : "?v=9.23");
+    el.src = "js/i18n.js" + (location.protocol === "file:" ? "" : "?v=9.24");
     el.setAttribute("data-i18n-en", "1");
     el.onload = function () { AUTO = window.PP_I18N || {}; done(); };
     el.onerror = done;
