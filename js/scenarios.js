@@ -381,10 +381,6 @@
         };
       })
     };
-    if (window.PP_CLASSROOM_NETWORK && window.PP_CLASSROOM_NETWORK.sendResult(payload)) {
-      var note = document.querySelector(".scn-export-note");
-      if (note) note.textContent = "Отчёт подготовлен и отправляется преподавателю через сетевую комнату. Файл также будет скачан как резервная копия.";
-    }
     var url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }));
     var link = document.createElement("a"); link.href = url; link.download = "otchet-missii-" + mission.studentCode + ".json";
     link.hidden = true; document.body.appendChild(link); link.click(); link.remove();
@@ -1125,7 +1121,7 @@
           renderList();
           var learnerNotice = document.createElement("div");
           learnerNotice.className = "notice";
-          learnerNotice.textContent = missionText("Не удалось открыть задание. Вернитесь в кабинет курсанта, импортируйте файл задания и проверьте свой условный код.", "Could not open the assignment. Return to the learner area, import the assignment file and check your learner code.", "无法打开任务。请返回学员页面，重新导入任务文件并检查学员代码。");
+          learnerNotice.textContent = missionText("Не удалось открыть задание. Вернитесь на страницу «Задание курсанту», импортируйте файл задания и проверьте свой условный код.", "Could not open the assignment. Return to the learner assignment page, import the assignment file and check your learner code.", "无法打开任务。请返回学员任务页面，重新导入任务文件并检查学员代码。");
           listEl.insertBefore(learnerNotice, listEl.firstChild);
         }
         return;
