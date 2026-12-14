@@ -769,3 +769,81 @@ main .section-title:after { content:""; height:1px; flex:1; margin-left:3px; bac
   .android-more-grid { grid-template-columns:1fr!important; }
   main .container { width:calc(100% - 26px)!important; }
 }
+
+
+/* Android hotfix 4.8.5: keep scenario artwork in its own thumbnail row.
+   Prevent SVG covers from sitting behind the card text on narrow WebView screens. */
+@media (max-width:699px) {
+  #scn-list .scn-card {
+    display:flex!important;
+    flex-direction:column!important;
+    position:relative!important;
+    overflow:hidden!important;
+    min-width:0!important;
+    isolation:isolate;
+  }
+  #scn-list .scn-card > .thumb {
+    position:relative!important;
+    inset:auto!important;
+    display:block!important;
+    flex:0 0 104px!important;
+    width:100%!important;
+    height:104px!important;
+    min-height:104px!important;
+    max-height:104px!important;
+    aspect-ratio:auto!important;
+    overflow:hidden!important;
+    z-index:0!important;
+    border-radius:0!important;
+  }
+  #scn-list .scn-card > .thumb img {
+    display:block!important;
+    position:static!important;
+    width:100%!important;
+    height:100%!important;
+    max-height:104px!important;
+    object-fit:contain!important;
+    object-position:center!important;
+    opacity:.92;
+  }
+  #scn-list .scn-card > .body {
+    display:flex!important;
+    position:relative!important;
+    inset:auto!important;
+    z-index:1!important;
+    flex:1 1 auto!important;
+    width:100%!important;
+    min-width:0!important;
+    padding:13px 15px 15px!important;
+    background:#fff!important;
+    gap:8px!important;
+  }
+  #scn-list .scn-card h3 {
+    margin:0!important;
+    font-size:17px!important;
+    line-height:1.28!important;
+    color:#14263d!important;
+  }
+  #scn-list .scn-card .scn-desc {
+    margin:0!important;
+    font-size:13px!important;
+    line-height:1.48!important;
+    color:#64748b!important;
+    display:-webkit-box!important;
+    -webkit-line-clamp:3;
+    -webkit-box-orient:vertical;
+    overflow:hidden!important;
+  }
+  #scn-list .scn-card .scn-tags {
+    display:flex!important;
+    flex-wrap:wrap!important;
+    gap:6px!important;
+    align-items:center!important;
+  }
+  #scn-list .scn-card .btn {
+    align-self:stretch!important;
+    width:100%!important;
+    margin-top:5px!important;
+    min-height:46px!important;
+  }
+}
