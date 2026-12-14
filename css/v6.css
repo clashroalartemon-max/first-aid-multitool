@@ -324,3 +324,17 @@ body.mission-exam .btn-row>button:not(#scn-mission-next):not(#scn-back):not(#scn
 .incident-case-btn small{font-size:12px;line-height:1.4;color:var(--pp-ink-2);white-space:normal}
 .incident-board [data-incident-finish]{margin-top:8px}
 @media(max-width:560px){.incident-launch-label{width:100%;margin-left:0}}
+
+
+/* Team coordination panel for multi-casualty training incidents. */
+.incident-coordination,.incident-report{margin:14px 0;padding:14px;border:1px solid var(--pp-line-2);border-radius:13px;background:var(--pp-panel-2)}
+.incident-coordination h3,.incident-report h3{margin:0 0 6px;font-size:16px}
+.incident-coordination>p{margin:0 0 12px;color:var(--pp-ink-2);font-size:12px;line-height:1.5}
+.incident-coordination h4,.incident-report h4{margin:12px 0 7px;font-size:13px}
+.incident-role-grid,.incident-resource-grid,.incident-report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px}
+.incident-role-row,.incident-resource-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--pp-line-2);border-radius:9px;font-size:12px}
+.incident-role-row span,.incident-resource-row span{min-width:0;line-height:1.35}
+.incident-role-row select,.incident-resource-row select{max-width:48%;min-width:112px;padding:7px;border-radius:8px;border:1px solid var(--pp-line-2);background:var(--pp-card);color:var(--pp-ink);font:inherit}
+.incident-report{margin-top:16px}
+.incident-report ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:12px}
+@media(max-width:420px){.incident-role-row,.incident-resource-row{align-items:flex-start;flex-direction:column}.incident-role-row select,.incident-resource-row select{max-width:100%;width:100%}}
