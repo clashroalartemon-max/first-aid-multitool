@@ -236,6 +236,9 @@
     renderSelectors();
     var sessionId = $("#pc-live-journal").value;
     var candidates = store.runs.filter(function (run) { return run.sessionId === sessionId; });
+    if (!candidates.some(function (run) { return run.id === activeRunId; })) {
+      activeRunId = candidates.length ? candidates[candidates.length - 1].id : "";
+    }
     var history = $("#pc-live-history");
     history.innerHTML = candidates.length ? candidates.map(function (run) {
       return '<button type="button" class="pcl-history-item ' + (run.id === activeRunId ? "selected" : "") + '" data-open-run="' + esc(run.id) + '"><strong>' + esc(run.title) + '</strong><small>' + esc(run.date) + ' · ' + runStatus(run) + '</small></button>';

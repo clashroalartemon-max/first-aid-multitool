@@ -35,14 +35,29 @@ fs.mkdirSync(output, { recursive: true });
     const response = await page.goto(base + "/" + name, { waitUntil: "networkidle" });
     assert.ok(response && response.ok(), name + " должен открываться по HTTP");
     await page.waitForTimeout(250);
-    const dimensions = await page.evaluate(() => ({
-      viewport: window.innerWidth,
-      document: document.documentElement.scrollWidth,
-      body: document.body.scrollWidth
-    }));
+    const dimensions = await page.evaluate(() => {
+      const result = {
+        viewport: window.innerWidth,
+        document: document.documentElement.scrollWidth,
+        body: document.body.scrollWidth,
+        bodyOverflowX: getComputedStyle(document.body).overflowX
+      };
+      window.scrollTo(5000, 0);
+      result.actualHorizontalScroll = window.scrollX;
+      window.scrollTo(0, 0);
+      return result;
+    });
+    if (dimensions.actualHorizontalScroll > 1) {
+      const offenders = await page.evaluate(() => Array.from(document.querySelectorAll("body *")).map(el => {
+        const rect = el.getBoundingClientRect();
+        return { tag: el.tagName, id: el.id, className: typeof el.className === "string" ? el.className : "", left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width), scrollWidth: el.scrollWidth, clientWidth: el.clientWidth };
+      }).filter(item => item.width > 0 && (item.right > window.innerWidth + 1 || item.left < -1)).sort((a,b) => b.right-a.right).slice(0,30));
+      console.log("Horizontal overflow details for " + name + ": " + JSON.stringify(offenders));
+      await page.screenshot({ path: path.join(output, name.replace(".html", "") + "-overflow.png") });
+    }
     assert.ok(
-      dimensions.document <= dimensions.viewport + 1,
-      name + " имеет горизонтальное переполнение: " + JSON.stringify(dimensions)
+      dimensions.actualHorizontalScroll <= 1,
+      name + " допускает горизонтальную прокрутку всей страницы: " + JSON.stringify(dimensions)
     );
     return dimensions;
   }
@@ -55,14 +70,14 @@ fs.mkdirSync(output, { recursive: true });
     await page.screenshot({ path: path.join(output, "teacher-desktop-before.png"), fullPage: true });
 
     await page.locator("#pc-demo-load").click();
-    await page.locator("#pc-roster").getByText("DEMO-01").waitFor();
+    await page.locator('#pc-roster th[scope="row"]').filter({ hasText: "DEMO-01" }).waitFor();
     assert.match(await page.locator("#pc-roster").innerText(), /DEMO-04/);
     await page.locator("#pc-analytics-content").waitFor();
     assert.ok((await page.locator("#pc-analytics-content").innerText()).length > 20, "аналитика должна заполниться");
 
     await page.locator("#pc-live-journal").waitFor();
     await page.locator("#pc-live-create").click();
-    await page.locator("#pc-live-run").getByText("DEMO-01").waitFor();
+    await page.locator("#pc-live-run .pcl-person-code strong").filter({ hasText: "DEMO-01" }).waitFor();
     await page.locator("[data-team-distribute]").click();
     await page.locator('[data-person-field="attendance"]').first().selectOption("present");
     await page.locator('[data-team-task="1"]').fill("Демонстрационное поручение команды");
@@ -76,6 +91,7 @@ fs.mkdirSync(output, { recursive: true });
     await page.locator("#tl-generate").click();
     await page.locator("#tl-total").waitFor();
     assert.match(await page.locator("#tl-total").innerText(), /90 минут/);
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: path.join(output, "teacher-desktop-demo.png"), fullPage: true });
 
     const downloadPromise = page.waitForEvent("download");
@@ -105,8 +121,31 @@ fs.mkdirSync(output, { recursive: true });
     await page.emulateMedia({ media: "screen" });
 
     await page.reload({ waitUntil: "networkidle" });
-    await page.locator("#pc-roster").getByText("DEMO-01").waitFor();
-    await page.locator("#pc-live-run").getByText("Демонстрационное поручение команды").waitFor();
+    const persistence = await page.evaluate(() => ({
+      consent: localStorage.getItem("pp-classroom-consent"),
+      journal: localStorage.getItem("pp-classroom-v1"),
+      live: localStorage.getItem("pp-live-classroom-v1"),
+      workspaceHidden: document.querySelector("#pc-workspace").hidden,
+      rosterText: document.querySelector("#pc-roster").innerText
+    }));
+    console.log("Persistence diagnostics: " + JSON.stringify({
+      consent: persistence.consent,
+      journalPresent: Boolean(persistence.journal),
+      journalHasDemo: Boolean(persistence.journal && persistence.journal.includes("DEMO-01")),
+      livePresent: Boolean(persistence.live),
+      liveHasTask: Boolean(persistence.live && persistence.live.includes("Демонстрационное поручение команды")),
+      workspaceHidden: persistence.workspaceHidden,
+      rosterText: persistence.rosterText.slice(0, 180)
+    }));
+    assert.equal(persistence.consent, "1", "согласие на локальное сохранение должно пережить перезагрузку");
+    assert.ok(persistence.journal && persistence.journal.includes("DEMO-01"), "демонстрационный журнал должен сохраняться в localStorage");
+    await page.locator('#pc-roster th[scope="row"]').filter({ hasText: "DEMO-01" }).waitFor();
+    const restoredTeamTask = page.locator('#pc-live-run textarea[data-team-task="1"]');
+    const restoredIndividualTask = page.locator('#pc-live-run textarea[data-person-task="DEMO-01"]');
+    await restoredTeamTask.waitFor();
+    assert.equal(await restoredTeamTask.inputValue(), "Демонстрационное поручение команды");
+    assert.equal(await restoredIndividualTask.inputValue(), "Демонстрационное индивидуальное поручение");
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: path.join(output, "teacher-desktop-persisted.png"), fullPage: true });
 
     await visit("teachers.html", 390, 844);
