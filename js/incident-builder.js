@@ -54,7 +54,7 @@
     try {
       var parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
       if (parsed && parsed.version === 1 && Array.isArray(parsed.templates)) {
-        return parsed.templates.filter(function (item) { return item && typeof item === "object"; });
+        return parsed.templates.filter(function (item) { return item && typeof item === "object"; }).map(function (item) { return normalizeTemplate(item, true); });
       }
     } catch (error) {}
     return [];
@@ -97,7 +97,7 @@
     }).map(function (entry) { return { minute: entry.minute, text: entry.text }; }) : [];
     return {
       version: 1,
-      id: preserveId && typeof item.id === "string" ? item.id : newId(),
+      id: preserveId && typeof item.id === "string" && item.id ? item.id : newId(),
       title: String(item.title || "").trim().slice(0, 120),
       briefing: String(item.briefing || "").slice(0, 600),
       teamSize: teamSize,
