@@ -229,6 +229,9 @@
           }
           var student = session.students.find(function (item) { return item.code === selectedCode; });
           if (!student) throw new Error("Выберите код курсанта для импорта.");
+          if (parsed.reportId && (student.scenarioResults || []).some(function (item) { return item.reportId === parsed.reportId; })) {
+            throw new Error("Этот отчёт уже импортирован в выбранное занятие. Повторно начислять результаты не нужно.");
+          }
           var stage = scenarioStageSelect.value;
           var duplicates = results.filter(function (result) {
             return (student.scenarioResults || []).some(function (item) { return item.stage === stage && item.scenarioId === result.scenarioId; });
@@ -241,7 +244,7 @@
               scenarioId: result.scenarioId, title: result.title, stage: stage, level: result.level, chain: result.chain,
               correct: result.correct, total: result.total, percent: result.percent, timed: result.timed,
               elapsedSeconds: result.elapsedSeconds, completedAt: result.completedAt, decisions: result.decisions,
-              assignmentId: result.assignmentId || (parsed.assignmentId || ""), assignmentTitle: result.assignmentTitle || assignmentTitle
+              reportId: result.reportId || parsed.reportId || "", assignmentId: result.assignmentId || (parsed.assignmentId || ""), assignmentTitle: result.assignmentTitle || assignmentTitle
             });
           });
           if (student.scenarioResults.length > 30) student.scenarioResults = student.scenarioResults.slice(-30);
