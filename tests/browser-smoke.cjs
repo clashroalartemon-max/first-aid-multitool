@@ -272,7 +272,9 @@ const pageTimings = [];
         { timeout: 20000 }
       ).catch(() => null);
       await languageSelect.selectOption("zh");
-      await page.waitForFunction(() => document.documentElement.lang === "zh");
+      await page.waitForFunction(() => document.documentElement.lang === "zh" &&
+        window.PP_I18N_ZH && window.PP_I18N_ZH["Главная"] === "首页" &&
+        document.querySelector(".topbar .nav")?.innerText.includes("首页"), null, { timeout: 15000 });
       const zhJsonResponse = await zhJsonResponsePromise;
       const zhDiagnostics = await page.evaluate(() => ({
         loader: window.__ppZhLoadDiagnostics || null,
@@ -286,7 +288,8 @@ const pageTimings = [];
         contentLength: zhJsonResponse ? (await zhJsonResponse.body()).length : null,
         ...zhDiagnostics
       }));
-      assert.ok(zhJsonResponse && zhJsonResponse.ok(), "китайский словарь JSON должен загружаться по HTTP 200");
+      assert.ok(zhJsonResponse && zhJsonResponse.ok() && zhJsonResponse.url().includes("v=9.71"), "китайский словарь JSON должен загружаться с новой версией кеша по HTTP 200");
+      assert.ok(await page.evaluate(() => performance.getEntriesByType("resource").some(entry => entry.name.includes("/js/settings.js?v=9.24"))), "страница должна загружать обновлённый settings.js, а не старую кешированную версию");
       assert.ok(zhDiagnostics.dictionaryKeys > 0, "китайский словарь должен быть загружен и разобран");
       assert.equal(zhDiagnostics.brand, "急救", "название сайта должно быть переведено на китайский");
       assert.equal(zhDiagnostics.subtitle, "面向警察", "подзаголовок сайта должен быть переведён на китайский");
