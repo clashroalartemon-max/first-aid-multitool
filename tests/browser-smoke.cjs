@@ -217,9 +217,16 @@ const pageTimings = [];
     await page.locator('#scn-list [data-open]').first().click();
     await page.locator("#scn-title").waitFor();
     await page.locator("#scn-choices [data-choice]").first().waitFor();
+    const scenarioCaptionBefore = (await page.locator("#scn-caption").innerText()).trim();
+    const scenarioChoicesBefore = await page.locator("#scn-choices [data-choice]").allTextContents();
     await page.locator("#scn-choices [data-choice]").first().click();
-    assert.ok((await page.locator("#scn-note").innerText()).length > 0 || (await page.locator("#scn-debrief").innerText()).length > 0,
-      "выбор в ситуации должен показывать обратную связь или разбор");
+    const scenarioCaptionAfter = (await page.locator("#scn-caption").innerText()).trim();
+    const scenarioChoicesAfter = await page.locator("#scn-choices [data-choice]").allTextContents();
+    const scenarioFeedback = (await page.locator("#scn-note").innerText()).trim()
+      || (await page.locator("#scn-debrief").innerText()).trim();
+    assert.ok(scenarioFeedback || scenarioCaptionAfter !== scenarioCaptionBefore
+      || JSON.stringify(scenarioChoicesAfter) !== JSON.stringify(scenarioChoicesBefore),
+      "выбор в ситуации должен переводить на следующий этап или показывать обратную связь");
 
     await visit("tools.html", 1365, 900);
     await page.locator("#tq-start").click();
