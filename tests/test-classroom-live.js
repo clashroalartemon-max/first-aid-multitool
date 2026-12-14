@@ -56,7 +56,7 @@ assert.match(css, /\.pcl-team-summary/);
 assert.match(css, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
 assert.match(css, /\.pcl-stage-list/);
 assert.match(css, /print-live-classroom/);
-assert.match(sw, /pp-v9\.60/);
+assert.match(sw, /pp-v9\.61/);
 assert.match(sw, /"\.\/js\/classroom-teams\.js"/);
 assert.match(sw, /"\.\/js\/classroom-live\.js"/);
 console.log("Live classroom control tests passed: journal integration, roster attendance, teams and roles, stages, timer, timeline, template launch, JSON/print report, local consent cleanup and offline cache.");
