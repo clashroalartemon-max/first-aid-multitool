@@ -4,6 +4,7 @@
 from pathlib import Path
 import shutil
 import sys
+import re
 
 repo, project = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
 assets = project / "app/src/main/assets/www"
@@ -34,10 +35,12 @@ if pwa.is_file():
 pages = sorted(assets.rglob("*.html"))
 for page in pages:
     source = page.read_text(encoding="utf-8-sig")
-    if "android-mobile.css" in source:
-        continue
     source = source.replace("connect-src 'self'", "connect-src 'self' https: wss:")
-    source = source.replace("</head>", '  <link rel="stylesheet" href="android-mobile.css?v=4.8.4">' + chr(10) + "</head>", 1)
-    source = source.replace("</body>", '  <script src="android-mobile.js?v=4.8.4" defer></script>' + chr(10) + "</body>", 1)
+    # Refresh cache keys even when a page already contains an older Android overlay.
+    source = re.sub(r'(android-mobile\\.(?:css|js)\\?v=)[^"' + "'" + r'\\s]+', r'\\g<1>4.8.4', source)
+    if "android-mobile.css" not in source:
+        source = source.replace("</head>", '  <link rel="stylesheet" href="android-mobile.css?v=4.8.4">' + chr(10) + "</head>", 1)
+    if "android-mobile.js" not in source:
+        source = source.replace("</body>", '  <script src="android-mobile.js?v=4.8.4" defer></script>' + chr(10) + "</body>", 1)
     page.write_text(source, encoding="utf-8")
 print(f"Synced {len(pages)} HTML pages and Android mobile overlay into {assets}")
