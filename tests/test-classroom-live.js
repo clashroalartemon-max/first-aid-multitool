@@ -11,7 +11,7 @@ const exportJs = fs.readFileSync("js/classroom-export.js", "utf8");
 const exportContext = { window: {}, globalThis: {} };
 vm.runInNewContext(exportJs, exportContext);
 const csvExporter = exportContext.window.PP_CLASSROOM_EXPORT;
-const csvSample = csvExporter.buildCsv(["Код", "Задание"], [["К-01", "=HYPERLINK(\"https://example.test\";\"open\")"], ["К-02", "line1\\nline2; \"quoted\""], ["К-03", null]]);
+const csvSample = csvExporter.buildCsv(["Код", "Задание"], [["К-01", "=HYPERLINK(\"https://example.test\";\"open\")"], ["К-02", "line1\nline2; \"quoted\""], ["К-03", null]]);
 
 for (const id of [
   "pc-live-control", "pc-live-title", "pc-live-disabled", "pc-live-workspace",
@@ -71,7 +71,7 @@ assert.match(live, /text\/csv;charset=utf-8/);
 assert.match(live, /PP_CLASSROOM_EXPORT/);
 assert.match(sw, /"\.\/js\/classroom-export\.js"/);
 assert.match(sw, /pp-v9\.66/);
-assert.ok(csvSample.startsWith("\\uFEFF"));
+assert.ok(csvSample.startsWith("\uFEFF"));
 assert.ok(csvSample.includes("\"'=HYPERLINK(\"\"https://example.test\"\";\"\"open\"\")\""));
 assert.ok(csvSample.includes("\"line1 line2; \"\"quoted\"\"\""));
 assert.ok(csvSample.includes("\"К-03\";\"\""));
