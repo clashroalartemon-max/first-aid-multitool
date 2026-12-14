@@ -1,0 +1,80 @@
+name: Browser smoke
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**.html"
+      - "css/**"
+      - "js/**"
+      - "data/**"
+      - "tests/browser-smoke.cjs"
+      - ".github/workflows/browser-smoke.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "**.html"
+      - "css/**"
+      - "js/**"
+      - "data/**"
+      - "tests/browser-smoke.cjs"
+      - ".github/workflows/browser-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install Playwright and Chromium
+        run: |
+          mkdir -p /tmp/pp-browser
+          cd /tmp/pp-browser
+          npm init -y
+          npm install --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+
+      - name: Start local static server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/pp-http.log 2>&1 &
+          echo $! > /tmp/pp-http.pid
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/pp-http.log
+          exit 1
+
+      - name: Run desktop/mobile browser smoke tests
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+          SMOKE_ARTIFACT_DIR: artifacts/browser-smoke
+        run: node tests/browser-smoke.cjs
+
+      - name: Upload screenshots and demo export
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: first-aid-browser-smoke
+          path: artifacts/browser-smoke/
+          if-no-files-found: warn
+          retention-days: 7
