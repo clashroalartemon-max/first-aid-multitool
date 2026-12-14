@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self'; connect-src 'self' https: wss:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>Преподавателю — Первая помощь</title>
 <meta name="description" content="Планы занятий на 45 и 90 минут, контрольные точки, критерии оценивания и печать теста с ключом по первой помощи.">
 <meta name="referrer" content="no-referrer">
@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="css/v6.css?v=9.23">
 <link rel="stylesheet" href="css/mobile.css?v=9.23">
   <link rel="stylesheet" href="css/theme.css?v=9.23">
-  <link rel="stylesheet" href="css/classroom.css?v=1.5">
+  <link rel="stylesheet" href="css/classroom.css?v=1.6">
 <link rel="stylesheet" href="css/teacher-page.css?v=1.3">
 </head>
 <body class="teacher-page">
@@ -337,7 +337,16 @@
         <h2 id="pc-live-title">Пульт управления занятием</h2>
         <p class="pp-lead">Управляйте ходом группового занятия с одного экрана: отмечайте присутствие, назначайте общее задание, контролируйте этапы и фиксируйте организационные события.</p>
       </div>
-      <div class="pcl-boundary"><strong>Как работает пульт.</strong> Данные хранятся локально на устройстве преподавателя. Это не онлайн-комната: участники на своих устройствах не получают синхронные обновления. Используйте только условные коды из журнала, не вводите ФИО и другие персональные данные.</div>
+      <section class="pcl-network" aria-labelledby="pcl-network-title">
+        <div class="pcl-panel-heading"><h3 id="pcl-network-title">Сетевая комната занятия</h3><span class="pcl-network-status" id="pcl-network-status" role="status" aria-live="polite">Сервер не подключён</span></div>
+        <p class="pc-note">Подключите Worker, чтобы курсанты присоединялись по коду комнаты, получали задание и отправляли результаты прямо в журнал. Адрес сервера сохраняется только в этом браузере.</p>
+        <div class="pcl-network-setup">
+          <label class="pc-field">Адрес сервера сетевого занятия<input id="pcl-network-api" type="url" inputmode="url" placeholder="https://ваш-worker.workers.dev" autocomplete="url"></label>
+          <button class="btn" type="button" id="pcl-network-create">Создать сетевую комнату</button>
+        </div>
+        <div id="pcl-network-room" class="pcl-network-room" hidden></div>
+      </section>
+      <div class="pcl-boundary"><strong>Как работает пульт.</strong> Основной журнал и пульт хранятся локально. Для работы с курсантами на разных устройствах создайте сетевую комнату выше и настройте сервер Worker. Используйте только условные коды из журнала, не вводите ФИО и другие персональные данные.</div>
       <div id="pc-live-disabled" class="pc-empty">Сначала включите локальный журнал практических занятий выше и создайте занятие с участниками.</div>
       <div id="pc-live-workspace" hidden>
         <div class="pcl-setup">
@@ -404,6 +413,7 @@
 <script src="js/classroom-core.js?v=1.4"></script>
 <script src="js/classroom.js?v=1.6"></script>
 <script src="js/classroom-analytics.js?v=1.3"></script>
-<script src="js/classroom-live.js?v=1.1"></script>
+<script src="js/classroom-network.js?v=1.0"></script>
+<script src="js/classroom-live.js?v=1.2"></script>
 </body>
 </html>

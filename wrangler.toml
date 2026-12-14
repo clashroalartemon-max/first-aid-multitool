@@ -1,0 +1,15 @@
+name = "first-aid-multitool-classroom"
+main = "cloudflare/worker.mjs"
+compatibility_date = "2026-12-14"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGIN = "https://clashroalartemon-max.github.io"
+
+[[durable_objects.bindings]]
+name = "CLASSROOM_ROOMS"
+class_name = "ClassroomRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ClassroomRoom"]

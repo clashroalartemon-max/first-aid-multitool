@@ -13,7 +13,7 @@ for (const id of [
   "pc-live-run", "pc-live-status", "pc-live-print"
 ]) assert.match(html, new RegExp('id="' + id + '"'), "missing live control element " + id);
 
-assert.match(html, /classroom-live\.js\?v=1\.1/);
+assert.match(html, /classroom-live\.js\?v=1\.2/);
 assert.match(html, /classroom\.js\?v=1\.6/);
 assert.match(classroom, /window\.PP_CLASSROOM_APP = root\.PP_CLASSROOM_APP/);
 assert.match(live, /pp-live-classroom-v1/);
@@ -24,6 +24,12 @@ assert.match(live, /function runAction/);
 assert.match(live, /function stageAction/);
 assert.match(live, /function updateParticipant/);
 assert.match(live, /function exportReport/);
+assert.match(live, /function createNetworkRoom/);
+assert.match(live, /function closeNetworkRoom/);
+assert.match(live, /data-network-close/);
+assert.match(html, /pcl-network-api/);
+assert.match(html, /classroom-network\.js\?v=1\.0/);
+assert.match(sw, /"\.\/js\/classroom-network\.js"/);
 assert.match(live, /function printReport/);
 assert.match(live, /function log\(run, text, code\)/);
 assert.match(live, /run\.events\.length > 200/);
@@ -34,11 +40,11 @@ assert.match(live, /data-run-action/);
 assert.match(live, /scenarios\.html\?customIncident=/);
 assert.match(live, /localStorage\.removeItem\(KEY\)/);
 assert.match(live, /isEnabled\(\)/);
-assert.match(html, /не получают синхронные обновления/);
+assert.match(html, /создайте сетевую комнату выше/);
 assert.match(css, /\.pcl-setup/);
 assert.match(css, /\.pcl-participant/);
 assert.match(css, /\.pcl-stage-list/);
 assert.match(css, /print-live-classroom/);
-assert.match(sw, /pp-v9\.58/);
+assert.match(sw, /pp-v9\.59/);
 assert.match(sw, /"\.\/js\/classroom-live\.js"/);
 console.log("Live classroom control tests passed: journal integration, roster attendance, task status, stages, timer, timeline, template launch, JSON/print report, local consent cleanup and offline cache.");
