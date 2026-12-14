@@ -2316,3 +2316,14 @@ html[data-theme="dark"] .method-list a.active,
 html[data-theme="dark"] .npa-nav a.active{
   color:#fff;background:var(--accent);border-color:var(--accent);
 }
+
+
+/* Accessibility: distinguish inline links without relying on colour alone. */
+main p a:not(.btn),
+main li a:not(.btn),
+main td a:not(.btn),
+main dd a:not(.btn) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .16em;
+}
