@@ -29,6 +29,7 @@ assert.match(js, /function incidentElapsed/);
 assert.match(js, /data-incident-event=/);
 assert.match(js, /data-incident-event-custom=/);
 assert.match(js, /data-incident-note/);
+assert.match(js, /choicesEl\\.innerHTML = buttons;\\s*if \\(state\\.mission && state\\.mission\\.incident\\)/);
 assert.match(js, /Хронология происшествия/);
 assert.match(js, /oldRole/);
 assert.match(js, /oldResource/);
