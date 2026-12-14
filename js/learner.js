@@ -44,11 +44,11 @@
       if (!Array.isArray(items)) return [];
       return items.filter(function (item) {
         return item && typeof item.assignmentId === "string" && typeof item.studentCode === "string" &&
-          /^[\\p{L}\\p{N}._-]{1,24}$/u.test(item.studentCode) && typeof item.title === "string" &&
+          /^[\p{L}\p{N}._-]{1,24}$/u.test(item.studentCode) && typeof item.title === "string" &&
           Number.isSafeInteger(item.completedAt) && item.completedAt > 0 && Array.isArray(item.results) &&
           item.results.length >= 1 && item.results.length <= 5 && item.results.every(function (result) {
             return result && typeof result.title === "string" && Number.isFinite(result.percent) &&
-              result.percent >= 0 && result.percent <= 100;
+              result.percent >= 0 && result.percent <= 100 && Number.isSafeInteger(result.correct) && Number.isSafeInteger(result.total) && result.correct >= 0 && result.total >= result.correct;
           });
       }).slice(-30);
     } catch (error) { return []; }
