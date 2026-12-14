@@ -121,6 +121,11 @@
     networkSay("Подключаемся к комнате " + roomCode + "…");
   }
   document.getElementById("learner-room-connect").addEventListener("click", connectToRoom);
+  codeInput.addEventListener("input", function () {
+    if (teamInfo && teamInfo.studentCode !== String(codeInput.value || "").trim()) {
+      teamInfo = null; teamInfoReceived = false; renderTeamInfo();
+    }
+  });
   document.getElementById("learner-room-disconnect").addEventListener("click", function () {
     if (networkConnection) networkConnection.close();
     networkConnection = null;
