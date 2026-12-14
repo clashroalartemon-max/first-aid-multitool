@@ -36,11 +36,14 @@ const mission = {
   startedAt: now - 120000, completedAt: now, elapsedSeconds: 120,
   results: [result("bleeding-01"), result("cpr-02")]
 };
-const parsedMission = core.parseScenarioMissionResult(JSON.stringify(mission));
+const missionWithId = { ...mission, reportId: "r-" + mission.startedAt.toString(36) };
+const parsedMission = core.parseScenarioMissionResult(JSON.stringify(missionWithId));
+assert.equal(parsedMission.reportId, missionWithId.reportId);
 assert.equal(parsedMission.results.length, 2);
 assert.equal(parsedMission.results[1].scenarioId, "cpr-02");
 assert.throws(() => core.parseScenarioMissionResult(JSON.stringify({ ...mission, results: [result("same"), result("same")] })), /повторяется/);
 assert.throws(() => core.parseScenarioMissionResult(JSON.stringify({ ...mission, studentCode: "К 01" })), /формат отчёта/);
+assert.throws(() => core.parseScenarioMissionResult(JSON.stringify({ ...mission, reportId: "bad id" })), /формат отчёта/);
 assert.throws(() => core.parseScenarioMissionResult("x".repeat(150001)), /150 КБ/);
 
 const normalized = core.normalizeState({
@@ -94,7 +97,12 @@ assert.match(scenariosJs, /function saveLearnerHistory\(mission\)/);
 assert.match(scenariosJs, /localStorage\.setItem\("pp-learner-history-v1"/);
 assert.match(scenariosJs, /saveLearnerHistory\(mission\)/);
 assert.match(scenariosJs, /pp-scenario-mission-result/);
+assert.match(scenariosJs, /reportId: "r-" \+ mission\.startedAt\.toString\(36\)/);
 assert.match(classroomJs, /parseScenarioMissionResult/);
+assert.match(classroomJs, /Этот отчёт уже импортирован/);
+assert.match(classroomJs, /item\.reportId === parsed\.reportId/);
+assert.match(classroomJs, /reportId: result\.reportId \|\| parsed\.reportId/);
+assert.match(coreSource, /reportId: reportId/);
 assert.match(classroomJs, /PP_CLASSROOM_APP\.render\(\)/);
 assert.match(classroomJs, /Код из файла/);
 assert.match(sw, /pp-v9\.75/);
