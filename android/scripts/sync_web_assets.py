@@ -37,7 +37,7 @@ for page in pages:
     source = page.read_text(encoding="utf-8-sig")
     source = source.replace("connect-src 'self'", "connect-src 'self' https: wss:")
     # Refresh cache keys even when a page already contains an older Android overlay.
-    source = re.sub(r'(android-mobile\.(?:css|js)\?v=)[^"' + "'" + r'\\s]+', r'\\g<1>4.8.5', source)
+    source = re.sub(r'(android-mobile\.(?:css|js)\?v=)[^"' + "'" + r'\s]+', r'\g<1>4.8.5', source)
     if "android-mobile.css" not in source:
         source = source.replace("</head>", '  <link rel="stylesheet" href="android-mobile.css?v=4.8.5">' + chr(10) + "</head>", 1)
     if "android-mobile.js" not in source:
