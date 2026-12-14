@@ -92,21 +92,21 @@ export class ClassroomRoom {
   if(url.pathname!=="/connect"||request.headers.get("Upgrade")!=="websocket")return fail("Маршрут не найден.",404);
   const origin=request.headers.get("Origin")||"",allowed=(this.env.ALLOWED_ORIGIN||ORIGIN_DEFAULT).split(",").map(x=>x.trim());if(origin&&!allowed.includes(origin))return fail("Origin не разрешён.",403);
   const room=await this.state.storage.get("room");if(!room||room.expiresAt<=Date.now())return fail("Комната не найдена или истекла.",410);
-  const pair=new WebSocketPair(),client=pair[0],server=pair[1];this.state.acceptWebSocket(server);server.serializeAttachment({authenticated:false,role:"",code:"",ip:request.headers.get("CF-Connecting-IP")||"unknown"});server.send(JSON.stringify({type:"hello",protocol:1}));return new Response(null,{status:101,webSocket:client});
+  const pair=new WebSocketPair(),client=pair[0],server=pair[1],rateKey=await this.authRateKey(request.headers.get("CF-Connecting-IP")||"unknown");this.state.acceptWebSocket(server);server.serializeAttachment({authenticated:false,role:"",code:"",rateKey});server.send(JSON.stringify({type:"hello",protocol:1}));return new Response(null,{status:101,webSocket:client});
  }
  async authRateKey(ip){
   const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(ip)));
   return "auth-rate:"+Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
  }
- async authAttemptsBlocked(ip){
-  const key=await this.authRateKey(ip),record=await this.state.storage.get(key),now=Date.now();
+ async authAttemptsBlocked(key){
+  const record=await this.state.storage.get(key),now=Date.now();
   if(!record)return false;
   if(Number.isSafeInteger(record.blockedUntil)&&record.blockedUntil>now)return true;
   if(!Number.isSafeInteger(record.windowStart)||now-record.windowStart>=AUTH_WINDOW_MS)await this.state.storage.delete(key);
   return false;
  }
- async recordAuthFailure(ip){
-  const key=await this.authRateKey(ip),now=Date.now();
+ async recordAuthFailure(key){
+  const now=Date.now();
   let record=await this.state.storage.get(key);
   if(!record||!Number.isSafeInteger(record.windowStart)||now-record.windowStart>=AUTH_WINDOW_MS)record={windowStart:now,count:0,blockedUntil:0};
   record.count=Math.min(AUTH_MAX_FAILURES,record.count+1);
@@ -119,15 +119,15 @@ export class ClassroomRoom {
   let data;try{data=JSON.parse(raw)}catch{socket.close(1003,"Invalid JSON");return}
   const attachment=socket.deserializeAttachment()||{authenticated:false},room=await this.state.storage.get("room");if(!room||room.expiresAt<=Date.now()){socket.close(1008,"Room expired");return}
   if(!attachment.authenticated){
-   const ip=attachment.ip||"unknown";
-   if(await this.authAttemptsBlocked(ip)){socket.close(4003,"Too many authentication attempts");return}
+   const rateKey=attachment.rateKey||await this.authRateKey("unknown");
+   if(await this.authAttemptsBlocked(rateKey)){socket.close(4003,"Too many authentication attempts");return}
    if(!exactKeys(data,["type","role","token","code"])||data.type!=="auth"||(data.role!=="host"&&data.role!=="learner")){
-    const blocked=await this.recordAuthFailure(ip);socket.close(blocked?4003:1008,blocked?"Too many authentication attempts":"Authentication required");return
+    const blocked=await this.recordAuthFailure(rateKey);socket.close(blocked?4003:1008,blocked?"Too many authentication attempts":"Authentication required");return
    }
    if(data.role==="host"&&data.token===room.hostToken){attachment.authenticated=true;attachment.role="host";attachment.code=""}
    else if(data.role==="learner"&&validStudentCode(data.code)&&room.participants.includes(data.code)){attachment.authenticated=true;attachment.role="learner";attachment.code=data.code}
    else{const blocked=await this.recordAuthFailure(ip);socket.close(blocked?4003:1008,blocked?"Too many authentication attempts":"Invalid room credentials");return}
-   await this.state.storage.delete(await this.authRateKey(ip));
+   await this.state.storage.delete(rateKey);
    if(attachment.role==="learner"){
     // A participant code represents one active browser session. Replacing an old
     // socket prevents duplicate submissions and misleading online indicators.
