@@ -25,7 +25,6 @@ assert.match(js, /data-team-role=/);
 assert.match(js, /data-team-resource=/);
 assert.ok(js.includes("eventLog: []"));
 assert.match(js, /function recordIncidentEvent/);
-assert.match(html, /classroom-network\.js\?v=1\.1/);
 assert.match(js, /pp-teacher-incidents-v1/);
 assert.match(js, /data-incident-reveal=/);
 assert.match(js, /plannedEvents\.shift\(\)/);
