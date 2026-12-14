@@ -38,6 +38,7 @@
   moreButton.innerHTML = '<span class="android-nav-icon" aria-hidden="true">☰</span><span>Ещё</span>';
   moreButton.setAttribute('aria-expanded','false');
   moreButton.setAttribute('aria-controls','android-more-panel');
+  moreButton.setAttribute('aria-haspopup','dialog');
   if (!primary.some(item => item.href === current)) moreButton.classList.add('is-active');
   nav.appendChild(moreButton);
 
@@ -48,8 +49,11 @@
   panel.className = 'android-more-panel';
   panel.id = 'android-more-panel';
   panel.hidden = true;
-  panel.setAttribute('aria-label','Все разделы');
+  panel.setAttribute('role','dialog');
+  panel.setAttribute('aria-modal','true');
+  panel.setAttribute('aria-labelledby','android-more-heading');
   const heading = document.createElement('h2');
+  heading.id = 'android-more-heading';
   heading.textContent = 'Все разделы';
   const grid = document.createElement('div');
   grid.className = 'android-more-grid';
@@ -84,6 +88,7 @@
   function setOpen(open) {
     panel.hidden = !open;
     backdrop.hidden = !open;
+    document.body.classList.toggle('android-menu-open',open);
     moreButton.setAttribute('aria-expanded',String(open));
     if (open) {
       const active = panel.querySelector('[aria-current=page]');
@@ -93,7 +98,17 @@
   moreButton.addEventListener('click',() => setOpen(panel.hidden));
   backdrop.addEventListener('click',() => { setOpen(false); moreButton.focus(); });
   document.addEventListener('keydown',event => {
-    if (event.key === 'Escape' && !panel.hidden) { setOpen(false); moreButton.focus(); }
+    if (panel.hidden) return;
+    if (event.key === 'Escape') { setOpen(false); moreButton.focus(); return; }
+    if (event.key !== 'Tab') return;
+    const focusable = Array.from(panel.querySelectorAll('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])'));
+    if (!focusable.length) { event.preventDefault(); panel.focus(); return; }
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {
+      event.preventDefault(); last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) {
+      event.preventDefault(); first.focus();
+    }
   });
 
   document.body.append(progress,backdrop,panel,nav);
