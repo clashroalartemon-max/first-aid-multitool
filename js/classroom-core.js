@@ -65,8 +65,9 @@
     var data;
     try { data = JSON.parse(raw); } catch (e) { throw new Error("Файл миссии не является корректным JSON."); }
     if (!data || typeof data !== "object" || Array.isArray(data) || data.kind !== "pp-scenario-mission-result" || data.version !== 1 ||
-        Object.keys(data).some(function (key) { return ["kind", "version", "assignmentId", "assignmentTitle", "studentCode", "startedAt", "completedAt", "elapsedSeconds", "results"].indexOf(key) === -1; }) ||
+        Object.keys(data).some(function (key) { return ["kind", "version", "reportId", "assignmentId", "assignmentTitle", "studentCode", "startedAt", "completedAt", "elapsedSeconds", "results"].indexOf(key) === -1; }) ||
         typeof data.assignmentId !== "string" || !/^[a-z0-9_-]{1,64}$/i.test(data.assignmentId) ||
+        (data.reportId != null && (typeof data.reportId !== "string" || !/^r-[a-z0-9]{1,16}$/i.test(data.reportId))) ||
         typeof data.assignmentTitle !== "string" || !data.assignmentTitle.trim() || data.assignmentTitle.length > 120 ||
         typeof data.studentCode !== "string" || !/^[\p{L}\p{N}._-]{1,24}$/u.test(data.studentCode) ||
         !Number.isSafeInteger(data.startedAt) || data.startedAt < 1 || !Number.isSafeInteger(data.completedAt) || data.completedAt < data.startedAt ||
@@ -79,9 +80,10 @@
       var parsed = parseScenarioResult(JSON.stringify(single));
       if (seen[parsed.scenarioId]) throw new Error("В отчёте миссии повторяется одна ситуация.");
       seen[parsed.scenarioId] = true;
+      parsed.reportId = data.reportId || "";
       return parsed;
     });
-    return { assignmentId: data.assignmentId, assignmentTitle: data.assignmentTitle.trim(), studentCode: data.studentCode, startedAt: data.startedAt, completedAt: data.completedAt, elapsedSeconds: data.elapsedSeconds, results: results };
+    return { reportId: data.reportId || "", assignmentId: data.assignmentId, assignmentTitle: data.assignmentTitle.trim(), studentCode: data.studentCode, startedAt: data.startedAt, completedAt: data.completedAt, elapsedSeconds: data.elapsedSeconds, results: results };
   }
   function normalizeState(input) {
     if (!input || typeof input !== "object" || Array.isArray(input) || input.version !== VERSION || !Array.isArray(input.sessions) || input.sessions.length > MAX_SESSIONS) throw new Error("Неверный формат журнала или неподдерживаемая версия.");
@@ -147,10 +149,12 @@
                 typeof decision.comment !== "string" || decision.comment.length > 1200 || typeof decision.source !== "string" || decision.source.length > 300) throw new Error("Повреждён разбор решения в журнале.");
             return { text: decision.text, correct: decision.correct, comment: decision.comment, source: decision.source };
           });
+          var reportId = item.reportId == null ? "" : text(item.reportId, 32);
+          if (reportId && !/^r-[a-z0-9]{1,16}$/i.test(reportId)) throw new Error("Неверный идентификатор отчёта.");
           var assignmentId = item.assignmentId == null ? "" : text(item.assignmentId, 64);
           var assignmentTitle = item.assignmentTitle == null ? "" : text(item.assignmentTitle, 120);
           if ((item.assignmentId != null && item.assignmentId !== "" && !/^[a-z0-9_-]{1,64}$/i.test(assignmentId)) || (item.assignmentTitle != null && item.assignmentTitle !== "" && (!assignmentTitle || item.assignmentTitle.length > 120))) throw new Error("Неверная ссылка на учебное задание.");
-          scenarioResults.push({ scenarioId: item.scenarioId, title: title, stage: item.stage, level: item.level, chain: !!item.chain, correct: correct, total: total, percent: percent, timed: !!item.timed, elapsedSeconds: Number.isInteger(item.elapsedSeconds) ? Math.max(0, Math.min(86400, item.elapsedSeconds)) : 0, completedAt: completedAt, decisions: decisions, assignmentId: assignmentId, assignmentTitle: assignmentTitle });
+          scenarioResults.push({ scenarioId: item.scenarioId, title: title, stage: item.stage, level: item.level, chain: !!item.chain, correct: correct, total: total, percent: percent, timed: !!item.timed, elapsedSeconds: Number.isInteger(item.elapsedSeconds) ? Math.max(0, Math.min(86400, item.elapsedSeconds)) : 0, completedAt: completedAt, decisions: decisions, reportId: reportId, assignmentId: assignmentId, assignmentTitle: assignmentTitle });
         });
         return { code: code, scores: scores, preTest: preTest, postTest: postTest, topicScores: topicScores, quizResults: quizResults, scenarioResults: scenarioResults };
       });
