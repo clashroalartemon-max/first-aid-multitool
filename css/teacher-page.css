@@ -88,3 +88,66 @@
   body.print-lesson #tp-lesson-builder .tp-builder-total{background:#eee!important;color:#000!important}
   body.print-lesson .teacher-page .topbar,body.print-lesson .teacher-page .site-footer{display:none!important}
 }
+
+
+/* Teacher incident template builder */
+.teacher-page .ib-builder{margin:28px 0;padding:clamp(16px,3vw,26px);border:1px solid var(--pp-line-2);border-radius:20px;background:var(--pp-panel);box-shadow:var(--pp-shadow)}
+.ib-heading h2{margin:5px 0 8px}
+.ib-heading .pp-lead{max-width:900px}
+.ib-boundary{margin:16px 0;padding:12px 14px;border:1px solid var(--pp-line-2);border-left:4px solid var(--pp-accent);border-radius:10px;background:var(--pp-panel-2);font-size:13px;line-height:1.55;color:var(--pp-ink-2)}
+.ib-boundary strong{color:var(--pp-ink)}
+.ib-form{display:grid;gap:14px}
+.ib-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ib-wide{grid-column:1/-1}
+.ib-field{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px;font-weight:700;color:var(--pp-ink)}
+.ib-field input,.ib-field textarea,.ib-field select,.ib-casualty select,.ib-event-row input{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--pp-line-2);border-radius:10px;background:var(--pp-panel-2);color:var(--pp-ink);font:inherit;font-weight:400}
+.ib-field textarea{resize:vertical;line-height:1.5}
+.ib-block{min-width:0;padding:15px;border:1px solid var(--pp-line-2);border-radius:14px;background:var(--pp-panel-2)}
+.ib-block-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.ib-block-head h3{margin:0 0 4px;font-size:16px}
+.ib-block-head p{margin:0;color:var(--pp-ink-2);font-size:12px;line-height:1.45}
+.ib-block-head>.btn{flex:0 0 auto;white-space:nowrap}
+.ib-casualties,.ib-events,.ib-grid-fields{display:grid;gap:8px;min-width:0}
+.ib-casualty{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,1.4fr) 34px;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--pp-line-2);border-radius:10px;background:var(--pp-panel)}
+.ib-casualty>span{display:grid;gap:3px;font-size:13px}
+.ib-casualty small{color:var(--pp-ink-2);font-size:11px;font-weight:400}
+.ib-casualty select{font-size:12px}
+.ib-icon-button{display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--pp-line-2);border-radius:9px;background:var(--pp-panel-2);color:var(--pp-ink);font-size:20px;line-height:1}
+.ib-two-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ib-grid-fields{grid-template-columns:1fr}
+.ib-field select{font-size:12px}
+.ib-event-row{display:grid;grid-template-columns:130px minmax(0,1fr) 34px;align-items:end;gap:10px;padding:10px;border:1px solid var(--pp-line-2);border-radius:10px;background:var(--pp-panel)}
+.ib-event-row label{display:grid;gap:5px;min-width:0;font-size:11px;font-weight:700;color:var(--pp-ink-2)}
+.ib-event-row input{font-size:12px}
+.ib-event-text{min-width:0}
+.ib-event-row .ib-icon-button{margin-bottom:1px}
+.ib-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ib-actions .btn{white-space:normal}
+.ib-editing-label{margin:0;font-size:12px;font-weight:700;color:var(--pp-accent)}
+#ib-status{margin:0;min-height:20px}
+#ib-status.is-error{color:#b42336}
+.ib-empty,.ib-empty-inline{padding:18px;border:1px dashed var(--pp-line-2);border-radius:10px;color:var(--pp-ink-2);font-size:13px;text-align:center}
+.ib-empty-inline{margin:0;padding:12px}
+.ib-saved-area{margin-top:22px}
+.ib-saved-list{display:grid;gap:10px}
+.ib-saved-card{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:14px;border:1px solid var(--pp-line-2);border-radius:13px;background:var(--pp-panel)}
+.ib-saved-main{min-width:0}
+.ib-saved-main h4{margin:0 0 5px;font-size:15px}
+.ib-saved-main p{margin:0 0 7px;color:var(--pp-ink-2);font-size:12px;line-height:1.45}
+.ib-saved-main small{color:var(--pp-muted);font-size:11px}
+.ib-saved-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:390px}
+.ib-saved-actions button,.ib-saved-actions a{padding:7px 9px;border:1px solid var(--pp-line-2);border-radius:8px;background:var(--pp-panel-2);color:var(--pp-ink);font:inherit;font-size:11px;font-weight:700;text-decoration:none}
+.ib-saved-actions a.btn{background:var(--pp-accent);border-color:var(--pp-accent);color:#fff}
+.ib-saved-actions .ib-danger{color:#b42336}
+@media(max-width:760px){.ib-two-columns{grid-template-columns:1fr}.ib-casualty{grid-template-columns:minmax(0,1fr) minmax(180px,1.2fr) 34px}.ib-saved-card{display:grid}.ib-saved-actions{max-width:none;justify-content:flex-start}}
+@media(max-width:560px){.teacher-page .ib-builder{padding:14px}.ib-form-grid{grid-template-columns:1fr}.ib-wide{grid-column:auto}.ib-block{padding:12px}.ib-block-head{display:grid}.ib-block-head>.btn{justify-self:start}.ib-casualty{grid-template-columns:minmax(0,1fr) 34px}.ib-casualty>span{grid-column:1/-1}.ib-casualty select{grid-column:1}.ib-event-row{grid-template-columns:1fr 34px}.ib-event-row label:first-child{grid-column:1}.ib-event-text{grid-column:1}.ib-event-row .ib-icon-button{grid-column:2;grid-row:1/3;align-self:center}.ib-actions .btn{flex:1 1 140px}}
+@media print{
+  body.print-incident-template main .container>*{display:none!important}
+  body.print-incident-template #tp-incident-builder{display:block!important;position:static!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:#fff!important;color:#000!important}
+  body.print-incident-template #tp-incident-builder>*:not(#ib-print-sheet){display:none!important}
+  body.print-incident-template #ib-print-sheet{display:block!important;color:#000!important;background:#fff!important;font:11pt/1.45 Arial,sans-serif}
+  body.print-incident-template #ib-print-sheet h1{font-size:19pt}
+  body.print-incident-template #ib-print-sheet h2{margin:16pt 0 6pt;font-size:13pt}
+  body.print-incident-template #ib-print-sheet li{margin:3pt 0}
+  body.print-incident-template #ib-print-sheet .ib-print-note{margin-top:20pt;padding-top:8pt;border-top:1px solid #777;font-size:9pt}
+}
