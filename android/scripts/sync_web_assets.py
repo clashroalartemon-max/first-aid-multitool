@@ -27,8 +27,8 @@ shutil.copy2(overlay / "android-mobile.js", assets / "android-mobile.js")
 pwa = assets / "js/pwa.js"
 if pwa.is_file():
     pwa_source = pwa.read_text(encoding="utf-8-sig")
-    pwa_source = pwa_source.replace('"use strict";', '"use strict";\\n  if (location.pathname.startsWith("/assets/www/")) return;', 1)
-    pwa.write_text(pwa_source, encoding="utf-8", newline="\\n")
+    pwa_source = pwa_source.replace('"use strict";', '"use strict";' + chr(10) + '  if (location.pathname.startsWith("/assets/www/")) return;', 1)
+    pwa.write_text(pwa_source, encoding="utf-8")
 
 pages = sorted(assets.rglob("*.html"))
 for page in pages:
@@ -38,5 +38,5 @@ for page in pages:
     source = source.replace("connect-src 'self'", "connect-src 'self' https: wss:")
     source = source.replace("</head>", '  <link rel="stylesheet" href="android-mobile.css?v=4.8">' + chr(10) + "</head>", 1)
     source = source.replace("</body>", '  <script src="android-mobile.js?v=4.8" defer></script>' + chr(10) + "</body>", 1)
-    page.write_text(source, encoding="utf-8", newline="\\n")
+    page.write_text(source, encoding="utf-8")
 print(f"Synced {len(pages)} HTML pages and Android mobile overlay into {assets}")
