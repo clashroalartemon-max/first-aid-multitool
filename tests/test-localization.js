@@ -100,5 +100,4 @@ for (const key of required) {
   assert.ok(zh[key].trim() && zh[key] !== key, "Untranslated Chinese learner string: " + key);
   assert.equal(legacyZh[key], zh[key], "Legacy Chinese dictionary is out of sync: " + key);
 }
-assert.ok(en["learner.html"] || true);
 console.log("Learner EN/ZH localization: " + required.length + " required strings verified.");
