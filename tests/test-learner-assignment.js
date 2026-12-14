@@ -77,6 +77,7 @@ assert.match(scenariosJs, /function startAssignedMission/);
 assert.match(scenariosJs, /function exportAssignedMissionResult/);
 assert.match(scenariosJs, /pp-scenario-mission-result/);
 assert.match(classroomJs, /parseScenarioMissionResult/);
+assert.match(classroomJs, /PP_CLASSROOM_APP\.render\(\)/);
 assert.match(classroomJs, /Код из файла/);
 assert.match(sw, /pp-v9\.58/);
 assert.match(sw, /"\.\/learner\.html"/);
