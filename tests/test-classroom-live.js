@@ -13,7 +13,7 @@ for (const id of [
   "pc-live-run", "pc-live-status", "pc-live-print"
 ]) assert.match(html, new RegExp('id="' + id + '"'), "missing live control element " + id);
 
-assert.match(html, /classroom-live\.js\?v=1\.3/);
+assert.match(html, /classroom-live\.js\?v=1\.4/);
 assert.match(html, /classroom-teams\.js\?v=1\.0/);
 assert.match(html, /classroom\.js\?v=1\.6/);
 assert.match(classroom, /window\.PP_CLASSROOM_APP = root\.PP_CLASSROOM_APP/);
@@ -29,6 +29,14 @@ assert.match(live, /renderTeamSummary/);
 assert.match(live, /networkPersonLabel/);
 assert.match(live, /function networkTeamAssignments/);
 assert.match(live, /function syncNetworkTeams/);
+assert.match(live, /function networkTaskAssignments/);
+assert.match(live, /function syncNetworkTasks/);
+assert.match(live, /pcl-task-assignments-form/);
+assert.match(live, /syncNetworkTasks\(taskRun\)/);
+assert.match(live, /teamTasks: run\.teamTasks/);
+assert.match(live, /individualTasks: run\.individualTasks/);
+assert.match(live, /data-team-task/);
+assert.match(live, /data-person-task/);
 assert.match(live, /team-assignments/);
 assert.match(live, /data-team-distribute/);
 assert.match(live, /data-person-field="team"/);
@@ -56,10 +64,12 @@ assert.match(css, /\.pcl-setup/);
 assert.match(css, /\.pcl-participant/);
 assert.match(css, /\.pcl-team-tools/);
 assert.match(css, /\.pcl-team-summary/);
+assert.match(css, /\.pcl-task-grid/);
+assert.match(css, /\.learner-task-info/);
 assert.match(css, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
 assert.match(css, /\.pcl-stage-list/);
 assert.match(css, /print-live-classroom/);
-assert.match(sw, /pp-v9\.61/);
+assert.match(sw, /pp-v9\.63/);
 assert.match(sw, /"\.\/js\/classroom-teams\.js"/);
 assert.match(sw, /"\.\/js\/classroom-live\.js"/);
 console.log("Live classroom control tests passed: journal integration, roster attendance, teams and roles, stages, timer, timeline, template launch, JSON/print report, local consent cleanup and offline cache.");
