@@ -55,14 +55,14 @@ fs.mkdirSync(output, { recursive: true });
     await page.screenshot({ path: path.join(output, "teacher-desktop-before.png"), fullPage: true });
 
     await page.locator("#pc-demo-load").click();
-    await page.locator("#pc-roster").getByText("DEMO-01").waitFor();
+    await page.locator('#pc-roster th[scope="row"]').filter({ hasText: "DEMO-01" }).waitFor();
     assert.match(await page.locator("#pc-roster").innerText(), /DEMO-04/);
     await page.locator("#pc-analytics-content").waitFor();
     assert.ok((await page.locator("#pc-analytics-content").innerText()).length > 20, "аналитика должна заполниться");
 
     await page.locator("#pc-live-journal").waitFor();
     await page.locator("#pc-live-create").click();
-    await page.locator("#pc-live-run").getByText("DEMO-01").waitFor();
+    await page.locator("#pc-live-run .pcl-person-code strong").filter({ hasText: "DEMO-01" }).waitFor();
     await page.locator("[data-team-distribute]").click();
     await page.locator('[data-person-field="attendance"]').first().selectOption("present");
     await page.locator('[data-team-task="1"]').fill("Демонстрационное поручение команды");
@@ -105,8 +105,8 @@ fs.mkdirSync(output, { recursive: true });
     await page.emulateMedia({ media: "screen" });
 
     await page.reload({ waitUntil: "networkidle" });
-    await page.locator("#pc-roster").getByText("DEMO-01").waitFor();
-    await page.locator("#pc-live-run").getByText("Демонстрационное поручение команды").waitFor();
+    await page.locator('#pc-roster th[scope="row"]').filter({ hasText: "DEMO-01" }).waitFor();
+    await page.locator("#pc-live-run").getByText("Демонстрационное поручение команды", { exact: true }).waitFor();
     await page.screenshot({ path: path.join(output, "teacher-desktop-persisted.png"), fullPage: true });
 
     await visit("teachers.html", 390, 844);
