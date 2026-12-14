@@ -1,4 +1,4 @@
-/* Instructor live-control board: local journal plus an optional network room connection. */
+/* Instructor live-control board: local journal and lesson controls. */
 (function () {
   "use strict";
   var root = document.getElementById("pc-live-control");
@@ -6,7 +6,7 @@
   var app = window.PP_CLASSROOM_APP, core = window.PP_CLASSROOM_CORE, teams = window.PP_CLASSROOM_TEAMS;
   var KEY = "pp-live-classroom-v1", TEMPLATE_KEY = "pp-teacher-incidents-v1";
   var store = { version: 1, runs: [] }, activeRunId = "";
-  var timerHandle = 0, networkConnection = null, networkRoom = null, networkOnline = [], networkResults = [];
+  var timerHandle = 0;
   var stagesDefault = [
     { id: "briefing", title: "Вводная и правила занятия" },
     { id: "roles", title: "Распределение ролей и ресурсов" },
@@ -319,7 +319,7 @@
         { not_started: "не начато", working: "в работе", done: "выполнено" };
       log(run, (field === "attendance" ? "Присутствие: " : "Статус задания: ") + labels[value], code);
     }
-    persist(); if (field === "team" || field === "role") syncNetworkTeams(run); render();
+    persist(); if (field === "team" || field === "role")  render();
   }
   function distributeTeams() {
     var run = currentRun();
@@ -328,7 +328,7 @@
     run.teamCount = teams.normalizeCount(selector ? selector.value : run.teamCount, run.participants.length);
     run.participants = teams.distribute(run.participants, run.teamCount);
     log(run, "Курсанты распределены по " + run.teamCount + " командам с назначением ролей");
-    persist(); syncNetworkTeams(run); render(); say("Команды сформированы равномерно, роли назначены. При необходимости измените их вручную.");
+    persist();  render(); say("Команды сформированы равномерно, роли назначены. При необходимости измените их вручную.");
   }
   function download(name, data) {
     var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" }));
@@ -400,210 +400,9 @@
       }).join("") + '</tbody></table><h2>Хронология</h2><ol>' + run.events.map(function (event) { return '<li>' + clock(event.elapsedSeconds * 1000) + ' — ' + esc(event.text) + (event.code ? " · " + esc(event.code) : "") + '</li>'; }).join("") + '</ol><p class="pcl-print-note">Учебный организационный отчёт. Не является медицинской аттестацией, протоколом реального происшествия или подтверждением профессиональной компетентности.</p>';
     document.body.classList.add("print-live-classroom"); window.print();
   }
-  var HOST_ROOM_KEY = "pp-classroom-host-room-v1";
-  var NETWORK_IMPORT_KEY = "pp-classroom-network-imported-v1";
-  function networkStatus(message, error) {
-    var node = document.getElementById("pcl-network-status");
-    if (node) { node.textContent = message; node.setAttribute("data-state", error ? "error" : "ok"); }
-  }
-  function networkTeamAssignments(run) {
-    return { version: 1, members: run.participants.map(function (person) {
-      var team = Number(person.team) || 0;
-      return { studentCode: person.code, team: team, role: team && teams.isRole(person.role) ? person.role : "unassigned" };
-    }) };
-  }
-  function syncNetworkTeams(run) {
-    if (!run || !networkRoom || networkRoom.runId !== run.id || !networkConnection) return;
-    networkConnection.send({ type: "team-assignments", teams: networkTeamAssignments(run) });
-  }
-  function networkTaskAssignments(run) {
-    var teamTasks = Object.keys(run.teamTasks || {}).map(function (key) {
-      return { team: Number(key), text: String(run.teamTasks[key] || "").trim().slice(0, 240) };
-    }).filter(function (item) { return Number.isInteger(item.team) && item.team >= 1 && item.team <= 6 && item.text; });
-    var individualTasks = run.participants.map(function (person) {
-      var text = run.individualTasks && run.individualTasks[person.code];
-      return typeof text === "string" && text.trim() ? { studentCode: person.code, text: text.trim().slice(0, 240) } : null;
-    }).filter(Boolean);
-    return { version: 1, teamTasks: teamTasks, individualTasks: individualTasks };
-  }
-  function syncNetworkTasks(run) {
-    if (!run || !networkRoom || networkRoom.runId !== run.id || !networkConnection) return;
-    networkConnection.send({ type: "task-assignments", tasks: networkTaskAssignments(run) });
-  }
-  function networkAssignment(run) {
-    var template = run && run.templateId ? templates().find(function (item) { return item.id === run.templateId; }) : null;
-    if (!run || !template || !Array.isArray(template.casualties)) throw new Error("Для сетевого задания выберите сохранённый шаблон комплексного происшествия.");
-    var ids = template.casualties.map(function (item) { return String(item && item.scenarioId || ""); })
-      .filter(function (id) { return /^[a-z0-9_-]{1,48}$/i.test(id); });
-    ids = ids.filter(function (id, index) { return ids.indexOf(id) === index; });
-    if (ids.length < 2 || ids.length > 5) throw new Error("В шаблоне должно быть от двух до пяти уникальных ситуаций.");
-    return { kind: "pp-learner-assignment", version: 1, assignmentId: run.id,
-      title: String(template.title || run.title || "Учебное задание").trim().slice(0, 120),
-      briefing: String(template.briefing || "").slice(0, 600), scenarioIds: ids, mode: "practice", createdAt: Date.now() };
-  }
-  function networkPersonLabel(code) {
-    var run = networkRoom && store.runs.find(function (item) { return item.id === networkRoom.runId; });
-    var person = run && run.participants.find(function (item) { return item.code === code; });
-    if (!person || !person.team) return code;
-    return code + " · Команда " + person.team + " · " + roleLabel(person.role);
-  }
-  function networkTeamResultSummary() {
-    var run = networkRoom && store.runs.find(function (item) { return item.id === networkRoom.runId; });
-    if (!run) return [];
-    var groups = teams.summarize(run.participants).map(function (group) {
-      return { number: group.number, label: "Команда " + group.number, codes: group.members.map(function (person) { return person.code; }) };
-    });
-    var unassigned = run.participants.filter(function (person) { return !person.team; }).map(function (person) { return person.code; });
-    if (unassigned.length) groups.push({ number: 0, label: "Без команды", codes: unassigned });
-    return groups.map(function (group) {
-      var submitted = networkResults.filter(function (item) { return group.codes.indexOf(item.studentCode) !== -1; });
-      var scenarios = 0, correct = 0, total = 0;
-      submitted.forEach(function (item) {
-        var rows = item.result && Array.isArray(item.result.results) ? item.result.results : [];
-        scenarios += rows.length;
-        rows.forEach(function (row) {
-          if (Number.isFinite(row.correct) && row.correct >= 0) correct += row.correct;
-          if (Number.isFinite(row.total) && row.total >= 0) total += row.total;
-        });
-      });
-      return { number: group.number, label: group.label, members: group.codes.length, submitted: submitted.length,
-        scenarios: scenarios, correct: correct, total: total };
-    });
-  }
-  function renderNetworkTeamResults() {
-    var rows = networkTeamResultSummary();
-    if (!rows.length) return "";
-    return '<section class="pcl-network-team-results"><div class="pcl-panel-heading"><h4>Отчёты по командам</h4><small>Данные из присланных курсантами отчётов</small></div><div class="pcl-network-team-grid">' +
-      rows.map(function (item) {
-        return '<article><strong>' + esc(item.label) + '</strong><span>Отчёты: ' + item.submitted + ' / ' + item.members + '</span><span>Завершено ситуаций: ' + item.scenarios + '</span><span>Правильных решений в отчётах: ' + item.correct + ' / ' + item.total + '</span></article>';
-      }).join("") + '</div><p class="pc-note">Это сведения из отправленных учебных отчётов. Они не являются независимой проверкой действий, медицинской оценкой или подтверждением компетентности.</p></section>';
-  }
-  function renderNetworkRoom() {
-    var box = document.getElementById("pcl-network-room");
-    if (!box) return;
-    if (!networkRoom) { box.hidden = true; box.innerHTML = ""; return; }
-    box.hidden = false;
-    var join = new URL("learner.html", window.location.href);
-    join.searchParams.set("room", networkRoom.roomCode);
-    join.searchParams.set("server", networkRoom.apiBase);
-    var participants = networkRoom.participants || [];
-    var resultCodes = networkResults.map(function (item) { return item.studentCode; });
-    box.innerHTML = '<div class="pcl-network-code"><span>Код комнаты</span><strong>' + esc(networkRoom.roomCode) + '</strong><small>Действует до ' + esc(new Date(networkRoom.expiresAt).toLocaleTimeString()) + '</small></div>' +
-      '<p><a class="btn secondary" href="' + esc(join.toString()) + '" target="_blank" rel="noopener">Открыть ссылку для курсантов</a> <button type="button" class="btn ghost pc-danger" data-network-close>Закрыть комнату</button></p>' +
-      '<div class="pcl-network-columns"><div><h4>Подключение участников</h4><ul>' + (participants.length ? participants.map(function (person) {
-        return '<li><span>' + esc(networkPersonLabel(person.code)) + '</span><b>' + (person.online ? "В сети" : "Не подключён") + '</b></li>';
-      }).join("") : '<li>Ожидание подключений…</li>') + '</ul></div><div><h4>Полученные отчёты</h4><ul>' +
-      (resultCodes.length ? networkResults.map(function (item) { return '<li><span>' + esc(networkPersonLabel(item.studentCode)) + '</span><b>Получен</b></li>'; }).join("") : '<li>Пока нет отчётов</li>') +
-      '</ul></div></div>' + renderNetworkTeamResults() + '<p class="pc-note">Секрет преподавателя хранится только в этой вкладке. Не пересылайте его участникам.</p>';
-  }
-  function importNetworkResult(message) {
-    if (!networkRoom || !app || !app.isEnabled()) { networkStatus("Отчёт получен, но локальный журнал выключен.", true); return; }
-    var run = store.runs.find(function (item) { return item.id === networkRoom.runId; });
-    var session = run && app.getState().sessions.find(function (item) { return item.id === run.sessionId; });
-    if (!session || !session.students.some(function (item) { return item.code === message.studentCode; })) {
-      networkStatus("Отчёт получен, но код участника не найден в выбранном занятии.", true); return;
-    }
-    var dedupeKey = networkRoom.roomCode + "|" + message.studentCode + "|" + message.result.completedAt;
-    var imported = [];
-    try { imported = JSON.parse(localStorage.getItem(NETWORK_IMPORT_KEY) || "[]"); } catch (error) {}
-    if (imported.indexOf(dedupeKey) !== -1) return;
-    try {
-      app.setActive(run.sessionId);
-      var stage = document.getElementById("pc-scenario-stage"), input = document.getElementById("pc-scenario-file");
-      if (!input || typeof DataTransfer === "undefined" || typeof File === "undefined") throw new Error("Браузер не поддерживает автоматический импорт отчёта.");
-      if (stage) stage.value = "practice";
-      var transfer = new DataTransfer();
-      transfer.items.add(new File([JSON.stringify(message.result)], "network-result-" + message.studentCode + ".json", { type: "application/json" }));
-      input.files = transfer.files;
-      imported.push(dedupeKey); if (imported.length > 300) imported = imported.slice(-300);
-      localStorage.setItem(NETWORK_IMPORT_KEY, JSON.stringify(imported));
-      input.dispatchEvent(new Event("change", { bubbles: true }));
-      networkStatus("Отчёт " + message.studentCode + " принят и передан в журнал.");
-    } catch (error) { networkStatus(error.message || "Не удалось передать отчёт в журнал.", true); }
-  }
-  function handleNetworkMessage(message) {
-    if (message.type === "participants") {
-      var current = networkRoom && networkRoom.participants || [];
-      networkOnline = message.participants || [];
-      if (networkRoom) networkRoom.participants = current.map(function (person) {
-        return { code: person.code, online: networkOnline.indexOf(person.code) !== -1 };
-      });
-      renderNetworkRoom();
-    }
-    if (message.type === "participant" && networkRoom) {
-      networkRoom.participants = networkRoom.participants || [];
-      var person = networkRoom.participants.find(function (item) { return item.code === message.code; });
-      if (person) person.online = !!message.online;
-      renderNetworkRoom();
-    }
-    if (message.type === "result") {
-      networkResults = networkResults.filter(function (item) { return item.studentCode !== message.studentCode; });
-      networkResults.push(message); renderNetworkRoom(); importNetworkResult(message);
-    }
-    if (message.type === "results") {
-      networkResults = message.results || []; renderNetworkRoom();
-      networkResults.forEach(function (item) { importNetworkResult(item); });
-    }
-    if (message.type === "team-assignments-saved") networkStatus("Состав команд и роли сохранены в сетевой комнате; участники получат назначения при подключении.");
-    if (message.type === "task-assignments-saved") networkStatus("Командные и индивидуальные задания сохранены в сетевой комнате.");
-    if (message.type === "error") networkStatus(message.message || "Ошибка сетевой комнаты.", true);
-    if (message.type === "room-closed") {
-      if (networkConnection) networkConnection.close();
-      networkConnection = null; networkRoom = null; networkResults = [];
-      try { sessionStorage.removeItem(HOST_ROOM_KEY); } catch (error) {}
-      renderNetworkRoom(); networkStatus("Сетевая комната закрыта.");
-    }
-  }
-  function connectHostRoom(room) {
-    if (!window.PP_CLASSROOM_NETWORK) { networkStatus("Модуль сетевого подключения не загружен.", true); return; }
-    if (networkConnection) networkConnection.close();
-    networkRoom = room;
-    var run = store.runs.find(function (item) { return item.id === room.runId; });
-    if (run) networkRoom.participants = run.participants.map(function (person) { return { code: person.code, online: false }; });
-    networkResults = [];
-    renderNetworkRoom();
-    networkConnection = window.PP_CLASSROOM_NETWORK.connect(room, { role: "host", token: room.hostToken }, {
-      onStatus: networkStatus,
-      onAuthenticated: function () { networkConnection.send({ type: "refresh" }); syncNetworkTeams(run); syncNetworkTasks(run); },
-      onMessage: handleNetworkMessage
-    });
-  }
-  function closeNetworkRoom() {
-    if (!networkRoom) return;
-    if (networkConnection && networkConnection.isConnected()) {
-      networkConnection.send({ type: "close" });
-      networkStatus("Отправлен запрос на закрытие комнаты…");
-      return;
-    }
-    if (networkConnection) networkConnection.close();
-    networkConnection = null; networkRoom = null; networkResults = [];
-    try { sessionStorage.removeItem(HOST_ROOM_KEY); } catch (error) {}
-    renderNetworkRoom(); networkStatus("Локальная связь закрыта. Серверная комната завершится по таймеру.");
-  }
-  async function createNetworkRoom() {
-    var apiField = document.getElementById("pcl-network-api"), button = document.getElementById("pcl-network-create");
-    var run = currentRun();
-    if (!run) { networkStatus("Сначала создайте или выберите пульт занятия.", true); return; }
-    if (!window.PP_CLASSROOM_NETWORK) { networkStatus("Модуль сетевого подключения не загружен.", true); return; }
-    button.disabled = true;
-    try {
-      var apiBase = window.PP_CLASSROOM_NETWORK.normalizeApiBase(apiField.value);
-      localStorage.setItem("pp-classroom-api-url-v1", apiBase);
-      var assignment = networkAssignment(run);
-      var participants = run.participants.map(function (person) { return person.code; });
-      var room = await window.PP_CLASSROOM_NETWORK.createRoom(apiBase, { title: run.title, participants: participants, assignment: assignment, teams: networkTeamAssignments(run), tasks: networkTaskAssignments(run) });
-      room.runId = run.id; room.participants = run.participants.map(function (person) { return { code: person.code, online: false }; });
-      sessionStorage.setItem(HOST_ROOM_KEY, JSON.stringify(room));
-      connectHostRoom(room);
-      networkStatus("Комната создана. Передайте курсантам код и ссылку для подключения.");
-    } catch (error) { networkStatus(error.message || "Не удалось создать комнату.", true); }
-    finally { button.disabled = false; }
-  }
   root.addEventListener("click", function (event) {
     var button = event.target.closest("button"); if (!button) return;
     if (button.hasAttribute("data-create-run")) createRun();
-    if (button.id === "pcl-network-create") createNetworkRoom();
-    if (button.hasAttribute("data-network-close")) closeNetworkRoom();
     if (button.hasAttribute("data-team-distribute")) distributeTeams();
     if (button.hasAttribute("data-run-action")) runAction(button.getAttribute("data-run-action"));
     if (button.hasAttribute("data-stage")) stageAction(button.getAttribute("data-stage"), button.getAttribute("data-stage-action"));
@@ -622,7 +421,7 @@
         run.teamCount = teams.normalizeCount(target.value, run.participants.length);
         run.participants.forEach(function (person) { if (Number(person.team) > run.teamCount) { person.team = 0; person.role = "unassigned"; } });
         log(run, "Изменено число команд: " + run.teamCount);
-        persist(); syncNetworkTeams(run); render(); say("Число команд обновлено. Проверьте распределение участников.");
+        persist();  render(); say("Число команд обновлено. Проверьте распределение участников.");
       }
     }
     if (target.hasAttribute("data-person")) updateParticipant(target.getAttribute("data-person"), target.getAttribute("data-person-field"), target.value);
@@ -649,7 +448,7 @@
       });
       taskRun.teamTasks = teamTasks; taskRun.individualTasks = individualTasks;
       log(taskRun, "Обновлены задания команд и индивидуальные поручения");
-      persist(); syncNetworkTasks(taskRun); render(); say("Задания команд и индивидуальные поручения сохранены.");
+      persist();  render(); say("Задания команд и индивидуальные поручения сохранены.");
     }
     if (form.matches(".pcl-event-form")) {
       event.preventDefault(); var active = currentRun(), input = form.querySelector('[name="event"]');
@@ -662,10 +461,6 @@
     journalRoot.addEventListener("change", function (event) {
       if (event.target.id === "pc-consent" && app && !app.isEnabled()) {
         store = { version: 1, runs: [] }; activeRunId = "";
-        if (networkRoom) closeNetworkRoom();
-        if (networkConnection) networkConnection.close(); networkConnection = null; networkRoom = null;
-        try { sessionStorage.removeItem(HOST_ROOM_KEY); } catch (error) {}
-        renderNetworkRoom();
         try { localStorage.removeItem(KEY); } catch (error) {}
         say("Локальный журнал отключён: данные пульта также удалены с этого устройства.");
       }
@@ -678,11 +473,9 @@
       var deleteSession = event.target.closest("#pc-delete-session");
       var removedSessionId = deleteSession && activeJournal() ? activeJournal().id : "";
       if (deleteAll) {
-        if (networkRoom) closeNetworkRoom();
         store = { version: 1, runs: [] }; activeRunId = "";
         try { localStorage.removeItem(KEY); } catch (error) {}
       } else if (removedSessionId) {
-        if (networkRoom && store.runs.some(function (run) { return run.id === networkRoom.runId && run.sessionId === removedSessionId; })) closeNetworkRoom();
         window.setTimeout(function () {
           store.runs = store.runs.filter(function (run) { return run.sessionId !== removedSessionId; });
           if (currentRun() && currentRun().sessionId === removedSessionId) activeRunId = "";
@@ -698,12 +491,6 @@
     else localStorage.removeItem(KEY);
   } catch (error) { say("Браузер запретил доступ к локальному хранилищу пульта.", true); }
   render();
-  try {
-    var apiField = document.getElementById("pcl-network-api");
-    if (apiField) apiField.value = localStorage.getItem("pp-classroom-api-url-v1") || "";
-    var savedRoom = JSON.parse(sessionStorage.getItem(HOST_ROOM_KEY) || "null");
-    if (savedRoom && savedRoom.runId && store.runs.some(function (run) { return run.id === savedRoom.runId; })) connectHostRoom(savedRoom);
-  } catch (error) {}
   timerHandle = window.setInterval(updateClock, 1000);
-  window.addEventListener("pagehide", function () { if (timerHandle) window.clearInterval(timerHandle); if (networkConnection) networkConnection.close(); });
+  window.addEventListener("pagehide", function () { if (timerHandle) window.clearInterval(timerHandle); });
 })();
