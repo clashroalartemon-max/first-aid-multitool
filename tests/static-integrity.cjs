@@ -67,6 +67,23 @@ const duplicates = precache.filter((item, index) => precache.indexOf(item) !== i
 assert.deepEqual([...new Set(duplicates)], [], "в списке офлайн-кэша не должно быть дубликатов");
 for (const entry of precache) localTarget(entry, swPath, "sw.js CORE");
 
+const robotsPath = path.join(root, "robots.txt");
+assert.ok(fs.existsSync(robotsPath), "robots.txt должен существовать");
+const robots = fs.readFileSync(robotsPath, "utf8");
+assert.match(robots, /Sitemap:\\s+https:\\/\\//i, "robots.txt должен указывать абсолютный sitemap");
+
+const sitemapPath = path.join(root, "sitemap.xml");
+assert.ok(fs.existsSync(sitemapPath), "sitemap.xml должен существовать");
+const sitemap = fs.readFileSync(sitemapPath, "utf8");
+assert.match(sitemap, /<urlset[\\s>]/, "sitemap.xml должен содержать urlset");
+const sitemapUrls = Array.from(sitemap.matchAll(/<loc>(.*?)<\\/loc>/g), item => item[1]);
+assert.ok(sitemapUrls.length >= 5, "sitemap должен содержать основные публичные страницы");
+for (const url of sitemapUrls) {
+  assert.match(url, /^https:\\/\\//, "адреса sitemap должны быть абсолютными");
+  const pathname = new URL(url).pathname.replace(/^\\/first-aid-multitool\\/?/, "");
+  localTarget(pathname || "index.html", root, "sitemap.xml");
+}
+
 const manifestPath = path.join(root, "manifest.webmanifest");
 assert.ok(fs.existsSync(manifestPath), "manifest.webmanifest должен существовать");
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
