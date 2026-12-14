@@ -88,6 +88,29 @@
     try { var data = JSON.parse(sessionStorage.getItem(NETWORK_KEY) || "null"); return data && data.role === "learner" ? data : null; }
     catch (error) { return null; }
   }
+  var learnerConnection = null;
+  function resumeLearner() {
+    var saved = readLearnerRoom();
+    if (!saved || saved.role !== "learner" || !saved.websocketUrl || !saved.code) return;
+    if (learnerConnection) learnerConnection.close();
+    learnerConnection = connect({ websocketUrl: saved.websocketUrl }, { role: "learner", code: saved.code }, {
+      onAuthenticated: function (message) {
+        if (message.assignment) {
+          try { sessionStorage.setItem("pp-learner-assignment-v1", JSON.stringify(message.assignment)); } catch (error) {}
+        }
+      },
+      onMessage: function (message) {
+        if (message.type === "assignment" && message.assignment) {
+          try { sessionStorage.setItem("pp-learner-assignment-v1", JSON.stringify(message.assignment)); } catch (error) {}
+        }
+        if (message.type === "result-received") root.dispatchEvent(new CustomEvent("pp:network-result-received"));
+        if (message.type === "error") root.dispatchEvent(new CustomEvent("pp:network-error", { detail: { message: message.message } }));
+      },
+      onStatus: function (message, error) {
+        root.dispatchEvent(new CustomEvent("pp:network-status", { detail: { message: message, error: error } }));
+      }
+    });
+  }
   root.PP_CLASSROOM_NETWORK = {
     normalizeApiBase: normalizeApiBase,
     createRoom: createRoom,
@@ -95,6 +118,17 @@
     saveLearnerRoom: saveLearnerRoom,
     readLearnerRoom: readLearnerRoom,
     clearLearnerRoom: function () { try { sessionStorage.removeItem(NETWORK_KEY); } catch (error) {} },
-    networkKey: NETWORK_KEY
+    networkKey: NETWORK_KEY,
+    resumeLearner: resumeLearner,
+    sendResult: function (result) { return !!learnerConnection && learnerConnection.send({ type: "result", result: result }); }
   };
+  if (new URLSearchParams(window.location.search).get("learnerAssignment") === "1") resumeLearner();
+  window.addEventListener("pp:network-result-received", function () {
+    var note = document.querySelector(".scn-export-note");
+    if (note) note.textContent = "Отчёт передан преподавателю и принят сетевой комнатой.";
+  });
+  window.addEventListener("pp:network-error", function (event) {
+    var note = document.querySelector(".scn-export-note");
+    if (note) note.textContent = "Не удалось передать отчёт автоматически: " + (event.detail && event.detail.message || "ошибка сети") + ". Скачайте файл и передайте его преподавателю.";
+  });
 })(window);
