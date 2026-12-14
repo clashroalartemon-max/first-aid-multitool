@@ -79,7 +79,7 @@ assert.match(scenariosJs, /pp-scenario-mission-result/);
 assert.match(classroomJs, /parseScenarioMissionResult/);
 assert.match(classroomJs, /PP_CLASSROOM_APP\.render\(\)/);
 assert.match(classroomJs, /Код из файла/);
-assert.match(sw, /pp-v9\.58/);
+assert.match(sw, /pp-v9\.59/);
 assert.match(sw, /"\.\/learner\.html"/);
 assert.match(sw, /"\.\/js\/learner\.js"/);
 console.log("Learner assignment workflow tests passed: assignment package validation, learner code privacy, fixed scenario list, combined mission result validation, legacy result compatibility, roster import and offline precache.");
