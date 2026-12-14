@@ -3,6 +3,7 @@
   if (window.__firstAidAndroidNavInstalled) return;
   window.__firstAidAndroidNavInstalled = true;
 
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cleanPath = value => (value || '').split('#')[0].split('?')[0].split('/').pop().toLowerCase();
   const current = cleanPath(location.pathname) || 'index.html';
   const primary = [
@@ -11,6 +12,10 @@
     { href:'scenarios.html', label:'Ситуации', icon:'◎' },
     { href:'tests.html', label:'Тесты', icon:'✓' }
   ];
+
+  const progress = document.createElement('div');
+  progress.className = 'android-progress';
+  progress.setAttribute('aria-hidden','true');
 
   const nav = document.createElement('nav');
   nav.className = 'android-bottom-nav';
@@ -91,7 +96,45 @@
     if (event.key === 'Escape' && !panel.hidden) { setOpen(false); moreButton.focus(); }
   });
 
-  document.body.append(backdrop,panel,nav);
+  document.body.append(progress,backdrop,panel,nav);
+  if (!reduceMotion) {
+    requestAnimationFrame(() => document.body.classList.add('android-page-enter'));
+    const revealTargets = document.querySelectorAll('main .card,main .quick-tile,main .notice,main .section-title,main .pp-section,main .tp-builder,main .tp-protocol,main .pc-panel');
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('android-reveal','is-visible');
+          observer.unobserve(entry.target);
+        }
+      }),{rootMargin:'0px 0px -36px 0px',threshold:.04});
+      revealTargets.forEach((element,index) => {
+        element.classList.add('android-reveal');
+        element.style.transitionDelay = Math.min(index % 4,3) * 45 + 'ms';
+        observer.observe(element);
+      });
+    } else revealTargets.forEach(element => element.classList.add('is-visible'));
+  }
+
+  document.addEventListener('click',event => {
+    const link = event.target.closest('a[href]');
+    if (!link || reduceMotion || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+        link.target || link.hasAttribute('download')) return;
+    const raw = link.getAttribute('href');
+    if (!raw || raw.startsWith('#') || /^(mailto:|tel:|javascript:)/i.test(raw)) return;
+    let destination;
+    try { destination = new URL(raw,location.href); } catch (_) { return; }
+    if (destination.origin !== location.origin || destination.pathname === location.pathname ||
+        !/\.html?$/i.test(destination.pathname)) return;
+    event.preventDefault();
+    setOpen(false);
+    progress.classList.remove('is-running');
+    void progress.offsetWidth;
+    progress.classList.add('is-running');
+    document.body.classList.add('android-page-leave');
+    window.setTimeout(() => { location.href = destination.href; },110);
+  },true);
+
   document.addEventListener('focusin',event => {
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) document.body.classList.add('android-keyboard-open');
   });
