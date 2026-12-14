@@ -5,7 +5,7 @@
   var preview = document.getElementById("learner-assignment-preview");
   var startButton = document.getElementById("learner-start");
   var status = document.getElementById("learner-status");
-  var assignment = null, STORAGE_KEY = "pp-learner-assignment-v1", scenarioCatalog = Object.create(null), catalogReady = false;
+  var assignment = null, STORAGE_KEY = "pp-learner-assignment-v1", scenarioCatalog = Object.create(null);
   function say(message, error) { status.textContent = message; status.setAttribute("data-state", error ? "error" : "ok"); }
   function escapeHtml(value) { return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
   function validAssignment(data) {
@@ -33,9 +33,8 @@
       var items = Array.isArray(data) ? data : data && data.items;
       if (!Array.isArray(items)) throw new Error("Некорректный каталог ситуаций.");
       items.forEach(function (item) { if (item && typeof item.id === "string" && typeof item.title === "string") scenarioCatalog[item.id] = item.title; });
-      catalogReady = true;
       if (assignment) render();
-    }).catch(function () { catalogReady = false; });
+    }).catch(function () {});
   }
   function render() {
     if (!assignment) { preview.innerHTML = "<strong>Задание ещё не загружено</strong><p>После выбора файла здесь появится название и список назначенных ситуаций.</p>"; startButton.disabled = true; return; }
