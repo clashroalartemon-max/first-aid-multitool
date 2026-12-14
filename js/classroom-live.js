@@ -284,7 +284,7 @@
     var participants = networkRoom.participants || [];
     var resultCodes = networkResults.map(function (item) { return item.studentCode; });
     box.innerHTML = '<div class="pcl-network-code"><span>Код комнаты</span><strong>' + esc(networkRoom.roomCode) + '</strong><small>Действует до ' + esc(new Date(networkRoom.expiresAt).toLocaleTimeString()) + '</small></div>' +
-      '<p><a class="btn secondary" href="' + esc(join.toString()) + '" target="_blank" rel="noopener">Открыть ссылку для курсантов</a></p>' +
+      '<p><a class="btn secondary" href="' + esc(join.toString()) + '" target="_blank" rel="noopener">Открыть ссылку для курсантов</a> <button type="button" class="btn ghost pc-danger" data-network-close>Закрыть комнату</button></p>' +
       '<div class="pcl-network-columns"><div><h4>Подключение участников</h4><ul>' + (participants.length ? participants.map(function (person) {
         return '<li><span>' + esc(person.code) + '</span><b>' + (person.online ? "В сети" : "Не подключён") + '</b></li>';
       }).join("") : '<li>Ожидание подключений…</li>') + '</ul></div><div><h4>Полученные отчёты</h4><ul>' +
@@ -340,6 +340,12 @@
       networkResults.forEach(function (item) { importNetworkResult(item); });
     }
     if (message.type === "error") networkStatus(message.message || "Ошибка сетевой комнаты.", true);
+    if (message.type === "room-closed") {
+      if (networkConnection) networkConnection.close();
+      networkConnection = null; networkRoom = null; networkResults = [];
+      try { sessionStorage.removeItem(HOST_ROOM_KEY); } catch (error) {}
+      renderNetworkRoom(); networkStatus("Сетевая комната закрыта.");
+    }
   }
   function connectHostRoom(room) {
     if (!window.PP_CLASSROOM_NETWORK) { networkStatus("Модуль сетевого подключения не загружен.", true); return; }
@@ -354,6 +360,18 @@
       onAuthenticated: function () { networkConnection.send({ type: "refresh" }); },
       onMessage: handleNetworkMessage
     });
+  }
+  function closeNetworkRoom() {
+    if (!networkRoom) return;
+    if (networkConnection && networkConnection.isConnected()) {
+      networkConnection.send({ type: "close" });
+      networkStatus("Отправлен запрос на закрытие комнаты…");
+      return;
+    }
+    if (networkConnection) networkConnection.close();
+    networkConnection = null; networkRoom = null; networkResults = [];
+    try { sessionStorage.removeItem(HOST_ROOM_KEY); } catch (error) {}
+    renderNetworkRoom(); networkStatus("Локальная связь закрыта. Серверная комната завершится по таймеру.");
   }
   async function createNetworkRoom() {
     var apiField = document.getElementById("pcl-network-api"), button = document.getElementById("pcl-network-create");
@@ -378,6 +396,7 @@
     var button = event.target.closest("button"); if (!button) return;
     if (button.hasAttribute("data-create-run")) createRun();
     if (button.id === "pcl-network-create") createNetworkRoom();
+    if (button.hasAttribute("data-network-close")) closeNetworkRoom();
     if (button.hasAttribute("data-run-action")) runAction(button.getAttribute("data-run-action"));
     if (button.hasAttribute("data-stage")) stageAction(button.getAttribute("data-stage"), button.getAttribute("data-stage-action"));
     if (button.hasAttribute("data-open-run")) { activeRunId = button.getAttribute("data-open-run"); render(); }
@@ -408,6 +427,7 @@
     journalRoot.addEventListener("change", function (event) {
       if (event.target.id === "pc-consent" && app && !app.isEnabled()) {
         store = { version: 1, runs: [] }; activeRunId = "";
+        if (networkRoom) closeNetworkRoom();
         if (networkConnection) networkConnection.close(); networkConnection = null; networkRoom = null;
         try { sessionStorage.removeItem(HOST_ROOM_KEY); } catch (error) {}
         renderNetworkRoom();
@@ -423,9 +443,11 @@
       var deleteSession = event.target.closest("#pc-delete-session");
       var removedSessionId = deleteSession && activeJournal() ? activeJournal().id : "";
       if (deleteAll) {
+        if (networkRoom) closeNetworkRoom();
         store = { version: 1, runs: [] }; activeRunId = "";
         try { localStorage.removeItem(KEY); } catch (error) {}
       } else if (removedSessionId) {
+        if (networkRoom && store.runs.some(function (run) { return run.id === networkRoom.runId && run.sessionId === removedSessionId; })) closeNetworkRoom();
         window.setTimeout(function () {
           store.runs = store.runs.filter(function (run) { return run.sessionId !== removedSessionId; });
           if (currentRun() && currentRun().sessionId === removedSessionId) activeRunId = "";
