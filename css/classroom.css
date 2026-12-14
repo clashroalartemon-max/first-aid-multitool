@@ -239,3 +239,6 @@
 .pcl-team-summary li span{color:var(--pp-muted);text-align:right}
 @media(max-width:900px){.pcl-participant{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.pcl-participant{grid-template-columns:repeat(2,minmax(0,1fr))}.pcl-person-code{grid-column:1/-1}.pcl-team-tools{align-items:stretch}.pcl-team-tools .btn{width:100%}.pcl-team-tools small{flex-basis:100%}}
+
+.pcl-kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:760px){.pcl-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
