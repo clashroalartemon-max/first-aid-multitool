@@ -21,7 +21,7 @@ for (const id of [
 
 assert.match(html, /classroom-live\.js\?v=1\.6/);
 assert.match(html, /classroom-teams\.js\?v=1\.0/);
-assert.match(html, /classroom\.js\?v=1\.8/);
+assert.match(html, /classroom\.js\?v=1\.9/);
 assert.match(classroom, /window\.PP_CLASSROOM_APP = root\.PP_CLASSROOM_APP/);
 assert.match(live, /pp-live-classroom-v1/);
 assert.match(live, /pp-teacher-incidents-v1/);
@@ -54,7 +54,7 @@ assert.match(live, /data-report="csv"/);
 assert.match(live, /text\/csv;charset=utf-8/);
 assert.match(live, /PP_CLASSROOM_EXPORT/);
 assert.match(sw, /"\.\/js\/classroom-export\.js"/);
-assert.match(sw, /pp-v9\.78/);
+assert.match(sw, /pp-v9\.79/);
 assert.ok(csvSample.startsWith("\uFEFF"));
 assert.ok(csvSample.includes("\"'=HYPERLINK(\"\"https://example.test\"\";\"\"open\"\")\""));
 assert.ok(csvSample.includes("\"line1 line2; \"\"quoted\"\"\""));
@@ -81,7 +81,7 @@ assert.match(css, /\.learner-task-info/);
 assert.match(css, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
 assert.match(css, /\.pcl-stage-list/);
 assert.match(css, /print-live-classroom/);
-assert.match(sw, /pp-v9\.78/);
+assert.match(sw, /pp-v9\.79/);
 assert.match(sw, /"\.\/js\/classroom-teams\.js"/);
 assert.match(sw, /"\.\/js\/classroom-live\.js"/);
 console.log("Live classroom control tests passed: journal integration, roster attendance, teams and roles, pult restoration after reload, JSON/CSV/print exports, CSV formula-injection safeguards, stages, timer, timeline and offline cache.");
