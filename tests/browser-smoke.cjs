@@ -29,7 +29,12 @@ const pageTimings = [];
     if (message.type() === "error") errors.push("console: " + message.text());
   });
   page.on("requestfailed", request => {
-    if (request.url().startsWith(base)) failedRequests.push(request.url() + " — " + request.failure()?.errorText);
+    const reason = request.failure()?.errorText || "";
+    // Chromium reports an intentional navigation cancellation as ERR_ABORTED;
+    // it is not a missing or unreachable resource.
+    if (request.url().startsWith(base) && reason !== "net::ERR_ABORTED") {
+      failedRequests.push(request.url() + " — " + reason);
+    }
   });
   page.on("response", response => {
     if (response.url().startsWith(base) && response.status() >= 400) {
