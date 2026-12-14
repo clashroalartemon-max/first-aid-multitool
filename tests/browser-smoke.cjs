@@ -307,6 +307,58 @@ const pageTimings = [];
     }
 
 
+    // Verify EN → ZH → RU switching on every public page with the shared selector.
+    const localeRoutes = [
+      "about.html", "alg.html", "faq.html", "feedback.html", "glossary.html",
+      "guide.html", "learner.html", "method.html", "npa.html", "progress.html",
+      "scenarios.html", "search.html", "teachers.html", "tests.html", "tools.html"
+    ];
+    for (const route of localeRoutes) {
+      await page.goto(base + "/" + route, { waitUntil: "networkidle" });
+      const selector = page.locator("[data-lang-select]").first();
+      if (!(await selector.count())) {
+        console.log("Locale selector absent; route skipped: " + route);
+        continue;
+      }
+
+      await selector.selectOption("en");
+      await page.waitForFunction(() => document.documentElement.lang === "en"
+        && window.PP_I18N && Object.keys(window.PP_I18N).length > 0
+        && document.querySelector(".topbar .nav")?.innerText.includes("Home"),
+      null, { timeout: 15000 });
+      const englishPageChrome = await page.locator(".topbar .brand-text, .topbar .nav").allInnerTexts();
+      assert.ok(englishPageChrome.length > 0, "английская шапка должна быть доступна на " + route);
+      assert.doesNotMatch(englishPageChrome.join(" "), /[А-Яа-яЁё]{3,}/,
+        "на странице " + route + " не должно оставаться русских фрагментов в английской шапке и навигации");
+      if (route === "learner.html") {
+        assert.match(englishPageChrome.join(" "), /Learner portal/,
+          "название кабинета курсанта должно быть переведено на английский");
+      }
+
+      await selector.selectOption("zh");
+      await page.waitForFunction(() => document.documentElement.lang === "zh"
+        && window.PP_I18N_ZH && Object.keys(window.PP_I18N_ZH).length > 0
+        && document.querySelector(".topbar .nav")?.innerText.includes("首页"),
+      null, { timeout: 15000 });
+      const chinesePageChrome = await page.locator(".topbar .brand-text, .topbar .nav").allInnerTexts();
+      assert.ok(chinesePageChrome.length > 0, "китайская шапка должна быть доступна на " + route);
+      assert.doesNotMatch(chinesePageChrome.join(" "), /[А-Яа-яЁё]{3,}/,
+        "на странице " + route + " не должно оставаться русских фрагментов в китайской шапке и навигации");
+      if (route === "learner.html") {
+        assert.match(chinesePageChrome.join(" "), /学员中心/,
+          "название кабинета курсанта должно быть переведено на китайский");
+      }
+
+      await selector.selectOption("ru");
+      await page.waitForFunction(() => document.documentElement.lang === "ru"
+        && document.querySelector(".topbar .nav")?.innerText.includes("Главная"),
+      null, { timeout: 15000 });
+      const russianPageChrome = await page.locator(".topbar .brand-text, .topbar .nav").allInnerTexts();
+      assert.match(russianPageChrome.join(" "), /Кабинет курсанта|Главная/,
+        "возврат на русский должен восстановить исходную навигацию на " + route);
+      console.log("Locale round-trip passed: " + route);
+    }
+
     // Verify that the installed PWA service worker serves a core page offline.
     const offlineContext = await browser.newContext({ serviceWorkers: "allow" });
     const offlinePage = await offlineContext.newPage();
