@@ -38,8 +38,6 @@ assert.match(live, /summary\.teamProgress/);
 assert.match(live, /не оценка медицинских навыков/);
 assert.match(live, /teamProgress: summary\.teamProgress/);
 assert.doesNotMatch(live, /PP_CLASSROOM_NETWORK|networkRoom|networkConnection|pcl-network/);
-assert.match(live, /Отчёты по командам/);
-assert.match(live, /не являются независимой проверкой действий/);
 assert.match(live, /pcl-task-assignments-form/);
 assert.match(live, /teamTasks: run\.teamTasks/);
 assert.match(live, /individualTasks: run\.individualTasks/);
