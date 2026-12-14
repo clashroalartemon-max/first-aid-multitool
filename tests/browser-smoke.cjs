@@ -266,10 +266,36 @@ const pageTimings = [];
       assert.match(await page.locator(".topbar .nav").innerText(), /Главная/, "возврат на русский должен восстановить исходную навигацию");
     }
 
+
+    // Verify that the installed PWA service worker serves a core page offline.
+    const offlineContext = await browser.newContext({ serviceWorkers: "allow" });
+    const offlinePage = await offlineContext.newPage();
+    const offlineErrors = [];
+    offlinePage.on("pageerror", error => offlineErrors.push(error.message));
+    await offlinePage.goto(base + "/index.html", { waitUntil: "networkidle" });
+    await offlinePage.waitForFunction(() => "serviceWorker" in navigator);
+    await offlinePage.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+      if (!navigator.serviceWorker.controller) {
+        await new Promise(resolve => {
+          navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
+          setTimeout(resolve, 8000);
+        });
+      }
+    });
+    assert.equal(await offlinePage.evaluate(() => Boolean(navigator.serviceWorker.controller)), true,
+      "service worker должен управлять страницей до проверки офлайн-режима");
+    await offlinePage.setOfflineMode(true);
+    const offlineResponse = await offlinePage.goto(base + "/alg.html", { waitUntil: "domcontentloaded" });
+    assert.ok(offlineResponse && offlineResponse.ok(), "алгоритм должен открываться без сети из офлайн-кэша");
+    assert.ok((await offlinePage.locator("main").innerText()).length > 100, "офлайн-страница должна содержать учебный материал");
+    assert.deepEqual(offlineErrors, [], "офлайн-режим не должен вызывать ошибки JavaScript");
+    await offlineContext.close();
+
     assert.deepEqual(failedRequests, [], "ресурсы не должны завершаться сетевой ошибкой");
     assert.deepEqual(failedResponses, [], "страницы не должны запрашивать отсутствующие локальные ресурсы");
     assert.deepEqual(errors, [], "страницы не должны выдавать ошибки JavaScript/console");
-    console.log("Browser smoke passed: all 16 public pages desktop/mobile plus algorithm, quiz, scenario, first-aid tools, manual/NPA search, language switching with mixed-language chrome assertions, teacher journal, live classroom, teams, attendance, tasks, lesson builder, CSV, print scope and persistence.");
+    console.log("Browser smoke passed: all 16 public pages desktop/mobile plus algorithm, quiz, scenario, first-aid tools, manual/NPA search, language switching with mixed-language chrome assertions, service-worker offline navigation, teacher journal, live classroom, teams, attendance, tasks, lesson builder, CSV, print scope and persistence.");
     console.log("Browser timing summary: " + JSON.stringify(pageTimings));
     console.log("Screenshots and CSV saved to " + output);
   } finally {
