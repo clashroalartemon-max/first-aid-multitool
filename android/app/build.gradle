@@ -1,0 +1,41 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'ru.firstaid.police'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'ru.firstaid.police'
+        minSdk 24
+        targetSdk 34
+        versionCode 30
+        versionName '4.8.5'
+    }
+    signingConfigs {
+        release {
+            def ksPath = System.getenv('FIRSTAID_KEYSTORE_PATH')
+            if (ksPath != null && !ksPath.isEmpty()) {
+                storeFile file(ksPath)
+                storePassword System.getenv('FIRSTAID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('FIRSTAID_KEY_ALIAS') ?: 'firstaid-release'
+                keyPassword System.getenv('FIRSTAID_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        debug { versionNameSuffix '-debug' }
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (System.getenv('FIRSTAID_KEYSTORE_PATH')) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    androidResources { noCompress += ['html', 'json', 'svg', 'webmanifest'] }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
