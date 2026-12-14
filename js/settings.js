@@ -8,6 +8,7 @@
   /* Русский -> английский. Интерфейс целиком; правовые и учебные тексты
      остаются на русском (это юридический корпус). */
   var DICT = {
+    "для сотрудников полиции": "for police officers",
     "Пять тестов с разбором: обязанности сотрудника, алгоритм, сердечно-легочная реанимация и АНД, кровотечения и травмы, практические решения. По умолчанию не сохраняется; включить сохранение баллов можно в «Моём прогрессе».": "Five tests with explanations: officer duties, the algorithm, CPR and AED, bleeding and injuries, practical decisions. Not stored by default; you can turn on saving points in My progress.",
     "Печать статьи": "Print article",
     "Источники и связанные разделы": "Sources and related sections",
