@@ -52,9 +52,10 @@
         }
         if (typeof handlers.onMessage === "function") handlers.onMessage(message);
       });
-      socket.addEventListener("close", function () {
+      socket.addEventListener("close", function (event) {
         authenticated = false;
-        if (!closed) { status("Связь прервана. Повторное подключение…", true); retry(); }
+        if (!closed && event.code !== 1008 && event.code !== 1009 && event.code !== 1003) { status("Связь прервана. Повторное подключение…", true); retry(); }
+        else if (!closed) status("Сервер отклонил подключение. Проверьте код комнаты и код участника.", true);
       });
       socket.addEventListener("error", function () { status("Ошибка сетевого соединения.", true); });
     }
