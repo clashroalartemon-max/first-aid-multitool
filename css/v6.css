@@ -296,3 +296,18 @@ html[data-theme=dark] .scn-dot.done{background:#3b5bd9 !important;border-color:#
 .mission-result-detail{font-size:12px;color:var(--pp-ink-2)}
 .mission-finish-mark{display:grid;place-items:center;width:88px;height:88px;margin:auto;border-radius:50%;background:var(--pp-panel-2);color:var(--pp-accent);font-size:52px;font-weight:800}
 @media(max-width:560px){.mission-launch{width:100%}.mission-launch>span{width:100%}.mission-result-row{grid-template-columns:25px minmax(0,1fr) auto}.mission-result-detail{display:none}}
+
+
+/* Экзаменационный режим: обратная связь раскрывается только после всей миссии. */
+.mission-mode-label{font-size:12px!important;margin-left:8px}
+.mission-review{margin:8px 0 14px;padding:10px 12px;border:1px solid var(--pp-line-2);border-radius:10px;background:var(--pp-panel-2)}
+.mission-review summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--pp-accent)}
+.mission-review ol{margin:10px 0 0;padding-left:22px;display:grid;gap:10px}
+.mission-review li{padding-left:3px;font-size:13px}
+.mission-review li strong.ok{color:var(--pp-good,#16845b)}
+.mission-review li strong.fail{color:var(--pp-danger,#b33b3b)}
+.mission-review p{margin:4px 0;color:var(--pp-ink-2)}
+.mission-review small{color:var(--pp-ink-2)}
+.mission-result-item{list-style:none}
+body.mission-exam .verdict,body.mission-exam .scn-states,body.mission-exam .scn-comment,body.mission-exam .scn-source,body.mission-exam .scn-review,body.mission-exam .pp-quality,body.mission-exam .scn-next,body.mission-exam .scn-export-note{display:none!important}
+body.mission-exam .btn-row>button:not(#scn-mission-next):not(#scn-back):not(#scn-next){display:none!important}
