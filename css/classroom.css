@@ -205,3 +205,20 @@
 .learner-result-export{margin:14px 0;padding:14px;border:1px solid var(--pp-line-2,var(--line,#dbe2ef));border-radius:11px;background:var(--pp-panel-2,#f7f9fc)}
 .learner-result-export p{margin:0 0 10px;font-size:13px}
 @media(max-width:560px){.learner-actions{display:grid}.learner-actions button{width:100%}.learner-file-label{min-width:100%}}
+
+/* Network classroom controls */
+.pcl-network{margin:18px 0;padding:18px;border:1px solid var(--pp-line-2,var(--line,#dbe2ef));border-radius:14px;background:var(--pp-panel,var(--panel,#fff))}
+.pcl-network-setup{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+.pcl-network-setup .pc-field{flex:1;min-width:min(100%,280px)}
+.pcl-network-setup input{width:100%;padding:10px;border:1px solid var(--pp-line-2,var(--line,#dbe2ef));border-radius:9px;background:var(--pp-panel-2,#f7f9fc);color:inherit}
+.pcl-network-status{font-size:12px;color:var(--pp-muted,var(--muted,#5c6779))}
+.pcl-network-room{margin-top:16px;padding:14px;border:1px solid var(--pp-line-2,var(--line,#dbe2ef));border-radius:12px;background:var(--pp-panel-2,#f7f9fc)}
+.pcl-network-code{display:grid;gap:3px;margin-bottom:12px}
+.pcl-network-code span,.pcl-network-code small{font-size:12px;color:var(--pp-muted,var(--muted,#5c6779))}
+.pcl-network-code strong{font-size:32px;letter-spacing:.14em;font-variant-numeric:tabular-nums}
+.pcl-network-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pcl-network-columns h4{margin:8px 0;font-size:14px}
+.pcl-network-columns ul{margin:0;padding:0;list-style:none}
+.pcl-network-columns li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--pp-line-2,var(--line,#dbe2ef));font-size:13px}
+.pcl-network-columns li b{font-size:12px;color:var(--pp-muted,var(--muted,#5c6779))}
+@media(max-width:600px){.pcl-network-setup{display:grid}.pcl-network-setup .btn{width:100%}.pcl-network-columns{grid-template-columns:1fr}.pcl-network-code strong{font-size:28px}}
