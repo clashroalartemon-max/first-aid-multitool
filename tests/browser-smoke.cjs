@@ -93,8 +93,10 @@ const pageTimings = [];
     await visit("teachers.html", 1365, 900);
     await page.screenshot({ path: path.join(output, "teacher-desktop-before.png"), fullPage: true });
 
+    await page.evaluate(() => { localStorage.removeItem("pp-classroom-v1"); localStorage.removeItem("pp-classroom-consent"); });
+    page.once("dialog", dialog => dialog.accept());
     await page.locator("#pc-demo-load").click();
-    await page.locator('#pc-roster th[scope="row"]').filter({ hasText: "DEMO-01" }).waitFor();
+    await page.locator('#pc-roster th[scope="row"]').filter({ hasText: "DEMO-01" }).waitFor({ state: "visible", timeout: 10000 });
     assert.match(await page.locator("#pc-roster").innerText(), /DEMO-04/);
     await page.locator("#pc-analytics-content").waitFor();
     assert.ok((await page.locator("#pc-analytics-content").innerText()).length > 20, "аналитика должна заполниться");
