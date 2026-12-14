@@ -275,12 +275,26 @@
         try { localStorage.removeItem(KEY); } catch (error) {}
         say("Локальный журнал отключён: данные пульта также удалены с этого устройства.");
       }
+      if (event.target.id === "pc-session") $("#pc-live-journal").value = event.target.value;
       if (event.target.id === "pc-session" || event.target.id === "pc-consent") render();
     });
     journalRoot.addEventListener("submit", render);
     journalRoot.addEventListener("click", function (event) {
+      var deleteAll = event.target.closest("#pc-delete-all");
+      var deleteSession = event.target.closest("#pc-delete-session");
+      var removedSessionId = deleteSession && activeJournal() ? activeJournal().id : "";
+      if (deleteAll) {
+        store = { version: 1, runs: [] }; activeRunId = "";
+        try { localStorage.removeItem(KEY); } catch (error) {}
+      } else if (removedSessionId) {
+        window.setTimeout(function () {
+          store.runs = store.runs.filter(function (run) { return run.sessionId !== removedSessionId; });
+          if (currentRun() && currentRun().sessionId === removedSessionId) activeRunId = "";
+          persist(); render();
+        }, 0);
+      }
       if (event.target.closest("#pc-delete-session, #pc-delete-all, #pc-roster [data-remove], #pc-demo-load, #pc-demo-clear")) window.setTimeout(render, 0);
-    });
+    }, true);
   }
   window.addEventListener("afterprint", function () { document.body.classList.remove("print-live-classroom"); });
   try {
