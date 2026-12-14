@@ -16,6 +16,22 @@ assert.equal(stats.assessed, 8);
 assert.equal(stats.points, 11);
 assert.equal(stats.percent, 69);
 assert.equal(core.parseImport(JSON.stringify(sample)).sessions[0].students.length, 2);
+const scenarioJournal = { version: 1, sessions: [{ id: "round-trip", date: "2026-12-14", group: "DEMO", title: "Round trip", createdAt: 123, students: [{
+  code: "DEMO-01", scores: [2, 2, 1, 2, 1], scenarioResults: [{
+    scenarioId: "demo-bleeding", title: "Контроль кровотечения", stage: "practice", level: 1, chain: false,
+    correct: 3, total: 4, percent: 75, timed: false, elapsedSeconds: 240, completedAt: 123,
+    decisions: [
+      { text: "Безопасность", correct: true, comment: "Верно", source: "Демо" },
+      { text: "Оценка", correct: true, comment: "Верно", source: "Демо" },
+      { text: "Помощь", correct: true, comment: "Верно", source: "Демо" },
+      { text: "Передача", correct: false, comment: "Повторить", source: "Демо" }
+    ]
+  }]
+}] }] };
+const normalizedScenarioJournal = core.normalizeState(scenarioJournal);
+assert.doesNotThrow(() => core.normalizeState(normalizedScenarioJournal), "normalized journal with legacy scenario result must be readable after reload");
+assert.equal(JSON.stringify(core.normalizeState(normalizedScenarioJournal)), JSON.stringify(normalizedScenarioJournal), "journal normalization must be idempotent");
+
 assert.throws(() => core.normalizeState({ version: 2, sessions: [] }), /формат|версия/);
 assert.throws(() => core.normalizeState({ version: 1, sessions: [{ id: "x", date: "2026-02-30", students: [] }] }), /дата/);
 assert.throws(() => core.normalizeState({ version: 1, sessions: [{ id: "x", date: "2026-12-14", students: [{ code: "A", scores: [3, null, null, null, null] }] }] }), /Оценка/);
@@ -26,4 +42,4 @@ assert.throws(() => core.parseImport("x".repeat(1000001)), /1 МБ/);
 assert.match(core.exportCSV(normalized), /К-01/);
 assert.match(core.csvCell("=HYPERLINK(1)"), /^"'=HYPERLINK/);
 assert.match(core.csvCell("normal;value"), /^"normal;value"$/);
-console.log("Classroom register core tests passed: schema validation, privacy-safe identifiers, scoring, import limits and CSV formula-injection protection.");
+console.log("Classroom register core tests passed: schema validation, privacy-safe identifiers, scoring, import limits, CSV formula-injection protection and idempotent journal round-trip with legacy scenario results.");
