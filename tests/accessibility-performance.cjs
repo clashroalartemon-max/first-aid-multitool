@@ -19,6 +19,21 @@ fs.mkdirSync(outputDir, { recursive: true });
   try {
     for (const width of [1365, 390]) {
       const page = await browser.newPage({ viewport: { width, height: width < 500 ? 844 : 900 }, reducedMotion: "reduce" });
+      await page.addInitScript(() => {
+        window.__qualityVitals = { lcp: 0, cls: 0 };
+        try {
+          new PerformanceObserver(list => {
+            const entries = list.getEntries();
+            const last = entries[entries.length - 1];
+            if (last) window.__qualityVitals.lcp = last.startTime;
+          }).observe({ type: "largest-contentful-paint", buffered: true });
+          new PerformanceObserver(list => {
+            for (const entry of list.getEntries()) {
+              if (!entry.hadRecentInput) window.__qualityVitals.cls += entry.value;
+            }
+          }).observe({ type: "layout-shift", buffered: true });
+        } catch (_) {}
+      });
       for (const route of routes) {
         const response = await page.goto(base + "/" + route, { waitUntil: "networkidle", timeout: 45000 });
         if (!response || !response.ok()) throw new Error(route + " returned " + (response ? response.status() : "no response"));
