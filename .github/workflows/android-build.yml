@@ -3,7 +3,22 @@ on:
   workflow_dispatch:
   push:
     branches: ["main", "android/mobile-redesign-4.8"]
-    paths: ["android/**", ".github/workflows/android-build.yml"]
+    paths:
+      - "android/**"
+      - ".github/workflows/android-build.yml"
+      - "*.html"
+      - "css/**"
+      - "js/**"
+      - "data/**"
+      - "scenarios/**"
+      - "tests/**"
+      - "en/**"
+      - "zh/**"
+      - "icons/**"
+      - "images/**"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "assets/**"
 permissions:
   contents: read
 jobs:
