@@ -10,7 +10,7 @@
   }
   var KEY = "pp-classroom-v1", CONSENT = "pp-classroom-consent", state = core.blank(), activeId = "", enabled = false;
   var volatileStorage = false, memoryStore = Object.create(null);
-  var status = root.querySelector("#pc-status"), consent = root.querySelector("#pc-consent"), sessionForm = root.querySelector("#pc-session-form"), studentForm = root.querySelector("#pc-student-form"), sessionSelect = root.querySelector("#pc-session"), roster = root.querySelector("#pc-roster"), printArea = root.querySelector("#pc-print-area"), fileInput = root.querySelector("#pc-import-file");
+  var status = root.querySelector("#pc-status"), consent = root.querySelector("#pc-consent"), sessionForm = root.querySelector("#pc-session-form"), studentForm = root.querySelector("#pc-student-form"), sessionSelect = root.querySelector("#pc-session"), roster = root.querySelector("#pc-roster"), printArea = root.querySelector("#pc-print-area"), fileInput = root.querySelector("#pc-import-file"), scenarioStudentSelect = root.querySelector("#pc-scenario-student"), scenarioStageSelect = root.querySelector("#pc-scenario-stage"), scenarioImportButton = root.querySelector("#pc-scenario-import"), scenarioFileInput = root.querySelector("#pc-scenario-file");
   function say(message, error) { if (!status) return; status.textContent = message; status.setAttribute("data-state", error ? "error" : "ok"); }
   function esc(value) { return String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
   function localDate() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
@@ -55,8 +55,16 @@
     if (!session.students.length) html += '<p class="pc-empty">Добавьте коды участников. Не вводите ФИО, телефоны, табельные номера и другие персональные данные.</p>';
     roster.innerHTML = html;
   }
+  function renderScenarioImporter() {
+    if (!scenarioStudentSelect) return;
+    var session = active(), previous = scenarioStudentSelect.value;
+    scenarioStudentSelect.innerHTML = session && session.students.length ? session.students.map(function (student) {
+      return '<option value="' + esc(student.code) + '">' + esc(student.code) + '</option>';
+    }).join("") : '<option value="">Сначала добавьте участника</option>';
+    if (session && session.students.some(function (student) { return student.code === previous; })) scenarioStudentSelect.value = previous;
+  }
   function render() {
-    renderSessions(); renderRoster(); consent.checked = enabled;
+    renderSessions(); renderRoster(); renderScenarioImporter(); consent.checked = enabled;
     root.querySelectorAll("[data-requires-consent]").forEach(function (el) { el.disabled = !enabled; });
     root.querySelector("#pc-workspace").hidden = !enabled; root.querySelector("#pc-disabled").hidden = enabled;
   }
@@ -163,7 +171,65 @@
     };
     reader.onerror = function () { say("Не удалось прочитать файл.", true); fileInput.value = ""; }; reader.readAsText(file, "utf-8");
   });
-  root.querySelector("#pc-print").addEventListener("click", printCurrent);
+  if (scenarioImportButton && scenarioFileInput) {
+    scenarioImportButton.addEventListener("click", function () {
+      if (!enabled || !active() || !active().students.length) { say("Сначала включите журнал, выберите занятие и добавьте код курсанта.", true); return; }
+      scenarioFileInput.click();
+    });
+    scenarioFileInput.addEventListener("change", function () {
+      var file = scenarioFileInput.files && scenarioFileInput.files[0];
+      if (!enabled || !file) return;
+      if (file.size > 150000) { say("Файл результата превышает 150 КБ.", true); scenarioFileInput.value = ""; return; }
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var raw = String(reader.result || ""), parsed, results, code, assignmentTitle = "";
+          var probe;
+          try { probe = JSON.parse(raw); } catch (error) { throw new Error("Файл не является корректным JSON."); }
+          if (probe && probe.kind === "pp-scenario-mission-result") {
+            parsed = core.parseScenarioMissionResult(raw); results = parsed.results; code = parsed.studentCode; assignmentTitle = parsed.assignmentTitle;
+          } else {
+            parsed = core.parseScenarioResult(raw); results = [parsed]; code = parsed.studentCode; assignmentTitle = parsed.assignmentTitle;
+          }
+          var session = active();
+          if (!session) throw new Error("Сначала выберите занятие в журнале.");
+          var selectedCode = scenarioStudentSelect.value;
+          if (code) {
+            var matched = session.students.find(function (student) { return student.code.toLocaleLowerCase() === code.toLocaleLowerCase(); });
+            if (!matched) throw new Error("Код из файла («" + code + "») отсутствует в выбранном занятии. Добавьте этот код или выберите правильный журнал.");
+            selectedCode = matched.code;
+            scenarioStudentSelect.value = selectedCode;
+          }
+          var student = session.students.find(function (item) { return item.code === selectedCode; });
+          if (!student) throw new Error("Выберите код курсанта для импорта.");
+          var stage = scenarioStageSelect.value;
+          var duplicates = results.filter(function (result) {
+            return (student.scenarioResults || []).some(function (item) { return item.stage === stage && item.scenarioId === result.scenarioId; });
+          });
+          if (duplicates.length && !window.confirm("В журнале уже есть " + duplicates.length + " совпадающих результатов на этом этапе. Заменить их новыми?")) return;
+          if (!student.scenarioResults) student.scenarioResults = [];
+          results.forEach(function (result) {
+            student.scenarioResults = student.scenarioResults.filter(function (item) { return !(item.stage === stage && item.scenarioId === result.scenarioId); });
+            student.scenarioResults.push({
+              scenarioId: result.scenarioId, title: result.title, stage: stage, level: result.level, chain: result.chain,
+              correct: result.correct, total: result.total, percent: result.percent, timed: result.timed,
+              elapsedSeconds: result.elapsedSeconds, completedAt: result.completedAt, decisions: result.decisions,
+              assignmentId: result.assignmentId || (parsed.assignmentId || ""), assignmentTitle: result.assignmentTitle || assignmentTitle
+            });
+          });
+          if (student.scenarioResults.length > 30) student.scenarioResults = student.scenarioResults.slice(-30);
+          state = core.normalizeState(state);
+          if (!save()) throw new Error("Не удалось сохранить импортированные результаты.");
+          render();
+          say("Импортировано ситуаций: " + results.length + " · курсант " + selectedCode + (assignmentTitle ? " · задание: " + assignmentTitle : "") + ". Проверьте карточку участника.");
+        } catch (error) { say(error.message || "Не удалось импортировать результат ситуации.", true); }
+        finally { scenarioFileInput.value = ""; }
+      };
+      reader.onerror = function () { say("Не удалось прочитать файл результата.", true); scenarioFileInput.value = ""; };
+      reader.readAsText(file, "utf-8");
+    });
+  }
+    root.querySelector("#pc-print").addEventListener("click", printCurrent);
   root.querySelector("#pc-delete-session").addEventListener("click", function () {
     if (!enabled || !active() || !window.confirm("Удалить выбранное занятие и все его оценки?")) return;
     state.sessions = state.sessions.filter(function (s) { return s.id !== activeId; }); activeId = ""; save(); render(); say("Занятие удалено.");
