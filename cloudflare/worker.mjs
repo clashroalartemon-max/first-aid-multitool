@@ -126,7 +126,7 @@ export class ClassroomRoom {
    }
    if(data.role==="host"&&data.token===room.hostToken){attachment.authenticated=true;attachment.role="host";attachment.code=""}
    else if(data.role==="learner"&&validStudentCode(data.code)&&room.participants.includes(data.code)){attachment.authenticated=true;attachment.role="learner";attachment.code=data.code}
-   else{const blocked=await this.recordAuthFailure(ip);socket.close(blocked?4003:1008,blocked?"Too many authentication attempts":"Invalid room credentials");return}
+   else{const blocked=await this.recordAuthFailure(rateKey);socket.close(blocked?4003:1008,blocked?"Too many authentication attempts":"Invalid room credentials");return}
    await this.state.storage.delete(rateKey);
    if(attachment.role==="learner"){
     // A participant code represents one active browser session. Replacing an old
