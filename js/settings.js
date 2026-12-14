@@ -1949,7 +1949,7 @@
       return;
     }
     var el = document.createElement("script");
-    el.src = "js/i18n-zh.js" + (location.protocol === "file:" ? "" : "?v=9.23");
+    el.src = "js/i18n-zh.js" + (location.protocol === "file:" ? "" : "?v=9.24");
     el.setAttribute("data-i18n-zh", "1");
     el.onload = function () { AUTO_ZH = window.PP_I18N_ZH || {}; done(); };
     el.onerror = done;
@@ -1972,7 +1972,7 @@
       return;
     }
     var el = document.createElement("script");
-    el.src = "js/i18n.js" + (location.protocol === "file:" ? "" : "?v=9.23");
+    el.src = "js/i18n.js" + (location.protocol === "file:" ? "" : "?v=9.24");
     el.setAttribute("data-i18n-en", "1");
     el.onload = function () { AUTO = window.PP_I18N || {}; done(); };
     el.onerror = done;
