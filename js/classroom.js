@@ -39,11 +39,15 @@
     var session = active();
     if (!session) { roster.innerHTML = '<p class="pc-empty">Пока нет занятия. Создайте занятие, чтобы добавить анонимные коды обучающихся.</p>'; root.querySelector("#pc-session-summary").textContent = "Нет выбранного занятия"; return; }
     var summary = core.stats(session);
+    var query = rosterSearch ? rosterSearch.value.trim().toLocaleLowerCase() : "";
+    var visibleStudents = session.students.map(function (student, index) { return { student: student, index: index }; }).filter(function (item) { return !query || item.student.code.toLocaleLowerCase().indexOf(query) !== -1; });
+    if (rosterCount) rosterCount.textContent = query ? "Показано " + visibleStudents.length + " из " + session.students.length + " участников" : "Участников: " + session.students.length;
     root.querySelector("#pc-session-summary").textContent = session.students.length + " участников · оценено " + summary.assessed + " из " + summary.possible + " критериев" + (summary.percent == null ? "" : " · средний результат по оценённым критериям: " + summary.percent + "%");
     var html = '<div class="pc-table-wrap" role="region" tabindex="0" aria-label="Таблица оценок участников; прокручиваемая область"><table class="pc-table"><thead><tr><th scope="col">Код</th>';
     core.rubric.forEach(function (criterion) { html += '<th scope="col">' + esc(criterion.label) + "</th>"; });
     html += '<th scope="col">Баллы</th><th scope="col">Действие</th></tr></thead><tbody>';
-    session.students.forEach(function (student, i) {
+    visibleStudents.forEach(function (entry) {
+      var student = entry.student, i = entry.index;
       var scored = student.scores.filter(function (x) { return x === 0 || x === 1 || x === 2; }), sum = scored.reduce(function (a, b) { return a + b; }, 0);
       html += '<tr><th scope="row">' + esc(student.code) + "</th>";
       student.scores.forEach(function (score, k) {
@@ -53,6 +57,7 @@
     });
     html += "</tbody></table></div>";
     if (!session.students.length) html += '<p class="pc-empty">Добавьте коды участников. Не вводите ФИО, телефоны, табельные номера и другие персональные данные.</p>';
+    else if (!visibleStudents.length) html += '<p class="pc-empty">По этому коду участники не найдены. Проверьте запрос или очистите поиск.</p>';
     roster.innerHTML = html;
   }
   function renderScenarioImporter() {
@@ -114,6 +119,7 @@
     session.students.push({ code: code, scores: [null, null, null, null, null], preTest: null, postTest: null, topicScores: {}, quizResults: [], scenarioResults: [] }); input.value = ""; save(); render(); say("Код участника добавлен.");
   });
   sessionSelect.addEventListener("change", function () { activeId = sessionSelect.value; renderRoster(); });
+  if (rosterSearch) rosterSearch.addEventListener("input", renderRoster);
   roster.addEventListener("change", function (event) {
     var select = event.target.closest("select[data-student]"), session = active(); if (!enabled || !select || !session) return;
     var i = Number(select.dataset.student), k = Number(select.dataset.criterion);
