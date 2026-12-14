@@ -317,6 +317,13 @@ const pageTimings = [];
         console.log("Locale selector absent; route skipped: " + route);
         continue;
       }
+      await selector.selectOption("en");
+      await page.waitForFunction(() => document.documentElement.lang === "en");
+      const englishPageChrome = await page.locator(".topbar .brand-text, .topbar .nav").allInnerTexts();
+      assert.ok(englishPageChrome.length > 0, "английская шапка должна быть доступна на " + route);
+      assert.doesNotMatch(englishPageChrome.join(" "), /[А-Яа-яЁё]{3,}/,
+        "на странице " + route + " не должно оставаться русских фрагментов в английской шапке и навигации");
+
       await selector.selectOption("zh");
       await page.waitForFunction(() => document.documentElement.lang === "zh");
       await page.waitForFunction(() => Object.keys(window.PP_I18N_ZH || {}).length > 0);
