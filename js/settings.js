@@ -1982,14 +1982,12 @@
               window.__ppZhLoadDiagnostics.source = "script-fallback";
             } else {
               window.__ppZhLoadDiagnostics.error += "; fallback script did not expose a dictionary";
-              zhDictionaryLoad = null;
             }
             resolve();
           };
           el.onerror = function () {
             window.__ppZhLoadDiagnostics.scriptStatus = "load-error";
             window.__ppZhLoadDiagnostics.error += "; fallback script failed to load";
-            zhDictionaryLoad = null;
             resolve();
           };
           document.head.appendChild(el);
@@ -2016,7 +2014,7 @@
       return;
     }
     var el = document.createElement("script");
-    el.src = "js/i18n.js" + (location.protocol === "file:" ? "" : "?v=9.24");
+    el.src = "js/i18n.js" + (location.protocol === "file:" ? "" : "?v=9.23");
     el.setAttribute("data-i18n-en", "1");
     el.onload = function () { AUTO = window.PP_I18N || {}; done(); };
     el.onerror = done;
