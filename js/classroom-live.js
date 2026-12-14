@@ -42,6 +42,17 @@
             role: teams.isRole(person.role) ? person.role : "unassigned"
           });
         });
+        var savedTeamTasks = run.teamTasks && typeof run.teamTasks === "object" && !Array.isArray(run.teamTasks) ? run.teamTasks : {};
+        run.teamTasks = {};
+        Object.keys(savedTeamTasks).forEach(function (key) {
+          if (/^[1-6]$/.test(key) && typeof savedTeamTasks[key] === "string" && savedTeamTasks[key].trim()) run.teamTasks[key] = savedTeamTasks[key].trim().slice(0, 240);
+        });
+        var savedIndividualTasks = run.individualTasks && typeof run.individualTasks === "object" && !Array.isArray(run.individualTasks) ? run.individualTasks : {};
+        run.individualTasks = Object.create(null);
+        run.participants.forEach(function (person) {
+          var task = savedIndividualTasks[person.code];
+          if (typeof task === "string" && task.trim()) run.individualTasks[person.code] = task.trim().slice(0, 240);
+        });
       });
       return parsed;
     } catch (error) {
@@ -200,7 +211,7 @@
       id: "live-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
       sessionId: session.id, templateId: template ? template.id : "", title: template ? String(template.title || "Учебное происшествие").slice(0, 120) : session.title,
       groupLabel: session.group, date: session.date, status: "planned", createdAt: Date.now(), startedAt: 0, endedAt: 0,
-      elapsedMs: 0, segmentStartedAt: 0, assignment: "", teamCount: teams.normalizeCount(2, session.students.length), stages: stagesDefault.map(function (stage) { return { id: stage.id, title: stage.title, status: "pending" }; }),
+      elapsedMs: 0, segmentStartedAt: 0, assignment: "", teamCount: teams.normalizeCount(2, session.students.length), teamTasks: {}, individualTasks: Object.create(null), stages: stagesDefault.map(function (stage) { return { id: stage.id, title: stage.title, status: "pending" }; }),
       participants: session.students.map(function (student) { return { code: student.code, attendance: "unmarked", taskStatus: "not_started", team: 0, role: "unassigned" }; }),
       events: []
     };
