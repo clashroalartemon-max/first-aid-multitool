@@ -41,7 +41,7 @@
     if (!assignment) { preview.innerHTML = "<strong>Задание ещё не загружено</strong><p>После выбора файла здесь появится название и список назначенных ситуаций.</p>"; startButton.disabled = true; return; }
     preview.innerHTML = "<strong>" + escapeHtml(assignment.title) + "</strong>" + (assignment.briefing ? "<p>" + escapeHtml(assignment.briefing) + "</p>" : "") +
       "<p>" + assignment.scenarioIds.length + " ситуаций · режим по умолчанию: " + (assignment.mode === "exam" ? "экзамен" : "тренировка") + "</p>" +
-      "<ol class=\\"learner-scenario-list\\">" + assignment.scenarioIds.map(function (id) { return "<li>" + escapeHtml(scenarioName(id)) + "</li>"; }).join("") + "</ol>" +
+      "<ol class=\"learner-scenario-list\">" + assignment.scenarioIds.map(function (id) { return "<li>" + escapeHtml(scenarioName(id)) + "</li>"; }).join("") + "</ol>" +
       "<small>Код задания: " + escapeHtml(assignment.assignmentId.slice(0, 12)) + "…</small>";
     startButton.disabled = false;
   }
