@@ -95,8 +95,8 @@ fs.mkdirSync(outputDir, { recursive: true });
     fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + "\n");
     console.log("Quality audit summary: " + JSON.stringify(report.summary));
     console.log("Detailed report: " + reportPath);
-    if (report.summary.critical > 0) {
-      console.error("Critical accessibility violations found; see the report artifact.");
+    if (report.summary.critical > 0 || report.summary.serious > 0) {
+      console.error("Critical or serious accessibility violations found; see the report artifact.");
       process.exitCode = 1;
     }
   } finally {
