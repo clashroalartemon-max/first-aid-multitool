@@ -38,7 +38,7 @@ fs.mkdirSync(outputDir, { recursive: true });
                       selector: node ? node.tagName.toLowerCase()
                         + (node.id ? "#" + node.id : "")
                         + (typeof node.className === "string" && node.className.trim()
-                          ? "." + node.className.trim().split(/\\s+/).slice(0, 3).join(".") : "") : null,
+                          ? "." + node.className.trim().split(/\s+/).slice(0, 3).join(".") : "") : null,
                       previousRect: source.previousRect || null,
                       currentRect: source.currentRect || null
                     };
