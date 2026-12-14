@@ -13,8 +13,8 @@ for (const id of [
   "pc-live-run", "pc-live-status", "pc-live-print"
 ]) assert.match(html, new RegExp('id="' + id + '"'), "missing live control element " + id);
 
-assert.match(html, /classroom-live\\.js\\?v=1\\.1/);
-assert.match(html, /classroom\\.js\\?v=1\\.5/);
+assert.match(html, /classroom-live\.js\?v=1\.1/);
+assert.match(html, /classroom\.js\?v=1\.5/);
 assert.match(classroom, /window\.PP_CLASSROOM_APP = root\.PP_CLASSROOM_APP/);
 assert.match(live, /pp-live-classroom-v1/);
 assert.match(live, /pp-teacher-incidents-v1/);
@@ -39,6 +39,6 @@ assert.match(css, /\.pcl-setup/);
 assert.match(css, /\.pcl-participant/);
 assert.match(css, /\.pcl-stage-list/);
 assert.match(css, /print-live-classroom/);
-assert.match(sw, /pp-v9\\.58/);
+assert.match(sw, /pp-v9\.58/);
 assert.match(sw, /"\.\/js\/classroom-live\.js"/);
 console.log("Live classroom control tests passed: journal integration, roster attendance, task status, stages, timer, timeline, template launch, JSON/print report, local consent cleanup and offline cache.");
