@@ -5,7 +5,7 @@ const js = fs.readFileSync("js/scenarios.js", "utf8");
 const html = fs.readFileSync("scenarios.html", "utf8");
 const css = fs.readFileSync("css/v6.css", "utf8");
 const sw = fs.readFileSync("sw.js", "utf8");
-for (const name of ["startMission", "startIncident", "renderIncidentBoard", "advanceMission", "renderMissionSummary"]) {
+for (const name of ["startMission", "startIncident", "startCustomIncident", "renderIncidentBoard", "advanceMission", "renderMissionSummary"]) {
   assert.match(js, new RegExp("function " + name + "\\("), "missing " + name);
 }
 for (const size of [3, 5, 8]) assert.match(js, new RegExp('data-mission="' + size + '"'));
@@ -25,6 +25,12 @@ assert.match(js, /data-team-role=/);
 assert.match(js, /data-team-resource=/);
 assert.ok(js.includes("eventLog: []"));
 assert.match(js, /function recordIncidentEvent/);
+assert.match(js, /pp-teacher-incidents-v1/);
+assert.match(js, /data-incident-reveal=/);
+assert.match(js, /plannedEvents\.shift\(\)/);
+assert.match(js, /customEventTotal/);
+assert.match(js, /customIncidentId = PP\.query\("customIncident"\)/);
+assert.match(js, /PP\.escapeHtml\(mission\.customTitle/);
 assert.match(js, /function incidentElapsed/);
 assert.match(js, /data-incident-event=/);
 assert.match(js, /data-incident-event-custom=/);
@@ -38,10 +44,14 @@ assert.match(js, /Журнал координации/);
 assert.match(js, /Not an assessment of medical priorities|not an assessment of medical priorities/);
 assert.match(js, /choicesEl\.querySelector\("\.incident-board"\)/);
 assert.match(js, /not a measure of real-world first-aid competence/);
-assert.match(html, /scenarios\.js\?v=9\.29/);
+assert.match(html, /scenarios\.js\?v=9\.30/);
+assert.match(html, /css\/v6\.css\?v=9\.29/);
 assert.match(css, /\.incident-coordination/);
 assert.match(css, /\.incident-report/);
 assert.match(css, /\.incident-timeline/);
 assert.match(css, /\.incident-event-list/);
-assert.match(sw, /pp-v9\.55/);
+assert.match(css, /\.incident-custom-intro/);
+assert.match(css, /\.incident-planned-panel/);
+assert.match(sw, /pp-v9\.56/);
+assert.match(sw, /incident-builder\.js/);
 console.log("Scenario mission tests passed: multi-casualty incidents, practice/exam, team-role assignment, resource log, report and offline cache.");
