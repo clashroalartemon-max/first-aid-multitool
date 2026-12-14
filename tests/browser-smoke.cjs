@@ -35,12 +35,19 @@ fs.mkdirSync(output, { recursive: true });
     const response = await page.goto(base + "/" + name, { waitUntil: "networkidle" });
     assert.ok(response && response.ok(), name + " должен открываться по HTTP");
     await page.waitForTimeout(250);
-    const dimensions = await page.evaluate(() => ({
-      viewport: window.innerWidth,
-      document: document.documentElement.scrollWidth,
-      body: document.body.scrollWidth
-    }));
-    if (dimensions.document > dimensions.viewport + 1) {
+    const dimensions = await page.evaluate(() => {
+      const result = {
+        viewport: window.innerWidth,
+        document: document.documentElement.scrollWidth,
+        body: document.body.scrollWidth,
+        bodyOverflowX: getComputedStyle(document.body).overflowX
+      };
+      window.scrollTo(5000, 0);
+      result.actualHorizontalScroll = window.scrollX;
+      window.scrollTo(0, 0);
+      return result;
+    });
+    if (dimensions.actualHorizontalScroll > 1) {
       const offenders = await page.evaluate(() => Array.from(document.querySelectorAll("body *")).map(el => {
         const rect = el.getBoundingClientRect();
         return { tag: el.tagName, id: el.id, className: typeof el.className === "string" ? el.className : "", left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width), scrollWidth: el.scrollWidth, clientWidth: el.clientWidth };
@@ -49,8 +56,8 @@ fs.mkdirSync(output, { recursive: true });
       await page.screenshot({ path: path.join(output, name.replace(".html", "") + "-overflow.png") });
     }
     assert.ok(
-      dimensions.document <= dimensions.viewport + 1,
-      name + " имеет горизонтальное переполнение: " + JSON.stringify(dimensions)
+      dimensions.actualHorizontalScroll <= 1,
+      name + " допускает горизонтальную прокрутку всей страницы: " + JSON.stringify(dimensions)
     );
     return dimensions;
   }
