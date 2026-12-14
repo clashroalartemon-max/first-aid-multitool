@@ -228,6 +228,8 @@
     var ids = assignment && Array.isArray(assignment.scenarioIds) ? assignment.scenarioIds : [];
     if (!assignment || assignment.kind !== "pp-learner-assignment" || assignment.version !== 1 ||
         typeof assignment.assignmentId !== "string" || !/^[a-z0-9_-]{1,64}$/i.test(assignment.assignmentId) ||
+        (assignment.lessonId != null && (typeof assignment.lessonId !== "string" || !/^[a-z0-9-]{1,48}$/i.test(assignment.lessonId))) ||
+        (assignment.groupLabel != null && (typeof assignment.groupLabel !== "string" || assignment.groupLabel.length > 60)) ||
         typeof assignment.title !== "string" || !assignment.title.trim() || assignment.title.length > 120 ||
         !/^[\p{L}\p{N}._-]{1,24}$/u.test(code) || ids.length < 2 || ids.length > 5 ||
         ids.some(function (id) { return typeof id !== "string" || !/^[a-z0-9_-]{1,48}$/i.test(id) || !state.items.some(function (item) { return item.id === id; }); } ) ||
@@ -236,6 +238,7 @@
       ids: ids.slice(), index: 0, results: [], startedAt: Date.now(), size: ids.length,
       recordedFor: null, mode: assignment.mode === "exam" ? "exam" : "practice", assigned: true,
       assignmentId: assignment.assignmentId, assignmentTitle: assignment.title.trim(),
+      lessonId: assignment.lessonId || "", groupLabel: String(assignment.groupLabel || "").trim(),
       studentCode: code, customTitle: assignment.title.trim(), customBriefing: String(assignment.briefing || "").slice(0, 600)
     };
     document.body.classList.toggle("mission-exam", state.mission.mode === "exam");
@@ -369,6 +372,7 @@
     var completedAt = Date.now();
     var payload = {
       kind: "pp-scenario-mission-result", version: 1, reportId: "r-" + mission.startedAt.toString(36), assignmentId: mission.assignmentId,
+      lessonId: mission.lessonId || "", groupLabel: mission.groupLabel || "",
       assignmentTitle: mission.assignmentTitle, studentCode: mission.studentCode,
       startedAt: mission.startedAt, completedAt: completedAt,
       elapsedSeconds: Math.max(0, Math.min(86400, Math.round((completedAt - mission.startedAt) / 1000))),
