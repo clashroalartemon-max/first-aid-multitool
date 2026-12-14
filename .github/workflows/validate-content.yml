@@ -73,6 +73,8 @@ jobs:
         run: find js -type f -name "*.js" -print0 | xargs -0 -n1 node --check
       - name: Check network Worker syntax
         run: node --check cloudflare/worker.mjs
+      - name: Check browser and quality audit script syntax
+        run: node --check tests/browser-smoke.cjs && node --check tests/accessibility-performance.cjs
       - name: Test common browser utilities
         run: node tests/test-common.js
       - name: Test local classroom register
