@@ -565,3 +565,12 @@ html[data-theme="dark"] #cheat-cards .cheat { background:#172438; border-color:#
 @media(prefers-reduced-motion:reduce) {
   #flow .flow-node,.method-list a,.tool-card .pulse-disc { transition:none!important; }
 }
+
+
+/* Keep the expanded section picker modal and keyboard-friendly. */
+body.android-menu-open { overflow:hidden; }
+.android-more-panel { overscroll-behavior:contain; }
+.android-more-panel a:focus-visible { outline:3px solid #1769aa; outline-offset:2px; }
+@media(prefers-reduced-motion:reduce) {
+  .android-more-panel,.android-more-backdrop { transition:none!important; }
+}
