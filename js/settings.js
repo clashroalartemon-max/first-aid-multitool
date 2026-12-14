@@ -1953,7 +1953,7 @@
         scriptStatus: null,
         error: null
       };
-      zhDictionaryLoad = fetch("js/i18n-zh.json?v=9.70", {
+      zhDictionaryLoad = fetch("js/i18n-zh.json?v=9.71", {
         cache: "no-cache",
         credentials: "same-origin"
       }).then(function (response) {
@@ -1973,7 +1973,7 @@
         window.__ppZhLoadDiagnostics.error = String(jsonError && jsonError.message || jsonError);
         return new Promise(function (resolve) {
           var el = document.createElement("script");
-          el.src = "js/i18n-zh.js" + (location.protocol === "file:" ? "" : "?v=9.70");
+          el.src = "js/i18n-zh.js" + (location.protocol === "file:" ? "" : "?v=9.71");
           el.setAttribute("data-i18n-zh", "1");
           el.onload = function () {
             var dictionary = window.PP_I18N_ZH;
