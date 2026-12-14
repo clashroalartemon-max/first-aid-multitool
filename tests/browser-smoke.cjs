@@ -128,7 +128,7 @@ const pageTimings = [];
       }));
     });
     await page.reload({ waitUntil: "networkidle" });
-    await page.locator("#pc-live-template option[value='browser-smoke-assignment']").waitFor();
+    await page.waitForFunction(() => Array.from(document.querySelector("#pc-live-template")?.options || []).some(option => option.value === "browser-smoke-assignment"));
     await page.locator("#pc-live-template").selectOption("browser-smoke-assignment");
     await page.locator("#pc-live-create").click();
     await page.locator('#pc-live-run [data-report="assignment"]').waitFor();
@@ -159,7 +159,7 @@ const pageTimings = [];
       if (scenarioIndex === 0) await page.locator("#scn-choices [data-choice]").first().waitFor();
     }
     await page.locator('[data-mission-export="1"]').waitFor();
-    assert.match(await page.locator(".mission-summary").innerText(), /2/);
+    assert.match(await page.locator(".mission-stats").innerText(), /Ситуаций\s*2/);
     const reportDownloadPromise = page.waitForEvent("download");
     await page.locator('[data-mission-export="1"]').click();
     const reportDownload = await reportDownloadPromise;
