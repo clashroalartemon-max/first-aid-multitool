@@ -27,6 +27,7 @@ assert.match(classroom, /rosterSearch = root\.querySelector\("#pc-roster-search"
 assert.match(classroom, /rosterCount = root\.querySelector\("#pc-roster-count"\)/);
 assert.match(classroom, /parsed\.lessonId !== session\.id/);
 assert.match(classroom, /parsed\.groupLabel/);
+assert.match(classroom, /PP_CLASSROOM_LIVE\.markAssignmentReport/);
 assert.match(classroom, /bulkAddButton.addEventListener\("click"/);
 assert.match(classroom, /Повторы и уже существующие коды пропущены/);
 assert.match(classroom, /Список не изменён/);
