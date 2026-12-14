@@ -214,9 +214,22 @@
     if (!pool.length) pool = shuffle(state.items);
     var count = Math.min(size, pool.length);
     if (!count) return;
-    state.mission = { ids: pool.slice(0, count).map(function (item) { return item.id; }), index: 0, results: [], startedAt: Date.now(), size: count, recordedFor: null, mode: state.missionMode, incident: true, teamRoles: {}, resources: {} };
+    state.mission = { ids: pool.slice(0, count).map(function (item) { return item.id; }), index: 0, results: [], startedAt: Date.now(), size: count, recordedFor: null, mode: state.missionMode, incident: true, teamRoles: {}, resources: {}, eventLog: [] };
     document.body.classList.toggle("mission-exam", state.mission.mode === "exam");
     openScenario(state.mission.ids[0]);
+  }
+
+  function recordIncidentEvent(text) {
+    var mission = state.mission;
+    if (!mission || !mission.incident || !text) return;
+    if (!mission.eventLog) mission.eventLog = [];
+    mission.eventLog.push({ text: String(text).slice(0, 180), timestamp: Date.now(), elapsedSeconds: Math.max(0, Math.round((Date.now() - mission.startedAt) / 1000)) });
+    if (mission.eventLog.length > 100) mission.eventLog.shift();
+  }
+
+  function incidentElapsed(seconds) {
+    var value = Math.max(0, Number(seconds) || 0);
+    return String(Math.floor(value / 60)).padStart(2, "0") + ":" + String(value % 60).padStart(2, "0");
   }
 
   function renderIncidentBoard() {
@@ -229,6 +242,7 @@
       var scenario = state.items.filter(function (x) { return x.id === item.id; })[0];
       return '<button type="button" class="btn secondary incident-case-btn" data-incident-open="' + item.index + '"><span>' + missionText("Пострадавший ", "Casualty ", "伤者 ") + (item.index + 1) + '</span><small>' + PP.escapeHtml(scenario ? scenario.title : item.id) + '</small></button>';
     }).join("");
+    if (!state.reported && state.currentId) pending = pending.filter(function (item) { return item.id !== state.currentId; });
     var done = mission.results.length;
     var roles = [
       ["coordinator", "Координатор", "Coordinator", "协调员"],
@@ -251,8 +265,17 @@
       var value = mission.resources[item[0]] || "unknown";
       return '<label class="incident-resource-row"><span>' + missionText(item[1], item[2], item[3]) + '</span><select data-team-resource="' + item[0] + '" aria-label="' + missionText(item[1], item[2], item[3]) + '"><option value="unknown"' + (value === "unknown" ? " selected" : "") + '>' + missionText("Не проверено", "Not checked", "未检查") + '</option><option value="available"' + (value === "available" ? " selected" : "") + '>' + missionText("Доступно", "Available", "可用") + '</option><option value="unavailable"' + (value === "unavailable" ? " selected" : "") + '>' + missionText("Недоступно", "Unavailable", "不可用") + '</option></select></label>';
     }).join("");
-    var finish = pending.length ? "" : '<button type="button" class="btn" data-incident-finish="1">' + missionText("Подвести итоги происшествия", "Complete incident report", "生成事件报告") + '</button>';
-    return '<section class="incident-board"><div class="incident-board-head"><strong>' + missionText("Обзор происшествия", "Incident overview", "事件概览") + '</strong><span>' + done + " / " + mission.ids.length + '</span></div><p>' + missionText("Выберите следующего пострадавшего. Порядок выбора не оценивается и не является медицинской сортировкой.", "Choose the next casualty to review. Selection order is not scored and is not medical triage.", "选择下一位伤者进行练习。选择顺序不计分，也不构成医疗检伤分类。") + '</p><div class="incident-coordination"><h3>' + missionText("Координация команды", "Team coordination", "团队协调") + '</h3><p>' + missionText("Распределите организационные роли и отметьте доступность ресурсов. Это учебная запись, она не оценивает медицинские приоритеты.", "Assign coordination roles and record resource availability. This is a training log, not an assessment of medical priorities.", "分配协调角色并记录资源可用性。这是训练记录，不评估医疗优先级。") + '</p><div class="incident-role-grid">' + roleRows + '</div><h4>' + missionText("Ресурсы и условия", "Resources and conditions", "资源与现场条件") + '</h4><div class="incident-resource-grid">' + resourceRows + '</div></div><div class="incident-case-list">' + buttons + '</div>' + finish + '</section>';
+    var finish = (!state.reported || pending.length) ? "" : '<button type="button" class="btn" data-incident-finish="1">' + missionText("Подвести итоги происшествия", "Complete incident report", "生成事件报告") + '</button>';
+    var presets = [
+      ["extra_member", "Прибыл дополнительный участник", "An additional team member arrived", "新增一名队员"],
+      ["contact_ready", "Связь с экстренными службами установлена", "Contact with emergency services established", "已与紧急服务建立联系"],
+      ["responders_guided", "Прибывшие службы встречены и сопровождаются", "Responders met and guided to the site", "已接应并引导救援人员"],
+      ["resource_prepared", "Учебный ресурс подготовлен к передаче", "Training resource prepared for handover", "训练资源已准备交接"]
+    ];
+    var eventButtons = presets.map(function (item) { return '<button type="button" class="btn secondary incident-event-btn" data-incident-event="' + item[0] + '">' + missionText(item[1], item[2], item[3]) + '</button>'; }).join("");
+    var eventRows = (mission.eventLog || []).slice().reverse().map(function (item) { return '<li><time>' + incidentElapsed(item.elapsedSeconds) + '</time><span>' + PP.escapeHtml(item.text) + '</span></li>'; }).join("");
+    var timeline = '<section class="incident-timeline"><div class="incident-timeline-head"><h3>' + missionText("Хронология происшествия", "Incident timeline", "事件时间线") + '</h3><span>' + (mission.eventLog || []).length + '</span></div><p>' + missionText("Фиксируйте организационные вводные по мере их появления. Записи не меняют состояние пострадавших и не оцениваются как медицинские решения.", "Record coordination updates as they occur. Entries do not change casualty states or score medical decisions.", "记录现场协调进展。记录不会改变伤者状态，也不作为医疗决策评分。") + '</p><div class="incident-event-presets">' + eventButtons + '</div><div class="incident-custom-event"><label for="incident-event-note">' + missionText("Своя вводная / заметка преподавателя", "Custom update / instructor note", "自定义情况 / 教师备注") + '</label><div><input id="incident-event-note" type="text" maxlength="180" data-incident-note placeholder="' + missionText("Кратко опишите событие", "Briefly describe the update", "简要描述事件") + '"><button type="button" class="btn" data-incident-event-custom="1">' + missionText("Добавить", "Add", "添加") + '</button></div></div><ol class="incident-event-list">' + (eventRows || '<li class="incident-event-empty">' + missionText("События пока не зафиксированы.", "No events recorded yet.", "尚无事件记录。") + '</li>') + '</ol></section>';
+    return '<section class="incident-board"><div class="incident-board-head"><strong>' + missionText("Обзор происшествия", "Incident overview", "事件概览") + '</strong><span>' + done + " / " + mission.ids.length + '</span></div><p>' + missionText("Выберите следующего пострадавшего. Порядок выбора не оценивается и не является медицинской сортировкой.", "Choose the next casualty to review. Selection order is not scored and is not medical triage.", "选择下一位伤者进行练习。选择顺序不计分，也不构成医疗检伤分类。") + '</p><div class="incident-coordination"><h3>' + missionText("Координация команды", "Team coordination", "团队协调") + '</h3><p>' + missionText("Распределите организационные роли и отметьте доступность ресурсов. Это учебная запись, она не оценивает медицинские приоритеты.", "Assign coordination roles and record resource availability. This is a training log, not an assessment of medical priorities.", "分配协调角色并记录资源可用性。这是训练记录，不评估医疗优先级。") + '</p><div class="incident-role-grid">' + roleRows + '</div><h4>' + missionText("Ресурсы и условия", "Resources and conditions", "资源与现场条件") + '</h4><div class="incident-resource-grid">' + resourceRows + '</div></div>' + timeline + '<div class="incident-case-list">' + buttons + '</div>' + finish + '</section>';
   }
 
   function advanceMission() {
@@ -291,7 +314,8 @@
       var resourceNames = { communication: ["Средства связи", "Communication equipment", "通信设备"], first_aid_kit: ["Аптечка первой помощи", "First-aid kit", "急救包"], aed: ["АНД", "AED", "自动体外除颤器"], access: ["Доступ к месту", "Site access", "现场通道"] };
       var roleReport = Object.keys(roleNames).map(function (key) { var v = mission.teamRoles[key]; return '<li>' + missionText(roleNames[key][0], roleNames[key][1], roleNames[key][2]) + ': <strong>' + (v ? missionText("Участник ", "Team member ", "队员 ") + v : missionText("Не назначено", "Unassigned", "未分配")) + '</strong></li>'; }).join("");
       var resourceReport = Object.keys(resourceNames).map(function (key) { var v = mission.resources[key] || "unknown"; var labels = { unknown: ["Не проверено", "Not checked", "未检查"], available: ["Доступно", "Available", "可用"], unavailable: ["Недоступно", "Unavailable", "不可用"] }; return '<li>' + missionText(resourceNames[key][0], resourceNames[key][1], resourceNames[key][2]) + ': <strong>' + missionText(labels[v][0], labels[v][1], labels[v][2]) + '</strong></li>'; }).join("");
-      coordinationReport = '<section class="incident-report"><h3>' + missionText("Журнал координации", "Coordination log", "协调记录") + '</h3><div class="incident-report-grid"><div><h4>' + missionText("Роли", "Roles", "角色") + '</h4><ul>' + roleReport + '</ul></div><div><h4>' + missionText("Ресурсы и условия", "Resources and conditions", "资源与现场条件") + '</h4><ul>' + resourceReport + '</ul></div></div></section>';
+      var eventReport = (mission.eventLog || []).map(function (item) { return '<li><time>' + incidentElapsed(item.elapsedSeconds) + '</time><span>' + PP.escapeHtml(item.text) + '</span></li>'; }).join("");
+      coordinationReport = '<section class="incident-report"><h3>' + missionText("Журнал координации", "Coordination log", "协调记录") + '</h3><div class="incident-report-grid"><div><h4>' + missionText("Роли", "Roles", "角色") + '</h4><ul>' + roleReport + '</ul></div><div><h4>' + missionText("Ресурсы и условия", "Resources and conditions", "资源与现场条件") + '</h4><ul>' + resourceReport + '</ul></div></div><h4>' + missionText("Хронология событий", "Event timeline", "事件时间线") + '</h4><ol class="incident-event-list">' + (eventReport || '<li>' + missionText("События не зафиксированы.", "No events recorded.", "尚无事件记录。") + '</li>') + '</ol></section>';
     }
     choicesEl.innerHTML = '<section class="mission-summary"><div class="mission-score"><strong>' + pct + '%</strong><span>' + correct + ' / ' + total + ' ' + missionText("верных решений", "correct decisions", "个正确决策") + '</span></div><div class="mission-stats"><span>' + missionText("Ситуаций", "Scenarios", "情景") + '<b>' + mission.results.length + '</b></span><span>' + missionText("Время", "Time", "用时") + '<b>' + fmtTime(elapsed) + '</b></span></div><ol class="mission-results">' + rows + '</ol>' + coordinationReport + '<div class="btn-row"><button class="btn" type="button" data-mission-retry="' + mission.size + '">' + missionText("Новая миссия", "New mission", "新任务") + '</button><button class="btn secondary" type="button" data-mission-back="1">' + missionText("К ситуациям", "Back to scenarios", "返回情景列表") + '</button></div></section>';
     debriefEl.innerHTML = "";
@@ -749,6 +773,7 @@
         "<span>" + PP.escapeHtml(c.text) + "</span></button>";
     });
     choicesEl.innerHTML = buttons;
+    if (state.mission && state.mission.incident) choicesEl.insertAdjacentHTML("beforeend", renderIncidentBoard());
     debriefEl.innerHTML = "";
   }
 
@@ -820,8 +845,18 @@
     if (!state.mission || !state.mission.incident) return;
     var role = e.target.closest("[data-team-role]");
     var resource = e.target.closest("[data-team-resource]");
-    if (role) state.mission.teamRoles[role.getAttribute("data-team-role")] = role.value;
-    if (resource) state.mission.resources[resource.getAttribute("data-team-resource")] = resource.value;
+    if (role) {
+      var roleKey = role.getAttribute("data-team-role"), oldRole = state.mission.teamRoles[roleKey] || "";
+      if (oldRole !== role.value) { state.mission.teamRoles[roleKey] = role.value; recordIncidentEvent(missionText("Изменено назначение роли: ", "Role assignment changed: ", "角色分配已更改：") + roleKey + " — " + (role.value ? missionText("участник ", "team member ", "队员 ") + role.value : missionText("не назначено", "unassigned", "未分配"))); }
+    }
+    if (resource) {
+      var resourceKey = resource.getAttribute("data-team-resource"), oldResource = state.mission.resources[resourceKey] || "unknown";
+      if (oldResource !== resource.value) {
+        state.mission.resources[resourceKey] = resource.value;
+        var stateLabel = resource.value === "available" ? missionText("доступно", "available", "可用") : resource.value === "unavailable" ? missionText("недоступно", "unavailable", "不可用") : missionText("не проверено", "not checked", "未检查");
+        recordIncidentEvent(missionText("Обновлён статус ресурса: ", "Resource status updated: ", "资源状态已更新：") + resourceKey + " — " + stateLabel);
+      }
+    }
     if (role || resource) {
       var board = choicesEl.querySelector(".incident-board");
       if (board) board.outerHTML = renderIncidentBoard();
@@ -835,6 +870,26 @@
     if (incidentOpen && state.mission && state.mission.incident) {
       state.mission.index = Number(incidentOpen.getAttribute("data-incident-open"));
       openScenario(state.mission.ids[state.mission.index]); return;
+    }
+    var incidentEvent = e.target.closest("[data-incident-event]");
+    if (incidentEvent && state.mission && state.mission.incident) {
+      var eventKey = incidentEvent.getAttribute("data-incident-event");
+      var eventText = {
+        extra_member: missionText("Прибыл дополнительный участник команды.", "An additional team member arrived.", "新增一名队员。"),
+        contact_ready: missionText("Связь с экстренными службами установлена.", "Contact with emergency services established.", "已与紧急服务建立联系。"),
+        responders_guided: missionText("Прибывшие службы встречены и сопровождаются к месту.", "Responders have been met and guided to the site.", "已接应并引导救援人员到达现场。"),
+        resource_prepared: missionText("Учебный ресурс подготовлен к передаче.", "A training resource has been prepared for handover.", "训练资源已准备交接。")
+      };
+      if (eventText[eventKey]) { recordIncidentEvent(eventText[eventKey]); var board = choicesEl.querySelector(".incident-board"); if (board) board.outerHTML = renderIncidentBoard(); }
+      return;
+    }
+    var customEvent = e.target.closest("[data-incident-event-custom]");
+    if (customEvent && state.mission && state.mission.incident) {
+      var noteInput = choicesEl.querySelector("[data-incident-note]");
+      var noteText = noteInput ? noteInput.value.trim().slice(0, 180) : "";
+      if (noteText) { recordIncidentEvent(missionText("Заметка преподавателя: ", "Instructor note: ", "教师备注：") + noteText); var noteBoard = choicesEl.querySelector(".incident-board"); if (noteBoard) noteBoard.outerHTML = renderIncidentBoard(); }
+      else if (noteInput) noteInput.focus();
+      return;
     }
     var incidentFinish = e.target.closest("[data-incident-finish]");
     if (incidentFinish && state.mission && state.mission.incident) { renderMissionSummary(); return; }
