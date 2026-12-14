@@ -93,6 +93,8 @@ jobs:
           if [ -n "$FIRSTAID_KEYSTORE_PATH" ]; then gradle --no-daemon assembleRelease; else gradle --no-daemon assembleDebug; fi
       - name: Run Android WebView instrumentation test
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: yes
         with:
           api-level: 35
           target: google_apis
