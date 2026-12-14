@@ -15,8 +15,6 @@ on:
       - "data/medical-review.json"
       - "docs/**"
       - "js/**"
-      - "cloudflare/**"
-      - "wrangler.toml"
       - "tools/validate_site.py"
       - "manifest.webmanifest"
       - "zh/data/**"
@@ -28,10 +26,6 @@ on:
       - ".github/workflows/validate-content.yml"
   pull_request:
     paths:
-      - "cloudflare/**"
-      - "wrangler.toml"
-      - "tests/cloudflare-worker.test.mjs"
-      - "tests/test-networked-classroom.js"
       - "scenarios/**"
       - "en/scenarios/**"
       - "zh/scenarios/**"
@@ -71,8 +65,6 @@ jobs:
         run: python tools/audit_scenario_coverage.py
       - name: Check JavaScript syntax
         run: find js -type f -name "*.js" -print0 | xargs -0 -n1 node --check
-      - name: Check network Worker syntax
-        run: node --check cloudflare/worker.mjs
       - name: Test common browser utilities
         run: node tests/test-common.js
       - name: Test local classroom register
@@ -85,8 +77,6 @@ jobs:
         run: node tests/test-classroom-teams.js
       - name: Test learner assignment workflow
         run: node tests/test-learner-assignment.js
-      - name: Test network classroom protocol
-        run: node tests/test-networked-classroom.js
       - name: Test teacher page regressions
         run: node tests/test-teacher-page.js
       - name: Test lesson builder
