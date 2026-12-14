@@ -174,6 +174,12 @@ const pageTimings = [];
     await page.screenshot({ path: path.join(output, "learner-mobile.png"), fullPage: true });
 
     await visit("index.html", 390, 844);
+    await page.locator(".mobile-dock").waitFor();
+    assert.equal(await page.locator(".mobile-dock a").count(), 4, "мобильная панель должна показывать четыре основных раздела");
+    assert.equal(await page.locator(".mobile-dock button").count(), 1, "дополнительные разделы должны открываться через меню");
+    assert.equal(await page.locator(".mobile-primary-grid .quick-tile").count(), 6, "главная должна показывать шесть основных направлений");
+    assert.equal(await page.locator(".mobile-extra-links .quick-tile").count(), 5, "второстепенные направления должны быть сгруппированы");
+    assert.ok(await page.locator(".mobile-home-links").evaluate(el => Boolean(el.compareDocumentPosition(document.querySelector(".notice")) & Node.DOCUMENT_POSITION_FOLLOWING)), "быстрые разделы должны идти перед длинными справочными блоками");
     await page.screenshot({ path: path.join(output, "home-mobile.png"), fullPage: true });
 
     assert.deepEqual(failedRequests, [], "ресурсы не должны завершаться сетевой ошибкой");
