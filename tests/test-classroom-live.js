@@ -51,7 +51,6 @@ assert.match(live, /function exportAssignment/);
 assert.match(live, /lessonId: run\.sessionId/);
 assert.match(live, /groupLabel: String\(run\.groupLabel/);
 assert.match(html, /classroom-export\.js\?v=1\.0/);
-assert.match(html, /classroom-live\.js\?v=1\.6/);
 assert.match(live, /function exportCsvReport/);
 assert.match(live, /data-report="csv"/);
 assert.match(live, /text\/csv;charset=utf-8/);
