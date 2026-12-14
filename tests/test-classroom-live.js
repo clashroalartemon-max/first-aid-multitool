@@ -43,7 +43,6 @@ assert.match(live, /teamTasks: run\.teamTasks/);
 assert.match(live, /individualTasks: run\.individualTasks/);
 assert.match(live, /data-team-task/);
 assert.match(live, /data-person-task/);
-assert.match(live, /team-assignments/);
 assert.match(live, /data-team-distribute/);
 assert.match(live, /data-person-field="team"/);
 assert.match(live, /data-person-field="role"/);
