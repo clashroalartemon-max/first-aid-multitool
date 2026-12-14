@@ -172,7 +172,7 @@ test("websocket authentication is rate-limited per hashed client address", async
   const room = new ClassroomRoom(state, {});
   const makeSocket = () => {
     const socket = {
-      attachment: { authenticated: false, role: "", code: "", rateKey: "auth-rate:20301137test" },
+      attachment: { authenticated: false, role: "", code: "", rateKey: "auth-rate:" + "a".repeat(64) },
       closed: false,
       closeCode: null,
       deserializeAttachment() { return this.attachment; },
