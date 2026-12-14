@@ -188,10 +188,79 @@ const pageTimings = [];
       await visit(route, 390, 844);
     }
 
+
+    // Exercise core interactive learning flows, not only page navigation.
+    await visit("alg.html", 1365, 900);
+    await page.locator("#tab-steps").click();
+    await page.locator("#step-card").waitFor();
+    assert.ok((await page.locator("#step-card").innerText()).trim().length > 10, "пошаговый алгоритм должен отображать содержимое");
+    await page.locator("#tab-scheme").click();
+    await page.locator('#flow [data-node="1"]').click();
+    await page.locator("#node-panel:not([hidden])").waitFor();
+    assert.ok((await page.locator("#np-body").innerText()).length > 30, "узел алгоритма должен открывать подробное описание");
+
+    await visit("tests.html", 1365, 900);
+    await page.locator('#test-list [data-test]').first().waitFor();
+    await page.locator('#test-list [data-test]').first().click();
+    await page.locator("#q-next").waitFor();
+    assert.ok((await page.locator(".q-text").innerText()).length > 10, "тест должен загружать первый вопрос");
+    await page.locator(".q-opt input").first().check();
+    await page.locator("#q-next").click();
+    await page.waitForFunction(() => {
+      const count = document.querySelector(".q-count");
+      return count && /2\\s/.test(count.textContent);
+    });
+    assert.ok((await page.locator(".q-text").innerText()).length > 10, "тест должен переходить к следующему вопрос");
+
+    await visit("scenarios.html", 1365, 900);
+    await page.locator('#scn-list [data-open]').first().waitFor();
+    await page.locator('#scn-list [data-open]').first().click();
+    await page.locator("#scn-title").waitFor();
+    await page.locator("#scn-choices [data-choice]").first().waitFor();
+    await page.locator("#scn-choices [data-choice]").first().click();
+    assert.ok((await page.locator("#scn-note").innerText()).length > 0 || (await page.locator("#scn-debrief").innerText()).length > 0,
+      "выбор в ситуации должен показывать обратную связь или разбор");
+
+    await visit("tools.html", 1365, 900);
+    await page.locator("#tq-start").click();
+    await page.waitForFunction(() => document.querySelector("#tq-status-text")?.textContent.length > 0);
+    assert.notEqual(await page.locator("#tq-clock").innerText(), "", "таймер жгута должен отображать время");
+    await page.locator("#tq-reset").click();
+    assert.equal((await page.locator("#tq-clock").innerText()).trim(), "00:00", "сброс таймера должен возвращать 00:00");
+    const checklist = page.locator("#checklist input[type=checkbox]").first();
+    if (await checklist.count()) {
+      await checklist.check();
+      assert.ok(await checklist.isChecked(), "пункт чек-листа должен отмечаться");
+      await checklist.uncheck();
+    }
+
+    await visit("method.html", 1365, 900);
+    await page.locator("#method-list a[data-art]").first().waitFor();
+    await page.locator("#method-search").fill("кровотечение");
+    await page.waitForFunction(() => document.querySelectorAll("#method-list a[data-art]").length > 0);
+    assert.ok((await page.locator("#method-content").innerText()).length > 30, "поиск по методичке должен показывать материал");
+
+    await visit("npa.html", 1365, 900);
+    await page.locator("#npa-content .article").first().waitFor();
+    await page.locator("#npa-search").fill("первая помощь");
+    await page.waitForFunction(() => document.querySelectorAll("#npa-content mark").length > 0);
+    assert.ok((await page.locator("#npa-content").innerText()).length > 30, "поиск по нормативным актам должен находить текст");
+
+    await visit("index.html", 1365, 900);
+    const languageSelect = page.locator("[data-lang-select]").first();
+    if (await languageSelect.count()) {
+      await languageSelect.selectOption("en");
+      await page.waitForFunction(() => document.documentElement.lang === "en");
+      await languageSelect.selectOption("zh");
+      await page.waitForFunction(() => document.documentElement.lang === "zh");
+      await languageSelect.selectOption("ru");
+      await page.waitForFunction(() => document.documentElement.lang === "ru");
+    }
+
     assert.deepEqual(failedRequests, [], "ресурсы не должны завершаться сетевой ошибкой");
     assert.deepEqual(failedResponses, [], "страницы не должны запрашивать отсутствующие локальные ресурсы");
     assert.deepEqual(errors, [], "страницы не должны выдавать ошибки JavaScript/console");
-    console.log("Browser smoke passed: all 16 public pages desktop/mobile, no horizontal page scroll, demo journal, live classroom, teams, attendance, team/individual tasks, 90-minute lesson, CSV download, protocol print scope and persistence.");
+    console.log("Browser smoke passed: all 16 public pages desktop/mobile plus algorithm, quiz, scenario, first-aid tools, manual/NPA search, language switching, teacher journal, live classroom, teams, attendance, tasks, lesson builder, CSV, print scope and persistence.");
     console.log("Browser timing summary: " + JSON.stringify(pageTimings));
     console.log("Screenshots and CSV saved to " + output);
   } finally {
