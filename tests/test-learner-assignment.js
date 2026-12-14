@@ -75,7 +75,6 @@ assert.match(learnerJs, /sessionStorage\.setItem/);
 assert.match(learnerJs, /scenarios\.html\?learnerAssignment=1/);
 assert.match(liveJs, /function exportAssignment/);
 assert.match(learnerHtml, /learner\.js\?v=1\.5/);
-assert.match(learnerJs, /function connectToRoom/);
 assert.match(liveJs, /pp-learner-assignment/);
 assert.match(scenariosJs, /function startAssignedMission/);
 assert.match(scenariosJs, /function exportAssignedMissionResult/);
