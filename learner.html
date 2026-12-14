@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self' https: wss:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <title>Кабинет курсанта — Первая помощь</title>
 <meta name="description" content="Получите учебное задание от преподавателя, пройдите назначенные ситуации и передайте обезличенный результат.">
@@ -35,6 +35,13 @@
 <div class="page-head"><div class="crumbs"><a href="index.html">Главная</a> / Кабинет курсанта</div><span class="pp-kicker">Учебная работа</span><h1>Кабинет курсанта</h1>
 <p class="lead">Откройте файл задания от преподавателя, укажите свой условный код и выполните назначенные учебные ситуации. После завершения скачайте один общий отчёт.</p></div>
 <div class="notice learner-boundary"><p><strong>Обмен без регистрации.</strong> Задание и результат передаются файлами JSON. Сайт не отправляет их на сервер и не синхронизирует устройства. Не указывайте ФИО, телефон, табельный номер и сведения о здоровье.</p></div>
+<section class="pp-section learner-card learner-network-card">
+<div class="learner-step"><span>00</span><div><h2>Подключиться к сетевому занятию</h2><p>Если преподаватель прислал код комнаты, подключитесь здесь. Задание придёт автоматически, файл загружать не потребуется.</p></div></div>
+<label class="pc-field learner-code-field" for="learner-network-api">Адрес сервера сетевого занятия<input id="learner-network-api" type="url" inputmode="url" placeholder="https://ваш-worker.workers.dev" autocomplete="url"></label>
+<label class="pc-field learner-code-field" for="learner-room-code">Код комнаты<input id="learner-room-code" maxlength="6" autocomplete="off" placeholder="Например, A7BC23"></label>
+<div class="learner-actions"><button class="btn secondary" type="button" id="learner-room-connect">Подключиться и получить задание</button><button class="btn ghost" type="button" id="learner-room-disconnect">Отключиться</button></div>
+<p id="learner-network-status" class="pp-hint" role="status" aria-live="polite">Сетевой режим доступен после настройки сервера преподавателем.</p>
+</section>
 <section class="pp-section learner-card">
 <div class="learner-step"><span>01</span><div><h2>Получить задание</h2><p>Выберите файл <code>.json</code>, который подготовил преподаватель в своём пульте управления.</p></div></div>
 <div class="learner-file-row"><label class="learner-file-label" for="learner-assignment-file">Файл задания<input id="learner-assignment-file" type="file" accept="application/json,.json"></label><button class="btn secondary" type="button" id="learner-load-demo" hidden>Загрузить пример</button></div>
@@ -49,5 +56,5 @@
 <section class="pp-section learner-help"><h2>Как передать результат</h2><ol><li>Пройдите все ситуации в открывшемся тренажёре.</li><li>На итоговом экране нажмите «Скачать общий отчёт для преподавателя».</li><li>Передайте скачанный JSON-файл преподавателю любым согласованным способом.</li><li>Преподаватель откроет страницу журнала, выберет занятие и импортирует отчёт. Код из файла поможет автоматически выбрать нужного участника.</li></ol><p class="pc-note">Результат показывает прохождение учебных ветвящихся ситуаций. Он не подтверждает практический навык и не заменяет оценку действий преподавателем.</p></section>
 </div></main>
 <footer class="site-footer"><div class="container"><p class="footer-note">Учебный материал. Не заменяет практическую подготовку и обучение под контролем преподавателя.</p></div></footer>
-<script src="js/settings.js?v=9.23"></script><script src="js/effects.js?v=9.23"></script><script src="js/common.js?v=9.23"></script><script src="js/ui.js?v=9.24"></script><script src="js/pwa.js?v=9.23"></script><script src="js/learner.js?v=1.0"></script>
+<script src="js/settings.js?v=9.23"></script><script src="js/effects.js?v=9.23"></script><script src="js/common.js?v=9.23"></script><script src="js/ui.js?v=9.24"></script><script src="js/pwa.js?v=9.23"></script><script src="js/classroom-network.js?v=1.0"></script><script src="js/learner.js?v=1.1"></script>
 </body></html>
