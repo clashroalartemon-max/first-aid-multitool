@@ -28,6 +28,17 @@
       if (session.students.some(function (student) { return student.code === previousCode; })) targetSelect.value = previousCode;
     }
     var html = `<div class="pc-analytics-summary"><article><span>Участников</span><strong>${report.students}</strong></article><article><span>Входной тест · среднее</span><strong>${report.preAverage == null ? "—" : report.preAverage + "%"}</strong><small>${report.preCount} из ${report.students} заполнено</small></article><article><span>Итоговый тест · среднее</span><strong>${report.postAverage == null ? "—" : report.postAverage + "%"}</strong><small>${report.postCount} из ${report.students} заполнено</small></article><article><span>Динамика группы</span><strong>${report.delta == null ? "—" : (report.delta > 0 ? "+" : "") + report.delta + " п.п."}</strong><small>по участникам с двумя результатами</small></article></div>`;
+    var practiceResults = [], practiceStudents = 0;
+    session.students.forEach(function (student) {
+      var items = student.scenarioResults || [];
+      if (items.length) practiceStudents += 1;
+      items.forEach(function (item) { practiceResults.push(item); });
+    });
+    var practiceAverage = practiceResults.length ? Math.round(practiceResults.reduce(function (sum, item) { return sum + item.percent; }, 0) / practiceResults.length) : null;
+    var practicePre = practiceResults.filter(function (item) { return item.stage === "pre"; }).length;
+    var practicePost = practiceResults.filter(function (item) { return item.stage === "post"; }).length;
+    var practiceTraining = practiceResults.filter(function (item) { return item.stage === "practice"; }).length;
+    html += '<section class="pc-group-practice" aria-labelledby="pc-group-practice-title"><h4 id="pc-group-practice-title">Практика по ситуационным задачам</h4><div class="pc-analytics-summary"><article><span>Импортировано ситуаций</span><strong>' + practiceResults.length + '</strong></article><article><span>Участников с результатами</span><strong>' + practiceStudents + ' / ' + report.students + '</strong></article><article><span>Средний результат</span><strong>' + (practiceAverage == null ? "—" : practiceAverage + "%") + '</strong></article><article><span>По этапам</span><strong>' + practicePre + ' / ' + practicePost + ' / ' + practiceTraining + '</strong><small>входная / итоговая / тренировка</small></article></div><p class="pc-note">Сводка учитывает только импортированные отчёты. Повторный импорт одного отчёта не увеличивает показатели.</p></section>';
     html += '<div class="pc-analytics-tools"><div><h4>Слабые темы группы</h4><p class="pc-note">Количество участников, которым по теме требуется повторение (оценка 0 или 1).</p><div class="pc-topic-bars">';
     report.topics.forEach(function (topic) {
       var pct = report.students ? Math.round(topic.weak / report.students * 100) : 0;
