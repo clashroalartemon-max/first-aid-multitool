@@ -219,11 +219,52 @@
     openScenario(state.mission.ids[0]);
   }
 
-  function recordIncidentEvent(text) {
+  function startCustomIncident(templateId) {
+    var saved;
+    try { saved = JSON.parse(localStorage.getItem("pp-teacher-incidents-v1") || "{}"); } catch (error) { return false; }
+    if (!saved || saved.version !== 1 || !Array.isArray(saved.templates)) return false;
+    var template = saved.templates.find(function (item) { return item && item.id === templateId; });
+    if (!template || !Array.isArray(template.casualties)) return false;
+    var ids = template.casualties.slice(0, 5).map(function (item) { return String(item && item.scenarioId || ""); })
+      .filter(function (id) { return state.items.some(function (scenario) { return scenario.id === id; }); });
+    if (ids.length < 2) return false;
+    var teamSize = Math.max(2, Math.min(8, Number(template.teamSize) || 4));
+    var roles = {};
+    ["coordinator", "emergency_contact", "access_guide", "recorder"].forEach(function (key) {
+      var value = String(template.roles && template.roles[key] || "");
+      roles[key] = /^\d+$/.test(value) && Number(value) <= teamSize ? value : "";
+    });
+    var resources = {};
+    ["communication", "first_aid_kit", "aed", "access"].forEach(function (key) {
+      var value = String(template.resources && template.resources[key] || "unknown");
+      resources[key] = ["unknown", "available", "unavailable"].indexOf(value) !== -1 ? value : "unknown";
+    });
+    var plannedEvents = Array.isArray(template.events) ? template.events.slice(0, 30).map(function (event, index) {
+      return { minute: Math.max(0, Math.min(240, Math.round(Number(event && event.minute) || 0))),
+        text: String(event && event.text || "").slice(0, 180), order: index };
+    }).filter(function (event) { return event.text.trim(); }).sort(function (a, b) {
+      return a.minute - b.minute || a.order - b.order;
+    }).map(function (event) { return { minute: event.minute, text: event.text }; }) : [];
+    state.mission = {
+      ids: ids, index: 0, results: [], startedAt: Date.now(), size: ids.length,
+      recordedFor: null, mode: state.missionMode, incident: true, custom: true,
+      customId: String(template.id), customTitle: String(template.title || "Учебное происшествие").slice(0, 120),
+      customBriefing: String(template.briefing || "").slice(0, 600), teamSize: teamSize,
+      teamRoles: roles, resources: resources, eventLog: [], plannedEvents: plannedEvents,
+      customEventTotal: plannedEvents.length
+    };
+    document.body.classList.toggle("mission-exam", state.mission.mode === "exam");
+    openScenario(ids[0]);
+    return true;
+  }
+
+  function recordIncidentEvent(text, plannedMinute) {
     var mission = state.mission;
     if (!mission || !mission.incident || !text) return;
     if (!mission.eventLog) mission.eventLog = [];
-    mission.eventLog.push({ text: String(text).slice(0, 180), timestamp: Date.now(), elapsedSeconds: Math.max(0, Math.round((Date.now() - mission.startedAt) / 1000)) });
+    var entry = { text: String(text).slice(0, 180), timestamp: Date.now(), elapsedSeconds: Math.max(0, Math.round((Date.now() - mission.startedAt) / 1000)) };
+    if (plannedMinute !== null && plannedMinute !== undefined) entry.plannedMinute = Math.max(0, Math.min(240, Number(plannedMinute) || 0));
+    mission.eventLog.push(entry);
     if (mission.eventLog.length > 100) mission.eventLog.shift();
   }
 
@@ -252,7 +293,7 @@
     ];
     var roleRows = roles.map(function (role) {
       var options = '<option value="">' + missionText("Не назначено", "Unassigned", "未分配") + '</option>';
-      for (var n = 1; n <= 4; n++) options += '<option value="' + n + '"' + (String(mission.teamRoles[role[0]] || "") === String(n) ? " selected" : "") + '>' + missionText("Участник ", "Team member ", "队员 ") + n + '</option>';
+      for (var n = 1; n <= (mission.teamSize || 4); n++) options += '<option value="' + n + '"' + (String(mission.teamRoles[role[0]] || "") === String(n) ? " selected" : "") + '>' + missionText("Участник ", "Team member ", "队员 ") + n + '</option>';
       return '<label class="incident-role-row"><span>' + missionText(role[1], role[2], role[3]) + '</span><select data-team-role="' + role[0] + '" aria-label="' + missionText(role[1], role[2], role[3]) + '">' + options + '</select></label>';
     }).join("");
     var resourceList = [
@@ -265,7 +306,8 @@
       var value = mission.resources[item[0]] || "unknown";
       return '<label class="incident-resource-row"><span>' + missionText(item[1], item[2], item[3]) + '</span><select data-team-resource="' + item[0] + '" aria-label="' + missionText(item[1], item[2], item[3]) + '"><option value="unknown"' + (value === "unknown" ? " selected" : "") + '>' + missionText("Не проверено", "Not checked", "未检查") + '</option><option value="available"' + (value === "available" ? " selected" : "") + '>' + missionText("Доступно", "Available", "可用") + '</option><option value="unavailable"' + (value === "unavailable" ? " selected" : "") + '>' + missionText("Недоступно", "Unavailable", "不可用") + '</option></select></label>';
     }).join("");
-    var finish = (!state.reported || pending.length) ? "" : '<button type="button" class="btn" data-incident-finish="1">' + missionText("Подвести итоги происшествия", "Complete incident report", "生成事件报告") + '</button>';
+    var hasPlannedEvents = mission.custom && mission.plannedEvents && mission.plannedEvents.length;
+    var finish = (!state.reported || pending.length || hasPlannedEvents) ? "" : '<button type="button" class="btn" data-incident-finish="1">' + missionText("Подвести итоги происшествия", "Complete incident report", "生成事件报告") + '</button>';
     var presets = [
       ["extra_member", "Прибыл дополнительный участник", "An additional team member arrived", "新增一名队员"],
       ["contact_ready", "Связь с экстренными службами установлена", "Contact with emergency services established", "已与紧急服务建立联系"],
@@ -273,9 +315,16 @@
       ["resource_prepared", "Учебный ресурс подготовлен к передаче", "Training resource prepared for handover", "训练资源已准备交接"]
     ];
     var eventButtons = presets.map(function (item) { return '<button type="button" class="btn secondary incident-event-btn" data-incident-event="' + item[0] + '">' + missionText(item[1], item[2], item[3]) + '</button>'; }).join("");
-    var eventRows = (mission.eventLog || []).slice().reverse().map(function (item) { return '<li><time>' + incidentElapsed(item.elapsedSeconds) + '</time><span>' + PP.escapeHtml(item.text) + '</span></li>'; }).join("");
-    var timeline = '<section class="incident-timeline"><div class="incident-timeline-head"><h3>' + missionText("Хронология происшествия", "Incident timeline", "事件时间线") + '</h3><span>' + (mission.eventLog || []).length + '</span></div><p>' + missionText("Фиксируйте организационные вводные по мере их появления. Записи не меняют состояние пострадавших и не оцениваются как медицинские решения.", "Record coordination updates as they occur. Entries do not change casualty states or score medical decisions.", "记录现场协调进展。记录不会改变伤者状态，也不作为医疗决策评分。") + '</p><div class="incident-event-presets">' + eventButtons + '</div><div class="incident-custom-event"><label for="incident-event-note">' + missionText("Своя вводная / заметка преподавателя", "Custom update / instructor note", "自定义情况 / 教师备注") + '</label><div><input id="incident-event-note" type="text" maxlength="180" data-incident-note placeholder="' + missionText("Кратко опишите событие", "Briefly describe the update", "简要描述事件") + '"><button type="button" class="btn" data-incident-event-custom="1">' + missionText("Добавить", "Add", "添加") + '</button></div></div><ol class="incident-event-list">' + (eventRows || '<li class="incident-event-empty">' + missionText("События пока не зафиксированы.", "No events recorded yet.", "尚无事件记录。") + '</li>') + '</ol></section>';
-    return '<section class="incident-board"><div class="incident-board-head"><strong>' + missionText("Обзор происшествия", "Incident overview", "事件概览") + '</strong><span>' + done + " / " + mission.ids.length + '</span></div><p>' + missionText("Выберите следующего пострадавшего. Порядок выбора не оценивается и не является медицинской сортировкой.", "Choose the next casualty to review. Selection order is not scored and is not medical triage.", "选择下一位伤者进行练习。选择顺序不计分，也不构成医疗检伤分类。") + '</p><div class="incident-coordination"><h3>' + missionText("Координация команды", "Team coordination", "团队协调") + '</h3><p>' + missionText("Распределите организационные роли и отметьте доступность ресурсов. Это учебная запись, она не оценивает медицинские приоритеты.", "Assign coordination roles and record resource availability. This is a training log, not an assessment of medical priorities.", "分配协调角色并记录资源可用性。这是训练记录，不评估医疗优先级。") + '</p><div class="incident-role-grid">' + roleRows + '</div><h4>' + missionText("Ресурсы и условия", "Resources and conditions", "资源与现场条件") + '</h4><div class="incident-resource-grid">' + resourceRows + '</div></div>' + timeline + '<div class="incident-case-list">' + buttons + '</div>' + finish + '</section>';
+    var eventRows = (mission.eventLog || []).slice().reverse().map(function (item) {
+      var planLabel = item.plannedMinute !== undefined ? ' <small>(' + missionText("план +", "planned +", "计划 +") + item.plannedMinute + ' ' + missionText("мин.", "min", "分钟") + ')</small>' : "";
+      return '<li><time>' + incidentElapsed(item.elapsedSeconds) + '</time><span>' + PP.escapeHtml(item.text) + planLabel + '</span></li>';
+    }).join("");
+    var customIntro = mission.custom ? '<div class="incident-custom-intro"><h3>' + PP.escapeHtml(mission.customTitle || "") + '</h3>' + (mission.customBriefing ? '<p>' + PP.escapeHtml(mission.customBriefing) + '</p>' : '') + '</div>' : "";
+    var nextPlanned = mission.custom && mission.plannedEvents && mission.plannedEvents.length ? mission.plannedEvents[0] : null;
+    var plannedPanel = nextPlanned ? '<div class="incident-planned-panel"><p>' + missionText("Следующая вводная готова к раскрытию преподавателем. Текст скрыт до нажатия.", "The next update is ready for the instructor to reveal. Its text stays hidden until selected.", "下一条情况已准备好，由教师决定何时揭示。点击前隐藏内容。") + '</p><button type="button" class="btn secondary" data-incident-reveal="1">' + missionText("Показать следующую вводную", "Reveal next update", "揭示下一条情况") + ' · +' + nextPlanned.minute + ' ' + missionText("мин.", "min", "分钟") + '</button><span>' + mission.plannedEvents.length + ' / ' + mission.customEventTotal + '</span></div>' : (mission.custom ? '<div class="incident-planned-panel">' + missionText("Все запланированные вводные раскрыты.", "All planned updates have been revealed.", "所有计划情况均已揭示。") + '</div>' : "");
+
+    var timeline = '<section class="incident-timeline"><div class="incident-timeline-head"><h3>' + missionText("Хронология происшествия", "Incident timeline", "事件时间线") + '</h3><span>' + (mission.eventLog || []).length + '</span></div><p>' + missionText("Фиксируйте организационные вводные по мере их появления. Записи не меняют состояние пострадавших и не оцениваются как медицинские решения.", "Record coordination updates as they occur. Entries do not change casualty states or score medical decisions.", "记录现场协调进展。记录不会改变伤者状态，也不作为医疗决策评分。") + '</p>' + plannedPanel + '<div class="incident-event-presets">' + eventButtons + '</div><div class="incident-custom-event"><label for="incident-event-note">' + missionText("Своя вводная / заметка преподавателя", "Custom update / instructor note", "自定义情况 / 教师备注") + '</label><div><input id="incident-event-note" type="text" maxlength="180" data-incident-note placeholder="' + missionText("Кратко опишите событие", "Briefly describe the update", "简要描述事件") + '"><button type="button" class="btn" data-incident-event-custom="1">' + missionText("Добавить", "Add", "添加") + '</button></div></div><ol class="incident-event-list">' + (eventRows || '<li class="incident-event-empty">' + missionText("События пока не зафиксированы.", "No events recorded yet.", "尚无事件记录。") + '</li>') + '</ol></section>';
+    return '<section class="incident-board">' + customIntro + '<div class="incident-board-head"><strong>' + (mission.custom ? PP.escapeHtml(mission.customTitle || "") : missionText("Обзор происшествия", "Incident overview", "事件概览")) + '</strong><span>' + done + " / " + mission.ids.length + '</span></div><p>' + missionText("Выберите следующего пострадавшего. Порядок выбора не оценивается и не является медицинской сортировкой.", "Choose the next casualty to review. Selection order is not scored and is not medical triage.", "选择下一位伤者进行练习。选择顺序不计分，也不构成医疗检伤分类。") + '</p><div class="incident-coordination"><h3>' + missionText("Координация команды", "Team coordination", "团队协调") + '</h3><p>' + missionText("Распределите организационные роли и отметьте доступность ресурсов. Это учебная запись, она не оценивает медицинские приоритеты.", "Assign coordination roles and record resource availability. This is a training log, not an assessment of medical priorities.", "分配协调角色并记录资源可用性。这是训练记录，不评估医疗优先级。") + '</p><div class="incident-role-grid">' + roleRows + '</div><h4>' + missionText("Ресурсы и условия", "Resources and conditions", "资源与现场条件") + '</h4><div class="incident-resource-grid">' + resourceRows + '</div></div>' + timeline + '<div class="incident-case-list">' + buttons + '</div>' + finish + '</section>';
   }
 
   function advanceMission() {
@@ -302,7 +351,7 @@
       var review = mission.mode === "exam" ? '<details class="mission-review"><summary>' + missionText("Разбор ответов", "Review answers", "答案复盘") + '</summary><ol>' + (r.decisions || []).map(function (d) { return '<li><strong class="' + (d.correct ? "ok" : "fail") + '">' + PP.escapeHtml(d.text) + '</strong><p>' + PP.escapeHtml(d.comment || "") + '</p>' + (d.source ? '<small>' + missionText("Источник: ", "Source: ", "来源：") + PP.escapeHtml(d.source) + '</small>' : "") + '</li>'; }).join("") + '</ol></details>' : "";
       return '<li class="mission-result-item"><div class="mission-result-row"><span class="mission-result-number">' + (i + 1) + '</span><span class="mission-result-title">' + PP.escapeHtml(r.title) + '</span><strong>' + score + '%</strong><span class="mission-result-detail">' + r.correct + '/' + r.total + '</span></div>' + review + '</li>';
     }).join("");
-    titleEl.textContent = missionText("Итоги учебной миссии", "Training mission results", "训练任务结果");
+    titleEl.textContent = mission.custom ? (mission.customTitle + " — " + missionText("итоги", "results", "结果")) : missionText("Итоги учебной миссии", "Training mission results", "训练任务结果");
     if (metaEl) metaEl.innerHTML = '<span class="mission-tag">' + missionText("Завершено", "Completed", "已完成") + '</span>';
     badgeEl.textContent = missionText("Миссия завершена", "Mission complete", "任务完成");
     stageEl.innerHTML = '<div class="mission-finish-mark" aria-hidden="true">✓</div><span class="badge" id="scn-badge">' + missionText("Миссия завершена", "Mission complete", "任务完成") + '</span>';
@@ -314,7 +363,10 @@
       var resourceNames = { communication: ["Средства связи", "Communication equipment", "通信设备"], first_aid_kit: ["Аптечка первой помощи", "First-aid kit", "急救包"], aed: ["АНД", "AED", "自动体外除颤器"], access: ["Доступ к месту", "Site access", "现场通道"] };
       var roleReport = Object.keys(roleNames).map(function (key) { var v = mission.teamRoles[key]; return '<li>' + missionText(roleNames[key][0], roleNames[key][1], roleNames[key][2]) + ': <strong>' + (v ? missionText("Участник ", "Team member ", "队员 ") + v : missionText("Не назначено", "Unassigned", "未分配")) + '</strong></li>'; }).join("");
       var resourceReport = Object.keys(resourceNames).map(function (key) { var v = mission.resources[key] || "unknown"; var labels = { unknown: ["Не проверено", "Not checked", "未检查"], available: ["Доступно", "Available", "可用"], unavailable: ["Недоступно", "Unavailable", "不可用"] }; return '<li>' + missionText(resourceNames[key][0], resourceNames[key][1], resourceNames[key][2]) + ': <strong>' + missionText(labels[v][0], labels[v][1], labels[v][2]) + '</strong></li>'; }).join("");
-      var eventReport = (mission.eventLog || []).map(function (item) { return '<li><time>' + incidentElapsed(item.elapsedSeconds) + '</time><span>' + PP.escapeHtml(item.text) + '</span></li>'; }).join("");
+      var eventReport = (mission.eventLog || []).map(function (item) {
+        var planLabel = item.plannedMinute !== undefined ? ' <small>(' + missionText("план +", "planned +", "计划 +") + item.plannedMinute + ' ' + missionText("мин.", "min", "分钟") + ')</small>' : "";
+        return '<li><time>' + incidentElapsed(item.elapsedSeconds) + '</time><span>' + PP.escapeHtml(item.text) + planLabel + '</span></li>';
+      }).join("");
       coordinationReport = '<section class="incident-report"><h3>' + missionText("Журнал координации", "Coordination log", "协调记录") + '</h3><div class="incident-report-grid"><div><h4>' + missionText("Роли", "Roles", "角色") + '</h4><ul>' + roleReport + '</ul></div><div><h4>' + missionText("Ресурсы и условия", "Resources and conditions", "资源与现场条件") + '</h4><ul>' + resourceReport + '</ul></div></div><h4>' + missionText("Хронология событий", "Event timeline", "事件时间线") + '</h4><ol class="incident-event-list">' + (eventReport || '<li>' + missionText("События не зафиксированы.", "No events recorded.", "尚无事件记录。") + '</li>') + '</ol></section>';
     }
     choicesEl.innerHTML = '<section class="mission-summary"><div class="mission-score"><strong>' + pct + '%</strong><span>' + correct + ' / ' + total + ' ' + missionText("верных решений", "correct decisions", "个正确决策") + '</span></div><div class="mission-stats"><span>' + missionText("Ситуаций", "Scenarios", "情景") + '<b>' + mission.results.length + '</b></span><span>' + missionText("Время", "Time", "用时") + '<b>' + fmtTime(elapsed) + '</b></span></div><ol class="mission-results">' + rows + '</ol>' + coordinationReport + '<div class="btn-row"><button class="btn" type="button" data-mission-retry="' + mission.size + '">' + missionText("Новая миссия", "New mission", "新任务") + '</button><button class="btn secondary" type="button" data-mission-back="1">' + missionText("К ситуациям", "Back to scenarios", "返回情景列表") + '</button></div></section>';
@@ -871,6 +923,14 @@
       state.mission.index = Number(incidentOpen.getAttribute("data-incident-open"));
       openScenario(state.mission.ids[state.mission.index]); return;
     }
+    var incidentReveal = e.target.closest("[data-incident-reveal]");
+    if (incidentReveal && state.mission && state.mission.custom && state.mission.plannedEvents && state.mission.plannedEvents.length) {
+      var plannedEvent = state.mission.plannedEvents.shift();
+      recordIncidentEvent(plannedEvent.text, plannedEvent.minute);
+      var plannedBoard = choicesEl.querySelector(".incident-board");
+      if (plannedBoard) plannedBoard.outerHTML = renderIncidentBoard();
+      return;
+    }
     var incidentEvent = e.target.closest("[data-incident-event]");
     if (incidentEvent && state.mission && state.mission.incident) {
       var eventKey = incidentEvent.getAttribute("data-incident-event");
@@ -995,7 +1055,16 @@
       });
       var preset = PP.query("topic");
       if (preset && state.topics[preset]) state.topic = preset;
-      renderList();
+      var customIncidentId = PP.query("customIncident");
+      if (!customIncidentId || !startCustomIncident(customIncidentId)) {
+        renderList();
+        if (customIncidentId) {
+          var missing = document.createElement("div");
+          missing.className = "notice";
+          missing.innerHTML = '<p>' + missionText("Шаблон не найден в локальном хранилище этого браузера. Откройте раздел преподавателя на том же устройстве или импортируйте JSON-копию.", "The template is not available in this browser storage. Open the teacher section on the same device or import its JSON copy.", "此浏览器中找不到该模板。请在同一设备上打开教师页面或导入 JSON 备份。") + '</p>';
+          listEl.insertBefore(missing, listEl.firstChild);
+        }
+      }
     })
     .catch(function (err) {
       PP.renderError(listEl, err);
