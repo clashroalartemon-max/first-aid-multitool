@@ -387,9 +387,32 @@
     window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
 
+  function saveLearnerHistory(mission) {
+    if (!mission || !mission.assigned || !mission.results || !mission.results.length) return;
+    var total = 0, correct = 0;
+    var results = mission.results.map(function (item) {
+      var itemTotal = Math.max(0, Number(item.total) || 0), itemCorrect = Math.max(0, Number(item.correct) || 0);
+      total += itemTotal; correct += itemCorrect;
+      return { scenarioId: String(item.id || "").slice(0, 48), title: String(item.title || "Ситуация").slice(0, 120),
+        correct: itemCorrect, total: itemTotal, percent: itemTotal ? Math.round(itemCorrect / itemTotal * 100) : 0 };
+    });
+    var record = { assignmentId: mission.assignmentId, title: String(mission.assignmentTitle || "Учебное задание").slice(0, 120),
+      studentCode: mission.studentCode, completedAt: Date.now(), elapsedSeconds: Math.max(0, Math.min(86400, Math.round((Date.now() - mission.startedAt) / 1000))),
+      percent: total ? Math.round(correct / total * 100) : 0, results: results };
+    try {
+      var history = JSON.parse(localStorage.getItem("pp-learner-history-v1") || "[]");
+      if (!Array.isArray(history)) history = [];
+      history.push(record);
+      localStorage.setItem("pp-learner-history-v1", JSON.stringify(history.slice(-30)));
+    } catch (error) {
+      /* История необязательна: её недоступность не должна мешать просмотру или экспорту отчёта. */
+    }
+  }
+
   function renderMissionSummary() {
     var mission = state.mission;
     if (!mission) return;
+    saveLearnerHistory(mission);
     var total = 0, correct = 0;
     mission.results.forEach(function (r) { total += r.total; correct += r.correct; });
     var pct = total ? Math.round(correct / total * 100) : 0;
