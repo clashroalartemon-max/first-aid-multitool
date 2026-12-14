@@ -56,7 +56,7 @@
   startButton.addEventListener("click", function () {
     if (!assignment) { say("Сначала загрузите файл задания.", true); return; }
     var code = String(codeInput.value || "").trim();
-    if (!/^[\\p{L}\\p{N}._-]{1,24}$/u.test(code)) { say("Введите условный код: до 24 букв, цифр, точки, дефиса или подчёркивания.", true); codeInput.focus(); return; }
+    if (!/^[\p{L}\p{N}._-]{1,24}$/u.test(code)) { say("Введите условный код: до 24 букв, цифр, точки, дефиса или подчёркивания.", true); codeInput.focus(); return; }
     var selectedMode = document.querySelector('input[name="learner-mode"]:checked');
     var payload = Object.assign({}, assignment, { mode: selectedMode ? selectedMode.value : assignment.mode });
     try {
