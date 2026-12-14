@@ -81,7 +81,7 @@ assert.ok(sitemapUrls.length >= 5, "sitemap должен содержать ос
 for (const url of sitemapUrls) {
   assert.ok(url.startsWith("https://"), "адреса sitemap должны быть абсолютными");
   const pathname = new URL(url).pathname.replace("/first-aid-multitool/", "");
-  localTarget(pathname || "index.html", root, "sitemap.xml");
+  localTarget(pathname || "index.html", sitemapPath, "sitemap.xml");
 }
 
 const manifestPath = path.join(root, "manifest.webmanifest");
