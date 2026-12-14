@@ -70,17 +70,17 @@ for (const entry of precache) localTarget(entry, swPath, "sw.js CORE");
 const robotsPath = path.join(root, "robots.txt");
 assert.ok(fs.existsSync(robotsPath), "robots.txt должен существовать");
 const robots = fs.readFileSync(robotsPath, "utf8");
-assert.match(robots, /Sitemap:\\s+https:\\/\\//i, "robots.txt должен указывать абсолютный sitemap");
+assert.ok(robots.includes("Sitemap: https://"), "robots.txt должен указывать абсолютный sitemap");
 
 const sitemapPath = path.join(root, "sitemap.xml");
 assert.ok(fs.existsSync(sitemapPath), "sitemap.xml должен существовать");
 const sitemap = fs.readFileSync(sitemapPath, "utf8");
-assert.match(sitemap, /<urlset[\\s>]/, "sitemap.xml должен содержать urlset");
-const sitemapUrls = Array.from(sitemap.matchAll(/<loc>(.*?)<\\/loc>/g), item => item[1]);
+assert.ok(sitemap.includes("<urlset"), "sitemap.xml должен содержать urlset");
+const sitemapUrls = sitemap.split("<loc>").slice(1).map(item => item.split("</loc>")[0]);
 assert.ok(sitemapUrls.length >= 5, "sitemap должен содержать основные публичные страницы");
 for (const url of sitemapUrls) {
-  assert.match(url, /^https:\\/\\//, "адреса sitemap должны быть абсолютными");
-  const pathname = new URL(url).pathname.replace(/^\\/first-aid-multitool\\/?/, "");
+  assert.ok(url.startsWith("https://"), "адреса sitemap должны быть абсолютными");
+  const pathname = new URL(url).pathname.replace("/first-aid-multitool/", "");
   localTarget(pathname || "index.html", root, "sitemap.xml");
 }
 
