@@ -40,6 +40,9 @@ const pageTimings = [];
     if (response.url().startsWith(base) && response.status() >= 400) {
       failedResponses.push(response.status() + " " + response.url());
     }
+    if (response.url().includes("/js/i18n-zh.js")) {
+      localeResponses.push({ status: response.status(), url: response.url() });
+    }
   });
 
   async function visit(name, width, height) {
@@ -268,7 +271,13 @@ const pageTimings = [];
       assert.doesNotMatch(englishChrome.join(" "), /[А-Яа-яЁё]{3,}/, "в английской шапке и навигации не должно оставаться русских фрагментов");
 
       await languageSelect.selectOption("zh");
-      await page.waitForFunction(() => document.documentElement.lang === "zh");
+      await page.waitForFunction(() => document.documentElement.lang === "zh"
+        && window.PP_I18N_ZH
+        && window.PP_I18N_ZH["Главная"] === "首页"
+        && document.querySelector(".topbar .nav")?.innerText.includes("首页"),
+      null, { timeout: 15000 });
+      assert.ok(localeResponses.some(item => item.status === 200 && item.url.includes("v=9.24")),
+        "китайский словарь должен загружаться с новой версией кеша (HTTP 200)");
       const chineseChrome = await page.locator(".topbar .brand-text, .topbar .nav").allInnerTexts();
       assert.ok(chineseChrome.length > 0, "китайская локализация шапки должна быть доступна");
       assert.doesNotMatch(chineseChrome.join(" "), /[А-Яа-яЁё]{3,}/, "в китайской шапке и навигации не должно оставаться русских фрагментов");
