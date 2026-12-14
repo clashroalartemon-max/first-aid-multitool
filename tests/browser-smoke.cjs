@@ -208,7 +208,7 @@ const pageTimings = [];
     await page.locator("#q-next").click();
     await page.waitForFunction(() => {
       const count = document.querySelector(".q-count");
-      return count && /2\\s/.test(count.textContent);
+      return count && /2\s/.test(count.textContent);
     });
     assert.ok((await page.locator(".q-text").innerText()).length > 10, "тест должен переходить к следующему вопрос");
 
