@@ -41,6 +41,12 @@ const files = walk(root);
 const htmlFiles = files.filter(file => file.endsWith(".html"));
 for (const file of htmlFiles) {
   const source = fs.readFileSync(file, "utf8");
+  if (!file.includes(path.sep + "archive" + path.sep)) {
+    assert.match(source, /<link rel="canonical" href="https:\/\//i, path.relative(root, file) + ": canonical URL missing");
+    assert.match(source, /<meta property="og:title" content="/i, path.relative(root, file) + ": Open Graph title missing");
+    assert.match(source, /<meta property="og:description" content="/i, path.relative(root, file) + ": Open Graph description missing");
+    assert.match(source, /<meta name="twitter:card" content="summary">/i, path.relative(root, file) + ": Twitter card metadata missing");
+  }
   const attr = /\b(?:src|href|action|poster)\s*=\s*(["'])(.*?)\1/gi;
   let match;
   while ((match = attr.exec(source))) localTarget(match[2], file, path.relative(root, file));
