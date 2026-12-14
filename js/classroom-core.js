@@ -56,7 +56,7 @@
     var studentCode = data.studentCode == null ? "" : text(data.studentCode, 24);
     if ((data.assignmentId != null && !/^[a-z0-9_-]{1,64}$/i.test(assignmentId)) ||
         (data.assignmentTitle != null && (!assignmentTitle || data.assignmentTitle.length > 120)) ||
-        (data.studentCode != null && !/^[\\p{L}\\p{N}._-]{1,24}$/u.test(studentCode)) ||
+        (data.studentCode != null && !/^[\p{L}\p{N}._-]{1,24}$/u.test(studentCode)) ||
         (!!assignmentId !== !!studentCode)) throw new Error("В файле неверные данные учебного задания или код курсанта.");
     return { scenarioId: data.scenarioId, title: data.title.trim(), level: data.level, chain: data.chain, correct: data.correct, total: data.total, percent: Math.round(data.correct / data.total * 100), timed: data.timed, elapsedSeconds: data.elapsedSeconds, completedAt: data.completedAt, decisions: decisions, assignmentId: assignmentId, assignmentTitle: assignmentTitle, studentCode: studentCode };
   }
@@ -68,7 +68,7 @@
         Object.keys(data).some(function (key) { return ["kind", "version", "assignmentId", "assignmentTitle", "studentCode", "startedAt", "completedAt", "elapsedSeconds", "results"].indexOf(key) === -1; }) ||
         typeof data.assignmentId !== "string" || !/^[a-z0-9_-]{1,64}$/i.test(data.assignmentId) ||
         typeof data.assignmentTitle !== "string" || !data.assignmentTitle.trim() || data.assignmentTitle.length > 120 ||
-        typeof data.studentCode !== "string" || !/^[\\p{L}\\p{N}._-]{1,24}$/u.test(data.studentCode) ||
+        typeof data.studentCode !== "string" || !/^[\p{L}\p{N}._-]{1,24}$/u.test(data.studentCode) ||
         !Number.isSafeInteger(data.startedAt) || data.startedAt < 1 || !Number.isSafeInteger(data.completedAt) || data.completedAt < data.startedAt ||
         !Number.isInteger(data.elapsedSeconds) || data.elapsedSeconds < 0 || data.elapsedSeconds > 86400 ||
         !Array.isArray(data.results) || data.results.length < 1 || data.results.length > 5) throw new Error("Неверный формат отчёта учебной миссии.");
