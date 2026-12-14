@@ -111,6 +111,9 @@
   }
 
   function stagesWord(n) {
+    var lang = window.PP && PP.getLang ? PP.getLang() : "ru";
+    if (lang === "zh") return "阶段";
+    if (lang === "en") return n === 1 ? "stage" : "stages";
     var tail = n % 100;
     if (tail >= 11 && tail <= 14) return "этапов";
     tail = n % 10;
@@ -185,7 +188,7 @@
       "<h3>" + PP.escapeHtml(s.title) + "</h3>" +
       '<p class="scn-desc">' + PP.escapeHtml(s.description || "") + "</p>" +
       '<button class="btn" type="button" data-open="' + PP.escapeHtml(s.id) + '">' +
-      (s.steps && s.steps.length ? "Пройти цепочку" : "Разобрать") + "</button>" +
+      (s.steps && s.steps.length ? missionText("Пройти цепочку", "Play sequence", "开始情景链") : missionText("Разобрать", "Review", "开始分析")) + "</button>" +
       "</div></article>"
     );
   }
