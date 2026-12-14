@@ -225,7 +225,7 @@
       '<section class="pcl-panel"><div class="pcl-panel-heading"><h4>Участники, команды и роли</h4><small>Распределение сохраняется в локальном отчёте</small></div>' + renderParticipants(run) + '<h5 class="pcl-team-summary-title">Состав команд</h5>' + renderTeamSummary(run) + '</section>' +
       renderTeamProgress(run) + renderTaskAssignments(run) +
       '<section class="pcl-panel"><div class="pcl-panel-heading"><h4>Хронология ведущего</h4><small>' + run.events.length + ' записей</small></div><form class="pcl-event-form"><label class="pc-field">Добавить заметку ведущего<input name="event" maxlength="180" placeholder="Краткая организационная запись"></label><button class="btn secondary" type="submit">Добавить в хронологию</button></form>' + renderEvents(run) + '</section>' +
-      '<section class="pcl-panel pcl-report"><div class="pcl-panel-heading"><h4>Итог занятия</h4><small>Обновляется автоматически</small></div><p>Продолжительность: <strong>' + summary.duration + '</strong>. Присутствовали: <strong>' + summary.present + ' из ' + summary.participants + '</strong>. Выполнили задание: <strong>' + summary.tasksDone + '</strong>. Завершено этапов: <strong>' + summary.stagesDone + ' из ' + summary.stagesTotal + '</strong>.</p><div class="pcl-actions"><button type="button" class="btn secondary" data-report="json">Экспорт отчёта JSON</button><button type="button" class="btn ghost" data-report="print">Печать / PDF</button>' + templateLink + '</div></section>';
+      '<section class="pcl-panel pcl-report"><div class="pcl-panel-heading"><h4>Итог занятия</h4><small>Обновляется автоматически</small></div><p>Продолжительность: <strong>' + summary.duration + '</strong>. Присутствовали: <strong>' + summary.present + ' из ' + summary.participants + '</strong>. Выполнили задание: <strong>' + summary.tasksDone + '</strong>. Завершено этапов: <strong>' + summary.stagesDone + ' из ' + summary.stagesTotal + '</strong>.</p><div class="pcl-actions"><button type="button" class="btn secondary" data-report="json">Экспорт отчёта JSON</button><button type="button" class="btn secondary" data-report="csv">Скачать таблицу CSV</button><button type="button" class="btn ghost" data-report="print">Печать / PDF</button>' + templateLink + '</div></section>';
   }
   function render() {
     if (!app || !core || !app.isEnabled()) {
@@ -331,6 +331,31 @@
     var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" }));
     var link = document.createElement("a"); link.href = url; link.download = name; link.hidden = true;
     document.body.appendChild(link); link.click(); link.remove(); window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+  function exportCsvReport() {
+    var run = currentRun(); if (!run) return;
+    var exporter = window.PP_CLASSROOM_EXPORT;
+    if (!exporter || typeof exporter.buildCsv !== "function") { say("Модуль экспорта CSV не загрузился.", true); return; }
+    var summary = report(run);
+    var headers = ["Дата", "Группа", "Занятие", "Код участника", "Команда", "Учебная роль", "Присутствие", "Статус задания", "Задание команды", "Индивидуальное поручение", "Участников в команде", "Присутствуют в команде", "Отмечено выполнено", "Посещаемость команды, %", "Отметки выполнения команды, %"];
+    var attendanceLabels = { unmarked: "Не отмечено", present: "Присутствует", late: "Опоздал(а)", absent: "Отсутствует" };
+    var taskLabels = { not_started: "Не начато", working: "В работе", done: "Выполнено" };
+    var rows = run.participants.map(function (person) {
+      var team = Number(person.team) || 0;
+      var progress = team ? summary.teamProgress.find(function (item) { return item.number === team; }) : null;
+      return [run.date, run.groupLabel, run.title, person.code, team ? "Команда " + team : "Без команды",
+        roleLabel(person.role), attendanceLabels[person.attendance] || "Не отмечено",
+        taskLabels[person.taskStatus] || "Не начато",
+        team && run.teamTasks ? run.teamTasks[String(team)] || "" : "",
+        run.individualTasks ? run.individualTasks[person.code] || "" : "",
+        progress ? progress.total : 0, progress ? progress.present : 0, progress ? progress.done : 0,
+        progress ? progress.attendancePercent : 0, progress ? progress.taskPercent : 0];
+    });
+    var csv = exporter.buildCsv(headers, rows);
+    var url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    var link = document.createElement("a"); link.href = url; link.download = "otchet-zanyatiya-" + run.date + ".csv"; link.hidden = true;
+    document.body.appendChild(link); link.click(); link.remove(); window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    say("Таблица занятия экспортирована в CSV. В файле используются только условные коды участников.");
   }
   function exportReport() {
     var run = currentRun(); if (!run) return;
@@ -581,6 +606,7 @@
     if (button.hasAttribute("data-stage")) stageAction(button.getAttribute("data-stage"), button.getAttribute("data-stage-action"));
     if (button.hasAttribute("data-open-run")) { activeRunId = button.getAttribute("data-open-run"); render(); }
     if (button.getAttribute("data-report") === "json") exportReport();
+    if (button.getAttribute("data-report") === "csv") exportCsvReport();
     if (button.getAttribute("data-report") === "print") printReport();
     if (button.getAttribute("data-report") === "assignment") exportAssignment();
   });

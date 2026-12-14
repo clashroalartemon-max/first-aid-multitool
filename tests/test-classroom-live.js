@@ -1,11 +1,17 @@
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const vm = require("node:vm");
 const html = fs.readFileSync("teachers.html", "utf8");
 const live = fs.readFileSync("js/classroom-live.js", "utf8");
 const classroom = fs.readFileSync("js/classroom.js", "utf8");
 const css = fs.readFileSync("css/classroom.css", "utf8");
 const sw = fs.readFileSync("sw.js", "utf8");
+const exportJs = fs.readFileSync("js/classroom-export.js", "utf8");
+const exportContext = { window: {}, globalThis: {} };
+vm.runInNewContext(exportJs, exportContext);
+const csvExporter = exportContext.window.PP_CLASSROOM_EXPORT;
+const csvSample = csvExporter.buildCsv(["Код", "Задание"], [["К-01", "=HYPERLINK(\"https://example.test\";\"open\")"], ["К-02", "line1\nline2; \"quoted\""], ["К-03", null]]);
 
 for (const id of [
   "pc-live-control", "pc-live-title", "pc-live-disabled", "pc-live-workspace",
@@ -13,7 +19,7 @@ for (const id of [
   "pc-live-run", "pc-live-status", "pc-live-print"
 ]) assert.match(html, new RegExp('id="' + id + '"'), "missing live control element " + id);
 
-assert.match(html, /classroom-live\.js\?v=1\.4/);
+assert.match(html, /classroom-live\.js\?v=1\.5/);
 assert.match(html, /classroom-teams\.js\?v=1\.0/);
 assert.match(html, /classroom\.js\?v=1\.6/);
 assert.match(classroom, /window\.PP_CLASSROOM_APP = root\.PP_CLASSROOM_APP/);
@@ -57,6 +63,19 @@ assert.match(live, /function closeNetworkRoom/);
 assert.match(live, /data-network-close/);
 assert.match(html, /pcl-network-api/);
 assert.match(html, /classroom-network\.js\?v=1\.0/);
+assert.match(html, /classroom-export\.js\?v=1\.0/);
+assert.match(html, /classroom-live\.js\?v=1\.5/);
+assert.match(live, /function exportCsvReport/);
+assert.match(live, /data-report="csv"/);
+assert.match(live, /text\/csv;charset=utf-8/);
+assert.match(live, /PP_CLASSROOM_EXPORT/);
+assert.match(sw, /"\.\/js\/classroom-export\.js"/);
+assert.match(sw, /pp-v9\.66/);
+assert.ok(csvSample.startsWith("\uFEFF"));
+assert.ok(csvSample.includes("\"'=HYPERLINK(\"\"https://example.test\"\";\"\"open\"\")\""));
+assert.ok(csvSample.includes("\"line1 line2; \"\"quoted\"\"\""));
+assert.ok(csvSample.includes("\"К-03\";\"\""));
+assert.throws(() => csvExporter.buildCsv("Код", []), /заголовки/);
 assert.match(sw, /"\.\/js\/classroom-network\.js"/);
 assert.match(live, /function printReport/);
 assert.match(live, /function log\(run, text, code\)/);
@@ -81,7 +100,7 @@ assert.match(css, /\.learner-task-info/);
 assert.match(css, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
 assert.match(css, /\.pcl-stage-list/);
 assert.match(css, /print-live-classroom/);
-assert.match(sw, /pp-v9\.65/);
+assert.match(sw, /pp-v9\.66/);
 assert.match(sw, /"\.\/js\/classroom-teams\.js"/);
 assert.match(sw, /"\.\/js\/classroom-live\.js"/);
-console.log("Live classroom control tests passed: journal integration, roster attendance, teams and roles, stages, timer, timeline, template launch, JSON/print report, local consent cleanup and offline cache.");
+console.log("Live classroom control tests passed: journal integration, roster attendance, teams and roles, JSON/CSV/print exports, CSV formula-injection and escaping safeguards, stages, timer, timeline, local consent cleanup and offline cache.");
