@@ -32,7 +32,7 @@ assert.match(analytics, /function sessionHistory\(student, currentSession\)/);
 assert.match(analytics, /История обучения/);
 assert.match(analytics, /history\.forEach/);
 assert.match(analytics, /item\.group === currentSession\.group/);
-assert.match(html, /classroom-analytics\.js\\?v=1\\.4/);
+assert.match(html, /classroom-analytics\.js\?v=1\.4/);
 assert.match(html, /class="tp-plan-list"/);
 assert.equal((html.match(/class="tp-plan-list"/g) || []).length, 2);
 assert.match(html, /id="tp-protocol"/);
