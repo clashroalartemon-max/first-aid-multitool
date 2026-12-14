@@ -5,15 +5,19 @@
   var preview = document.getElementById("learner-assignment-preview");
   var startButton = document.getElementById("learner-start");
   var status = document.getElementById("learner-status");
-  var assignment = null, STORAGE_KEY = "pp-learner-assignment-v1";
+  var historyList = document.getElementById("learner-history-list");
+  var historyClear = document.getElementById("learner-history-clear");
+  var assignment = null, STORAGE_KEY = "pp-learner-assignment-v1", scenarioCatalog = Object.create(null);
   function say(message, error) { status.textContent = message; status.setAttribute("data-state", error ? "error" : "ok"); }
   function escapeHtml(value) { return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
   function validAssignment(data) {
-    var keys = ["kind", "version", "assignmentId", "title", "briefing", "scenarioIds", "mode", "createdAt"];
+    var keys = ["kind", "version", "assignmentId", "lessonId", "groupLabel", "title", "briefing", "scenarioIds", "mode", "createdAt"];
     if (!data || typeof data !== "object" || Array.isArray(data) ||
         Object.keys(data).some(function (key) { return keys.indexOf(key) === -1; }) ||
         data.kind !== "pp-learner-assignment" || data.version !== 1 ||
         typeof data.assignmentId !== "string" || !/^[a-z0-9_-]{1,64}$/i.test(data.assignmentId) ||
+        (data.lessonId != null && (typeof data.lessonId !== "string" || !/^[a-z0-9-]{1,48}$/i.test(data.lessonId))) ||
+        (data.groupLabel != null && (typeof data.groupLabel !== "string" || data.groupLabel.length > 60)) ||
         typeof data.title !== "string" || !data.title.trim() || data.title.length > 120 ||
         typeof data.briefing !== "string" || data.briefing.length > 600 ||
         !Array.isArray(data.scenarioIds) || data.scenarioIds.length < 2 || data.scenarioIds.length > 5 ||
@@ -21,12 +25,60 @@
         data.scenarioIds.some(function (id, index) { return data.scenarioIds.indexOf(id) !== index; }) ||
         (data.mode !== "practice" && data.mode !== "exam") ||
         !Number.isSafeInteger(data.createdAt) || data.createdAt < 1) throw new Error("Файл задания повреждён или имеет неподдерживаемый формат.");
-    return { kind: data.kind, version: 1, assignmentId: data.assignmentId, title: data.title.trim(), briefing: data.briefing, scenarioIds: data.scenarioIds.slice(), mode: data.mode, createdAt: data.createdAt };
+    return { kind: data.kind, version: 1, assignmentId: data.assignmentId, lessonId: data.lessonId || "", groupLabel: String(data.groupLabel || "").trim(), title: data.title.trim(), briefing: data.briefing, scenarioIds: data.scenarioIds.slice(), mode: data.mode, createdAt: data.createdAt };
+  }
+  function scenarioName(id) { return scenarioCatalog[id] || ("Ситуация " + id); }
+  function loadScenarioCatalog() {
+    if (!window.fetch) return Promise.resolve();
+    return fetch("scenarios/index.json", { cache: "no-cache" }).then(function (response) {
+      if (!response.ok) throw new Error("Каталог ситуаций недоступен.");
+      return response.json();
+    }).then(function (data) {
+      var items = Array.isArray(data) ? data : data && data.items;
+      if (!Array.isArray(items)) throw new Error("Некорректный каталог ситуаций.");
+      items.forEach(function (item) { if (item && typeof item.id === "string" && typeof item.title === "string") scenarioCatalog[item.id] = item.title; });
+      if (assignment) render();
+    }).catch(function () {});
+  }
+  function readHistory() {
+    try {
+      var items = JSON.parse(localStorage.getItem("pp-learner-history-v1") || "[]");
+      if (!Array.isArray(items)) return [];
+      return items.filter(function (item) {
+        return item && typeof item.assignmentId === "string" && typeof item.studentCode === "string" &&
+          /^[\p{L}\p{N}._-]{1,24}$/u.test(item.studentCode) && typeof item.title === "string" &&
+          Number.isSafeInteger(item.completedAt) && item.completedAt > 0 && Array.isArray(item.results) &&
+          item.results.length >= 1 && item.results.length <= 5 && item.results.every(function (result) {
+            return result && typeof result.title === "string" && Number.isFinite(result.percent) &&
+              result.percent >= 0 && result.percent <= 100 && Number.isSafeInteger(result.correct) && Number.isSafeInteger(result.total) && result.correct >= 0 && result.total >= result.correct;
+          });
+      }).slice(-30);
+    } catch (error) { return []; }
+  }
+  function renderHistory() {
+    if (!historyList) return;
+    var code = String(codeInput.value || "").trim().toLocaleLowerCase();
+    if (!code) { historyList.innerHTML = '<p class="pc-note">Введите условный код выше, чтобы посмотреть сохранённые результаты.</p>'; return; }
+    var items = readHistory().filter(function (item) { return item.studentCode.toLocaleLowerCase() === code; })
+      .sort(function (a, b) { return b.completedAt - a.completedAt; });
+    if (!items.length) { historyList.innerHTML = '<p class="pc-note">Для этого кода пока нет сохранённых завершённых заданий на этом устройстве.</p>'; return; }
+    historyList.innerHTML = items.map(function (item) {
+      var totalCorrect = item.results.reduce(function (sum, result) { return sum + (Number(result.correct) || 0); }, 0);
+      var totalQuestions = item.results.reduce(function (sum, result) { return sum + (Number(result.total) || 0); }, 0);
+      var weak = item.results.filter(function (result) { return result.percent < 70; });
+      var date = new Date(item.completedAt).toLocaleDateString("ru-RU");
+      return '<article class="learner-history-entry"><div class="learner-history-entry-head"><strong>' + escapeHtml(item.title) + '</strong><span>' + date + '</span></div>' +
+        '<p><b>' + item.percent + '%</b> общий результат · ' + item.results.length + ' ситуаций · ' + totalCorrect + '/' + totalQuestions + ' верных решений</p>' +
+        '<ul>' + item.results.map(function (result) { return '<li>' + escapeHtml(result.title) + ' — ' + result.percent + '%</li>'; }).join("") + '</ul>' +
+        (weak.length ? '<p class="learner-history-review"><strong>Стоит повторить:</strong> ' + weak.map(function (result) { return escapeHtml(result.title); }).join(", ") + '</p>' : '<p class="learner-history-good">По результатам этой серии нет ситуаций ниже 70%. Продолжайте практику.</p>') +
+        '</article>';
+    }).join("");
   }
   function render() {
     if (!assignment) { preview.innerHTML = "<strong>Задание ещё не загружено</strong><p>После выбора файла здесь появится название и список назначенных ситуаций.</p>"; startButton.disabled = true; return; }
     preview.innerHTML = "<strong>" + escapeHtml(assignment.title) + "</strong>" + (assignment.briefing ? "<p>" + escapeHtml(assignment.briefing) + "</p>" : "") +
       "<p>" + assignment.scenarioIds.length + " ситуаций · режим по умолчанию: " + (assignment.mode === "exam" ? "экзамен" : "тренировка") + "</p>" +
+      "<ol class=\"learner-scenario-list\">" + assignment.scenarioIds.map(function (id) { return "<li>" + escapeHtml(scenarioName(id)) + "</li>"; }).join("") + "</ol>" +
       "<small>Код задания: " + escapeHtml(assignment.assignmentId.slice(0, 12)) + "…</small>";
     startButton.disabled = false;
   }
@@ -52,5 +104,13 @@
     assignment = null; codeInput.value = ""; try { sessionStorage.removeItem(STORAGE_KEY); sessionStorage.removeItem("pp-learner-code-v1"); } catch (error) {}
     render(); say("Загруженное задание и код очищены.");
   });
+  codeInput.addEventListener("input", renderHistory);
+  if (historyClear) historyClear.addEventListener("click", function () {
+    if (!window.confirm("Удалить всю локальную историю заданий из этого браузера?")) return;
+    try { localStorage.removeItem("pp-learner-history-v1"); renderHistory(); say("Локальная история удалена."); }
+    catch (error) { say("Не удалось очистить историю в этом браузере.", true); }
+  });
   render();
+  renderHistory();
+  loadScenarioCatalog();
 })();

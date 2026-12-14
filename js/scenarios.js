@@ -228,6 +228,8 @@
     var ids = assignment && Array.isArray(assignment.scenarioIds) ? assignment.scenarioIds : [];
     if (!assignment || assignment.kind !== "pp-learner-assignment" || assignment.version !== 1 ||
         typeof assignment.assignmentId !== "string" || !/^[a-z0-9_-]{1,64}$/i.test(assignment.assignmentId) ||
+        (assignment.lessonId != null && (typeof assignment.lessonId !== "string" || !/^[a-z0-9-]{1,48}$/i.test(assignment.lessonId))) ||
+        (assignment.groupLabel != null && (typeof assignment.groupLabel !== "string" || assignment.groupLabel.length > 60)) ||
         typeof assignment.title !== "string" || !assignment.title.trim() || assignment.title.length > 120 ||
         !/^[\p{L}\p{N}._-]{1,24}$/u.test(code) || ids.length < 2 || ids.length > 5 ||
         ids.some(function (id) { return typeof id !== "string" || !/^[a-z0-9_-]{1,48}$/i.test(id) || !state.items.some(function (item) { return item.id === id; }); } ) ||
@@ -236,6 +238,7 @@
       ids: ids.slice(), index: 0, results: [], startedAt: Date.now(), size: ids.length,
       recordedFor: null, mode: assignment.mode === "exam" ? "exam" : "practice", assigned: true,
       assignmentId: assignment.assignmentId, assignmentTitle: assignment.title.trim(),
+      lessonId: assignment.lessonId || "", groupLabel: String(assignment.groupLabel || "").trim(),
       studentCode: code, customTitle: assignment.title.trim(), customBriefing: String(assignment.briefing || "").slice(0, 600)
     };
     document.body.classList.toggle("mission-exam", state.mission.mode === "exam");
@@ -368,7 +371,8 @@
     if (!mission || !mission.assigned || !mission.results.length) return;
     var completedAt = Date.now();
     var payload = {
-      kind: "pp-scenario-mission-result", version: 1, assignmentId: mission.assignmentId,
+      kind: "pp-scenario-mission-result", version: 1, reportId: "r-" + mission.startedAt.toString(36), assignmentId: mission.assignmentId,
+      lessonId: mission.lessonId || "", groupLabel: mission.groupLabel || "",
       assignmentTitle: mission.assignmentTitle, studentCode: mission.studentCode,
       startedAt: mission.startedAt, completedAt: completedAt,
       elapsedSeconds: Math.max(0, Math.min(86400, Math.round((completedAt - mission.startedAt) / 1000))),
@@ -387,9 +391,32 @@
     window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
 
+  function saveLearnerHistory(mission) {
+    if (!mission || !mission.assigned || !mission.results || !mission.results.length) return;
+    var total = 0, correct = 0;
+    var results = mission.results.map(function (item) {
+      var itemTotal = Math.max(0, Number(item.total) || 0), itemCorrect = Math.max(0, Number(item.correct) || 0);
+      total += itemTotal; correct += itemCorrect;
+      return { scenarioId: String(item.id || "").slice(0, 48), title: String(item.title || "Ситуация").slice(0, 120),
+        correct: itemCorrect, total: itemTotal, percent: itemTotal ? Math.round(itemCorrect / itemTotal * 100) : 0 };
+    });
+    var record = { assignmentId: mission.assignmentId, title: String(mission.assignmentTitle || "Учебное задание").slice(0, 120),
+      studentCode: mission.studentCode, completedAt: Date.now(), elapsedSeconds: Math.max(0, Math.min(86400, Math.round((Date.now() - mission.startedAt) / 1000))),
+      percent: total ? Math.round(correct / total * 100) : 0, results: results };
+    try {
+      var history = JSON.parse(localStorage.getItem("pp-learner-history-v1") || "[]");
+      if (!Array.isArray(history)) history = [];
+      history.push(record);
+      localStorage.setItem("pp-learner-history-v1", JSON.stringify(history.slice(-30)));
+    } catch (error) {
+      /* История необязательна: её недоступность не должна мешать просмотру или экспорту отчёта. */
+    }
+  }
+
   function renderMissionSummary() {
     var mission = state.mission;
     if (!mission) return;
+    saveLearnerHistory(mission);
     var total = 0, correct = 0;
     mission.results.forEach(function (r) { total += r.total; correct += r.correct; });
     var pct = total ? Math.round(correct / total * 100) : 0;

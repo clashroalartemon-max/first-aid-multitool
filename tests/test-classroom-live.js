@@ -19,9 +19,9 @@ for (const id of [
   "pc-live-run", "pc-live-status", "pc-live-print"
 ]) assert.match(html, new RegExp('id="' + id + '"'), "missing live control element " + id);
 
-assert.match(html, /classroom-live\.js\?v=1\.6/);
+assert.match(html, /classroom-live\.js\?v=1\.9/);
 assert.match(html, /classroom-teams\.js\?v=1\.0/);
-assert.match(html, /classroom\.js\?v=1\.7/);
+assert.match(html, /classroom\.js\?v=2\.1/);
 assert.match(classroom, /window\.PP_CLASSROOM_APP = root\.PP_CLASSROOM_APP/);
 assert.match(live, /pp-live-classroom-v1/);
 assert.match(live, /pp-teacher-incidents-v1/);
@@ -47,14 +47,22 @@ assert.match(live, /data-person-field="team"/);
 assert.match(live, /data-person-field="role"/);
 assert.match(live, /teams\.summarize/);
 assert.match(live, /function exportReport/);
+assert.match(live, /function exportAssignment/);
+assert.match(live, /function markAssignmentReport/);
+assert.match(live, /assignmentReportsReceived: reportsReceived/);
+assert.match(live, /Отчёты получены/);
+assert.match(live, /Отчёт получен · задание выполнено/);
+assert.match(live, /person\.assignmentReportId \? "Да" : "Нет"/);
+assert.match(live, /window\.PP_CLASSROOM_LIVE = \{ markAssignmentReport: markAssignmentReport \}/);
+assert.match(live, /lessonId: run\.sessionId/);
+assert.match(live, /groupLabel: String\(run\.groupLabel/);
 assert.match(html, /classroom-export\.js\?v=1\.0/);
-assert.match(html, /classroom-live\.js\?v=1\.6/);
 assert.match(live, /function exportCsvReport/);
 assert.match(live, /data-report="csv"/);
 assert.match(live, /text\/csv;charset=utf-8/);
 assert.match(live, /PP_CLASSROOM_EXPORT/);
 assert.match(sw, /"\.\/js\/classroom-export\.js"/);
-assert.match(sw, /pp-v9\.72/);
+assert.match(sw, /pp-v9\.84/);
 assert.ok(csvSample.startsWith("\uFEFF"));
 assert.ok(csvSample.includes("\"'=HYPERLINK(\"\"https://example.test\"\";\"\"open\"\")\""));
 assert.ok(csvSample.includes("\"line1 line2; \"\"quoted\"\"\""));
@@ -81,7 +89,31 @@ assert.match(css, /\.learner-task-info/);
 assert.match(css, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
 assert.match(css, /\.pcl-stage-list/);
 assert.match(css, /print-live-classroom/);
-assert.match(sw, /pp-v9\.72/);
+assert.match(sw, /pp-v9\.84/);
 assert.match(sw, /"\.\/js\/classroom-teams\.js"/);
 assert.match(sw, /"\.\/js\/classroom-live\.js"/);
+const markStart = live.indexOf("function markAssignmentReport(");
+const markEnd = live.indexOf("function distributeTeams()", markStart);
+assert.ok(markStart >= 0 && markEnd > markStart, "assignment report handler must be present");
+let persistCalls = 0, renderCalls = 0;
+const markContext = {
+  store: { runs: [{ id: "live-1", sessionId: "lesson-1", participants: [{ code: "K-01", taskStatus: "working" }], events: [] }] },
+  activeRunId: "live-1",
+  log(run, message, code) { run.events.push({ message, code }); },
+  persist() { persistCalls += 1; return true; },
+  render() { renderCalls += 1; }
+};
+const markAssignmentReport = vm.runInNewContext("(" + live.slice(markStart, markEnd).trim() + ")", markContext);
+assert.equal(markAssignmentReport("wrong-lesson", "live-1", "K-01", "r-abc123"), false);
+assert.equal(markAssignmentReport("lesson-1", "wrong-run", "K-01", "r-abc123"), false);
+assert.equal(markAssignmentReport("lesson-1", "live-1", "missing", "r-abc123"), false);
+assert.equal(markAssignmentReport("lesson-1", "live-1", "k-01", "r-abc123"), true);
+assert.equal(markContext.store.runs[0].participants[0].taskStatus, "done");
+assert.equal(markContext.store.runs[0].participants[0].assignmentReportId, "r-abc123");
+assert.equal(markContext.store.runs[0].events.length, 1);
+assert.equal(persistCalls, 1);
+assert.equal(renderCalls, 1);
+assert.equal(markAssignmentReport("lesson-1", "live-1", "K-01", "r-abc123"), true);
+assert.equal(markContext.store.runs[0].events.length, 1, "duplicate report must not duplicate timeline events");
+assert.equal(persistCalls, 1, "duplicate report must not rewrite storage");
 console.log("Live classroom control tests passed: journal integration, roster attendance, teams and roles, pult restoration after reload, JSON/CSV/print exports, CSV formula-injection safeguards, stages, timer, timeline and offline cache.");

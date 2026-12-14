@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="css/theme.css?v=9.24">
   <link rel="stylesheet" href="css/classroom.css?v=1.6">
 <link rel="stylesheet" href="css/teacher-page.css?v=1.4">
+<link rel="stylesheet" href="css/learning-hub.css?v=1.0">
 <link rel="canonical" href="https://clashroalartemon-max.github.io/first-aid-multitool/teachers.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Первая помощь — сотрудникам полиции">
@@ -73,7 +74,18 @@
       <p class="pp-lead">Готовые планы занятий, контрольные точки, критерии оценивания и печать теста с ключом. Материалы рассчитаны на самостоятельную работу и на занятие в аудитории; всё можно вывести на экран или распечатать.</p>
     </div>
 
-    <div class="notice">
+    <section class="learning-hub teacher-hub" aria-labelledby="teacher-hub-title">
+  <div class="learning-hub-heading"><div><span class="pp-kicker">Рабочее пространство</span><h2 id="teacher-hub-title">Панель преподавателя</h2><p>Начните с нужного действия. Все инструменты ниже сгруппированы по ходу подготовки и проведения занятия.</p></div><span class="learning-hub-tag">Локальная работа · без регистрации</span></div>
+  <div class="learning-hub-grid">
+    <a class="learning-hub-card is-primary" href="#pp-classroom"><span class="learning-hub-number">01</span><span class="learning-hub-icon" aria-hidden="true">▤</span><strong>Журнал и результаты</strong><span>Создать занятие, добавить коды курсантов, оценить практику, импортировать результаты.</span><span class="learning-hub-action">Открыть журнал →</span></a>
+    <a class="learning-hub-card" href="#pc-live-control"><span class="learning-hub-number">02</span><span class="learning-hub-icon" aria-hidden="true">◉</span><strong>Пульт занятия</strong><span>Команды, роли, поручения, этапы и контроль групповой работы.</span><span class="learning-hub-action">Управлять занятием →</span></a>
+    <a class="learning-hub-card" href="#tp-lesson-builder"><span class="learning-hub-number">03</span><span class="learning-hub-icon" aria-hidden="true">▦</span><strong>Подготовить занятие</strong><span>Собрать план на 45 или 90 минут из тем, ситуаций и тестов.</span><span class="learning-hub-action">Создать план →</span></a>
+    <a class="learning-hub-card" href="#tp-incident-builder"><span class="learning-hub-number">04</span><span class="learning-hub-icon" aria-hidden="true">✚</span><strong>Учебная миссия</strong><span>Составить комплексное происшествие, распределить роли и подготовить вводные.</span><span class="learning-hub-action">Собрать миссию →</span></a>
+  </div>
+  <details class="learning-hub-more"><summary>Методические материалы и дополнительные инструменты</summary><div class="learning-hub-links"><a href="#pc-howto">Инструкция по работе</a><a href="#tp-protocol">Протокол апробации</a><a href="#tp-print-wrap">Раздаточные материалы</a><a href="#teacher-materials">Планы, критерии и контрольные точки</a></div></details>
+  <p class="learning-hub-note">Рекомендуемый порядок: подготовьте план → проведите занятие через пульт → зафиксируйте результаты в журнале → сформируйте отчёт.</p>
+</section>
+<div class="notice">
       <p><strong>Печать без потерь.</strong> Кнопка «Печать плана» выводит только содержание страницы, без меню и подвала. Кнопка «Печать теста с ключом» формирует отдельный лист с вопросами, вариантами, ответами и источниками.</p>
     </div>
     <section class="pp-section tp-builder" id="tp-lesson-builder">
@@ -178,6 +190,7 @@
       <p class="pc-note"><strong>Важно:</strong> баллы тестов и ситуаций — учебная обратная связь. Они не подтверждают фактический навык и не заменяют наблюдение преподавателя на манекене или тренажёре.</p>
     </section>
 
+    <div id="teacher-materials" class="teacher-materials-group">
     <section class="pp-section tp-plan tp-plan-45">
       <h2>Занятие на 45 минут</h2>
       <div class="tp-plan-list">
@@ -310,6 +323,7 @@
     </section>
 
 
+    </div>
     <section class="pp-section" id="pp-classroom">
       <h2>Локальный журнал практических занятий</h2>
       <div class="pc-panel">
@@ -325,8 +339,9 @@
           </div><div class="pc-actions"><button class="btn" type="submit">Создать занятие</button></div></form>
           <div class="pc-section" style="margin-top:20px"><label class="pc-field" for="pc-session"><strong>Выбранное занятие</strong><select id="pc-session"></select></label><p id="pc-session-summary" class="pc-note" aria-live="polite"></p></div>
           <form id="pc-student-form" class="pc-fields" style="margin-top:12px"><label class="pc-field" for="pc-student-code">Анонимный код участника<input id="pc-student-code" maxlength="24" required placeholder="Например, К-01" autocomplete="off"></label><div class="pc-field" style="justify-content:end"><button class="btn" type="submit">Добавить код</button></div></form>
+          <div class="pc-bulk-add"><label class="pc-field" for="pc-student-codes-bulk">Добавить сразу несколько кодов участников<textarea id="pc-student-codes-bulk" rows="3" maxlength="1800" placeholder="К-01&#10;К-02&#10;К-03"></textarea></label><div class="pc-actions"><button class="btn secondary" type="button" id="pc-student-bulk-add">Добавить список кодов</button></div><p class="pc-note">Вставьте коды построчно или через запятую. Повторяющиеся коды будут пропущены; персональные данные не вводите.</p></div>
           <p class="pc-note">Шкала: 0 — не выполнено; 1 — частично / с подсказкой; 2 — выполнено по критерию. Пустое значение означает «не оценено». Это учебная рубрика, не медицинская аттестация.</p>
-          <div id="pc-roster"></div>
+          <div class="pc-roster-tools"><label class="pc-field" for="pc-roster-search">Найти участника по коду<input id="pc-roster-search" type="search" maxlength="24" autocomplete="off" placeholder="Например, К-04"></label><p id="pc-roster-count" class="pc-note" aria-live="polite"></p></div><div id="pc-roster"></div>
           <section id="pc-analytics" class="pc-analytics" aria-labelledby="pc-analytics-title"><h3 id="pc-analytics-title">Аналитика обучения и повторение</h3><p class="pc-note">Результаты тестов можно импортировать с сайта: обучающийся скачивает обезличенный JSON после завершения теста и передаёт файл преподавателю. Код участника назначается только здесь. Ответы на вопросы, имя и иные персональные данные в файл не попадают. Тематические отметки — 0 (нужно повторить), 1 (с подсказкой), 2 (самостоятельно).</p><div class="pc-quiz-import"><h4>Импорт результата теста</h4><div class="pc-fields"><label class="pc-field" for="pc-quiz-student">Код участника<select id="pc-quiz-student" data-requires-consent><option value="">Сначала добавьте участника</option></select></label><label class="pc-field" for="pc-quiz-stage">Этап тестирования<select id="pc-quiz-stage" data-requires-consent><option value="pre">Входной тест</option><option value="post">Итоговый тест</option></select></label></div><div class="pc-actions"><button class="btn secondary" type="button" id="pc-quiz-import" data-requires-consent>Выбрать файл результата JSON</button><input id="pc-quiz-file" type="file" accept="application/json,.json" hidden></div><p class="pc-note">Результаты нескольких разных тестов на одном этапе объединяются по общему числу правильных ответов и вопросов. Повторный импорт того же теста заменяет прежнюю запись.</p></div>
             <div class="pc-quiz-import pc-scenario-import"><h4>Импорт результата ситуационной задачи</h4><p class="pc-note">Курсант открывает «Задание курсанту», импортирует файл задания и проходит все назначенные ситуации. На итоговом экране скачивает единый JSON-отчёт. Выберите здесь код и этап, затем импортируйте файл. Код из отчёта автоматически сопоставляется с участником журнала.</p><div class="pc-fields"><label class="pc-field" for="pc-scenario-student">Код участника<select id="pc-scenario-student" data-requires-consent><option value="">Сначала добавьте участника</option></select></label><label class="pc-field" for="pc-scenario-stage">Этап практики<select id="pc-scenario-stage" data-requires-consent><option value="pre">Входная практика</option><option value="post">Итоговая практика</option><option value="practice">Тренировка</option></select></label></div><div class="pc-actions"><button class="btn secondary" type="button" id="pc-scenario-import" data-requires-consent>Выбрать файл результата ситуации JSON</button><input id="pc-scenario-file" type="file" accept="application/json,.json" hidden></div><p class="pc-note">Результаты ситуаций не смешиваются с процентами тестов. В карточке участника появится балл и последовательность решений.</p></div>
             <div id="pc-analytics-content"></div></section>
@@ -409,13 +424,13 @@
 <script src="js/progress.js?v=9.24"></script>
 <script src="js/pwa.js?v=9.23"></script>
 <script src="js/lesson-builder.js?v=1.0"></script>
-<script src="js/incident-builder.js?v=1.0"></script>
+<script src="js/incident-builder.js?v=1.2"></script>
 <script src="js/teachers.js?v=9.25"></script>
-<script src="js/classroom-core.js?v=1.5"></script>
-<script src="js/classroom.js?v=1.7"></script>
-<script src="js/classroom-analytics.js?v=1.3"></script>
+<script src="js/classroom-core.js?v=1.7"></script>
+<script src="js/classroom.js?v=2.1"></script>
+<script src="js/classroom-analytics.js?v=1.5"></script>
 <script src="js/classroom-teams.js?v=1.0"></script>
 <script src="js/classroom-export.js?v=1.0"></script>
-<script src="js/classroom-live.js?v=1.6"></script>
+<script src="js/classroom-live.js?v=1.9"></script>
 </body>
 </html>

@@ -16,11 +16,12 @@ for (const id of [
 ]) {
   assert.match(html, new RegExp('id="' + id + '"'), "missing incident builder control " + id);
 }
-assert.match(html, /incident-builder\.js\?v=1\.0/);
+assert.match(html, /incident-builder\.js\?v=1\.2/);
 assert.match(html, /teacher-page\.css\?v=1\.4/);
 assert.match(builder, /pp-teacher-incidents-v1/);
 assert.match(builder, /scenarios\/index\.json/);
 assert.match(builder, /function normalizeTemplate/);
+assert.match(builder, /\.map\(function \(item\) \{ return normalizeTemplate\(item, true\); \}\)/, "legacy saved templates must be normalized before rendering");
 assert.match(builder, /function validate/);
 assert.match(builder, /function save\(\)/);
 assert.match(builder, /localStorage\.setItem\(STORAGE_KEY/);
@@ -48,6 +49,6 @@ assert.match(teacherCss, /\.ib-saved-card/);
 assert.match(teacherCss, /body\.print-incident-template/);
 assert.match(scenarioCss, /\.incident-planned-panel/);
 assert.match(scenarioCss, /\.incident-custom-intro/);
-assert.match(sw, /pp-v9\.72/);
+assert.match(sw, /pp-v9\.84/);
 assert.match(sw, /"\.\/js\/incident-builder\.js"/);
 console.log("Teacher incident builder tests passed: create/edit/delete/duplicate, scenario selection, team roles, resource states, planned updates, local storage, JSON import/export, print and trainer launch.");

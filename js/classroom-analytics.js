@@ -28,6 +28,17 @@
       if (session.students.some(function (student) { return student.code === previousCode; })) targetSelect.value = previousCode;
     }
     var html = `<div class="pc-analytics-summary"><article><span>Участников</span><strong>${report.students}</strong></article><article><span>Входной тест · среднее</span><strong>${report.preAverage == null ? "—" : report.preAverage + "%"}</strong><small>${report.preCount} из ${report.students} заполнено</small></article><article><span>Итоговый тест · среднее</span><strong>${report.postAverage == null ? "—" : report.postAverage + "%"}</strong><small>${report.postCount} из ${report.students} заполнено</small></article><article><span>Динамика группы</span><strong>${report.delta == null ? "—" : (report.delta > 0 ? "+" : "") + report.delta + " п.п."}</strong><small>по участникам с двумя результатами</small></article></div>`;
+    var practiceResults = [], practiceStudents = 0;
+    session.students.forEach(function (student) {
+      var items = student.scenarioResults || [];
+      if (items.length) practiceStudents += 1;
+      items.forEach(function (item) { practiceResults.push(item); });
+    });
+    var practiceAverage = practiceResults.length ? Math.round(practiceResults.reduce(function (sum, item) { return sum + item.percent; }, 0) / practiceResults.length) : null;
+    var practicePre = practiceResults.filter(function (item) { return item.stage === "pre"; }).length;
+    var practicePost = practiceResults.filter(function (item) { return item.stage === "post"; }).length;
+    var practiceTraining = practiceResults.filter(function (item) { return item.stage === "practice"; }).length;
+    html += '<section class="pc-group-practice" aria-labelledby="pc-group-practice-title"><h4 id="pc-group-practice-title">Практика по ситуационным задачам</h4><div class="pc-analytics-summary"><article><span>Импортировано ситуаций</span><strong>' + practiceResults.length + '</strong></article><article><span>Участников с результатами</span><strong>' + practiceStudents + ' / ' + report.students + '</strong></article><article><span>Средний результат</span><strong>' + (practiceAverage == null ? "—" : practiceAverage + "%") + '</strong></article><article><span>По этапам</span><strong>' + practicePre + ' / ' + practicePost + ' / ' + practiceTraining + '</strong><small>входная / итоговая / тренировка</small></article></div><p class="pc-note">Сводка учитывает только импортированные отчёты. Повторный импорт одного отчёта не увеличивает показатели.</p></section>';
     html += '<div class="pc-analytics-tools"><div><h4>Слабые темы группы</h4><p class="pc-note">Количество участников, которым по теме требуется повторение (оценка 0 или 1).</p><div class="pc-topic-bars">';
     report.topics.forEach(function (topic) {
       var pct = report.students ? Math.round(topic.weak / report.students * 100) : 0;
@@ -52,6 +63,19 @@
             '<details><summary>Посмотреть последовательность решений</summary><ol>' + item.decisions.map(function (decision) { return '<li>' + esc(decision.text) + ' — ' + (decision.correct ? "верно" : "ошибка") + (decision.comment ? '<p>' + esc(decision.comment) + '</p>' : '') + '</li>'; }).join("") + '</ol></details></li>';
         }).join("") + '</ul></div>';
       }
+      var history = sessionHistory(student, session);
+      html += '<details class="pc-session-history"><summary>История обучения · ' + history.length + ' занятий</summary>';
+      if (history.length > 1) {
+        html += '<div class="pc-table-wrap"><table class="pc-table"><thead><tr><th scope="col">Дата</th><th scope="col">Занятие</th><th scope="col">Практика по критериям</th><th scope="col">Тесты</th><th scope="col">Ситуации</th></tr></thead><tbody>';
+        history.forEach(function (item) {
+          var tests = 'Входной: ' + (item.pre == null ? '—' : item.pre + '%') + ' · итоговый: ' + (item.post == null ? '—' : item.post + '%');
+          var practice = item.rubricPercent == null ? 'Не оценено' : item.rubricPercent + '%';
+          var scenarios = item.scenarios ? item.scenarios + ' · среднее ' + item.scenarioAverage + '%' : 'Нет результатов';
+          html += '<tr><td>' + esc(item.date) + '</td><td>' + esc(item.title) + '</td><td>' + practice + '</td><td>' + tests + '</td><td>' + scenarios + '</td></tr>';
+        });
+        html += '</tbody></table></div>';
+      } else html += '<p class="pc-note">Для этого кода пока нет других занятий в выбранной группе. История будет накапливаться после следующих занятий.</p>';
+      html += '</details>';
       html += '<div class="pc-topic-grid">';
       a.topics.forEach(function (topic) {
         html += '<label class="pc-field">' + esc(topic.label) + '<select data-code="' + esc(student.code) + '" data-topic="' + topic.id + '" aria-label="' + esc(student.code + ": " + topic.label) + '"><option value=""' + (topic.score == null ? " selected" : "") + '>Не оценено</option><option value="0"' + (topic.score === 0 ? " selected" : "") + '>0 · повторить</option><option value="1"' + (topic.score === 1 ? " selected" : "") + '>1 · с подсказкой</option><option value="2"' + (topic.score === 2 ? " selected" : "") + '>2 · самостоятельно</option></select></label>';
@@ -69,6 +93,21 @@
     if (!session.students.length) html += '<p class="pc-empty">Добавьте участников, чтобы сформировать индивидуальные карточки.</p>';
     host.innerHTML = html;
     resetTimerDisplay();
+  }
+  function sessionHistory(student, currentSession) {
+    var state = app.getState(), code = student.code.toLocaleLowerCase();
+    return state.sessions.filter(function (item) {
+      return item.group === currentSession.group && item.students.some(function (candidate) { return candidate.code.toLocaleLowerCase() === code; });
+    }).map(function (item) {
+      var candidate = item.students.find(function (entry) { return entry.code.toLocaleLowerCase() === code; });
+      var scored = candidate.scores.filter(function (score) { return score === 0 || score === 1 || score === 2; });
+      var points = scored.reduce(function (sum, score) { return sum + score; }, 0);
+      var scenarios = candidate.scenarioResults || [];
+      return { date: item.date, title: item.title || "Занятие", id: item.id,
+        rubricPercent: scored.length ? Math.round(points / (scored.length * 2) * 100) : null,
+        pre: core.stagePercent(candidate, "pre"), post: core.stagePercent(candidate, "post"),
+        scenarios: scenarios.length, scenarioAverage: scenarios.length ? Math.round(scenarios.reduce(function (sum, result) { return sum + result.percent; }, 0) / scenarios.length) : null };
+    }).sort(function (left, right) { return right.date.localeCompare(left.date) || right.id.localeCompare(left.id); });
   }
   function findStudent(code) { var s = current(); return s && s.students.find(function (x) { return x.code === code; }); }
   function saveChange(message) { if (app.save()) { render(); setStatus(message || "Аналитика сохранена локально."); } }
@@ -101,38 +140,6 @@
         finally { quizFileInput.value = ""; }
       };
       reader.onerror = function () { setStatus("Не удалось прочитать файл результата.", true); quizFileInput.value = ""; };
-      reader.readAsText(file, "utf-8");
-    });
-  }
-  var scenarioImportButton = root.querySelector("#pc-scenario-import"), scenarioFileInput = root.querySelector("#pc-scenario-file");
-  if (scenarioImportButton && scenarioFileInput) {
-    scenarioImportButton.addEventListener("click", function () {
-      var session = current(), code = root.querySelector("#pc-scenario-student").value;
-      if (!app.isEnabled() || !session || !session.students.some(function (student) { return student.code === code; })) { setStatus("Сначала выберите занятие и код участника.", true); return; }
-      scenarioFileInput.click();
-    });
-    scenarioFileInput.addEventListener("change", function () {
-      var file = scenarioFileInput.files && scenarioFileInput.files[0];
-      if (!file || !app.isEnabled()) return;
-      if (file.size > 40000) { setStatus("Файл результата ситуации превышает 40 КБ.", true); scenarioFileInput.value = ""; return; }
-      var reader = new FileReader();
-      reader.onload = function () {
-        try {
-          var result = core.parseScenarioResult(String(reader.result || ""));
-          var stage = root.querySelector("#pc-scenario-stage").value;
-          var code = root.querySelector("#pc-scenario-student").value;
-          var student = findStudent(code);
-          if (!student || ["pre", "post", "practice"].indexOf(stage) === -1) throw new Error("Выберите участника и этап практики.");
-          student.scenarioResults = student.scenarioResults || [];
-          var existing = student.scenarioResults.findIndex(function (item) { return item.scenarioId === result.scenarioId && item.stage === stage; });
-          if (existing >= 0 && !window.confirm("Результат этой ситуации на выбранном этапе уже есть. Заменить его новым?")) return;
-          var entry = { scenarioId: result.scenarioId, title: result.title, stage: stage, level: result.level, chain: result.chain, correct: result.correct, total: result.total, percent: result.percent, timed: result.timed, elapsedSeconds: result.elapsedSeconds, completedAt: result.completedAt, decisions: result.decisions };
-          if (existing >= 0) student.scenarioResults[existing] = entry; else student.scenarioResults.push(entry);
-          if (app.save()) { render(); setStatus("Результат ситуации импортирован для кода " + code + ". Откройте индивидуальную карточку участника ниже."); }
-        } catch (error) { setStatus(error.message || "Не удалось импортировать результат ситуации.", true); }
-        finally { scenarioFileInput.value = ""; }
-      };
-      reader.onerror = function () { setStatus("Не удалось прочитать файл результата ситуации.", true); scenarioFileInput.value = ""; };
       reader.readAsText(file, "utf-8");
     });
   }

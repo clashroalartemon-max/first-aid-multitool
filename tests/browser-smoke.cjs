@@ -93,11 +93,119 @@ const pageTimings = [];
     await visit("teachers.html", 1365, 900);
     await page.screenshot({ path: path.join(output, "teacher-desktop-before.png"), fullPage: true });
 
+    await page.evaluate(() => { localStorage.removeItem("pp-classroom-v1"); localStorage.removeItem("pp-classroom-consent"); });
+    await page.reload({ waitUntil: "networkidle" });
+    page.once("dialog", dialog => dialog.accept());
     await page.locator("#pc-demo-load").click();
-    await page.locator('#pc-roster th[scope="row"]').filter({ hasText: "DEMO-01" }).waitFor();
+    await page.waitForTimeout(250);
+    const demoDebug = await page.evaluate(() => ({
+      status: document.querySelector("#pc-status")?.innerText || "",
+      roster: document.querySelector("#pc-roster")?.innerText || "",
+      workspaceHidden: document.querySelector("#pc-workspace")?.hidden,
+      coreAvailable: !!window.PP_CLASSROOM_CORE
+    }));
+    console.log("Teacher demo state: " + JSON.stringify(demoDebug));
+    if (!demoDebug.roster.includes("DEMO-01")) {
+      console.log("Browser errors before demo assertion: " + JSON.stringify(errors));
+      await page.screenshot({ path: path.join(output, "teacher-demo-failure.png"), fullPage: true });
+    }
+    await page.locator('#pc-roster th[scope="row"]').filter({ hasText: "DEMO-01" }).waitFor({ state: "visible", timeout: 10000 });
     assert.match(await page.locator("#pc-roster").innerText(), /DEMO-04/);
     await page.locator("#pc-analytics-content").waitFor();
     assert.ok((await page.locator("#pc-analytics-content").innerText()).length > 20, "аналитика должна заполниться");
+
+    // Full teacher → learner → teacher assignment/report round trip using local JSON files.
+    // Seed a minimal, valid teacher incident template from known scenario-bank IDs.
+    await page.evaluate(() => {
+      localStorage.setItem("pp-teacher-incidents-v1", JSON.stringify({
+        version: 1,
+        templates: [{
+          id: "browser-smoke-assignment",
+          title: "Сквозное учебное задание",
+          briefing: "Автоматическая проверка передачи учебного задания и отчёта.",
+          casualties: [{ scenarioId: "s001" }, { scenarioId: "s002" }]
+        }]
+      }));
+    });
+    await page.reload({ waitUntil: "networkidle" });
+    const assignmentSetupDebug = await page.evaluate(() => ({
+      templateStore: localStorage.getItem("pp-teacher-incidents-v1"),
+      journalEnabled: !!(window.PP_CLASSROOM_APP && window.PP_CLASSROOM_APP.isEnabled()),
+      workspaceHidden: document.querySelector("#pc-live-workspace")?.hidden,
+      templateOptions: Array.from(document.querySelector("#pc-live-template")?.options || []).map(option => ({ value: option.value, label: option.textContent })),
+      liveStatus: document.querySelector("#pc-live-status")?.innerText || ""
+    }));
+    console.log("Assignment setup state: " + JSON.stringify(assignmentSetupDebug));
+    await page.waitForFunction(() => Array.from(document.querySelector("#pc-live-template")?.options || []).some(option => option.value === "browser-smoke-assignment"), { timeout: 5000 });
+    await page.locator("#pc-live-template").selectOption("browser-smoke-assignment");
+    await page.locator("#pc-live-create").click();
+    await page.locator('#pc-live-run [data-report="assignment"]').waitFor();
+    const assignmentDownloadPromise = page.waitForEvent("download");
+    await page.locator('#pc-live-run [data-report="assignment"]').click();
+    const assignmentDownload = await assignmentDownloadPromise;
+    const assignmentPath = path.join(output, assignmentDownload.suggestedFilename());
+    await assignmentDownload.saveAs(assignmentPath);
+    const assignmentPayload = JSON.parse(fs.readFileSync(assignmentPath, "utf8"));
+    assert.equal(assignmentPayload.kind, "pp-learner-assignment");
+    assert.equal(assignmentPayload.lessonId.length > 0, true, "задание должно быть привязано к занятию");
+    assert.equal(assignmentPayload.groupLabel, "DEMO-TRAINING");
+    assert.deepEqual(assignmentPayload.scenarioIds, ["s001", "s002"]);
+
+    await page.goto(base + "/learner.html", { waitUntil: "networkidle" });
+    await page.locator("#learner-assignment-file").setInputFiles(assignmentPath);
+    await page.waitForFunction(() => document.querySelector("#learner-start") && !document.querySelector("#learner-start").disabled);
+    assert.match(await page.locator("#learner-assignment-preview").innerText(), /Отказ от помощи/);
+    assert.match(await page.locator("#learner-assignment-preview").innerText(), /Двое пострадавших/);
+    await page.locator("#learner-code").fill("DEMO-01");
+    await page.locator("#learner-start").click();
+    await page.waitForURL(/scenarios\.html\?learnerAssignment=1/);
+    await page.locator("#scn-choices [data-choice]").first().waitFor();
+    for (let scenarioIndex = 0; scenarioIndex < 2; scenarioIndex += 1) {
+      await page.locator("#scn-choices [data-choice]").first().click();
+      await page.locator("#scn-mission-next").waitFor();
+      await page.locator("#scn-mission-next").click();
+      if (scenarioIndex === 0) await page.locator("#scn-choices [data-choice]").first().waitFor();
+    }
+    await page.locator('[data-mission-export="1"]').waitFor();
+    assert.match(await page.locator(".mission-stats").innerText(), /Ситуаций\s*2/);
+    const reportDownloadPromise = page.waitForEvent("download");
+    await page.locator('[data-mission-export="1"]').click();
+    const reportDownload = await reportDownloadPromise;
+    const reportPath = path.join(output, reportDownload.suggestedFilename());
+    await reportDownload.saveAs(reportPath);
+    const reportPayload = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+    assert.equal(reportPayload.kind, "pp-scenario-mission-result");
+    assert.equal(reportPayload.assignmentId, assignmentPayload.assignmentId);
+    assert.equal(reportPayload.lessonId, assignmentPayload.lessonId);
+    assert.equal(reportPayload.groupLabel, assignmentPayload.groupLabel);
+    assert.equal(reportPayload.studentCode, "DEMO-01");
+    assert.equal(reportPayload.results.length, 2);
+
+    await page.goto(base + "/teachers.html", { waitUntil: "networkidle" });
+    const importStatusBefore = await page.locator("#pc-status").innerText();
+    await page.locator("#pc-scenario-import").click();
+    await page.locator("#pc-scenario-file").setInputFiles(reportPath);
+    await page.waitForFunction(previous => {
+      const current = document.querySelector("#pc-status")?.innerText || "";
+      return current && current !== previous;
+    }, importStatusBefore, { timeout: 10000 });
+    const importDebug = await page.evaluate(() => ({
+      status: document.querySelector("#pc-status")?.innerText || "",
+      selectedStudent: document.querySelector("#pc-scenario-student")?.value || "",
+      selectedSession: document.querySelector("#pc-session")?.value || "",
+      liveText: document.querySelector("#pc-live-run")?.innerText || ""
+    }));
+    console.log("Scenario report import state: " + JSON.stringify(importDebug));
+    assert.match(importDebug.status, /Импортировано ситуаций: 2/, "отчёт должен импортироваться: " + importDebug.status);
+    assert.match(importDebug.status, /Статус задания в пульте обновлён/);
+    assert.match(await page.locator("#pc-live-run").innerText(), /Отчёты получены[\s\S]*1 \/ 4/);
+    assert.match(await page.locator("#pc-live-run").innerText(), /Отчёт получен · задание выполнено/);
+
+    // Re-importing the same report must be rejected without incrementing the received-report counter.
+    await page.locator("#pc-scenario-import").click();
+    await page.locator("#pc-scenario-file").setInputFiles(reportPath);
+    await page.waitForFunction(() => /уже импортирован/.test(document.querySelector("#pc-status")?.innerText || ""));
+    assert.match(await page.locator("#pc-live-run").innerText(), /Отчёты получены[\s\S]*1 \/ 4/);
 
     await page.locator("#pc-live-journal").waitFor();
     await page.locator("#pc-live-create").click();
