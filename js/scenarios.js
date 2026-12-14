@@ -23,7 +23,8 @@
     timerId: null,
     sceneStart: 0,
     openTime: 0,
-    reported: false
+    reported: false,
+    mission: null
   };
 
   var listPane = document.getElementById("pane-list");
@@ -188,6 +189,54 @@
     );
   }
 
+  function missionText(ru, en, zh) {
+    var lang = window.PP && PP.getLang ? PP.getLang() : "ru";
+    return lang === "en" ? en : lang === "zh" ? zh : ru;
+  }
+
+  function startMission(size) {
+    var pool = state.items.filter(matches).slice();
+    if (!pool.length) pool = state.items.slice();
+    for (var i = pool.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var swap = pool[i]; pool[i] = pool[j]; pool[j] = swap;
+    }
+    var count = Math.min(size, pool.length);
+    if (!count) return;
+    state.mission = { ids: pool.slice(0, count).map(function (item) { return item.id; }), index: 0, results: [], startedAt: Date.now(), size: count, recordedFor: null };
+    openScenario(state.mission.ids[0]);
+  }
+
+  function advanceMission() {
+    if (!state.mission) return;
+    if (state.mission.index + 1 < state.mission.ids.length) {
+      state.mission.index += 1;
+      openScenario(state.mission.ids[state.mission.index]);
+    } else renderMissionSummary();
+  }
+
+  function renderMissionSummary() {
+    var mission = state.mission;
+    if (!mission) return;
+    var total = 0, correct = 0;
+    mission.results.forEach(function (r) { total += r.total; correct += r.correct; });
+    var pct = total ? Math.round(correct / total * 100) : 0;
+    var elapsed = Math.max(0, Math.round((Date.now() - mission.startedAt) / 1000));
+    var rows = mission.results.map(function (r, i) {
+      var score = r.total ? Math.round(r.correct / r.total * 100) : 0;
+      return '<li class="mission-result-row"><span class="mission-result-number">' + (i + 1) + '</span><span class="mission-result-title">' + PP.escapeHtml(r.title) + '</span><strong>' + score + '%</strong><span class="mission-result-detail">' + r.correct + '/' + r.total + '</span></li>';
+    }).join("");
+    titleEl.textContent = missionText("Итоги учебной миссии", "Training mission results", "训练任务结果");
+    if (metaEl) metaEl.innerHTML = '<span class="mission-tag">' + missionText("Завершено", "Completed", "已完成") + '</span>';
+    badgeEl.textContent = missionText("Миссия завершена", "Mission complete", "任务完成");
+    stageEl.innerHTML = '<div class="mission-finish-mark" aria-hidden="true">✓</div><span class="badge" id="scn-badge">' + missionText("Миссия завершена", "Mission complete", "任务完成") + '</span>';
+    badgeEl = document.getElementById("scn-badge");
+    capEl.textContent = missionText("Серия ситуаций завершена. Ниже — сводный результат; он рассчитан по учебным вариантам ответов и не является оценкой реальной готовности к оказанию помощи.", "The scenario series is complete. The summary reflects the training answer key and is not a measure of real-world first-aid competence.", "训练情景系列已完成。以下结果依据练习答案计算，不代表真实急救能力评估。");
+    choicesEl.innerHTML = '<section class="mission-summary"><div class="mission-score"><strong>' + pct + '%</strong><span>' + correct + ' / ' + total + ' ' + missionText("верных решений", "correct decisions", "个正确决策") + '</span></div><div class="mission-stats"><span>' + missionText("Ситуаций", "Scenarios", "情景") + '<b>' + mission.results.length + '</b></span><span>' + missionText("Время", "Time", "用时") + '<b>' + fmtTime(elapsed) + '</b></span></div><ol class="mission-results">' + rows + '</ol><div class="btn-row"><button class="btn" type="button" data-mission-retry="' + mission.size + '">' + missionText("Новая миссия", "New mission", "新任务") + '</button><button class="btn secondary" type="button" data-mission-back="1">' + missionText("К ситуациям", "Back to scenarios", "返回情景列表") + '</button></div></section>';
+    debriefEl.innerHTML = "";
+    state.mission = null;
+  }
+
   function renderList() {
     var levels = ["all", 1, 2, 3];
     var chips = '<div class="chips" role="group" aria-label="Фильтр по уровню">';
@@ -251,6 +300,7 @@
       '<button type="button" class="chip' + (state.timed ? " is-on" : "") +
       '" data-timed="1" aria-pressed="' + state.timed + '">' + t("На время", "Timed") + '</button>' +
       '<button type="button" class="chip" data-random="1">' + t("Случайный вызов", "Random call") + '</button>' +
+      '<div class="mission-launch" role="group" aria-label="Учебная миссия"><span>' + missionText("Учебная миссия", "Training mission", "训练任务") + '</span><button type="button" class="chip" data-mission="3">3</button><button type="button" class="chip" data-mission="5">5</button><button type="button" class="chip" data-mission="8">8</button></div>' +
       '<div class="scn-sort" role="group" aria-label="' + t("Сортировка", "Sorting") + '">' +
       '<button type="button" class="chip' + (state.sort === "level" ? " is-on" : "") + '" data-sort="level">' + t("По сложности", "By difficulty") + '</button>' +
       '<button type="button" class="chip' + (state.sort === "topic" ? " is-on" : "") + '" data-sort="topic">' + t("По темам", "By topic") + '</button>' +
@@ -293,6 +343,7 @@
 
   function backToList() {
     clearTimer();
+    state.mission = null;
     playerPane.hidden = true;
     listPane.hidden = false;
     renderList();
@@ -576,6 +627,9 @@
           t("Следующая ситуация", "Next scenario") + " · " + PP.escapeHtml(levelName(rec.level)) + "</button></div>";
       }
 
+      if (state.mission) {
+        html += '<div class="mission-progress"><strong>' + missionText("Учебная миссия", "Training mission", "训练任务") + '</strong><span>' + (state.mission.index + 1) + ' / ' + state.mission.ids.length + '</span></div>';
+      }
       html += '<div class="scn-export-note"><strong>Для преподавателя?</strong> Скачайте обезличенный файл результата и передайте его преподавателю. Он импортирует его в журнал под вашим условным кодом.</div>';
       html += '<div class="btn-row"><button class="btn" type="button" id="scn-export">Скачать результат для преподавателя</button><button class="btn secondary" type="button" id="scn-all">Показать все варианты</button>';
       html += '<button class="btn secondary" type="button" id="scn-restart">Начать заново</button>';
@@ -585,6 +639,10 @@
 
       if (!state.reported) {
         state.reported = true;
+        if (state.mission && state.mission.recordedFor !== state.currentId) {
+          state.mission.results.push({ id: state.currentId, title: scn.title, correct: correctChoices, total: totalChoices, elapsedSeconds: Math.max(0, Math.round((Date.now() - state.openTime) / 1000)) });
+          state.mission.recordedFor = state.currentId;
+        }
         document.dispatchEvent(new CustomEvent("pp:scenario-complete", {
           detail: {
             id: state.currentId,
@@ -599,6 +657,14 @@
       }
 
       document.getElementById("scn-export").addEventListener("click", exportScenarioResult);
+      if (state.mission) {
+        var missionBtn = document.createElement("button");
+        missionBtn.type = "button"; missionBtn.className = "btn"; missionBtn.id = "scn-mission-next";
+        missionBtn.textContent = state.mission.index + 1 < state.mission.ids.length ? missionText("Следующая ситуация", "Next scenario", "下一个情景") : missionText("Завершить миссию", "Finish mission", "完成任务");
+        var missionRow = choicesEl.querySelector(".btn-row");
+        if (missionRow) missionRow.insertBefore(missionBtn, missionRow.firstChild);
+        missionBtn.addEventListener("click", advanceMission);
+      }
       document.getElementById("scn-all").addEventListener("click", toggleAll);
       document.getElementById("scn-restart").addEventListener("click", function () {
         openScenario(state.currentId);
@@ -685,6 +751,12 @@
   }
 
   document.addEventListener("click", function (e) {
+    var mission = e.target.closest("[data-mission]");
+    if (mission) { startMission(Number(mission.getAttribute("data-mission"))); return; }
+    var retryMission = e.target.closest("[data-mission-retry]");
+    if (retryMission) { startMission(Number(retryMission.getAttribute("data-mission-retry"))); return; }
+    var missionBack = e.target.closest("[data-mission-back]");
+    if (missionBack) { backToList(); return; }
     var lvl = e.target.closest("[data-lvl]");
     if (lvl) {
       state.level = lvl.getAttribute("data-lvl");
