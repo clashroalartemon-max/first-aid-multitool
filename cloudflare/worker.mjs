@@ -1,4 +1,5 @@
 const ROOM_TTL_MS=8*60*60*1000,MAX_ROOM_PARTICIPANTS=60,MAX_RESULT_BYTES=150000;
+const AUTH_WINDOW_MS=10*60*1000,AUTH_MAX_FAILURES=8,AUTH_BLOCK_MS=15*60*1000;
 const ROOM_CODE_RE=/^[A-HJ-NP-Z2-9]{6}$/;
 const STUDENT_CODE_RE=/^[\p{L}\p{N}._-]{1,24}$/u;
 const SCENARIO_ID_RE=/^[a-z0-9_-]{1,48}$/i,ASSIGNMENT_ID_RE=/^[a-z0-9_-]{1,64}$/i;
@@ -91,17 +92,42 @@ export class ClassroomRoom {
   if(url.pathname!=="/connect"||request.headers.get("Upgrade")!=="websocket")return fail("Маршрут не найден.",404);
   const origin=request.headers.get("Origin")||"",allowed=(this.env.ALLOWED_ORIGIN||ORIGIN_DEFAULT).split(",").map(x=>x.trim());if(origin&&!allowed.includes(origin))return fail("Origin не разрешён.",403);
   const room=await this.state.storage.get("room");if(!room||room.expiresAt<=Date.now())return fail("Комната не найдена или истекла.",410);
-  const pair=new WebSocketPair(),client=pair[0],server=pair[1];this.state.acceptWebSocket(server);server.serializeAttachment({authenticated:false,role:"",code:""});server.send(JSON.stringify({type:"hello",protocol:1}));return new Response(null,{status:101,webSocket:client});
+  const pair=new WebSocketPair(),client=pair[0],server=pair[1];this.state.acceptWebSocket(server);server.serializeAttachment({authenticated:false,role:"",code:"",ip:request.headers.get("CF-Connecting-IP")||"unknown"});server.send(JSON.stringify({type:"hello",protocol:1}));return new Response(null,{status:101,webSocket:client});
+ }
+ async authRateKey(ip){
+  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(ip)));
+  return "auth-rate:"+Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
+ }
+ async authAttemptsBlocked(ip){
+  const key=await this.authRateKey(ip),record=await this.state.storage.get(key),now=Date.now();
+  if(!record)return false;
+  if(Number.isSafeInteger(record.blockedUntil)&&record.blockedUntil>now)return true;
+  if(!Number.isSafeInteger(record.windowStart)||now-record.windowStart>=AUTH_WINDOW_MS)await this.state.storage.delete(key);
+  return false;
+ }
+ async recordAuthFailure(ip){
+  const key=await this.authRateKey(ip),now=Date.now();
+  let record=await this.state.storage.get(key);
+  if(!record||!Number.isSafeInteger(record.windowStart)||now-record.windowStart>=AUTH_WINDOW_MS)record={windowStart:now,count:0,blockedUntil:0};
+  record.count=Math.min(AUTH_MAX_FAILURES,record.count+1);
+  if(record.count>=AUTH_MAX_FAILURES)record.blockedUntil=now+AUTH_BLOCK_MS;
+  await this.state.storage.put(key,record);
+  return record.blockedUntil>now;
  }
  async webSocketMessage(socket,message){
   const raw=typeof message==="string"?message:"";if(!raw||raw.length>MAX_RESULT_BYTES){socket.close(1009,"Payload too large");return}
   let data;try{data=JSON.parse(raw)}catch{socket.close(1003,"Invalid JSON");return}
   const attachment=socket.deserializeAttachment()||{authenticated:false},room=await this.state.storage.get("room");if(!room||room.expiresAt<=Date.now()){socket.close(1008,"Room expired");return}
   if(!attachment.authenticated){
-   if(!exactKeys(data,["type","role","token","code"])||data.type!=="auth"||(data.role!=="host"&&data.role!=="learner")){socket.close(1008,"Authentication required");return}
+   const ip=attachment.ip||"unknown";
+   if(await this.authAttemptsBlocked(ip)){socket.close(4003,"Too many authentication attempts");return}
+   if(!exactKeys(data,["type","role","token","code"])||data.type!=="auth"||(data.role!=="host"&&data.role!=="learner")){
+    const blocked=await this.recordAuthFailure(ip);socket.close(blocked?4003:1008,blocked?"Too many authentication attempts":"Authentication required");return
+   }
    if(data.role==="host"&&data.token===room.hostToken){attachment.authenticated=true;attachment.role="host";attachment.code=""}
    else if(data.role==="learner"&&validStudentCode(data.code)&&room.participants.includes(data.code)){attachment.authenticated=true;attachment.role="learner";attachment.code=data.code}
-   else{socket.close(1008,"Invalid room credentials");return}
+   else{const blocked=await this.recordAuthFailure(ip);socket.close(blocked?4003:1008,blocked?"Too many authentication attempts":"Invalid room credentials");return}
+   await this.state.storage.delete(await this.authRateKey(ip));
    if(attachment.role==="learner"){
     // A participant code represents one active browser session. Replacing an old
     // socket prevents duplicate submissions and misleading online indicators.
