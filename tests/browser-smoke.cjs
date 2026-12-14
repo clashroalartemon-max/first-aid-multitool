@@ -114,6 +114,79 @@ const pageTimings = [];
     await page.locator("#pc-analytics-content").waitFor();
     assert.ok((await page.locator("#pc-analytics-content").innerText()).length > 20, "аналитика должна заполниться");
 
+    // Full teacher → learner → teacher assignment/report round trip using local JSON files.
+    // Seed a minimal, valid teacher incident template from known scenario-bank IDs.
+    await page.evaluate(() => {
+      localStorage.setItem("pp-teacher-incidents-v1", JSON.stringify({
+        version: 1,
+        templates: [{
+          id: "browser-smoke-assignment",
+          title: "Сквозное учебное задание",
+          briefing: "Автоматическая проверка передачи учебного задания и отчёта.",
+          casualties: [{ scenarioId: "s001" }, { scenarioId: "s002" }]
+        }]
+      }));
+    });
+    await page.reload({ waitUntil: "networkidle" });
+    await page.locator("#pc-live-template option[value='browser-smoke-assignment']").waitFor();
+    await page.locator("#pc-live-template").selectOption("browser-smoke-assignment");
+    await page.locator("#pc-live-create").click();
+    await page.locator('#pc-live-run [data-report="assignment"]').waitFor();
+    const assignmentDownloadPromise = page.waitForEvent("download");
+    await page.locator('#pc-live-run [data-report="assignment"]').click();
+    const assignmentDownload = await assignmentDownloadPromise;
+    const assignmentPath = path.join(output, assignmentDownload.suggestedFilename());
+    await assignmentDownload.saveAs(assignmentPath);
+    const assignmentPayload = JSON.parse(fs.readFileSync(assignmentPath, "utf8"));
+    assert.equal(assignmentPayload.kind, "pp-learner-assignment");
+    assert.equal(assignmentPayload.lessonId.length > 0, true, "задание должно быть привязано к занятию");
+    assert.equal(assignmentPayload.groupLabel, "Демо-группа");
+    assert.deepEqual(assignmentPayload.scenarioIds, ["s001", "s002"]);
+
+    await page.goto(base + "/learner.html", { waitUntil: "networkidle" });
+    await page.locator("#learner-assignment-file").setInputFiles(assignmentPath);
+    await page.waitForFunction(() => document.querySelector("#learner-start") && !document.querySelector("#learner-start").disabled);
+    assert.match(await page.locator("#learner-assignment-preview").innerText(), /Отказ от помощи/);
+    assert.match(await page.locator("#learner-assignment-preview").innerText(), /Двое пострадавших/);
+    await page.locator("#learner-code").fill("DEMO-01");
+    await page.locator("#learner-start").click();
+    await page.waitForURL(/scenarios\.html\?learnerAssignment=1/);
+    await page.locator("#scn-choices [data-choice]").first().waitFor();
+    for (let scenarioIndex = 0; scenarioIndex < 2; scenarioIndex += 1) {
+      await page.locator("#scn-choices [data-choice]").first().click();
+      await page.locator("#scn-mission-next").waitFor();
+      await page.locator("#scn-mission-next").click();
+      if (scenarioIndex === 0) await page.locator("#scn-choices [data-choice]").first().waitFor();
+    }
+    await page.locator('[data-mission-export="1"]').waitFor();
+    assert.match(await page.locator(".mission-summary").innerText(), /2/);
+    const reportDownloadPromise = page.waitForEvent("download");
+    await page.locator('[data-mission-export="1"]').click();
+    const reportDownload = await reportDownloadPromise;
+    const reportPath = path.join(output, reportDownload.suggestedFilename());
+    await reportDownload.saveAs(reportPath);
+    const reportPayload = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+    assert.equal(reportPayload.kind, "pp-scenario-mission-result");
+    assert.equal(reportPayload.assignmentId, assignmentPayload.assignmentId);
+    assert.equal(reportPayload.lessonId, assignmentPayload.lessonId);
+    assert.equal(reportPayload.groupLabel, assignmentPayload.groupLabel);
+    assert.equal(reportPayload.studentCode, "DEMO-01");
+    assert.equal(reportPayload.results.length, 2);
+
+    await page.goto(base + "/teachers.html", { waitUntil: "networkidle" });
+    await page.locator("#pc-scenario-import").click();
+    await page.locator("#pc-scenario-file").setInputFiles(reportPath);
+    await page.waitForFunction(() => /Импортировано ситуаций: 2/.test(document.querySelector("#pc-status")?.innerText || ""));
+    assert.match(await page.locator("#pc-status").innerText(), /Статус задания в пульте обновлён/);
+    assert.match(await page.locator("#pc-live-run").innerText(), /Отчёты получены[\s\S]*1 \/ 4/);
+    assert.match(await page.locator("#pc-live-run").innerText(), /Отчёт получен · задание выполнено/);
+
+    // Re-importing the same report must be rejected without incrementing the received-report counter.
+    await page.locator("#pc-scenario-import").click();
+    await page.locator("#pc-scenario-file").setInputFiles(reportPath);
+    await page.waitForFunction(() => /уже импортирован/.test(document.querySelector("#pc-status")?.innerText || ""));
+    assert.match(await page.locator("#pc-live-run").innerText(), /Отчёты получены[\s\S]*1 \/ 4/);
+
     await page.locator("#pc-live-journal").waitFor();
     await page.locator("#pc-live-create").click();
     await page.locator("#pc-live-run .pcl-person-code strong").filter({ hasText: "DEMO-01" }).waitFor();
