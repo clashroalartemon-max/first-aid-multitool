@@ -236,10 +236,10 @@
       PP.renderError(contentEl, err);
     });
 
-  var t;
+  var searchTimer;
   function onSearch() {
-    clearTimeout(t);
-    t = setTimeout(function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () {
       state.query = searchEl.value.trim();
       renderContent();
     }, 150);
