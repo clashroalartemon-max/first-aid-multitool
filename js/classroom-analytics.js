@@ -52,6 +52,19 @@
             '<details><summary>Посмотреть последовательность решений</summary><ol>' + item.decisions.map(function (decision) { return '<li>' + esc(decision.text) + ' — ' + (decision.correct ? "верно" : "ошибка") + (decision.comment ? '<p>' + esc(decision.comment) + '</p>' : '') + '</li>'; }).join("") + '</ol></details></li>';
         }).join("") + '</ul></div>';
       }
+      var history = sessionHistory(student, session);
+      html += '<details class="pc-session-history"><summary>История обучения · ' + history.length + ' занятий</summary>';
+      if (history.length > 1) {
+        html += '<div class="pc-table-wrap"><table class="pc-table"><thead><tr><th scope="col">Дата</th><th scope="col">Занятие</th><th scope="col">Практика по критериям</th><th scope="col">Тесты</th><th scope="col">Ситуации</th></tr></thead><tbody>';
+        history.forEach(function (item) {
+          var tests = 'Входной: ' + (item.pre == null ? '—' : item.pre + '%') + ' · итоговый: ' + (item.post == null ? '—' : item.post + '%');
+          var practice = item.rubricPercent == null ? 'Не оценено' : item.rubricPercent + '%';
+          var scenarios = item.scenarios ? item.scenarios + ' · среднее ' + item.scenarioAverage + '%' : 'Нет результатов';
+          html += '<tr><td>' + esc(item.date) + '</td><td>' + esc(item.title) + '</td><td>' + practice + '</td><td>' + tests + '</td><td>' + scenarios + '</td></tr>';
+        });
+        html += '</tbody></table></div>';
+      } else html += '<p class="pc-note">Для этого кода пока нет других занятий в выбранной группе. История будет накапливаться после следующих занятий.</p>';
+      html += '</details>';
       html += '<div class="pc-topic-grid">';
       a.topics.forEach(function (topic) {
         html += '<label class="pc-field">' + esc(topic.label) + '<select data-code="' + esc(student.code) + '" data-topic="' + topic.id + '" aria-label="' + esc(student.code + ": " + topic.label) + '"><option value=""' + (topic.score == null ? " selected" : "") + '>Не оценено</option><option value="0"' + (topic.score === 0 ? " selected" : "") + '>0 · повторить</option><option value="1"' + (topic.score === 1 ? " selected" : "") + '>1 · с подсказкой</option><option value="2"' + (topic.score === 2 ? " selected" : "") + '>2 · самостоятельно</option></select></label>';
@@ -69,6 +82,21 @@
     if (!session.students.length) html += '<p class="pc-empty">Добавьте участников, чтобы сформировать индивидуальные карточки.</p>';
     host.innerHTML = html;
     resetTimerDisplay();
+  }
+  function sessionHistory(student, currentSession) {
+    var state = app.getState(), code = student.code.toLocaleLowerCase();
+    return state.sessions.filter(function (item) {
+      return item.group === currentSession.group && item.students.some(function (candidate) { return candidate.code.toLocaleLowerCase() === code; });
+    }).map(function (item) {
+      var candidate = item.students.find(function (entry) { return entry.code.toLocaleLowerCase() === code; });
+      var scored = candidate.scores.filter(function (score) { return score === 0 || score === 1 || score === 2; });
+      var points = scored.reduce(function (sum, score) { return sum + score; }, 0);
+      var scenarios = candidate.scenarioResults || [];
+      return { date: item.date, title: item.title || "Занятие", id: item.id,
+        rubricPercent: scored.length ? Math.round(points / (scored.length * 2) * 100) : null,
+        pre: core.stagePercent(candidate, "pre"), post: core.stagePercent(candidate, "post"),
+        scenarios: scenarios.length, scenarioAverage: scenarios.length ? Math.round(scenarios.reduce(function (sum, result) { return sum + result.percent; }, 0) / scenarios.length) : null };
+    }).sort(function (left, right) { return right.date.localeCompare(left.date) || right.id.localeCompare(left.id); });
   }
   function findStudent(code) { var s = current(); return s && s.students.find(function (x) { return x.code === code; }); }
   function saveChange(message) { if (app.save()) { render(); setStatus(message || "Аналитика сохранена локально."); } }
