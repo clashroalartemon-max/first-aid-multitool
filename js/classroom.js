@@ -220,6 +220,8 @@
           }
           var session = active();
           if (!session) throw new Error("Сначала выберите занятие в журнале.");
+          if (parsed.lessonId && parsed.lessonId !== session.id) throw new Error("Этот отчёт выдан для другого занятия. Выберите исходное занятие в журнале.");
+          if (parsed.groupLabel && String(parsed.groupLabel).trim().toLocaleLowerCase() !== String(session.group || "").trim().toLocaleLowerCase()) throw new Error("Этот отчёт относится к группе «" + parsed.groupLabel + "», а выбрана группа «" + (session.group || "не указана") + "». Выберите правильное занятие.");
           var selectedCode = scenarioStudentSelect.value;
           if (code) {
             var matched = session.students.find(function (student) { return student.code.toLocaleLowerCase() === code.toLocaleLowerCase(); });
