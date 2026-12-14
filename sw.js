@@ -52,7 +52,6 @@ var CORE = [
   "./js/classroom-live.js",
   "./js/classroom-teams.js",
   "./js/classroom-export.js",
-  "./js/classroom-network.js",
   "./js/tests.js",
   "./js/tools.js",
   "./js/i18n-zh.json",
