@@ -140,7 +140,7 @@ const pageTimings = [];
     const assignmentPayload = JSON.parse(fs.readFileSync(assignmentPath, "utf8"));
     assert.equal(assignmentPayload.kind, "pp-learner-assignment");
     assert.equal(assignmentPayload.lessonId.length > 0, true, "задание должно быть привязано к занятию");
-    assert.equal(assignmentPayload.groupLabel, "Демо-группа");
+    assert.equal(assignmentPayload.groupLabel, "DEMO-TRAINING");
     assert.deepEqual(assignmentPayload.scenarioIds, ["s001", "s002"]);
 
     await page.goto(base + "/learner.html", { waitUntil: "networkidle" });
