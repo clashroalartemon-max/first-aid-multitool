@@ -381,10 +381,6 @@
         };
       })
     };
-    if (window.PP_CLASSROOM_NETWORK && window.PP_CLASSROOM_NETWORK.sendResult(payload)) {
-      var note = document.querySelector(".scn-export-note");
-      if (note) note.textContent = "Отчёт подготовлен и отправляется преподавателю через сетевую комнату. Файл также будет скачан как резервная копия.";
-    }
     var url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }));
     var link = document.createElement("a"); link.href = url; link.download = "otchet-missii-" + mission.studentCode + ".json";
     link.hidden = true; document.body.appendChild(link); link.click(); link.remove();
