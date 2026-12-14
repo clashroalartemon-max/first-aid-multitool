@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://clashroalartemon-max.github.io/first-aid-multitool/sitemap.xml
