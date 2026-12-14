@@ -360,6 +360,20 @@
     if (!run || !networkRoom || networkRoom.runId !== run.id || !networkConnection) return;
     networkConnection.send({ type: "team-assignments", teams: networkTeamAssignments(run) });
   }
+  function networkTaskAssignments(run) {
+    var teamTasks = Object.keys(run.teamTasks || {}).map(function (key) {
+      return { team: Number(key), text: String(run.teamTasks[key] || "").trim().slice(0, 240) };
+    }).filter(function (item) { return Number.isInteger(item.team) && item.team >= 1 && item.team <= 6 && item.text; });
+    var individualTasks = run.participants.map(function (person) {
+      var text = run.individualTasks && run.individualTasks[person.code];
+      return typeof text === "string" && text.trim() ? { studentCode: person.code, text: text.trim().slice(0, 240) } : null;
+    }).filter(Boolean);
+    return { version: 1, teamTasks: teamTasks, individualTasks: individualTasks };
+  }
+  function syncNetworkTasks(run) {
+    if (!run || !networkRoom || networkRoom.runId !== run.id || !networkConnection) return;
+    networkConnection.send({ type: "task-assignments", tasks: networkTaskAssignments(run) });
+  }
   function networkAssignment(run) {
     var template = run && run.templateId ? templates().find(function (item) { return item.id === run.templateId; }) : null;
     if (!run || !template || !Array.isArray(template.casualties)) throw new Error("Для сетевого задания выберите сохранённый шаблон комплексного происшествия.");
@@ -444,6 +458,7 @@
       networkResults.forEach(function (item) { importNetworkResult(item); });
     }
     if (message.type === "team-assignments-saved") networkStatus("Состав команд и роли сохранены в сетевой комнате; участники получат назначения при подключении.");
+    if (message.type === "task-assignments-saved") networkStatus("Командные и индивидуальные задания сохранены в сетевой комнате.");
     if (message.type === "error") networkStatus(message.message || "Ошибка сетевой комнаты.", true);
     if (message.type === "room-closed") {
       if (networkConnection) networkConnection.close();
@@ -462,7 +477,7 @@
     renderNetworkRoom();
     networkConnection = window.PP_CLASSROOM_NETWORK.connect(room, { role: "host", token: room.hostToken }, {
       onStatus: networkStatus,
-      onAuthenticated: function () { networkConnection.send({ type: "refresh" }); syncNetworkTeams(run); },
+      onAuthenticated: function () { networkConnection.send({ type: "refresh" }); syncNetworkTeams(run); syncNetworkTasks(run); },
       onMessage: handleNetworkMessage
     });
   }
@@ -489,7 +504,7 @@
       localStorage.setItem("pp-classroom-api-url-v1", apiBase);
       var assignment = networkAssignment(run);
       var participants = run.participants.map(function (person) { return person.code; });
-      var room = await window.PP_CLASSROOM_NETWORK.createRoom(apiBase, { title: run.title, participants: participants, assignment: assignment, teams: networkTeamAssignments(run) });
+      var room = await window.PP_CLASSROOM_NETWORK.createRoom(apiBase, { title: run.title, participants: participants, assignment: assignment, teams: networkTeamAssignments(run), tasks: networkTaskAssignments(run) });
       room.runId = run.id; room.participants = run.participants.map(function (person) { return { code: person.code, online: false }; });
       sessionStorage.setItem(HOST_ROOM_KEY, JSON.stringify(room));
       connectHostRoom(room);
@@ -530,6 +545,23 @@
       event.preventDefault(); var run = currentRun(); if (!run || run.status === "completed") return;
       var field = form.querySelector('[name="assignment"]'); run.assignment = String(field.value || "").trim().slice(0, 240);
       log(run, "Обновлено задание группе"); persist(); render(); say("Задание группы сохранено.");
+    }
+    if (form.matches(".pcl-task-assignments-form")) {
+      event.preventDefault();
+      var taskRun = currentRun(); if (!taskRun || taskRun.status === "completed") return;
+      var teamTasks = {};
+      form.querySelectorAll("[data-team-task]").forEach(function (field) {
+        var value = String(field.value || "").trim().slice(0, 240);
+        if (value) teamTasks[String(field.getAttribute("data-team-task"))] = value;
+      });
+      var individualTasks = Object.create(null);
+      form.querySelectorAll("[data-person-task]").forEach(function (field) {
+        var value = String(field.value || "").trim().slice(0, 240);
+        if (value) individualTasks[field.getAttribute("data-person-task")] = value;
+      });
+      taskRun.teamTasks = teamTasks; taskRun.individualTasks = individualTasks;
+      log(taskRun, "Обновлены задания команд и индивидуальные поручения");
+      persist(); syncNetworkTasks(taskRun); render(); say("Задания команд и индивидуальные поручения сохранены.");
     }
     if (form.matches(".pcl-event-form")) {
       event.preventDefault(); var active = currentRun(), input = form.querySelector('[name="event"]');
