@@ -718,3 +718,54 @@ main .section-title:after { content:""; height:1px; flex:1; margin-left:3px; bac
 @media(prefers-reduced-motion:reduce) {
   .android-bottom-nav,.android-more-panel,.android-more-backdrop { animation:none!important; transition:none!important; }
 }
+
+
+/* 4.8.5: compact, content-first mobile layout refinements. */
+@media (max-width:699px) {
+  :root { --android-nav-height:68px; }
+  body { padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important; }
+  main .container { width:calc(100% - 32px)!important; }
+  main .breadcrumb { margin:8px 0 16px!important; color:#7b8498!important; }
+  main h1 { margin:0 0 12px!important; font-size:clamp(25px,6.2vw,30px)!important; line-height:1.12!important; }
+  main .lead, main>.container>p {
+    max-width:66ch; font-size:14px!important; line-height:1.52!important; color:#68748a!important;
+  }
+  main .section-title { margin:21px 0 11px!important; font-size:18px!important; }
+  main .card, main .quick-tile, main .notice, main .pp-section,
+  main .tp-builder, main .tp-protocol, main .pc-panel {
+    border-radius:17px!important; box-shadow:0 4px 16px rgba(30,42,78,.055)!important;
+  }
+  main .card-body { padding:14px!important; }
+  main .notice { padding:13px 14px!important; font-size:13px!important; line-height:1.5!important; }
+  main .hero { padding:20px 17px!important; gap:12px!important; }
+  main .hero-lead { font-size:13px!important; line-height:1.5!important; }
+  main .hero-stats { gap:7px!important; }
+  main .hero-stats>div { padding:10px!important; }
+  main .hero-stats strong { font-size:23px!important; }
+  main .btn, main button { min-height:44px!important; }
+  .android-bottom-nav {
+    min-height:62px!important; padding:5px!important; gap:2px!important;
+    bottom:calc(6px + env(safe-area-inset-bottom,0px))!important;
+  }
+  .android-bottom-nav a,.android-bottom-nav button {
+    min-height:49px!important; font-size:9px!important; gap:2px!important;
+  }
+  .android-bottom-nav .android-nav-icon { width:23px!important; height:21px!important; font-size:19px!important; }
+  .android-more-panel {
+    bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;
+    max-height:min(46vh,390px)!important; padding:14px!important;
+    border-radius:20px!important;
+  }
+  .android-more-panel h2 { font-size:17px!important; margin-bottom:10px!important; }
+  .android-more-grid { gap:7px!important; }
+  .android-more-grid a {
+    min-height:43px!important; padding:8px 10px!important;
+    border-radius:12px!important; font-size:11px!important; line-height:1.22!important;
+  }
+  body.android-menu-open { overflow:hidden!important; }
+  main input,main select,main textarea { max-width:100%; }
+}
+@media (max-width:380px) {
+  .android-more-grid { grid-template-columns:1fr!important; }
+  main .container { width:calc(100% - 26px)!important; }
+}
