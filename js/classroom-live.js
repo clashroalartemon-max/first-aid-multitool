@@ -419,6 +419,37 @@
     if (!person || !person.team) return code;
     return code + " · Команда " + person.team + " · " + roleLabel(person.role);
   }
+  function networkTeamResultSummary() {
+    var run = networkRoom && store.runs.find(function (item) { return item.id === networkRoom.runId; });
+    if (!run) return [];
+    var groups = teams.summarize(run.participants).map(function (group) {
+      return { number: group.number, label: "Команда " + group.number, codes: group.members.map(function (person) { return person.code; }) };
+    });
+    var unassigned = run.participants.filter(function (person) { return !person.team; }).map(function (person) { return person.code; });
+    if (unassigned.length) groups.push({ number: 0, label: "Без команды", codes: unassigned });
+    return groups.map(function (group) {
+      var submitted = networkResults.filter(function (item) { return group.codes.indexOf(item.studentCode) !== -1; });
+      var scenarios = 0, correct = 0, total = 0;
+      submitted.forEach(function (item) {
+        var rows = item.result && Array.isArray(item.result.results) ? item.result.results : [];
+        scenarios += rows.length;
+        rows.forEach(function (row) {
+          if (Number.isFinite(row.correct) && row.correct >= 0) correct += row.correct;
+          if (Number.isFinite(row.total) && row.total >= 0) total += row.total;
+        });
+      });
+      return { number: group.number, label: group.label, members: group.codes.length, submitted: submitted.length,
+        scenarios: scenarios, correct: correct, total: total };
+    });
+  }
+  function renderNetworkTeamResults() {
+    var rows = networkTeamResultSummary();
+    if (!rows.length) return "";
+    return '<section class="pcl-network-team-results"><div class="pcl-panel-heading"><h4>Отчёты по командам</h4><small>Данные из присланных курсантами отчётов</small></div><div class="pcl-network-team-grid">' +
+      rows.map(function (item) {
+        return '<article><strong>' + esc(item.label) + '</strong><span>Отчёты: ' + item.submitted + ' / ' + item.members + '</span><span>Завершено ситуаций: ' + item.scenarios + '</span><span>Правильных решений в отчётах: ' + item.correct + ' / ' + item.total + '</span></article>';
+      }).join("") + '</div><p class="pc-note">Это сведения из отправленных учебных отчётов. Они не являются независимой проверкой действий, медицинской оценкой или подтверждением компетентности.</p></section>';
+  }
   function renderNetworkRoom() {
     var box = document.getElementById("pcl-network-room");
     if (!box) return;
@@ -435,7 +466,7 @@
         return '<li><span>' + esc(networkPersonLabel(person.code)) + '</span><b>' + (person.online ? "В сети" : "Не подключён") + '</b></li>';
       }).join("") : '<li>Ожидание подключений…</li>') + '</ul></div><div><h4>Полученные отчёты</h4><ul>' +
       (resultCodes.length ? networkResults.map(function (item) { return '<li><span>' + esc(networkPersonLabel(item.studentCode)) + '</span><b>Получен</b></li>'; }).join("") : '<li>Пока нет отчётов</li>') +
-      '</ul></div></div><p class="pc-note">Секрет преподавателя хранится только в этой вкладке. Не пересылайте его участникам.</p>';
+      '</ul></div></div>' + renderNetworkTeamResults() + '<p class="pc-note">Секрет преподавателя хранится только в этой вкладке. Не пересылайте его участникам.</p>';
   }
   function importNetworkResult(message) {
     if (!networkRoom || !app || !app.isEnabled()) { networkStatus("Отчёт получен, но локальный журнал выключен.", true); return; }
