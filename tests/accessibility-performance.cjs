@@ -14,7 +14,7 @@ fs.mkdirSync(outputDir, { recursive: true });
 
 (async () => {
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
-  const report = { generatedAt: new Date().toISOString(), base, routes: [], summary: { violations: {}, critical: 0, serious: 0, moderate: 0, minor: 0 } };
+  const report = { generatedAt: new Date().toISOString(), base, routes: [], summary: { violations: {}, critical: 0, serious: 0, moderate: 0, minor: 0, performanceBudgetViolations: 0 } };
   try {
     for (const width of [1365, 390]) {
       const page = await browser.newPage({ viewport: { width, height: width < 500 ? 844 : 900 }, reducedMotion: "reduce" });
@@ -95,13 +95,22 @@ fs.mkdirSync(outputDir, { recursive: true });
           };
         });
         const result = { ...metrics, ...accessibility };
-        const item = { route, viewport: width, ...result };
+        // Conservative regression guards: these catch clearly poor page-level
+        // performance without pretending to replace field Core Web Vitals data.
+        const budgetViolations = [];
+        if (metrics.domContentLoadedMs > 5000) budgetViolations.push({ metric: "domContentLoadedMs", actual: metrics.domContentLoadedMs, limit: 5000 });
+        if (metrics.lcpMs > 4000) budgetViolations.push({ metric: "lcpMs", actual: metrics.lcpMs, limit: 4000 });
+        if (metrics.cls > 0.25) budgetViolations.push({ metric: "cls", actual: metrics.cls, limit: 0.25 });
+        if (metrics.totalEncodedKB > 5000) budgetViolations.push({ metric: "totalEncodedKB", actual: metrics.totalEncodedKB, limit: 5000 });
+        if (metrics.resourceCount > 160) budgetViolations.push({ metric: "resourceCount", actual: metrics.resourceCount, limit: 160 });
+        const item = { route, viewport: width, ...result, performanceBudgetViolations: budgetViolations };
         report.routes.push(item);
+        report.summary.performanceBudgetViolations += budgetViolations.length;
         for (const violation of result.violations) {
           report.summary.violations[violation.id] = (report.summary.violations[violation.id] || 0) + violation.totalNodes;
           report.summary[violation.impact || "minor"] = (report.summary[violation.impact || "minor"] || 0) + violation.totalNodes;
         }
-        console.log(JSON.stringify({ route, viewport: width, domContentLoadedMs: item.domContentLoadedMs, loadEventMs: item.loadEventMs, totalEncodedKB: item.totalEncodedKB, lcpMs: item.lcpMs, cls: item.cls, violations: item.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.totalNodes })) }));
+        console.log(JSON.stringify({ route, viewport: width, domContentLoadedMs: item.domContentLoadedMs, loadEventMs: item.loadEventMs, totalEncodedKB: item.totalEncodedKB, lcpMs: item.lcpMs, cls: item.cls, performanceBudgetViolations: budgetViolations, violations: item.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.totalNodes })) }));
       }
       await page.close();
     }
@@ -109,8 +118,8 @@ fs.mkdirSync(outputDir, { recursive: true });
     fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + "\n");
     console.log("Quality audit summary: " + JSON.stringify(report.summary));
     console.log("Detailed report: " + reportPath);
-    if (report.summary.critical > 0 || report.summary.serious > 0) {
-      console.error("Critical or serious accessibility violations found; see the report artifact.");
+    if (report.summary.critical > 0 || report.summary.serious > 0 || report.summary.performanceBudgetViolations > 0) {
+      console.error("Critical/serious accessibility violations or performance budget regressions found; see the report artifact.");
       process.exitCode = 1;
     }
   } finally {
