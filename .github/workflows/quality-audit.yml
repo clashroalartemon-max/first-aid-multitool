@@ -1,0 +1,71 @@
+name: Accessibility and performance audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**.html"
+      - "css/**"
+      - "js/**"
+      - "tests/accessibility-performance.cjs"
+      - ".github/workflows/quality-audit.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "**.html"
+      - "css/**"
+      - "js/**"
+      - "tests/accessibility-performance.cjs"
+      - ".github/workflows/quality-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install Playwright, Chromium and axe-core
+        run: |
+          mkdir -p /tmp/pp-quality
+          cd /tmp/pp-quality
+          npm init -y
+          npm install --no-audit --no-fund playwright axe-core
+          npx playwright install --with-deps chromium
+      - name: Expose axe-core to the same-origin test server
+        run: |
+          mkdir -p node_modules
+          ln -sfn /tmp/pp-quality/node_modules/axe-core node_modules/axe-core
+      - name: Start local static server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/pp-quality-http.log 2>&1 &
+          echo $! > /tmp/pp-quality-http.pid
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/pp-quality-http.log
+          exit 1
+      - name: Audit all public pages at desktop and mobile widths
+        env:
+          NODE_PATH: /tmp/pp-quality/node_modules
+          QUALITY_BASE_URL: http://127.0.0.1:4173
+          QUALITY_ARTIFACT_DIR: artifacts/quality
+        run: node tests/accessibility-performance.cjs
+      - name: Upload accessibility and performance report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: first-aid-quality-audit
+          path: artifacts/quality/
+          if-no-files-found: warn
+          retention-days: 14
