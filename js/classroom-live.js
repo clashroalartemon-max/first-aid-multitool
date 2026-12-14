@@ -262,7 +262,7 @@
         { not_started: "не начато", working: "в работе", done: "выполнено" };
       log(run, (field === "attendance" ? "Присутствие: " : "Статус задания: ") + labels[value], code);
     }
-    persist(); syncNetworkTeams(run); render();
+    persist(); if (field === "team" || field === "role") syncNetworkTeams(run); render();
   }
   function distributeTeams() {
     var run = currentRun();
