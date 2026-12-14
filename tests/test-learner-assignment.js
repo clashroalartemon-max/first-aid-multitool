@@ -69,7 +69,13 @@ for (const id of ["learner-assignment-file", "learner-assignment-preview", "lear
   assert.match(learnerHtml, new RegExp('id="' + id + '"'));
 }
 assert.match(learnerHtml, /Задание курсанту/);
+assert.match(learnerHtml, /class="learner-hub"/);
+assert.match(learnerHtml, /Три шага до результата/);
+assert.match(learnerHtml, /learning-hub\.css\?v=1\.0/);
 assert.match(learnerJs, /pp-learner-assignment-v1/);
+assert.match(learnerJs, /function loadScenarioCatalog/);
+assert.match(learnerJs, /learner-scenario-list/);
+assert.match(learnerJs, /scenarios\/index\.json/);
 assert.doesNotMatch(learnerHtml + learnerJs + liveJs + scenariosJs, /PP_CLASSROOM_NETWORK|classroom-network|workers\\.dev|pcl-network|learner-room-connect/);
 assert.match(learnerJs, /sessionStorage\.setItem/);
 assert.match(learnerJs, /scenarios\.html\?learnerAssignment=1/);
@@ -84,5 +90,7 @@ assert.match(classroomJs, /PP_CLASSROOM_APP\.render\(\)/);
 assert.match(classroomJs, /Код из файла/);
 assert.match(sw, /pp-v9\.73/);
 assert.match(sw, /"\.\/learner\.html"/);
+assert.match(sw, /"\.\/css\/learning-hub\.css"/);
+assert.match(sw, /"\.\/scenarios\/index\.json"/);
 assert.match(sw, /"\.\/js\/learner\.js"/);
 console.log("Learner assignment workflow tests passed: assignment package validation, learner code privacy, fixed scenario list, combined mission result validation, legacy result compatibility, roster import and offline precache.");
