@@ -4,6 +4,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.WebView;
@@ -43,15 +45,12 @@ public final class MainActivityWebViewTest {
         CountDownLatch loaded = new CountDownLatch(1);
         AtomicReference<String> pageState = new AtomicReference<>();
         long deadline = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(35);
-        android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+        Handler handler = new Handler(Looper.getMainLooper());
         Runnable[] poll = new Runnable[1];
         poll[0] = () -> webView.evaluateJavascript(
-            "JSON.stringify({" +
-            "ready:document.readyState," +
-            "title:document.title," +
-            "lang:document.documentElement.lang," +
-            "main:!!document.querySelector('main')," +
-            "data:(function() {" +
+            "[(document.readyState || ''),(document.title || ''),(document.documentElement.lang || '')," +
+            "(document.querySelector('main') ? 'yes' : 'no')," +
+            "(function() {" +
             "var root=document.documentElement;" +
             "if (!root.getAttribute('data-android-data')) {" +
             "root.setAttribute('data-android-data','loading');" +
@@ -65,10 +64,7 @@ public final class MainActivityWebViewTest {
             "})()].join('|')",
             value -> {
                 if (value != null && value.contains("Первая помощь") &&
-                    value.contains("\"ready\":\"complete\"") &&
-                    value.contains("\"lang\":\"ru\"") &&
-                    value.contains("\"main\":true") &&
-                    value.contains("\"data\":\"ok\"")) {
+                    value.contains("complete|") && value.contains("|ru|yes|ok")) {
                     pageState.set(value);
                     loaded.countDown();
                 } else if (System.currentTimeMillis() < deadline) {
@@ -86,9 +82,7 @@ public final class MainActivityWebViewTest {
         assertNotNull("Page state must be reported", state);
         assertTrue("Expected First Aid page, Russian document language, main content and local JSON: " + state,
             state.contains("Первая помощь") &&
-            state.contains("\"ready\":\"complete\"") &&
-            state.contains("\"lang\":\"ru\"") &&
-            state.contains("\"main\":true") &&
-            state.contains("\"data\":\"ok\""));
+            state.contains("complete|") &&
+            state.contains("|ru|yes|ok"));
     }
 }
