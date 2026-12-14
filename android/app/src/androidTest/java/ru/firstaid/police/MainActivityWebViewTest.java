@@ -35,16 +35,6 @@ public final class MainActivityWebViewTest {
             assertFalse("Direct file access must remain disabled", webView.getSettings().getAllowFileAccess());
             assertFalse("Content-provider file access must remain disabled", webView.getSettings().getAllowContentAccess());
             webViewRef.set(webView);
-            webView.evaluateJavascript(
-                "fetch('data/algorithm.json').then(function(r) {" +
-                "if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();" +
-                "}).then(function(data) {" +
-                "document.documentElement.setAttribute('data-android-data', data ? 'ok' : 'empty');" +
-                "}).catch(function() {" +
-                "document.documentElement.setAttribute('data-android-data', 'failed');" +
-                "});",
-                null
-            );
         });
 
         WebView webView = webViewRef.get();
@@ -60,7 +50,18 @@ public final class MainActivityWebViewTest {
             "title:document.title," +
             "lang:document.documentElement.lang," +
             "main:!!document.querySelector('main')," +
-            "data:document.documentElement.getAttribute('data-android-data')" +
+            "data:(function() {" +
+            "var root=document.documentElement;" +
+            "if (!root.getAttribute('data-android-data')) {" +
+            "root.setAttribute('data-android-data','loading');" +
+            "fetch('data/algorithm.json').then(function(r) {" +
+            "if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();" +
+            "}).then(function(data) {" +
+            "root.setAttribute('data-android-data', data ? 'ok' : 'empty');" +
+            "}).catch(function() { root.setAttribute('data-android-data','failed'); });" +
+            "}" +
+            "return root.getAttribute('data-android-data');" +
+            "})()" +
             "})",
             value -> {
                 if (value != null && value.contains("Первая помощь") &&
