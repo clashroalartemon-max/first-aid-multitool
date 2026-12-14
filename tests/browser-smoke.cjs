@@ -24,12 +24,17 @@ const pageTimings = [];
     window.print = function () { window.__printCalls += 1; };
   });
   const page = await context.newPage();
-  page.on("pageerror", error => errors.push("pageerror: " + error.message));
+  page.on("pageerror", error => errors.push("pageerror at " + page.url() + ": " + (error.stack || error.message)));
   page.on("console", message => {
     if (message.type() === "error") errors.push("console: " + message.text());
   });
   page.on("requestfailed", request => {
-    if (request.url().startsWith(base)) failedRequests.push(request.url() + " — " + request.failure()?.errorText);
+    const reason = request.failure()?.errorText || "";
+    // Chromium reports an intentional navigation cancellation as ERR_ABORTED;
+    // it is not a missing or unreachable resource.
+    if (request.url().startsWith(base) && reason !== "net::ERR_ABORTED") {
+      failedRequests.push(request.url() + " — " + reason);
+    }
   });
   page.on("response", response => {
     if (response.url().startsWith(base) && response.status() >= 400) {
@@ -217,9 +222,16 @@ const pageTimings = [];
     await page.locator('#scn-list [data-open]').first().click();
     await page.locator("#scn-title").waitFor();
     await page.locator("#scn-choices [data-choice]").first().waitFor();
+    const scenarioCaptionBefore = (await page.locator("#scn-caption").innerText()).trim();
+    const scenarioChoicesBefore = await page.locator("#scn-choices [data-choice]").allTextContents();
     await page.locator("#scn-choices [data-choice]").first().click();
-    assert.ok((await page.locator("#scn-note").innerText()).length > 0 || (await page.locator("#scn-debrief").innerText()).length > 0,
-      "выбор в ситуации должен показывать обратную связь или разбор");
+    const scenarioCaptionAfter = (await page.locator("#scn-caption").innerText()).trim();
+    const scenarioChoicesAfter = await page.locator("#scn-choices [data-choice]").allTextContents();
+    const scenarioFeedback = (await page.locator("#scn-note").innerText()).trim()
+      || (await page.locator("#scn-debrief").innerText()).trim();
+    assert.ok(scenarioFeedback || scenarioCaptionAfter !== scenarioCaptionBefore
+      || JSON.stringify(scenarioChoicesAfter) !== JSON.stringify(scenarioChoicesBefore),
+      "выбор в ситуации должен переводить на следующий этап или показывать обратную связь");
 
     await visit("tools.html", 1365, 900);
     await page.locator("#tq-start").click();
@@ -285,7 +297,11 @@ const pageTimings = [];
     });
     assert.equal(await offlinePage.evaluate(() => Boolean(navigator.serviceWorker.controller)), true,
       "service worker должен управлять страницей до проверки офлайн-режима");
-    await offlinePage.setOfflineMode(true);
+    const offlineSession = await offlineContext.newCDPSession(offlinePage);
+    await offlineSession.send("Network.enable");
+    await offlineSession.send("Network.emulateNetworkConditions", {
+      offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0
+    });
     const offlineResponse = await offlinePage.goto(base + "/alg.html", { waitUntil: "domcontentloaded" });
     assert.ok(offlineResponse && offlineResponse.ok(), "алгоритм должен открываться без сети из офлайн-кэша");
     assert.ok((await offlinePage.locator("main").innerText()).length > 100, "офлайн-страница должна содержать учебный материал");
