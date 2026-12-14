@@ -74,6 +74,7 @@
         if (message.type === "authenticated" && message.assignment) acceptNetworkAssignment(message.assignment);
         if (message.type === "assignment") acceptNetworkAssignment(message.assignment);
         if (message.type === "result-received") networkSay("Преподаватель получил ваш отчёт.");
+        if (message.type === "room-closed") { networkSay("Преподаватель закрыл комнату."); networkConnection = null; network.clearLearnerRoom(); }
         if (message.type === "error") networkSay(message.message || "Ошибка комнаты.", true);
       }
     });
