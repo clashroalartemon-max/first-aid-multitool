@@ -338,3 +338,22 @@ body.mission-exam .btn-row>button:not(#scn-mission-next):not(#scn-back):not(#scn
 .incident-report{margin-top:16px}
 .incident-report ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:12px}
 @media(max-width:420px){.incident-role-row,.incident-resource-row{align-items:flex-start;flex-direction:column}.incident-role-row select,.incident-resource-row select{max-width:100%;width:100%}}
+
+
+/* Interactive incident timeline and instructor updates. */
+.incident-timeline{margin:14px 0;padding:14px;border:1px solid var(--pp-line-2);border-radius:13px;background:var(--pp-panel-2)}
+.incident-timeline-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.incident-timeline-head h3{margin:0;font-size:16px}
+.incident-timeline-head>span{font-size:12px;font-weight:700;color:var(--pp-accent)}
+.incident-timeline>p{margin:6px 0 12px;color:var(--pp-ink-2);font-size:12px;line-height:1.5}
+.incident-event-presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:7px}
+.incident-event-btn{font-size:12px;line-height:1.35;text-align:left;white-space:normal}
+.incident-custom-event{margin:12px 0}
+.incident-custom-event label{display:block;margin-bottom:6px;font-size:12px;font-weight:700}
+.incident-custom-event>div{display:flex;gap:7px}
+.incident-custom-event input{flex:1;min-width:0;padding:10px;border:1px solid var(--pp-line-2);border-radius:9px;background:var(--pp-card);color:var(--pp-ink);font:inherit;font-size:13px}
+.incident-event-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px}
+.incident-event-list li{display:grid;grid-template-columns:54px minmax(0,1fr);gap:9px;align-items:start;padding:8px 10px;border:1px solid var(--pp-line-2);border-radius:9px;background:var(--pp-card);font-size:12px;line-height:1.45}
+.incident-event-list time{font-variant-numeric:tabular-nums;font-weight:800;color:var(--pp-accent)}
+.incident-event-empty{color:var(--pp-ink-2)}
+@media(max-width:420px){.incident-custom-event>div{flex-direction:column}.incident-custom-event .btn{width:100%}}
