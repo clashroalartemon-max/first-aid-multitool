@@ -69,7 +69,8 @@ for (const id of ["learner-assignment-file", "learner-assignment-preview", "lear
   assert.match(learnerHtml, new RegExp('id="' + id + '"'));
 }
 assert.match(learnerHtml, /Задание курсанту/);
-assert.match(learnerJs, /pp-learner-assignment-v1/);\nassert.doesNotMatch(learnerHtml + learnerJs + liveJs + scenariosJs, /PP_CLASSROOM_NETWORK|classroom-network|workers\\.dev|pcl-network|learner-room-connect/);
+assert.match(learnerJs, /pp-learner-assignment-v1/);
+assert.doesNotMatch(learnerHtml + learnerJs + liveJs + scenariosJs, /PP_CLASSROOM_NETWORK|classroom-network|workers\\.dev|pcl-network|learner-room-connect/);
 assert.match(learnerJs, /sessionStorage\.setItem/);
 assert.match(learnerJs, /scenarios\.html\?learnerAssignment=1/);
 assert.match(liveJs, /function exportAssignment/);
