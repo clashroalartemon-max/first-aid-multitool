@@ -1049,7 +1049,16 @@
       });
       var preset = PP.query("topic");
       if (preset && state.topics[preset]) state.topic = preset;
-      renderList();
+      var customIncidentId = PP.query("customIncident");
+      if (!customIncidentId || !startCustomIncident(customIncidentId)) {
+        renderList();
+        if (customIncidentId) {
+          var missing = document.createElement("div");
+          missing.className = "notice";
+          missing.innerHTML = '<p>' + missionText("Шаблон не найден в локальном хранилище этого браузера. Откройте раздел преподавателя на том же устройстве или импортируйте JSON-копию.", "The template is not available in this browser storage. Open the teacher section on the same device or import its JSON copy.", "此浏览器中找不到该模板。请在同一设备上打开教师页面或导入 JSON 备份。") + '</p>';
+          listEl.insertBefore(missing, listEl.firstChild);
+        }
+      }
     })
     .catch(function (err) {
       PP.renderError(listEl, err);
