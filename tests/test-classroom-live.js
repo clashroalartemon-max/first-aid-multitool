@@ -1,6 +1,7 @@
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const vm = require("node:vm");
 const html = fs.readFileSync("teachers.html", "utf8");
 const live = fs.readFileSync("js/classroom-live.js", "utf8");
 const classroom = fs.readFileSync("js/classroom.js", "utf8");
@@ -18,7 +19,7 @@ for (const id of [
   "pc-live-run", "pc-live-status", "pc-live-print"
 ]) assert.match(html, new RegExp('id="' + id + '"'), "missing live control element " + id);
 
-assert.match(html, /classroom-live\.js\?v=1\.4/);
+assert.match(html, /classroom-live\.js\?v=1\.5/);
 assert.match(html, /classroom-teams\.js\?v=1\.0/);
 assert.match(html, /classroom\.js\?v=1\.6/);
 assert.match(classroom, /window\.PP_CLASSROOM_APP = root\.PP_CLASSROOM_APP/);
@@ -99,7 +100,7 @@ assert.match(css, /\.learner-task-info/);
 assert.match(css, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
 assert.match(css, /\.pcl-stage-list/);
 assert.match(css, /print-live-classroom/);
-assert.match(sw, /pp-v9\.65/);
+assert.match(sw, /pp-v9\.66/);
 assert.match(sw, /"\.\/js\/classroom-teams\.js"/);
 assert.match(sw, /"\.\/js\/classroom-live\.js"/);
 console.log("Live classroom control tests passed: journal integration, roster attendance, teams and roles, JSON/CSV/print exports, CSV formula-injection and escaping safeguards, stages, timer, timeline, local consent cleanup and offline cache.");
