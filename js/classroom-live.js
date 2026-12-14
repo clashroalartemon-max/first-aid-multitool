@@ -176,8 +176,9 @@
   function runAction(action) {
     var run = currentRun(); if (!run) return;
     if (action === "start" && (run.status === "planned" || run.status === "paused")) {
-      run.status = "running"; run.segmentStartedAt = Date.now(); if (!run.startedAt) run.startedAt = Date.now();
-      log(run, run.startedAt === run.segmentStartedAt ? "Занятие начато" : "Занятие продолжено");
+      var firstStart = !run.startedAt, now = Date.now();
+      run.status = "running"; run.segmentStartedAt = now; if (firstStart) run.startedAt = now;
+      log(run, firstStart ? "Занятие начато" : "Занятие продолжено");
     } else if (action === "pause" && run.status === "running") {
       run.elapsedMs = elapsed(run); run.segmentStartedAt = 0; run.status = "paused"; log(run, "Пауза занятия");
     } else if (action === "finish" && run.status !== "completed") {
@@ -268,7 +269,14 @@
   $("#pc-live-create").addEventListener("click", createRun);
   var journalRoot = document.getElementById("pp-classroom");
   if (journalRoot) {
-    journalRoot.addEventListener("change", function (event) { if (event.target.id === "pc-session" || event.target.id === "pc-consent") render(); });
+    journalRoot.addEventListener("change", function (event) {
+      if (event.target.id === "pc-consent" && app && !app.isEnabled()) {
+        store = { version: 1, runs: [] }; activeRunId = "";
+        try { localStorage.removeItem(KEY); } catch (error) {}
+        say("Локальный журнал отключён: данные пульта также удалены с этого устройства.");
+      }
+      if (event.target.id === "pc-session" || event.target.id === "pc-consent") render();
+    });
     journalRoot.addEventListener("submit", render);
     journalRoot.addEventListener("click", function (event) {
       if (event.target.closest("#pc-delete-session, #pc-delete-all, #pc-roster [data-remove], #pc-demo-load, #pc-demo-clear")) window.setTimeout(render, 0);
