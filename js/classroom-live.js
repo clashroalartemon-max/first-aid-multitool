@@ -1,4 +1,4 @@
-/* Local instructor live-control board. This is a single-device teaching aid, not a networked classroom. */
+/* Instructor live-control board: local journal plus an optional network room connection. */
 (function () {
   "use strict";
   var root = document.getElementById("pc-live-control");
