@@ -143,38 +143,6 @@
       reader.readAsText(file, "utf-8");
     });
   }
-  var scenarioImportButton = root.querySelector("#pc-scenario-import"), scenarioFileInput = root.querySelector("#pc-scenario-file");
-  if (scenarioImportButton && scenarioFileInput) {
-    scenarioImportButton.addEventListener("click", function () {
-      var session = current(), code = root.querySelector("#pc-scenario-student").value;
-      if (!app.isEnabled() || !session || !session.students.some(function (student) { return student.code === code; })) { setStatus("Сначала выберите занятие и код участника.", true); return; }
-      scenarioFileInput.click();
-    });
-    scenarioFileInput.addEventListener("change", function () {
-      var file = scenarioFileInput.files && scenarioFileInput.files[0];
-      if (!file || !app.isEnabled()) return;
-      if (file.size > 40000) { setStatus("Файл результата ситуации превышает 40 КБ.", true); scenarioFileInput.value = ""; return; }
-      var reader = new FileReader();
-      reader.onload = function () {
-        try {
-          var result = core.parseScenarioResult(String(reader.result || ""));
-          var stage = root.querySelector("#pc-scenario-stage").value;
-          var code = root.querySelector("#pc-scenario-student").value;
-          var student = findStudent(code);
-          if (!student || ["pre", "post", "practice"].indexOf(stage) === -1) throw new Error("Выберите участника и этап практики.");
-          student.scenarioResults = student.scenarioResults || [];
-          var existing = student.scenarioResults.findIndex(function (item) { return item.scenarioId === result.scenarioId && item.stage === stage; });
-          if (existing >= 0 && !window.confirm("Результат этой ситуации на выбранном этапе уже есть. Заменить его новым?")) return;
-          var entry = { scenarioId: result.scenarioId, title: result.title, stage: stage, level: result.level, chain: result.chain, correct: result.correct, total: result.total, percent: result.percent, timed: result.timed, elapsedSeconds: result.elapsedSeconds, completedAt: result.completedAt, decisions: result.decisions };
-          if (existing >= 0) student.scenarioResults[existing] = entry; else student.scenarioResults.push(entry);
-          if (app.save()) { render(); setStatus("Результат ситуации импортирован для кода " + code + ". Откройте индивидуальную карточку участника ниже."); }
-        } catch (error) { setStatus(error.message || "Не удалось импортировать результат ситуации.", true); }
-        finally { scenarioFileInput.value = ""; }
-      };
-      reader.onerror = function () { setStatus("Не удалось прочитать файл результата ситуации.", true); scenarioFileInput.value = ""; };
-      reader.readAsText(file, "utf-8");
-    });
-  }
   host.addEventListener("change", function (event) {
     var el = event.target, student = el.dataset.code ? findStudent(el.dataset.code) : null;
     if (!student) return;
