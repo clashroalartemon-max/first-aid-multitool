@@ -5,7 +5,7 @@
   var preview = document.getElementById("learner-assignment-preview");
   var startButton = document.getElementById("learner-start");
   var status = document.getElementById("learner-status");
-  var assignment = null, STORAGE_KEY = "pp-learner-assignment-v1";
+  var assignment = null, STORAGE_KEY = "pp-learner-assignment-v1", scenarioCatalog = Object.create(null), catalogReady = false;
   function say(message, error) { status.textContent = message; status.setAttribute("data-state", error ? "error" : "ok"); }
   function escapeHtml(value) { return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
   function validAssignment(data) {
@@ -23,10 +23,25 @@
         !Number.isSafeInteger(data.createdAt) || data.createdAt < 1) throw new Error("Файл задания повреждён или имеет неподдерживаемый формат.");
     return { kind: data.kind, version: 1, assignmentId: data.assignmentId, title: data.title.trim(), briefing: data.briefing, scenarioIds: data.scenarioIds.slice(), mode: data.mode, createdAt: data.createdAt };
   }
+  function scenarioName(id) { return scenarioCatalog[id] || ("Ситуация " + id); }
+  function loadScenarioCatalog() {
+    if (!window.fetch) return Promise.resolve();
+    return fetch("scenarios/index.json", { cache: "no-cache" }).then(function (response) {
+      if (!response.ok) throw new Error("Каталог ситуаций недоступен.");
+      return response.json();
+    }).then(function (data) {
+      var items = Array.isArray(data) ? data : data && data.items;
+      if (!Array.isArray(items)) throw new Error("Некорректный каталог ситуаций.");
+      items.forEach(function (item) { if (item && typeof item.id === "string" && typeof item.title === "string") scenarioCatalog[item.id] = item.title; });
+      catalogReady = true;
+      if (assignment) render();
+    }).catch(function () { catalogReady = false; });
+  }
   function render() {
     if (!assignment) { preview.innerHTML = "<strong>Задание ещё не загружено</strong><p>После выбора файла здесь появится название и список назначенных ситуаций.</p>"; startButton.disabled = true; return; }
     preview.innerHTML = "<strong>" + escapeHtml(assignment.title) + "</strong>" + (assignment.briefing ? "<p>" + escapeHtml(assignment.briefing) + "</p>" : "") +
       "<p>" + assignment.scenarioIds.length + " ситуаций · режим по умолчанию: " + (assignment.mode === "exam" ? "экзамен" : "тренировка") + "</p>" +
+      "<ol class=\\"learner-scenario-list\\">" + assignment.scenarioIds.map(function (id) { return "<li>" + escapeHtml(scenarioName(id)) + "</li>"; }).join("") + "</ol>" +
       "<small>Код задания: " + escapeHtml(assignment.assignmentId.slice(0, 12)) + "…</small>";
     startButton.disabled = false;
   }
@@ -53,4 +68,5 @@
     render(); say("Загруженное задание и код очищены.");
   });
   render();
+  loadScenarioCatalog();
 })();
