@@ -265,7 +265,7 @@
       var value = mission.resources[item[0]] || "unknown";
       return '<label class="incident-resource-row"><span>' + missionText(item[1], item[2], item[3]) + '</span><select data-team-resource="' + item[0] + '" aria-label="' + missionText(item[1], item[2], item[3]) + '"><option value="unknown"' + (value === "unknown" ? " selected" : "") + '>' + missionText("Не проверено", "Not checked", "未检查") + '</option><option value="available"' + (value === "available" ? " selected" : "") + '>' + missionText("Доступно", "Available", "可用") + '</option><option value="unavailable"' + (value === "unavailable" ? " selected" : "") + '>' + missionText("Недоступно", "Unavailable", "不可用") + '</option></select></label>';
     }).join("");
-    var finish = (!state.reported || pending.length) ? "" : '<button type="button" class="btn" data-incident-finish="1"> + missionText("Подвести итоги происшествия", "Complete incident report", "生成事件报告") + '</button>';
+    var finish = (!state.reported || pending.length) ? "" : '<button type="button" class="btn" data-incident-finish="1">' + missionText("Подвести итоги происшествия", "Complete incident report", "生成事件报告") + '</button>';
     var presets = [
       ["extra_member", "Прибыл дополнительный участник", "An additional team member arrived", "新增一名队员"],
       ["contact_ready", "Связь с экстренными службами установлена", "Contact with emergency services established", "已与紧急服务建立联系"],
