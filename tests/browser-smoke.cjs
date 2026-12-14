@@ -12,6 +12,8 @@ fs.mkdirSync(output, { recursive: true });
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
   const errors = [];
   const failedRequests = [];
+const failedResponses = [];
+const pageTimings = [];
   const context = await browser.newContext({
     viewport: { width: 1365, height: 900 },
     acceptDownloads: true,
@@ -29,12 +31,29 @@ fs.mkdirSync(output, { recursive: true });
   page.on("requestfailed", request => {
     if (request.url().startsWith(base)) failedRequests.push(request.url() + " — " + request.failure()?.errorText);
   });
+  page.on("response", response => {
+    if (response.url().startsWith(base) && response.status() >= 400) {
+      failedResponses.push(response.status() + " " + response.url());
+    }
+  });
 
   async function visit(name, width, height) {
     await page.setViewportSize({ width, height });
     const response = await page.goto(base + "/" + name, { waitUntil: "networkidle" });
     assert.ok(response && response.ok(), name + " должен открываться по HTTP");
     await page.waitForTimeout(250);
+    const timing = await page.evaluate(() => {
+      const navigation = performance.getEntriesByType("navigation")[0];
+      const resources = performance.getEntriesByType("resource").filter(entry => entry.name.startsWith(location.origin));
+      return {
+        domContentLoadedMs: Math.round(navigation?.domContentLoadedEventEnd || 0),
+        loadEventMs: Math.round(navigation?.loadEventEnd || 0),
+        localResourceCount: resources.length,
+        transferredKB: Math.round(resources.reduce((sum, entry) => sum + (entry.transferSize || 0), 0) / 1024)
+      };
+    });
+    pageTimings.push({ page: name, ...timing });
+    console.log("Page timing " + name + ": " + JSON.stringify(timing));
     const dimensions = await page.evaluate(() => {
       const result = {
         viewport: window.innerWidth,
@@ -157,9 +176,11 @@ fs.mkdirSync(output, { recursive: true });
     await visit("index.html", 390, 844);
     await page.screenshot({ path: path.join(output, "home-mobile.png"), fullPage: true });
 
-    assert.deepEqual(failedRequests, [], "локальные ресурсы должны загружаться без сетевых ошибок");
+    assert.deepEqual(failedRequests, [], "ресурсы не должны завершаться сетевой ошибкой");
+    assert.deepEqual(failedResponses, [], "страницы не должны запрашивать отсутствующие локальные ресурсы");
     assert.deepEqual(errors, [], "страницы не должны выдавать ошибки JavaScript/console");
-    console.log("Browser smoke passed: home/teacher/learner desktop/mobile, no horizontal overflow, demo journal, live classroom, teams, attendance, team/individual tasks, 90-minute lesson, CSV download, protocol print scope and persistence.");
+    console.log("Browser smoke passed: home/teacher/learner desktop/mobile, no horizontal page scroll, demo journal, live classroom, teams, attendance, team/individual tasks, 90-minute lesson, CSV download, protocol print scope and persistence.");
+    console.log("Browser timing summary: " + JSON.stringify(pageTimings));
     console.log("Screenshots and CSV saved to " + output);
   } finally {
     await context.close();
