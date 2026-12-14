@@ -332,6 +332,12 @@
       title: String(template.title || run.title || "Учебное задание").trim().slice(0, 120),
       briefing: String(template.briefing || "").slice(0, 600), scenarioIds: ids, mode: "practice", createdAt: Date.now() };
   }
+  function networkPersonLabel(code) {
+    var run = networkRoom && store.runs.find(function (item) { return item.id === networkRoom.runId; });
+    var person = run && run.participants.find(function (item) { return item.code === code; });
+    if (!person || !person.team) return code;
+    return code + " · Команда " + person.team + " · " + roleLabel(person.role);
+  }
   function renderNetworkRoom() {
     var box = document.getElementById("pcl-network-room");
     if (!box) return;
@@ -345,9 +351,9 @@
     box.innerHTML = '<div class="pcl-network-code"><span>Код комнаты</span><strong>' + esc(networkRoom.roomCode) + '</strong><small>Действует до ' + esc(new Date(networkRoom.expiresAt).toLocaleTimeString()) + '</small></div>' +
       '<p><a class="btn secondary" href="' + esc(join.toString()) + '" target="_blank" rel="noopener">Открыть ссылку для курсантов</a> <button type="button" class="btn ghost pc-danger" data-network-close>Закрыть комнату</button></p>' +
       '<div class="pcl-network-columns"><div><h4>Подключение участников</h4><ul>' + (participants.length ? participants.map(function (person) {
-        return '<li><span>' + esc(person.code) + '</span><b>' + (person.online ? "В сети" : "Не подключён") + '</b></li>';
+        return '<li><span>' + esc(networkPersonLabel(person.code)) + '</span><b>' + (person.online ? "В сети" : "Не подключён") + '</b></li>';
       }).join("") : '<li>Ожидание подключений…</li>') + '</ul></div><div><h4>Полученные отчёты</h4><ul>' +
-      (resultCodes.length ? networkResults.map(function (item) { return '<li><span>' + esc(item.studentCode) + '</span><b>Получен</b></li>'; }).join("") : '<li>Пока нет отчётов</li>') +
+      (resultCodes.length ? networkResults.map(function (item) { return '<li><span>' + esc(networkPersonLabel(item.studentCode)) + '</span><b>Получен</b></li>'; }).join("") : '<li>Пока нет отчётов</li>') +
       '</ul></div></div><p class="pc-note">Секрет преподавателя хранится только в этой вкладке. Не пересылайте его участникам.</p>';
   }
   function importNetworkResult(message) {
