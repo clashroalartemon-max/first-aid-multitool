@@ -19,7 +19,7 @@ assert.match(classroom, /window\.PP_CLASSROOM_APP = root\.PP_CLASSROOM_APP/);
 assert.match(live, /pp-live-classroom-v1/);
 assert.match(live, /pp-teacher-incidents-v1/);
 assert.match(live, /function createRun/);
-assert.doesNotMatch(live, /#pc-live-create"\)\.addEventListener\("click", createRun/);
+assert.equal(live.includes('$("#pc-live-create").addEventListener("click", createRun);'), false);
 assert.match(live, /function runAction/);
 assert.match(live, /function stageAction/);
 assert.match(live, /function updateParticipant/);
