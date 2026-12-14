@@ -103,4 +103,4 @@ assert.match(css, /print-live-classroom/);
 assert.match(sw, /pp-v9\.68/);
 assert.match(sw, /"\.\/js\/classroom-teams\.js"/);
 assert.match(sw, /"\.\/js\/classroom-live\.js"/);
-console.log("Live classroom control tests passed: journal integration, roster attendance, teams and roles, JSON/CSV/print exports, CSV formula-injection and escaping safeguards, stages, timer, timeline, local consent cleanup and offline cache.");
+console.log("Live classroom control tests passed: journal integration, roster attendance, teams and roles, pult restoration after reload, JSON/CSV/print exports, CSV formula-injection safeguards, stages, timer, timeline and offline cache.");
