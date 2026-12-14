@@ -11,11 +11,13 @@
   function say(message, error) { status.textContent = message; status.setAttribute("data-state", error ? "error" : "ok"); }
   function escapeHtml(value) { return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
   function validAssignment(data) {
-    var keys = ["kind", "version", "assignmentId", "title", "briefing", "scenarioIds", "mode", "createdAt"];
+    var keys = ["kind", "version", "assignmentId", "lessonId", "groupLabel", "title", "briefing", "scenarioIds", "mode", "createdAt"];
     if (!data || typeof data !== "object" || Array.isArray(data) ||
         Object.keys(data).some(function (key) { return keys.indexOf(key) === -1; }) ||
         data.kind !== "pp-learner-assignment" || data.version !== 1 ||
         typeof data.assignmentId !== "string" || !/^[a-z0-9_-]{1,64}$/i.test(data.assignmentId) ||
+        (data.lessonId != null && (typeof data.lessonId !== "string" || !/^[a-z0-9-]{1,48}$/i.test(data.lessonId))) ||
+        (data.groupLabel != null && (typeof data.groupLabel !== "string" || data.groupLabel.length > 60)) ||
         typeof data.title !== "string" || !data.title.trim() || data.title.length > 120 ||
         typeof data.briefing !== "string" || data.briefing.length > 600 ||
         !Array.isArray(data.scenarioIds) || data.scenarioIds.length < 2 || data.scenarioIds.length > 5 ||
@@ -23,7 +25,7 @@
         data.scenarioIds.some(function (id, index) { return data.scenarioIds.indexOf(id) !== index; }) ||
         (data.mode !== "practice" && data.mode !== "exam") ||
         !Number.isSafeInteger(data.createdAt) || data.createdAt < 1) throw new Error("Файл задания повреждён или имеет неподдерживаемый формат.");
-    return { kind: data.kind, version: 1, assignmentId: data.assignmentId, title: data.title.trim(), briefing: data.briefing, scenarioIds: data.scenarioIds.slice(), mode: data.mode, createdAt: data.createdAt };
+    return { kind: data.kind, version: 1, assignmentId: data.assignmentId, lessonId: data.lessonId || "", groupLabel: String(data.groupLabel || "").trim(), title: data.title.trim(), briefing: data.briefing, scenarioIds: data.scenarioIds.slice(), mode: data.mode, createdAt: data.createdAt };
   }
   function scenarioName(id) { return scenarioCatalog[id] || ("Ситуация " + id); }
   function loadScenarioCatalog() {
