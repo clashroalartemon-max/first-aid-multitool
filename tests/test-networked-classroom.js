@@ -58,7 +58,7 @@ const assert = require("node:assert/strict");
   const oldLearner = { attachment: { authenticated: true, role: "learner", code: "К-01" }, closed: false, deserializeAttachment() { return this.attachment; }, serializeAttachment(value) { this.attachment = value; }, send() {}, close(code) { this.closed = true; this.closeCode = code; } };
   const newLearner = { attachment: { authenticated: false, role: "", code: "" }, closed: false, sent: [], deserializeAttachment() { return this.attachment; }, serializeAttachment(value) { this.attachment = value; }, send(value) { this.sent.push(JSON.parse(value)); }, close() { this.closed = true; } };
   roomState.sockets = [hostSocket, oldLearner, newLearner];
-  const durableState = { storage: { async get(key) { return key === "room" ? roomState.room : null; }, async put(key, value) { roomState[key] = value; } }, getWebSockets() { return roomState.sockets.filter(socket => !socket.closed); } };
+  const durableState = { storage: { async get(key) { return key === "room" ? roomState.room : null; }, async put(key, value) { roomState[key] = value; }, async delete(key) { delete roomState[key]; } }, getWebSockets() { return roomState.sockets.filter(socket => !socket.closed); } };
   const durableRoom = new api.ClassroomRoom(durableState, {});
   await durableRoom.webSocketMessage(newLearner, JSON.stringify({ type: "auth", role: "learner", code: "К-01" }));
   assert.equal(oldLearner.closed, true);
@@ -96,7 +96,7 @@ const assert = require("node:assert/strict");
     deserializeAttachment() { return this.attachment; }, serializeAttachment(value) { this.attachment = value; },
     send(value) { this.sent.push(JSON.parse(value)); }, close() { this.closed = true; } });
   const learnerOne = makeLearnerSocket(), learnerTwo = makeLearnerSocket();
-  const privateState = { storage: { async get(key) { return key === "room" ? privateRoom : null; }, async put(key, value) { privateRoom[key] = value; } },
+  const privateState = { storage: { async get(key) { return key === "room" ? privateRoom : null; }, async put(key, value) { privateRoom[key] = value; }, async delete(key) { delete privateRoom[key]; } },
     getWebSockets() { return [learnerOne, learnerTwo].filter(socket => !socket.closed); } };
   const privateDurableRoom = new api.ClassroomRoom(privateState, {});
   await privateDurableRoom.webSocketMessage(learnerOne, JSON.stringify({ type: "auth", role: "learner", code: "К-01" }));
