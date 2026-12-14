@@ -32,7 +32,7 @@
     var data;
     try { data = JSON.parse(raw); } catch (e) { throw new Error("Файл результата ситуации не является корректным JSON."); }
     if (!data || typeof data !== "object" || Array.isArray(data) || data.kind !== "pp-scenario-result" || data.version !== 1) throw new Error("Это не файл результата ситуации First Aid Multitool.");
-    var allowed = ["kind", "version", "scenarioId", "title", "level", "chain", "correct", "total", "timed", "elapsedSeconds", "completedAt", "decisions"];
+    var allowed = ["kind", "version", "scenarioId", "title", "level", "chain", "correct", "total", "timed", "elapsedSeconds", "completedAt", "decisions", "assignmentId", "assignmentTitle", "studentCode"];
     if (Object.keys(data).some(function (key) { return allowed.indexOf(key) === -1; })) throw new Error("Файл содержит неподдерживаемые поля. Скачайте результат ситуации повторно.");
     if (typeof data.scenarioId !== "string" || !/^[a-z0-9_-]{1,48}$/i.test(data.scenarioId) ||
         typeof data.title !== "string" || !data.title.trim() || data.title.length > 180 ||
@@ -51,7 +51,37 @@
       return { text: item.text.trim(), correct: item.correct, comment: item.comment, source: item.source };
     });
     if (decisions.filter(function (item) { return item.correct; }).length !== data.correct) throw new Error("Баллы не совпадают с последовательностью решений.");
-    return { scenarioId: data.scenarioId, title: data.title.trim(), level: data.level, chain: data.chain, correct: data.correct, total: data.total, percent: Math.round(data.correct / data.total * 100), timed: data.timed, elapsedSeconds: data.elapsedSeconds, completedAt: data.completedAt, decisions: decisions };
+    var assignmentId = data.assignmentId == null ? "" : text(data.assignmentId, 64);
+    var assignmentTitle = data.assignmentTitle == null ? "" : text(data.assignmentTitle, 120);
+    var studentCode = data.studentCode == null ? "" : text(data.studentCode, 24);
+    if ((data.assignmentId != null && !/^[a-z0-9_-]{1,64}$/i.test(assignmentId)) ||
+        (data.assignmentTitle != null && (!assignmentTitle || data.assignmentTitle.length > 120)) ||
+        (data.studentCode != null && !/^[\p{L}\p{N}._-]{1,24}$/u.test(studentCode)) ||
+        (!!assignmentId !== !!studentCode)) throw new Error("В файле неверные данные учебного задания или код курсанта.");
+    return { scenarioId: data.scenarioId, title: data.title.trim(), level: data.level, chain: data.chain, correct: data.correct, total: data.total, percent: Math.round(data.correct / data.total * 100), timed: data.timed, elapsedSeconds: data.elapsedSeconds, completedAt: data.completedAt, decisions: decisions, assignmentId: assignmentId, assignmentTitle: assignmentTitle, studentCode: studentCode };
+  }
+  function parseScenarioMissionResult(raw) {
+    if (typeof raw !== "string" || raw.length > 150000) throw new Error("Файл миссии пуст или превышает 150 КБ.");
+    var data;
+    try { data = JSON.parse(raw); } catch (e) { throw new Error("Файл миссии не является корректным JSON."); }
+    if (!data || typeof data !== "object" || Array.isArray(data) || data.kind !== "pp-scenario-mission-result" || data.version !== 1 ||
+        Object.keys(data).some(function (key) { return ["kind", "version", "assignmentId", "assignmentTitle", "studentCode", "startedAt", "completedAt", "elapsedSeconds", "results"].indexOf(key) === -1; }) ||
+        typeof data.assignmentId !== "string" || !/^[a-z0-9_-]{1,64}$/i.test(data.assignmentId) ||
+        typeof data.assignmentTitle !== "string" || !data.assignmentTitle.trim() || data.assignmentTitle.length > 120 ||
+        typeof data.studentCode !== "string" || !/^[\p{L}\p{N}._-]{1,24}$/u.test(data.studentCode) ||
+        !Number.isSafeInteger(data.startedAt) || data.startedAt < 1 || !Number.isSafeInteger(data.completedAt) || data.completedAt < data.startedAt ||
+        !Number.isInteger(data.elapsedSeconds) || data.elapsedSeconds < 0 || data.elapsedSeconds > 86400 ||
+        !Array.isArray(data.results) || data.results.length < 1 || data.results.length > 5) throw new Error("Неверный формат отчёта учебной миссии.");
+    var seen = Object.create(null);
+    var results = data.results.map(function (item) {
+      if (!item || typeof item !== "object" || Array.isArray(item)) throw new Error("В отчёте миссии повреждена ситуация.");
+      var single = Object.assign({}, item, { kind: "pp-scenario-result", version: 1, assignmentId: data.assignmentId, assignmentTitle: data.assignmentTitle, studentCode: data.studentCode });
+      var parsed = parseScenarioResult(JSON.stringify(single));
+      if (seen[parsed.scenarioId]) throw new Error("В отчёте миссии повторяется одна ситуация.");
+      seen[parsed.scenarioId] = true;
+      return parsed;
+    });
+    return { assignmentId: data.assignmentId, assignmentTitle: data.assignmentTitle.trim(), studentCode: data.studentCode, startedAt: data.startedAt, completedAt: data.completedAt, elapsedSeconds: data.elapsedSeconds, results: results };
   }
   function normalizeState(input) {
     if (!input || typeof input !== "object" || Array.isArray(input) || input.version !== VERSION || !Array.isArray(input.sessions) || input.sessions.length > MAX_SESSIONS) throw new Error("Неверный формат журнала или неподдерживаемая версия.");
@@ -117,7 +147,10 @@
                 typeof decision.comment !== "string" || decision.comment.length > 1200 || typeof decision.source !== "string" || decision.source.length > 300) throw new Error("Повреждён разбор решения в журнале.");
             return { text: decision.text, correct: decision.correct, comment: decision.comment, source: decision.source };
           });
-          scenarioResults.push({ scenarioId: item.scenarioId, title: title, stage: item.stage, level: item.level, chain: !!item.chain, correct: correct, total: total, percent: percent, timed: !!item.timed, elapsedSeconds: Number.isInteger(item.elapsedSeconds) ? Math.max(0, Math.min(86400, item.elapsedSeconds)) : 0, completedAt: completedAt, decisions: decisions });
+          var assignmentId = item.assignmentId == null ? "" : text(item.assignmentId, 64);
+          var assignmentTitle = item.assignmentTitle == null ? "" : text(item.assignmentTitle, 120);
+          if ((item.assignmentId != null && !/^[a-z0-9_-]{1,64}$/i.test(assignmentId)) || (item.assignmentTitle != null && (!assignmentTitle || item.assignmentTitle.length > 120))) throw new Error("Неверная ссылка на учебное задание.");
+          scenarioResults.push({ scenarioId: item.scenarioId, title: title, stage: item.stage, level: item.level, chain: !!item.chain, correct: correct, total: total, percent: percent, timed: !!item.timed, elapsedSeconds: Number.isInteger(item.elapsedSeconds) ? Math.max(0, Math.min(86400, item.elapsedSeconds)) : 0, completedAt: completedAt, decisions: decisions, assignmentId: assignmentId, assignmentTitle: assignmentTitle });
         });
         return { code: code, scores: scores, preTest: preTest, postTest: postTest, topicScores: topicScores, quizResults: quizResults, scenarioResults: scenarioResults };
       });
@@ -213,5 +246,5 @@
     try { parsed = JSON.parse(raw); } catch (e) { throw new Error("Файл не является корректным JSON."); }
     return normalizeState(parsed);
   }
-  root.PP_CLASSROOM_CORE = { version: VERSION, rubric: RUBRIC, topics: TOPICS, blank: blank, normalizeState: normalizeState, stats: stats, studentAnalytics: studentAnalytics, groupAnalytics: groupAnalytics, stagePercent: stagePercent, quizResultsSummary: quizResultsSummary, parseQuizResult: parseQuizResult, parseScenarioResult: parseScenarioResult, csvCell: csvCell, exportCSV: exportCSV, parseImport: parseImport, limits: { sessions: MAX_SESSIONS, students: MAX_STUDENTS } };
+  root.PP_CLASSROOM_CORE = { version: VERSION, rubric: RUBRIC, topics: TOPICS, blank: blank, normalizeState: normalizeState, stats: stats, studentAnalytics: studentAnalytics, groupAnalytics: groupAnalytics, stagePercent: stagePercent, quizResultsSummary: quizResultsSummary, parseQuizResult: parseQuizResult, parseScenarioResult: parseScenarioResult, parseScenarioMissionResult: parseScenarioMissionResult, csvCell: csvCell, exportCSV: exportCSV, parseImport: parseImport, limits: { sessions: MAX_SESSIONS, students: MAX_STUDENTS } };
 })(typeof window !== "undefined" ? window : globalThis);

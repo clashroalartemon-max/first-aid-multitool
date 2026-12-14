@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="css/v6.css?v=9.23">
 <link rel="stylesheet" href="css/mobile.css?v=9.23">
   <link rel="stylesheet" href="css/theme.css?v=9.23">
-  <link rel="stylesheet" href="css/classroom.css?v=1.4">
+  <link rel="stylesheet" href="css/classroom.css?v=1.5">
 <link rel="stylesheet" href="css/teacher-page.css?v=1.3">
 </head>
 <body class="teacher-page">
@@ -47,6 +47,7 @@
       <a href="method.html">Методичка</a>
       <a href="tests.html">Проверь себя</a>
       <a href="scenarios.html">Ситуации</a>
+      <a href="learner.html">Кабинет курсанта</a>
       <a href="tools.html">Инструменты</a>
       <span class="search-jump"><button type="button" aria-keyshortcuts="Control+K" aria-label="Поиск по сайту"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Поиск<kbd>Ctrl K</kbd></button></span>
     </nav>
@@ -155,7 +156,7 @@
         <li><h3>Добавьте обучающихся</h3><p>Придумайте короткие коды: <code>А-01</code>, <code>А-02</code>. Введите код и нажмите «Добавить код». Не вводите ФИО, телефоны, табельные номера и сведения о здоровье. Один и тот же код используйте на входной и итоговой проверке.</p></li>
         <li><h3>Проведите тест и получите файл</h3><p>Откройте <a href="tests.html">«Проверь себя»</a>. После завершения теста обучающийся нажимает «Скачать файл для преподавателя» и передаёт вам скачанный файл <code>.json</code> из папки «Загрузки».</p></li>
         <li><h3>Импортируйте тест</h3><p>В «Импорт результата теста» выберите код обучающегося, этап «Входной тест» или «Итоговый тест», нажмите «Выбрать файл результата JSON» и выберите переданный файл. Результат появится в индивидуальной карточке. Повторный импорт того же теста предложит замену.</p></li>
-        <li><h3>Получите результат ситуационной задачи</h3><p>Откройте <a href="scenarios.html">«Ситуации»</a>, пройдите задачу до конца и нажмите «Скачать результат для преподавателя». В журнале выберите код, этап «Входная практика», «Итоговая практика» или «Тренировка», затем импортируйте JSON в блоке ситуационных задач.</p></li>
+        <li><h3>Выдайте задание курсанту и получите отчёт</h3><p>В пульте выберите шаблон комплексного происшествия и нажмите «Скачать задание курсанту». Передайте файл и условный код. Курсант откроет <a href="learner.html">«Кабинет курсанта»</a>, импортирует файл и выполнит все назначенные ситуации. На итоговом экране он скачает единый JSON-отчёт.</p></li><li><h3>Импортируйте отчёт курсанта</h3><p>В журнале выберите нужное занятие и этап «Входная практика», «Итоговая практика» или «Тренировка». Нажмите «Выбрать файл результата ситуации JSON». Если код в файле совпадает с кодом участника журнала, система выберет его автоматически. Все ситуации из миссии попадут в индивидуальную карточку.</p></li>
         <li><h3>Отметьте практические критерии</h3><p>В таблице журнала выставляйте 0, 1 или 2 по пяти критериям. <strong>0</strong> — действие не выполнено; <strong>1</strong> — частично или после подсказки; <strong>2</strong> — выполнено самостоятельно по критерию. Пустое значение означает «ещё не оценивали», а не ноль.</p></li>
         <li><h3>Посмотрите аналитику и отчёт</h3><p>В «Аналитике обучения и повторении» показаны средние результаты группы, темы для повторения и карточки участников. «Отчёт группы / PDF» открывает окно печати: выберите «Сохранить как PDF».</p></li>
         <li><h3>Сделайте резервную копию</h3><p>Нажмите «Резервная копия JSON». Для восстановления включите журнал, нажмите «Импорт копии» и выберите файл. Импорт заменяет журнал целиком — сначала сохраните текущую копию.</p></li>
@@ -317,7 +318,7 @@
           <p class="pc-note">Шкала: 0 — не выполнено; 1 — частично / с подсказкой; 2 — выполнено по критерию. Пустое значение означает «не оценено». Это учебная рубрика, не медицинская аттестация.</p>
           <div id="pc-roster"></div>
           <section id="pc-analytics" class="pc-analytics" aria-labelledby="pc-analytics-title"><h3 id="pc-analytics-title">Аналитика обучения и повторение</h3><p class="pc-note">Результаты тестов можно импортировать с сайта: обучающийся скачивает обезличенный JSON после завершения теста и передаёт файл преподавателю. Код участника назначается только здесь. Ответы на вопросы, имя и иные персональные данные в файл не попадают. Тематические отметки — 0 (нужно повторить), 1 (с подсказкой), 2 (самостоятельно).</p><div class="pc-quiz-import"><h4>Импорт результата теста</h4><div class="pc-fields"><label class="pc-field" for="pc-quiz-student">Код участника<select id="pc-quiz-student" data-requires-consent><option value="">Сначала добавьте участника</option></select></label><label class="pc-field" for="pc-quiz-stage">Этап тестирования<select id="pc-quiz-stage" data-requires-consent><option value="pre">Входной тест</option><option value="post">Итоговый тест</option></select></label></div><div class="pc-actions"><button class="btn secondary" type="button" id="pc-quiz-import" data-requires-consent>Выбрать файл результата JSON</button><input id="pc-quiz-file" type="file" accept="application/json,.json" hidden></div><p class="pc-note">Результаты нескольких разных тестов на одном этапе объединяются по общему числу правильных ответов и вопросов. Повторный импорт того же теста заменяет прежнюю запись.</p></div>
-            <div class="pc-quiz-import pc-scenario-import"><h4>Импорт результата ситуационной задачи</h4><p class="pc-note">Обучающийся завершает ситуацию на странице «Ситуации» и нажимает «Скачать результат для преподавателя». Выберите здесь его код и этап, затем выберите JSON-файл.</p><div class="pc-fields"><label class="pc-field" for="pc-scenario-student">Код участника<select id="pc-scenario-student" data-requires-consent><option value="">Сначала добавьте участника</option></select></label><label class="pc-field" for="pc-scenario-stage">Этап практики<select id="pc-scenario-stage" data-requires-consent><option value="pre">Входная практика</option><option value="post">Итоговая практика</option><option value="practice">Тренировка</option></select></label></div><div class="pc-actions"><button class="btn secondary" type="button" id="pc-scenario-import" data-requires-consent>Выбрать файл результата ситуации JSON</button><input id="pc-scenario-file" type="file" accept="application/json,.json" hidden></div><p class="pc-note">Результаты ситуаций не смешиваются с процентами тестов. В карточке участника появится балл и последовательность решений.</p></div>
+            <div class="pc-quiz-import pc-scenario-import"><h4>Импорт результата ситуационной задачи</h4><p class="pc-note">Курсант открывает «Кабинет курсанта», импортирует файл задания и проходит все назначенные ситуации. На итоговом экране скачивает единый JSON-отчёт. Выберите здесь код и этап, затем импортируйте файл. Код из отчёта автоматически сопоставляется с участником журнала.</p><div class="pc-fields"><label class="pc-field" for="pc-scenario-student">Код участника<select id="pc-scenario-student" data-requires-consent><option value="">Сначала добавьте участника</option></select></label><label class="pc-field" for="pc-scenario-stage">Этап практики<select id="pc-scenario-stage" data-requires-consent><option value="pre">Входная практика</option><option value="post">Итоговая практика</option><option value="practice">Тренировка</option></select></label></div><div class="pc-actions"><button class="btn secondary" type="button" id="pc-scenario-import" data-requires-consent>Выбрать файл результата ситуации JSON</button><input id="pc-scenario-file" type="file" accept="application/json,.json" hidden></div><p class="pc-note">Результаты ситуаций не смешиваются с процентами тестов. В карточке участника появится балл и последовательность решений.</p></div>
             <div id="pc-analytics-content"></div></section>
           <div class="pc-actions">
             <button class="btn" type="button" id="pc-export-csv" data-requires-consent>Экспорт CSV</button><button class="btn secondary" type="button" id="pc-export-json" data-requires-consent>Резервная копия JSON</button>
@@ -400,9 +401,9 @@
 <script src="js/lesson-builder.js?v=1.0"></script>
 <script src="js/incident-builder.js?v=1.0"></script>
 <script src="js/teachers.js?v=9.24"></script>
-<script src="js/classroom-core.js?v=1.3"></script>
-<script src="js/classroom.js?v=1.4"></script>
+<script src="js/classroom-core.js?v=1.4"></script>
+<script src="js/classroom.js?v=1.5"></script>
 <script src="js/classroom-analytics.js?v=1.3"></script>
-<script src="js/classroom-live.js?v=1.0"></script>
+<script src="js/classroom-live.js?v=1.1"></script>
 </body>
 </html>

@@ -219,6 +219,27 @@
     openScenario(state.mission.ids[0]);
   }
 
+  function startAssignedMission(assignment) {
+    var code = "";
+    try { code = String(sessionStorage.getItem("pp-learner-code-v1") || "").trim(); } catch (error) {}
+    var ids = assignment && Array.isArray(assignment.scenarioIds) ? assignment.scenarioIds : [];
+    if (!assignment || assignment.kind !== "pp-learner-assignment" || assignment.version !== 1 ||
+        typeof assignment.assignmentId !== "string" || !/^[a-z0-9_-]{1,64}$/i.test(assignment.assignmentId) ||
+        typeof assignment.title !== "string" || !assignment.title.trim() || assignment.title.length > 120 ||
+        !/^[\p{L}\p{N}._-]{1,24}$/u.test(code) || ids.length < 2 || ids.length > 5 ||
+        ids.some(function (id) { return typeof id !== "string" || !/^[a-z0-9_-]{1,48}$/i.test(id) || !state.items.some(function (item) { return item.id === id; }); } ) ||
+        ids.filter(function (id, index) { return ids.indexOf(id) === index; }).length !== ids.length) return false;
+    state.mission = {
+      ids: ids.slice(), index: 0, results: [], startedAt: Date.now(), size: ids.length,
+      recordedFor: null, mode: assignment.mode === "exam" ? "exam" : "practice", assigned: true,
+      assignmentId: assignment.assignmentId, assignmentTitle: assignment.title.trim(),
+      studentCode: code, customTitle: assignment.title.trim(), customBriefing: String(assignment.briefing || "").slice(0, 600)
+    };
+    document.body.classList.toggle("mission-exam", state.mission.mode === "exam");
+    openScenario(ids[0]);
+    return true;
+  }
+
   function startCustomIncident(templateId) {
     var saved;
     try { saved = JSON.parse(localStorage.getItem("pp-teacher-incidents-v1") || "{}"); } catch (error) { return false; }
@@ -339,6 +360,30 @@
     } else renderMissionSummary();
   }
 
+  function exportAssignedMissionResult() {
+    var mission = state.mission && state.mission.assigned ? state.mission : state.completedMission;
+    if (!mission || !mission.assigned || !mission.results.length) return;
+    var completedAt = Date.now();
+    var payload = {
+      kind: "pp-scenario-mission-result", version: 1, assignmentId: mission.assignmentId,
+      assignmentTitle: mission.assignmentTitle, studentCode: mission.studentCode,
+      startedAt: mission.startedAt, completedAt: completedAt,
+      elapsedSeconds: Math.max(0, Math.min(86400, Math.round((completedAt - mission.startedAt) / 1000))),
+      results: mission.results.map(function (item) {
+        return {
+          scenarioId: item.id, title: item.title, level: item.level, chain: !!item.chain,
+          correct: item.correct, total: item.total, timed: !!item.timed,
+          elapsedSeconds: item.elapsedSeconds, completedAt: item.completedAt || completedAt,
+          decisions: item.decisions || []
+        };
+      })
+    };
+    var url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }));
+    var link = document.createElement("a"); link.href = url; link.download = "otchet-missii-" + mission.studentCode + ".json";
+    link.hidden = true; document.body.appendChild(link); link.click(); link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
   function renderMissionSummary() {
     var mission = state.mission;
     if (!mission) return;
@@ -351,7 +396,7 @@
       var review = mission.mode === "exam" ? '<details class="mission-review"><summary>' + missionText("Разбор ответов", "Review answers", "答案复盘") + '</summary><ol>' + (r.decisions || []).map(function (d) { return '<li><strong class="' + (d.correct ? "ok" : "fail") + '">' + PP.escapeHtml(d.text) + '</strong><p>' + PP.escapeHtml(d.comment || "") + '</p>' + (d.source ? '<small>' + missionText("Источник: ", "Source: ", "来源：") + PP.escapeHtml(d.source) + '</small>' : "") + '</li>'; }).join("") + '</ol></details>' : "";
       return '<li class="mission-result-item"><div class="mission-result-row"><span class="mission-result-number">' + (i + 1) + '</span><span class="mission-result-title">' + PP.escapeHtml(r.title) + '</span><strong>' + score + '%</strong><span class="mission-result-detail">' + r.correct + '/' + r.total + '</span></div>' + review + '</li>';
     }).join("");
-    titleEl.textContent = mission.custom ? (mission.customTitle + " — " + missionText("итоги", "results", "结果")) : missionText("Итоги учебной миссии", "Training mission results", "训练任务结果");
+    titleEl.textContent = (mission.custom || mission.assigned) ? (mission.customTitle + " — " + missionText("итоги", "results", "结果")) : missionText("Итоги учебной миссии", "Training mission results", "训练任务结果");
     if (metaEl) metaEl.innerHTML = '<span class="mission-tag">' + missionText("Завершено", "Completed", "已完成") + '</span>';
     badgeEl.textContent = missionText("Миссия завершена", "Mission complete", "任务完成");
     stageEl.innerHTML = '<div class="mission-finish-mark" aria-hidden="true">✓</div><span class="badge" id="scn-badge">' + missionText("Миссия завершена", "Mission complete", "任务完成") + '</span>';
@@ -369,9 +414,11 @@
       }).join("");
       coordinationReport = '<section class="incident-report"><h3>' + missionText("Журнал координации", "Coordination log", "协调记录") + '</h3><div class="incident-report-grid"><div><h4>' + missionText("Роли", "Roles", "角色") + '</h4><ul>' + roleReport + '</ul></div><div><h4>' + missionText("Ресурсы и условия", "Resources and conditions", "资源与现场条件") + '</h4><ul>' + resourceReport + '</ul></div></div><h4>' + missionText("Хронология событий", "Event timeline", "事件时间线") + '</h4><ol class="incident-event-list">' + (eventReport || '<li>' + missionText("События не зафиксированы.", "No events recorded.", "尚无事件记录。") + '</li>') + '</ol></section>';
     }
-    choicesEl.innerHTML = '<section class="mission-summary"><div class="mission-score"><strong>' + pct + '%</strong><span>' + correct + ' / ' + total + ' ' + missionText("верных решений", "correct decisions", "个正确决策") + '</span></div><div class="mission-stats"><span>' + missionText("Ситуаций", "Scenarios", "情景") + '<b>' + mission.results.length + '</b></span><span>' + missionText("Время", "Time", "用时") + '<b>' + fmtTime(elapsed) + '</b></span></div><ol class="mission-results">' + rows + '</ol>' + coordinationReport + '<div class="btn-row"><button class="btn" type="button" data-mission-retry="' + mission.size + '">' + missionText("Новая миссия", "New mission", "新任务") + '</button><button class="btn secondary" type="button" data-mission-back="1">' + missionText("К ситуациям", "Back to scenarios", "返回情景列表") + '</button></div></section>';
+    var learnerExport = mission.assigned ? '<div class="learner-result-export"><p>' + missionText("Передайте единый файл преподавателю. Он импортирует все ситуации в журнал под вашим кодом.", "Send one file to your instructor. All scenarios will be imported under your learner code.", "将一个文件交给教师。所有情景将按您的学员代码导入记录。") + '</p><button class="btn" type="button" data-mission-export="1">' + missionText("Скачать общий отчёт для преподавателя", "Download combined instructor report", "下载教师综合报告") + '</button></div>' : "";
+    choicesEl.innerHTML = '<section class="mission-summary"><div class="mission-score"><strong>' + pct + '%</strong><span>' + correct + ' / ' + total + ' ' + missionText("верных решений", "correct decisions", "个正确决策") + '</span></div><div class="mission-stats"><span>' + missionText("Ситуаций", "Scenarios", "情景") + '<b>' + mission.results.length + '</b></span><span>' + missionText("Время", "Time", "用时") + '<b>' + fmtTime(elapsed) + '</b></span></div>' + learnerExport + '<ol class="mission-results">' + rows + '</ol>' + coordinationReport + '<div class="btn-row"><button class="btn" type="button" data-mission-retry="' + mission.size + '">' + missionText("Новая миссия", "New mission", "新任务") + '</button><button class="btn secondary" type="button" data-mission-back="1">' + missionText("К ситуациям", "Back to scenarios", "返回情景列表") + '</button></div></section>';
     debriefEl.innerHTML = "";
     document.body.classList.remove("mission-exam");
+    state.completedMission = mission && mission.assigned ? mission : null;
     state.mission = null;
     state.scenario = null;
   }
@@ -780,7 +827,7 @@
       if (!state.reported) {
         state.reported = true;
         if (state.mission && !state.mission.results.some(function (r) { return r.id === state.currentId; })) {
-          state.mission.results.push({ id: state.currentId, title: scn.title, correct: correctChoices, total: totalChoices, elapsedSeconds: Math.max(0, Math.round((Date.now() - state.openTime) / 1000)), decisions: state.path.map(function (p) { return { text: p.text, correct: !!p.correct, comment: p.comment || "", source: p.source || "" }; }) });
+          state.mission.results.push({ id: state.currentId, title: scn.title, level: levelCode(scn.level), chain: isChain(), timed: !!state.timed, correct: correctChoices, total: totalChoices, elapsedSeconds: Math.max(0, Math.round((Date.now() - state.openTime) / 1000)), completedAt: Date.now(), decisions: state.path.map(function (p) { return { text: p.text, correct: !!p.correct, comment: p.comment || "", source: p.source || "" }; }) });
           state.mission.recordedFor = state.currentId;
         }
         document.dispatchEvent(new CustomEvent("pp:scenario-complete", {
@@ -838,6 +885,11 @@
       completedAt: Date.now(),
       decisions: state.path.map(function (step) { return { text: step.text, correct: !!step.correct, comment: step.comment || "", source: step.source || "" }; })
     };
+    if (state.mission && state.mission.assigned) {
+      payload.assignmentId = state.mission.assignmentId;
+      payload.assignmentTitle = state.mission.assignmentTitle;
+      payload.studentCode = state.mission.studentCode;
+    }
     var url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
     var link = document.createElement("a"); link.href = url;
     link.download = "rezultat-situatsii-" + String(state.currentId).replace(/[^a-z0-9_-]/gi, "-") + ".json";
@@ -916,6 +968,7 @@
   });
 
   document.addEventListener("click", function (e) {
+    if (e.target.closest("[data-mission-export]")) { exportAssignedMissionResult(); return; }
     var incident = e.target.closest("[data-incident]");
     if (incident) { startIncident(Number(incident.getAttribute("data-incident"))); return; }
     var incidentOpen = e.target.closest("[data-incident-open]");
@@ -1055,6 +1108,21 @@
       });
       var preset = PP.query("topic");
       if (preset && state.topics[preset]) state.topic = preset;
+      var learnerRequested = PP.query("learnerAssignment");
+      if (learnerRequested) {
+        var assignmentRaw = "";
+        try { assignmentRaw = sessionStorage.getItem("pp-learner-assignment-v1") || ""; } catch (error) {}
+        var assignment = null;
+        try { assignment = assignmentRaw ? JSON.parse(assignmentRaw) : null; } catch (error) {}
+        if (!startAssignedMission(assignment)) {
+          renderList();
+          var learnerNotice = document.createElement("div");
+          learnerNotice.className = "notice";
+          learnerNotice.textContent = missionText("Не удалось открыть задание. Вернитесь в кабинет курсанта, импортируйте файл задания и проверьте свой условный код.", "Could not open the assignment. Return to the learner area, import the assignment file and check your learner code.", "无法打开任务。请返回学员页面，重新导入任务文件并检查学员代码。");
+          listEl.insertBefore(learnerNotice, listEl.firstChild);
+        }
+        return;
+      }
       var customIncidentId = PP.query("customIncident");
       if (!customIncidentId || !startCustomIncident(customIncidentId)) {
         renderList();
