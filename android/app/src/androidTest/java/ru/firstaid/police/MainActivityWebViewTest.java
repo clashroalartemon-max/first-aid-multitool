@@ -62,8 +62,7 @@ public final class MainActivityWebViewTest {
             "}).catch(function() { root.setAttribute('data-android-data','failed'); });" +
             "}" +
             "return root.getAttribute('data-android-data');" +
-            "})()" +
-            "})",
+            "})()].join('|')",
             value -> {
                 if (value != null && value.contains("Первая помощь") &&
                     value.contains("\"ready\":\"complete\"") &&
