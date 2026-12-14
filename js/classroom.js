@@ -123,7 +123,7 @@
     var session = active(), field = root.querySelector("#pc-student-codes-bulk");
     if (!enabled || !session) { say("Сначала включите журнал и создайте занятие.", true); return; }
     var raw = field ? field.value : "";
-    var codes = raw.split(/[\\n,;]+/).map(function (value) { return value.trim(); }).filter(Boolean);
+    var codes = raw.split(/[\n,;]+/).map(function (value) { return value.trim(); }).filter(Boolean);
     if (!codes.length) { say("Вставьте хотя бы один условный код.", true); return; }
     var existing = Object.create(null), batch = Object.create(null), additions = [];
     session.students.forEach(function (student) { existing[student.code.toLocaleLowerCase()] = true; });
