@@ -679,3 +679,18 @@ main a:not(.btn):not(.quick-tile){
   text-underline-offset:.18em;
   text-decoration-thickness:1px;
 }
+
+
+/* Reserve space for data-backed sections to avoid late-load layout shifts. */
+#faq-list{min-height:20rem}
+#glossary-list{min-height:10rem}
+.method-layout{min-height:36.5rem}
+#pp-progress-root{min-height:20rem}
+#npa-content,#scn-list{min-height:100vh}
+#flow{min-height:36rem}
+
+@media(max-width:700px){
+  #faq-list{min-height:15.5rem}
+  .method-layout{min-height:21.25rem}
+  #flow{min-height:32rem}
+}
