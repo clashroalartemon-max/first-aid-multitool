@@ -150,6 +150,33 @@
         '</ul></article>';
     }).join("") + '</div>';
   }
+  function teamProgress(run) {
+    return teams.summarize(run.participants).map(function (group) {
+      var members = run.participants.filter(function (person) { return Number(person.team) === group.number; });
+      var present = members.filter(function (person) { return person.attendance === "present" || person.attendance === "late"; }).length;
+      var done = members.filter(function (person) { return person.taskStatus === "done"; }).length;
+      var working = members.filter(function (person) { return person.taskStatus === "working"; }).length;
+      var roles = {};
+      members.forEach(function (person) { var label = roleLabel(person.role); roles[label] = (roles[label] || 0) + 1; });
+      return { number: group.number, total: members.length, present: present, done: done, working: working,
+        attendancePercent: members.length ? Math.round(present / members.length * 100) : 0,
+        taskPercent: members.length ? Math.round(done / members.length * 100) : 0,
+        roles: roles, assignment: run.teamTasks && run.teamTasks[String(group.number)] || "" };
+    });
+  }
+  function renderTeamProgress(run) {
+    var rows = teamProgress(run);
+    if (!rows.length) return '<section class="pcl-panel pcl-team-progress-panel"><h4>Сводка по командам</h4><p class="pc-empty">Распределите участников, чтобы увидеть сводку.</p></section>';
+    return '<section class="pcl-panel pcl-team-progress-panel"><div class="pcl-panel-heading"><h4>Сводка по командам</h4><small>Организационные отметки, не оценка медицинских навыков</small></div><div class="pcl-team-progress-grid">' +
+      rows.map(function (item) {
+        var roleSummary = Object.keys(item.roles).map(function (label) { return label + ': ' + item.roles[label]; }).join(' · ');
+        return '<article class="pcl-team-progress-card"><div class="pcl-team-progress-head"><strong>Команда ' + item.number + '</strong><span>' + item.total + ' уч.</span></div>' +
+          '<div class="pcl-team-progress-metrics"><span>На занятии <b>' + item.present + '/' + item.total + '</b></span><span>Выполнено <b>' + item.done + '/' + item.total + '</b></span><span>В работе <b>' + item.working + '</b></span></div>' +
+          '<div class="pcl-progress-track" role="progressbar" aria-label="Отметки выполнения команды ' + item.number + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + item.taskPercent + '"><span style="width:' + item.taskPercent + '%"></span></div>' +
+          '<small>' + item.taskPercent + '% отметок «Выполнено» · посещаемость ' + item.attendancePercent + '%</small>' +
+          '<p>' + esc(item.assignment || "Командное поручение не задано") + '</p><small>' + esc(roleSummary) + '</small></article>';
+      }).join("") + '</div><p class="pc-note">Показатели отражают только отметки преподавателя о посещении и ходе задания. Они не подтверждают правильность действий или готовность к оказанию первой помощи.</p></section>';
+  }
   function renderTaskAssignments(run) {
     var groups = teams.summarize(run.participants);
     var teamFields = groups.length ? groups.map(function (group) {
@@ -176,7 +203,7 @@
     var present = run.participants.filter(function (p) { return p.attendance === "present" || p.attendance === "late"; }).length;
     var done = run.participants.filter(function (p) { return p.taskStatus === "done"; }).length;
     var completedStages = run.stages.filter(function (stage) { return stage.status === "done"; }).length;
-    return { participants: run.participants.length, teams: teams.summarize(run.participants).length, present: present, tasksDone: done, stagesDone: completedStages, stagesTotal: run.stages.length, duration: clock(elapsed(run)) };
+    return { participants: run.participants.length, teams: teams.summarize(run.participants).length, present: present, tasksDone: done, stagesDone: completedStages, stagesTotal: run.stages.length, duration: clock(elapsed(run)), teamProgress: teamProgress(run) };
   }
   function renderRun() {
     var run = currentRun(), host = $("#pc-live-run");
@@ -196,7 +223,7 @@
       '<form class="pcl-assignment-form"><label class="pc-field">Текст задания<textarea name="assignment" maxlength="240" rows="2" placeholder="Например: пройти назначенные учебные ситуации и подготовить передачу бригаде">' + esc(run.assignment || "") + '</textarea></label><button class="btn secondary" type="submit">Сохранить задание</button></form></section>' +
       '<section class="pcl-panel"><div class="pcl-panel-heading"><h4>Этапы занятия</h4><small>Отмечайте ход работы по мере проведения</small></div>' + renderStages(run) + '</section>' +
       '<section class="pcl-panel"><div class="pcl-panel-heading"><h4>Участники, команды и роли</h4><small>Распределение сохраняется в локальном отчёте</small></div>' + renderParticipants(run) + '<h5 class="pcl-team-summary-title">Состав команд</h5>' + renderTeamSummary(run) + '</section>' +
-      renderTaskAssignments(run) +
+      renderTeamProgress(run) + renderTaskAssignments(run) +
       '<section class="pcl-panel"><div class="pcl-panel-heading"><h4>Хронология ведущего</h4><small>' + run.events.length + ' записей</small></div><form class="pcl-event-form"><label class="pc-field">Добавить заметку ведущего<input name="event" maxlength="180" placeholder="Краткая организационная запись"></label><button class="btn secondary" type="submit">Добавить в хронологию</button></form>' + renderEvents(run) + '</section>' +
       '<section class="pcl-panel pcl-report"><div class="pcl-panel-heading"><h4>Итог занятия</h4><small>Обновляется автоматически</small></div><p>Продолжительность: <strong>' + summary.duration + '</strong>. Присутствовали: <strong>' + summary.present + ' из ' + summary.participants + '</strong>. Выполнили задание: <strong>' + summary.tasksDone + '</strong>. Завершено этапов: <strong>' + summary.stagesDone + ' из ' + summary.stagesTotal + '</strong>.</p><div class="pcl-actions"><button type="button" class="btn secondary" data-report="json">Экспорт отчёта JSON</button><button type="button" class="btn ghost" data-report="print">Печать / PDF</button>' + templateLink + '</div></section>';
   }
@@ -312,7 +339,7 @@
       kind: "pp-live-classroom-report", version: 1, exportedAt: Date.now(),
       session: { date: run.date, group: run.groupLabel, title: run.title },
       summary: summary, assignment: run.assignment,
-      teamTasks: run.teamTasks || {}, individualTasks: run.individualTasks || {},
+      teamTasks: run.teamTasks || {}, individualTasks: run.individualTasks || {}, teamProgress: summary.teamProgress,
       stages: run.stages, participants: run.participants, timeline: run.events
     });
     say("Отчёт занятия экспортирован в JSON.");
@@ -338,6 +365,7 @@
     var summary = report(run), area = $("#pc-live-print");
     area.innerHTML = '<h1>Отчёт о проведении учебного занятия</h1><p>' + esc(run.date) + ' · ' + esc(run.groupLabel) + ' · ' + esc(run.title) + '</p><p>Продолжительность: ' + summary.duration + ' · присутствовали: ' + summary.present + '/' + summary.participants + ' · выполнено заданий: ' + summary.tasksDone + ' · этапы: ' + summary.stagesDone + '/' + summary.stagesTotal + '</p>' +
       '<h2>Задание группе</h2><p>' + esc(run.assignment || "Не задано") + '</p><h2>Этапы</h2><ol>' + run.stages.map(function (stage) { return '<li>' + esc(stage.title) + ' — ' + (stage.status === "done" ? "завершён" : stage.status === "active" ? "в работе" : "не начат") + '</li>'; }).join("") + '</ol>' +
+      '<h2>Сводка по командам</h2><table><thead><tr><th>Команда</th><th>Участники</th><th>Присутствуют</th><th>Отмечено выполнено</th><th>В работе</th><th>Посещаемость</th><th>Отметки выполнения</th></tr></thead><tbody>' + summary.teamProgress.map(function (item) { return '<tr><td>' + item.number + '</td><td>' + item.total + '</td><td>' + item.present + '</td><td>' + item.done + '</td><td>' + item.working + '</td><td>' + item.attendancePercent + '%</td><td>' + item.taskPercent + '%</td></tr>'; }).join("") + '</tbody></table><p>Сводка отражает только организационные отметки преподавателя, а не оценку правильности или безопасности медицинских действий.</p>' +
       '<h2>Задания команд</h2><ul>' + teams.summarize(run.participants).map(function (group) { return '<li>Команда ' + group.number + ': ' + esc(run.teamTasks && run.teamTasks[String(group.number)] || "Не задано") + '</li>'; }).join("") + '</ul><h2>Индивидуальные поручения</h2><ul>' + run.participants.map(function (person) { return '<li>' + esc(person.code) + ': ' + esc(run.individualTasks && run.individualTasks[person.code] || "Не задано") + '</li>'; }).join("") + '</ul>' +
       '<h2>Участники и команды</h2><table><thead><tr><th>Код</th><th>Команда</th><th>Роль</th><th>Присутствие</th><th>Задание</th></tr></thead><tbody>' + run.participants.map(function (person) {
         return '<tr><td>' + esc(person.code) + '</td><td>' + (person.team ? "Команда " + person.team : "Без команды") + '</td><td>' + esc(roleLabel(person.role)) + '</td><td>' + ({ unmarked: "Не отмечено", present: "Присутствует", late: "Опоздал(а)", absent: "Отсутствует" }[person.attendance] || "Не отмечено") + '</td><td>' + ({ not_started: "Не начато", working: "В работе", done: "Выполнено" }[person.taskStatus] || "Не начато") + '</td></tr>';
