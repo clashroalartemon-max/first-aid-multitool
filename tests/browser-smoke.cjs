@@ -292,7 +292,11 @@ const pageTimings = [];
     });
     assert.equal(await offlinePage.evaluate(() => Boolean(navigator.serviceWorker.controller)), true,
       "service worker должен управлять страницей до проверки офлайн-режима");
-    await offlinePage.setOfflineMode(true);
+    const offlineSession = await offlineContext.newCDPSession(offlinePage);
+    await offlineSession.send("Network.enable");
+    await offlineSession.send("Network.emulateNetworkConditions", {
+      offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0
+    });
     const offlineResponse = await offlinePage.goto(base + "/alg.html", { waitUntil: "domcontentloaded" });
     assert.ok(offlineResponse && offlineResponse.ok(), "алгоритм должен открываться без сети из офлайн-кэша");
     assert.ok((await offlinePage.locator("main").innerText()).length > 100, "офлайн-страница должна содержать учебный материал");
