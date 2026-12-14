@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="css/mobile.css?v=9.23">
   <link rel="stylesheet" href="css/theme.css?v=9.23">
   <link rel="stylesheet" href="css/classroom.css?v=1.3">
-<link rel="stylesheet" href="css/teacher-page.css?v=1.1">
+<link rel="stylesheet" href="css/teacher-page.css?v=1.2">
 </head>
 <body class="teacher-page">
 <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -88,6 +88,61 @@
       </div>
       <p id="tl-status" class="pp-hint" role="status" aria-live="polite">Загрузка тематических материалов…</p>
       <div id="tl-plan" class="tp-builder-plan" aria-live="polite"><div class="tp-builder-empty">Выберите тему и нажмите «Собрать план».</div></div>
+    </section>
+
+    <section class="pp-section ib-builder" id="tp-incident-builder">
+      <div class="ib-heading">
+        <span class="pp-kicker">Новый инструмент преподавателя</span>
+        <h2>Конструктор комплексного происшествия</h2>
+        <p class="pp-lead">Соберите собственную учебную миссию из двух–пяти ситуаций банка. Назначьте роли, отметьте ресурсы и подготовьте вводные, которые преподаватель будет раскрывать во время прохождения.</p>
+      </div>
+      <div class="ib-boundary"><strong>Границы конструктора.</strong> Здесь настраиваются только организационные события и состав учебной миссии. Клинические состояния и медицинские алгоритмы берутся из действующего банка ситуаций и не редактируются этим инструментом. Конструктор не выполняет медицинскую сортировку.</div>
+      <div class="ib-form">
+        <div class="ib-form-grid">
+          <label class="ib-field ib-wide"><span>Название происшествия</span><input id="ib-title" type="text" maxlength="120" placeholder="Например: происшествие на учебном полигоне"></label>
+          <label class="ib-field ib-wide"><span>Вводная для группы</span><textarea id="ib-briefing" maxlength="600" rows="3" placeholder="Опишите место, общую задачу и правила учебной работы. Не указывайте реальные персональные данные."></textarea></label>
+          <label class="ib-field"><span>Размер команды</span><select id="ib-team-size"><option value="2">2 участника</option><option value="3">3 участника</option><option value="4" selected>4 участника</option><option value="5">5 участников</option><option value="6">6 участников</option><option value="7">7 участников</option><option value="8">8 участников</option></select></label>
+          <label class="ib-field"><span>Количество ситуаций</span><select id="ib-casualty-count" disabled><option value="2">2 ситуации</option></select></label>
+        </div>
+
+        <div class="ib-block">
+          <div class="ib-block-head"><div><h3>Состав происшествия</h3><p>Для каждого условного пострадавшего выберите отдельную ситуацию из проверенного банка.</p></div><button type="button" class="btn secondary" id="ib-add-casualty">Добавить ситуацию</button></div>
+          <div id="ib-casualties" class="ib-casualties"><p class="ib-empty-inline">Загрузка банка ситуаций…</p></div>
+        </div>
+
+        <div class="ib-two-columns">
+          <div class="ib-block">
+            <div class="ib-block-head"><div><h3>Распределение ролей</h3><p>Назначьте организационные обязанности участникам команды.</p></div></div>
+            <div id="ib-roles" class="ib-grid-fields"></div>
+          </div>
+          <div class="ib-block">
+            <div class="ib-block-head"><div><h3>Ресурсы и условия</h3><p>Начальные отметки для учебной координации.</p></div></div>
+            <div id="ib-resources" class="ib-grid-fields"></div>
+          </div>
+        </div>
+
+        <div class="ib-block">
+          <div class="ib-block-head"><div><h3>План вводных</h3><p>Задайте минуту от начала миссии и текст события. В тренажёре вводные раскрываются вручную по очереди.</p></div><button type="button" class="btn secondary" id="ib-add-event">Добавить вводную</button></div>
+          <div id="ib-events" class="ib-events"><p class="ib-empty-inline">Пока нет запланированных вводных.</p></div>
+        </div>
+
+        <div class="ib-actions">
+          <button type="button" class="btn" id="ib-save" disabled>Сохранить шаблон</button>
+          <button type="button" class="btn secondary" id="ib-new">Новый шаблон</button>
+          <button type="button" class="btn secondary" id="ib-export" disabled>Скачать JSON</button>
+          <button type="button" class="btn secondary" id="ib-import">Импорт JSON</button>
+          <button type="button" class="btn ghost" id="ib-print" disabled>Печать сценария</button>
+          <input id="ib-import-file" type="file" accept="application/json,.json" hidden>
+        </div>
+        <p id="ib-editing-label" class="ib-editing-label">Новый шаблон</p>
+        <p id="ib-status" class="pp-hint" role="status" aria-live="polite">Загрузка банка ситуаций…</p>
+      </div>
+
+      <div class="ib-saved-area">
+        <div class="ib-block-head"><div><h3>Сохранённые шаблоны</h3><p>Шаблоны хранятся локально в текущем браузере. Для переноса используйте JSON-экспорт и импорт.</p></div></div>
+        <div id="ib-saved" class="ib-saved-list"><div class="ib-empty">Загружаю локальные шаблоны…</div></div>
+      </div>
+      <div id="ib-print-sheet" hidden></div>
     </section>
 
     <section class="pp-section pc-howto" id="pc-howto">
@@ -322,6 +377,7 @@
 <script src="js/progress.js?v=9.23"></script>
 <script src="js/pwa.js?v=9.23"></script>
 <script src="js/lesson-builder.js?v=1.0"></script>
+<script src="js/incident-builder.js?v=1.0"></script>
 <script src="js/teachers.js?v=9.24"></script>
 <script src="js/classroom-core.js?v=1.3"></script>
 <script src="js/classroom.js?v=1.3"></script>
