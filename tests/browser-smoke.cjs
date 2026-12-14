@@ -304,6 +304,33 @@ const pageTimings = [];
     }
 
 
+    // Verify language switching on every page that exposes the shared language selector.
+    const localeRoutes = [
+      "about.html", "alg.html", "faq.html", "feedback.html", "glossary.html",
+      "guide.html", "learner.html", "method.html", "npa.html", "progress.html",
+      "scenarios.html", "search.html", "teachers.html", "tests.html", "tools.html"
+    ];
+    for (const route of localeRoutes) {
+      await page.goto(base + "/" + route, { waitUntil: "networkidle" });
+      const selector = page.locator("[data-lang-select]").first();
+      if (!(await selector.count())) {
+        console.log("Locale selector absent; route skipped: " + route);
+        continue;
+      }
+      await selector.selectOption("zh");
+      await page.waitForFunction(() => document.documentElement.lang === "zh");
+      await page.waitForFunction(() => Object.keys(window.PP_I18N_ZH || {}).length > 0);
+      const chinesePageChrome = await page.locator(".topbar .brand-text, .topbar .nav").allInnerTexts();
+      assert.ok(chinesePageChrome.length > 0, "шапка должна быть доступна на " + route);
+      assert.doesNotMatch(chinesePageChrome.join(" "), /[А-Яа-яЁё]{3,}/,
+        "на странице " + route + " не должно оставаться русских фрагментов в шапке и навигации");
+      await selector.selectOption("ru");
+      await page.waitForFunction(() => document.documentElement.lang === "ru");
+      assert.match(await page.locator(".topbar .brand-text").innerText(), /Первая помощь/,
+        "переключение обратно на русский должно работать на " + route);
+      console.log("Locale round-trip passed: " + route);
+    }
+
     // Verify that the installed PWA service worker serves a core page offline.
     const offlineContext = await browser.newContext({ serviceWorkers: "allow" });
     const offlinePage = await offlineContext.newPage();
