@@ -368,7 +368,7 @@
     if (!mission || !mission.assigned || !mission.results.length) return;
     var completedAt = Date.now();
     var payload = {
-      kind: "pp-scenario-mission-result", version: 1, assignmentId: mission.assignmentId,
+      kind: "pp-scenario-mission-result", version: 1, reportId: "r-" + mission.startedAt.toString(36), assignmentId: mission.assignmentId,
       assignmentTitle: mission.assignmentTitle, studentCode: mission.studentCode,
       startedAt: mission.startedAt, completedAt: completedAt,
       elapsedSeconds: Math.max(0, Math.min(86400, Math.round((completedAt - mission.startedAt) / 1000))),
