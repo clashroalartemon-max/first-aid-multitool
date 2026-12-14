@@ -48,6 +48,8 @@ assert.match(live, /data-person-field="role"/);
 assert.match(live, /teams\.summarize/);
 assert.match(live, /function exportReport/);
 assert.match(live, /function exportAssignment/);
+assert.match(live, /function markAssignmentReport/);
+assert.match(live, /window\.PP_CLASSROOM_LIVE = \{ markAssignmentReport: markAssignmentReport \}/);
 assert.match(live, /lessonId: run\.sessionId/);
 assert.match(live, /groupLabel: String\(run\.groupLabel/);
 assert.match(html, /classroom-export\.js\?v=1\.0/);
