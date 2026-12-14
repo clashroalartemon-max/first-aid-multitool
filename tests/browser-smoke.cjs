@@ -94,8 +94,21 @@ const pageTimings = [];
     await page.screenshot({ path: path.join(output, "teacher-desktop-before.png"), fullPage: true });
 
     await page.evaluate(() => { localStorage.removeItem("pp-classroom-v1"); localStorage.removeItem("pp-classroom-consent"); });
+    await page.reload({ waitUntil: "networkidle" });
     page.once("dialog", dialog => dialog.accept());
     await page.locator("#pc-demo-load").click();
+    await page.waitForTimeout(250);
+    const demoDebug = await page.evaluate(() => ({
+      status: document.querySelector("#pc-status")?.innerText || "",
+      roster: document.querySelector("#pc-roster")?.innerText || "",
+      workspaceHidden: document.querySelector("#pc-workspace")?.hidden,
+      coreAvailable: !!window.PP_CLASSROOM_CORE
+    }));
+    console.log("Teacher demo state: " + JSON.stringify(demoDebug));
+    if (!demoDebug.roster.includes("DEMO-01")) {
+      console.log("Browser errors before demo assertion: " + JSON.stringify(errors));
+      await page.screenshot({ path: path.join(output, "teacher-demo-failure.png"), fullPage: true });
+    }
     await page.locator('#pc-roster th[scope="row"]').filter({ hasText: "DEMO-01" }).waitFor({ state: "visible", timeout: 10000 });
     assert.match(await page.locator("#pc-roster").innerText(), /DEMO-04/);
     await page.locator("#pc-analytics-content").waitFor();
