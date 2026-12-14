@@ -46,7 +46,7 @@
     const file = href.split('#')[0].split('?')[0];
     if (!file || links.has(file)) return;
     const labelNode = a.querySelector('.qt-title') || a.querySelector('.qt-body') || a;
-    const label = (labelNode.textContent || a.textContent || file).replace(/\\s+/g, ' ').trim();
+    const label = (labelNode.textContent || a.textContent || file).replace(/\s+/g, ' ').trim();
     if (label) links.set(file, { href, label });
   });
   links.forEach(item => {
@@ -58,13 +58,16 @@
   });
   panel.append(heading, grid);
   function setOpen(open) {
-    panel.hidden = !open; backdrop.hidden = !open;
+    panel.hidden = !open;
+    backdrop.hidden = !open;
     moreButton.setAttribute('aria-expanded', String(open));
     if (open) panel.querySelector('a')?.focus();
   }
   moreButton.addEventListener('click', () => setOpen(panel.hidden));
   backdrop.addEventListener('click', () => { setOpen(false); moreButton.focus(); });
-  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !panel.hidden) { setOpen(false); moreButton.focus(); } });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !panel.hidden) { setOpen(false); moreButton.focus(); }
+  });
   document.body.append(backdrop, panel, nav);
   document.addEventListener('focusin', event => {
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) document.body.classList.add('android-keyboard-open');
