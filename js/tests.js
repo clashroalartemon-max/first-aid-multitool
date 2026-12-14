@@ -49,7 +49,7 @@
     idx.forEach(function (t) {
       html +=
         '<article class="test-card">' +
-        "<h3>" + PP.escapeHtml(t.title) + "</h3>" +
+        "<h3 role=\"heading\" aria-level=\"2\">" + PP.escapeHtml(t.title) + "</h3>" +
         '<div class="meta">' + PP.escapeHtml(t.description || "") + "</div>" +
         '<div class="meta">Вопросов: ' + PP.escapeHtml(t.count == null ? "—" : t.count) + "</div>" +
         '<button class="btn" type="button" data-test="' + PP.escapeHtml(t.file) + '">Начать</button>' +
