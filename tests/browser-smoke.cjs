@@ -76,6 +76,7 @@ fs.mkdirSync(output, { recursive: true });
     await page.locator("#tl-generate").click();
     await page.locator("#tl-total").waitFor();
     assert.match(await page.locator("#tl-total").innerText(), /90 минут/);
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: path.join(output, "teacher-desktop-demo.png"), fullPage: true });
 
     const downloadPromise = page.waitForEvent("download");
@@ -105,8 +106,27 @@ fs.mkdirSync(output, { recursive: true });
     await page.emulateMedia({ media: "screen" });
 
     await page.reload({ waitUntil: "networkidle" });
+    const persistence = await page.evaluate(() => ({
+      consent: localStorage.getItem("pp-classroom-consent"),
+      journal: localStorage.getItem("pp-classroom-v1"),
+      live: localStorage.getItem("pp-live-classroom-v1"),
+      workspaceHidden: document.querySelector("#pc-workspace").hidden,
+      rosterText: document.querySelector("#pc-roster").innerText
+    }));
+    console.log("Persistence diagnostics: " + JSON.stringify({
+      consent: persistence.consent,
+      journalPresent: Boolean(persistence.journal),
+      journalHasDemo: Boolean(persistence.journal && persistence.journal.includes("DEMO-01")),
+      livePresent: Boolean(persistence.live),
+      liveHasTask: Boolean(persistence.live && persistence.live.includes("Демонстрационное поручение команды")),
+      workspaceHidden: persistence.workspaceHidden,
+      rosterText: persistence.rosterText.slice(0, 180)
+    }));
+    assert.equal(persistence.consent, "1", "согласие на локальное сохранение должно пережить перезагрузку");
+    assert.ok(persistence.journal && persistence.journal.includes("DEMO-01"), "демонстрационный журнал должен сохраняться в localStorage");
     await page.locator('#pc-roster th[scope="row"]').filter({ hasText: "DEMO-01" }).waitFor();
     await page.locator("#pc-live-run").getByText("Демонстрационное поручение команды", { exact: true }).waitFor();
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: path.join(output, "teacher-desktop-persisted.png"), fullPage: true });
 
     await visit("teachers.html", 390, 844);
