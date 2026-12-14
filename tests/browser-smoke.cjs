@@ -182,10 +182,22 @@ const pageTimings = [];
     assert.equal(reportPayload.results.length, 2);
 
     await page.goto(base + "/teachers.html", { waitUntil: "networkidle" });
+    const importStatusBefore = await page.locator("#pc-status").innerText();
     await page.locator("#pc-scenario-import").click();
     await page.locator("#pc-scenario-file").setInputFiles(reportPath);
-    await page.waitForFunction(() => /Импортировано ситуаций: 2/.test(document.querySelector("#pc-status")?.innerText || ""));
-    assert.match(await page.locator("#pc-status").innerText(), /Статус задания в пульте обновлён/);
+    await page.waitForFunction(previous => {
+      const current = document.querySelector("#pc-status")?.innerText || "";
+      return current && current !== previous;
+    }, importStatusBefore, { timeout: 10000 });
+    const importDebug = await page.evaluate(() => ({
+      status: document.querySelector("#pc-status")?.innerText || "",
+      selectedStudent: document.querySelector("#pc-scenario-student")?.value || "",
+      selectedSession: document.querySelector("#pc-session")?.value || "",
+      liveText: document.querySelector("#pc-live-run")?.innerText || ""
+    }));
+    console.log("Scenario report import state: " + JSON.stringify(importDebug));
+    assert.match(importDebug.status, /Импортировано ситуаций: 2/, "отчёт должен импортироваться: " + importDebug.status);
+    assert.match(importDebug.status, /Статус задания в пульте обновлён/);
     assert.match(await page.locator("#pc-live-run").innerText(), /Отчёты получены[\s\S]*1 \/ 4/);
     assert.match(await page.locator("#pc-live-run").innerText(), /Отчёт получен · задание выполнено/);
 
