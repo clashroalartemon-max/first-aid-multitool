@@ -414,7 +414,7 @@
       networkResults = message.results || []; renderNetworkRoom();
       networkResults.forEach(function (item) { importNetworkResult(item); });
     }
-    if (message.type === "team-assignments-saved") networkStatus("Состав команд и учебные роли синхронизированы с курсантами.");
+    if (message.type === "team-assignments-saved") networkStatus("Состав команд и роли сохранены в сетевой комнате; участники получат назначения при подключении.");
     if (message.type === "error") networkStatus(message.message || "Ошибка сетевой комнаты.", true);
     if (message.type === "room-closed") {
       if (networkConnection) networkConnection.close();
