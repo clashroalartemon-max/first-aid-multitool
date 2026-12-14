@@ -2,7 +2,7 @@ name: Accessibility and performance audit
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
     paths:
       - "**.html"
       - "css/**"
