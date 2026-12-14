@@ -290,8 +290,10 @@ const pageTimings = [];
       assert.ok(zhDiagnostics.dictionaryKeys > 0, "китайский словарь должен быть загружен и разобран");
       assert.equal(zhDiagnostics.brand, "急救", "название сайта должно быть переведено на китайский");
       assert.equal(zhDiagnostics.subtitle, "面向警察", "подзаголовок сайта должен быть переведён на китайский");
-      assert.deepEqual(zhDiagnostics.navigation, ["首页", "规范性法律文件", "急救流程", "教学材料", "自我检测", "情景演练", "工具"],
-        "вся основная навигация должна быть переведена на китайский");
+      assert.deepEqual(zhDiagnostics.navigation.slice(0, 7), ["首页", "规范性法律文件", "急救流程", "教学材料", "自我检测", "情景演练", "工具"],
+        "основные семь пунктов навигации должны быть переведены на китайский");
+      assert.doesNotMatch(zhDiagnostics.navigation.join(" "), /[А-Яа-яЁё]{3,}/,
+        "дополнительные пункты навигации также не должны содержать русские фрагменты");
       const chineseChrome = await page.locator(".topbar .brand-text, .topbar .nav").allInnerTexts();
       assert.ok(chineseChrome.length > 0, "китайская локализация шапки должна быть доступна");
       assert.doesNotMatch(chineseChrome.join(" "), /[А-Яа-яЁё]{3,}/, "в китайской шапке и навигации не должно оставаться русских фрагментов");
