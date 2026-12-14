@@ -1,0 +1,132 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { chromium } = require("playwright");
+
+const base = process.env.SMOKE_BASE_URL || "http://127.0.0.1:4173";
+const output = process.env.SMOKE_ARTIFACT_DIR || "artifacts/browser-smoke";
+fs.mkdirSync(output, { recursive: true });
+
+(async () => {
+  const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
+  const errors = [];
+  const failedRequests = [];
+  const context = await browser.newContext({
+    viewport: { width: 1365, height: 900 },
+    acceptDownloads: true,
+    serviceWorkers: "block"
+  });
+  await context.addInitScript(() => {
+    window.__printCalls = 0;
+    window.print = function () { window.__printCalls += 1; };
+  });
+  const page = await context.newPage();
+  page.on("pageerror", error => errors.push("pageerror: " + error.message));
+  page.on("console", message => {
+    if (message.type() === "error") errors.push("console: " + message.text());
+  });
+  page.on("requestfailed", request => {
+    if (request.url().startsWith(base)) failedRequests.push(request.url() + " — " + request.failure()?.errorText);
+  });
+
+  async function visit(name, width, height) {
+    await page.setViewportSize({ width, height });
+    const response = await page.goto(base + "/" + name, { waitUntil: "networkidle" });
+    assert.ok(response && response.ok(), name + " должен открываться по HTTP");
+    await page.waitForTimeout(250);
+    const dimensions = await page.evaluate(() => ({
+      viewport: window.innerWidth,
+      document: document.documentElement.scrollWidth,
+      body: document.body.scrollWidth
+    }));
+    assert.ok(
+      dimensions.document <= dimensions.viewport + 1,
+      name + " имеет горизонтальное переполнение: " + JSON.stringify(dimensions)
+    );
+    return dimensions;
+  }
+
+  try {
+    await visit("index.html", 1365, 900);
+    await page.screenshot({ path: path.join(output, "home-desktop.png"), fullPage: true });
+
+    await visit("teachers.html", 1365, 900);
+    await page.screenshot({ path: path.join(output, "teacher-desktop-before.png"), fullPage: true });
+
+    await page.locator("#pc-demo-load").click();
+    await page.locator("#pc-roster").getByText("DEMO-01").waitFor();
+    assert.match(await page.locator("#pc-roster").innerText(), /DEMO-04/);
+    await page.locator("#pc-analytics-content").waitFor();
+    assert.ok((await page.locator("#pc-analytics-content").innerText()).length > 20, "аналитика должна заполниться");
+
+    await page.locator("#pc-live-journal").waitFor();
+    await page.locator("#pc-live-create").click();
+    await page.locator("#pc-live-run").getByText("DEMO-01").waitFor();
+    await page.locator("[data-team-distribute]").click();
+    await page.locator('[data-person-field="attendance"]').first().selectOption("present");
+    await page.locator('[data-team-task="1"]').fill("Демонстрационное поручение команды");
+    await page.locator(".pcl-individual-task-details summary").click();
+    await page.locator('[data-person-task="DEMO-01"]').fill("Демонстрационное индивидуальное поручение");
+    await page.locator(".pcl-task-assignments-form button[type=submit]").click();
+    await page.locator("#pc-live-status").waitFor();
+    assert.match(await page.locator("#pc-live-status").innerText(), /сохран|задани/i);
+
+    await page.locator("#tl-duration").selectOption("90");
+    await page.locator("#tl-generate").click();
+    await page.locator("#tl-total").waitFor();
+    assert.match(await page.locator("#tl-total").innerText(), /90 минут/);
+    await page.screenshot({ path: path.join(output, "teacher-desktop-demo.png"), fullPage: true });
+
+    const downloadPromise = page.waitForEvent("download");
+    await page.locator('[data-report="csv"]').click();
+    const download = await downloadPromise;
+    const csvPath = path.join(output, download.suggestedFilename());
+    await download.saveAs(csvPath);
+    const csv = fs.readFileSync(csvPath, "utf8");
+    assert.ok(csv.charCodeAt(0) === 0xFEFF, "CSV должен содержать UTF-8 BOM");
+    assert.match(csv, /DEMO-01/);
+    assert.match(csv, /Демонстрационное поручение команды/);
+
+    await page.locator("#tp-print-protocol").click();
+    assert.equal(await page.evaluate(() => window.__printCalls), 1, "кнопка печати должна вызывать окно печати");
+    assert.ok(await page.locator("body").evaluate(el => el.classList.contains("print-protocol")));
+    await page.emulateMedia({ media: "print" });
+    const printStyles = await page.evaluate(() => ({
+      protocol: getComputedStyle(document.querySelector("#tp-protocol")).display,
+      journal: getComputedStyle(document.querySelector("#pp-classroom")).display,
+      header: getComputedStyle(document.querySelector(".topbar")).display
+    }));
+    assert.equal(printStyles.protocol, "block");
+    assert.equal(printStyles.journal, "none");
+    assert.equal(printStyles.header, "none");
+    await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+    assert.equal(await page.locator("body").evaluate(el => el.classList.contains("print-protocol")), false);
+    await page.emulateMedia({ media: "screen" });
+
+    await page.reload({ waitUntil: "networkidle" });
+    await page.locator("#pc-roster").getByText("DEMO-01").waitFor();
+    await page.locator("#pc-live-run").getByText("Демонстрационное поручение команды").waitFor();
+    await page.screenshot({ path: path.join(output, "teacher-desktop-persisted.png"), fullPage: true });
+
+    await visit("teachers.html", 390, 844);
+    await page.screenshot({ path: path.join(output, "teacher-mobile.png"), fullPage: true });
+
+    await visit("learner.html", 390, 844);
+    await page.screenshot({ path: path.join(output, "learner-mobile.png"), fullPage: true });
+
+    await visit("index.html", 390, 844);
+    await page.screenshot({ path: path.join(output, "home-mobile.png"), fullPage: true });
+
+    assert.deepEqual(failedRequests, [], "локальные ресурсы должны загружаться без сетевых ошибок");
+    assert.deepEqual(errors, [], "страницы не должны выдавать ошибки JavaScript/console");
+    console.log("Browser smoke passed: home/teacher/learner desktop/mobile, no horizontal overflow, demo journal, live classroom, teams, attendance, team/individual tasks, 90-minute lesson, CSV download, protocol print scope and persistence.");
+    console.log("Screenshots and CSV saved to " + output);
+  } finally {
+    await context.close();
+    await browser.close();
+  }
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
