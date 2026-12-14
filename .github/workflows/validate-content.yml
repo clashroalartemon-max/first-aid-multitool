@@ -28,6 +28,10 @@ on:
       - ".github/workflows/validate-content.yml"
   pull_request:
     paths:
+      - "cloudflare/**"
+      - "wrangler.toml"
+      - "tests/cloudflare-worker.test.mjs"
+      - "tests/test-networked-classroom.js"
       - "scenarios/**"
       - "en/scenarios/**"
       - "zh/scenarios/**"
