@@ -251,16 +251,25 @@ const pageTimings = [];
     if (await languageSelect.count()) {
       await languageSelect.selectOption("en");
       await page.waitForFunction(() => document.documentElement.lang === "en");
+      const englishChrome = await page.locator(".topbar .brand-text, .topbar .nav").allInnerTexts();
+      assert.ok(englishChrome.length > 0, "английская локализация шапки должна быть доступна");
+      assert.doesNotMatch(englishChrome.join(" "), /[А-Яа-яЁё]{3,}/, "в английской шапке и навигации не должно оставаться русских фрагментов");
+
       await languageSelect.selectOption("zh");
       await page.waitForFunction(() => document.documentElement.lang === "zh");
+      const chineseChrome = await page.locator(".topbar .brand-text, .topbar .nav").allInnerTexts();
+      assert.ok(chineseChrome.length > 0, "китайская локализация шапки должна быть доступна");
+      assert.doesNotMatch(chineseChrome.join(" "), /[А-Яа-яЁё]{3,}/, "в китайской шапке и навигации не должно оставаться русских фрагментов");
+
       await languageSelect.selectOption("ru");
       await page.waitForFunction(() => document.documentElement.lang === "ru");
+      assert.match(await page.locator(".topbar .nav").innerText(), /Главная/, "возврат на русский должен восстановить исходную навигацию");
     }
 
     assert.deepEqual(failedRequests, [], "ресурсы не должны завершаться сетевой ошибкой");
     assert.deepEqual(failedResponses, [], "страницы не должны запрашивать отсутствующие локальные ресурсы");
     assert.deepEqual(errors, [], "страницы не должны выдавать ошибки JavaScript/console");
-    console.log("Browser smoke passed: all 16 public pages desktop/mobile plus algorithm, quiz, scenario, first-aid tools, manual/NPA search, language switching, teacher journal, live classroom, teams, attendance, tasks, lesson builder, CSV, print scope and persistence.");
+    console.log("Browser smoke passed: all 16 public pages desktop/mobile plus algorithm, quiz, scenario, first-aid tools, manual/NPA search, language switching with mixed-language chrome assertions, teacher journal, live classroom, teams, attendance, tasks, lesson builder, CSV, print scope and persistence.");
     console.log("Browser timing summary: " + JSON.stringify(pageTimings));
     console.log("Screenshots and CSV saved to " + output);
   } finally {
