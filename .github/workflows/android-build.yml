@@ -39,9 +39,13 @@ on:
       - "assets/**"
 permissions:
   contents: read
+concurrency:
+  group: android-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     env:
       HAS_SIGNING_KEY: ${{ github.event_name != 'pull_request' && secrets.FIRSTAID_KEYSTORE_BASE64 != '' }}
       ANDROID_HOME: /usr/local/lib/android/sdk
