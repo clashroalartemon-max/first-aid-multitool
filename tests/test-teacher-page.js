@@ -22,7 +22,7 @@ assert.match(css, /@page\s*\{\s*size:\s*A4 portrait/);
 assert.match(css, /body\.print-protocol main \.container>\*:not\(#tp-protocol\)/);
 assert.match(css, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
 assert.match(css, /background:transparent!important/);
-assert.match(sw, /pp-v9.70/);
+assert.match(sw, /pp-v9\.70/);
 assert.match(sw, /"\.\/css\/teacher-page\.css"/);
 assert.match(sw, /"\.\/js\/teachers\.js"/);
 assert.match(js, /fallbackTests/);
