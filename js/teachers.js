@@ -54,6 +54,8 @@
       if (status) status.textContent = "Не удалось сохранить протокол в браузере. Заполненные поля останутся доступны до закрытия страницы.";
     }
   }
+  function clearProtocolPrintMode() { document.body.classList.remove("print-protocol"); }
+  window.addEventListener("afterprint", clearProtocolPrintMode);
   loadProtocol();
   document.querySelectorAll("[data-protocol]").forEach(function (field) {
     field.addEventListener("input", saveProtocol);
