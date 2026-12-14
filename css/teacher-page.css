@@ -32,19 +32,29 @@
 .tp-protocol-foot{margin:18px 0 0;padding-top:10px;border-top:1px solid var(--pp-line);font-size:12px;color:var(--pp-muted)}
 @media(max-width:900px){.teacher-page .pp-grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}.teacher-page .topbar-inner{align-items:center}.teacher-page .nav{flex-wrap:wrap}}
 @media(max-width:640px){.teacher-page .container{width:calc(100% - 24px)}.teacher-page .pp-grid-3,.tp-protocol-fields{grid-template-columns:1fr}.tp-plan-step{grid-template-columns:72px minmax(0,1fr);gap:10px;padding:12px}.tp-plan-step>a,.tp-plan-empty{grid-column:2;justify-self:start}.tp-plan-step h3{font-size:15px}.tp-plan-time{font-size:13px}.tp-protocol-wide{grid-column:auto}.teacher-page .topbar-inner{width:calc(100% - 16px)}}
+@page protocol-sheet { size: A4 portrait; margin: 15mm; }
 @media print{
-  body.print-protocol main .container>*{display:none!important}
-  body.print-protocol #tp-protocol{display:block!important;position:static!important;margin:0!important;padding:0!important}
-  body.print-protocol #tp-protocol .pp-hint,body.print-protocol #tp-protocol .pp-actions{display:none!important}
-  body.print-protocol #tp-protocol .tp-protocol-sheet{display:block!important;border:0!important;box-shadow:none!important;padding:0!important;background:#fff!important;color:#000!important}
-  body.print-protocol #tp-protocol .tp-protocol-heading{color:#000!important}
-  body.print-protocol #tp-protocol .tp-protocol-fields{display:block!important}
-  body.print-protocol #tp-protocol .tp-protocol-fields label{display:block!important;margin:0 0 14px!important;color:#000!important;break-inside:avoid}
-  body.print-protocol #tp-protocol .tp-protocol-fields input,body.print-protocol #tp-protocol .tp-protocol-fields textarea{display:block!important;min-height:28px!important;padding:4px 0!important;border:0!important;border-bottom:1px solid #777!important;border-radius:0!important;background:#fff!important;color:#000!important;resize:none!important}
-  body.print-protocol #tp-protocol .tp-protocol-foot{color:#333!important}
-  body.print-plan main .container>*{display:none!important}
-  body.print-plan .tp-plan{display:block!important;break-inside:avoid}
-  body.print-plan .tp-plan-step{break-inside:avoid;box-shadow:none!important}
+  @page { size: A4 portrait; margin: 15mm; }
+  body.print-protocol{background:#fff!important;color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.print-protocol .teacher-page .topbar,
+  body.print-protocol .teacher-page .site-footer{display:none!important}
+  body.print-protocol main{display:block!important;position:static!important;margin:0!important;padding:0!important}
+  body.print-protocol main .container{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+  body.print-protocol main .container>*:not(#tp-protocol){display:none!important}
+  body.print-protocol #tp-protocol{display:block!important;position:static!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:#fff!important;color:#000!important}
+  body.print-protocol #tp-protocol>h2{margin:0 0 7mm!important;color:#000!important;font-size:16pt!important}
+  body.print-protocol #tp-protocol .pp-hint,
+  body.print-protocol #tp-protocol .pp-actions{display:none!important}
+  body.print-protocol #tp-protocol .tp-protocol-sheet{display:block!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;color:#000!important}
+  body.print-protocol #tp-protocol .tp-protocol-heading{display:flex!important;gap:2mm!important;margin:0 0 8mm!important;padding:0 0 4mm!important;border-bottom:2px solid #222!important;color:#000!important;text-align:center!important}
+  body.print-protocol #tp-protocol .tp-protocol-heading strong{font-size:13pt!important;letter-spacing:.03em}
+  body.print-protocol #tp-protocol .tp-protocol-heading span{color:#222!important;font-size:10pt!important}
+  body.print-protocol #tp-protocol .tp-protocol-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6mm 8mm!important;align-items:end!important}
+  body.print-protocol #tp-protocol .tp-protocol-fields label{display:flex!important;flex-direction:column!important;gap:2mm!important;min-width:0!important;margin:0!important;color:#000!important;font-size:9pt!important;font-weight:600!important;break-inside:avoid}
+  body.print-protocol #tp-protocol .tp-protocol-fields .tp-protocol-wide{grid-column:1/-1!important}
+  body.print-protocol #tp-protocol .tp-protocol-fields input{display:block!important;width:100%!important;min-height:8mm!important;padding:1mm 0!important;border:0!important;border-bottom:1px solid #333!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;color:#000!important;font:10pt Arial,sans-serif!important}
+  body.print-protocol #tp-protocol .tp-protocol-fields textarea{display:block!important;width:100%!important;min-height:19mm!important;padding:2mm!important;border:1px solid #555!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;color:#000!important;font:10pt/1.4 Arial,sans-serif!important;resize:none!important}
+  body.print-protocol #tp-protocol .tp-protocol-foot{margin:8mm 0 0!important;padding-top:3mm!important;border-top:1px solid #777!important;color:#222!important;font-size:8pt!important}
 }
 @media print{.teacher-page .topbar,.teacher-page .site-footer{display:none!important}}
 
