@@ -6,13 +6,6 @@ The `Accessibility and performance audit` workflow scans all 16 public HTML rout
 
 These browser-lab metrics are regression signals, not substitutes for field Core Web Vitals measured from real users.
 
-## Cloudflare classroom Worker
+## Classroom workflow
 
-The Worker deployment is deliberately manual. Before running it, add two GitHub Actions repository secrets:
-
-- `CLOUDFLARE_API_TOKEN`: Cloudflare API token with permission to edit/deploy Workers for the target account.
-- `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID that owns the Worker.
-
-Then open Actions → Deploy classroom Worker → Run workflow, enter `DEPLOY`, and start the run. The workflow runs syntax and protocol tests before deployment. No credentials are committed to the repository.
-
-After deployment, verify `/api/health` on the Worker’s actual `workers.dev` URL and create a room from the live teacher interface. A green GitHub deployment job alone does not prove end-to-end operation in a real browser.
+The teacher journal and live lesson controls run locally in the browser. Assignment files and learner reports are exchanged as JSON files; there is no separate classroom server, account registration or cross-device cloud synchronization.
