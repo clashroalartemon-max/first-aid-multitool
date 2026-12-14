@@ -37,7 +37,7 @@ for page in pages:
     if "android-mobile.css" in source:
         continue
     source = source.replace("connect-src 'self'", "connect-src 'self' https: wss:")
-    source = source.replace("</head>", '  <link rel="stylesheet" href="android-mobile.css?v=4.8.2">' + chr(10) + "</head>", 1)
-    source = source.replace("</body>", '  <script src="android-mobile.js?v=4.8.2" defer></script>' + chr(10) + "</body>", 1)
+    source = source.replace("</head>", '  <link rel="stylesheet" href="android-mobile.css?v=4.8.3">' + chr(10) + "</head>", 1)
+    source = source.replace("</body>", '  <script src="android-mobile.js?v=4.8.3" defer></script>' + chr(10) + "</body>", 1)
     page.write_text(source, encoding="utf-8")
 print(f"Synced {len(pages)} HTML pages and Android mobile overlay into {assets}")
