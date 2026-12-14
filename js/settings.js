@@ -1118,6 +1118,7 @@
     "glossary.html": "Glossary — First aid",
     "faq.html": "Questions and answers — First aid",
     "teachers.html": "For teachers — First aid",
+    "learner.html": "Learner assignment — First aid",
     "progress.html": "My progress — First aid",
     "feedback.html": "Feedback — First aid",
     "about.html": "About — First aid"
@@ -1136,6 +1137,7 @@
     "glossary.html": "术语表 — 急救",
     "faq.html": "问答 — 急救",
     "teachers.html": "教师专区 — 急救",
+    "learner.html": "学员任务 — 急救",
     "progress.html": "我的进度 — 急救",
     "feedback.html": "反馈 — 急救",
     "about.html": "关于本站 — 急救"
