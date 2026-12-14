@@ -272,3 +272,27 @@ html[data-theme=dark] .scn-dot.done{background:#3b5bd9 !important;border-color:#
   .brand-text{flex:0 0 72px;width:72px}
 }
 
+
+
+/* Учебные миссии: последовательность ситуаций и сводный разбор. */
+.mission-launch{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:5px 0}
+.mission-launch>span{font-size:13px;font-weight:700;color:var(--pp-ink-2);margin-right:3px}
+.mission-launch .chip{min-width:36px;justify-content:center}
+.mission-progress{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:12px 0;border:1px solid var(--pp-line-2);border-radius:12px;background:var(--pp-panel-2)}
+.mission-progress span,.mission-tag{font-size:13px;font-weight:700;color:var(--pp-accent)}
+.mission-tag{display:inline-flex;padding:5px 9px;border-radius:999px;background:var(--pp-panel-2)}
+.mission-summary{margin:18px 0;padding:clamp(14px,3vw,24px);border:1px solid var(--pp-line-2);border-radius:18px;background:var(--pp-panel)}
+.mission-score{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--pp-line-2)}
+.mission-score strong{font-size:clamp(38px,8vw,58px);line-height:1;letter-spacing:-.04em;color:var(--pp-accent)}
+.mission-score span{color:var(--pp-ink-2);font-weight:600}
+.mission-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 0}
+.mission-stats span{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;background:var(--pp-panel-2);font-size:13px;color:var(--pp-ink-2)}
+.mission-stats b{color:var(--pp-ink)}
+.mission-results{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:7px}
+.mission-result-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--pp-line-2)}
+.mission-result-number{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--pp-panel-2);font-size:12px;font-weight:700}
+.mission-result-title{min-width:0;font-size:13px;overflow-wrap:anywhere}
+.mission-result-row strong{font-size:13px;color:var(--pp-accent)}
+.mission-result-detail{font-size:12px;color:var(--pp-ink-2)}
+.mission-finish-mark{display:grid;place-items:center;width:88px;height:88px;margin:auto;border-radius:50%;background:var(--pp-panel-2);color:var(--pp-accent);font-size:52px;font-weight:800}
+@media(max-width:560px){.mission-launch{width:100%}.mission-launch>span{width:100%}.mission-result-row{grid-template-columns:25px minmax(0,1fr) auto}.mission-result-detail{display:none}}
