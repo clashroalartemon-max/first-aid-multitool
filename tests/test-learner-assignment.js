@@ -77,7 +77,7 @@ assert.match(learnerHtml, /learner-room-connect/);
 assert.match(learnerHtml, /learner-team-info/);
 assert.match(learnerHtml, /learner-task-info/);
 assert.match(learnerHtml, /classroom-teams\.js\?v=1\.0/);
-assert.match(learnerHtml, /learner\.js\?v=1\.3/);
+assert.match(learnerHtml, /learner\.js\?v=1\.4/);
 assert.match(classroomCss, /\.learner-team-info/);
 assert.match(learnerJs, /function connectToRoom/);
 assert.match(learnerJs, /acceptNetworkAssignment/);
