@@ -47,7 +47,7 @@ export default {async fetch(request,env){
   return json({roomCode:code,hostToken,websocketUrl:ws.toString(),expiresAt:createdAt+ROOM_TTL_MS},201,headers);
  }
  const match=url.pathname.match(/^\/api\/rooms\/([A-HJ-NP-Z2-9]{6})\/connect$/);
- if(match&&request.headers.get("Upgrade")==="websocket"){const stub=env.CLASSROOM_ROOMS.get(env.CLASSROOM_ROOMS.idFromName(match[1]));return stub.fetch(new Request(request))}
+ if(match&&request.headers.get("Upgrade")==="websocket"){const stub=env.CLASSROOM_ROOMS.get(env.CLASSROOM_ROOMS.idFromName(match[1]));return stub.fetch(new Request("https://room.internal/connect", request))}
  return fail("Маршрут не найден.",404,headers);
 }};
 export class ClassroomRoom {
