@@ -10,6 +10,12 @@ for (const name of ["startMission", "advanceMission", "renderMissionSummary"]) {
 }
 for (const size of [3, 5, 8]) assert.match(js, new RegExp('data-mission="' + size + '"'));
 assert.match(js, /state\.mission\.results\.push/);
+assert.match(js, /missionMode: "practice"/);
+assert.match(js, /data-mission-mode="exam"/);
+assert.match(js, /mission\.mode === "exam"/);
+assert.match(js, /document\.body\.classList\.toggle\("mission-exam"/);
+assert.match(js, /decisions: state\.path\.map/);
+assert.match(js, /mission\.review/);
 assert.match(js, /mission\.results\.forEach/);
 assert.match(js, /data-mission-retry=/);
 assert.match(js, /data-mission-back=/);
