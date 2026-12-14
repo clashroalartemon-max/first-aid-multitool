@@ -101,7 +101,7 @@ assert.match(liveJs, /groupLabel: String\(run\.groupLabel/);
 assert.match(learnerJs, /lessonId: data\.lessonId \|\| ""/);
 assert.match(learnerJs, /groupLabel: String\(data\.groupLabel \|\| ""\)/);
 assert.match(scenariosJs, /lessonId: assignment\.lessonId \|\| ""/);
-assert.match(scenariosJs, /groupLabel: assignment\.groupLabel/);
+assert.match(scenariosJs, /groupLabel: String\(assignment\.groupLabel/);
 assert.match(scenariosJs, /lessonId: mission\.lessonId \|\| ""/);
 assert.match(classroomJs, /parsed\.lessonId !== session\.id/);
 assert.match(classroomJs, /parsed\.groupLabel/);
