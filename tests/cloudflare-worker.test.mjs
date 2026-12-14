@@ -5,6 +5,7 @@ import {
   validTeamAssignments,
   validTaskAssignments,
   validMissionResult,
+  ClassroomRoom,
   validStudentCode,
   randomRoomCode,
   ROOM_CODE_RE
@@ -149,4 +150,46 @@ test("participant codes and generated room codes follow strict formats", () => {
   assert.equal(validStudentCode("../room"), false);
   assert.equal(validStudentCode(""), false);
   for (let i = 0; i < 50; i++) assert.match(randomRoomCode(), ROOM_CODE_RE);
+});
+
+
+test("websocket authentication is rate-limited per hashed client address", async () => {
+  const values = new Map();
+  const storage = {
+    async get(key) { return values.get(key); },
+    async put(key, value) { values.set(key, structuredClone(value)); },
+    async delete(key) { values.delete(key); }
+  };
+  const sockets = [];
+  const state = { storage, getWebSockets() { return sockets.filter(socket => !socket.closed); } };
+  const room = new ClassroomRoom(state, {});
+  const makeSocket = () => {
+    const socket = {
+      attachment: { authenticated: false, role: "", code: "", ip: "203.0.113.17" },
+      closed: false,
+      closeCode: null,
+      deserializeAttachment() { return this.attachment; },
+      serializeAttachment(value) { this.attachment = value; },
+      send() {},
+      close(code) { this.closed = true; this.closeCode = code; }
+    };
+    sockets.push(socket);
+    return socket;
+  };
+  for (let attempt = 1; attempt <= 8; attempt++) {
+    const socket = makeSocket();
+    await room.webSocketMessage(socket, JSON.stringify({
+      type: "auth", role: "learner", code: "WRONG-01"
+    }));
+    assert.equal(socket.closed, true);
+    assert.equal(socket.closeCode, attempt === 8 ? 4003 : 1008);
+  }
+  const next = makeSocket();
+  await room.webSocketMessage(next, JSON.stringify({
+    type: "auth", role: "learner", code: "CADET-01"
+  }));
+  assert.equal(next.closed, true, "blocked address must not bypass lockout with a correct code");
+  assert.equal(next.closeCode, 4003);
+  assert.equal([...values.keys()].every(key => !key.includes("203.0.113.17")), true,
+    "the rate-limit key must not persist the raw client IP");
 });
