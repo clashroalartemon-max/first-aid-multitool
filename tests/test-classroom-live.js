@@ -19,7 +19,7 @@ for (const id of [
   "pc-live-run", "pc-live-status", "pc-live-print"
 ]) assert.match(html, new RegExp('id="' + id + '"'), "missing live control element " + id);
 
-assert.match(html, /classroom-live\.js\?v=1\.9/);
+assert.match(html, /classroom-live\.js\?v=2\.0/);
 assert.match(html, /classroom-teams\.js\?v=1\.0/);
 assert.match(html, /classroom\.js\?v=2\.3/);
 assert.match(classroom, /window\.PP_CLASSROOM_APP = root\.PP_CLASSROOM_APP/);
@@ -62,7 +62,12 @@ assert.match(live, /data-report="csv"/);
 assert.match(live, /text\/csv;charset=utf-8/);
 assert.match(live, /PP_CLASSROOM_EXPORT/);
 assert.match(sw, /"\.\/js\/classroom-export\.js"/);
-assert.match(sw, /pp-v9\.87/);
+assert.match(sw, /pp-v9\.88/);
+assert.match(live, /store\\.runs\\.length >= 100/);
+assert.doesNotMatch(live, /store\\.runs\\.shift\\(\\)/);
+assert.match(live, /run\\.events\\.length >= 200/);
+assert.doesNotMatch(live, /run\\.events\\.shift\\(\\)/);
+assert.match(live, /summary\\.historyLimitReached/);
 assert.match(live, /store\.runs\.length >= 100/);
 assert.doesNotMatch(live, /store\.runs\.shift\(\)/);
 assert.match(live, /run\.events\.length >= 200/);
@@ -94,7 +99,7 @@ assert.match(css, /\.learner-task-info/);
 assert.match(css, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
 assert.match(css, /\.pcl-stage-list/);
 assert.match(css, /print-live-classroom/);
-assert.match(sw, /pp-v9\.87/);
+assert.match(sw, /pp-v9\.88/);
 assert.match(sw, /"\.\/js\/classroom-teams\.js"/);
 assert.match(sw, /"\.\/js\/classroom-live\.js"/);
 const logStart = live.indexOf("function log(");
