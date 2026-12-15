@@ -130,7 +130,7 @@
       } else {
         say("Файл задания прочитан. Проверяем назначенные ситуации…");
       }
-      catch (error) { assignment = null; render(); say(error.message || "Не удалось прочитать файл задания.", true); } finally { fileInput.value = ""; } };
+      } catch (error) { assignment = null; render(); say(error.message || "Не удалось прочитать файл задания.", true); } finally { fileInput.value = ""; } };
     reader.onerror = function () { say("Не удалось прочитать файл.", true); fileInput.value = ""; };
     reader.readAsText(file, "utf-8");
   });
