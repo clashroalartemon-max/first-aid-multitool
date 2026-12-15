@@ -10,7 +10,9 @@
     index: null,
     articles: {},
     current: null,
-    query: ""
+    query: "",
+    reviewFindings: [],
+    reviewUnavailable: false
   };
 
   var listEl = document.getElementById("method-list");
@@ -133,8 +135,33 @@
     return html;
   }
 
+  function reviewNotice(article) {
+    if (state.reviewUnavailable) {
+      return '<aside class="notice medical-review-notice" role="note"><p><strong>' +
+        tr3("Статус экспертной проверки недоступен", "Expert review status unavailable", "专家审核状态不可用") +
+        '</strong></p><p>' +
+        tr3("Не удалось загрузить реестр проверки. До подтверждения статуса не рассматривайте этот раздел как полностью проверенный.", "The review register could not be loaded. Do not treat this section as fully reviewed until its status is confirmed.", "无法加载审核登记表。在确认状态前，请勿将本节视为已完成全面审核。") +
+        '</p></aside>';
+    }
+    var entry = state.index.articles.find(function (item) { return item.id === article.id; });
+    var file = entry && entry.file;
+    var pending = state.reviewFindings.filter(function (finding) {
+      return finding.status === "review_required" && Array.isArray(finding.paths) && finding.paths.indexOf(file) !== -1;
+    });
+    if (!pending.length) return "";
+    var critical = pending.some(function (finding) { return finding.priority === "critical"; });
+    return '<aside class="notice medical-review-notice" role="note"><p><strong>' +
+      (critical
+        ? tr3("Критически важный вопрос ожидает экспертной проверки", "A critical issue is awaiting expert review", "一项关键问题正在等待专家审核")
+        : tr3("Раздел ожидает экспертной проверки", "This section is awaiting expert review", "本节正在等待专家审核")) +
+      '</strong></p><p>' +
+      tr3("В реестре качества отмечены формулировки, которые ещё не проверены квалифицированными специалистами. До завершения проверки не рассматривайте спорные фрагменты как подтверждённую инструкцию.", "The quality register flags statements that have not yet been reviewed by qualified specialists. Until review is complete, do not treat the flagged passages as validated instructions.", "质量登记表标记了尚未由合格专家审核的表述。在审核完成前，请勿将相关内容视为已验证的操作指南。") +
+      '</p></aside>';
+  }
+
   function renderArticle(a) {
     var html = '<article class="article-page">';
+    html += reviewNotice(a);
     html += '<div class="pp-actions no-print" style="margin-bottom:10px"><button class="btn ghost" type="button" data-print="1">Печать статьи</button></div>';
     html += "<h2 class=\"article-title\">" + highlight(a.title) + "</h2>";
     html += '<p class="a-lead">' + highlight(a.lead) + "</p>";
@@ -172,9 +199,8 @@
       var html = '<p class="search-meta">' + tr3("Найдено статей: ", "Articles found: ", "找到文章：") + found.length + "</p>";
       found.forEach(function (a) {
         var full = state.articles[a.id];
-        html +=
-          '<article class="article-page" style="margin-bottom:16px"><h2 class="article-title" style="font-size:21px">' +
-          highlight(full.title) + "</h2>";
+        html += '<article class="article-page" style="margin-bottom:16px">' + reviewNotice(a) +
+          '<h2 class="article-title" style="font-size:21px">' + highlight(full.title) + "</h2>";
         html += '<p class="a-lead">' + highlight(full.lead) + "</p>";
         var shown = 0;
         (full.sections || []).forEach(function (s) {
@@ -271,13 +297,19 @@
     .then(function (index) {
       state.index = index;
       if (introEl && index.intro) introEl.textContent = index.intro;
-      return Promise.all(
-        index.articles.map(function (a) {
+      return Promise.all([
+        Promise.all(index.articles.map(function (a) {
           return PP.loadJson(a.file).then(function (full) {
             state.articles[a.id] = full;
           });
+        })),
+        PP.loadJson("data/medical-review.json").then(function (registry) {
+          if (!registry || !Array.isArray(registry.findings)) throw new Error("Invalid medical review register");
+          state.reviewFindings = registry.findings;
+        }).catch(function () {
+          state.reviewUnavailable = true;
         })
-      );
+      ]);
     })
     .then(function () {
       renderList();

@@ -1,5 +1,5 @@
 ﻿/* Офлайн-кэш сайта. Работает только по http(s), в APK не регистрируется. */
-var CACHE = "pp-v9.84";
+var CACHE = "pp-v9.85";
 
 var CORE = [
   "./",
@@ -60,6 +60,7 @@ var CORE = [
   "./data/npa-list.json",
   "./data/algorithm.json",
   "./data/method-index.json",
+  "./data/medical-review.json",
   "./data/glossary.json",
   "./data/faq.json",
   "./data/npa-220n.json",
@@ -98,6 +99,7 @@ var CORE = [
   "./en/data/faq.json",
   "./en/data/glossary.json",
   "./en/data/method-index.json",
+  "./en/data/medical-review.json",
   "./en/data/method/m01-pravovye-osnovy.json",
   "./en/data/method/m02-osmotr-obstanovki.json",
   "./en/data/method/m03-krovotecheniya.json",
@@ -133,6 +135,7 @@ var CORE = [
   "./zh/data/faq.json",
   "./zh/data/glossary.json",
   "./zh/data/method-index.json",
+  "./zh/data/medical-review.json",
   "./zh/data/npa-220n.json",
   "./zh/data/npa-323.json",
   "./zh/data/npa-list.json",
