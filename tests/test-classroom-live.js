@@ -19,9 +19,9 @@ for (const id of [
   "pc-live-run", "pc-live-status", "pc-live-print"
 ]) assert.match(html, new RegExp('id="' + id + '"'), "missing live control element " + id);
 
-assert.ok(html.includes("js/classroom.js?v=2.3"));
-assert.ok(html.includes("js/classroom.js?v=2.3"));
-assert.ok(html.includes("js/classroom.js?v=2.3"));
+assert.match(html, /classroom-live\\.js\\?v=1\\.9/);
+assert.match(html, /classroom-teams\\.js\\?v=1\\.0/);
+assert.match(html, /classroom\\.js\\?v=2\\.3/);
 assert.match(classroom, /window\.PP_CLASSROOM_APP = root\.PP_CLASSROOM_APP/);
 assert.match(live, /pp-live-classroom-v1/);
 assert.match(live, /pp-teacher-incidents-v1/);
@@ -56,7 +56,7 @@ assert.match(live, /person\.assignmentReportId \? "Да" : "Нет"/);
 assert.match(live, /window\.PP_CLASSROOM_LIVE = \{ markAssignmentReport: markAssignmentReport \}/);
 assert.match(live, /lessonId: run\.sessionId/);
 assert.match(live, /groupLabel: String\(run\.groupLabel/);
-assert.ok(html.includes("js/classroom.js?v=2.3"));
+assert.match(html, /classroom-export\\.js\\?v=1\\.0/);
 assert.match(live, /function exportCsvReport/);
 assert.match(live, /data-report="csv"/);
 assert.match(live, /text\/csv;charset=utf-8/);
