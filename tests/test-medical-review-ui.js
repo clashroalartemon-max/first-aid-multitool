@@ -9,9 +9,13 @@ const registry = JSON.parse(fs.readFileSync(path.join(root, "data/medical-review
 const method = fs.readFileSync(path.join(root, "js/method.js"), "utf8");
 const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
 const handbookPage = fs.readFileSync(path.join(root, "method.html"), "utf8");
+const englishRegistry = JSON.parse(fs.readFileSync(path.join(root, "en/data/medical-review.json"), "utf8"));
+const chineseRegistry = JSON.parse(fs.readFileSync(path.join(root, "zh/data/medical-review.json"), "utf8"));
 const pending = registry.findings.filter(item => item.status === "review_required");
 
 assert.ok(pending.length > 0, "the review register should expose pending expert-review findings");
+assert.deepEqual(englishRegistry, registry, "English fallback path must use the canonical medical review register");
+assert.deepEqual(chineseRegistry, registry, "Chinese fallback path must use the canonical medical review register");
 assert.match(method, /function reviewNotice\(article\)/, "the handbook should render review notices");
 assert.match(method, /finding\.status === "review_required"/, "only unresolved findings should trigger notices");
 assert.match(method, /medical-review-notice/, "the notice should have a dedicated semantic class");
