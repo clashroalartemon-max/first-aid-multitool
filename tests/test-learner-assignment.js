@@ -105,7 +105,7 @@ assert.doesNotMatch(learnerHtml + learnerJs + liveJs + scenariosJs, /PP_CLASSROO
 assert.match(learnerJs, /sessionStorage\.setItem/);
 assert.match(learnerJs, /scenarios\.html\?learnerAssignment=1/);
 assert.match(liveJs, /function exportAssignment/);
-assert.match(learnerHtml, /learner\.js\?v=1\.8/);
+assert.match(learnerHtml, /learner\.js\?v=1\.9/);
 assert.match(liveJs, /pp-learner-assignment/);
 assert.match(liveJs, /lessonId: run\.sessionId/);
 assert.match(liveJs, /groupLabel: String\(run\.groupLabel/);
