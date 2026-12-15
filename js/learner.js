@@ -29,15 +29,20 @@
   }
   function scenarioName(id) { return scenarioCatalog[id] || ("Ситуация " + id); }
   function loadScenarioCatalog() {
-    if (!window.fetch) {
+    var catalogRequest;
+    if (window.PP && typeof PP.loadJson === "function") {
+      catalogRequest = PP.loadJson("scenarios/index.json");
+    } else if (window.fetch) {
+      catalogRequest = fetch("scenarios/index.json", { cache: "no-cache" }).then(function (response) {
+        if (!response.ok) throw new Error("Каталог ситуаций недоступен.");
+        return response.json();
+      });
+    } else {
       scenarioCatalogState = "error";
       render();
       return Promise.resolve();
     }
-    return fetch("scenarios/index.json", { cache: "no-cache" }).then(function (response) {
-      if (!response.ok) throw new Error("Каталог ситуаций недоступен.");
-      return response.json();
-    }).then(function (data) {
+    return catalogRequest.then(function (data) {
       var items = Array.isArray(data) ? data : data && data.items;
       if (!Array.isArray(items) || !items.length) throw new Error("Некорректный или пустой каталог ситуаций.");
       items.forEach(function (item) {
