@@ -7,7 +7,7 @@
   var status = document.getElementById("learner-status");
   var historyList = document.getElementById("learner-history-list");
   var historyClear = document.getElementById("learner-history-clear");
-  var assignment = null, STORAGE_KEY = "pp-learner-assignment-v1", scenarioCatalog = Object.create(null);
+  var assignment = null, STORAGE_KEY = "pp-learner-assignment-v1", scenarioCatalog = Object.create(null), scenarioCatalogState = "loading";
   function say(message, error) { status.textContent = message; status.setAttribute("data-state", error ? "error" : "ok"); }
   function escapeHtml(value) { return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
   function validAssignment(data) {
@@ -29,16 +29,42 @@
   }
   function scenarioName(id) { return scenarioCatalog[id] || ("Ситуация " + id); }
   function loadScenarioCatalog() {
-    if (!window.fetch) return Promise.resolve();
+    if (!window.fetch) {
+      scenarioCatalogState = "error";
+      render();
+      return Promise.resolve();
+    }
     return fetch("scenarios/index.json", { cache: "no-cache" }).then(function (response) {
       if (!response.ok) throw new Error("Каталог ситуаций недоступен.");
       return response.json();
     }).then(function (data) {
       var items = Array.isArray(data) ? data : data && data.items;
-      if (!Array.isArray(items)) throw new Error("Некорректный каталог ситуаций.");
-      items.forEach(function (item) { if (item && typeof item.id === "string" && typeof item.title === "string") scenarioCatalog[item.id] = item.title; });
-      if (assignment) render();
-    }).catch(function () {});
+      if (!Array.isArray(items) || !items.length) throw new Error("Некорректный или пустой каталог ситуаций.");
+      items.forEach(function (item) {
+        if (item && typeof item.id === "string" && /^[a-z0-9_-]{1,48}$/i.test(item.id) && typeof item.title === "string") {
+          scenarioCatalog[item.id] = item.title;
+        }
+      });
+      if (!Object.keys(scenarioCatalog).length) throw new Error("В каталоге нет доступных ситуаций.");
+      scenarioCatalogState = "ready";
+      render();
+      if (assignment) {
+        var missing = missingScenarioIds();
+        say(missing.length
+          ? "В задании есть неизвестные ситуации. Попросите преподавателя сформировать новый файл."
+          : "Список ситуаций проверен. Задание готово к выполнению.", missing.length > 0);
+      }
+    }).catch(function () {
+      scenarioCatalogState = "error";
+      render();
+      if (assignment) say("Не удалось проверить список ситуаций. Обновите страницу при подключённом сайте и повторите загрузку задания.", true);
+    });
+  }
+  function missingScenarioIds() {
+    if (!assignment || scenarioCatalogState !== "ready") return [];
+    return assignment.scenarioIds.filter(function (id) {
+      return !Object.prototype.hasOwnProperty.call(scenarioCatalog, id);
+    });
   }
   function readHistory() {
     try {
@@ -76,17 +102,34 @@
   }
   function render() {
     if (!assignment) { preview.innerHTML = "<strong>Задание ещё не загружено</strong><p>После выбора файла здесь появится название и список назначенных ситуаций.</p>"; startButton.disabled = true; return; }
+    var missing = missingScenarioIds();
+    var catalogMessage = scenarioCatalogState === "loading"
+      ? "Проверяем назначенные ситуации…"
+      : scenarioCatalogState === "error"
+        ? "Не удалось загрузить каталог ситуаций. Выполнение заблокировано, чтобы не открыть неполное или неверное задание."
+        : missing.length
+          ? "В каталоге отсутствуют ситуации: " + missing.map(escapeHtml).join(", ") + ". Попросите преподавателя сформировать новый файл задания."
+          : "Все назначенные ситуации найдены.";
     preview.innerHTML = "<strong>" + escapeHtml(assignment.title) + "</strong>" + (assignment.briefing ? "<p>" + escapeHtml(assignment.briefing) + "</p>" : "") +
       "<p>" + assignment.scenarioIds.length + " ситуаций · режим по умолчанию: " + (assignment.mode === "exam" ? "экзамен" : "тренировка") + "</p>" +
-      "<ol class=\"learner-scenario-list\">" + assignment.scenarioIds.map(function (id) { return "<li>" + escapeHtml(scenarioName(id)) + "</li>"; }).join("") + "</ol>" +
+      "<ol class=\\"learner-scenario-list\\">" + assignment.scenarioIds.map(function (id) { return "<li>" + escapeHtml(scenarioName(id)) + "</li>"; }).join("") + "</ol>" +
+      "<p class=\\"pc-note\\">" + catalogMessage + "</p>" +
       "<small>Код задания: " + escapeHtml(assignment.assignmentId.slice(0, 12)) + "…</small>";
-    startButton.disabled = false;
+    startButton.disabled = scenarioCatalogState !== "ready" || missing.length > 0;
   }
   fileInput.addEventListener("change", function () {
     var file = fileInput.files && fileInput.files[0]; if (!file) return;
     if (file.size > 20000) { assignment = null; render(); say("Файл задания превышает 20 КБ.", true); fileInput.value = ""; return; }
     var reader = new FileReader();
-    reader.onload = function () { try { assignment = validAssignment(JSON.parse(String(reader.result || ""))); render(); say("Задание загружено и проверено. Введите свой условный код."); }
+    reader.onload = function () { try { assignment = validAssignment(JSON.parse(String(reader.result || ""))); render();
+      if (scenarioCatalogState === "ready") {
+        var missing = missingScenarioIds();
+        say(missing.length ? "В задании есть неизвестные ситуации. Попросите преподавателя сформировать новый файл." : "Задание загружено и список ситуаций проверен. Введите свой условный код.", missing.length > 0);
+      } else if (scenarioCatalogState === "error") {
+        say("Файл прочитан, но каталог ситуаций недоступен. Обновите страницу и повторите загрузку.", true);
+      } else {
+        say("Файл задания прочитан. Проверяем назначенные ситуации…");
+      }
       catch (error) { assignment = null; render(); say(error.message || "Не удалось прочитать файл задания.", true); } finally { fileInput.value = ""; } };
     reader.onerror = function () { say("Не удалось прочитать файл.", true); fileInput.value = ""; };
     reader.readAsText(file, "utf-8");
