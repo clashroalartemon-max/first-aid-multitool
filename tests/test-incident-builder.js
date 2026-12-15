@@ -49,6 +49,6 @@ assert.match(teacherCss, /\.ib-saved-card/);
 assert.match(teacherCss, /body\.print-incident-template/);
 assert.match(scenarioCss, /\.incident-planned-panel/);
 assert.match(scenarioCss, /\.incident-custom-intro/);
-assert.match(sw, /pp-v9\.85/);
+assert.match(sw, /pp-v9\.86/);
 assert.match(sw, /"\.\/js\/incident-builder\.js"/);
 console.log("Teacher incident builder tests passed: create/edit/delete/duplicate, scenario selection, team roles, resource states, planned updates, local storage, JSON import/export, print and trainer launch.");
