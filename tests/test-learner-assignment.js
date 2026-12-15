@@ -82,6 +82,8 @@ assert.match(learnerHtml, /Три шага до результата/);
 assert.match(learnerHtml, /learning-hub\.css\?v=1\.1/);
 assert.match(learnerJs, /pp-learner-assignment-v1/);
 assert.match(learnerJs, /function loadScenarioCatalog/);
+assert.match(learnerJs, /function localized\(ru, en\)/);
+assert.match(learnerJs, /PP\.t\(ru, en\)/, "catalog status messages must follow the selected interface language");
 assert.match(learnerJs, /scenarioCatalogState = "loading"/);
 assert.match(learnerJs, /scenarioCatalogState = "ready"/);
 assert.match(learnerJs, /scenarioCatalogState = "error"/);
