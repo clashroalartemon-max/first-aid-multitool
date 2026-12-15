@@ -9,6 +9,7 @@
   var historyClear = document.getElementById("learner-history-clear");
   var assignment = null, STORAGE_KEY = "pp-learner-assignment-v1", scenarioCatalog = Object.create(null), scenarioCatalogState = "loading";
   function say(message, error) { status.textContent = message; status.setAttribute("data-state", error ? "error" : "ok"); }
+  function localized(ru, en) { return window.PP && typeof PP.t === "function" ? PP.t(ru, en) : ru; }
   function escapeHtml(value) { return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
   function validAssignment(data) {
     var keys = ["kind", "version", "assignmentId", "lessonId", "groupLabel", "title", "briefing", "scenarioIds", "mode", "createdAt"];
@@ -34,7 +35,7 @@
       catalogRequest = PP.loadJson("scenarios/index.json");
     } else if (window.fetch) {
       catalogRequest = fetch("scenarios/index.json", { cache: "no-cache" }).then(function (response) {
-        if (!response.ok) throw new Error("Каталог ситуаций недоступен.");
+        if (!response.ok) throw new Error(localized("Каталог ситуаций недоступен.", "The scenario catalog is unavailable."));
         return response.json();
       });
     } else {
@@ -44,25 +45,25 @@
     }
     return catalogRequest.then(function (data) {
       var items = Array.isArray(data) ? data : data && data.items;
-      if (!Array.isArray(items) || !items.length) throw new Error("Некорректный или пустой каталог ситуаций.");
+      if (!Array.isArray(items) || !items.length) throw new Error(localized("Некорректный или пустой каталог ситуаций.", "The scenario catalog is invalid or empty."));
       items.forEach(function (item) {
         if (item && typeof item.id === "string" && /^[a-z0-9_-]{1,48}$/i.test(item.id) && typeof item.title === "string") {
           scenarioCatalog[item.id] = item.title;
         }
       });
-      if (!Object.keys(scenarioCatalog).length) throw new Error("В каталоге нет доступных ситуаций.");
+      if (!Object.keys(scenarioCatalog).length) throw new Error(localized("В каталоге нет доступных ситуаций.", "No available scenarios were found in the catalog."));
       scenarioCatalogState = "ready";
       render();
       if (assignment) {
         var missing = missingScenarioIds();
         say(missing.length
-          ? "В задании есть неизвестные ситуации. Попросите преподавателя сформировать новый файл."
-          : "Список ситуаций проверен. Задание готово к выполнению.", missing.length > 0);
+          ? localized("В задании есть неизвестные ситуации. Попросите преподавателя сформировать новый файл.", "The assignment contains unknown scenarios. Ask the instructor to create a new assignment file.")
+          : localized("Список ситуаций проверен. Задание готово к выполнению.", "The scenario list is verified. The assignment is ready."), missing.length > 0);
       }
     }).catch(function () {
       scenarioCatalogState = "error";
       render();
-      if (assignment) say("Не удалось проверить список ситуаций. Обновите страницу при подключённом сайте и повторите загрузку задания.", true);
+      if (assignment) say(localized("Не удалось проверить список ситуаций. Обновите страницу при подключённом сайте и повторите загрузку задания.", "The scenario list could not be verified. Refresh the site while online and reload the assignment."), true);
     });
   }
   function missingScenarioIds() {
@@ -109,12 +110,12 @@
     if (!assignment) { preview.innerHTML = "<strong>Задание ещё не загружено</strong><p>После выбора файла здесь появится название и список назначенных ситуаций.</p>"; startButton.disabled = true; return; }
     var missing = missingScenarioIds();
     var catalogMessage = scenarioCatalogState === "loading"
-      ? "Проверяем назначенные ситуации…"
+      ? localized("Проверяем назначенные ситуации…", "Checking assigned scenarios…")
       : scenarioCatalogState === "error"
-        ? "Не удалось загрузить каталог ситуаций. Выполнение заблокировано, чтобы не открыть неполное или неверное задание."
+        ? localized("Не удалось загрузить каталог ситуаций. Выполнение заблокировано, чтобы не открыть неполное или неверное задание.", "The scenario catalog could not be loaded. Starting is blocked to prevent an incomplete or invalid assignment.")
         : missing.length
-          ? "В каталоге отсутствуют ситуации: " + missing.map(escapeHtml).join(", ") + ". Попросите преподавателя сформировать новый файл задания."
-          : "Все назначенные ситуации найдены.";
+          ? localized("В каталоге отсутствуют ситуации: {ids}. Попросите преподавателя сформировать новый файл задания.", "The catalog is missing these scenarios: {ids}. Ask the instructor to create a new assignment file.").replace("{ids}", missing.map(escapeHtml).join(", "))
+           : localized("Все назначенные ситуации найдены.", "All assigned scenarios were found.");
     preview.innerHTML = "<strong>" + escapeHtml(assignment.title) + "</strong>" + (assignment.briefing ? "<p>" + escapeHtml(assignment.briefing) + "</p>" : "") +
       "<p>" + assignment.scenarioIds.length + " ситуаций · режим по умолчанию: " + (assignment.mode === "exam" ? "экзамен" : "тренировка") + "</p>" +
       "<ol class=\"learner-scenario-list\">" + assignment.scenarioIds.map(function (id) { return "<li>" + escapeHtml(scenarioName(id)) + "</li>"; }).join("") + "</ol>" +
@@ -129,11 +130,11 @@
     reader.onload = function () { try { assignment = validAssignment(JSON.parse(String(reader.result || ""))); render();
       if (scenarioCatalogState === "ready") {
         var missing = missingScenarioIds();
-        say(missing.length ? "В задании есть неизвестные ситуации. Попросите преподавателя сформировать новый файл." : "Задание загружено и список ситуаций проверен. Введите свой условный код.", missing.length > 0);
+        say(missing.length ? localized("В задании есть неизвестные ситуации. Попросите преподавателя сформировать новый файл.", "The assignment contains unknown scenarios. Ask the instructor to create a new assignment file.") : localized("Задание загружено и список ситуаций проверен. Введите свой условный код.", "The assignment is loaded and its scenarios are verified. Enter your learner code."), missing.length > 0);
       } else if (scenarioCatalogState === "error") {
-        say("Файл прочитан, но каталог ситуаций недоступен. Обновите страницу и повторите загрузку.", true);
+        say(localized("Файл прочитан, но каталог ситуаций недоступен. Обновите страницу и повторите загрузку.", "The file was read, but the scenario catalog is unavailable. Refresh the page and try again."), true);
       } else {
-        say("Файл задания прочитан. Проверяем назначенные ситуации…");
+        say(localized("Файл задания прочитан. Проверяем назначенные ситуации…", "The assignment file was read. Checking assigned scenarios…"));
       }
       } catch (error) { assignment = null; render(); say(error.message || "Не удалось прочитать файл задания.", true); } finally { fileInput.value = ""; } };
     reader.onerror = function () { say("Не удалось прочитать файл.", true); fileInput.value = ""; };
@@ -141,9 +142,9 @@
   });
   startButton.addEventListener("click", function () {
     if (!assignment) { say("Сначала загрузите файл задания.", true); return; }
-    if (scenarioCatalogState !== "ready") { say("Список ситуаций ещё не проверен. Обновите страницу и повторите попытку.", true); return; }
+    if (scenarioCatalogState !== "ready") { say(localized("Список ситуаций ещё не проверен. Обновите страницу и повторите попытку.", "The scenario list has not been verified yet. Refresh the page and try again."), true); return; }
     var unavailableScenarios = missingScenarioIds();
-    if (unavailableScenarios.length) { say("В задании есть неизвестные ситуации: " + unavailableScenarios.join(", ") + ". Попросите преподавателя сформировать новый файл.", true); return; }
+    if (unavailableScenarios.length) { say(localized("В задании есть неизвестные ситуации: {ids}. Попросите преподавателя сформировать новый файл.", "The assignment contains unknown scenarios: {ids}. Ask the instructor to create a new assignment file.").replace("{ids}", unavailableScenarios.join(", ")), true); return; }
     var code = String(codeInput.value || "").trim();
     if (!/^[\p{L}\p{N}._-]{1,24}$/u.test(code)) { say("Введите условный код: до 24 букв, цифр, точки, дефиса или подчёркивания.", true); codeInput.focus(); return; }
     var selectedMode = document.querySelector('input[name="learner-mode"]:checked'), payload = Object.assign({}, assignment, { mode: selectedMode ? selectedMode.value : assignment.mode });
