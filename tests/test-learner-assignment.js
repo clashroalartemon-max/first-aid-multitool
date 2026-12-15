@@ -134,7 +134,7 @@ assert.match(classroomJs, /reportId: result\.reportId \|\| parsed\.reportId/);
 assert.match(coreSource, /reportId: reportId/);
 assert.match(classroomJs, /PP_CLASSROOM_APP\.render\(\)/);
 assert.match(classroomJs, /Код из файла/);
-assert.match(sw, /pp-v9\.86/);
+assert.match(sw, /pp-v9\.87/);
 assert.match(sw, /"\.\/learner\.html"/);
 assert.match(sw, /"\.\/css\/learning-hub\.css"/);
 assert.match(sw, /"\.\/scenarios\/index\.json"/);

@@ -283,3 +283,5 @@
 .pcl-network-team-grid article{display:grid;gap:6px;min-width:0;padding:11px;border:1px solid var(--pp-line-2);border-radius:9px;background:var(--pp-panel-2)}
 .pcl-network-team-grid article strong{font-size:13px}
 .pcl-network-team-grid article span{font-size:11px;color:var(--pp-muted);overflow-wrap:anywhere}
+
+#pc-status[data-state=warning]{color:var(--warning,#8a5200);background:var(--warning-bg,#fff4d6);border:1px solid currentColor;border-radius:8px;padding:10px 12px}
