@@ -9,7 +9,7 @@
     return;
   }
   var KEY = "pp-classroom-v1", CONSENT = "pp-classroom-consent", state = core.blank(), activeId = "", enabled = false;
-  var volatileStorage = false, memoryStore = Object.create(null);
+  var volatileStorage = false, memoryStore = Object.create(null), pendingScenarioImport = null;
   var status = root.querySelector("#pc-status"), consent = root.querySelector("#pc-consent"), sessionForm = root.querySelector("#pc-session-form"), studentForm = root.querySelector("#pc-student-form"), sessionSelect = root.querySelector("#pc-session"), roster = root.querySelector("#pc-roster"), rosterSearch = root.querySelector("#pc-roster-search"), rosterCount = root.querySelector("#pc-roster-count"), printArea = root.querySelector("#pc-print-area"), fileInput = root.querySelector("#pc-import-file"), scenarioStudentSelect = root.querySelector("#pc-scenario-student"), scenarioStageSelect = root.querySelector("#pc-scenario-stage"), scenarioImportButton = root.querySelector("#pc-scenario-import"), scenarioFileInput = root.querySelector("#pc-scenario-file");
   function say(message, error) { if (!status) return; status.textContent = message; status.setAttribute("data-state", error ? "error" : "ok"); }
   function esc(value) { return String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
@@ -200,12 +200,16 @@
   });
   if (scenarioImportButton && scenarioFileInput) {
     scenarioImportButton.addEventListener("click", function () {
-      if (!enabled || !active() || !active().students.length) { say("Сначала включите журнал, выберите занятие и добавьте код курсанта.", true); return; }
+      var session = active(), code = scenarioStudentSelect.value, stage = scenarioStageSelect.value;
+      if (!enabled || !session || !session.students.length || !session.students.some(function (student) { return student.code === code; }) || ["pre", "post", "practice"].indexOf(stage) === -1) { say("Сначала включите журнал и выберите занятие, код курсанта и этап практики.", true); return; }
+      pendingScenarioImport = { sessionId: session.id, studentCode: code, stage: stage };
       scenarioFileInput.click();
     });
     scenarioFileInput.addEventListener("change", function () {
-      var file = scenarioFileInput.files && scenarioFileInput.files[0];
+      var file = scenarioFileInput.files && scenarioFileInput.files[0], importContext = pendingScenarioImport;
+      pendingScenarioImport = null;
       if (!enabled || !file) return;
+      if (!importContext) { say("Контекст импорта устарел. Повторите выбор файла.", true); scenarioFileInput.value = ""; return; }
       if (file.size > 150000) { say("Файл результата превышает 150 КБ.", true); scenarioFileInput.value = ""; return; }
       var reader = new FileReader();
       reader.onload = function () {
@@ -218,11 +222,12 @@
           } else {
             parsed = core.parseScenarioResult(raw); results = [parsed]; code = parsed.studentCode; assignmentTitle = parsed.assignmentTitle;
           }
-          var session = active();
-          if (!session) throw new Error("Сначала выберите занятие в журнале.");
+          var activeSession = active();
+          var target = core.resolveImportTarget(state.sessions, activeSession && activeSession.id, importContext, code || importContext.studentCode);
+          var session = target.session;
           if (parsed.lessonId && parsed.lessonId !== session.id) throw new Error("Этот отчёт выдан для другого занятия. Выберите исходное занятие в журнале.");
           if (parsed.groupLabel && String(parsed.groupLabel).trim().toLocaleLowerCase() !== String(session.group || "").trim().toLocaleLowerCase()) throw new Error("Этот отчёт относится к группе «" + parsed.groupLabel + "», а выбрана группа «" + (session.group || "не указана") + "». Выберите правильное занятие.");
-          var selectedCode = scenarioStudentSelect.value;
+          var selectedCode = target.student.code;
           if (code) {
             var matched = session.students.find(function (student) { return student.code.toLocaleLowerCase() === code.toLocaleLowerCase(); });
             if (!matched) throw new Error("Код из файла («" + code + "») отсутствует в выбранном занятии. Добавьте этот код или выберите правильный журнал.");
@@ -238,7 +243,7 @@
           })) {
             throw new Error("Этот отчёт уже импортирован в журнал. Повторно начислять результаты не нужно.");
           }
-          var stage = scenarioStageSelect.value;
+          var stage = target.stage;
           var duplicates = results.filter(function (result) {
             return (student.scenarioResults || []).some(function (item) { return item.stage === stage && item.scenarioId === result.scenarioId; });
           });

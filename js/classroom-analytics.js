@@ -111,25 +111,28 @@
   }
   function findStudent(code) { var s = current(); return s && s.students.find(function (x) { return x.code === code; }); }
   function saveChange(message) { if (app.save()) { render(); setStatus(message || "Аналитика сохранена локально."); } }
-  var quizImportButton = root.querySelector("#pc-quiz-import"), quizFileInput = root.querySelector("#pc-quiz-file");
+  var quizImportButton = root.querySelector("#pc-quiz-import"), quizFileInput = root.querySelector("#pc-quiz-file"), pendingQuizImport = null;
   if (quizImportButton && quizFileInput) {
     quizImportButton.addEventListener("click", function () {
-      var session = current(), code = root.querySelector("#pc-quiz-student").value;
-      if (!app.isEnabled() || !session || !session.students.some(function (student) { return student.code === code; })) { setStatus("Сначала выберите занятие и код участника.", true); return; }
+      var session = current(), code = root.querySelector("#pc-quiz-student").value, stage = root.querySelector("#pc-quiz-stage").value;
+      if (!app.isEnabled() || !session || !session.students.some(function (student) { return student.code === code; }) || (stage !== "pre" && stage !== "post")) { setStatus("Сначала выберите занятие, код участника и этап тестирования.", true); return; }
+      pendingQuizImport = { sessionId: session.id, studentCode: code, stage: stage };
       quizFileInput.click();
     });
     quizFileInput.addEventListener("change", function () {
-      var file = quizFileInput.files && quizFileInput.files[0];
+      var file = quizFileInput.files && quizFileInput.files[0], importContext = pendingQuizImport;
+      pendingQuizImport = null;
       if (!file || !app.isEnabled()) return;
+      if (!importContext) { setStatus("Контекст импорта устарел. Повторите выбор файла.", true); quizFileInput.value = ""; return; }
       if (file.size > 20000) { setStatus("Файл результата превышает 20 КБ.", true); quizFileInput.value = ""; return; }
       var reader = new FileReader();
       reader.onload = function () {
         try {
           var result = core.parseQuizResult(String(reader.result || ""));
-          var stage = root.querySelector("#pc-quiz-stage").value;
-          var code = root.querySelector("#pc-quiz-student").value;
-          var student = findStudent(code);
-          if (!student || (stage !== "pre" && stage !== "post")) throw new Error("Выберите участника и этап тестирования.");
+          var activeSession = current();
+          var target = core.resolveImportTarget(app.getState().sessions, activeSession && activeSession.id, importContext, importContext.studentCode);
+          var stage = target.stage, code = target.student.code, student = target.student;
+          if (stage !== "pre" && stage !== "post") throw new Error("Выберите участника и этап тестирования.");
           student.quizResults = student.quizResults || [];
           var existing = student.quizResults.findIndex(function (item) { return item.file === result.file && item.stage === stage; });
           if (existing >= 0 && !window.confirm("Результат этого теста на выбранном этапе уже есть. Заменить его новым?")) return;

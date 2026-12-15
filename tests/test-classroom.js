@@ -16,6 +16,17 @@ assert.equal(stats.assessed, 8);
 assert.equal(stats.points, 11);
 assert.equal(stats.percent, 69);
 assert.equal(core.parseImport(JSON.stringify(sample)).sessions[0].students.length, 2);
+
+const importContext = { sessionId: "lesson-1", studentCode: "К-01", stage: "pre" };
+const resolvedImport = core.resolveImportTarget(normalized.sessions, "lesson-1", importContext);
+assert.equal(resolvedImport.session.id, "lesson-1");
+assert.equal(resolvedImport.student.code, "К-01");
+assert.equal(resolvedImport.stage, "pre");
+assert.equal(core.resolveImportTarget(normalized.sessions, "lesson-1", importContext, "К-02").student.code, "К-02");
+assert.throws(() => core.resolveImportTarget(normalized.sessions, "lesson-2", importContext), /занятие изменилось/);
+assert.throws(() => core.resolveImportTarget(normalized.sessions, "lesson-1", { ...importContext, studentCode: "К-99" }), /код участника больше не найден/);
+assert.throws(() => core.resolveImportTarget(normalized.sessions, "lesson-1", { ...importContext, stage: "invalid" }), /корректный этап/);
+
 const scenarioJournal = { version: 1, sessions: [{ id: "round-trip", date: "2026-12-14", group: "DEMO", title: "Round trip", createdAt: 123, students: [{
   code: "DEMO-01", scores: [2, 2, 1, 2, 1], scenarioResults: [{
     scenarioId: "demo-bleeding", title: "Контроль кровотечения", stage: "practice", level: 1, chain: false,
