@@ -246,11 +246,23 @@
     });
     return "\uFEFF" + rows.map(function (row) { return row.map(csvCell).join(";"); }).join("\r\n");
   }
+  function resolveImportTarget(sessions, activeSessionId, context, targetCode) {
+    if (!context || typeof context !== "object" || !context.sessionId || context.sessionId !== activeSessionId) {
+      throw new Error("Выбранное занятие изменилось во время чтения файла. Повторите импорт в нужном занятии.");
+    }
+    var session = (sessions || []).find(function (item) { return item.id === context.sessionId; });
+    if (!session) throw new Error("Занятие для импорта больше не найдено. Выберите занятие и повторите попытку.");
+    var code = targetCode || context.studentCode;
+    var student = session.students.find(function (item) { return item.code.toLocaleLowerCase() === String(code || "").toLocaleLowerCase(); });
+    if (!student) throw new Error("Выбранный код участника больше не найден в занятии. Обновите список и повторите импорт.");
+    if (["pre", "post", "practice"].indexOf(context.stage) === -1) throw new Error("Выберите корректный этап импорта.");
+    return { session: session, student: student, stage: context.stage };
+  }
   function parseImport(raw) {
     if (typeof raw !== "string" || raw.length > 1000000) throw new Error("Файл пуст или превышает 1 МБ.");
     var parsed;
     try { parsed = JSON.parse(raw); } catch (e) { throw new Error("Файл не является корректным JSON."); }
     return normalizeState(parsed);
   }
-  root.PP_CLASSROOM_CORE = { version: VERSION, rubric: RUBRIC, topics: TOPICS, blank: blank, normalizeState: normalizeState, stats: stats, studentAnalytics: studentAnalytics, groupAnalytics: groupAnalytics, stagePercent: stagePercent, quizResultsSummary: quizResultsSummary, parseQuizResult: parseQuizResult, parseScenarioResult: parseScenarioResult, parseScenarioMissionResult: parseScenarioMissionResult, csvCell: csvCell, exportCSV: exportCSV, parseImport: parseImport, limits: { sessions: MAX_SESSIONS, students: MAX_STUDENTS } };
+  root.PP_CLASSROOM_CORE = { version: VERSION, rubric: RUBRIC, topics: TOPICS, blank: blank, normalizeState: normalizeState, stats: stats, studentAnalytics: studentAnalytics, groupAnalytics: groupAnalytics, stagePercent: stagePercent, quizResultsSummary: quizResultsSummary, parseQuizResult: parseQuizResult, parseScenarioResult: parseScenarioResult, parseScenarioMissionResult: parseScenarioMissionResult, resolveImportTarget: resolveImportTarget, csvCell: csvCell, exportCSV: exportCSV, parseImport: parseImport, limits: { sessions: MAX_SESSIONS, students: MAX_STUDENTS } };
 })(typeof window !== "undefined" ? window : globalThis);
