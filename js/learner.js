@@ -112,8 +112,8 @@
           : "Все назначенные ситуации найдены.";
     preview.innerHTML = "<strong>" + escapeHtml(assignment.title) + "</strong>" + (assignment.briefing ? "<p>" + escapeHtml(assignment.briefing) + "</p>" : "") +
       "<p>" + assignment.scenarioIds.length + " ситуаций · режим по умолчанию: " + (assignment.mode === "exam" ? "экзамен" : "тренировка") + "</p>" +
-      "<ol class=\\"learner-scenario-list\\">" + assignment.scenarioIds.map(function (id) { return "<li>" + escapeHtml(scenarioName(id)) + "</li>"; }).join("") + "</ol>" +
-      "<p class=\\"pc-note\\">" + catalogMessage + "</p>" +
+      "<ol class=\"learner-scenario-list\">" + assignment.scenarioIds.map(function (id) { return "<li>" + escapeHtml(scenarioName(id)) + "</li>"; }).join("") + "</ol>" +
+      "<p class=\"pc-note\">" + catalogMessage + "</p>" +
       "<small>Код задания: " + escapeHtml(assignment.assignmentId.slice(0, 12)) + "…</small>";
     startButton.disabled = scenarioCatalogState !== "ready" || missing.length > 0;
   }
@@ -136,6 +136,9 @@
   });
   startButton.addEventListener("click", function () {
     if (!assignment) { say("Сначала загрузите файл задания.", true); return; }
+    if (scenarioCatalogState !== "ready") { say("Список ситуаций ещё не проверен. Обновите страницу и повторите попытку.", true); return; }
+    var unavailableScenarios = missingScenarioIds();
+    if (unavailableScenarios.length) { say("В задании есть неизвестные ситуации: " + unavailableScenarios.join(", ") + ". Попросите преподавателя сформировать новый файл.", true); return; }
     var code = String(codeInput.value || "").trim();
     if (!/^[\p{L}\p{N}._-]{1,24}$/u.test(code)) { say("Введите условный код: до 24 букв, цифр, точки, дефиса или подчёркивания.", true); codeInput.focus(); return; }
     var selectedMode = document.querySelector('input[name="learner-mode"]:checked'), payload = Object.assign({}, assignment, { mode: selectedMode ? selectedMode.value : assignment.mode });
