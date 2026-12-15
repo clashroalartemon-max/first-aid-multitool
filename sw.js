@@ -1,5 +1,5 @@
 ﻿/* Офлайн-кэш сайта. Работает только по http(s), в APK не регистрируется. */
-var CACHE = "pp-v9.84";
+var CACHE = "pp-v9.85";
 
 var CORE = [
   "./",
@@ -60,6 +60,7 @@ var CORE = [
   "./data/npa-list.json",
   "./data/algorithm.json",
   "./data/method-index.json",
+  "./data/medical-review.json",
   "./data/glossary.json",
   "./data/faq.json",
   "./data/npa-220n.json",
