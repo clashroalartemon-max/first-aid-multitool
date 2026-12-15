@@ -10,7 +10,7 @@ body {
 
 /* ---------- Плавные переходы между страницами (Chrome/Android) ---------- */
 @view-transition {
-  navigation: auto;
+  navigation: none;
 }
 ::view-transition-old(root) {
   animation: ppVtOut .14s ease both;
