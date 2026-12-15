@@ -98,6 +98,7 @@ assert.match(learnerJs, /historyClear.addEventListener\("click"/);
 assert.match(learnerHtml, /learner-history-list/);
 assert.match(learnerJs, /learner-scenario-list/);
 assert.match(learnerJs, /scenarios\/index\.json/);
+assert.match(learnerJs, /PP\.loadJson\("scenarios\/index\.json"\)/, "scenario names should follow the selected RU/EN/ZH catalog");
 assert.doesNotMatch(learnerHtml + learnerJs + liveJs + scenariosJs, /PP_CLASSROOM_NETWORK|classroom-network|workers\\.dev|pcl-network|learner-room-connect/);
 assert.match(learnerJs, /sessionStorage\.setItem/);
 assert.match(learnerJs, /scenarios\.html\?learnerAssignment=1/);
