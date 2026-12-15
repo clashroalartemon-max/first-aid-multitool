@@ -8,6 +8,7 @@ const root = path.resolve(__dirname, "..");
 const registry = JSON.parse(fs.readFileSync(path.join(root, "data/medical-review.json"), "utf8"));
 const method = fs.readFileSync(path.join(root, "js/method.js"), "utf8");
 const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+const handbookPage = fs.readFileSync(path.join(root, "method.html"), "utf8");
 const pending = registry.findings.filter(item => item.status === "review_required");
 
 assert.ok(pending.length > 0, "the review register should expose pending expert-review findings");
