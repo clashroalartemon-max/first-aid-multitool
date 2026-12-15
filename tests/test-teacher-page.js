@@ -23,7 +23,7 @@ assert.match(html, /id="pc-student-bulk-add"/);
 assert.match(html, /id="pc-roster-count"/);
 assert.match(classroom, /function loadDemoJournal/);
 assert.ok(classroom.includes("function say(message, error)") && classroom.includes("ВНИМАНИЕ: временное хранение") && classroom.includes("будут потеряны при её закрытии"));
-assert.ok(classroom.includes('status.setAttribute("data-state", error ? "error" : (volatileStorage ? "warning" : "ok"))'));
+assert.ok(classroom.includes('status.setAttribute("data-state", error ? "error" : (temporary ? "warning" : "ok"))'));
 assert.ok(classroomCss.includes("#pc-status[data-state=warning]"));
 assert.ok(html.includes("css/classroom.css?v=1.7"));
 assert.ok(html.includes("js/classroom.js?v=2.3"));
