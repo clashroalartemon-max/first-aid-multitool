@@ -37,6 +37,8 @@ assert.ok(affected.has("m10"), "the poisoning article with open expert-review fi
 assert.ok(!affected.has("m03"), "resolved tourniquet attribution findings must not produce a pending notice");
 
 assert.match(serviceWorker, /pp-v9\.85/, "the service-worker cache must be versioned for the new asset");
-assert.match(serviceWorker, /"\.\/data\/medical-review\.json"/, "the review register must be available offline");
+assert.match(serviceWorker, /"\.\/data\/medical-review\.json"/, "the Russian review register must be available offline");
+assert.match(serviceWorker, /"\.\/en\/data\/medical-review\.json"/, "the English review register must be available offline");
+assert.match(serviceWorker, /"\.\/zh\/data\/medical-review\.json"/, "the Chinese review register must be available offline");
 
 console.log("Medical review UI tests passed: unresolved findings are surfaced in article and search views, unavailable status is disclosed, and the register is precached.");
