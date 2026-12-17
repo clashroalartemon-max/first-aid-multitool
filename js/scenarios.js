@@ -25,7 +25,8 @@
     openTime: 0,
     reported: false,
     mission: null,
-    missionMode: "practice"
+    missionMode: "practice",
+    retrySource: null
   };
 
   var listPane = document.getElementById("pane-list");
@@ -413,6 +414,25 @@
     }
   }
 
+  function startErrorRetry() {
+    var source = state.retrySource;
+    if (!source || !Array.isArray(source.results)) return;
+    var missed = source.results.filter(function (result) { return result && result.correct < result.total; })
+      .map(function (result) { return result.id; }).filter(function (id, index, list) {
+        return typeof id === "string" && list.indexOf(id) === index;
+      });
+    if (!missed.length) return;
+    var retry = Object.assign({}, source, {
+      ids: missed, index: 0, results: [], startedAt: Date.now(), size: missed.length,
+      recordedFor: null, mode: "practice", retryOf: source.assignmentId || source.customId || String(source.startedAt || "mission"),
+      eventLog: [], plannedEvents: []
+    });
+    state.retrySource = null;
+    state.mission = retry;
+    document.body.classList.remove("mission-exam");
+    openScenario(missed[0]);
+  }
+
   function renderMissionSummary() {
     var mission = state.mission;
     if (!mission) return;
@@ -444,11 +464,14 @@
       }).join("");
       coordinationReport = '<section class="incident-report"><h3>' + missionText("Журнал координации", "Coordination log", "协调记录") + '</h3><div class="incident-report-grid"><div><h4>' + missionText("Роли", "Roles", "角色") + '</h4><ul>' + roleReport + '</ul></div><div><h4>' + missionText("Ресурсы и условия", "Resources and conditions", "资源与现场条件") + '</h4><ul>' + resourceReport + '</ul></div></div><h4>' + missionText("Хронология событий", "Event timeline", "事件时间线") + '</h4><ol class="incident-event-list">' + (eventReport || '<li>' + missionText("События не зафиксированы.", "No events recorded.", "尚无事件记录。") + '</li>') + '</ol></section>';
     }
+    var missedCount = mission.results.filter(function (result) { return result.correct < result.total; }).length;
+    var retryErrors = missedCount ? '<div class="mission-error-retry"><p>' + missionText("Ситуаций с ошибками: ", "Scenarios to review: ", "需要复习的情景：") + missedCount + '</p><button class="btn secondary" type="button" data-mission-retry-errors="1">' + missionText("Повторить ситуации с ошибками", "Retry scenarios with errors", "重做有错误的情景") + '</button></div>' : "";
     var learnerExport = mission.assigned ? '<div class="learner-result-export"><p>' + missionText("Передайте единый файл преподавателю. Он импортирует все ситуации в журнал под вашим кодом.", "Send one file to your instructor. All scenarios will be imported under your learner code.", "将一个文件交给教师。所有情景将按您的学员代码导入记录。") + '</p><button class="btn" type="button" data-mission-export="1">' + missionText("Скачать общий отчёт для преподавателя", "Download combined instructor report", "下载教师综合报告") + '</button></div>' : "";
-    choicesEl.innerHTML = '<section class="mission-summary"><div class="mission-score"><strong>' + pct + '%</strong><span>' + correct + ' / ' + total + ' ' + missionText("верных решений", "correct decisions", "个正确决策") + '</span></div><div class="mission-stats"><span>' + missionText("Ситуаций", "Scenarios", "情景") + '<b>' + mission.results.length + '</b></span><span>' + missionText("Время", "Time", "用时") + '<b>' + fmtTime(elapsed) + '</b></span></div>' + learnerExport + '<ol class="mission-results">' + rows + '</ol>' + coordinationReport + '<div class="btn-row"><button class="btn" type="button" data-mission-retry="' + mission.size + '">' + missionText("Новая миссия", "New mission", "新任务") + '</button><button class="btn secondary" type="button" data-mission-back="1">' + missionText("К ситуациям", "Back to scenarios", "返回情景列表") + '</button></div></section>';
+    choicesEl.innerHTML = '<section class="mission-summary"><div class="mission-score"><strong>' + pct + '%</strong><span>' + correct + ' / ' + total + ' ' + missionText("верных решений", "correct decisions", "个正确决策") + '</span></div><div class="mission-stats"><span>' + missionText("Ситуаций", "Scenarios", "情景") + '<b>' + mission.results.length + '</b></span><span>' + missionText("Время", "Time", "用时") + '<b>' + fmtTime(elapsed) + '</b></span></div>' + learnerExport + '<ol class="mission-results">' + rows + '</ol>' + retryErrors + coordinationReport + '<div class="btn-row"><button class="btn" type="button" data-mission-retry="' + mission.size + '">' + missionText("Новая миссия", "New mission", "新任务") + '</button><button class="btn secondary" type="button" data-mission-back="1">' + missionText("К ситуациям", "Back to scenarios", "返回情景列表") + '</button></div></section>';
     debriefEl.innerHTML = "";
     document.body.classList.remove("mission-exam");
     state.completedMission = mission && mission.assigned ? mission : null;
+    state.retrySource = missedCount ? mission : null;
     state.mission = null;
     state.scenario = null;
   }
@@ -1111,6 +1134,7 @@
     var missionMode = e.target.closest("[data-mission-mode]");
     if (missionMode) { state.missionMode = missionMode.getAttribute("data-mission-mode"); renderList(); return; }
     if (mission) { startMission(Number(mission.getAttribute("data-mission"))); return; }
+    if (e.target.closest("[data-mission-retry-errors]")) { startErrorRetry(); return; }
     var retryMission = e.target.closest("[data-mission-retry]");
     if (retryMission) { startMission(Number(retryMission.getAttribute("data-mission-retry"))); return; }
     var missionBack = e.target.closest("[data-mission-back]");
