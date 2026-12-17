@@ -5522,11 +5522,11 @@
      "caption": "The woman knocked over a pot of boiling water, her forearm was red, her skin was covered with blisters.",
      "choices": [
       {
-       "text": "Cool with cool water for ten minutes, then cover with a clean cloth.",
+       "text": "Cool the burn with room-temperature water for at least 20 minutes",
        "next": "o1",
        "correct": true,
-       "comment": "Cooling in the first minutes reduces the depth of the burn. After cooling, the blisters are not opened, but covered with a clean napkin: this protects against infection and pain.",
-       "source": "Appendix No. 2 to Order No. 220n (burns)"
+       "comment": "For a scald, start cooling immediately. Leave blisters intact. The duration comes from the teaching manual.",
+       "source": "Order 220n, Annex 2 to the procedure, item 6.3. Ministry manual, 2025. Under review."
       },
       {
        "text": "Puncture the blisters, treat with alcohol and bandage",
@@ -5691,11 +5691,11 @@
        "source": "Appendix No. 2 to Order No. 220n (burns)"
       },
       {
-       "text": "Remove the canister and rinse your hand with cool water for at least fifteen minutes",
+       "text": "Protect yourself from splashes and rinse the affected skin under running water for at least 20 minutes",
        "next": "o2",
        "correct": true,
-       "comment": "A chemical burn is washed for a long time: water carries away the reagent and cools the tissue. Fifteen minutes minimum - because the acid continues to act until it is washed off.",
-       "source": "Appendix No. 2 to Order No. 220n (burns)"
+       "comment": "This case involves liquid acid. Rinsing removes the substance. Do not delay to prepare a neutralizer.",
+       "source": "Order 220n, Annex 2 to the procedure, item 6.3. Ministry manual, 2025. Under review."
       },
       {
        "text": "Pat dry with a cloth and apply a sterile bandage.",
@@ -8089,11 +8089,11 @@
      "caption": "The woman knocked over the pan and splashed boiling water on her forearm. The skin is red and the pain is severe.",
      "choices": [
       {
-       "text": "Start cooling the burn with cool water",
+       "text": "Cool the burn with room-temperature water for at least 20 minutes",
        "next": "e1-o1",
        "correct": true,
-       "comment": "Item 6.3 provides for cooling without specifying duration.",
-       "source": "For review · Order 220n, Annex 2 to the procedure, item 6.3. Teaching interpretation under review."
+       "comment": "For a scald, start cooling immediately. Leave blisters intact. The duration comes from the teaching manual.",
+       "source": "Order 220n, Annex 2 to the procedure, item 6.3. Ministry manual, 2025. Under review."
       },
       {
        "text": "Oil and bandage",
