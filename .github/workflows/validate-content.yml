@@ -103,6 +103,8 @@ jobs:
         run: node tests/test-progress.js
       - name: Test adaptive learning and personalized feedback
         run: node tests/test-adaptive-learning.js
+      - name: Test unified responsive design system
+        run: node tests/test-design-system.js
       - name: Test tourniquet timer persistence and recovery
         run: node tests/test-tourniquet-timer.js
       - name: Test metronome cadence and background recovery
