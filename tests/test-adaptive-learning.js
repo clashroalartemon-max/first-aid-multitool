@@ -21,6 +21,7 @@ function emit(rt,type,detail){(rt.events[type]||[]).forEach(fn=>fn({type,detail}
  emit(rt,"pp:scenario-complete",{id:"s032",topic:"bleed",title:"Кровотечение 2",level:2,correct:1,total:3,elapsedSeconds:24,completedAt:3000,decisions:[{sceneId:"start",correct:false,elapsedSeconds:8},{sceneId:"o2",correct:true,elapsedSeconds:16}]});
  const s=rt.api.summary();assert.equal(s.length,1);assert.equal(s[0].score,33);assert.equal(s[0].averageDecisionSeconds,14);
  assert.equal(s[0].recommendedLevel,1);assert.equal(s[0].errors.length,1);assert.equal(s[0].errors[0].count,2,"repeated incorrect decision nodes must be counted across attempts");assert.equal(rt.api.recommendations()[0].topic,"bleed");
+ assert.match(rt.values.get("pp-adaptive-learning-v1"),/\"topic\":\"bleed\"/);
  assert.ok(rt.values.has("pp-adaptive-learning-v1"));
 })();
 (function quizMappingAndValidation(){
