@@ -91,12 +91,14 @@
   consent.addEventListener("change", function () {
     if (consent.checked) {
       if (!safeSet(CONSENT, "1")) { consent.checked = false; say("Хранилище недоступно. Разрешите локальное сохранение в браузере.", true); return; }
-      enabled = true;
-      try { var raw = safeGet(KEY); state = raw ? core.normalizeState(JSON.parse(raw)) : core.blank(); }
-      catch (e) { state = core.blank(); say("Сохранённый журнал повреждён. Начат пустой журнал; импортируйте резервную копию, если она есть.", true); }
+      if (!readJournal()) return;
       save(); render();
       say(volatileStorage ? "Журнал включён во временном режиме: браузер запретил постоянное сохранение. Скачивайте резервную копию перед закрытием вкладки." : "Локальный журнал включён. Данные остаются в этом браузере.");
     } else {
+      if (state.sessions.length && !window.confirm("Отключение удалит журнал со всеми занятиями. Скачайте резервную копию перед удалением. Удалить журнал?")) {
+        consent.checked = true;
+        return;
+      }
       enabled = false; safeRemove(CONSENT); safeRemove(KEY);
       state = core.blank(); activeId = ""; render(); say("Сохранение выключено; локальный журнал удалён с этого устройства.");
     }
@@ -150,9 +152,14 @@
   roster.addEventListener("click", function (event) {
     var button = event.target.closest("button[data-remove]"), session = active(); if (!enabled || !button || !session) return;
     var index = Number(button.dataset.remove); if (!Number.isInteger(index) || !session.students[index]) return;
+    if (!window.confirm("Удалить код участника и все его результаты из занятия?")) return;
     session.students.splice(index, 1); save(); renderRoster(); say("Код участника удалён.");
   });
   function loadDemoJournal() {
+    if (!enabled && safeGet(KEY) !== null) {
+      say("На устройстве есть данные журнала. Сначала включите журнал и сохраните резервную копию.", true);
+      return;
+    }
     if (state.sessions.length && !window.confirm("Загрузить пример вместо текущего журнала? Сначала скачайте резервную копию. Продолжить?")) return;
     if (!enabled) {
       if (!safeSet(CONSENT, "1")) { say("Не удалось включить локальное хранилище.", true); return; }
@@ -284,11 +291,32 @@
     state = core.blank(); activeId = ""; save(); render(); say("Локальный журнал очищен.");
   });
   window.addEventListener("afterprint", function () { document.body.classList.remove("print-classroom"); printArea.innerHTML = ""; });
-  if (safeGet(CONSENT) === "1") {
-    enabled = true;
-    try { state = core.normalizeState(JSON.parse(safeGet(KEY) || '{"version":1,"sessions":[]}')); }
-    catch (e) { state = core.blank(); say("Не удалось прочитать журнал. Создан пустой журнал.", true); }
+  function readJournal() {
+    var raw = safeGet(KEY);
+    try {
+      state = raw === null ? core.blank() : core.normalizeState(JSON.parse(raw));
+      enabled = true;
+      return true;
+    } catch (error) {
+      // Preserve the original value. Do not initialize a blank replacement.
+      enabled = false;
+      consent.checked = false;
+      root.querySelector("#pc-demo-load").disabled = true;
+      say("Не удалось прочитать журнал. Запись заблокирована. Сохраните исходные данные для восстановления в отдельном профиле.", true);
+      var recover = root.querySelector("#pc-recover");
+      if (!recover) {
+        recover = document.createElement("button");
+        recover.id = "pc-recover";
+        recover.type = "button";
+        recover.className = "btn secondary";
+        recover.textContent = "Скачать исходный журнал для восстановления";
+        status.insertAdjacentElement("afterend", recover);
+      }
+      recover.onclick = function () { download("journal-recovery.txt", "text/plain;charset=utf-8", raw); };
+      return false;
+    }
   }
+  if (safeGet(CONSENT) === "1") readJournal();
   window.PP_CLASSROOM_APP = root.PP_CLASSROOM_APP = {
     getState: function () { return state; },
     getActive: function () { return active(); },
@@ -300,5 +328,5 @@
     setActive: function (id) { if (state.sessions.some(function (s) { return s.id === id; })) { activeId = id; render(); } }
   };
   root.querySelector("#pc-date").value = localDate(); render();
-  if (status && !enabled) say("Модуль журнала загружен. Включите сохранение или нажмите «Показать пример журнала», чтобы попробовать функции.");
+  if (status && !enabled && !root.querySelector("#pc-recover")) say("Модуль журнала загружен. Включите сохранение или нажмите «Показать пример журнала», чтобы попробовать функции.");
 })();

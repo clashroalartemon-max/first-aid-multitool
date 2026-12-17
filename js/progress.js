@@ -405,7 +405,14 @@
       '<div class="pp-actions" style="margin-top:12px"><button class="btn ghost" type="button" id="pp-reset">Сбросить прогресс</button></div></div></div>';
 
     var t = root.querySelector("#pp-consent-toggle");
-    if (t) t.addEventListener("change", function () { setEnabled(t.checked); renderInto(root); });
+    if (t) t.addEventListener("change", function () {
+      var lang = window.PP ? window.PP.getLang() : "ru";
+      var msg = lang === "en" ? "Delete saved progress and the review plan?" :
+        lang === "zh" ? "删除已保存的学习进度和复习计划？" : "Удалить сохранённый прогресс и план повторения?";
+      if (!t.checked && !window.confirm(msg)) { t.checked = true; return; }
+      setEnabled(t.checked);
+      renderInto(root);
+    });
     var r = root.querySelector("#pp-reset");
     if (r) r.addEventListener("click", function () {
       var msg = window.PP && PP.t

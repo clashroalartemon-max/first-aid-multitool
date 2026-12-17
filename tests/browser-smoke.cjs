@@ -93,11 +93,23 @@ const pageTimings = [];
     await visit("teachers.html", 1365, 900);
     await page.screenshot({ path: path.join(output, "teacher-desktop-before.png"), fullPage: true });
 
+    await page.evaluate(() => {
+      localStorage.setItem("pp-classroom-consent","1");
+      localStorage.setItem("pp-classroom-v1","{broken");
+    });
+    await page.reload({waitUntil:"networkidle"});
+    assert.equal(await page.locator("#pc-demo-load").isDisabled(),true);
+    const recovery = page.waitForEvent("download");
+    await page.locator("#pc-recover").click();
+    assert.equal(fs.readFileSync(await (await recovery).path(),"utf8"),"{broken");
+    assert.equal(await page.evaluate(() => localStorage.getItem("pp-classroom-v1")),"{broken");
     await page.evaluate(() => { localStorage.removeItem("pp-classroom-v1"); localStorage.removeItem("pp-classroom-consent"); });
     await page.reload({ waitUntil: "networkidle" });
-    page.once("dialog", dialog => dialog.accept());
     await page.locator("#pc-demo-load").click();
     await page.waitForTimeout(250);
+    page.once("dialog", dialog => dialog.dismiss());
+    await page.locator("#pc-consent").click();
+    assert.equal(await page.locator("#pc-consent").isChecked(), true);
     const demoDebug = await page.evaluate(() => ({
       status: document.querySelector("#pc-status")?.innerText || "",
       roster: document.querySelector("#pc-roster")?.innerText || "",

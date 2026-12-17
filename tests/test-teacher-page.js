@@ -26,7 +26,7 @@ assert.ok(classroom.includes("function say(message, error)") && classroom.includ
 assert.ok(classroom.includes('status.setAttribute("data-state", error ? "error" : (temporary ? "warning" : "ok"))'));
 assert.ok(classroomCss.includes("#pc-status[data-state=warning]"));
 assert.ok(html.includes("css/classroom.css?v=1.7"));
-assert.ok(html.includes("js/classroom.js?v=2.3"));
+assert.ok(html.includes("js/classroom.js?v=2.4"));
 assert.match(classroom, /DEMO-TRAINING/);
 assert.match(classroom, /visibleStudents/);
 assert.match(classroom, /rosterSearch = root\.querySelector\("#pc-roster-search"\)/);
@@ -63,7 +63,7 @@ assert.match(css, /@page\s*\{\s*size:\s*A4 portrait/);
 assert.match(css, /body\.print-protocol main \.container>\*:not\(#tp-protocol\)/);
 assert.match(css, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
 assert.match(css, /background:transparent!important/);
-assert.match(sw, /pp-v9\.88/);
+assert.match(sw, /pp-v9\.91/);
 assert.match(sw, /"\.\/css\/teacher-page\.css"/);
 assert.match(sw, /"\.\/css\/learning-hub\.css"/);
 assert.match(sw, /"\.\/js\/teachers\.js"/);
