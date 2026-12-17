@@ -810,3 +810,60 @@ main :where(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {
   :where(a,button,input,select,textarea,[tabindex]):focus-visible { outline: 2px solid Highlight; }
   .btn,.choice-btn,.nav-toggle { border: 1px solid ButtonText; }
 }
+
+
+/* Shared component rhythm and responsive hierarchy. */
+.topbar {
+  border-bottom: 1px solid var(--v2-line, rgba(15,28,52,.08));
+  box-shadow: 0 5px 22px -20px rgba(8,20,40,.55);
+}
+.topbar-inner { width: min(100% - 2 * var(--pp-page-gutter), var(--pp-content-max)); }
+.nav a,.nav button {
+  border-radius: 10px;
+  transition: background-color var(--pp-motion-fast) ease, color var(--pp-motion-fast) ease;
+}
+.nav a:focus-visible,.nav button:focus-visible { outline-offset: 2px; }
+.section-title {
+  margin-block: clamp(26px, 4vw, 42px) 16px;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+main :where(.card,.test-card,.tool-card,.article-page,.player,.stage) {
+  border: 1px solid var(--v2-line, rgba(15,28,52,.08));
+  background-color: var(--v2-panel, #fff);
+}
+main :where(.card,.test-card,.tool-card,.quick-tile) { min-width: 0; }
+main :where(.notice,.verdict,.cap-note,.key-points) { border-radius: var(--pp-card-radius); }
+main :where(.btn,.choice-btn,.nav-toggle,.method-toggle) {
+  border-radius: var(--pp-control-radius);
+  font-weight: 650;
+}
+main :where(.btn,.choice-btn):focus-visible { outline-offset: 3px; }
+main :where(.btn,.choice-btn):disabled { cursor: not-allowed; opacity: .62; }
+main :where(.btn,.choice-btn):active { transform: translateY(1px); }
+main :where(label,legend) { line-height: 1.4; }
+main :where(input,select,textarea) { min-width: 0; }
+main :where(pre,code) { overflow-wrap: anywhere; }
+main :where(img,video,svg) { max-width: 100%; }
+main img { height: auto; }
+main :where(.table-wrap,.pp-table-wrap) { max-width: 100%; overflow-x: auto; }
+main table { border-collapse: separate; border-spacing: 0; }
+main th { text-align: left; }
+main :where(.quick-tile,.scn-card,.test-card) { height: 100%; }
+@media (min-width: 761px) and (max-width: 1020px) {
+  .grid-3 { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .hero { grid-template-columns: minmax(0,1.1fr) minmax(260px,.9fr); gap: 22px; }
+  .hero-visual { min-width: 0; }
+  .topbar-inner { flex-wrap: wrap; }
+}
+@media (min-width: 1021px) {
+  .nav a:hover,.nav button:hover { background: var(--v2-grad-soft); color: var(--v2-ink); }
+  main :where(.card,.quick-tile,.test-card,.scn-card,.tool-card):hover { border-color: var(--v2-line-2); }
+}
+@media (max-width: 760px) {
+  .topbar-inner { width: 100%; padding-inline: var(--pp-page-gutter); }
+  .section-title { margin-top: 28px; }
+  main :where(.notice,.verdict,.cap-note) { padding: 14px; }
+  main :where(.grid,.grid-2,.grid-3) { gap: 12px; }
+  main :where(.table-wrap,.pp-table-wrap) { border-radius: 12px; }
+}
