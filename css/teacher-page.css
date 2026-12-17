@@ -186,3 +186,36 @@
 .qb-actions{display:flex;gap:6px;flex-wrap:wrap}
 #qb-status[data-state=error]{color:#b42318}
 @media(max-width:680px){.qb-pack-actions{grid-template-columns:1fr}.qb-selection-actions{justify-content:flex-start}.qb-selection-actions p{flex-basis:100%}.qb-saved-card{align-items:flex-start;flex-direction:column}.qb-actions{width:100%}.qb-actions .btn{flex:1 1 120px}}
+
+
+/* Teacher question-bank workspace */
+.qb-manager { display: grid; gap: 1rem; }
+.qb-controls { display: grid; gap: 1rem; }
+.qb-controls .pp-grid { display: grid; gap: .85rem; }
+.qb-pack-actions { align-items: end; }
+.qb-selection-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.qb-selection-actions p { flex-basis: 100%; margin: 0; }
+.qb-list, .qb-saved-list { display: grid; gap: .75rem; }
+.qb-question, .qb-saved-card { border: 1px solid var(--pp-border, #d8dee8); border-radius: 14px; padding: 1rem; background: var(--pp-card, #fff); }
+.qb-pick { display: flex; gap: .75rem; align-items: flex-start; cursor: pointer; }
+.qb-pick input { margin-top: .25rem; flex: 0 0 auto; }
+.qb-pick > span, .qb-pick > span > span { display: grid; gap: .3rem; }
+.qb-question details { margin: .85rem 0 0 1.7rem; }
+.qb-question details ol { padding-left: 1.25rem; }
+.qb-question .qb-correct { font-weight: 650; }
+.qb-source, .qb-empty, .qb-saved p { color: var(--pp-muted, #667085); }
+.qb-saved-card { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.qb-saved-card p { margin: .25rem 0 0; }
+.qb-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+#qb-status[data-state="error"] { color: #b42318; }
+#qb-status[data-state="ok"] { color: #067647; }
+@media (min-width: 760px) {
+  .qb-controls .pp-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .qb-controls .pp-grid-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .qb-saved-card { align-items: stretch; }
+  .qb-actions { width: 100%; }
+  .qb-actions .btn { flex: 1 1 100%; }
+  .qb-selection-actions .btn { flex: 1 1 100%; }
+}
