@@ -9,7 +9,7 @@ on:
       - "tests/**"
       - "en/tests/**"
       - "zh/tests/**"
-      - "tools/validate_content.py"
+      - "tests/test-design-system.js"\n      - "tools/validate_content.py"
       - "tools/contest_audit.py"
       - "tools/pilot_summary.py"
       - "tools/review_queue.py"
