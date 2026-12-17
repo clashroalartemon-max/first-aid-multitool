@@ -47,7 +47,7 @@ const timedMissionPayload = {
   assignmentTitle: "Практическая миссия", studentCode: "DEMO-01", startedAt: 100, completedAt: 200, elapsedSeconds: 100,
   results: [{
     scenarioId: "demo-bleeding", title: "Контроль кровотечения", level: 1, chain: false, timed: false,
-    correct: 1, total: 1, percent: 100, elapsedSeconds: 100, completedAt: 200,
+    correct: 1, total: 1, elapsedSeconds: 100, completedAt: 200,
     decisions: [{ sceneId: "start", text: "Оценить безопасность", correct: true, comment: "Верно", source: "Демо", elapsedSeconds: 7 }]
   }]
 };
