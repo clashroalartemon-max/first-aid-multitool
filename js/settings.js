@@ -755,6 +755,7 @@
     "Поиск по сайту и материалам": "Search the site and materials",
     "Ничего не найдено": "Nothing found",
     "Материалы на английском": "Materials in English",
+    "Справочник": "Reference",
     "Справка": "Reference",
     "Главная": "Home",
     "Нормативные акты": "Legal acts",
