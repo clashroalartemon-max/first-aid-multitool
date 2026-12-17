@@ -170,6 +170,7 @@
   }
   document.addEventListener("pp:scenario-complete",onScenario);
   document.addEventListener("pp:test-complete",onTest);
+  document.addEventListener("pp:progress-reset",function(){attempts=[];safeRemove();render();});
   document.addEventListener("pp:progress-update",function(){
     if(!consented()){attempts=[];safeRemove();}else load();
     render();
