@@ -57,12 +57,13 @@ assert.doesNotMatch(bank.escapeHtml('<img src=x onerror="alert(1)">'), /<img/);
 const html = fs.readFileSync("teachers.html", "utf8");
 const sw = fs.readFileSync("sw.js", "utf8");
 const workflow = fs.readFileSync(".github/workflows/validate-content.yml", "utf8");
-for (const id of ["tp-question-bank", "qb-search", "qb-test", "qb-level", "qb-title", "qb-list", "qb-save", "qb-export", "qb-saved"]) {
+for (const id of ["tp-question-bank", "qb-search", "qb-test", "qb-level", "qb-title", "qb-list", "qb-save", "qb-export", "qb-saved", "qb-import", "qb-import-file"]) {
   assert.match(html, new RegExp('id="' + id + '"'), "missing question bank control " + id);
 }
 assert.match(html, /js\/question-bank\.js\?v=1\.0/);
 assert.match(sw, /"\.\/js\/question-bank\.js"/, "question bank script must be precached for offline use");
 assert.match(workflow, /tests\/test-question-bank\.js/);
 assert.match(html, /Исходные формулировки и ключи доступны только для чтения/);
+assert.match(fs.readFileSync("js/question-bank.js", "utf8"), /reader\.readAsText\(file\)/);
 
 console.log("Teacher question bank tests passed: filtering, safe question packs, strict import validation, XSS-safe rendering, teacher UI and offline resource coverage.");
