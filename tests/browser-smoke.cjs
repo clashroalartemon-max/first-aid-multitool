@@ -404,9 +404,11 @@ const pageTimings = [];
       }));
     });
     await visit("scenarios.html?learnerAssignment=1", 390, 844);
-    for (const count of [3,4,3]) {
+    for (const [missionIndex, count] of [3,4,3].entries()) {
       assert.equal(await page.locator("[data-choice]").count(), count);
       assert.equal(await page.locator("#scn-note:visible").count(),0);
+      // Hold the first exam decision long enough to verify a non-zero elapsed time in the debrief.
+      if (missionIndex === 0) await page.waitForTimeout(1100);
       await page.locator("[data-choice]").first().click();
       assert.equal(await page.locator(".scn-review,.verdict,.scn-summary,[data-next],.pp-quality").count(),0);
       if (await page.locator("#scn-next").count()) {
@@ -418,6 +420,9 @@ const pageTimings = [];
       await page.locator("#scn-mission-next").click();
     }
     assert.equal(await page.locator(".mission-review").count(),3);
+    const decisionTiming = await page.locator(".mission-review li small").allTextContents();
+    assert.ok(decisionTiming.some(text => text.includes("Время на решение:") && /0:0[1-9]|0:[1-9][0-9]/.test(text)),
+      "экзаменационный разбор должен показывать ненулевое время принятия решения");
 
     await visit("tools.html", 1365, 900);
     await page.locator("#tq-start").click();
