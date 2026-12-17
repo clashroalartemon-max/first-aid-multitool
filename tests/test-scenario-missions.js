@@ -5,7 +5,7 @@ const js = fs.readFileSync("js/scenarios.js", "utf8");
 const html = fs.readFileSync("scenarios.html", "utf8");
 const css = fs.readFileSync("css/v6.css", "utf8");
 const sw = fs.readFileSync("sw.js", "utf8");
-for (const name of ["startMission", "startIncident", "startCustomIncident", "renderIncidentBoard", "advanceMission", "renderMissionSummary"]) {
+for (const name of ["startMission", "startIncident", "startCustomIncident", "renderIncidentBoard", "advanceMission", "startErrorRetry", "renderMissionSummary"]) {
   assert.match(js, new RegExp("function " + name + "\\("), "missing " + name);
 }
 for (const size of [3, 5, 8]) assert.match(js, new RegExp('data-mission="' + size + '"'));
@@ -21,6 +21,10 @@ assert.match(js, /data-mission-mode="exam"/);
 assert.match(js, /mission\.mode === "exam"/);
 assert.match(js, /decisions: state\.path\.map/);
 assert.match(js, /mission-review/);
+assert.match(js, /data-mission-retry-errors/);
+assert.match(js, /result\.correct < result\.total/);
+assert.match(js, /retryOf:/);
+assert.match(js, /mode: "practice"/);
 assert.match(js, /data-team-role=/);
 assert.match(js, /data-team-resource=/);
 assert.ok(js.includes("eventLog: []"));
@@ -44,7 +48,7 @@ assert.match(js, /Журнал координации/);
 assert.match(js, /Not an assessment of medical priorities|not an assessment of medical priorities/);
 assert.match(js, /choicesEl\.querySelector\("\.incident-board"\)/);
 assert.match(js, /not a measure of real-world first-aid competence/);
-assert.match(html, /scenarios\.js\?v=9\.94/);
+assert.match(html, /scenarios\.js\?v=9\.95/);
 assert.match(html, /css\/v6\.css\?v=9\.29/);
 assert.match(css, /\.incident-coordination/);
 assert.match(css, /\.incident-report/);
@@ -54,4 +58,4 @@ assert.match(css, /\.incident-custom-intro/);
 assert.match(css, /\.incident-planned-panel/);
 assert.match(sw, /\bvar CACHE = "pp-v\d+\.\d+";/);
 assert.match(sw, /incident-builder\.js/);
-console.log("Scenario mission tests passed: multi-casualty incidents, practice/exam, team-role assignment, resource log, report and offline cache.");
+console.log("Scenario mission tests passed: multi-casualty incidents, team roles, event log, exam timing, targeted retry of missed scenarios and offline cache.");
