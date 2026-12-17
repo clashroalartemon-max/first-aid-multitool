@@ -27,7 +27,8 @@ function emit(rt,type,detail){(rt.events[type]||[]).forEach(fn=>fn({type,detail}
  const rt=runtime({value:true});
  emit(rt,"pp:test-complete",{file:"test-03-slr-and.json",title:"СЛР",score:9,total:10,elapsedSeconds:80,completedAt:4000});
  emit(rt,"pp:test-complete",{file:"../bad.json",title:"Bad",score:10,total:10,elapsedSeconds:1,completedAt:5000});
- assert.equal(rt.api.summary().length,1);assert.equal(rt.api.summary()[0].topic,"cpr");assert.equal(rt.api.summary()[0].score,90);
+ emit(rt,"pp:test-complete",{file:"test-05-situacii.json",title:"Ситуации",score:6,total:10,elapsedSeconds:45,completedAt:5001});
+ assert.equal(rt.api.summary().length,2);assert.equal(rt.api.summary().find(x=>x.topic==="cpr").score,90);assert.equal(rt.api.summary().find(x=>x.topic==="general").score,60);
 })();
 (function resetAndCorruption(){
  const rt=runtime({value:true});
