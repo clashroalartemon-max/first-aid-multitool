@@ -341,6 +341,52 @@ const pageTimings = [];
       || JSON.stringify(scenarioChoicesAfter) !== JSON.stringify(scenarioChoicesBefore),
       "выбор в ситуации должен переводить на следующий этап или показывать обратную связь");
 
+    // Every guided route must preserve the first error after remediation.
+    const chains = JSON.parse(fs.readFileSync("scenarios/bank.json","utf8")).items.filter(x => x.steps);
+    assert.equal(chains.length, 8);
+    const responseTimes = [];
+    for (const chain of chains) {
+      await visit("scenarios.html?case=" + chain.id, 390, 844);
+      for (const [i, id] of chain.steps.entries()) {
+        const choices = chain.scenes[id].choices;
+        const right = choices.findIndex(c => c.correct);
+        const first = i === 0 ? choices.findIndex(c => !c.correct) : right;
+        const button = page.locator('[data-choice="' + first + '"]');
+        await button.waitFor();
+        responseTimes.push(await button.evaluate(el => {
+          const start = performance.now();
+          el.click();
+          return performance.now() - start;
+        }));
+        if (i === 0) await page.locator('[data-correct-step="' + right + '"]').click();
+        if (i + 1 < chain.steps.length) await page.locator("#scn-next").click();
+      }
+      assert.ok((await page.locator(".pp-quality").innerText()).includes(Math.round(100*(chain.steps.length-1)/chain.steps.length) + "%"));
+    }
+    console.log("Decision handler ms (synthetic click, excludes paint)", JSON.stringify(responseTimes));
+    await page.evaluate(() => {
+      sessionStorage.setItem("pp-learner-code-v1","T01");
+      sessionStorage.setItem("pp-learner-assignment-v1",JSON.stringify({
+        kind:"pp-learner-assignment",version:1,assignmentId:"check",title:"Контроль",
+        mode:"exam",scenarioIds:["s001","s003","k01"]
+      }));
+    });
+    await visit("scenarios.html?learnerAssignment=1", 390, 844);
+    for (const count of [3,4,3]) {
+      assert.equal(await page.locator("[data-choice]").count(), count);
+      assert.equal(await page.locator("#scn-note:visible").count(),0);
+      await page.locator("[data-choice]").first().click();
+      assert.equal(await page.locator(".scn-review,.verdict,.scn-summary,[data-next],.pp-quality").count(),0);
+      if (await page.locator("#scn-next").count()) {
+        for (let i=1;i<5;i++) {
+          await page.locator("#scn-next").click();
+          await page.locator("[data-choice]").first().click();
+        }
+      }
+      await page.locator("#scn-mission-next").click();
+    }
+    assert.equal(await page.locator(".mission-review").count(),3);
+
     await visit("tools.html", 1365, 900);
     await page.locator("#tq-start").click();
     await page.waitForFunction(() => document.querySelector("#tq-status-text")?.textContent.length > 0);
