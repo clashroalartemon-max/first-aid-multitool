@@ -299,6 +299,14 @@ const pageTimings = [];
     await page.screenshot({ path: path.join(output, "learner-mobile.png"), fullPage: true });
 
     await visit("index.html", 390, 844);
+    const mobileMenu = page.locator(".nav-toggle");
+    const menuBox = await mobileMenu.boundingBox();
+    assert.ok(menuBox && menuBox.width >= 44 && menuBox.height >= 44, "mobile navigation toggle must meet the 44px touch target");
+    await mobileMenu.click();
+    assert.equal(await mobileMenu.getAttribute("aria-expanded"), "true", "mobile navigation must expose its expanded state");
+    await page.locator("#main-nav.open").waitFor();
+    await page.keyboard.press("Escape");
+    assert.equal(await mobileMenu.getAttribute("aria-expanded"), "false", "Escape must close mobile navigation");
     await page.screenshot({ path: path.join(output, "home-mobile.png"), fullPage: true });
 
 
