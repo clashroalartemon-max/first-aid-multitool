@@ -44,11 +44,16 @@
         !Array.isArray(data.decisions) || data.decisions.length !== data.total) throw new Error("В файле результата ситуации неверные поля, баллы или дата.");
     var decisions = data.decisions.map(function (item) {
       if (!item || typeof item !== "object" || Array.isArray(item) ||
-          Object.keys(item).some(function (key) { return ["text", "correct", "comment", "source"].indexOf(key) === -1; }) ||
+          Object.keys(item).some(function (key) { return ["text", "correct", "comment", "source", "sceneId", "elapsedSeconds"].indexOf(key) === -1; }) ||
           typeof item.text !== "string" || !item.text.trim() || item.text.length > 500 ||
           typeof item.correct !== "boolean" || typeof item.comment !== "string" || item.comment.length > 1200 ||
-          typeof item.source !== "string" || item.source.length > 300) throw new Error("В файле повреждён разбор одного из решений.");
-      return { text: item.text.trim(), correct: item.correct, comment: item.comment, source: item.source };
+          typeof item.source !== "string" || item.source.length > 300 ||
+          (item.sceneId != null && (typeof item.sceneId !== "string" || !/^[a-z0-9_-]{1,48}$/i.test(item.sceneId))) ||
+          (item.elapsedSeconds != null && (!Number.isInteger(item.elapsedSeconds) || item.elapsedSeconds < 0 || item.elapsedSeconds > 86400))) throw new Error("В файле повреждён разбор одного из решений.");
+      var normalized = { text: item.text.trim(), correct: item.correct, comment: item.comment, source: item.source };
+      if (item.sceneId != null) normalized.sceneId = item.sceneId;
+      if (item.elapsedSeconds != null) normalized.elapsedSeconds = item.elapsedSeconds;
+      return normalized;
     });
     if (decisions.filter(function (item) { return item.correct; }).length !== data.correct) throw new Error("Баллы не совпадают с последовательностью решений.");
     var assignmentId = data.assignmentId == null ? "" : text(data.assignmentId, 64);
@@ -148,8 +153,13 @@
               !Array.isArray(item.decisions) || item.decisions.length !== total || item.decisions.length > 20) throw new Error("Некорректные баллы или дата результата ситуации.");
           var decisions = item.decisions.map(function (decision) {
             if (!decision || typeof decision.text !== "string" || decision.text.length > 500 || typeof decision.correct !== "boolean" ||
-                typeof decision.comment !== "string" || decision.comment.length > 1200 || typeof decision.source !== "string" || decision.source.length > 300) throw new Error("Повреждён разбор решения в журнале.");
-            return { text: decision.text, correct: decision.correct, comment: decision.comment, source: decision.source };
+                typeof decision.comment !== "string" || decision.comment.length > 1200 || typeof decision.source !== "string" || decision.source.length > 300 ||
+                (decision.sceneId != null && (typeof decision.sceneId !== "string" || !/^[a-z0-9_-]{1,48}$/i.test(decision.sceneId))) ||
+                (decision.elapsedSeconds != null && (!Number.isInteger(decision.elapsedSeconds) || decision.elapsedSeconds < 0 || decision.elapsedSeconds > 86400))) throw new Error("Повреждён разбор решения в журнале.");
+            var normalizedDecision = { text: decision.text, correct: decision.correct, comment: decision.comment, source: decision.source };
+            if (decision.sceneId != null) normalizedDecision.sceneId = decision.sceneId;
+            if (decision.elapsedSeconds != null) normalizedDecision.elapsedSeconds = decision.elapsedSeconds;
+            return normalizedDecision;
           });
           var reportId = item.reportId == null ? "" : text(item.reportId, 32);
           if (reportId && !/^r-[a-z0-9]{1,16}$/i.test(reportId)) throw new Error("Неверный идентификатор отчёта.");
