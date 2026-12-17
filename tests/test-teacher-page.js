@@ -57,7 +57,7 @@ assert.match(html, /id="tp-protocol"/);
 assert.match(html, /data-protocol="org"/);
 assert.match(js, /print-protocol/);
 assert.match(js, /afterprint/);
-assert.match(html, /teacher-page\.css\?v=1\.4/);
+assert.ok(html.includes("css/teacher-page.css?v=1.5"), "teacher page stylesheet cache version must match current asset");
 assert.match(html, /teachers\.js\?v=9\.25/);
 assert.match(css, /@page\s*\{\s*size:\s*A4 portrait/);
 assert.match(css, /body\.print-protocol main \.container>\*:not\(#tp-protocol\)/);
