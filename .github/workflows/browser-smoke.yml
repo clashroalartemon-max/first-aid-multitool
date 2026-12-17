@@ -18,7 +18,7 @@ on:
       - "tests/pwa-offline-smoke.cjs"
       - ".github/workflows/browser-smoke.yml"
   pull_request:
-    branches: [main]
+    branches: [main, "contest/**"]
     paths:
       - "**.html"
       - "tests/static-integrity.cjs"
