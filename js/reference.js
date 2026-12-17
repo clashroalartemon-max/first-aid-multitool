@@ -6,12 +6,23 @@
   var typeSelect = document.getElementById("reference-type");
   var status = document.getElementById("reference-status");
   var reviewRoot = document.getElementById("reference-review");
+  var versionRoot = document.getElementById("reference-version");
   var records = [];
   var query = "";
   var type = "all";
 
   function esc(value) { return PP.escapeHtml(value == null ? "" : value); }
   function norm(value) { return PP.normalizeText(value); }
+
+  function renderVersion(release) {
+    if (!versionRoot) return;
+    if (!release || !release.content_release) {
+      versionRoot.innerHTML = '<p role="status"><strong>Версия справочника недоступна.</strong> Статус медицинской проверки нельзя считать подтверждённым.</p>';
+      return;
+    }
+    var statusLabel = release.review_status === "expert_review_required" ? "Требуется экспертная проверка" : "Статус проверки указан в реестре";
+    versionRoot.innerHTML = '<p class="pp-kicker">Выпуск справочника</p><p><strong>' + esc(release.content_release) + '</strong> · опубликован '+ esc(release.published_on) + '</p><p>' + esc(statusLabel) + '</p><p><a href="docs/medical-content-versioning.md">Правила версионирования</a></p>';
+  }
 
   function renderReview(registry, methods) {
     if (!reviewRoot) return;
@@ -84,12 +95,14 @@
     PP.loadJson("data/method-index.json"),
     PP.loadJson("data/glossary.json"),
     PP.loadJson("scenarios/bank.json"),
-    PP.loadJson("data/medical-review.json").catch(function () { return null; })
+    PP.loadJson("data/medical-review.json").catch(function () { return null; }),
+    PP.loadJson("data/reference-release.json").catch(function () { return null; })
   ]).then(function (data) {
     var methods = data[0].articles || [];
     var glossary = data[1].items || [];
     var bank = data[2];
     renderReview(data[3], methods);
+    renderVersion(data[4]);
     methods.forEach(function (item) {
       records.push({
         type: "condition", group: item.group || "Учебные темы",
