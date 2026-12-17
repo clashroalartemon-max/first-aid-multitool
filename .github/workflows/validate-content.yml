@@ -116,5 +116,7 @@ jobs:
         run: node tests/test-tourniquet-timer.js
       - name: Test metronome cadence and background recovery
         run: node tests/test-metronome.js
+      - name: Test contest demonstration and release gate
+        run: node tests/test-contest-release.js
       - name: Validate site links, assets, JSON and PWA manifest
         run: python tools/validate_site.py
