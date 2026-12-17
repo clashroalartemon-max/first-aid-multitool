@@ -311,8 +311,28 @@ const pageTimings = [];
     for (const route of remainingPages) {
       await visit(route, 1365, 900);
       await visit(route, 390, 844);
+      if (route === "progress.html") {
+        assert.equal(await page.locator("#pp-adaptive-root").count(), 1, "adaptive learning section must exist on mobile");
+        const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+        assert.equal(mobileOverflow, false, "progress page must not overflow horizontally on mobile");
+      }
     }
 
+
+    // Verify adaptive-learning persistence and teacher report export through the real page.
+    await visit("progress.html", 1365, 900);
+    await page.evaluate(() => localStorage.setItem("pp-progress-consent", "1"));
+    await page.reload({ waitUntil: "networkidle" });
+    await page.evaluate(() => document.dispatchEvent(new CustomEvent("pp:scenario-complete", { detail: {
+      id: "s031", title: "Browser smoke scenario", topic: "bleed", level: 1,
+      correct: 1, total: 1, elapsedSeconds: 12, completedAt: Date.now(), decisions: []
+    }})));
+    await page.locator("[data-adaptive-action=\"json\"]").waitFor();
+    const reportDownloadPromise = page.waitForEvent("download");
+    await page.locator("[data-adaptive-action=\"json\"]").click();
+    const reportDownload = await reportDownloadPromise;
+    assert.equal(reportDownload.suggestedFilename(), "first-aid-learning-report.json", "teacher report export must download a JSON file");
+    await page.evaluate(() => localStorage.clear());
 
     // Exercise core interactive learning flows, not only page navigation.
     await visit("alg.html", 1365, 900);
@@ -578,6 +598,10 @@ const pageTimings = [];
     assert.ok(offlineResponse && offlineResponse.ok(), "алгоритм должен открываться без сети из офлайн-кэша");
     assert.ok((await offlinePage.locator("main").innerText()).length > 100, "офлайн-страница должна содержать учебный материал");
     assert.deepEqual(offlineErrors, [], "офлайн-режим не должен вызывать ошибки JavaScript");
+    const offlineProgressResponse = await offlinePage.goto(base + "/progress.html", { waitUntil: "domcontentloaded" });
+    assert.ok(offlineProgressResponse && offlineProgressResponse.ok(), "страница адаптивного обучения должна открываться без сети");
+    await offlinePage.locator("#pp-adaptive-root").waitFor();
+    assert.ok(await offlinePage.locator("link[href*=\"adaptive-learning.css\"]").count(), "стили адаптивного обучения должны быть доступны в офлайн-кэше");
     await offlineContext.close();
 
     assert.deepEqual(failedRequests, [], "ресурсы не должны завершаться сетевой ошибкой");
