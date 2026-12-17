@@ -1215,6 +1215,8 @@
       });
       var preset = PP.query("topic");
       if (preset && state.topics[preset]) state.topic = preset;
+      var presetLevel = PP.query("level");
+      if (/^[1-3]$/.test(presetLevel)) state.level = presetLevel;
       var learnerRequested = PP.query("learnerAssignment");
       if (learnerRequested) {
         var assignmentRaw = "";
