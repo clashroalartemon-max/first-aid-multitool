@@ -72,3 +72,7 @@ assert.match(js, /Список тестов загружен/);
 assert.match(css, /body.print-protocol main .container>*/);
 assert.match(css, /.teacher-page{overflow-x:clip}/);
 console.log("Teacher page regression tests passed: demo journal, unified 45/90 lesson plans, scoped A4 protocol print layout and cleanup, test-list fallback and responsive layout.");
+
+assert.match(html, /id="tp-question-bank"/);
+assert.match(html, /js\\/question-bank\\.js\\?v=1\\.0/);
+assert.match(css, /Teacher question-bank workspace/);
