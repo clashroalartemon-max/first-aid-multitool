@@ -30,6 +30,15 @@ function emit(rt,type,detail){(rt.events[type]||[]).forEach(fn=>fn({type,detail}
  emit(rt,"pp:test-complete",{file:"test-05-situacii.json",title:"Ситуации",score:6,total:10,elapsedSeconds:45,completedAt:5001});
  assert.equal(rt.api.summary().length,2);assert.equal(rt.api.summary().find(x=>x.topic==="cpr").score,90);assert.equal(rt.api.summary().find(x=>x.topic==="general").score,60);
 })();
+(function persistenceRestoresAfterReload(){
+ const first=runtime({value:true});
+ emit(first,"pp:scenario-complete",{id:"s031",topic:"bleed",level:1,correct:2,total:3,elapsedSeconds:24,completedAt:11000,decisions:[{sceneId:"bleed-start",correct:false,elapsedSeconds:12}]});
+ const stored=Object.fromEntries(first.values.entries());
+ const reloaded=runtime({value:true},stored);
+ assert.equal(reloaded.api.snapshot().length,1,"saved adaptive attempt should be restored after reload");
+ assert.equal(reloaded.api.summary()[0].topic,"bleed");
+ assert.equal(reloaded.api.summary()[0].score,67);
+})();
 (function adaptiveDifficultyThresholds(){
  const rt=runtime({value:true});
  emit(rt,"pp:scenario-complete",{id:"s001",topic:"cpr",level:1,correct:18,total:20,elapsedSeconds:20,completedAt:7000,decisions:[]});
