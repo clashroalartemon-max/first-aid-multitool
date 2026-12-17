@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "content_release": "2026.12.1",
+  "published_on": "2026-12-17",
+  "medical_review_register": "data/medical-review.json",
+  "medical_review_checked_on": "2026-12-14",
+  "review_status": "expert_review_required",
+  "policy": "Educational content only. Clinical instructions must not be changed without documented qualified expert review.",
+  "sources": [
+    {
+      "id": "RU-220N",
+      "title": "Приказ Минздрава России № 220н",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_477698/"
+    },
+    {
+      "id": "RU-MINZDRAV-2025",
+      "title": "Учебное пособие Минздрава России «Первая помощь» (2025)",
+      "url": "https://minzdrav.gov.ru/special/pervaya-pomoshch"
+    },
+    {
+      "id": "ERC-2025",
+      "title": "European Resuscitation Council Guidelines 2025",
+      "url": "https://www.erc.edu/guidelines"
+    }
+  ],
+  "changelog": [
+    {
+      "release": "2026.12.1",
+      "date": "2026-12-17",
+      "summary": "Версионированный выпуск справочника; зафиксированы дата реестра, статус экспертной проверки и первичные нормативные источники."
+    }
+  ]
+}
