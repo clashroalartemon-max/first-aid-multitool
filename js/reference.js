@@ -1,22 +1,63 @@
-/* Единый каталог знаний: использует проверяемые исходные материалы проекта без копирования медицинских рекомендаций. */
+/* Единый каталог знаний: связывает существующие материалы и показывает открытые пункты экспертной проверки. */
 (function () {
   "use strict";
   var root = document.getElementById("reference-catalog");
   var search = document.getElementById("reference-search");
   var typeSelect = document.getElementById("reference-type");
   var status = document.getElementById("reference-status");
+  var reviewRoot = document.getElementById("reference-review");
   var records = [];
   var query = "";
   var type = "all";
 
   function esc(value) { return PP.escapeHtml(value == null ? "" : value); }
   function norm(value) { return PP.normalizeText(value); }
+
+  function renderReview(registry, methods) {
+    if (!reviewRoot) return;
+    if (!registry || !Array.isArray(registry.findings)) {
+      reviewRoot.innerHTML = '<div class="notice" role="note"><p><strong>Статус экспертной проверки не удалось загрузить.</strong></p><p>До восстановления реестра не считайте медицинские материалы полностью проверенными. Откройте первоисточники и методические разделы перед использованием.</p></div>';
+      return;
+    }
+    var sources = {};
+    (registry.sources || []).forEach(function (source) { sources[source.id] = source; });
+    var pending = registry.findings.filter(function (finding) { return finding.status === "review_required"; });
+    var heading = '<section class="pp-card" style="margin:18px 0;padding:18px" aria-labelledby="reference-review-title">' +
+      '<h2 id="reference-review-title">Экспертная проверка материалов</h2>' +
+      '<p>' + esc(registry.scope || "Реестр редакционных замечаний не является клинической валидацией или юридическим заключением.") + '</p>' +
+      '<p class="pp-level">Дата реестра: ' + esc(registry.checked_on || "не указана") + ' · Открытых вопросов: ' + pending.length + '</p>';
+    if (!pending.length) {
+      reviewRoot.innerHTML = heading + '<p>В реестре нет пунктов со статусом «ожидает проверки». Это не заменяет независимую клиническую и юридическую экспертизу.</p></section>';
+      return;
+    }
+    var cards = pending.map(function (finding) {
+      var priority = finding.priority === "critical" ? "Критический приоритет" :
+        finding.priority === "high" ? "Высокий приоритет" : "Требует внимания";
+      var methodLinks = (finding.paths || []).map(function (path) {
+        var entry = methods.filter(function (item) { return item.file === path; })[0];
+        return entry ? '<a href="method.html#' + esc(entry.id) + '">' + esc(entry.title) + '</a>' : "";
+      }).filter(Boolean);
+      var sourceLinks = (finding.sources || []).map(function (id) {
+        var source = sources[id];
+        return source ? '<a href="' + esc(source.url) + '">' + esc(source.title) + '</a>' : "";
+      }).filter(Boolean);
+      return '<article class="pp-term"><p class="pp-kicker">' + priority + ' · Ожидает экспертной проверки</p>' +
+        '<h3>' + esc(finding.title) + '</h3><p>' + esc(finding.summary) + '</p>' +
+        (finding.required_action ? '<p><strong>Что требуется:</strong> ' + esc(finding.required_action) + '</p>' : '') +
+        (methodLinks.length ? '<p><strong>Связанные материалы:</strong> ' + methodLinks.join(" · ") + '</p>' : '') +
+        (sourceLinks.length ? '<p><strong>Источники для сверки:</strong> ' + sourceLinks.join(" · ") + '</p>' : '') +
+        '</article>';
+    }).join("");
+    reviewRoot.innerHTML = heading + '<div class="pp-grid pp-grid-terms">' + cards + '</div></section>';
+  }
+
   function makeCard(item) {
     var meta = item.type === "condition" ? "Учебная тема" : item.type === "term" ? "Термин" : "Практические ситуации";
     return '<article class="pp-term"><p class="pp-kicker">' + meta + '</p><h3><a href="' + esc(item.href) + '">' + esc(item.title) + '</a></h3><p>' + esc(item.description) + '</p>' +
       (item.source ? '<p class="pp-level">Источник: ' + esc(item.source) + '</p>' : '') +
       '<a href="' + esc(item.href) + '">' + (item.type === "scenario" ? "Открыть ситуации →" : "Открыть материал →") + '</a></article>';
   }
+
   function render() {
     var filtered = records.filter(function (item) {
       if (type !== "all" && item.type !== type) return false;
@@ -42,11 +83,13 @@
   Promise.all([
     PP.loadJson("data/method-index.json"),
     PP.loadJson("data/glossary.json"),
-    PP.loadJson("scenarios/bank.json")
+    PP.loadJson("scenarios/bank.json"),
+    PP.loadJson("data/medical-review.json")
   ]).then(function (data) {
     var methods = data[0].articles || [];
     var glossary = data[1].items || [];
     var bank = data[2];
+    renderReview(data[3], methods);
     methods.forEach(function (item) {
       records.push({
         type: "condition", group: item.group || "Учебные темы",
@@ -80,6 +123,7 @@
     });
     render();
   }).catch(function (error) {
+    if (reviewRoot) reviewRoot.innerHTML = '<div class="notice" role="note"><p><strong>Не удалось загрузить данные справочника и реестр экспертной проверки.</strong></p><p>Не считайте материалы полностью проверенными до восстановления загрузки.</p></div>';
     PP.renderError(root, error);
     status.textContent = "Не удалось загрузить каталог. Проверьте подключение или повторите попытку.";
   });
