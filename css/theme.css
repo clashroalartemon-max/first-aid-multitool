@@ -867,3 +867,5 @@ main :where(.quick-tile,.scn-card,.test-card) { height: 100%; }
   main :where(.grid,.grid-2,.grid-3) { gap: 12px; }
   main :where(.table-wrap,.pp-table-wrap) { border-radius: 12px; }
 }
+
+/* Stage 5 final note: all shared component rules inherit active theme tokens. */
