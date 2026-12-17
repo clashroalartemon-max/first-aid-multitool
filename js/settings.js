@@ -1955,7 +1955,7 @@
         scriptStatus: null,
         error: null
       };
-      zhDictionaryLoad = fetch("js/i18n-zh.json?v=9.72", {
+      zhDictionaryLoad = fetch("js/i18n-zh.json?v=9.73", {
         cache: "no-cache",
         credentials: "same-origin"
       }).then(function (response) {
@@ -2018,7 +2018,7 @@
       return;
     }
     var el = document.createElement("script");
-    el.src = "js/i18n.js" + (location.protocol === "file:" ? "" : "?v=9.25");
+    el.src = "js/i18n.js" + (location.protocol === "file:" ? "" : "?v=9.26");
     el.setAttribute("data-i18n-en", "1");
     el.onload = function () { AUTO = window.PP_I18N || {}; done(); };
     el.onerror = done;
