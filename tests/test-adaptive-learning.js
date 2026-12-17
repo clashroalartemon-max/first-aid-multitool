@@ -39,3 +39,14 @@ function emit(rt,type,detail){(rt.events[type]||[]).forEach(fn=>fn({type,detail}
  assert.equal(bad.api.snapshot().length,0);
 })();
 console.log("Adaptive learning tests passed: consent, local persistence, weak-topic detection, difficulty guidance, decision timing, error repetition, validation and reset.");
+
+(function privacyAndTeacherFeedback(){
+ const rt=runtime({value:true});
+ emit(rt,"pp:scenario-complete",{id:"s040",topic:"cpr",title:"СЛР",level:2,correct:1,total:2,elapsedSeconds:30,completedAt:7000,decisions:[{sceneId:"compression",correct:false,elapsedSeconds:12}]});
+ const summary=rt.api.teacherSummary();
+ assert.match(summary,/Индивидуальная учебная сводка/);
+ assert.match(summary,/Среднее время решения/);
+ assert.match(summary,/не норматив/);
+ assert.doesNotMatch(summary,/studentName|email|phone|userId/i);
+ assert.ok(rt.api.recommendations().length<=5);
+})();
