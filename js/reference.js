@@ -84,7 +84,7 @@
     PP.loadJson("data/method-index.json"),
     PP.loadJson("data/glossary.json"),
     PP.loadJson("scenarios/bank.json"),
-    PP.loadJson("data/medical-review.json")
+    PP.loadJson("data/medical-review.json").catch(function () { return null; })
   ]).then(function (data) {
     var methods = data[0].articles || [];
     var glossary = data[1].items || [];
