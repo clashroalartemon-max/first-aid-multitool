@@ -42,6 +42,29 @@ const scenarioJournal = { version: 1, sessions: [{ id: "round-trip", date: "2026
 const normalizedScenarioJournal = core.normalizeState(scenarioJournal);
 assert.doesNotThrow(() => core.normalizeState(normalizedScenarioJournal), "normalized journal with legacy scenario result must be readable after reload");
 assert.equal(JSON.stringify(core.normalizeState(normalizedScenarioJournal)), JSON.stringify(normalizedScenarioJournal), "journal normalization must be idempotent");
+const timedMissionPayload = {
+  kind: "pp-scenario-mission-result", version: 1, assignmentId: "assignment-1", lessonId: "lesson-1",
+  assignmentTitle: "Практическая миссия", studentCode: "DEMO-01", startedAt: 100, completedAt: 200, elapsedSeconds: 100,
+  results: [{
+    scenarioId: "demo-bleeding", title: "Контроль кровотечения", level: 1, chain: false, timed: false,
+    correct: 1, total: 1, elapsedSeconds: 100, completedAt: 200,
+    decisions: [{ sceneId: "start", text: "Оценить безопасность", correct: true, comment: "Верно", source: "Демо", elapsedSeconds: 7 }]
+  }]
+};
+const parsedTimedMission = core.parseScenarioMissionResult(JSON.stringify(timedMissionPayload));
+assert.equal(parsedTimedMission.results[0].decisions[0].sceneId, "start", "mission import must retain the scene identifier");
+assert.equal(parsedTimedMission.results[0].decisions[0].elapsedSeconds, 7, "mission import must retain per-decision timing");
+const timedJournal = { version: 1, sessions: [{ id: "timed-round-trip", date: "2026-12-14", group: "DEMO", title: "Timed round trip", createdAt: 123, students: [{
+  code: "DEMO-01", scores: [2, 2, 1, 2, 1], scenarioResults: [{
+    scenarioId: "demo-bleeding", title: "Контроль кровотечения", stage: "practice", level: 1, chain: false,
+    correct: 1, total: 1, percent: 100, timed: false, elapsedSeconds: 100, completedAt: 200,
+    decisions: parsedTimedMission.results[0].decisions
+  }]
+}] }] };
+const normalizedTimedJournal = core.normalizeState(timedJournal);
+assert.equal(normalizedTimedJournal.sessions[0].students[0].scenarioResults[0].decisions[0].elapsedSeconds, 7,
+  "journal normalization must retain per-decision timing after import and reload");
+
 
 assert.throws(() => core.normalizeState({ version: 2, sessions: [] }), /формат|версия/);
 assert.throws(() => core.normalizeState({ version: 1, sessions: [{ id: "x", date: "2026-02-30", students: [] }] }), /дата/);
