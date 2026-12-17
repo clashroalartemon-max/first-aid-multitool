@@ -104,6 +104,8 @@
   var selectedCount = doc.getElementById("qb-selected-count");
   var saveButton = doc.getElementById("qb-save");
   var exportButton = doc.getElementById("qb-export");
+  var importButton = doc.getElementById("qb-import");
+  var importFile = doc.getElementById("qb-import-file");
   var selected = Object.create(null);
   var questions = [];
   var saved = [];
@@ -257,6 +259,39 @@
       saved.splice(index, 1);
       if (persistSaved()) { renderSaved(); say(t("Подборка удалена.", "Question pack deleted.")); }
     }
+  });
+
+  importButton.addEventListener("click", function () {
+    importFile.click();
+  });
+
+  importFile.addEventListener("change", function () {
+    var file = importFile.files && importFile.files[0];
+    if (!file) return;
+    if (file.size > 500000) {
+      say(t("Файл подборки превышает 500 КБ.", "Question pack file exceeds 500 KB."), true);
+      importFile.value = "";
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var pack = api.parsePack(String(reader.result || ""));
+        saved = [pack].concat(saved.filter(function (item) { return item.title !== pack.title; })).slice(0, MAX_PACKS);
+        if (!persistSaved()) return;
+        renderSaved();
+        say(t("Подборка импортирована и сохранена локально.", "Question pack imported and saved locally."));
+      } catch (error) {
+        say(error.message, true);
+      } finally {
+        importFile.value = "";
+      }
+    };
+    reader.onerror = function () {
+      say(t("Не удалось прочитать файл подборки.", "Could not read the question pack file."), true);
+      importFile.value = "";
+    };
+    reader.readAsText(file);
   });
 
   saved = loadSaved();
