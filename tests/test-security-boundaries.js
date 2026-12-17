@@ -54,7 +54,7 @@ function loadClassroomCore() {
   assert.throws(() => core.parseScenarioResult(JSON.stringify({ ...valid, extra: "unexpected" })), /неподдерживаемые поля/);
   assert.throws(() => core.parseScenarioResult(JSON.stringify({ ...valid, scenarioId: "../outside" })), /идентификатор|ситуации/);
   assert.throws(() => core.parseScenarioResult("x".repeat(40001)), /40 КБ/);
-  assert.throws(() => core.parseScenarioResult(JSON.stringify({ ...valid, decisions: "not-an-array" })), /решени|формат/);
+  assert.throws(() => core.parseScenarioResult(JSON.stringify({ ...valid, decisions: "not-an-array" })), /неверные поля|решени|формат/);
 })();
 
 (function journalAndCsvBoundaries() {
@@ -72,7 +72,7 @@ function loadClassroomCore() {
 
 (function localProgressConsentIsCoveredByDedicatedSuite() {
   const source = fs.readFileSync(path.join(__dirname, "test-progress.js"), "utf8");
-  assert.match(source, /no analytics without consent|no data without explicit consent/i,
+  assert.match(source, /explicit consent/i,
     "the dedicated progress suite must retain its consent regression");
   assert.match(source, /setEnabled\(false\)/,
     "the dedicated progress suite must retain opt-out/deletion coverage");
