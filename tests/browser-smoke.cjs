@@ -305,6 +305,7 @@ const pageTimings = [];
     await mobileMenu.click();
     assert.equal(await mobileMenu.getAttribute("aria-expanded"), "true", "mobile navigation must expose its expanded state");
     await page.locator("#main-nav.open").waitFor();
+    assert.equal(await page.locator(".nav-backdrop.show").count(), 1, "mobile navigation must expose its dismissible backdrop");
     await page.keyboard.press("Escape");
     assert.equal(await mobileMenu.getAttribute("aria-expanded"), "false", "Escape must close mobile navigation");
     await page.screenshot({ path: path.join(output, "home-mobile.png"), fullPage: true });
