@@ -1,0 +1,40 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const source=fs.readFileSync(path.join(__dirname,"..","js","adaptive-learning.js"),"utf8");
+function runtime(enabled,initial){
+ const values=new Map(Object.entries(initial||{})),events=Object.create(null),root={innerHTML:"",addEventListener(){}};
+ const document={getElementById(){return root;},addEventListener(n,f){(events[n]||(events[n]=[])).push(f);},
+  createElement(){return {click(){},remove(){},select(){}};},body:{appendChild(){}}};
+ const localStorage={getItem(k){return values.has(k)?values.get(k):null;},setItem(k,v){values.set(k,String(v));},removeItem(k){values.delete(k);}};
+ const window={PP_PROGRESS:{enabled:()=>enabled.value}};
+ const context={window,document,localStorage,Date,Number,Math,Object,Array,String,JSON,RegExp,Blob:function(){},URL:{createObjectURL(){return"";},revokeObjectURL(){}},navigator:{},alert(){},console};
+ vm.runInNewContext(source,context,{filename:"js/adaptive-learning.js"});
+ return {api:window.PP_ADAPTIVE,values,events,enabled};
+}
+function emit(rt,type,detail){(rt.events[type]||[]).forEach(fn=>fn({type,detail}));}
+(function consentAndAnalysis(){
+ const enabled={value:false},rt=runtime(enabled);
+ emit(rt,"pp:scenario-complete",{id:"s031",topic:"bleed",title:"Кровотечение",level:2,correct:1,total:3,elapsedSeconds:30,completedAt:1000,decisions:[{sceneId:"start",correct:false,elapsedSeconds:10}]});
+ assert.equal(rt.api.snapshot().length,0,"no analytics without consent");
+ enabled.value=true;emit(rt,"pp:progress-update",{});
+ emit(rt,"pp:scenario-complete",{id:"s031",topic:"bleed",title:"Кровотечение",level:2,correct:1,total:3,elapsedSeconds:30,completedAt:2000,decisions:[{sceneId:"start",correct:false,elapsedSeconds:10},{sceneId:"o1",correct:true,elapsedSeconds:20}]});
+ emit(rt,"pp:scenario-complete",{id:"s032",topic:"bleed",title:"Кровотечение 2",level:2,correct:1,total:3,elapsedSeconds:24,completedAt:3000,decisions:[{sceneId:"start",correct:false,elapsedSeconds:8},{sceneId:"o2",correct:true,elapsedSeconds:16}]});
+ const s=rt.api.summary();assert.equal(s.length,1);assert.equal(s[0].score,33);assert.equal(s[0].averageDecisionSeconds,13);
+ assert.equal(s[0].recommendedLevel,1);assert.equal(s[0].errors.length,2);assert.equal(rt.api.recommendations()[0].topic,"bleed");
+ assert.ok(rt.values.has("pp-adaptive-learning-v1"));
+})();
+(function quizMappingAndValidation(){
+ const rt=runtime({value:true});
+ emit(rt,"pp:test-complete",{file:"test-03-slr-and.json",title:"СЛР",score:9,total:10,elapsedSeconds:80,completedAt:4000});
+ emit(rt,"pp:test-complete",{file:"../bad.json",title:"Bad",score:10,total:10,elapsedSeconds:1,completedAt:5000});
+ assert.equal(rt.api.summary().length,1);assert.equal(rt.api.summary()[0].topic,"cpr");assert.equal(rt.api.summary()[0].score,90);
+})();
+(function resetAndCorruption(){
+ const rt=runtime({value:true});
+ emit(rt,"pp:scenario-complete",{id:"s001",topic:"pravo",level:1,correct:1,total:1,elapsedSeconds:2,completedAt:6000,decisions:[]});
+ assert.ok(rt.values.has("pp-adaptive-learning-v1"));rt.enabled.value=false;emit(rt,"pp:progress-update",{});
+ assert.equal(rt.api.snapshot().length,0);assert.equal(rt.values.has("pp-adaptive-learning-v1"),false);
+ const bad=runtime({value:true},{"pp-adaptive-learning-v1":JSON.stringify({version:1,attempts:[{kind:"scenario",id:"../../x",topic:"bleed",correct:3,total:3,elapsedSeconds:2,at:1}]})});
+ assert.equal(bad.api.snapshot().length,0);
+})();
+console.log("Adaptive learning tests passed: consent, local persistence, weak-topic detection, difficulty guidance, decision timing, error repetition, validation and reset.");
