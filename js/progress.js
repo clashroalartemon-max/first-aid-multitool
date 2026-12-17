@@ -44,6 +44,7 @@
       history: [],
       ach: {},
       tests: {},
+      reviews: {},
       scn: { done: 0, perfect: 0, chains: 0, completed: {} }
     };
   }
@@ -94,6 +95,14 @@
           if (typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 100) tests[key] = value;
         });
       }
+      var reviews = {};
+      TEST_FILES.forEach(function (file) {
+        var item = d.reviews && d.reviews[file];
+        if (item && Number.isInteger(item.pct) && item.pct >= 0 && item.pct <= 100 &&
+            Number.isSafeInteger(item.at) && item.at > 0 && item.at <= Date.now()) {
+          reviews[file] = { pct: item.pct, at: item.at };
+        }
+      });
       var completed = {};
       if (scn.completed && typeof scn.completed === "object" && !Array.isArray(scn.completed)) {
         Object.keys(scn.completed).slice(0, 5000).forEach(function (key) {
@@ -116,6 +125,7 @@
         history: history,
         ach: achievements,
         tests: tests,
+        reviews: reviews,
         scn: {
           done: safeCount(scn.done, 100000),
           perfect: safeCount(scn.perfect, 100000),
@@ -229,7 +239,8 @@
     var pct = Math.round((score / total) * 100);
     var firstAttempt = !Object.prototype.hasOwnProperty.call(state.tests, file);
     var prev = state.tests[file] || 0;
-    if (pct > prev) state.tests[file] = pct;
+    if (firstAttempt || pct > prev) state.tests[file] = pct;
+    state.reviews[file] = { pct: pct, at: Date.now() };
     var xp = firstAttempt ? score * 2 + (pct >= 80 ? 10 : 0) : 0;
     var unlocked = [];
     var a = unlock("first_test"); if (a) unlocked.push(a);
@@ -314,6 +325,37 @@
     document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() }));
   }
 
+  // Latest attempt drives review, best score remains the achievement metric.
+  function reviewPlan() {
+    var lang = window.PP ? window.PP.getLang() : "ru";
+    function tr(ru, en, zh) { return lang === "en" ? en : lang === "zh" ? zh : ru; }
+    var files = TEST_FILES.filter(function (file) { return state.reviews[file]; });
+    if (!files.length) return '<div class="pp-card"><a href="tests.html?set=2">' +
+      tr("Начать диагностику по алгоритму", "Start algorithm assessment", "开始流程测评") + '</a></div>';
+    function due(file) {
+      var r = state.reviews[file];
+      return r.at + (r.pct < 80 ? 1 : r.pct < 100 ? 3 : 7) * 86400000;
+    }
+    files.sort(function (a,b) { return due(a) - due(b); });
+    var topics = [
+      tr("Право","Law","法律"), tr("Алгоритм","Sequence","流程"),
+      tr("СЛР и АНД","CPR and AED","心肺复苏与AED"),
+      tr("Кровотечения и травмы","Bleeding and injuries","出血与创伤"),
+      tr("Ситуации","Cases","情景")
+    ];
+    var rows = files.map(function (file) {
+      var i = TEST_FILES.indexOf(file);
+      var days = Math.ceil((due(file) - Date.now()) / 86400000);
+      return '<li><a href="tests.html?set=' + (i+1) + '">' + topics[i] + '</a> · ' +
+        state.reviews[file].pct + '% · ' + (days <= 0 ? tr("повторить сегодня","review today","今天复习") :
+        tr("дней до повтора","days until review","距离复习天数") + " — " + days) + '</li>';
+    });
+    return '<section class="pp-card"><h2>' + tr("План повторения","Review plan","复习计划") +
+      '</h2><p>' + tr("По последней попытке. Ниже 80% — через сутки, 80–99% — через три дня, 100% — через неделю.",
+      "Latest score. Under 80% — one day, 80–99% — three days, 100% — one week.",
+      "按最近成绩，低于80%隔一天，80–99%隔三天，100%隔一周。") + '</p><ol>' + rows.join("") + '</ol></section>';
+  }
+
   function renderInto(root) {
     if (!root) return;
     var s = snapshot();
@@ -340,7 +382,7 @@
         }).join("")
       : '<li class="pp-empty">Пока нет записей. Пройдите тест или ситуацию.</li>';
 
-    root.innerHTML =
+    root.innerHTML = reviewPlan() +
       '<div class="pp-card">' +
       '<div class="pp-progress-head">' +
       "<div><div class=\"pp-level\">Уровень</div><div class=\"pp-xp-num\">" + lvl.name + "</div>" +

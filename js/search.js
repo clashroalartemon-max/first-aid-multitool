@@ -21,9 +21,9 @@
   // Method ID → paragraph, scenario and quiz set. Only curated destinations.
   var routes = {
     m02:["1","k01",2], m03:["2","k06",4], m04:["4.1","k02",3],
-    m05:["4.1","s048",3], m06:["4.2","s006",2], m07:["1","k04",5],
-    m08:["6.3","k03",5], m09:["6.4","k07",5], m10:["1","k05",2],
-    m11:["6.6","k08",4], m14:["9","s026",2]
+    m05:["4.1","s048",3], m06:["4.2","s006",2], m07:["1","k04",4],
+    m08:["6.3","k03",2], m09:["6.4","k07",5], m10:["1","k05",5],
+    m11:["6.6","k08",4], m14:["9","s026",5]
   };
 
   function practiceLinks(item) {
@@ -36,7 +36,7 @@
       link("alg.html#node-" + route[0], "Алгоритм", "Algorithm", "流程") +
       link("npa.html#prikaz-220n/prilozhenie-2", "Приказ № 220н", "Order 220n", "第220н号令") +
       link("scenarios.html?case=" + route[1], "Ситуация", "Scenario", "情景") +
-      link("tests.html?set=" + route[2], "Тест по разделу", "Quiz set", "测试") + '</div>';
+      link("tests.html?set=" + route[2], "Учебный тест", "Quiz set", "测试") + '</div>';
   }
 
   var SYN = {
