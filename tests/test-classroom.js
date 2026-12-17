@@ -51,6 +51,22 @@ const timedMissionPayload = {
     decisions: [{ sceneId: "start", text: "Оценить безопасность", correct: true, comment: "Верно", source: "Демо", elapsedSeconds: 7 }]
   }]
 };
+const legacyMissionPayload = {
+  kind: "pp-scenario-mission-result", version: 1, assignmentId: "assignment-legacy", lessonId: "lesson-legacy",
+  assignmentTitle: "Старая практическая миссия", studentCode: "DEMO-OLD", startedAt: 100, completedAt: 160, elapsedSeconds: 60,
+  results: [{
+    scenarioId: "demo-legacy", title: "Старая ситуация", level: 1, chain: false, timed: false,
+    correct: 1, total: 1, elapsedSeconds: 60, completedAt: 160,
+    decisions: [{ text: "Оценить безопасность", correct: true, comment: "Верно", source: "Старый отчёт" }]
+  }]
+};
+const parsedLegacyMission = core.parseScenarioMissionResult(JSON.stringify(legacyMissionPayload));
+assert.equal(parsedLegacyMission.results[0].decisions[0].text, "Оценить безопасность",
+  "legacy mission reports without sceneId and elapsedSeconds must remain importable");
+assert.equal(parsedLegacyMission.results[0].decisions[0].sceneId, undefined,
+  "legacy mission reports must not receive invented scene identifiers");
+assert.equal(parsedLegacyMission.results[0].decisions[0].elapsedSeconds, undefined,
+  "legacy mission reports must remain valid without per-decision timing");
 const parsedTimedMission = core.parseScenarioMissionResult(JSON.stringify(timedMissionPayload));
 assert.equal(parsedTimedMission.results[0].decisions[0].sceneId, "start", "mission import must retain the scene identifier");
 assert.equal(parsedTimedMission.results[0].decisions[0].elapsedSeconds, 7, "mission import must retain per-decision timing");
