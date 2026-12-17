@@ -756,6 +756,7 @@
     "Ничего не найдено": "Nothing found",
     "Материалы на английском": "Materials in English",
     "Справка": "Reference",
+    "Справочник": "Reference",
     "Главная": "Home",
     "Нормативные акты": "Legal acts",
     "Нормативные правовые акты": "Legal acts",
