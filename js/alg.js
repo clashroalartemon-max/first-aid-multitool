@@ -168,7 +168,11 @@
     }
     stepProgress.innerHTML = dots;
 
-    var html = '<div class="step-node">' + PP.escapeHtml(s.title) + "</div>";
+    var previous = state.history[state.history.length - 1];
+    var html = previous && previous.note
+      ? '<div class="step-note" role="status"><strong>' + tr3("Важно. ", "Important. ", "重要。") +
+        '</strong>' + PP.escapeHtml(previous.note) + '</div>' : "";
+    html += '<div class="step-node">' + PP.escapeHtml(s.title) + "</div>";
     html += "<h3>" + PP.escapeHtml(s.title.replace(/^Шаг \d+(\.\d+)?\.\s*/, "")) + "</h3>";
     html += "<p>" + PP.escapeHtml(s.text) + "</p>";
     if (s.question) {
@@ -196,12 +200,10 @@
     var s = state.step;
     var a = s.answers[i];
     if (!a) return;
-    state.history.push({ title: s.title, answer: a.label });
-
-    if (a.note) {
-      stepExtra.innerHTML =
-        '<div class="step-note"><strong>' + tr3("Важно.", "Important.", "重要。") + '</strong> ' + PP.escapeHtml(a.note) + "</div>" +
-        stepExtra.innerHTML;
+    var previous = state.history[state.history.length - 1];
+    if (!previous || previous.title !== s.title || previous.answer !== a.label) {
+      state.history.push({ title: s.title, answer: a.label, note: a.note });
+      if (state.history.length > 50) state.history.shift();
     }
 
     if (a.end) {
@@ -224,6 +226,8 @@
     if (next) {
       state.step = next;
       renderStep();
+      stepCard.tabIndex = -1;
+      stepCard.focus();
     }
   }
 
