@@ -75,3 +75,5 @@ console.log("Teacher page regression tests passed: demo journal, unified 45/90 l
 
 assert.ok(html.includes("js/question-bank.js?v=1.0"));
 assert.match(css, /Teacher question-bank workspace/);
+
+assert.ok(html.includes("id=\"qb-import\""));
