@@ -110,6 +110,8 @@ jobs:
         run: node tests/test-adaptive-learning.js
       - name: Test unified responsive design system
         run: node tests/test-design-system.js
+      - name: Test responsive accessibility contracts
+        run: node tests/test-accessibility-contract.js
       - name: Test tourniquet timer persistence and recovery
         run: node tests/test-tourniquet-timer.js
       - name: Test metronome cadence and background recovery
