@@ -8,7 +8,8 @@
     answers: [],
     randomize: false,
     order: [],
-    requestId: 0
+    requestId: 0,
+    startedAt: 0
   };
 
   var RECO = {
@@ -123,6 +124,7 @@
         test = JSON.parse(JSON.stringify(test));
         test.questions = test.questions.map(prepareQuestion);
         state.current = test;
+        state.startedAt = Date.now();
         state.reported = false;
         state.qIndex = 0;
         state.answers = [];
@@ -369,7 +371,9 @@
           file: state.currentSourceFile || "",
           title: state.current.title,
           score: score,
-          total: total
+          total: total,
+          elapsedSeconds: Math.max(0, Math.round((Date.now() - state.startedAt) / 1000)),
+          completedAt: Date.now()
         }
       }));
     }
