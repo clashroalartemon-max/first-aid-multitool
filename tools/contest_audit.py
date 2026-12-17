@@ -43,6 +43,9 @@ def audit(base):
                 counts['options'] += len(scene['choices'])
                 if case.get('steps'):
                     assert all('220' in c['source'] for c in scene['choices'])
+        if case['id'] in ('s075', 's077', 'k03'):
+            answer = next(c for c in scenes[case['start']]['choices'] if c['correct'])
+            assert '20' in answer['text'] and '2025' in answer['source'], case['id']
         if case['id'] in ('s085', 'k05'):
             answer = next(c for c in scenes[case['start']]['choices'] if c['correct'])
             assert '112' in answer['text'], case['id']
@@ -83,6 +86,8 @@ def audit(base):
                 flags.append(key)
     print(base.name, dict(depths), dict(counts), 'methods', len(methods),
           'nodes', len(nodes), 'steps', len(flow), 'questions', len(tests), 'flags', flags)
+    if flags:
+        raise ValueError(f'Unresolved references: {flags}')
     return depths, counts, nodes, flow, methods, tests, docs
 
 
@@ -92,4 +97,4 @@ if __name__ == '__main__':
         other = audit(ROOT / lang)
         for label, a, b in zip(('depth','counts','nodes','flow','sections','tests','law'), ru, other):
             if a != b:
-                print(lang, label, 'differs', [k for k in a if a[k] != b.get(k)] if isinstance(a,dict) else b)
+                raise ValueError(lang, label, 'differs', [k for k in a if a[k] != b.get(k)] if isinstance(a,dict) else b)

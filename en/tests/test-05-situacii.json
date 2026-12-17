@@ -79,10 +79,10 @@
       "id": "q4",
       "type": "single",
       "level": 2,
-      "text": "The victim in the gas-filled apartment is unconscious and not breathing. What does the employee do before entering the premises?",
+      "text": "An officer with no specialist equipment is outside. A gas leak is suspected and a person inside is not responding. What should the officer do?",
       "options": [
         "Nothing, help starts immediately after logging in",
-        "Turns off the gas, ensures air flow, calls the gas service and ambulance, organizes respiratory protection",
+        "Stay in a safe area and call 112 for rescue and medical assistance",
         "Opens only the window and enters without protection",
         "Knocks down the door and carries out the victim"
       ],
@@ -90,13 +90,13 @@
         1
       ],
       "explanations": [
-        "Clause 1 prohibits providing assistance in the presence of threatening factors without eliminating them. Without turning off the gas and respiratory protection, the employee himself loses consciousness after a few breaths and becomes the second victim; help will not begin at all.",
-        "Correct: first they eliminate the threatening factor - turn off the gas, provide air flow, call the gas service and an ambulance, and only enter the room wearing respiratory protection. Point 4 requires not to expose yourself to danger.",
-        "One window is not enough: the gas concentration in the room decreases slowly, and without respiratory protection, entry is dangerous. This is almost the correct sequence with one error - gas shutoff and breathing protection were missed.",
-        "Knocking down the door and entering without protection is a gross violation: the employee inhales the gas and loses consciousness at the threshold, the victim is left without help. First, the cause is eliminated - gas and air access."
+        "Entering puts the officer at risk.",
+        "Stay outside the hazardous area. From a safe place call 112 and report possible gas poisoning, the location and the number of people affected. Request rescue and medical teams.",
+        "An open window does not guarantee safety.",
+        "Forcing the door does not remove the hazard."
       ],
-      "explanation": "First aid is provided in the absence of threatening factors. Entering a gas-contaminated room without respiratory protection is dangerous for an employee.",
-      "source": "order 220n, Appendix No. 2, clause 1; clause 4 of the Order"
+      "explanation": "Stay outside the hazardous area. From a safe place call 112 and report possible gas poisoning, the location and the number of people affected. Request rescue and medical teams.",
+      "source": "Order 220n, procedure §4, Annex 2 §§1, 9. Under review."
     },
     {
       "id": "q5",
@@ -147,7 +147,7 @@
         "Rubbing the body to warm it up is almost the right action for hypothermia, but in the absence of breathing it does not replace resuscitation. While the employee is rubbing, the victim's brain does not receive oxygen, and the chances of survival drop."
       ],
       "explanation": "In case of drowning, resuscitation begins with artificial breaths (in the methodological recommendations - five breaths), then proceeds to cycles of 30:2. Attempts to “pour out the water” take time.",
-      "source": "order 220n, Appendix No. 2, clause 4.1; guidelines for first aid for drowning"
+      "source": "Russian Ministry of Health manual, 2025, CPR section. Order 220n, Annex 2, item 4.1."
     },
     {
       "id": "q7",
@@ -209,7 +209,7 @@
         "thirty"
       ],
       "explanation": "The resuscitation cycle is 30 compressions and 2 breaths.",
-      "source": "order 220n, Appendix No. 2, clause 4.1"
+      "source": "Russian Ministry of Health manual, 2025, CPR section. Order 220n, Annex 2, item 4.1."
     },
     {
       "id": "q10",
@@ -221,7 +221,7 @@
         "five"
       ],
       "explanation": "In case of drowning, resuscitation begins with five artificial breaths, then proceeds to cycles of 30:2.",
-      "source": "guidelines for first aid for drowning"
+      "source": "Russian Ministry of Health manual, 2025, CPR section. Order 220n, Annex 2, item 4.1."
     },
     {
       "id": "q11",

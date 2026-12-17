@@ -77,6 +77,13 @@ function runtime(options = {}) {
     const quiz = await app.loadJson("tests/test-04-krovotecheniya.json");
     assert.ok(quiz.questions.find(q => q.id === "q10").text.includes("6.2"));
     assert.equal(quiz.questions.length, 13);
+    const dressing = quiz.questions.find(q => q.id === "q13");
+    assert.ok(!dressing.correct.some(key => ["occlusal","咬合的"].includes(key)));
+    const gas = JSON.parse(fs.readFileSync(prefix + "tests/test-05-situacii.json","utf8")).questions[3];
+    assert.ok(gas.options[gas.correct[0]].includes("112") && m.sections[2].paras[1].includes("112"));
+    const rate = JSON.parse(fs.readFileSync(prefix + "tests/test-03-slr-and.json","utf8")).questions[7];
+    assert.ok(rate.correct.includes("100-120") && !rate.correct.includes("120"));
+    assert.ok(rate.source.includes("2025"));
   }
   const brokenStorage = runtime({ storageApi: {
     getItem() { throw new Error("storage blocked"); },
