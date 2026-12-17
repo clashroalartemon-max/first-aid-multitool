@@ -319,6 +319,21 @@ const pageTimings = [];
     }
 
 
+    // Verify adaptive-learning persistence and teacher report export through the real page.
+    await visit("progress.html", 1365, 900);
+    await page.evaluate(() => localStorage.setItem("pp-progress-consent", "1"));
+    await page.reload({ waitUntil: "networkidle" });
+    await page.evaluate(() => document.dispatchEvent(new CustomEvent("pp:scenario-complete", { detail: {
+      id: "s031", title: "Browser smoke scenario", topic: "bleed", level: 1,
+      correct: 1, total: 1, elapsedSeconds: 12, completedAt: Date.now(), decisions: []
+    }})));
+    await page.locator("[data-adaptive-action=\"json\"]").waitFor();
+    const reportDownloadPromise = page.waitForEvent("download");
+    await page.locator("[data-adaptive-action=\"json\"]").click();
+    const reportDownload = await reportDownloadPromise;
+    assert.equal(reportDownload.suggestedFilename(), "first-aid-learning-report.json", "teacher report export must download a JSON file");
+    await page.evaluate(() => localStorage.clear());
+
     // Exercise core interactive learning flows, not only page navigation.
     await visit("alg.html", 1365, 900);
     await page.locator("#tab-steps").click();
