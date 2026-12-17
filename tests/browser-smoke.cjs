@@ -457,6 +457,7 @@ const pageTimings = [];
       const englishChrome = await page.locator(".topbar .brand-text, .topbar .nav").allInnerTexts();
       assert.ok(englishChrome.length > 0, "английская локализация шапки должна быть доступна");
       assert.doesNotMatch(englishChrome.join(" "), /[А-Яа-яЁё]{3,}/, "в английской шапке и навигации не должно оставаться русских фрагментов");
+      assert.match(englishChrome.join(" "), /Reference/, "пункт «Справочник» должен переводиться как Reference");
 
       const zhJsonResponsePromise = page.waitForResponse(
         response => response.url().includes("/js/i18n-zh.json"),
