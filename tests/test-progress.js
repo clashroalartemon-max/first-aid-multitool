@@ -181,3 +181,19 @@ function event(runtime, type, detail) {
 })();
 
 console.log("Progress runtime tests passed: consent, persistence, validation, deduplication, sanitization and storage failures.");
+
+(function zeroIsAnAttemptAndLastScoreDrivesReview() {
+  const file = "test-02-algoritm.json";
+  const runtime = createRuntime({"pp-progress-consent":"1"});
+  for (const score of [0,10,5]) {
+    event(runtime, "pp:test-complete", {file, score, total:10});
+    assert.equal(runtime.api.get().xp,0);
+    const saved = JSON.parse(runtime.values.get("pp-progress-v1"));
+    assert.equal(saved.reviews[file].pct,score*10);
+    assert.equal(saved.tests[file],score ? 100 : 0);
+  }
+  const restored = createRuntime(Object.fromEntries(runtime.values));
+  const root = { querySelector() { return { addEventListener() {} }; } };
+  restored.api.renderInto(root);
+  assert.match(root.innerHTML,/Алгоритм<\/a> · 50% · дней до повтора — 1/);
+})();

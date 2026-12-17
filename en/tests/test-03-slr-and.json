@@ -23,7 +23,7 @@
         "Incorrect: in a minute the one who is still breathing no longer breathes; so much time is not given for assessment. A minute of passive waiting reduces the victim's chances of survival by about 10%.",
         "Incorrect: 5 seconds is too short to confidently hear, see and feel breathing, especially shallow breathing. You may mistakenly decide that the victim is not breathing and begin unnecessary resuscitation."
       ],
-      "source": "order 220n, Appendix No. 2, clause 3"
+      "source": "Russian Ministry of Health first aid manual, 2025, CPR section."
     },
     {
       "id": "q2",
@@ -46,7 +46,7 @@
         "Incorrect: 5:1 is an outdated scheme according to the instructions for AED simulators of previous years. In it, compression takes too little time, the pressure drops, and there are more breaths in the cycle than required.",
         "Incorrect: 10:2 - seems to be true, but there is no such standard. Ten compressions deliver too little blood to the brain before you have to stop for breaths."
       ],
-      "source": "order 220n, Appendix No. 2, clause 4.1"
+      "source": "Russian Ministry of Health first aid manual, 2025, CPR section."
     },
     {
       "id": "q3",
@@ -69,7 +69,7 @@
         "Incorrect: 8–10 cm is dangerous - deeper than necessary. The ribs and sternum are broken, “flapping” of the chest, damage to the lungs and heart is possible; this dramatically reduces the chances of survival.",
         "Incorrect: 3–4 cm is not enough for an adult - this happens when leaning on bent arms or a soft surface. The pressure goes into deflection, efficiency drops."
       ],
-      "source": "order 220n, Appendix No. 2, clause 4.1 (technique)"
+      "source": "Russian Ministry of Health first aid manual, 2025, CPR section."
     },
     {
       "id": "q4",
@@ -165,22 +165,22 @@
         "Incorrect: Compressions on the upper abdomen damage the liver and stomach and do not promote blood flow; It is also possible for the contents of the stomach to be released into the respiratory tract.",
         "Incorrect: pressing on the lower third of the neck is a gross mistake: mechanical compression of the trachea and large vessels, you cannot move the sternum. This cannot be done under any circumstances."
       ],
-      "source": "order 220n, Appendix No. 2, clause 4.1 (technique)"
+      "source": "Russian Ministry of Health first aid manual, 2025, CPR section."
     },
     {
       "id": "q8",
       "type": "input",
       "level": 2,
-      "text": "How often are chest compressions performed (number per minute)?",
+      "text": "Give both limits of the adult chest compression rate per minute. Enter a number range separated by a hyphen.",
       "correct": [
         "100-120",
         "100–120",
         "100 120",
         "100-120 per minute",
-        "120"
+        "100 – 120"
       ],
       "explanation": "The frequency of pressure is 100–120 per minute. This is the optimal pace to maintain blood circulation.",
-      "source": "order 220n, Appendix No. 2, clause 4.1 (technique)"
+      "source": "Russian Ministry of Health first aid manual, 2025, CPR section."
     },
     {
       "id": "q9",
@@ -230,7 +230,7 @@
         "Incorrect: Pressing on the abdomen forces the stomach contents out and induces vomiting with the risk of aspiration. This cannot be done during CPR - only on the sternum.",
         "Incorrect: pressing your tongue with a spoon is dangerous and is not included in the algorithm. This can damage the mouth and cause vomiting; opening the airway is achieved by tilting the head back."
       ],
-      "source": "order 220n, Appendix No. 2, clause 4.1 (technique)"
+      "source": "Russian Ministry of Health first aid manual, 2025, CPR section."
     },
     {
       "id": "q11",
@@ -276,7 +276,7 @@
         "Incorrect: at an angle of 45 degrees, the force is lost due to displacement, the sternum sags unevenly, and the ribs break on the side. We need a strictly vertical vector.",
         "Incorrect: one hand (often “on top” for emphasis) does not provide depth for an adult; there is not enough strength, and the pressure on the center is distributed crookedly. Two hands are needed."
       ],
-      "source": "order 220n, Appendix No. 2, clause 4.1 (technique)"
+      "source": "Russian Ministry of Health first aid manual, 2025, CPR section."
     }
   ]
 }

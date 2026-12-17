@@ -561,6 +561,7 @@
     clearTimer();
     document.body.classList.remove("mission-exam");
     state.mission = null;
+    state.scenario = null;
     playerPane.hidden = true;
     listPane.hidden = false;
     renderList();
@@ -584,6 +585,7 @@
       }
     }
     if (!scn) return;
+    state.perm = {}; // Scene IDs such as start repeat across scenarios with different option counts.
     state.scenario = scn;
     state.sceneId = scn.start;
     state.path = [];
@@ -760,6 +762,40 @@
     }, 1000);
   }
 
+  // Guided chains use the original options and explanations. Only the first
+  // decision counts. A correction cannot change an assigned result.
+  var lessons = { k01:"m02", k02:"m04", k03:"m08", k04:"m07",
+    k05:"m10", k06:"m03", k07:"m09", k08:"m11" };
+
+  function correction(step, last) {
+    var html = '<p class="notice" role="status">' + PP.escapeHtml(last.comment) +
+      '</p><h3>' + missionText("Исправьте решение. В зачёт идёт первая попытка.",
+        "Correct your decision. Only the first attempt counts.", "请纠正选择。仅首次作答计分。") + '</h3>';
+    choiceOrder(last.sceneId, step).forEach(function (index) {
+      var option = step.choices[index];
+      if (option.text !== last.text) {
+        html += '<button type="button" class="choice-btn" data-correct-step="' + index + '">' +
+          PP.escapeHtml(option.text) + '</button>';
+      }
+    });
+    choicesEl.innerHTML = html;
+    debriefEl.innerHTML = "";
+    choicesEl.querySelectorAll("[data-correct-step]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var option = step.choices[Number(button.dataset.correctStep)];
+        if (!option.correct) {
+          button.disabled = true;
+          choicesEl.querySelector("[role=status]").textContent = option.comment;
+          return;
+        }
+        last.repaired = true;
+        renderScene();
+        scrollToPlayerHead();
+      });
+    });
+    choicesEl.querySelector("button").focus({preventScroll:true});
+  }
+
   function renderScene() {
     var scn = state.scenario;
     var scene = scn.scenes[state.sceneId];
@@ -775,11 +811,19 @@
       badgeEl.textContent = state.finished ? t("Разбор решения", "Decision review") : t("Ситуация", "Scenario");
     }
     renderSteps();
-    renderMedia(scene.media);
+    var exam = state.mission && state.mission.mode === "exam";
+    var hiddenResult = exam && scene.end;
+    var prior = state.path[state.path.length - 1];
+    var origin = prior && scn.scenes[prior.sceneId];
+    renderMedia(hiddenResult && origin ? origin.media : scene.media);
+    stageEl.appendChild(badgeEl);
     capEl.textContent = scene.caption || "";
 
+    if (["s086","s087","s088","s089","s043","s051","k02","k05"].indexOf(scn.id) !== -1) {
+      capEl.textContent += " · " + missionText("Учебный материал на экспертизе", "Under expert review", "专家审核中");
+    }
     if (noteEl) {
-      if (scene.note) {
+      if (scene.note && !exam) {
         noteEl.hidden = false;
         noteEl.innerHTML = '<span class="cap-note-label">Практика</span>' + PP.escapeHtml(scene.note);
       } else {
@@ -788,12 +832,21 @@
       }
     }
 
+    if (hiddenResult) {
+      capEl.textContent = missionText("Ответ принят. Разбор после завершения миссии.",
+        "Answer recorded. Review after the mission.", "答案已记录。任务结束后复盘。");
+      if (noteEl) { noteEl.hidden = true; noteEl.textContent = ""; }
+    }
     if (scene.end || state.finished) {
       clearTimer();
       var te = timerEl();
       if (te) te.hidden = true;
       var last = state.path[state.path.length - 1];
       var ok = last && last.correct;
+      if (!state.mission && lessons[scn.id] && last && !ok && !last.repaired && !state.timed) {
+        correction(origin, last);
+        return;
+      }
       var html = "";
       html += '<div class="verdict ' + (ok ? "ok" : "fail") + '">';
       html += '<span class="verdict-mark" aria-hidden="true">' + (ok ? "✓" : "✕") + "</span>";
@@ -803,12 +856,13 @@
       if (last && last.comment) html += '<p class="scn-comment">' + PP.escapeHtml(last.comment) + "</p>";
       if (last && last.source) html += '<p class="scn-source">Источник: ' + PP.escapeHtml(last.source) + "</p>";
       html += choicesReview(last);
+      if (exam) html = "";
       if (scene.continues) {
         var nIdx = state.scenario.steps.indexOf(scene.continues);
         html += '<div class="btn-row"><button class="btn" type="button" id="scn-next">' + t("Дальше", "Next") + " · " + stepPhrase(nIdx + 1, state.scenario.steps.length, false) + "</button>";
         html += '<button class="btn secondary" type="button" id="scn-back">К списку ситуаций</button></div>';
         choicesEl.innerHTML = html;
-        debriefEl.innerHTML = stepsSummary();
+        debriefEl.innerHTML = exam ? "" : stepsSummary();
         document.getElementById("scn-next").addEventListener("click", function () {
           state.sceneId = scene.continues;
           renderScene();
@@ -836,10 +890,16 @@
         "</div></div>";
 
       var rec = recommendNext(correctChoices, totalChoices);
-      if (rec) {
+      if (!state.mission && lessons[scn.id]) {
+        html += '<p><a href="method.html#' + lessons[scn.id] + '">' +
+          missionText("Повторить раздел методички", "Review the lesson", "复习本节") + '</a></p>';
+      }
+      if (rec && !state.mission) {
         html += '<div class="pp-card scn-next"><h3>' + t("Следующий шаг", "Next step") + '</h3>' +
-          "<p>" + t("Подобрано по вашему результату: уровень и тема учитывают текущую серию решений.",
-            "Selected from your result: the level and topic take the current decision series into account.") + "</p>" +
+          "<p>" + missionText("Верно " + correctChoices + " из " + totalChoices + ". Следующая тема — ",
+            "Correct " + correctChoices + " / " + totalChoices + ". Next topic — ",
+            "正确 " + correctChoices + " / " + totalChoices + "。下一主题 — ") +
+          PP.escapeHtml(state.topics[rec.topic]) + " · " + PP.escapeHtml(rec.title) + "</p>" +
           '<button class="btn" type="button" data-next="' + PP.escapeHtml(rec.id) + '">' +
           t("Следующая ситуация", "Next scenario") + " · " + PP.escapeHtml(levelName(rec.level)) + "</button></div>";
       }
@@ -852,7 +912,7 @@
       html += '<button class="btn secondary" type="button" id="scn-restart">Начать заново</button>';
       html += '<button class="btn secondary" type="button" id="scn-back">К списку ситуаций</button></div>';
       choicesEl.innerHTML = html;
-      debriefEl.innerHTML = stepsSummary();
+      debriefEl.innerHTML = exam ? "" : stepsSummary();
 
       if (!state.reported) {
         state.reported = true;
@@ -873,7 +933,10 @@
         }));
       }
 
-      document.getElementById("scn-export").addEventListener("click", exportScenarioResult);
+      if (exam) {
+        choicesEl.innerHTML = '<div class="btn-row"><button type="button" id="scn-back" class="btn secondary">' +
+          missionText("Прервать миссию", "Exit mission", "退出任务") + '</button></div>';
+      } else document.getElementById("scn-export").addEventListener("click", exportScenarioResult);
       if (state.mission && state.mission.incident) {
         choicesEl.insertAdjacentHTML("beforeend", renderIncidentBoard());
       } else if (state.mission) {
@@ -884,8 +947,8 @@
         if (missionRow) missionRow.insertBefore(missionBtn, missionRow.firstChild);
         missionBtn.addEventListener("click", advanceMission);
       }
-      document.getElementById("scn-all").addEventListener("click", toggleAll);
-      document.getElementById("scn-restart").addEventListener("click", function () {
+      if (!exam) document.getElementById("scn-all").addEventListener("click", toggleAll);
+      if (!exam) document.getElementById("scn-restart").addEventListener("click", function () {
         openScenario(state.currentId);
       });
       document.getElementById("scn-back").addEventListener("click", backToList);
@@ -1154,6 +1217,12 @@
         return;
       }
       var customIncidentId = PP.query("customIncident");
+      var direct = PP.query("case");
+      if (!customIncidentId && state.items.some(function (item) { return item.id === direct; })) {
+        openScenario(direct);
+        return;
+      }
+      if (PP.query("track") === "chains") state.chainsOnly = true;
       if (!customIncidentId || !startCustomIncident(customIncidentId)) {
         renderList();
         if (customIncidentId) {

@@ -403,6 +403,11 @@
     .then(function (index) {
       state.index = Array.isArray(index) ? index : index.tests || [];
       renderList();
+      var set = PP.query("set");
+      if (/^[1-5]$/.test(set) && state.index[Number(set)-1]) {
+        state.currentSourceFile = state.index[Number(set)-1].file;
+        start(state.currentSourceFile);
+      }
     })
     .catch(function (err) {
       PP.renderError(listEl, err);

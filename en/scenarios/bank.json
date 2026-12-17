@@ -5522,11 +5522,11 @@
      "caption": "The woman knocked over a pot of boiling water, her forearm was red, her skin was covered with blisters.",
      "choices": [
       {
-       "text": "Cool with cool water for ten minutes, then cover with a clean cloth.",
+       "text": "Cool the burn with room-temperature water for at least 20 minutes",
        "next": "o1",
        "correct": true,
-       "comment": "Cooling in the first minutes reduces the depth of the burn. After cooling, the blisters are not opened, but covered with a clean napkin: this protects against infection and pain.",
-       "source": "Appendix No. 2 to Order No. 220n (burns)"
+       "comment": "For a scald, start cooling immediately. Leave blisters intact. The duration comes from the teaching manual.",
+       "source": "Order 220n, Annex 2 to the procedure, item 6.3. Ministry manual, 2025. Under review."
       },
       {
        "text": "Puncture the blisters, treat with alcohol and bandage",
@@ -5691,11 +5691,11 @@
        "source": "Appendix No. 2 to Order No. 220n (burns)"
       },
       {
-       "text": "Remove the canister and rinse your hand with cool water for at least fifteen minutes",
+       "text": "Protect yourself from splashes and rinse the affected skin under running water for at least 20 minutes",
        "next": "o2",
        "correct": true,
-       "comment": "A chemical burn is washed for a long time: water carries away the reagent and cools the tissue. Fifteen minutes minimum - because the acid continues to act until it is washed off.",
-       "source": "Appendix No. 2 to Order No. 220n (burns)"
+       "comment": "This case involves liquid acid. Rinsing removes the substance. Do not delay to prepare a neutralizer.",
+       "source": "Order 220n, Annex 2 to the procedure, item 6.3. Ministry manual, 2025. Under review."
       },
       {
        "text": "Pat dry with a cloth and apply a sterile bandage.",
@@ -6281,15 +6281,15 @@
        "text": "Quickly enter and carry out those sleeping in your arms before they suffocate",
        "next": "o1",
        "correct": false,
-       "comment": "Carbon monoxide is odorless and quickly renders unconscious, so an unprotected rescuer becomes a victim himself. First, stop the flow of gas and open the windows.",
-       "source": "Appendix No. 2 to Order No. 220n (poisoning)"
+       "comment": "Do not put yourself at risk. From safety, tell 112 about the hazard and the people inside.",
+       "source": "Order 220n, procedure §4, Annex 2 §§1, 9. Under review."
       },
       {
-       "text": "Open the windows, turn off the gas, take people out into the air and call an ambulance",
+       "text": "Stay in a safe area, call 112 and report possible gas poisoning and two casualties",
        "next": "o2",
        "correct": true,
-       "comment": "The first is to stop the flow of gas and provide access to air, then evacuate and call. In this sequence, the rescuer retains his own ability to act.",
-       "source": "Appendix No. 2 to Order No. 220n (poisoning)"
+       "comment": "Do not enter the hazardous area. Request rescue and medical teams. In the outcome shown, rescuers have evacuated both people.",
+       "source": "Order 220n, procedure §4, Annex 2 §§1, 9. Under review."
       }
      ]
     },
@@ -7495,21 +7495,21 @@
        "next": "e1-o2",
        "correct": true,
        "comment": "An emergency warning light, a sign and a vest designate the location and protect everyone who will help. Only after this can you approach the car.",
-       "source": "clause 4 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 1. Teaching interpretation under review."
       },
       {
        "text": "Approach the car and begin examining the driver",
        "next": "e1-o1",
        "correct": false,
        "comment": "While the flow of cars is not limited, help is in danger of being hit: the next car can crash into the victims and into you. First, the designation of the place.",
-       "source": "clause 4 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 1. Teaching interpretation under review."
       },
       {
        "text": "Call an ambulance immediately and wait by your car",
        "next": "e1-o3",
        "correct": false,
        "comment": "A call is needed, but without a designated spot, the next car could crash into it. The flow is not blocked, but you are waiting in the danger zone.",
-       "source": "clause 4 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 1. Teaching interpretation under review."
       }
      ],
      "note": "First the location, then the victims: at speed, a mistake costs lives."
@@ -7559,21 +7559,21 @@
        "next": "e2-o2",
        "correct": true,
        "comment": "Lack of consciousness is an indication to check your breathing and call an ambulance. The driver will wait consciously while the passenger is attended to.",
-       "source": "clause 5 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 3, 9. Teaching interpretation under review."
       },
       {
        "text": "Examine the driver: he is conscious and can speak.",
        "next": "e2-o1",
        "correct": false,
        "comment": "The driver is conscious and talking - he seems heavier, but the silent, unconscious passenger is heavier. The priority determines the state, not the volume of complaints.",
-       "source": "clause 6 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 3, 9. Teaching interpretation under review."
       },
       {
        "text": "Call an ambulance and do not touch anyone until they arrive",
        "next": "e2-o3",
        "correct": false,
        "comment": "Calling does not replace help: if there is no breathing, seconds count. The unconscious passenger remains unchecked until the team arrives.",
-       "source": "clause 5 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 3, 9. Teaching interpretation under review."
       }
      ]
     },
@@ -7615,28 +7615,28 @@
     },
     "e3": {
      "media": "scenarios/media/k01-e3.svg",
-     "caption": "The passenger is breathing but is unconscious. The driver is bleeding from his forearm, the blood is coming out in a stream.",
+     "caption": "The passenger is breathing but is unconscious. The driver is bleeding from his forearm, the blood is coming out in a stream. Another trained officer is present. Divide the tasks.",
      "choices": [
       {
-       "text": "Place the passenger in a stable lateral position, then stop the bleeding",
+       "text": "Assign one officer to control bleeding and the other to maintain the passenger’s airway at the same time",
        "next": "e3-o1",
        "correct": true,
-       "comment": "Without consciousness and still breathing, you need a stable side, otherwise the tongue and vomit will block the path. The bleeding stops immediately after this.",
-       "source": "clause 7 of Order No. 220n"
+       "comment": "Two trained officers can address both threats without waiting.",
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 2, 4.2. Teaching interpretation under review."
       },
       {
        "text": "Begin chest compressions for the passenger",
        "next": "e3-o2",
        "correct": false,
        "comment": "Compressions are indicated only in the absence of breathing. Here breathing is preserved, and compressions take time away from stopping the bleeding.",
-       "source": "clause 8 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 2, 4.2. Teaching interpretation under review."
       },
       {
        "text": "Stop the driver's bleeding first, the passenger will wait",
        "next": "e3-o3",
        "correct": false,
-       "comment": "Until the airway is secured, a passenger can suffocate within minutes. The driver's bleeding does not change this priority.",
-       "source": "clause 5 of Order No. 220n"
+       "comment": "Bleeding control is urgent. The second officer can help the passenger at the same time.",
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 2, 4.2. Teaching interpretation under review."
       }
      ]
     },
@@ -7685,21 +7685,21 @@
        "next": "e4-o1",
        "correct": true,
        "comment": "Wheezing when breathing is a sign of tongue retraction and fluid accumulation. Turning on your side and controlling your breathing solves this problem.",
-       "source": "clause 7 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 3, 4.2, 9. Teaching interpretation under review."
       },
       {
        "text": "Leave on your back and watch your breathing",
        "next": "e4-o2",
        "correct": false,
        "comment": "On the back, the tongue and vomit block the airways, the wheezing intensifies. Observation without changing position is not enough.",
-       "source": "clause 7 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 3, 4.2, 9. Teaching interpretation under review."
       },
       {
        "text": "Give water to moisten throat",
        "next": "e4-o3",
        "correct": false,
        "comment": "When consciousness is depressed, drink enters the respiratory tract and increases suffocation. The wheezing becomes stronger.",
-       "source": "clause 5 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 3, 4.2, 9. Teaching interpretation under review."
       }
      ]
     },
@@ -7745,21 +7745,21 @@
        "next": "e5-o1",
        "correct": true,
        "comment": "The team needs the time and mechanism of the accident, the condition of the victims and all the actions performed. This speeds up help and eliminates repetitions.",
-       "source": "clause 5 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 9. Teaching interpretation under review."
       },
       {
        "text": "Leave silently, the team continues to work",
        "next": "e5-o2",
        "correct": false,
        "comment": "Without transfer, the time of the event and the actions performed are lost, and the team starts from scratch. Information about the sling and lateral position is especially important.",
-       "source": "clause 5 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 9. Teaching interpretation under review."
       },
       {
        "text": "Remove the bandage so doctors can see the wound",
        "next": "e5-o3",
        "correct": false,
        "comment": "The bandage is removed only on the instructions of the doctors: the wound will begin to bleed again, and the work in the previous stages will be lost.",
-       "source": "clause 5 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 9. Teaching interpretation under review."
       }
      ]
     }
@@ -7826,21 +7826,21 @@
        "next": "e1-o1",
        "correct": true,
        "comment": "The guideline is breathing: throw back your head, check if the person is breathing. The check takes no more than ten seconds.",
-       "source": "clause 6 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 3. Teaching interpretation under review."
       },
       {
        "text": "Start compression immediately without wasting a second checking",
        "next": "e1-o2",
        "correct": false,
        "comment": "Without checking breathing, compressions may be unnecessary: ​​if breathing is maintained, they are dangerous. In addition, time is wasted and the necessary action is missed.",
-       "source": "clause 6 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 3. Teaching interpretation under review."
       },
       {
        "text": "Give water and help sit down",
        "next": "e1-o3",
        "correct": false,
        "comment": "An unconscious person cannot swallow: water will enter the respiratory tract. Breathing was not checked and resuscitation was not started.",
-       "source": "clause 6 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 3. Teaching interpretation under review."
       }
      ],
      "note": "The first ten seconds decide more than the next ten minutes."
@@ -7890,21 +7890,21 @@
        "next": "e2-o1",
        "correct": true,
        "comment": "The call and the device are the tasks of the assistants: the rescuer does not interrupt the compression. Each assistant receives a specific assignment.",
-       "source": "clause 8 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 4.1. Teaching interpretation under review."
       },
       {
        "text": "Call an ambulance yourself, then start compressions",
        "next": "e2-o2",
        "correct": false,
        "comment": "A conversation with the dispatcher takes minutes during which no one does compressions. The call is assigned to a specific person, and hands are busy with resuscitation.",
-       "source": "clause 8 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 4.1. Teaching interpretation under review."
       },
       {
        "text": "Look for a pulse in the neck",
        "next": "e2-o3",
        "correct": false,
        "comment": "It is difficult to check the pulse without preparation, and the absence of breathing already means resuscitation. Finding a pulse takes time away from compressions.",
-       "source": "clause 6 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 4.1. Teaching interpretation under review."
       }
      ]
     },
@@ -7953,21 +7953,21 @@
        "next": "e3-o1",
        "correct": true,
        "comment": "The AED is guided by voice: the electrodes are glued according to the diagram, the compression is not interrupted. They stop only to analyze the rhythm and discharge.",
-       "source": "Appendix No. 2 to Order No. 220n (resuscitation)"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 4.1. Teaching interpretation under review."
       },
       {
        "text": "Stop compression and understand the device",
        "next": "e3-o2",
        "correct": false,
        "comment": "Each stop of compression reduces the chances. They disassemble the device in parallel, continuing to work with their hands.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 4.1. Teaching interpretation under review."
       },
       {
        "text": "Stick the electrodes, do not turn on the device",
        "next": "e3-o3",
        "correct": false,
        "comment": "Without switching on, the device will not analyze the rhythm and will not give a shock, and the compressions will stop in vain. The AED remains a useless piece of plastic.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 4.1. Teaching interpretation under review."
       }
      ]
     },
@@ -8013,21 +8013,21 @@
        "next": "e4-o1",
        "correct": true,
        "comment": "Until the brigade receives the victim, assistance does not stop. Compressions continue until the medical team.",
-       "source": "clause 5 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 4.1, 9. Teaching interpretation under review."
       },
       {
        "text": "Stop and step aside",
        "next": "e4-o2",
        "correct": false,
        "comment": "Stopping compressions before transfer stops blood flow and reduces the chances. Doctors need time to prepare and connect.",
-       "source": "clause 5 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 4.1, 9. Teaching interpretation under review."
       },
       {
        "text": "Remove the electrodes so as not to interfere with doctors",
        "next": "e4-o3",
        "correct": false,
        "comment": "Only doctors remove the electrodes: the device may be needed again. Removal interrupts the AED's readiness to shock.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 4.1, 9. Teaching interpretation under review."
       }
      ]
     }
@@ -8089,25 +8089,25 @@
      "caption": "The woman knocked over the pan and splashed boiling water on her forearm. The skin is red and the pain is severe.",
      "choices": [
       {
-       "text": "Cool with cool water for fifteen to twenty minutes.",
+       "text": "Cool the burn with room-temperature water for at least 20 minutes",
        "next": "e1-o1",
        "correct": true,
-       "comment": "Cooling with cool water in the first minutes reduces the depth of the burn and pain. Fifteen to twenty minutes is enough.",
-       "source": "Appendix No. 2 to Order No. 220n (burns)"
+       "comment": "For a scald, start cooling immediately. Leave blisters intact. The duration comes from the teaching manual.",
+       "source": "Order 220n, Annex 2 to the procedure, item 6.3. Ministry manual, 2025. Under review."
       },
       {
        "text": "Oil and bandage",
        "next": "e1-o2",
        "correct": false,
        "comment": "The oil retains heat in the tissues and the burn deepens. The greasy film also interferes with further processing.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 6.3. Teaching interpretation under review."
       },
       {
        "text": "Puncture the blisters and treat with alcohol",
        "next": "e1-o3",
        "correct": false,
        "comment": "Opening the blisters opens the way for infection, and alcohol damages the tissue further. The burn becomes deeper and more painful.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 6.3. Teaching interpretation under review."
       }
      ]
     },
@@ -8156,21 +8156,21 @@
        "next": "e2-o1",
        "correct": true,
        "comment": "Do not open the bubbles, do not remove the stuck tissue: apply a clean, dry cloth. Clothes are left where they are.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 6.5. Teaching interpretation under review."
       },
       {
        "text": "Remove the adhered tissue and wash the wound with soap",
        "next": "e2-o2",
        "correct": false,
        "comment": "Tearing off the tissue along with the skin deepens the burn and opens the wound. Washing with soap irritates damaged skin.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 6.5. Teaching interpretation under review."
       },
       {
        "text": "Bandage tightly so that there is pressure",
        "next": "e2-o3",
        "correct": false,
        "comment": "Firm pressure on the burn increases pain and damages the blisters. The bandage should be loose and dry.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 6.5. Teaching interpretation under review."
       }
      ]
     },
@@ -8216,21 +8216,21 @@
        "next": "e3-o1",
        "correct": true,
        "comment": "A burn with blisters and severe pain requires examination by a doctor and proper dressing. The brigade is called without expecting anything worse.",
-       "source": "clause 5 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 9. Teaching interpretation under review."
       },
       {
        "text": "Give painkillers from the first aid kit and leave them at home",
        "next": "e3-o2",
        "correct": false,
        "comment": "Medicines are not included in first aid, and a burn with blisters requires evaluation. Pain relief can mask increasing pain and worsening.",
-       "source": "Art. 31 FZ-323"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 9. Teaching interpretation under review."
       },
       {
        "text": "Remove the bandage to allow the burn to breathe",
        "next": "e3-o3",
        "correct": false,
        "comment": "An open burn becomes infected and loses heat. The bandage should remain in place until the team arrives.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 9. Teaching interpretation under review."
       }
      ]
     }
@@ -8297,21 +8297,21 @@
        "next": "e1-o1",
        "correct": true,
        "comment": "If the blockage is complete, they begin with five blows between the shoulder blades, tilting the person forward. This is how the object is pushed out by the air flow.",
-       "source": "Appendix No. 2 to Order No. 220n (suffocation)"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 1. Teaching interpretation under review."
       },
       {
        "text": "Give water to push the piece through",
        "next": "e1-o2",
        "correct": false,
        "comment": "When the blockage is complete, the water does not pass through, but fills the mouth and increases suffocation. Time passes, the object remains in place.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 1. Teaching interpretation under review."
       },
       {
        "text": "Pat him on the back while he sits up straight",
        "next": "e1-o3",
        "correct": false,
        "comment": "Without leaning forward, the strikes push the object deeper. The position of the body is incorrect, although the direction of the blows is chosen correctly.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 1. Teaching interpretation under review."
       }
      ],
      "note": "Silence and clutching at the throat are a classic sign of complete blockage."
@@ -8357,25 +8357,25 @@
      "caption": "Five blows were delivered, the object did not come out. The man turns blue and cannot breathe.",
      "choices": [
       {
-       "text": "Perform abdominal thrusts until the object comes out",
+       "text": "Give up to five abdominal thrusts, checking after each one",
        "next": "e2-o1",
        "correct": true,
-       "comment": "Blows to the back are alternated with pushes to the stomach until the object comes out. The thrusts create pressure that pushes the piece out.",
-       "source": "Appendix 2 to order No. 220n"
+       "comment": "For a conscious adult with persistent complete obstruction, alternate up to five back blows with up to five abdominal thrusts. Reassess if consciousness is lost.",
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 1. Teaching interpretation under review. Ministry manual, 2025, fig. 50."
       },
       {
        "text": "Continue hitting the back until it comes out",
        "next": "e2-o2",
        "correct": false,
        "comment": "Some blows are less effective: with complete blockage, pushes to the stomach are needed. Choking continues without changing the dose.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 1. Teaching interpretation under review. Ministry manual, 2025, fig. 50."
       },
       {
        "text": "Blindly reach an object with your fingers",
        "next": "e2-o3",
        "correct": false,
        "comment": "Blind searching with your fingers pushes the object deeper and injures the throat. Visible movement of the object does not help breathing.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 1. Teaching interpretation under review. Ministry manual, 2025, fig. 50."
       }
      ]
     },
@@ -8424,21 +8424,21 @@
        "next": "e3-o1",
        "correct": true,
        "comment": "In case of loss of consciousness, they proceed to resuscitation: compressions can squeeze out the object and restore blood circulation.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 3, 4.1. Teaching interpretation under review."
       },
       {
        "text": "Continue abdominal thrusts while standing",
        "next": "e3-o2",
        "correct": false,
        "comment": "An unconscious person does not stand or cough; pushing is ineffective. Breathing was never restored.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 3, 4.1. Teaching interpretation under review."
       },
       {
        "text": "Check to see if the object is visible in the mouth",
        "next": "e3-o3",
        "correct": false,
        "comment": "Examination of the mouth without compressions does not restore breathing and takes time. Without resuscitation, the condition worsens.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 3, 4.1. Teaching interpretation under review."
       }
      ]
     },
@@ -8484,21 +8484,21 @@
        "next": "e4-o1",
        "correct": true,
        "comment": "After breathing is restored, a stable lateral position and examination are needed: complications are possible. The brigade is called.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 4.2, 9. Teaching interpretation under review."
       },
       {
        "text": "Give water and send you home",
        "next": "e4-o2",
        "correct": false,
        "comment": "Drinking immediately after choking is dangerous, and an examination is necessary even if you feel well. The person leaves without monitoring his condition.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 4.2, 9. Teaching interpretation under review."
       },
       {
        "text": "Sit down and watch from the side",
        "next": "e4-o3",
        "correct": false,
        "comment": "After an episode of choking, re-occlusion and swelling of the throat may occur. Observation from the outside does not ensure airway patency.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 4.2, 9. Teaching interpretation under review."
       }
      ]
     }
@@ -8561,25 +8561,25 @@
      "caption": "The apartment has a gas water heater. Two of them are sleeping and do not wake up when there is a knock; you can smell smoke in the entrance.",
      "choices": [
       {
-       "text": "Open the windows, turn off the gas, get people out into the air",
+       "text": "Stay in a safe area, call 112 and report possible gas poisoning and two casualties",
        "next": "e1-o1",
        "correct": true,
-       "comment": "First, they stop the flow of gas, open the windows, and only then take people out into the air. It is safe for the rescuer.",
-       "source": "clause 4 of Order No. 220n"
+       "comment": "Do not enter the hazardous area. Request rescue and medical teams. In the outcome shown, rescuers have evacuated both people.",
+       "source": "Order 220n, procedure §4, Annex 2 §§1, 9. Under review."
       },
       {
        "text": "Enter and carry people out in your arms",
        "next": "e1-o2",
        "correct": false,
-       "comment": "Without protection, the rescuer loses consciousness within minutes and becomes the second casualty. You cannot remove it from a gas-contaminated room without protection.",
-       "source": "clause 4 of Order No. 220n"
+       "comment": "Do not put yourself at risk. From safety, tell 112 about the hazard and the people inside.",
+       "source": "Order 220n, procedure §4, Annex 2 §§1, 9. Under review."
       },
       {
        "text": "Call only the gas service",
        "next": "e1-o3",
        "correct": false,
-       "comment": "People need an ambulance: gas poisoning quickly leads to loss of consciousness. Gas service alone will not replace medical care.",
-       "source": "clause 5 of Order No. 220n"
+       "comment": "Do not put yourself at risk. From safety, tell 112 about the hazard and the people inside.",
+       "source": "Order 220n, procedure §4, Annex 2 §§1, 9. Under review."
       }
      ]
     },
@@ -8621,28 +8621,28 @@
     },
     "e2": {
      "media": "scenarios/media/k05-e2.svg",
-     "caption": "One person comes to his senses in the air. The second one is unconscious, breathing, lips pink.",
+     "caption": "Rescuers evacuated both people. An ambulance has been called. One is recovering, the other is unresponsive but breathing normally.",
      "choices": [
       {
-       "text": "Call an ambulance and place him in a stable lateral position",
+       "text": "Confirm the ambulance call, place the second person in the recovery position and monitor breathing",
        "next": "e2-o1",
        "correct": true,
        "comment": "Without consciousness and with preserved breathing, you need a stable side: the tongue and vomit will not block the path. An ambulance is called.",
-       "source": "clause 7 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 4.2, 9. Teaching interpretation under review."
       },
       {
        "text": "Leave him on his back and watch",
        "next": "e2-o2",
        "correct": false,
        "comment": "On the back, the airways are blocked by the tongue and vomit. Breathing becomes difficult.",
-       "source": "clause 7 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 4.2, 9. Teaching interpretation under review."
       },
       {
        "text": "Start compression",
        "next": "e2-o3",
        "correct": false,
        "comment": "Compressions are indicated in the absence of breathing. Here breathing is preserved, and compressions instead of a lateral position are dangerous.",
-       "source": "clause 8 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 4.2, 9. Teaching interpretation under review."
       }
      ]
     },
@@ -8691,21 +8691,21 @@
        "next": "e3-o1",
        "correct": true,
        "comment": "Medicines are not included in first aid, and gas poisoning requires examination and oxygen. The tablet does not remove gas from the blood.",
-       "source": "Art. 31 FZ-323"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 9. Teaching interpretation under review."
       },
       {
        "text": "Give painkillers from the first aid kit",
        "next": "e3-o2",
        "correct": false,
        "comment": "The tablet does not remove gas from the blood and may hide the deterioration. The question of medications is decided by the doctor.",
-       "source": "Art. 31 FZ-323"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 9. Teaching interpretation under review."
       },
       {
        "text": "Give strong coffee to perk you up",
        "next": "e3-o3",
        "correct": false,
        "comment": "Caffeine does not replace oxygen and increases stress on the heart. Headache and nausea remain without medical evaluation.",
-       "source": "Art. 31 FZ-323"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 9. Teaching interpretation under review."
       }
      ]
     },
@@ -8751,21 +8751,21 @@
        "next": "e4-o1",
        "correct": true,
        "comment": "The time of exposure to the gas and the actions performed are important for treatment. The team gets the full picture.",
-       "source": "clause 5 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 9. Teaching interpretation under review."
       },
       {
        "text": "Leave silently, the work of the team continues",
        "next": "e4-o2",
        "correct": false,
        "comment": "Without exposure time and actions performed, it is more difficult for physicians to assess severity. Key information is lost.",
-       "source": "clause 5 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 9. Teaching interpretation under review."
       },
       {
        "text": "Escort people to the apartment to get documents",
        "next": "e4-o3",
        "correct": false,
        "comment": "Returning to a contaminated room without protection is unacceptable. Repeated loss of consciousness and new poisoning are possible.",
-       "source": "clause 4 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 9. Teaching interpretation under review."
       }
      ]
     }
@@ -8833,21 +8833,21 @@
        "next": "e1-o1",
        "correct": true,
        "comment": "Protecting your hands takes seconds and does not interfere with stopping bleeding. Gloves or a clean bag reduce the risk of infection for the rescuer.",
-       "source": "clause 4 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 1, 2. Teaching interpretation under review."
       },
       {
        "text": "Press on the wound with your bare hands",
        "next": "e1-o2",
        "correct": false,
        "comment": "Contact with blood is a risk of infection for the rescuer. Any clean, waterproof material will do, and pressure can be applied through it.",
-       "source": "clause 4 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 1, 2. Teaching interpretation under review."
       },
       {
        "text": "Wait for the ambulance and do not approach",
        "next": "e1-o3",
        "correct": false,
        "comment": "Blood loss is happening now: until the brigade arrives, help is provided by whoever is nearby. Waiting without pressure makes the condition worse.",
-       "source": "clause 5 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 1, 2. Teaching interpretation under review."
       }
      ],
      "note": "Before the team arrives, if there is severe bleeding, more than a liter can leak out."
@@ -8897,21 +8897,21 @@
        "next": "e2-o1",
        "correct": true,
        "comment": "The bandage is not removed: layers of fabric are added on top and the pressure continues. This preserves the clot, which already closes the vessel.",
-       "source": "Appendix No. 2 to order No. 220n (bleeding)"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 2. Teaching interpretation under review."
       },
       {
        "text": "Remove the bandage and wash the wound",
        "next": "e2-o2",
        "correct": false,
        "comment": "Removing the bandage breaks the clot and resumes bleeding. The wound is washed in the hospital.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 2. Teaching interpretation under review."
       },
       {
        "text": "Loosen bandage to check",
        "next": "e2-o3",
        "correct": false,
        "comment": "Loosening the bandage relieves the pressure and the bleeding returns. You can't check that way.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 2. Teaching interpretation under review."
       }
      ]
     },
@@ -8960,21 +8960,21 @@
        "next": "e3-o1",
        "correct": true,
        "comment": "If pressure does not stop the bleeding, a tourniquet above the wound is indicated. The application time is immediately written in a visible place.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 2. Teaching interpretation under review."
       },
       {
        "text": "Add more layers of fabric",
        "next": "e3-o2",
        "correct": false,
        "comment": "More layers of tissue will not stop the ongoing bleeding of such force. Blood loss occurs, consciousness fades.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 2. Teaching interpretation under review."
       },
       {
        "text": "Apply ice and elevate your leg",
        "next": "e3-o3",
        "correct": false,
        "comment": "Cold does not stop heavy bleeding and takes time. The raised leg does not block the vessel.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 2. Teaching interpretation under review."
       }
      ]
     },
@@ -9023,21 +9023,21 @@
        "next": "e4-o1",
        "correct": true,
        "comment": "Elevating your feet and staying warm reduces the risk of shock. They are not allowed to drink: surgery is possible, and observation allows us to notice deterioration.",
-       "source": "clause 7 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 6.4, 8, 9. Teaching interpretation under review."
       },
       {
        "text": "Sit down so you can breathe easier",
        "next": "e4-o2",
        "correct": false,
        "comment": "A sitting position impairs blood flow to the head during blood loss. The man loses consciousness.",
-       "source": "clause 7 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 6.4, 8, 9. Teaching interpretation under review."
       },
       {
        "text": "Give water and painkillers",
        "next": "e4-o3",
        "correct": false,
        "comment": "Drinking and taking medications during a possible operation are dangerous, and the pill will hide the deterioration. Pain management is the task of doctors.",
-       "source": "Art. 31 FZ-323"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 6.4, 8, 9. Teaching interpretation under review."
       }
      ]
     },
@@ -9083,21 +9083,21 @@
        "next": "e5-o1",
        "correct": true,
        "comment": "The timing of tourniquet application is key information for the team. The condition of the victim and the actions performed are conveyed upon meeting.",
-       "source": "clause 5 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 9. Teaching interpretation under review."
       },
       {
        "text": "Remove the tourniquet so doctors can assess the wound.",
        "next": "e5-o2",
        "correct": false,
        "comment": "Only medical professionals remove the tourniquet: bleeding will resume. The risk of new blood loss without compensation.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 9. Teaching interpretation under review."
       },
       {
        "text": "Leave without waiting for the brigade",
        "next": "e5-o3",
        "correct": false,
        "comment": "Before the victim is transferred, assistance is not stopped, and tourniquet time is wasted. The team does not know how much the tourniquet already costs.",
-       "source": "clause 5 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 9. Teaching interpretation under review."
       }
      ]
     }
@@ -9163,21 +9163,21 @@
        "next": "e1-o1",
        "correct": true,
        "comment": "Gradual warming and dry clothing are the mainstay of relief from hypothermia. The person stops losing heat.",
-       "source": "Appendix No. 2 to Order No. 220n (hypothermia)"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 6.4. Teaching interpretation under review."
       },
       {
        "text": "Grind with snow and give alcohol",
        "next": "e1-o2",
        "correct": false,
        "comment": "Snow cools the skin, alcohol dilates blood vessels and accelerates heat loss. Heat loss continues, the person freezes faster.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 6.4. Teaching interpretation under review."
       },
       {
        "text": "Give hot tea right in the cold",
        "next": "e1-o3",
        "correct": false,
        "comment": "A warm drink in the cold will not warm the body, and the person continues to lose heat. You need to take him somewhere warm, and not drink him outside.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 6.4. Teaching interpretation under review."
       }
      ]
     },
@@ -9226,21 +9226,21 @@
        "next": "e2-o1",
        "correct": true,
        "comment": "Warming continues gradually, but severe hypothermia requires medical examination. An ambulance is called without waiting for the situation to worsen.",
-       "source": "clause 5 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 6.4, 9. Teaching interpretation under review."
       },
       {
        "text": "Place in a hot bath",
        "next": "e2-o2",
        "correct": false,
        "comment": "Sudden heating is dangerous for blood vessels and the heart. Warming must be gradual, otherwise it will put stress on the heart.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 6.4, 9. Teaching interpretation under review."
       },
       {
        "text": "Rub your limbs vigorously",
        "next": "e2-o3",
        "correct": false,
        "comment": "Rubbing damages frozen tissue and can cause heart rhythm disturbances. Fingers and tissues suffer more.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 6.4, 9. Teaching interpretation under review."
       }
      ]
     },
@@ -9286,21 +9286,21 @@
        "next": "e3-o1",
        "correct": true,
        "comment": "Stopping shivering and drowsiness are signs of severe hypothermia. They control their breathing, don’t leave them alone, and hurry up the team.",
-       "source": "clause 6 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 3, 9. Teaching interpretation under review."
       },
       {
        "text": "Let me sleep while the ambulance is on its way",
        "next": "e3-o2",
        "correct": false,
        "comment": "In case of severe hypothermia, sleep is dangerous: you may not notice that your breathing has stopped. The person is left without control.",
-       "source": "clause 6 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 3, 9. Teaching interpretation under review."
       },
       {
        "text": "Grind and make it move",
        "next": "e3-o3",
        "correct": false,
        "comment": "Movement and rubbing during deep hypothermia increase the risk of arrhythmia. Rhythm disturbances aggravate the condition.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 3, 9. Teaching interpretation under review."
       }
      ]
     }
@@ -9367,21 +9367,21 @@
        "next": "e1-o1",
        "correct": true,
        "comment": "If a spinal injury is suspected, the victim is not moved. They fix the head in place and call an ambulance.",
-       "source": "Appendix No. 2 to Order No. 220n (injuries)"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 1, 6.6, 9. Teaching interpretation under review."
       },
       {
        "text": "Help you get up and walk to the trailer",
        "next": "e1-o2",
        "correct": false,
        "comment": "Verticalization in case of spinal injury is dangerous due to irreversible damage to the spinal cord. My legs stop obeying me forever.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 1, 6.6, 9. Teaching interpretation under review."
       },
       {
        "text": "Lay on your side for easier breathing",
        "next": "e1-o3",
        "correct": false,
        "comment": "Rotating the body without fixing the spine is dangerous due to the displacement of the vertebrae. Even the position on the side is changed only with fixation.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 1, 6.6, 9. Teaching interpretation under review."
       }
      ],
      "note": "Back pain and weakness in the legs are a sign of spinal damage."
@@ -9431,21 +9431,21 @@
        "next": "e2-o1",
        "correct": true,
        "comment": "If there is possible internal damage, you should not drink: surgery may be necessary. Covers and controls breathing and consciousness.",
-       "source": "clause 7 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 9. Teaching interpretation under review."
       },
       {
        "text": "Give me water, he asks",
        "next": "e2-o2",
        "correct": false,
        "comment": "Drinking during an injury is dangerous: surgery and vomiting are possible. Choking adds to the underlying injury.",
-       "source": "Art. 31 FZ-323"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 9. Teaching interpretation under review."
       },
       {
        "text": "Plant and drink tea",
        "next": "e2-o3",
        "correct": false,
        "comment": "A sitting position with a spinal injury is unacceptable. The position has changed and the risk of spinal cord injury has increased.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 9. Teaching interpretation under review."
       }
      ]
     },
@@ -9494,21 +9494,21 @@
        "next": "e3-o1",
        "correct": true,
        "comment": "The task is to maintain the position of the body until the team arrives. They explain why you can’t move and don’t let you get up.",
-       "source": "clause 7 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 6.6, 9. Teaching interpretation under review."
       },
       {
        "text": "Help me sit up so I don’t suffocate",
        "next": "e3-o2",
        "correct": false,
        "comment": "Flexion of the spine during injury is dangerous due to the displacement of the vertebrae. Trying to sit down damages the vertebrae.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 6.6, 9. Teaching interpretation under review."
       },
       {
        "text": "Give painkillers from the first aid kit",
        "next": "e3-o3",
        "correct": false,
        "comment": "Medicines are not included in first aid and hide changes in the condition. Changes in consciousness and breathing remain unnoticed.",
-       "source": "Art. 31 FZ-323"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 6.6, 9. Teaching interpretation under review."
       }
      ]
     },
@@ -9554,21 +9554,21 @@
        "next": "e4-o1",
        "correct": true,
        "comment": "The mechanism and height of the fall determine the brigade's tactics. Completed actions are communicated upon meeting.",
-       "source": "clause 5 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 9. Teaching interpretation under review."
       },
       {
        "text": "Help lift the victim onto a stretcher by the hands",
        "next": "e4-o2",
        "correct": false,
        "comment": "Lifting without fixing the spine is dangerous even on a stretcher. Displacement of the vertebrae may become irreversible.",
-       "source": "Appendix 2 to order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 9. Teaching interpretation under review."
       },
       {
        "text": "Take off his clothes to examine his back",
        "next": "e4-o3",
        "correct": false,
        "comment": "Undressing moves the body and is not part of first aid. When examining the back, the position is disrupted.",
-       "source": "clause 5 of Order No. 220n"
+       "source": "For review · Order 220n, Annex 2 to the procedure, item 9. Teaching interpretation under review."
       }
      ]
     }

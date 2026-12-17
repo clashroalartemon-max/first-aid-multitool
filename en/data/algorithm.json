@@ -329,7 +329,7 @@
     {
       "node": "2-stop",
       "title": "Bleeding control",
-      "text": "Apply direct pressure to the wound; if ineffective — a pressure bandage; if ineffective and the limb is injured — a tourniquet.",
+      "text": "Match the bleeding control method to the injury. Item 2 lists direct pressure, pressure dressing and tourniquet with conditions for their use.",
       "question": "Has the bleeding stopped?",
       "answers": [
         {
@@ -338,8 +338,8 @@
         },
         {
           "label": "No, the bleeding continues",
-          "next": "3",
-          "note": "Keep trying: a second pressure bandage, a tourniquet on the limb above the wound, application time written with a marker on the skin."
+          "next": "2-stop",
+          "note": "Bleeding continues. Call for help and reassess measures under item 2. This training transition awaits instructor review."
         }
       ]
     },
@@ -367,16 +367,20 @@
       "node": "4.1",
       "title": "Step 4.1. Resuscitation",
       "text": "Assign someone to call an ambulance, start CPR 30:2, use the AED if available. Compressions 5–6 cm, 100–120 per minute.",
-      "question": "Have any signs of life appeared in the affected person?",
+      "question": "What has changed during CPR?",
       "answers": [
         {
           "label": "Yes, signs of life have appeared (breathing, movement)",
           "next": "4.2"
         },
         {
-          "label": "No, resuscitation is continued by the ambulance team / signs of life have not appeared",
-          "next": "9",
-          "note": "Continue resuscitation until the team arrives or until it becomes physically impossible to continue. Do not leave the affected person."
+          "label": "The ambulance team has taken over resuscitation",
+          "next": "9"
+        },
+        {
+          "label": "No signs of life, no handover yet",
+          "next": "4.1",
+          "note": "Absence of signs of life alone is not a reason to stop CPR. Continue the exercise under item 4.1."
         }
       ]
     },

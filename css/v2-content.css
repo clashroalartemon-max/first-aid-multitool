@@ -188,3 +188,11 @@ html[data-theme="dark"] .article p{color:#c9d4ea}
   box-shadow:var(--v2-shadow-lg);
   border:1px solid var(--v2-line);
 }
+.study-links {display:flex;flex-wrap:wrap;gap:.3rem .9rem;margin-top:.7rem}
+.study-links a {display:inline-flex;align-items:center;min-height:44px;color:#075d61;font-weight:650;text-decoration:underline;text-underline-offset:.2em}
+html[data-theme=dark] .study-links a {color:#81e7dc}
+.study-links a:focus-visible {outline:3px solid currentColor;outline-offset:2px}
+@media print {
+  .study-links,.search-filters {display:none}
+  .search-hit-block {break-inside:avoid}
+}

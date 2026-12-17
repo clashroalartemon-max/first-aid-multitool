@@ -93,11 +93,23 @@ const pageTimings = [];
     await visit("teachers.html", 1365, 900);
     await page.screenshot({ path: path.join(output, "teacher-desktop-before.png"), fullPage: true });
 
+    await page.evaluate(() => {
+      localStorage.setItem("pp-classroom-consent","1");
+      localStorage.setItem("pp-classroom-v1","{broken");
+    });
+    await page.reload({waitUntil:"networkidle"});
+    assert.equal(await page.locator("#pc-demo-load").isDisabled(),true);
+    const recovery = page.waitForEvent("download");
+    await page.locator("#pc-recover").click();
+    assert.equal(fs.readFileSync(await (await recovery).path(),"utf8"),"{broken");
+    assert.equal(await page.evaluate(() => localStorage.getItem("pp-classroom-v1")),"{broken");
     await page.evaluate(() => { localStorage.removeItem("pp-classroom-v1"); localStorage.removeItem("pp-classroom-consent"); });
     await page.reload({ waitUntil: "networkidle" });
-    page.once("dialog", dialog => dialog.accept());
     await page.locator("#pc-demo-load").click();
     await page.waitForTimeout(250);
+    page.once("dialog", dialog => dialog.dismiss());
+    await page.locator("#pc-consent").click();
+    assert.equal(await page.locator("#pc-consent").isChecked(), true);
     const demoDebug = await page.evaluate(() => ({
       status: document.querySelector("#pc-status")?.innerText || "",
       roster: document.querySelector("#pc-roster")?.innerText || "",
@@ -307,6 +319,19 @@ const pageTimings = [];
     await page.locator("#tab-steps").click();
     await page.locator("#step-card").waitFor();
     assert.ok((await page.locator("#step-card").innerText()).trim().length > 10, "пошаговый алгоритм должен отображать содержимое");
+    const step = index => page.locator('#step-card [data-ans="' + index + '"]').click();
+    await step(0);
+    await step(0);
+    await step(1);
+    assert.match(await page.locator("#step-card .step-note").innerText(),/Кровотечение продолжается/);
+    await step(0);
+    await step(1);
+    await step(2);
+    assert.match(await page.locator("#step-card .step-note").innerText(),/СЛР/);
+    assert.equal(await page.locator("#step-card [data-ans]").count(),3);
+    await step(1);
+    await step(0);
+    assert.equal(await page.locator("#step-card .step-done").count(),1);
     await page.locator("#tab-scheme").click();
     await page.locator('#flow [data-node="1"]').click();
     await page.locator("#node-panel:not([hidden])").waitFor();
@@ -340,6 +365,52 @@ const pageTimings = [];
     assert.ok(scenarioFeedback || scenarioCaptionAfter !== scenarioCaptionBefore
       || JSON.stringify(scenarioChoicesAfter) !== JSON.stringify(scenarioChoicesBefore),
       "выбор в ситуации должен переводить на следующий этап или показывать обратную связь");
+
+    // Every guided route must preserve the first error after remediation.
+    const chains = JSON.parse(fs.readFileSync("scenarios/bank.json","utf8")).items.filter(x => x.steps);
+    assert.equal(chains.length, 8);
+    const responseTimes = [];
+    for (const chain of chains) {
+      await visit("scenarios.html?case=" + chain.id, 390, 844);
+      for (const [i, id] of chain.steps.entries()) {
+        const choices = chain.scenes[id].choices;
+        const right = choices.findIndex(c => c.correct);
+        const first = i === 0 ? choices.findIndex(c => !c.correct) : right;
+        const button = page.locator('[data-choice="' + first + '"]');
+        await button.waitFor();
+        responseTimes.push(await button.evaluate(el => {
+          const start = performance.now();
+          el.click();
+          return performance.now() - start;
+        }));
+        if (i === 0) await page.locator('[data-correct-step="' + right + '"]').click();
+        if (i + 1 < chain.steps.length) await page.locator("#scn-next").click();
+      }
+      assert.ok((await page.locator(".pp-quality").innerText()).includes(Math.round(100*(chain.steps.length-1)/chain.steps.length) + "%"));
+    }
+    console.log("Decision handler ms (synthetic click, excludes paint)", JSON.stringify(responseTimes));
+    await page.evaluate(() => {
+      sessionStorage.setItem("pp-learner-code-v1","T01");
+      sessionStorage.setItem("pp-learner-assignment-v1",JSON.stringify({
+        kind:"pp-learner-assignment",version:1,assignmentId:"check",title:"Контроль",
+        mode:"exam",scenarioIds:["s001","s003","k01"]
+      }));
+    });
+    await visit("scenarios.html?learnerAssignment=1", 390, 844);
+    for (const count of [3,4,3]) {
+      assert.equal(await page.locator("[data-choice]").count(), count);
+      assert.equal(await page.locator("#scn-note:visible").count(),0);
+      await page.locator("[data-choice]").first().click();
+      assert.equal(await page.locator(".scn-review,.verdict,.scn-summary,[data-next],.pp-quality").count(),0);
+      if (await page.locator("#scn-next").count()) {
+        for (let i=1;i<5;i++) {
+          await page.locator("#scn-next").click();
+          await page.locator("[data-choice]").first().click();
+        }
+      }
+      await page.locator("#scn-mission-next").click();
+    }
+    assert.equal(await page.locator(".mission-review").count(),3);
 
     await visit("tools.html", 1365, 900);
     await page.locator("#tq-start").click();
