@@ -60,7 +60,7 @@
         type: "term", group: "Терминология",
         title: item.term, description: item.definition || "",
         searchText: (item.aliases || []).join(" ") + " " + (item.source || ""),
-        source: item.source || "", href: "glossary.html#" + encodeURIComponent(item.id)
+        source: item.source || "", href: "glossary.html#g-" + encodeURIComponent(item.id)
       });
     });
     var topicCounts = {};
