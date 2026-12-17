@@ -96,6 +96,8 @@ jobs:
         run: node tests/test-localization.js
       - name: Test teacher page regressions
         run: node tests/test-teacher-page.js
+      - name: Test teacher question bank and safe assignment packs
+        run: node tests/test-question-bank.js
       - name: Test lesson builder
         run: node tests/test-lesson-builder.js
       - name: Test teacher incident builder
