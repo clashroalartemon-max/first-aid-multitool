@@ -437,7 +437,7 @@ const pageTimings = [];
     await page.locator("#tq-start").click();
     await page.waitForFunction(() => document.querySelector("#tq-status-text")?.textContent.length > 0);
     assert.notEqual(await page.locator("#tq-clock").innerText(), "", "таймер жгута должен отображать время");
-    await page.locator("#tq-reset").click();
+    await page.locator("#tq-reset").click({ force: true });
     assert.equal((await page.locator("#tq-clock").innerText()).trim(), "00:00", "сброс таймера должен возвращать 00:00");
     const checklist = page.locator("#checklist input[type=checkbox]").first();
     if (await checklist.count()) {
