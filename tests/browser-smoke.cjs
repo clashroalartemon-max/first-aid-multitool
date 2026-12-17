@@ -416,6 +416,9 @@ const pageTimings = [];
       assert.ok((await page.locator(".pp-quality").innerText()).includes(Math.round(100*(chain.steps.length-1)/chain.steps.length) + "%"));
     }
     console.log("Decision handler ms (synthetic click, excludes paint)", JSON.stringify(responseTimes));
+    await visit("scenarios.html?topic=bleed&level=2", 390, 844);
+    assert.ok(await page.locator('.chip[data-lvl="2"].is-on').count(), "рекомендованный уровень сложности должен применяться к списку ситуаций");
+    assert.ok(await page.locator('.chip[data-topic="bleed"].is-on').count(), "персональный маршрут должен сохранять фильтр слабой темы");
     await page.evaluate(() => {
       sessionStorage.setItem("pp-learner-code-v1","T01");
       sessionStorage.setItem("pp-learner-assignment-v1",JSON.stringify({
