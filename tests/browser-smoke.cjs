@@ -339,8 +339,10 @@ const pageTimings = [];
 
     await visit("tests.html", 1365, 900);
     await page.locator('#test-list [data-test]').first().waitFor();
+    const quizSourceBefore = await page.evaluate(async () => JSON.stringify(await PP.loadJson("tests/test-01-obiazannosti.json")));
     await page.locator('#test-list [data-test]').first().click();
     await page.locator("#q-next").waitFor();
+    assert.equal(await page.evaluate(async () => JSON.stringify(await PP.loadJson("tests/test-01-obiazannosti.json"))), quizSourceBefore, "starting a quiz must not mutate cached source data");
     assert.ok((await page.locator(".q-text").innerText()).length > 10, "тест должен загружать первый вопрос");
     await page.locator(".q-opt input").first().check();
     await page.locator("#q-next").click();
@@ -351,6 +353,11 @@ const pageTimings = [];
     assert.ok((await page.locator(".q-text").innerText()).length > 10, "тест должен переходить к следующему вопрос");
 
     await visit("scenarios.html", 1365, 900);
+    await page.locator("#scn-q").fill("zz-no-matching-case-987654");
+    await page.waitForFunction(() => Array.from(document.querySelectorAll("[data-mission], [data-incident], [data-random]")).every(button => button.disabled) && document.querySelectorAll("[data-mission]").length > 0);
+    assert.equal(await page.locator("#pane-player").isVisible(), false);
+    await page.locator("#scn-q").fill("");
+    await page.locator("[data-random]:enabled").waitFor();
     await page.locator('#scn-list [data-open]').first().waitFor();
     await page.locator('#scn-list [data-open]').first().click();
     await page.locator("#scn-title").waitFor();

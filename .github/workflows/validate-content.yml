@@ -10,6 +10,9 @@ on:
       - "en/tests/**"
       - "zh/tests/**"
       - "tools/validate_content.py"
+      - "tools/contest_audit.py"
+      - "tools/pilot_summary.py"
+      - "tools/review_queue.py"
       - "tools/validate_scenario_parity.py"
       - "tools/validate_medical_review.py"
       - "data/medical-review.json"
@@ -33,6 +36,9 @@ on:
       - "en/tests/**"
       - "zh/tests/**"
       - "tools/validate_content.py"
+      - "tools/contest_audit.py"
+      - "tools/pilot_summary.py"
+      - "tools/review_queue.py"
       - "js/**"
       - "tools/validate_site.py"
       - "manifest.webmanifest"
@@ -57,6 +63,10 @@ jobs:
           python-version: "3.x"
       - name: Validate scenarios and quizzes
         run: python tools/validate_content.py
+      - name: Audit contest graph and cross-language references
+        run: python tools/contest_audit.py
+      - name: Test pilot summary calculations
+        run: python -B tests/pilot_summary_test.py
       - name: Validate RU/EN/ZH scenario decision parity
         run: python tools/validate_scenario_parity.py
       - name: Validate medical review register and legal-content regressions

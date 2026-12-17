@@ -200,7 +200,7 @@
 
   function startMission(size) {
     var pool = state.items.filter(matches).slice();
-    if (!pool.length) pool = state.items.slice();
+    if (!pool.length) return;
     for (var i = pool.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1));
       var swap = pool[i]; pool[i] = pool[j]; pool[j] = swap;
@@ -214,7 +214,7 @@
 
   function startIncident(size) {
     var pool = shuffle(state.items.filter(matches));
-    if (!pool.length) pool = shuffle(state.items);
+    if (!pool.length) return;
     var count = Math.min(size, pool.length);
     if (!count) return;
     state.mission = { ids: pool.slice(0, count).map(function (item) { return item.id; }), index: 0, results: [], startedAt: Date.now(), size: count, recordedFor: null, mode: state.missionMode, incident: true, teamRoles: {}, resources: {}, eventLog: [] };
@@ -554,6 +554,10 @@
         }, 140);
       });
     }
+    // Never silently ignore the learner's active filters when launching a task.
+    listEl.querySelectorAll('[data-mission], [data-incident], [data-random]').forEach(function (button) {
+      button.disabled = !all.length;
+    });
     listEl.hidden = false;
   }
 
@@ -1144,7 +1148,7 @@
     if (rnd) {
       if (!state.items.length) return;
       var pool = state.items.filter(matches);
-      if (!pool.length) pool = state.items;
+      if (!pool.length) return;
       var pick = pool[Math.floor(Math.random() * pool.length)];
       openScenario(pick.id);
       return;
