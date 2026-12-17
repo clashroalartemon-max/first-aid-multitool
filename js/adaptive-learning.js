@@ -3,13 +3,13 @@
   "use strict";
   var KEY = "pp-adaptive-learning-v1", MAX_ATTEMPTS = 120;
   var TOPICS = {
-    pravo:"Право и обязанности", safety:"Безопасность на месте", call:"Вызов скорой и передача",
+    pravo:"Право и обязанности", safety:"Безопасность на месте", call:"Вызов скорой и передача", general:"Ситуации и комплексные задачи",
     bleed:"Кровотечения", cpr:"Реанимация и АНД", choke:"Удушье и инородное тело",
     trauma:"Травмы", burn:"Ожоги, холод и перегрев", poison:"Отравления и укусы", water:"Утопление и острые состояния"
   };
   var TEST_TOPICS = {
     "test-01-obiazannosti.json":"pravo", "test-02-algoritm.json":"safety",
-    "test-03-slr-and.json":"cpr", "test-04-krovotecheniya.json":"bleed", "test-05-situacii.json":"call"
+    "test-03-slr-and.json":"cpr", "test-04-krovotecheniya.json":"bleed", "test-05-situacii.json":"general"
   };
   var attempts = [], root = document.getElementById("pp-adaptive-root");
   function consented() {
@@ -127,11 +127,12 @@
         (x.averageDecisionSeconds===null?"—":x.averageDecisionSeconds+" с")+'</td><td>'+levelName(x.recommendedLevel)+'</td><td>'+status+'</td></tr>';
     }).join("");
     var route=recommendations().map(function(x){
+      var scenarioHref=x.topic==="general"?"scenarios.html":"scenarios.html?topic="+encodeURIComponent(x.topic);
       var errors=x.errors.length?" Повторите узлы: "+x.errors.slice(0,3).map(function(e){return e.sceneId;}).join(", ")+".":"";
       return '<li><strong>'+esc(x.title)+' — '+x.score+'%.</strong> '+
         (x.status==="priority"?"Начните с базовых материалов и простых ситуаций.":"Повторите тему и решите ещё несколько ситуаций.")+
         " Рекомендуемая сложность: "+levelName(x.recommendedLevel)+"."+esc(errors)+
-        ' <a href="scenarios.html?topic='+encodeURIComponent(x.topic)+'">Открыть ситуации по теме</a></li>';
+        ' <a href="'+scenarioHref+'">Открыть ситуации по теме</a></li>';
     }).join("");
     var errorRows=rows.filter(function(x){return x.errors.length;}).map(function(x){
       return '<li><strong>'+esc(x.title)+":</strong> "+x.errors.slice(0,4).map(function(e){return esc(e.sceneId)+" ("+e.count+")";}).join(", ")+"</li>";
