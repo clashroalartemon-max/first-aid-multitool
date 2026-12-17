@@ -1,0 +1,9 @@
+.adaptive-card{margin-top:18px;padding:20px}
+.adaptive-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.adaptive-head h2{margin:4px 0 0}
+.adaptive-table{min-width:760px}
+.adaptive-route{padding-left:22px}
+.adaptive-route li{margin:12px 0;line-height:1.55}
+.adaptive-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.adaptive-actions .btn{min-height:42px}
+@media(max-width:600px){.adaptive-card{padding:14px}.adaptive-actions{display:grid;grid-template-columns:1fr}.adaptive-actions .btn{width:100%;white-space:normal}}
