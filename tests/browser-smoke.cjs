@@ -328,10 +328,10 @@ const pageTimings = [];
       correct: 1, total: 1, elapsedSeconds: 12, completedAt: Date.now(), decisions: []
     }})));
     await page.locator("[data-adaptive-action=\"json\"]").waitFor();
-    const reportDownloadPromise = page.waitForEvent("download");
+    const adaptiveReportDownloadPromise = page.waitForEvent("download");
     await page.locator("[data-adaptive-action=\"json\"]").click();
-    const reportDownload = await reportDownloadPromise;
-    assert.equal(reportDownload.suggestedFilename(), "first-aid-learning-report.json", "teacher report export must download a JSON file");
+    const adaptiveReportDownload = await adaptiveReportDownloadPromise;
+    assert.equal(adaptiveReportDownload.suggestedFilename(), "first-aid-learning-report.json", "teacher report export must download a JSON file");
     await page.evaluate(() => localStorage.clear());
 
     // Exercise core interactive learning flows, not only page navigation.
