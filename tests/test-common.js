@@ -57,6 +57,27 @@ function runtime(options = {}) {
   await assert.rejects(retry.PP.loadJson("data/retry.json"), /temporary network failure/);
   assert.equal((await retry.PP.loadJson("data/retry.json")).ok, true);
   assert.equal(attempts, 2);
+  for (const lang of ["ru", "en", "zh"]) {
+    const prefix = lang === "ru" ? "" : lang + "/";
+    const sources = {};
+    for (const file of ["data/algorithm.json", "data/method/m10-otravleniya.json", "data/method/m04-slr.json", "tests/test-04-krovotecheniya.json"]) {
+      sources[prefix + file] = JSON.parse(fs.readFileSync(prefix + file, "utf8"));
+    }
+    const app = runtime({ storage: { "pp-lang": lang }, embedded: sources }).PP;
+    const alg = await app.loadJson("data/algorithm.json");
+    for (const [id, code] of [["6.2","001"], ["6.3","002"], ["4.1","003"]]) {
+      const node = alg.nodes.find(n => n.id === id);
+      assert.ok(node.how[id === "6.3" ? 3 : 0].includes("MED-CLIN-" + code));
+      assert.equal(node.full, sources[prefix + "data/algorithm.json"].nodes.find(n => n.id === id).full);
+    }
+    const m = await app.loadJson("data/method/m10-otravleniya.json");
+    assert.ok(m.sections[1].paras[0].includes("MED-CLIN-001"));
+    assert.ok(m.sections[3].list[1].includes("MED-CLIN-002"));
+    assert.ok((await app.loadJson("data/method/m04-slr.json")).sections[0].paras[0].includes("MED-CLIN-003"));
+    const quiz = await app.loadJson("tests/test-04-krovotecheniya.json");
+    assert.ok(quiz.questions.find(q => q.id === "q10").text.includes("6.2"));
+    assert.equal(quiz.questions.length, 13);
+  }
   const brokenStorage = runtime({ storageApi: {
     getItem() { throw new Error("storage blocked"); },
     setItem() { throw new Error("storage blocked"); },

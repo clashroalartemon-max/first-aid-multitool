@@ -22,6 +22,39 @@
     return map[path];
   }
 
+  // Preserve the source records for reviewers. Apply the same restrictions to
+  // embedded Android data, direct navigation, both search indexes and print.
+  function reviewView(path, data) {
+    var lang = path.split("/")[0];
+    var file = path.replace(/^(en|zh)\//, "");
+    function label(ru, en, zh) { return lang === "en" ? en : lang === "zh" ? zh : ru; }
+    var pending = label("Идёт экспертная проверка. Практические указания временно скрыты.",
+      "Expert review pending. Practical instructions temporarily withheld.",
+      "正在等待专家审核。实操说明暂时隐藏。");
+    var oral = "MED-CLIN-001 · " + label("Отравление через рот", "Oral poisoning", "经口中毒") + ". " + pending;
+    var bite = "MED-CLIN-002 · " + label("Укус змеи", "Snakebite", "蛇咬伤") + ". " + pending;
+    var cpr = "MED-CLIN-003 · " + label("Критерии начала СЛР уточняются. Обсудите с преподавателем.",
+      "CPR criteria under review. Discuss with your instructor.", "心肺复苏启动标准正在审核，请咨询教师。");
+    if (file === "data/algorithm.json") {
+      data.nodes.forEach(function (node) {
+        if (node.id === "6.2") node.how = [oral];
+        if (node.id === "6.3") node.how[3] = bite;
+        if (node.id === "4.1") node.how.unshift(cpr);
+      });
+    } else if (file === "data/method/m10-otravleniya.json") {
+      data.sections[1] = { heading: data.sections[1].heading, paras: [oral] };
+      data.sections[3].list[1] = bite;
+    } else if (file === "data/method/m04-slr.json") {
+      data.sections[0].paras[0] = cpr;
+    } else if (file === "tests/test-04-krovotecheniya.json") {
+      data.questions.forEach(function (q) {
+        if (q.id === "q10") q.text = label("Только знание текста п. 6.2. Практическое применение на экспертизе.",
+          "Recall of clause 6.2 only. Practical use under review.", "仅考查第6.2条原文。实际应用正在审核。") + " " + q.text;
+      });
+    }
+    return data;
+  }
+
   function loadJsonRaw(path) {
     if (cache[path]) return cache[path];
     var own = embedded(path);
@@ -30,6 +63,7 @@
       : fetchText(path).then(function (t) {
           return JSON.parse(t);
         });
+    p = p.then(function (data) { return reviewView(path, data); });
     cache[path] = p;
     // Do not permanently cache a failed request: transient network/server errors
     // must be retryable when the user opens the section again.
