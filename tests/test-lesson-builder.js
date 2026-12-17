@@ -28,6 +28,6 @@ assert.match(js, /data-action="down"/);
 assert.match(js, /plan-pervaya-pomoshch\.json/);
 assert.match(css, /\.tp-builder-controls/);
 assert.match(css, /body\.print-lesson #tp-lesson-builder/);
-assert.match(sw, /pp-v9\.\d+/);
+assert.match(sw, /\bvar CACHE = "pp-v\d+\.\d+";/);
 assert.match(sw, /\.\/js\/lesson-builder\.js/);
 console.log("Lesson builder regression tests passed: source data, 45/90 templates, editing, exact duration, local save/load, JSON export, print-only view and offline cache.");
