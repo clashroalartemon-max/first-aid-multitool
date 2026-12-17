@@ -18,7 +18,33 @@
     return (window.PP_SETTINGS && window.PP_SETTINGS.getLang && window.PP_SETTINGS.getLang() === "en") ? en : ru;
   }
 
+  // Method ID → paragraph, scenario and quiz set. Only curated destinations.
+  var routes = {
+    m02:["1","k01",2], m03:["2","k06",4], m04:["4.1","k02",3],
+    m05:["4.1","s048",3], m06:["4.2","s006",2], m07:["1","k04",5],
+    m08:["6.3","k03",5], m09:["6.4","k07",5], m10:["1","k05",2],
+    m11:["6.6","k08",4], m14:["9","s026",2]
+  };
+
+  function practiceLinks(item) {
+    var route = routes[item.methodId];
+    if (!route) return "";
+    function link(url, ru, en, zh) {
+      return '<a href="' + url + '">' + (PP.getLang() === "zh" ? zh : T(ru,en)) + '</a>';
+    }
+    return '<div class="study-links">' +
+      link("alg.html#node-" + route[0], "Алгоритм", "Algorithm", "流程") +
+      link("npa.html#prikaz-220n/prilozhenie-2", "Приказ № 220н", "Order 220n", "第220н号令") +
+      link("scenarios.html?case=" + route[1], "Ситуация", "Scenario", "情景") +
+      link("tests.html?set=" + route[2], "Тест по разделу", "Quiz set", "测试") + '</div>';
+  }
+
   var SYN = {
+    "турникет": ["жгут", "наружные кровотечения"],
+    "aed": ["дефибриллятор", "анд"],
+    "cpr": ["слр", "реанимация"],
+    "сердечный массаж": ["слр", "компрессии"],
+    "задохнулся": ["инородное тело"],
     "искусственное дыхание": ["слр", "вдох"],
     "непрямой массаж": ["компрессия", "слр"],
     "клиническая смерть": ["реанимация", "слр"],
@@ -113,6 +139,7 @@
       });
     });
     return {
+      methodId: idx.id,
       group: "Методичка",
       title: idx.title,
       text: text.join(" "),
@@ -122,6 +149,8 @@
 
   function loadAll() {
     if (loaded) return Promise.resolve();
+    // Build in isolation: a retry must never reuse a partial index.
+    var next = { npa: [], method: [], alg: [], glossary: [], faq: [], pages: [] };
     return PP.loadJson("data/npa-list.json")
       .then(function (list) {
         return Promise.all(
@@ -129,14 +158,14 @@
         );
       })
       .then(function (docs) {
-        docs.forEach(function (d) { src.npa = src.npa.concat(collectNpa(d)); });
+        docs.forEach(function (d) { next.npa = next.npa.concat(collectNpa(d)); });
         return PP.loadJson("data/method-index.json");
       })
       .then(function (idx) {
         return Promise.all(
           idx.articles.map(function (a) {
             return PP.loadJson(a.file).then(function (full) {
-              src.method.push(collectMethod(a, full));
+              next.method.push(collectMethod(a, full));
             });
           })
         );
@@ -144,7 +173,7 @@
       .then(function () { return PP.loadJson("data/algorithm.json"); })
       .then(function (alg) {
         alg.nodes.forEach(function (n) {
-          src.alg.push({
+          next.alg.push({
             group: "Алгоритм",
             title: "Пункт " + n.num + ". " + n.short,
             text: [n.short, n.full, (n.how || []).join(" ")].join(" "),
@@ -155,7 +184,7 @@
       })
       .then(function (g) {
         (g.items || []).forEach(function (it) {
-          src.glossary.push({
+          next.glossary.push({
             group: "Глоссарий",
             title: it.term,
             aliases: it.aliases || [],
@@ -167,7 +196,7 @@
       })
       .then(function (f) {
         (f.items || []).forEach(function (it) {
-          src.faq.push({
+          next.faq.push({
             group: "Вопросы",
             title: it.q,
             text: [it.category, it.q, it.a.join(" ")].join(" "),
@@ -175,8 +204,9 @@
           });
         });
         PAGES.forEach(function (p) {
-          src.pages.push({ group: "Разделы", title: p.title, text: p.text, href: p.href });
+          next.pages.push({ group: "Разделы", title: p.title, text: p.text, href: p.href });
         });
+        src = next;
         loaded = true;
       });
   }
@@ -244,14 +274,17 @@
 
   function ensureLoaded() {
     if (loaded) return Promise.resolve();
-    if (!loading) loading = loadAll();
+    if (!loading) loading = loadAll().catch(function (err) {
+      loading = null;
+      throw err;
+    });
     return loading;
   }
 
   function run() {
     if (!loaded) {
       statusEl.textContent = T("Загрузка данных…", "Loading data…");
-      ensureLoaded().then(run).catch(function (err) { PP.renderError(resEl, err); });
+      ensureLoaded().then(run).catch(function (err) { statusEl.textContent = ""; PP.renderError(resEl, err); });
       return;
     }
     var q = qEl.value.trim().slice(0, 120);
@@ -268,6 +301,12 @@
     if (fFaq && fFaq.checked) pool = pool.concat(src.faq);
     if (fPages && fPages.checked) pool = pool.concat(src.pages);
 
+    if (!pool.length) {
+      statusEl.textContent = PP.getLang() === "zh" ? "请选择至少一个类别。" :
+        T("Выберите хотя бы один раздел.", "Select at least one category.");
+      resEl.innerHTML = "";
+      return;
+    }
     var exactHits = 0;
     var exactBest = 0;
     pool.forEach(function (it) {
@@ -276,7 +315,7 @@
       if (e > exactBest) exactBest = e;
     });
 
-    var forms = exactHits >= 3 ? [q] : expand(q);
+    var forms = expand(q);
     var toks = tokens(q);
     var scored = [];
     pool.forEach(function (it) {
@@ -296,7 +335,7 @@
     });
 
     if (!scored.length) {
-      var hint = suggest(q);
+      var hint = fGloss && fGloss.checked ? suggest(q) : null;
       resEl.innerHTML = '<div class="notice"><p>' + T("По запросу «", "Nothing found for “") + esc(q) +
         T("» ничего не найдено. Попробуйте изменить формулировку или проверьте написание.</p>", "”. Try different wording or check the spelling.</p>") +
         (hint ? '<p>' + T("Возможно, вы искали: ", "Did you mean: ") + '<a href="' + esc(hint.href) + '">' + esc(hint.title) + "</a>.</p>" : "") +
@@ -307,7 +346,7 @@
 
     var html = "";
     if (exactBest === 0) {
-      var hint = suggest(q);
+      var hint = fGloss && fGloss.checked ? suggest(q) : null;
       if (hint) {
         html += '<div class="notice"><p>' + T("Возможно, вы искали: ", "Did you mean: ") + '<a href="' + esc(hint.href) + '">' +
           esc(hint.title) + "</a>" + T(". Показаны результаты с учётом близких формулировок.</p></div>", ". Results include close wording.</p></div>");
@@ -316,7 +355,7 @@
     scored.slice(0, 80).forEach(function (h) {
       html += '<div class="search-hit-block"><div class="sh-title"><a href="' + esc(h.item.href) + '">' +
         esc(h.item.title) + "</a></div>" +
-        '<div class="sh-ctx">' + snippet(h.item.text, q) + "</div></div>";
+        '<div class="sh-ctx">' + snippet(h.item.text, q) + "</div>" + practiceLinks(h.item) + "</div>";
     });
     resEl.innerHTML = html;
     statusEl.textContent = T("Найдено: ", "Found: ") + scored.length + (scored.length > 80 ? T(" (показаны первые 80)", " (first 80 shown)") : "") + ".";

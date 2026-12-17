@@ -52,6 +52,17 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
     const offlineContent = await page.locator("body").innerText();
     assert.ok(offlineContent.trim().length > 100, "Офлайн-страница должна содержать учебный материал");
 
+    await page.goto(base + "/search.html?q=" + encodeURIComponent("турникет"));
+    const route = page.locator('.study-links a[href="scenarios.html?case=k06"]');
+    await route.waitFor();
+    await route.click();
+    await page.locator("[data-choice]").first().waitFor();
+    await page.waitForFunction(() => document.querySelector("#scn-stage img")?.naturalWidth > 0);
+    await page.goto(base + "/tests.html?set=4");
+    await page.locator(".q-text").waitFor();
+    await page.goto(base + "/method.html#m10");
+    await page.getByText(/MED-CLIN-001/).first().waitFor();
+    assert.ok(!(await page.locator("body").innerText()).includes("1–1,5 литра"));
     await context.setOffline(false);
     assert.deepEqual(pageErrors, [], "PWA не должна вызывать необработанные ошибки JavaScript");
     console.log("PWA offline smoke passed: service worker active, core assets cached, method page opens offline.");
