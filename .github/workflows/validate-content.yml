@@ -80,6 +80,8 @@ jobs:
         run: find js -type f -name "*.js" -print0 | xargs -0 -n1 node --check
       - name: Test common browser utilities
         run: node tests/test-common.js
+      - name: Test security boundaries and unsafe input handling
+        run: node tests/test-security-boundaries.js
       - name: Test local classroom register
         run: node tests/test-classroom.js
       - name: Test teacher analytics and spaced repetition
