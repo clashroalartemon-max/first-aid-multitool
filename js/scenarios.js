@@ -932,7 +932,13 @@
             chain: isChain(),
             correct: correctChoices,
             total: totalChoices,
-            timed: state.timed
+            timed: state.timed,
+            topic: scn.topic,
+            elapsedSeconds: Math.max(0, Math.round((Date.now() - state.openTime) / 1000)),
+            completedAt: Date.now(),
+            decisions: state.path.map(function (p) {
+              return { sceneId: p.sceneId, correct: !!p.correct, elapsedSeconds: Math.max(0, Number(p.elapsedSeconds) || 0) };
+            })
           }
         }));
       }
