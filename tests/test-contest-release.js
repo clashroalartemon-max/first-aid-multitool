@@ -18,7 +18,7 @@ assert.match(index,/architecture\.md/);
 assert.match(index,/presentation-outline\.md/);
 assert.match(architecture,/Service Worker/);
 assert.match(architecture,/локально/);
-assert.match(architecture,/не заменяет обучение/i);
+assert.match(architecture,/не является заменой практической подготовки|не средство диагностики или замена практической подготовки/i);
 assert.match(presentation,/7 минут/);
 assert.match(presentation,/5 минут/);
 assert.match(presentation,/неподтверждённые проценты/i);
