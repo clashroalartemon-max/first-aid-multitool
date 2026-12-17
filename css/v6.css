@@ -370,3 +370,9 @@ body.mission-exam .btn-row>button:not(#scn-mission-next):not(#scn-back):not(#scn
 .incident-pending-note{margin:8px 0;color:var(--pp-ink-2);font-size:12px}
 .incident-event-list small{display:inline-block;margin-left:4px;color:var(--pp-muted);font-size:10px}
 @media(max-width:520px){.incident-planned-panel{align-items:flex-start;flex-direction:column}.incident-planned-panel button{width:100%}}
+
+
+/* Targeted remediation after a completed training mission. */
+.mission-error-retry{margin:14px 0;padding:12px 14px;border:1px solid var(--pp-line-2);border-radius:12px;background:var(--pp-panel-2)}
+.mission-error-retry p{margin:0 0 9px;color:var(--pp-ink-2);font-size:13px;font-weight:700}
+.mission-error-retry .btn{white-space:normal}
