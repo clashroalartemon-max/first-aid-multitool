@@ -2,7 +2,7 @@ name: Browser smoke
 
 on:
   push:
-    branches: [main, "feature/**"]
+    branches: [main, "feature/**", "design/**"]
     paths:
       - "**.html"
       - "css/**"
@@ -18,7 +18,7 @@ on:
       - "tests/pwa-offline-smoke.cjs"
       - ".github/workflows/browser-smoke.yml"
   pull_request:
-    branches: [main, "contest/**"]
+    branches: [main, "contest/**", "feature/**", "design/**"]
     paths:
       - "**.html"
       - "tests/static-integrity.cjs"
