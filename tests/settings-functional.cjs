@@ -92,7 +92,9 @@ const styles = ["classic", "ocean", "forest", "sunset", "rose", "graphite"];
       await page.goto(base + "/search.html", { waitUntil: "networkidle" });
       await page.locator("[data-lang-select]").selectOption(lang);
       await page.waitForLoadState("networkidle");
-      await page.locator("#site-q").fill("первая помощь");
+      // The current search corpus is Russian source text in every UI locale; use a stable indexed term.
+      await page.locator("#site-q").fill("жгут");
+      console.log("Search regression locale:", lang);
       await page.waitForFunction(() => {
         const status = document.querySelector("#site-status");
         return status && !/Загрузка данных|Loading data/i.test(status.textContent);
