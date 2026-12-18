@@ -14,12 +14,22 @@ const report = { layouts: [], contrast: [], keys: [] };
 async function sampleBackgrounds(page) {
   const regions = await page.evaluate(() => {
     const samples = [];
+    // Computed values include color(srgb ...) for color-mix(), even when
+    // both endpoints were specified as RGB. Resolve in the screenshot space.
+    const swatch = document.createElement("canvas");
+    swatch.width = swatch.height = 1;
+    const paint = swatch.getContext("2d", {willReadFrequently:true});
     for (const selector of [".brand-title",".nav-toggle","h1",".eyebrow",".hero-lead",".pp-kicker",".crumbs a",".hero .btn"]) {
       const el = document.querySelector(selector);
       if (!el) continue;
       const style = getComputedStyle(el);
       const color = style.webkitTextFillColor;
-      if (!color.startsWith("rgb(") || style.backgroundClip === "text") continue;
+      if (style.backgroundClip === "text") continue;
+      paint.clearRect(0,0,1,1);
+      paint.fillStyle = color;
+      paint.fillRect(0,0,1,1);
+      const [r,g,b,a] = paint.getImageData(0,0,1,1).data;
+      if (a !== 255) continue;
       let opaque = true;
       for (let node = el; node; node = node.parentElement) {
         if (Number(getComputedStyle(node).opacity) !== 1) opaque = false;
@@ -41,7 +51,7 @@ async function sampleBackgrounds(page) {
           }
         }
       }
-      if (points.length) samples.push({selector, points, foreground:color.match(/\d+/g).map(Number), threshold:large?3:4.5});
+      if (points.length) samples.push({selector, points, foreground:[r,g,b], threshold:large?3:4.5});
     }
     return samples;
   });
@@ -136,6 +146,8 @@ async function sampleBackgrounds(page) {
       .map(m => [c.route,c.theme,c.style,m.selector,m.minRatio]));
     console.log("Contrast sample failures", JSON.stringify(failures.slice(0,12)));
     assert.ok(report.contrast.every(c => c.measured.length), "Each theme needs visible text samples");
+    const labels = report.contrast.filter(c => c.route === "index" && c.measured.some(m => m.selector === ".eyebrow"));
+    assert.equal(new Set(labels.map(c => c.theme + "/" + c.style)).size, 12, "Home label must be measured in all 12 palettes");
     assert.deepEqual(failures, []);
     assert.deepEqual(layoutIssues, []);
     assert.ok(report.keys.every(x => x.skipLinkFirst), "Keyboard navigation must start with the skip link");
