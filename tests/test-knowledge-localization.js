@@ -39,7 +39,7 @@ for (const lang of ["en", "zh"]) {
       assert(sources.has(sourceId), lang + " track " + track.id + " has unresolved source " + sourceId);
   }
   const visibleText = JSON.stringify([intl.notice, intl.categories, intl.sources, special.notice, special.tracks]);
-  assert(!/\\p{Script=Cyrillic}/u.test(visibleText), lang + " data contains Russian/Cyrillic fallback text");
+  assert(!/\p{Script=Cyrillic}/u.test(visibleText), lang + " data contains Russian/Cyrillic fallback text");
 }
 for (const page of ["international.html", "special-conditions.html"]) {
   const html = fs.readFileSync(page, "utf8");
