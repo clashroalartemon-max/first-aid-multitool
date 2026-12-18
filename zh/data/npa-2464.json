@@ -1,0 +1,61 @@
+{
+  "id": "postanovlenie-2464",
+  "shortTitle": "第2464号决议",
+  "title": "俄罗斯联邦政府2021年12月24日第2464号决议——职业安全培训与知识考核",
+  "meta": "本译文为学习参考。法律效力以俄文原文为准。Consolidated edition dated 30 June 2026. Amendments introduced by Resolution No. 805 entered into force on 31 August 2026. The rules apply to occupational-safety training for employees; they are not a universal framework for every type of first-aid training.",
+  "source": {
+    "label": "Consolidated text — ConsultantPlus",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_405174/"
+  },
+  "keyPoints": [
+    "• Section IV, paragraphs 32–37, regulates employee first-aid training within occupational safety.",
+    "• A standalone first-aid training programme must be at least 8 hours; practical training must account for at least 50% of total hours.",
+    "• Training is conducted at least once every three years. Newly hired and transferred employees must be trained within the employer's deadline, no later than 60 calendar days.",
+    "• Paragraph 35 requires trainers to have at least 8 hours of first-aid preparation and additional professional development for instructors.",
+    "• Resolution No. 805 updated relevant training provisions and the sample topic lists from 31 August 2026."
+  ],
+  "articles": [
+    {
+      "id": "first-aid-training",
+      "label": "Section IV, paragraphs 32–37",
+      "title": "First-aid training for employees",
+      "blocks": [
+        {
+          "kind": "text",
+          "label": "Paragraph 35 — current wording",
+          "key": true,
+          "text": "Training may be provided by occupational-safety training organizations or by employers using staff or other specialists with at least 8 hours of first-aid preparation and additional professional development for first-aid instructors."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 36 — current wording",
+          "key": true,
+          "text": "A standalone first-aid programme must last at least 8 hours, with practical sessions accounting for at least 50% of total training time. Training is required at least once every three years; newly hired and transferred employees must be trained no later than 60 calendar days after the relevant event."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 37",
+          "text": "Training concludes with an assessment of knowledge, skills and abilities in first aid."
+        }
+      ]
+    },
+    {
+      "id": "amendment-805",
+      "label": "Resolution No. 805",
+      "title": "Amendments effective 31 August 2026",
+      "blocks": [
+        {
+          "kind": "text",
+          "label": "Resolution of 30 June 2026 No. 805",
+          "text": "Amends Resolution No. 2464, including first-aid training provisions and sample training topics. The period of validity is extended to 1 September 2032."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "title": "适用范围与限制",
+      "text": "本译文仅供学习参考，法律效力以俄文原文为准。This resolution governs employee training within occupational safety. It does not replace Ministry of Health Order No. 220n or special departmental and military rules. Russian original text is legally controlling; this is an informational translation."
+    }
+  ]
+}
