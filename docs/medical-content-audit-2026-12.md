@@ -50,7 +50,7 @@
 ## Источники, используемые в аудите
 
 1. [Приказ Минздрава России от 03.05.2024 № 220н](https://www.consultant.ru/document/cons_doc_LAW_477698/).
-2. [Раздел Минздрава России «Первая помощь» — учебное пособие 2025 года](https://minzdrav.gov.ru/special/pervaya-pomoshch).
+2. [Раздел Минздрава России «Первая помощь» — учебное пособие 2025 года](https://minzdrav.gov.ru/special/pervaya-pomosch).
 3. [ERC Guidelines 2025 — Adult Basic Life Support](https://www.erc.edu/media/wrhj5sye/gl2025-04-bls-e.pdf).
 4. [ERC Guidelines 2025 — First Aid](https://www.erc.edu/media/i2vllpae/gl2025-12-faid-e.pdf).
 5. [IFRC International First Aid Guidelines 2025](https://www.ifrc.org/sites/default/files/2026-03/IFRC%20International%20First%20Aid%2C%20Resuscitation%20and%20Education%20Guidelines%202025.pdf).

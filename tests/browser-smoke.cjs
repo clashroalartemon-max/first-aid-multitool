@@ -320,8 +320,28 @@ const pageTimings = [];
     for (const route of remainingPages) {
       await visit(route, 1365, 900);
       await visit(route, 390, 844);
+      if (route === "progress.html") {
+        assert.equal(await page.locator("#pp-adaptive-root").count(), 1, "adaptive learning section must exist on mobile");
+        const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+        assert.equal(mobileOverflow, false, "progress page must not overflow horizontally on mobile");
+      }
     }
 
+
+    // Verify adaptive-learning persistence and teacher report export through the real page.
+    await visit("progress.html", 1365, 900);
+    await page.evaluate(() => localStorage.setItem("pp-progress-consent", "1"));
+    await page.reload({ waitUntil: "networkidle" });
+    await page.evaluate(() => document.dispatchEvent(new CustomEvent("pp:scenario-complete", { detail: {
+      id: "s031", title: "Browser smoke scenario", topic: "bleed", level: 1,
+      correct: 1, total: 1, elapsedSeconds: 12, completedAt: Date.now(), decisions: []
+    }})));
+    await page.locator("[data-adaptive-action=\"json\"]").waitFor();
+    const adaptiveReportDownloadPromise = page.waitForEvent("download");
+    await page.locator("[data-adaptive-action=\"json\"]").click();
+    const adaptiveReportDownload = await adaptiveReportDownloadPromise;
+    assert.equal(adaptiveReportDownload.suggestedFilename(), "first-aid-learning-report.json", "teacher report export must download a JSON file");
+    await page.evaluate(() => localStorage.clear());
 
     // Exercise core interactive learning flows, not only page navigation.
     await visit("alg.html", 1365, 900);
@@ -405,6 +425,9 @@ const pageTimings = [];
       assert.ok((await page.locator(".pp-quality").innerText()).includes(Math.round(100*(chain.steps.length-1)/chain.steps.length) + "%"));
     }
     console.log("Decision handler ms (synthetic click, excludes paint)", JSON.stringify(responseTimes));
+    await visit("scenarios.html?topic=bleed&level=2", 390, 844);
+    assert.ok(await page.locator('.chip[data-lvl="2"].is-on').count(), "рекомендованный уровень сложности должен применяться к списку ситуаций");
+    assert.ok(await page.locator('.chip[data-topic="bleed"].is-on').count(), "персональный маршрут должен сохранять фильтр слабой темы");
     await page.evaluate(() => {
       sessionStorage.setItem("pp-learner-code-v1","T01");
       sessionStorage.setItem("pp-learner-assignment-v1",JSON.stringify({
@@ -466,6 +489,7 @@ const pageTimings = [];
       const englishChrome = await page.locator(".topbar .brand-text, .topbar .nav").allInnerTexts();
       assert.ok(englishChrome.length > 0, "английская локализация шапки должна быть доступна");
       assert.doesNotMatch(englishChrome.join(" "), /[А-Яа-яЁё]{3,}/, "в английской шапке и навигации не должно оставаться русских фрагментов");
+      assert.match(englishChrome.join(" "), /Reference/, "пункт «Справочник» должен переводиться как Reference");
 
       const zhJsonResponsePromise = page.waitForResponse(
         response => response.url().includes("/js/i18n-zh.json"),
@@ -488,7 +512,7 @@ const pageTimings = [];
         contentLength: zhJsonResponse ? (await zhJsonResponse.body()).length : null,
         ...zhDiagnostics
       }));
-      assert.ok(zhJsonResponse && zhJsonResponse.ok() && zhJsonResponse.url().includes("v=9.72"), "китайский словарь JSON должен загружаться с новой версией кеша по HTTP 200");
+      assert.ok(zhJsonResponse && zhJsonResponse.ok() && zhJsonResponse.url().includes("v=9.73"), "китайский словарь JSON должен загружаться с новой версией кеша по HTTP 200");
       assert.ok(await page.evaluate(() => performance.getEntriesByType("resource").some(entry => entry.name.includes("/js/settings.js?v=9.25"))), "страница должна загружать обновлённый settings.js, а не старую кешированную версию");
       assert.ok(zhDiagnostics.dictionaryKeys > 0, "китайский словарь должен быть загружен и разобран");
       assert.equal(zhDiagnostics.brand, "急救", "название сайта должно быть переведено на китайский");
@@ -586,6 +610,10 @@ const pageTimings = [];
     assert.ok(offlineResponse && offlineResponse.ok(), "алгоритм должен открываться без сети из офлайн-кэша");
     assert.ok((await offlinePage.locator("main").innerText()).length > 100, "офлайн-страница должна содержать учебный материал");
     assert.deepEqual(offlineErrors, [], "офлайн-режим не должен вызывать ошибки JavaScript");
+    const offlineProgressResponse = await offlinePage.goto(base + "/progress.html", { waitUntil: "domcontentloaded" });
+    assert.ok(offlineProgressResponse && offlineProgressResponse.ok(), "страница адаптивного обучения должна открываться без сети");
+    await offlinePage.locator("#pp-adaptive-root").waitFor();
+    assert.ok(await offlinePage.locator("link[href*=\"adaptive-learning.css\"]").count(), "стили адаптивного обучения должны быть доступны в офлайн-кэше");
     await offlineContext.close();
 
     assert.deepEqual(failedRequests, [], "ресурсы не должны завершаться сетевой ошибкой");

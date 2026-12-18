@@ -12,6 +12,15 @@ assert.equal(release.medical_review_checked_on, review.checked_on);
 assert.equal(release.review_status, "expert_review_required");
 assert.ok(Array.isArray(release.changelog) && release.changelog.length > 0);
 assert.ok(release.sources.some(source => source.id === "RU-220N"));
+assert.equal(release.changelog[0].release, release.content_release);
+assert.equal(release.changelog[0].date, release.published_on);
+for (const prefix of ["", "en/", "zh/"]) {
+  const register = JSON.parse(fs.readFileSync(prefix + release.medical_review_register, "utf8"));
+  assert.equal(register.checked_on, release.medical_review_checked_on);
+  for (const source of release.sources.filter(s => s.id.startsWith("RU-"))) {
+    assert.equal(register.sources.find(s => s.id === source.id)?.url, source.url);
+  }
+}
 assert.match(html, /id="reference-version"/);
 assert.match(js, /function renderVersion\(release\)/);
 assert.match(js, /Версия справочника недоступна/);

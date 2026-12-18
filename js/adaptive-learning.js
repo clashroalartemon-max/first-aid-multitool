@@ -127,7 +127,7 @@
         (x.averageDecisionSeconds===null?"—":x.averageDecisionSeconds+" с")+'</td><td>'+levelName(x.recommendedLevel)+'</td><td>'+status+'</td></tr>';
     }).join("");
     var route=recommendations().map(function(x){
-      var scenarioHref=x.topic==="general"?"scenarios.html":"scenarios.html?topic="+encodeURIComponent(x.topic);
+      var scenarioHref="scenarios.html?topic="+encodeURIComponent(x.topic)+"&level="+x.recommendedLevel;
       var errors=x.errors.length?" Повторите узлы: "+x.errors.slice(0,3).map(function(e){return e.sceneId;}).join(", ")+".":"";
       return '<li><strong>'+esc(x.title)+' — '+x.score+'%.</strong> '+
         (x.status==="priority"?"Начните с базовых материалов и простых ситуаций.":"Повторите тему и решите ещё несколько ситуаций.")+
@@ -170,6 +170,7 @@
   }
   document.addEventListener("pp:scenario-complete",onScenario);
   document.addEventListener("pp:test-complete",onTest);
+  document.addEventListener("pp:progress-reset",function(){attempts=[];safeRemove();render();});
   document.addEventListener("pp:progress-update",function(){
     if(!consented()){attempts=[];safeRemove();}else load();
     render();

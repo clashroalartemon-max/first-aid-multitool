@@ -102,7 +102,11 @@
     var glossary = data[1].items || [];
     var bank = data[2];
     renderReview(data[3], methods);
-    renderVersion(data[4]);
+    var release = data[4], registry = data[3];
+    renderVersion(release);
+    if (release && registry && versionRoot && release.medical_review_checked_on !== registry.checked_on) {
+      versionRoot.innerHTML = '<p role="alert">Даты выпуска и реестра не согласованы. Статус экспертной проверки не подтверждён.</p>';
+    }
     methods.forEach(function (item) {
       records.push({
         type: "condition", group: item.group || "Учебные темы",

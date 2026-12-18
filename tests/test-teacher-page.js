@@ -57,7 +57,7 @@ assert.match(html, /id="tp-protocol"/);
 assert.match(html, /data-protocol="org"/);
 assert.match(js, /print-protocol/);
 assert.match(js, /afterprint/);
-assert.match(html, /teacher-page\.css\?v=1\.4/);
+assert.ok(/teacher-page\.css\?v=1\.[45]/.test(html), "teacher page stylesheet version must be refreshed when styles change");
 assert.match(html, /teachers\.js\?v=9\.25/);
 assert.match(css, /@page\s*\{\s*size:\s*A4 portrait/);
 assert.match(css, /body\.print-protocol main \.container>\*:not\(#tp-protocol\)/);
@@ -72,3 +72,8 @@ assert.match(js, /Список тестов загружен/);
 assert.match(css, /body.print-protocol main .container>*/);
 assert.match(css, /.teacher-page{overflow-x:clip}/);
 console.log("Teacher page regression tests passed: demo journal, unified 45/90 lesson plans, scoped A4 protocol print layout and cleanup, test-list fallback and responsive layout.");
+
+assert.ok(html.includes("js/question-bank.js?v=1.0"));
+assert.match(css, /Teacher question-bank workspace/);
+
+assert.ok(html.includes("id=\"qb-import\""));

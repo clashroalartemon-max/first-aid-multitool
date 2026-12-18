@@ -1,6 +1,9 @@
 name: Android APK build
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android-build.yml", "*.html", "css/**", "js/**", "data/**", "scenarios/**", "tests/**", "en/**", "zh/**", "sw.js", "manifest.webmanifest", "icons/**"]
   push:
     branches: ["main", "android/mobile-redesign-4.8"]
     paths:
@@ -25,7 +28,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      HAS_SIGNING_KEY: ${{ secrets.FIRSTAID_KEYSTORE_BASE64 != '' }}
+      HAS_SIGNING_KEY: ${{ github.event_name != 'pull_request' && secrets.FIRSTAID_KEYSTORE_BASE64 != '' }}
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
@@ -34,7 +37,7 @@ jobs:
       - name: Checkout current website
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
           path: website-source
       - name: Sync current site and Android-only mobile layout
         run: python3 android/scripts/sync_web_assets.py "$GITHUB_WORKSPACE/website-source" "$GITHUB_WORKSPACE/android"
@@ -61,7 +64,12 @@ jobs:
         run: |
           echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/firstaid-release.jks"
           echo "FIRSTAID_KEYSTORE_PATH=$RUNNER_TEMP/firstaid-release.jks" >> "$GITHUB_ENV"
+      - name: Build PR debug APK
+        if: github.event_name == 'pull_request'
+        working-directory: android
+        run: gradle --no-daemon assembleDebug
       - name: Build APK
+        if: github.event_name != 'pull_request'
         working-directory: android
         env:
           FIRSTAID_KEYSTORE_PASSWORD: ${{ secrets.FIRSTAID_KEYSTORE_PASSWORD }}

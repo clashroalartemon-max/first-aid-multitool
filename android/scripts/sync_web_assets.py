@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy current main-branch website into APK assets and apply Android-only UI."""
+"""Copy selected website revision into APK assets and apply Android-only UI."""
 # Keep all source synchronization reproducible and isolated from the website branch.
 from pathlib import Path
 import shutil
