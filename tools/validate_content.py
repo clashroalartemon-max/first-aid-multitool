@@ -251,7 +251,7 @@ def validate_knowledge_catalogs():
     if len(glossary_ids) != len(set(glossary_ids)):
         fail("glossary: duplicate item IDs")
 
-    seen_terms = set()
+    seen_terms = {}
     for item in glossary_items:
         if not isinstance(item, dict):
             fail("glossary: item must be an object")
