@@ -42,6 +42,12 @@ const htmlFiles = files.filter(file => file.endsWith(".html"));
 for (const file of htmlFiles) {
   const source = fs.readFileSync(file, "utf8");
   if (!file.includes(path.sep + "archive" + path.sep)) {
+    assert.match(source, /href="css\/atlas\.css(?:\?[^"]*)?"/, path.basename(file) + " must load the Atlas stylesheet");
+    const nav = source.match(/<nav[^>]*id="main-nav"[^>]*>([\s\S]*?)<\/nav>/);
+    assert.ok(nav, path.basename(file) + " must have a main navigation");
+    const routes = [...nav[1].matchAll(/href="([^"]+\.html)"/g)].map(m => m[1]).sort();
+    assert.deepEqual(routes, htmlFiles.filter(f => path.dirname(f) === root).map(f => path.basename(f)).sort(),
+      path.basename(file) + " must link to every public page exactly once in the main menu");
     assert.match(source, /<link rel="canonical" href="https:\/\//i, path.relative(root, file) + ": canonical URL missing");
     assert.match(source, /<meta property="og:title" content="/i, path.relative(root, file) + ": Open Graph title missing");
     assert.match(source, /<meta property="og:description" content="/i, path.relative(root, file) + ": Open Graph description missing");
@@ -71,6 +77,9 @@ const precache = Array.from(coreMatch[1].matchAll(/["']([^"']+)["']/g), item => 
 assert.ok(precache.length > 0, "список офлайн-кэша не должен быть пустым");
 const duplicates = precache.filter((item, index) => precache.indexOf(item) !== index);
 assert.deepEqual([...new Set(duplicates)], [], "в списке офлайн-кэша не должно быть дубликатов");
+for (const asset of ["css/atlas.css", "css/fonts/serif-700.woff2", "css/fonts/text-400.woff2", "css/fonts/text-700.woff2"]) {
+  assert.ok(precache.includes("./" + asset), asset + " must be available offline");
+}
 for (const entry of precache) localTarget(entry, swPath, "sw.js CORE");
 
 const robotsPath = path.join(root, "robots.txt");
