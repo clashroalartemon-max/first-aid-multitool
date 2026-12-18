@@ -16,6 +16,18 @@
   ],
   "articles": [
     {
+      "id": "scope",
+      "label": "Scope",
+      "title": "Scope of the Rules",
+      "blocks": [
+        {
+          "kind": "text",
+          "label": "Paragraphs 1–6",
+          "text": "The Rules establish mandatory requirements for occupational-safety training and knowledge assessment for employees working under employment contracts, and requirements for organizations and individual entrepreneurs providing such training services. They should not automatically be applied to every form of civilian, departmental or military first-aid training."
+        }
+      ]
+    },
+    {
       "id": "first-aid-training",
       "label": "Section IV, paragraphs 32–37",
       "title": "First-aid training for employees",
