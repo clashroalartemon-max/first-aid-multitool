@@ -1,0 +1,247 @@
+{
+  "id": "topic-01",
+  "title": "Legal duties",
+  "questions": [
+    {
+      "id": "s001",
+      "type": "single",
+      "level": 2,
+      "text": "A conscious man lies near the curb after falling from his bicycle. When asked to help, he replies: “Don’t touch me, I’ll do it myself.” What should you do?",
+      "options": [
+        "Clarify the refusal and offer help again, call an ambulance",
+        "Start the examination and apply a bandage, despite the protest, but call an ambulance",
+        "Convince the person that help is safe and limit yourself to observation without calling an ambulance"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "An expressed refusal before the start of assistance is taken into account: assistance in an amount that is contrary to the will of the person is not provided. The obligation to call an ambulance and provide psychological support remains, so the refusal is clarified, help is offered again and a team is called.",
+      "explanations": [
+        "An expressed refusal before the start of assistance is taken into account: assistance in an amount that is contrary to the will of the person is not provided. The obligation to call an ambulance and provide psychological support remains, so the refusal is clarified, help is offered again and a team is called.",
+        "Calling an ambulance is correct, but examining and bandaging against protest is not: assistance in an amount that is contrary to the will of a person is an intervention without consent. The refusal is taken into account, so first aid is limited to calling an ambulance and observation, and not examination and dressing.",
+        "Refusal of help does not cancel the obligation to call an ambulance, and persuasion without calling leaves a person without a professional assessment of the condition. You can persuade, but challenge and observation are required, regardless of whether the person agreed or not."
+      ],
+      "source": "clause 5 of Order No. 220n"
+    },
+    {
+      "id": "s003",
+      "type": "single",
+      "level": 2,
+      "text": "The detainee resisted and a technique was used. He has an abrasion on his head and a bloody nose, and he is sitting on the ground. What should you do?",
+      "options": [
+        "Assess the condition and stop the bleeding, call an ambulance",
+        "Stop the bleeding and call an ambulance, but postpone treatment of the abrasion on the head until the circumstances of the use of force are clarified",
+        "Deliver the detainee to the department and provide assistance there, calling an ambulance upon arrival",
+        "Call an ambulance and stop the bleeding, but file a report on the use of force before rendering assistance."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "After the use of physical force and special means, first aid is mandatory, no matter who initiated the conflict. Stop the bleeding with a pressure bandage or finger pressure and call an ambulance.",
+      "explanations": [
+        "After the use of physical force and special means, first aid is mandatory, no matter who initiated the conflict. Stop the bleeding with a pressure bandage or finger pressure and call an ambulance.",
+        "The bleeding and the call were made correctly, but the abrasion on the head is a reason not to delay the assessment, but to check consciousness and signs of traumatic brain injury. Delaying head examination leaves possible injury unaddressed.",
+        "Delivery does not replace on-site assistance: bleeding is stopped before moving the person, because it intensifies when moving. An ambulance called later will arrive at the department, and time will be lost to stop the bleeding.",
+        "Calling and stopping the blood are the right steps, but they should not wait for clearance: first aid is provided before medical care and is not delayed by paperwork. Help does not cancel drafting a report, so the order is reversed."
+      ],
+      "source": "Part 4 Art. 19 Federal Law-3 “On the Police”"
+    },
+    {
+      "id": "s005",
+      "type": "single",
+      "level": 2,
+      "text": "An elderly man complains of chest pain and asks for “something from the heart” from the first aid kit. What should you do?",
+      "options": [
+        "Call an ambulance, help the victim take a semi-sitting position and give a tablet from the first aid kit at the request of the victim",
+        "Call an ambulance, help him get into a comfortable position and calm him down.",
+        "Measure your blood pressure, if it is high, give a blood pressure pill and only then call an ambulance",
+        "Call an ambulance and give the person a pill if he confidently states its name and usual dose"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "For chest pain, rest, a semi-sitting position and calling an ambulance help. Medicines are prescribed by a medical worker, so the request for a pill is not fulfilled, but the person is calmed down and the team waits.",
+      "explanations": [
+        "The call and half-sitting position are done correctly, but giving a pill is prescribing a medicine that first aid does not include. Even upon request, the drug is used only as prescribed by a doctor or by the victims themselves according to the instructions, otherwise contraindications and dosage are unknown.",
+        "For chest pain, rest, a semi-sitting position and calling an ambulance help. Medicines are prescribed by a medical worker, so the request for a pill is not fulfilled, but the person is calmed down and the team waits.",
+        "Measuring pressure and prescribing medication are not included in first aid, and calling an ambulance is postponed during the manipulations. Any pill without a prescription is a risk, especially with unknown concomitant diseases and medications already taken.",
+        "The confidence of the victim himself does not replace the doctor’s prescription: first aid does not include the use of medications. The call was made correctly, but taking the pill before the team can change the condition so that it will be more difficult for the doctor to assess the situation."
+      ],
+      "source": "Art. 31 FZ-323"
+    },
+    {
+      "id": "s009",
+      "type": "single",
+      "level": 2,
+      "text": "The detainee complains of pain in his arm after bending over his back, the arm is swollen, and movements are limited. What should you do?",
+      "options": [
+        "Call an ambulance and give painkillers, but do not touch your hand until the team arrives",
+        "Assess the hand, fix it, call an ambulance",
+        "Give painkillers from the first aid kit, and leave the hand fixation to the team"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Suspicion of a fracture is an indication for immobilization and calling an ambulance, and assistance is provided regardless of the person’s status. Fixation in place prevents the fragments from moving during delivery, and assessment of the condition confirms the need for the team.",
+      "explanations": [
+        "Calling an ambulance is correct, but pain relief is a prescription of medication that first aid does not include. Refusal of fixation is also a mistake: if a fracture is suspected, the limb is immobilized before moving, otherwise displacement of the fragments will increase the pain and increase the injury.",
+        "Suspicion of a fracture is an indication for immobilization and calling an ambulance, and assistance is provided regardless of the person’s status. Fixation in place prevents the fragments from moving during delivery, and assessment of the condition confirms the need for the team.",
+        "Prescribing and administering medications is not included in first aid. In addition, if a fracture is suspected, the arm is fixed before moving, so immobilization cannot be left to the team: moving while on the move will worsen the injury."
+      ],
+      "source": "Part 4 Art. 19 Federal Law-3 “On the Police”"
+    },
+    {
+      "id": "s004",
+      "type": "single",
+      "level": 3,
+      "text": "An employee on vacation sees a man fall outside a store and not get up. There are no people nearby. What should you do?",
+      "options": [
+        "Pass by, citing the fact that it is not working hours",
+        "Check consciousness and breathing, call an ambulance, start help",
+        "Call the duty station, report the incident and act according to the instructions of the duty officer"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The obligation to act remains the same outside of duty: it does not depend on vacations and days off. The procedure is the same as in the service - safety, checking consciousness and breathing, calling an ambulance, starting help.",
+      "explanations": [
+        "The obligation to provide first aid does not depend on the position being filled, location or time of day. Vacations and days off do not exempt you from action, so you can’t just pass by.",
+        "The obligation to act remains the same outside of duty: it does not depend on vacations and days off. The procedure is the same as in the service - safety, checking consciousness and breathing, calling an ambulance, starting help.",
+        "Coordination in such a situation is not required: in case of a threat to life, assistance is provided immediately, and a report is made after calling an ambulance. While there is a conversation with the duty officer, the person lies without help."
+      ],
+      "source": "Part 2 Art. 27 Federal Law-3 “On the Police”"
+    },
+    {
+      "id": "s006",
+      "type": "single",
+      "level": 3,
+      "text": "A man lies unconscious on the path. There are no documents; witnesses say he “just fell.” What should you do?",
+      "options": [
+        "Check whether the person is breathing and call an ambulance, but do not provide assistance until the brigade arrives until the identity is determined",
+        "Check breathing and start help, call an ambulance",
+        "Ask witnesses if they know the person and call an ambulance only after finding his name"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Lack of consciousness is an indication for an immediate breathing test, calling an ambulance and starting help. Consent is assumed if the refusal is not expressed, and the identity and documents do not affect the order of actions.",
+      "explanations": [
+        "The call and breath test are done correctly, but identification is not a condition of assistance. In the absence of consciousness, consent is assumed unless refusal is expressed, so failure to act until crews arrive leaves the person in critical condition without support.",
+        "Lack of consciousness is an indication for an immediate breathing test, calling an ambulance and starting help. Consent is assumed if the refusal is not expressed, and the identity and documents do not affect the order of actions.",
+        "The identity of the victim does not affect either the call of an ambulance or the start of assistance: in the absence of consciousness, consent is assumed. Waiting for a name means that help and calling are delayed and time is running out."
+      ],
+      "source": "clause 5 of Order No. 220n"
+    },
+    {
+      "id": "s007",
+      "type": "single",
+      "level": 3,
+      "text": "A woman with a cut on her eyebrow refuses help and asks “not to formalize anything.” What should you do?",
+      "options": [
+        "Offer help and, if they refuse, call an ambulance, but observe the person only through the window from the entrance",
+        "Offer help, if they refuse, call an ambulance and observe, indicate the fact of refusal in the report",
+        "Offer help, if they refuse, call an ambulance and ask them to sign the refusal in a notepad"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "This is a complete and correct sequence: the refusal is taken into account, an ambulance is called and observed until the brigade arrives, and the fact of the refusal is enough to be indicated in the report. The Order does not provide for a separate form of refusal, but this does not cancel the call and observation.",
+      "explanations": [
+        "The refusal is taken into account and the call is made correctly, but observation is carried out nearby and continuously. From a distance it is not visible whether the bleeding has intensified or whether the person is losing consciousness, so if it worsens, help will come with a delay.",
+        "This is a complete and correct sequence: the refusal is taken into account, an ambulance is called and observed until the brigade arrives, and the fact of the refusal is enough to be indicated in the report. The Order does not provide for a separate form of refusal, but this does not cancel the call and observation.",
+        "The call and observation were conceived correctly, but the signature of refusal is the execution of a document that the First Aid Procedure does not provide for. It adds nothing to the assistance and creates the false impression that the refusal must be confirmed in writing."
+      ],
+      "source": "clause 5 of Order No. 220n"
+    },
+    {
+      "id": "s008",
+      "type": "single",
+      "level": 3,
+      "text": "A child rescued from water has been assessed and shows no signs of life. A witness objects because the officer is not a medic. What should the officer do?",
+      "options": [
+        "Start resuscitation and ask the witness to call an ambulance, but first briefly explain to him the procedure to remove objections",
+        "Start resuscitation according to the algorithm, asking to call an ambulance",
+        "Call an ambulance and wait for it to arrive, without starting resuscitation without medical education"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "This is the correct sequence: resuscitation begins immediately according to the algorithm, and the call is assigned to the witness. First aid does not require medical education or the consent of eyewitnesses, so assistance is provided without delay.",
+      "explanations": [
+        "CPR and asking for an ambulance are the right steps, but explaining to the witness delays them. There is no need to convince: help is provided according to Order No. 220n without the consent of eyewitnesses, and seconds count.",
+        "This is the correct sequence: resuscitation begins immediately according to the algorithm, and the call is assigned to the witness. First aid does not require medical education or the consent of eyewitnesses, so assistance is provided without delay.",
+        "First aid and resuscitation do not require medical education and are provided according to Order No. 220n. Waiting for the team to stop breathing costs the victim minutes without blood flow, and the outcome depends on them."
+      ],
+      "source": "Art. 31 FZ-323; Appendix No. 2 to Order No. 220n"
+    },
+    {
+      "id": "g1",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? Assistance provided to the victim before medical assistance is provided by persons required to provide it by law or who have appropriate training.",
+      "options": [
+        "Medical assistance",
+        "Ambulance",
+        "Specialized medical care",
+        "First aid"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "First aid — Assistance provided to the victim before medical assistance is provided by persons required to provide it by law or who have appropriate training.",
+      "explanations": [
+        "Assistance provided by medical professionals and medical organizations.",
+        "Medical service called by number 112 or 103.",
+        "Medical care provided by specialized specialists using special equipment.",
+        "Assistance provided to the victim before medical assistance is provided by persons required to provide it by law or who have appropriate training."
+      ],
+      "source": "Course glossary · First aid"
+    },
+    {
+      "id": "g3",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? A person who has suffered harm to health or who is in a helpless state or in a state dangerous to life and health.",
+      "options": [
+        "Refusal of help",
+        "Victim",
+        "First aid",
+        "Medical assistance"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Victim — A person who has suffered harm to health or who is in a helpless state or in a state dangerous to life and health.",
+      "explanations": [
+        "The will of the victim or his legal representative expressed before assistance begins.",
+        "A person who has suffered harm to health or who is in a helpless state or in a state dangerous to life and health.",
+        "Assistance provided to the victim before medical assistance is provided by persons required to provide it by law or who have appropriate training.",
+        "Assistance provided by medical professionals and medical organizations."
+      ],
+      "source": "Course glossary · Victim"
+    },
+    {
+      "id": "g40",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? The will of the victim or his legal representative expressed before assistance begins.",
+      "options": [
+        "Refusal of help",
+        "Urgent necessity",
+        "Priority for children",
+        "Safety of the assistance participant"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Refusal of help — The will of the victim or his legal representative expressed before assistance begins.",
+      "explanations": [
+        "The will of the victim or his legal representative expressed before assistance begins.",
+        "The legal basis for causing harm to eliminate a danger that threatens life and health, if it could not be eliminated by other means.",
+        "In case of two or more victims, the priority is determined by the severity of the condition, but priority is given to children (minors).",
+        "A prerequisite for starting any action: assessing the situation, eliminating or avoiding threats (traffic, fire, electricity, aggressive persons), using gloves and available protective equipment."
+      ],
+      "source": "Course glossary · Refusal of help"
+    }
+  ]
+}

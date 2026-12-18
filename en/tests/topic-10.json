@@ -1,0 +1,154 @@
+{
+  "id": "topic-10",
+  "title": "Poisoning and bites",
+  "questions": [
+    {
+      "id": "s085",
+      "type": "single",
+      "level": 1,
+      "text": "There is a gas water heater in the apartment, two people are sleeping and do not wake up when there is a knock. What should you do?",
+      "options": [
+        "Quickly enter and carry out those sleeping in your arms before they suffocate",
+        "Stay in a safe area, call 112 and report possible gas poisoning and two casualties"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Do not enter the hazardous area. Request rescue and medical teams. In the outcome shown, rescuers have evacuated both people.",
+      "explanations": [
+        "Do not put yourself at risk. From safety, tell 112 about the hazard and the people inside.",
+        "Do not enter the hazardous area. Request rescue and medical teams. In the outcome shown, rescuers have evacuated both people."
+      ],
+      "source": "Order 220n, procedure §4, Annex 2 §§1, 9. Under review."
+    },
+    {
+      "id": "s090",
+      "type": "single",
+      "level": 2,
+      "text": "A man was bitten by a dog on the hand, the wound was lacerated and bleeding. What should you do?",
+      "options": [
+        "Apply pressure to the wound, then wash with soap and water and cover with a clean bandage.",
+        "Wash the wound and sew it up with sterile thread from the first aid kit.",
+        "Cauterize the wound with iodine and bandage it tightly."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "After bleeding has stopped, wash the wound with soap and water: this reduces the risk of infection and rabies. Then you need to go to a medical facility - the issue of vaccination is resolved on the first day.",
+      "explanations": [
+        "After bleeding has stopped, wash the wound with soap and water: this reduces the risk of infection and rabies. Then you need to go to a medical facility - the issue of vaccination is resolved on the first day.",
+        "Bite wounds are not sutured in the first hours: they require examination and treatment in a medical facility. A dirty wound sutured is a recipe for infection, and a bleeding hand under the stitch continues to bleed inside.",
+        "Cauterization damages tissue and does not prevent rabies. A tight bandage keeps blood inside and interferes with inspection - the wound may continue to bleed under the bandage."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (bites)"
+    },
+    {
+      "id": "s092",
+      "type": "single",
+      "level": 2,
+      "text": "A spray of pesticide came into contact with my forearm and my skin turned red. What should you do?",
+      "options": [
+        "Remove clothing and wash skin with plenty of soap and water.",
+        "Remove clothes, wipe the bite area with solvent",
+        "Bandage your forearm without washing off the substance"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The pesticide is washed off with plenty of soap and water and immediately remove the soaked clothing - this way the remainder of the substance is not absorbed further.",
+      "explanations": [
+        "The pesticide is washed off with plenty of soap and water and immediately remove the soaked clothing - this way the remainder of the substance is not absorbed further.",
+        "The solvent does not wash away the poison, but dissolves the protective layer of the skin and enhances absorption. The dose of poison increases, confusion appears.",
+        "Clothing and bandages keep the substance on the skin and it continues to be absorbed. The dose increases, the condition worsens."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (poisoning)"
+    },
+    {
+      "id": "s091",
+      "type": "single",
+      "level": 3,
+      "text": "After a wasp sting, a man has facial swelling, hoarseness, and is breathing heavily. What should you do?",
+      "options": [
+        "Call an ambulance immediately, sit half-sitting, watch your breathing",
+        "Give an antihistamine and wait for the swelling to subside",
+        "Lay on your back, apply ice to the bite site and wait"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Hoarseness and heavy breathing after a bite mean swelling of the airways - a team is needed immediately. A semi-sitting position makes breathing easier, and observation allows you to notice deterioration in time.",
+      "explanations": [
+        "Hoarseness and heavy breathing after a bite mean swelling of the airways - a team is needed immediately. A semi-sitting position makes breathing easier, and observation allows you to notice deterioration in time.",
+        "An antihistamine tablet does not have time to act in case of swelling of the throat and hoarseness: these are signs of anaphylaxis. While you wait, swelling blocks the airway and the condition worsens.",
+        "Cold does not relieve throat swelling and does not replace challenge. Lying on your back for a person with swelling of the airways makes it more difficult to breathe, and the condition quickly worsens."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (bites)"
+    },
+    {
+      "id": "g30",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? Impaired body function caused by exposure to a toxic substance.",
+      "options": [
+        "Hypothermia",
+        "Burn",
+        "Poisoning",
+        "Drowning"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Poisoning — Impaired body function caused by exposure to a toxic substance.",
+      "explanations": [
+        "A drop in core body temperature due to heat loss.",
+        "Damage to tissue from heat, radiation, or chemicals.",
+        "Impaired body function caused by exposure to a toxic substance.",
+        "Respiratory impairment following immersion or submersion in liquid."
+      ],
+      "source": "Course glossary · Poisoning"
+    },
+    {
+      "id": "u15",
+      "type": "multiple",
+      "level": 3,
+      "text": "From a safe distance a witness reports possible workplace poisoning. What can you clarify for 112 without entering?",
+      "options": [
+        "Known substance name",
+        "Number of people possibly exposed",
+        "Exact concentration by smell"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "Report the hazard and people at risk. Smell cannot measure concentration and approaching is unsafe.",
+      "explanations": [
+        "Correct",
+        "Correct",
+        "Incorrect"
+      ],
+      "source": "Course materials · Poisoning and bites"
+    },
+    {
+      "id": "u16",
+      "type": "single",
+      "level": 2,
+      "text": "How can you convey the substance name when a label is visible in an existing photo?",
+      "options": [
+        "Give a presumed diagnosis instead",
+        "Show the photo and explain what is known",
+        "Re-enter the hazard zone for the original"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "An available label helps identify the substance without new exposure or guesswork.",
+      "explanations": [
+        "Incorrect",
+        "Correct",
+        "Incorrect"
+      ],
+      "source": "Course materials · Poisoning and bites"
+    }
+  ]
+}

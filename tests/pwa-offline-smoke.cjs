@@ -59,6 +59,10 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
     await route.click();
     await page.locator("[data-choice]").first().waitFor();
     await page.waitForFunction(() => document.querySelector("#scn-stage img")?.naturalWidth > 0);
+    await page.goto(base + "/tests.html?mix=ffff-2-32-0");
+    await page.locator("#generate").click();
+    await page.locator(".q-text").waitFor();
+    assert.match(await page.locator(".q-count").innerText(), /32/);
     await page.goto(base + "/tests.html?set=4");
     await page.locator(".q-text").waitFor();
     await page.goto(base + "/method.html#m10");
@@ -97,7 +101,7 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
     await page.selectOption("#pc-jump", "tp-question-bank");
     const questions = page.locator("[data-qb-select]");
     await questions.first().waitFor();
-    assert.equal(await questions.count(), 63);
+    assert.equal(await questions.count(), 200);
     await questions.first().check();
     await page.locator('[data-qb-select="test-01-obiazannosti.json::q10"]').check();
     await page.fill("#qb-title", "DEMO");

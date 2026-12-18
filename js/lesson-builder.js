@@ -60,7 +60,7 @@
       if (index === 3 && selected.length) description += " Задачи: " + selected.map(function (s) { return s.title; }).join("; ") + ".";
       if (index === 3 && !selected.length) description += " Добавьте задачи в блоке выбора материалов.";
       if (index === 4 && test) description += " Тест: " + test.title + ".";
-      return { title: row[0], description: description, minutes: row[2], href: row[3] };
+      return { title: row[0], description: description, minutes: row[2], href: index === 4 && test ? "tests.html?set=" + (tests.indexOf(test)+1) : row[3] };
     });
   }
   function getPlan() {
@@ -79,7 +79,7 @@
         '<label class="tp-stage-minutes">Минуты<input type="number" min="1" max="180" data-field="minutes" value="' + esc(stage.minutes) + '"></label>' +
         '<div class="tp-stage-fields"><input type="text" maxlength="120" aria-label="Название этапа" data-field="title" value="' + esc(stage.title) + '">' +
         '<textarea maxlength="700" aria-label="Описание этапа" data-field="description">' + esc(stage.description) + '</textarea>' +
-        '<a href="' + esc(stage.href || "teachers.html") + '">' + (stage.href === "scenarios.html" ? "Открыть ситуации" : stage.href === "tests.html" ? "Открыть тесты" : stage.href === "npa.html" ? "НПА" : stage.href === "alg.html" ? "Алгоритм" : "Материалы") + '</a></div>' +
+        '<a href="' + esc(stage.href || "teachers.html") + '">' + (stage.href === "scenarios.html" ? "Открыть ситуации" : /^tests\.html\?set=\d+$/.test(stage.href) ? "Открыть выбранный тест" : stage.href === "tests.html" ? "Открыть тесты" : stage.href === "npa.html" ? "НПА" : stage.href === "alg.html" ? "Алгоритм" : "Материалы") + '</a></div>' +
         '<div class="tp-stage-actions"><button type="button" data-action="up" aria-label="Переместить выше">↑ Выше</button><button type="button" data-action="down" aria-label="Переместить ниже">↓ Ниже</button><button type="button" data-action="remove">Удалить</button></div></article>';
     }).join("");
     planBox.innerHTML = cards + '<div class="tp-builder-total"><span>' + esc(plan.title) + (plan.group ? " · " + esc(plan.group) : "") +

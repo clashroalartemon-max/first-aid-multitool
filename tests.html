@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <title>Проверь себя — Первая помощь</title>
-<meta name="description" content="Тренажёр проверки знаний по первой помощи для сотрудников полиции: пять тестов с разбором, без сохранения результатов.">
+<meta name="description" content="Тренажёр проверки знаний по первой помощи для сотрудников полиции: 200 вопросов по 16 темам с разбором, без сохранения результатов.">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
@@ -29,13 +29,14 @@
 <meta property="og:site_name" content="Первая помощь — сотрудникам полиции">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:title" content="Проверь себя — Первая помощь">
-<meta property="og:description" content="Тренажёр проверки знаний по первой помощи для сотрудников полиции: пять тестов с разбором, без сохранения результатов.">
+<meta property="og:description" content="Тренажёр проверки знаний по первой помощи для сотрудников полиции: 200 вопросов по 16 темам с разбором, без сохранения результатов.">
 <meta property="og:url" content="https://clashroalartemon-max.github.io/first-aid-multitool/tests.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Проверь себя — Первая помощь">
-<meta name="twitter:description" content="Тренажёр проверки знаний по первой помощи для сотрудников полиции: пять тестов с разбором, без сохранения результатов.">
+<meta name="twitter:description" content="Тренажёр проверки знаний по первой помощи для сотрудников полиции: 200 вопросов по 16 темам с разбором, без сохранения результатов.">
 <link rel="preload" href="css/fonts/serif-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/atlas.css?v=1.0">
+<link rel="stylesheet" href="css/tests.css?v=10.12">
 </head>
 <body data-page="tests">
 <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -79,25 +80,18 @@
     <div class="page-head">
       <div class="crumbs"><a href="index.html">Главная</a> / Проверь себя</div>
       <h1>Проверь себя</h1>
-      <p class="lead">Тесты по обязанностям сотрудника полиции, алгоритму первой помощи, сердечно-легочной реанимации, кровотечениям и травмам.</p>
-    </div>
-
-    <div class="notice">
-      <p><strong>По умолчанию результат не сохраняется.</strong> Ответы и итоговая оценка существуют только в памяти вкладки и исчезают при перезагрузке. Включите сохранение в разделе «Мой прогресс», чтобы баллы и достижения остались в этом браузере. На сервер ничего не отправляется.</p>
+      <p class="lead" id="quiz-intro">200 вопросов · 16 тем · 21 готовый тест</p>
     </div>
 
     <section id="pane-list">
-      <div class="btn-row" style="margin-bottom:16px">
-        <label style="display:flex;gap:8px;align-items:center;font-size:15px;cursor:pointer">
-          <input type="checkbox" id="q-random"> Смешивать вопросы
-        </label>
-        <span class="privacy-tag">По умолчанию не сохраняется</span>
+      <div id="builder" aria-busy="true"></div>
+      <div class="qb-row ready-head">
+        <h2 id="ready">Готовые тесты</h2>
+        <label><input type="checkbox" id="q-random"> <span id="shuffle-label">Перемешать вопросы</span></label>
       </div>
-      <p class="search-meta" id="quiz-meta" aria-live="polite"></p>
       <div id="test-list"><p class="empty">Загрузка списка тестов…</p></div>
-
-      </section>
-
+      <div class="notice"><p><strong>По умолчанию результат не сохраняется.</strong> Ответы и итоговая оценка существуют только в памяти вкладки и исчезают при перезагрузке. Включите сохранение в разделе «Мой прогресс», чтобы баллы и достижения остались в этом браузере. На сервер ничего не отправляется.</p></div>
+    </section>
     <section id="pane-quiz" hidden></section>
   </div>
 </main>
@@ -139,7 +133,7 @@
 <script src="js/effects.js?v=9.23"></script>
 <script src="js/common.js?v=10.10"></script>
 <script src="js/ui.js?v=10.10"></script>
-<script src="js/tests.js?v=9.94"></script>
+<script src="js/tests.js?v=10.12"></script>
 <script src="js/extras.js?v=10.10"></script>
 <script src="js/progress.js?v=9.91"></script>
 <script src="js/pwa.js?v=9.23"></script>

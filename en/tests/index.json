@@ -4,31 +4,200 @@
       "file": "test-01-obiazannosti.json",
       "title": "Duties of a Police Officer",
       "description": "Federal Law-323 and Federal Law-3 “On the Police”: who is obliged, what exactly is obliged, responsibility.",
-      "count": 12
+      "count": 12,
+      "topics": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
     },
     {
       "file": "test-02-algoritm.json",
       "title": "First aid algorithm",
       "description": "Sequence of events and branches according to order No. 220n.",
-      "count": 14
+      "count": 14,
+      "topics": [
+        16,
+        16,
+        6,
+        4,
+        6,
+        11,
+        8,
+        12,
+        16,
+        16,
+        2,
+        4,
+        16,
+        16
+      ]
     },
     {
       "file": "test-03-slr-and.json",
       "title": "CPR and AED",
       "description": "Checking consciousness and breathing, compression, defibrillation.",
-      "count": 12
+      "count": 12,
+      "topics": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        4,
+        6,
+        4
+      ]
     },
     {
       "file": "test-04-krovotecheniya.json",
       "title": "Bleeding and injury",
       "description": "Tourniquet, pressure bandage, occlusive bandage, immobilization.",
-      "count": 13
+      "count": 13,
+      "topics": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        11,
+        11,
+        3,
+        10,
+        9,
+        7,
+        11
+      ]
     },
     {
       "file": "test-05-situacii.json",
       "title": "Situations: practical solutions",
       "description": "Analysis of solutions from practical scenarios: bleeding, convulsions, drowning, hypothermia, transfer to the brigade.",
-      "count": 12
+      "count": 12,
+      "topics": [
+        3,
+        12,
+        6,
+        10,
+        14,
+        15,
+        9,
+        3,
+        4,
+        15,
+        12,
+        14
+      ]
+    },
+    {
+      "file": "topic-01.json",
+      "title": "Legal duties",
+      "count": 11,
+      "topic": 1
+    },
+    {
+      "file": "topic-02.json",
+      "title": "Scene safety",
+      "count": 9,
+      "topic": 2
+    },
+    {
+      "file": "topic-03.json",
+      "title": "Bleeding",
+      "count": 12,
+      "topic": 3
+    },
+    {
+      "file": "topic-04.json",
+      "title": "CPR",
+      "count": 10,
+      "topic": 4
+    },
+    {
+      "file": "topic-05.json",
+      "title": "Defibrillator (AED)",
+      "count": 7,
+      "topic": 5
+    },
+    {
+      "file": "topic-06.json",
+      "title": "Recovery position",
+      "count": 6,
+      "topic": 6
+    },
+    {
+      "file": "topic-07.json",
+      "title": "Choking",
+      "count": 7,
+      "topic": 7
+    },
+    {
+      "file": "topic-08.json",
+      "title": "Burns and overheating",
+      "count": 9,
+      "topic": 8
+    },
+    {
+      "file": "topic-09.json",
+      "title": "Hypothermia and frostbite",
+      "count": 7,
+      "topic": 9
+    },
+    {
+      "file": "topic-10.json",
+      "title": "Poisoning and bites",
+      "count": 7,
+      "topic": 10
+    },
+    {
+      "file": "topic-11.json",
+      "title": "Injuries",
+      "count": 11,
+      "topic": 11
+    },
+    {
+      "file": "topic-12.json",
+      "title": "Seizures",
+      "count": 6,
+      "topic": 12
+    },
+    {
+      "file": "topic-13.json",
+      "title": "Psychological support",
+      "count": 8,
+      "topic": 13
+    },
+    {
+      "file": "topic-14.json",
+      "title": "Emergency call and handover",
+      "count": 12,
+      "topic": 14
+    },
+    {
+      "file": "topic-15.json",
+      "title": "Drowning and acute conditions",
+      "count": 8,
+      "topic": 15
+    },
+    {
+      "file": "topic-16.json",
+      "title": "Sequence of care",
+      "count": 7,
+      "topic": 16
     }
   ]
 }

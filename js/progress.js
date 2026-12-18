@@ -13,6 +13,13 @@
     "test-05-situacii.json"
   ];
 
+  for (var n=1; n<=16; n++) TEST_FILES.push("topic-" + String(n).padStart(2,"0") + ".json");
+  TEST_FILES.push("course.json","mixed.json");
+  for (var b=1; b<=16; b++) TEST_FILES.push("builder-" + String(b).padStart(2,"0") + ".json");
+  function mixCode(value) {
+    return typeof value === "string" && /^[1-9a-f][0-9a-f]{0,3}-[0-3]-[1-9]\d{0,2}-[01]$/.test(value) ? value : "";
+  }
+
   var LEVELS = [
     { min: 0, name: "Новичок" },
     { min: 60, name: "Практикант" },
@@ -25,7 +32,7 @@
     { id: "first_test", icon: "🎯", title: "Первый шаг", text: "Пройден первый тест" },
     { id: "test_80", icon: "✅", title: "Уверенно", text: "Тест с результатом 80 % и выше" },
     { id: "test_100", icon: "💯", title: "Без ошибок", text: "Тест на 100 %" },
-    { id: "all_tests", icon: "🏁", title: "Пять из пяти", text: "Пройдены все пять тестов" },
+    { id: "all_tests", icon: "🏁", title: "Пять из пяти", text: "Пройдены первые пять тестов" },
     { id: "first_scn", icon: "🚑", title: "Первый вызов", text: "Разобрана первая ситуация" },
     { id: "scn_perfect", icon: "🧭", title: "Точно по алгоритму", text: "Ситуация без ошибок" },
     { id: "chain", icon: "🔗", title: "Цепочка пройдена", text: "Цепочка из 3–5 этапов без ошибок" },
@@ -101,6 +108,7 @@
         if (item && Number.isInteger(item.pct) && item.pct >= 0 && item.pct <= 100 &&
             Number.isSafeInteger(item.at) && item.at > 0 && item.at <= Date.now()) {
           reviews[file] = { pct: item.pct, at: item.at };
+          if (mixCode(item.mix)) reviews[file].mix = item.mix;
         }
       });
       var completed = {};
@@ -241,12 +249,13 @@
     var prev = state.tests[file] || 0;
     if (firstAttempt || pct > prev) state.tests[file] = pct;
     state.reviews[file] = { pct: pct, at: Date.now() };
+    if (mixCode(d.mix)) state.reviews[file].mix = d.mix;
     var xp = firstAttempt ? score * 2 + (pct >= 80 ? 10 : 0) : 0;
     var unlocked = [];
     var a = unlock("first_test"); if (a) unlocked.push(a);
     if (pct >= 80) { a = unlock("test_80"); if (a) unlocked.push(a); }
     if (pct === 100) { a = unlock("test_100"); if (a) unlocked.push(a); }
-    if (Object.keys(state.tests).length >= 5) { a = unlock("all_tests"); if (a) unlocked.push(a); }
+    if (TEST_FILES.slice(0,5).every(function (f) { return Object.prototype.hasOwnProperty.call(state.tests,f); })) { a = unlock("all_tests"); if (a) unlocked.push(a); }
     if (xp > 0) {
       state.xp += xp;
       state.history.unshift({ t: Date.now(), type: "test", title: (typeof d.title === "string" ? d.title : file).slice(0, 160), xp: xp });
@@ -342,12 +351,31 @@
       tr("Право","Law","法律"), tr("Алгоритм","Sequence","流程"),
       tr("СЛР и АНД","CPR and AED","心肺复苏与AED"),
       tr("Кровотечения и травмы","Bleeding and injuries","出血与创伤"),
-      tr("Ситуации","Cases","情景")
+      tr("Ситуации","Cases","情景"),
+      tr("Право и обязанности","Legal duties","法律与职责"),
+      tr("Безопасность на месте","Scene safety","现场安全"),
+      tr("Кровотечения","Bleeding","出血"),
+      tr("СЛР","CPR","心肺复苏"),
+      tr("Дефибриллятор (АНД)","Defibrillator (AED)","自动体外除颤器"),
+      tr("Устойчивое боковое положение","Recovery position","恢复体位"),
+      tr("Инородное тело в дыхательных путях","Choking","气道异物"),
+      tr("Ожоги и перегрев","Burns and overheating","烧伤与过热"),
+      tr("Переохлаждение и отморожение","Hypothermia and frostbite","失温与冻伤"),
+      tr("Отравления и укусы","Poisoning and bites","中毒与咬伤"),
+      tr("Травмы","Injuries","创伤"),
+      tr("Судороги","Seizures","惊厥"),
+      tr("Психологическая поддержка","Psychological support","心理支持"),
+      tr("Вызов помощи и передача","Emergency call and handover","呼救与交接"),
+      tr("Утопление и острые состояния","Drowning and acute conditions","溺水与急症"),
+      tr("Порядок действий","Sequence of care","救助顺序"),
+      tr("Весь курс","Full course","全部课程"),tr("По темам","By topic","按主题")
     ];
+    topics = topics.concat(topics.slice(5,21).map(function (label) { return label + " · " + tr("свой тест","custom","自选"); }));
     var rows = files.map(function (file) {
       var i = TEST_FILES.indexOf(file);
       var days = Math.ceil((due(file) - Date.now()) / 86400000);
-      return '<li><a href="tests.html?set=' + (i+1) + '">' + topics[i] + '</a> · ' +
+      var query = state.reviews[file].mix ? "mix=" + state.reviews[file].mix : "set=" + (i+1);
+      return '<li><a href="tests.html?' + query + '">' + topics[i] + '</a> · ' +
         state.reviews[file].pct + '% · ' + (days <= 0 ? tr("повторить сегодня","review today","今天复习") :
         tr("дней до повтора","days until review","距离复习天数") + " — " + days) + '</li>';
     });

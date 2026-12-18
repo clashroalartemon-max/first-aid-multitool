@@ -1,0 +1,245 @@
+{
+  "id": "topic-11",
+  "title": "Injuries",
+  "questions": [
+    {
+      "id": "s063",
+      "type": "single",
+      "level": 2,
+      "text": "The man fell on the ice, his lower leg was deformed and he could not support himself. What should you do?",
+      "options": [
+        "Gently stretch your leg and adjust it to the correct position, then help you stand up",
+        "Do not straighten the leg: fix it in the position in which it is, through two joints, and call an ambulance",
+        "Give painkillers, apply ice, and suggest hobbling to the car.",
+        "Tape the splint tightly directly to the shin, sparing the knee and foot."
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Immobilization prevents movement of fragments. The splint is placed over clothing, covering the knee and ankle joints; the leg is not straightened.",
+      "explanations": [
+        "Reduction and loading of a broken bone are dangerous: fragments are displaced, blood vessels and nerves are damaged. Such manipulations are the task of a doctor, not first aid.",
+        "Immobilization prevents movement of fragments. The splint is placed over clothing, covering the knee and ankle joints; the leg is not straightened.",
+        "Cold reduces pain, but does not fix the fragments. Relying on a broken leg leads to displacement and additional injury.",
+        "A splint applied to one segment does not exclude mobility in the joints, and the fragments remain mobile. You need to fix two adjacent joints."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (injuries)"
+    },
+    {
+      "id": "s066",
+      "type": "single",
+      "level": 2,
+      "text": "A man fell down the stairs and complains of pain in his neck and his fingers are going numb. What should you do?",
+      "options": [
+        "Sit down, tilt your head forward and give it a rest",
+        "Do not change position, hold your head with your hands at your sides and call an ambulance",
+        "Massage your neck and shoulders to relieve tension"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Numbness in the fingers is a sign of possible spinal cord damage. The head is kept in a neutral position, the victim is not moved until the team arrives.",
+      "explanations": [
+        "If a cervical injury is suspected, any bending of the head is dangerous. The position is changed without fixation - there is a risk of damage to the spinal cord.",
+        "Numbness in the fingers is a sign of possible spinal cord damage. The head is kept in a neutral position, the victim is not moved until the team arrives.",
+        "Massage for spinal injuries displaces the vertebrae and can aggravate spinal cord damage. The numbness intensifies and breathing becomes impaired."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (injuries)"
+    },
+    {
+      "id": "s069",
+      "type": "single",
+      "level": 2,
+      "text": "The man fell on his outstretched arm, his shoulder was deformed, his arm could not rise. What should you do?",
+      "options": [
+        "Slide the shoulder back into place before it swells.",
+        "Do not straighten: fix the arm in a position comfortable for the victim, apply cold and call an ambulance",
+        "Ask to slowly raise your arm through the pain to check mobility"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Fixation and cold reduce pain and protect blood vessels and nerves. The position of the arm is chosen according to the person’s comfort, and only the doctor adjusts the shoulder.",
+      "explanations": [
+        "Reduction without preparation damages the vessels and nerves around the joint. This is the task of medical professionals, not first aid.",
+        "Fixation and cold reduce pain and protect blood vessels and nerves. The position of the arm is chosen according to the person’s comfort, and only the doctor adjusts the shoulder.",
+        "Movement through the pain of a dislocation forces the head of the humerus into the damaged tissue. The damage intensifies, the pain increases."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (injuries)"
+    },
+    {
+      "id": "s074",
+      "type": "single",
+      "level": 2,
+      "text": "A teenager fell from the horizontal bar, complains of pain in the collarbone, and his arm hangs down. What should you do?",
+      "options": [
+        "Straighten the shoulder to check for fracture",
+        "Hang your hand on a scarf, press it to your body and call an ambulance",
+        "Ask the victim to hold his hand until doctors arrive"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The scarf bandage takes the weight of the arm and relieves the load on the collarbone. Manual fixation is supplemented by pressing the hand to the body so that the shoulder does not sag. The main task is to immobilize and call a brigade.",
+      "explanations": [
+        "Straightening through the pain of a clavicle fracture increases the pain and displacement of the fragments. The collarbone is not adjusted or developed - it is fixed in the position in which the limb is located.",
+        "The scarf bandage takes the weight of the arm and relieves the load on the collarbone. Manual fixation is supplemented by pressing the hand to the body so that the shoulder does not sag. The main task is to immobilize and call a brigade.",
+        "You can only hold your hand for a few minutes: the muscles will get tired, the hand will sag and the stress on the fracture will return. Without a bandage, the position of the fragments is not maintained, and the fixation is unreliable."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (injuries)"
+    },
+    {
+      "id": "s064",
+      "type": "single",
+      "level": 3,
+      "text": "The worker fell from a height, the hip was deformed, the leg was turned outward, the pain was severe. What should you do?",
+      "options": [
+        "Gently straighten your leg and lay it flat to relieve pain",
+        "Do not move the leg: fix the thigh together with the other leg and pelvis, call an ambulance",
+        "Help you sit down leaning on your hands and wait for the ambulance in this position"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Fixation of both limbs and the pelvis reduces displacement, blood loss and pain. The victim is not lifted or shifted unless necessary.",
+      "explanations": [
+        "An attempt to straighten the hip displaces fragments and damages blood vessels. With such a fracture, there is a loss of up to a liter of blood into the soft tissues - the condition worsens, the consciousness is confused.",
+        "Fixation of both limbs and the pelvis reduces displacement, blood loss and pain. The victim is not lifted or shifted unless necessary.",
+        "A sitting position with emphasis on the arms loads the pelvis and hip, increases pain and the risk of displacement of fragments. Needs fixation while lying down."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (injuries)"
+    },
+    {
+      "id": "s068",
+      "type": "single",
+      "level": 3,
+      "text": "The man has a puncture wound in the side of his chest and the sound of air is heard when he inhales. What should you do?",
+      "options": [
+        "Wrap the chest tightly to cover the wound",
+        "Apply an airtight bandage (can be made of film), call an ambulance and monitor breathing",
+        "Place a tampon in the wound and leave it open"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "As you exhale, the airtight bandage closes the wound and prevents air from entering the cavity. The film is fixed with adhesive tape on several sides so that air can escape when exhaling.",
+      "explanations": [
+        "When air enters the cavity, it accumulates pressure and compresses the lung. A tight bandage does not seal the wound and compresses the chest; the risk of pneumothorax increases.",
+        "As you exhale, the airtight bandage closes the wound and prevents air from entering the cavity. The film is fixed with adhesive tape on several sides so that air can escape when exhaling.",
+        "The open chest wound continues to leak air. The condition quickly deteriorates: the person becomes lethargic and does not answer questions well."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (injuries)"
+    },
+    {
+      "id": "s071",
+      "type": "single",
+      "level": 3,
+      "text": "The man fell from a height, is conscious, complains of pain in the lower back and cannot move his legs. What should you do?",
+      "options": [
+        "Help you sit down carefully and then stand up and hobble to the car",
+        "Do not move: leave in the same position, cover, control breathing and consciousness, call an ambulance",
+        "Lay on your side to make breathing easier"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A victim with a spinal injury cannot be moved: the task is to maintain the position of the body until the team arrives. Movement now is a direct path to spinal cord damage.",
+      "explanations": [
+        "If a spinal injury is suspected, lifting can cause irreversible damage to the spinal cord. The legs no longer move - verticalization can make this irreversible.",
+        "A victim with a spinal injury cannot be moved: the task is to maintain the position of the body until the team arrives. Movement now is a direct path to spinal cord damage.",
+        "Rotating the body without fixing the spine is dangerous due to the displacement of the vertebrae and spinal cord. The person becomes lethargic, breathing is impaired."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (injuries)"
+    },
+    {
+      "id": "s073",
+      "type": "single",
+      "level": 3,
+      "text": "The worker has a metal fragment in his eye, the eye is red, and his vision is reduced. What should you do?",
+      "options": [
+        "Rinse the eye with water and try to remove the splinter with cotton wool.",
+        "Cover both eyes with a clean bandage and call an ambulance",
+        "Apply eye drops and rinse with boiled water"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Correct order: both eyes are covered with a light-proof bandage so that the movements of the healthy eye do not dislodge the fragment in the damaged one. The victim is not left alone and an ambulance is called.",
+      "explanations": [
+        "Rinsing and removing a fragment if it gets into the eye is unacceptable. With a penetrating wound, water and a foreign object can displace the fragment deeper and damage the inner membranes of the eye - a path to loss of vision. Time works to the rescue: we need fixation and an ambulance.",
+        "Correct order: both eyes are covered with a light-proof bandage so that the movements of the healthy eye do not dislodge the fragment in the damaged one. The victim is not left alone and an ambulance is called.",
+        "Rinsing and medicinal drops in case of a foreign body in the eye are prohibited. Drops do not remove the fragment, but water moves it and worsens the condition. Instead of protecting the eye, there is damage to the cornea, which is not treated blindly."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (injuries)"
+    },
+    {
+      "id": "g33",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? Violation of the integrity of tissues or organs as a result of external influences.",
+      "options": [
+        "Immobilization",
+        "Psychological support",
+        "Transfer of the victim",
+        "Injury"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Injury — Violation of the integrity of tissues or organs as a result of external influences.",
+      "explanations": [
+        "Immobilization of the damaged part of the body using a splint or improvised means.",
+        "Calm communication with the victim, explanation of actions, maintaining contact and confidence.",
+        "Providing information to arriving medical workers about the condition, time of application of the tourniquet, measures taken and changes in condition.",
+        "Violation of the integrity of tissues or organs as a result of external influences."
+      ],
+      "source": "Course glossary · Injury"
+    },
+    {
+      "id": "g34",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? Immobilization of the damaged part of the body using a splint or improvised means.",
+      "options": [
+        "Stable side position",
+        "Direct pressure",
+        "Immobilization",
+        "Chest compression"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Immobilization — Immobilization of the damaged part of the body using a splint or improvised means.",
+      "explanations": [
+        "Position on the side with the leg bent and the head thrown back, ensuring patency of the airway.",
+        "Applying pressure to a bleeding vessel in or near a wound to temporarily stop bleeding.",
+        "Immobilization of the damaged part of the body using a splint or improvised means.",
+        "Rhythmic pressure on the chest with a frequency of 100–120 per minute and a depth of about 5–6 cm."
+      ],
+      "source": "Course glossary · Immobilization"
+    },
+    {
+      "id": "g35",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? A bandage that seals the chest wound tightly so that air does not enter the pleural cavity.",
+      "options": [
+        "Automated external defibrillator (AED)",
+        "Occlusive dressing",
+        "Pressure bandage",
+        "Tourniquet"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Occlusive dressing — A bandage that seals the chest wound tightly so that air does not enter the pleural cavity.",
+      "explanations": [
+        "A device that analyzes the heart rhythm and delivers a shock in case of ventricular fibrillation.",
+        "A bandage that seals the chest wound tightly so that air does not enter the pleural cavity.",
+        "A bandage that applies pressure to the wound and stops bleeding.",
+        "A means of stopping arterial bleeding when direct pressure is ineffective."
+      ],
+      "source": "Course glossary · Occlusive dressing"
+    }
+  ]
+}

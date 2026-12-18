@@ -11,6 +11,11 @@
     "test-01-obiazannosti.json":"pravo", "test-02-algoritm.json":"safety",
     "test-03-slr-and.json":"cpr", "test-04-krovotecheniya.json":"bleed", "test-05-situacii.json":"general"
   };
+  ["pravo","safety","bleed","cpr","cpr","cpr","choke","burn","burn","poison","trauma","water","general","call","water","general"].forEach(function (topic,i) {
+    var suffix = String(i+1).padStart(2,"0") + ".json";
+    TEST_TOPICS["topic-" + suffix] = TEST_TOPICS["builder-" + suffix] = topic;
+  });
+  TEST_TOPICS["mixed.json"] = TEST_TOPICS["course.json"] = "general";
   var attempts = [], root = document.getElementById("pp-adaptive-root");
   function consented() {
     return !!(window.PP_PROGRESS && typeof window.PP_PROGRESS.enabled === "function" && window.PP_PROGRESS.enabled());

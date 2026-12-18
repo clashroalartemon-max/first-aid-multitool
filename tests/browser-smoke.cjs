@@ -412,6 +412,7 @@ const pageTimings = [];
     assert.equal(await page.locator(".review-item").count(), questionCount);
     assert.ok((await page.locator(".rv-expl").first().innerText()).trim().length > 0);
     await capture("test-result", ".rv-expl");
+    await require("./course-quiz.cjs")(page);
 
     await visit("scenarios.html", 1365, 900);
     await page.locator("#scn-q").fill("zz-no-matching-case-987654");

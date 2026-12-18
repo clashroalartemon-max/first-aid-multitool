@@ -1,0 +1,158 @@
+{
+  "id": "topic-09",
+  "title": "Hypothermia and frostbite",
+  "questions": [
+    {
+      "id": "s080",
+      "type": "single",
+      "level": 1,
+      "text": "A man in a light jacket sits on a bench, trembles, speaks slowly, his hands do not obey. What should you do?",
+      "options": [
+        "Grind with snow and give a sip of alcohol to warm up",
+        "Take him into a warm room, take off his wet jacket, cover him and give him warm tea.",
+        "Place them near the fire to warm up, don’t take off your wet jacket yet",
+        "Rub your hands and feet with alcohol to disperse the blood"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Gradual warming up and dry clothing stops heat loss. Warm drinks help to warm up from the inside if the person is conscious and able to swallow.",
+      "explanations": [
+        "Snow cools already hypothermic skin, and alcohol dilates blood vessels and accelerates heat loss. The condition worsens faster, the body’s own warming is disrupted.",
+        "Gradual warming up and dry clothing stops heat loss. Warm drinks help to warm up from the inside if the person is conscious and able to swallow.",
+        "Wet clothes continue to take away heat, and sudden heat from an open fire is dangerous for blood vessels. A person is forced to maintain heat himself, which he does not have.",
+        "Alcohol on the skin increases heat transfer through evaporation, and rubbing during hypothermia is not used. The heat goes away even faster, chills and confusion increase."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (hypothermia)"
+    },
+    {
+      "id": "s081",
+      "type": "single",
+      "level": 2,
+      "text": "The man’s feet turned white and lost sensitivity, and his shoes were hard with ice. What should you do?",
+      "options": [
+        "Take off your shoes and rub your feet with snow until they turn pink.",
+        "Move to a warm room, carefully remove shoes, cover and warm up gradually",
+        "Take off your shoes and put your feet in hot water to warm up faster"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Frozen areas are not rubbed: they are carefully warmed in a warm room, without open fire. Removing shoes and covering speeds up warming without damaging the fabric.",
+      "explanations": [
+        "Frozen tissue is fragile and rubbing will damage it. Snow provides additional cooling. Instead of restoring sensitivity, there is mechanical damage and deeper frostbite.",
+        "Frozen areas are not rubbed: they are carefully warmed in a warm room, without open fire. Removing shoes and covering speeds up warming without damaging the fabric.",
+        "If sensitivity is lost, a person does not feel hot water and easily gets burned. Thermal injury is added to frostbite - treatment is delayed."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (frostbite)"
+    },
+    {
+      "id": "k07",
+      "type": "single",
+      "level": 2,
+      "text": "A man sits on the side of the road in a light jacket, trembles, speaks slowly, his hands do not obey. What should you do?",
+      "options": [
+        "Place in a warm place, remove wet clothes, cover",
+        "Grind with snow and give alcohol",
+        "Give hot tea right in the cold"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Gradual warming and dry clothing are the mainstay of relief from hypothermia. The person stops losing heat.",
+      "explanations": [
+        "Gradual warming and dry clothing are the mainstay of relief from hypothermia. The person stops losing heat.",
+        "Snow cools the skin, alcohol dilates blood vessels and accelerates heat loss. Heat loss continues, the person freezes faster.",
+        "A warm drink in the cold will not warm the body, and the person continues to lose heat. You need to take him somewhere warm, and not drink him outside."
+      ],
+      "source": "For review · Order 220n, Annex 2 to the procedure, item 6.4. Teaching interpretation under review."
+    },
+    {
+      "id": "s082",
+      "type": "single",
+      "level": 3,
+      "text": "The driver was found motionless in the car, breathing was rare, and his skin was cold. What should you do?",
+      "options": [
+        "Wake up, give hot tea and rub your hands and feet",
+        "Move to a warm place, remove wet clothes, cover, call an ambulance and constantly check your breathing",
+        "Rub your limbs vigorously and force them to move to warm them up."
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "In case of severe hypothermia, careful warming and breathing control are needed: movements can provoke arrhythmia. The wet material is removed, the body is covered, and the brigade is called immediately.",
+      "explanations": [
+        "When consciousness is depressed, drinking is dangerous due to choking, and rubbing can cause heart rhythm disturbances. The person loses his breath instead of warming up.",
+        "In case of severe hypothermia, careful warming and breathing control are needed: movements can provoke arrhythmia. The wet material is removed, the body is covered, and the brigade is called immediately.",
+        "Rubbing during deep hypothermia increases the risk of heart rhythm disturbances. Sudden movements against the background of cold blood lead to arrhythmia and breathing problems."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (hypothermia)"
+    },
+    {
+      "id": "g29",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? A drop in core body temperature due to heat loss.",
+      "options": [
+        "Poisoning",
+        "Burn",
+        "Convulsive attack",
+        "Hypothermia"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Hypothermia — A drop in core body temperature due to heat loss.",
+      "explanations": [
+        "Impaired body function caused by exposure to a toxic substance.",
+        "Damage to tissue from heat, radiation, or chemicals.",
+        "Involuntary muscle contractions with loss of consciousness.",
+        "A drop in core body temperature due to heat loss."
+      ],
+      "source": "Course glossary · Hypothermia"
+    },
+    {
+      "id": "u13",
+      "type": "single",
+      "level": 1,
+      "text": "What reduces heat loss to cold ground?",
+      "options": [
+        "Direct contact with snow",
+        "A dry insulating layer underneath",
+        "Wet fabric under the back"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Insulate underneath too. A dry layer reduces heat transfer to the ground.",
+      "explanations": [
+        "Incorrect",
+        "Correct",
+        "Incorrect"
+      ],
+      "source": "Course materials · Hypothermia and frostbite · Russian Ministry of Health, First Aid, 2025"
+    },
+    {
+      "id": "u14",
+      "type": "multiple",
+      "level": 3,
+      "text": "Fingers are pale and numb after cold exposure. What could cause further injury?",
+      "options": [
+        "Holding against a hot radiator",
+        "Using a dry insulating dressing",
+        "Rubbing with snow"
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "explanation": "Numb skin is vulnerable to friction and direct heat. Insulate the area.",
+      "explanations": [
+        "Correct",
+        "Incorrect",
+        "Correct"
+      ],
+      "source": "Course materials · Hypothermia and frostbite · Russian Ministry of Health, First Aid, 2025"
+    }
+  ]
+}

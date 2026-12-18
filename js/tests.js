@@ -6,9 +6,6 @@
     current: null,
     qIndex: 0,
     answers: [],
-    randomize: false,
-    order: [],
-    requestId: 0,
     startedAt: 0
   };
 
@@ -43,25 +40,170 @@
   var listPane = document.getElementById("pane-list");
   var quizPane = document.getElementById("pane-quiz");
   var listEl = document.getElementById("test-list");
-  var metaEl = document.getElementById("quiz-meta");
+  var lang = PP.getLang();
+  function tr(ru, en, zh) { return lang === "en" ? en : lang === "zh" ? zh : ru; }
+  var esc = PP.escapeHtml;
+  function el(id) { return document.getElementById(id); }
+  var levels = [tr("Все уровни","All levels","所有难度"), tr("Базовый","Basic","基础"),
+    tr("Средний","Intermediate","中级"), tr("Продвинутый","Advanced","高级")];
+  var topics, bank, requested = 32;
+  var course = tr("Весь курс","Full course","全部课程");
+  var mixed = tr("По темам","By topic","按主题");
+  var practice = tr("Тренировка","Practice","练习");
+  var control = tr("Контроль","Assessment","测验");
 
   function renderList() {
-    var idx = state.index || [];
     var html = '<div class="test-list">';
-    idx.forEach(function (t) {
-      html +=
-        '<article class="test-card">' +
-        "<h3 role=\"heading\" aria-level=\"2\">" + PP.escapeHtml(t.title) + "</h3>" +
-        '<div class="meta">' + PP.escapeHtml(t.description || "") + "</div>" +
-        '<div class="meta">Вопросов: ' + PP.escapeHtml(t.count == null ? "—" : t.count) + "</div>" +
-        '<button class="btn" type="button" data-test="' + PP.escapeHtml(t.file) + '">Начать</button>' +
-        "</article>";
+    state.index.forEach(function (t, i) {
+      html += '<article class="test-card"><div class="meta">' + (i+1).toString().padStart(2,"0") +
+        '　/　' + tr("Вопросов","Questions","题数") + ' · ' + t.count + '</div>' +
+        '<h3>' + esc(t.title) + '</h3>' +
+        (t.description ? '<p class="meta">' + esc(t.description) + '</p>' : '') +
+        '<button class="btn secondary" type="button" data-test="' + esc(t.file) + '">' + tr("Начать","Start","开始") + '</button></article>';
     });
-    html += "</div>";
-    if (!idx.length) {
-      html = '<div class="notice"><p>Тесты не найдены. Проверьте индекс tests/index.json.</p></div>';
+    listEl.innerHTML = html + '</div>';
+  }
+
+  function buildPanel() {
+    el("builder").hidden = false;
+    el("builder").setAttribute("aria-busy","false");
+    el("quiz-intro").textContent = bank.length + tr(" вопросов · "," questions · "," 题 · ") +
+      topics.length + tr(" тем · "," topics · "," 个主题 · ") + state.index.length + tr(" готовый тест"," ready tests"," 套测验");
+    el("builder").innerHTML =
+      '<div class="qb-row"><h2>' + tr("Собрать тест","Build a test","组卷") + '</h2><a href="#ready">' +
+      tr("Готовые тесты ↓","Ready tests ↓","现成测验 ↓") + '</a></div>' +
+      '<div class="qb-row qb-scope"><button type="button" class="chip" id="whole" aria-pressed="true">' + course +
+      '</button><button type="button" class="chip" id="pick" aria-pressed="false">' + mixed + '</button></div>' +
+      '<div id="pick-list" hidden><div class="qb-row"><span>' + tr("Отметьте одну или несколько тем","Choose one or more topics","选择一个或多个主题") +
+      '</span><button type="button" class="chip" id="clear">' + tr("Снять выбор","Clear","清空") + '</button></div>' +
+      '<div class="topic-grid">' + topics.map(function (t) {
+        return '<label><input type="checkbox" value="' + t.topic + '"><span>' + esc(t.title) + '</span><b></b></label>';
+      }).join("") + '</div></div>' +
+      '<div class="qb-fields"><label>' + tr("Сложность","Difficulty","难度") +
+      '<select id="difficulty">' + levels.map(function (v,i) { return '<option value="' + i + '">' + v + '</option>'; }).join("") + '</select></label>' +
+      '<label>' + tr("Режим","Mode","模式") + '<select id="mode"><option value="0">' +
+      tr("Контроль · разбор в конце","Assessment · review at end","测验 · 结束后解析") + '</option><option value="1">' +
+      tr("Тренировка · сразу после ответа","Practice · instant feedback","练习 · 即时反馈") + '</option></select></label>' +
+      '<label>' + tr("Количество вопросов","Question count","题数") +
+      '<input type="number" step="1" inputmode="numeric" id="amount" aria-describedby="quiz-meta"></label></div>' +
+      '<div class="qb-row qb-presets">' + [5,10,16,32,50,0].map(function (n) {
+        return '<button type="button" class="chip" data-size="' + n + '">' + (n || tr("Все","All","全部")) + '</button>';
+      }).join("") + '</div>' +
+      '<p id="quiz-meta" aria-live="polite"></p><div class="qb-row qb-submit"><button class="btn" type="button" id="generate"></button>' +
+      '<button class="btn secondary" type="button" id="share">' + tr("Ссылка на настройки","Share settings","分享设置") + '</button></div>' +
+      '<div id="shared" role="status"></div>';
+
+    el("ready").textContent = tr("Готовые тесты","Ready tests","现成测验");
+    el("shuffle-label").textContent = tr("Перемешать вопросы","Shuffle questions","打乱顺序");
+    function scope(all) {
+      el("whole").setAttribute("aria-pressed", all);
+      el("pick").setAttribute("aria-pressed", !all);
+      el("pick-list").hidden = all;
+      refresh(true);
     }
-    listEl.innerHTML = html;
+    el("whole").onclick = function () { scope(true); };
+    el("pick").onclick = function () { scope(false); };
+    el("clear").onclick = function () { checks().forEach(function (c) { c.checked = false; }); refresh(true); };
+    el("pick-list").onchange = el("difficulty").onchange = function () { refresh(true); };
+    el("mode").onchange = function () { refresh(false); };
+    el("amount").oninput = function () {
+      if (this.valueAsNumber > 0 && Number.isInteger(this.valueAsNumber)) requested = this.valueAsNumber;
+      refresh(false);
+    };
+    el("builder").querySelectorAll("[data-size]").forEach(function (b) {
+      b.onclick = function () {
+        requested = Number(b.dataset.size) || Number(el("amount").max);
+        refresh(true);
+      };
+    });
+    el("generate").onclick = generate;
+    el("share").onclick = function () {
+      var url = new URL("tests.html",document.baseURI);
+      url.searchParams.set("mix", config().code);
+      var box = el("shared");
+      box.innerHTML = '<label>' + tr("Для нового варианта с теми же настройками","New draw with these settings","同一设置的新试卷") + '<input readonly></label>';
+      var input = box.querySelector("input");
+      input.value = url.href;
+      input.select();
+      if (navigator.clipboard) navigator.clipboard.writeText(input.value).then(function () {
+        box.appendChild(document.createTextNode(tr("Скопировано","Copied","已复制")));
+      }).catch(function () {});
+    };
+    var saved = /^([a-f0-9]{1,4})-([0-3])-(\d{1,3})-([01])$/.exec(PP.query("mix"));
+    if (saved && parseInt(saved[1],16)) {
+      var mask = parseInt(saved[1],16);
+      checks().forEach(function (c,i) { c.checked = !!(mask & (1 << i)); });
+      el("difficulty").value = saved[2];
+      requested = Number(saved[3]);
+      el("mode").value = saved[4];
+      scope(mask === 65535);
+    } else refresh(true);
+  }
+
+  function checks() { return Array.from(el("pick-list").querySelectorAll("input")); }
+
+  function config() {
+    var all = el("pick-list").hidden;
+    var level = Number(el("difficulty").value);
+    var size = el("amount").valueAsNumber;
+    var pool = bank.filter(function (q) { return !level || level === q.level; });
+    var mask = 0, groups = [], available = 0;
+    checks().forEach(function (c,i) {
+      var rows = pool.filter(function (q) { return q.topic === Number(c.value); });
+      c.parentNode.querySelector("b").textContent = rows.length;
+      if (!all && !c.checked) return;
+      groups.push(rows);
+      mask |= 1 << i;
+      available += rows.length;
+    });
+    var mode = el("mode").value;
+    return { groups:groups, available:available, level:level, size:size, instant:mode==="1",
+      code:[mask.toString(16),level,size,mode].join("-") };
+  }
+
+  function refresh(adjust) {
+    var c = config(), n = c.groups.length, input = el("amount");
+    input.min = 1;
+    input.max = c.available;
+    if (adjust) input.value = n ? Math.min(c.available,requested) : "";
+    var size = input.valueAsNumber;
+    var valid = n && Number.isInteger(size) && size >= 1 && size <= c.available;
+    input.disabled = !n;
+    input.setAttribute("aria-invalid", !!n && !valid);
+    el("builder").querySelectorAll("[data-size]").forEach(function (b) {
+      var count = Number(b.dataset.size);
+      b.disabled = !n || count > c.available;
+      b.setAttribute("aria-pressed", (count || c.available) === size);
+    });
+    var summary = tr("Доступно","Available","可用") + " · " + c.available + "　";
+    if (!n) summary = tr("Выберите хотя бы одну тему.","Select at least one topic.","请至少选择一个主题。");
+    else if (!valid) summary += tr("Введите целое число от 1 до ","Enter a whole number from 1 to ","请输入整数 1 至 ") + c.available;
+    else if (size < n) summary += tr("Случайных тем","Random topics","随机主题") + " · " + size + " / " + n +
+      tr(". Для охвата всех выберите минимум ",". For full coverage choose at least ","。全部覆盖至少需要 ") + n;
+    else summary += tr("Войдут все выбранные темы","All selected topics included","覆盖全部所选主题") + " · " + n;
+    el("quiz-meta").textContent = summary;
+    el("generate").disabled = el("share").disabled = !valid;
+    el("generate").textContent = tr("Начать тест","Start test","开始测验") + (valid ? "　→　" + size : "");
+    el("shared").textContent = "";
+  }
+
+  // Draw one question per topic each round. Small pools drop out as they empty.
+  function generate() {
+    if (el("generate").disabled) return;
+    var c = config(), groups = c.groups.map(shuffle), selected = [];
+    while (selected.length < c.size) {
+      shuffle(groups).forEach(function (g) {
+        if (g.length && selected.length < c.size) selected.push(g.pop());
+      });
+    }
+    var ids = c.groups.map(function (g) { return g[0].topic; });
+    var title = ids.map(function (id) { return topics[id-1].title; }).join(" + ");
+    if (ids.length === topics.length) title = c.size >= ids.length ? course : tr("Выборка по курсу","Course sample","课程抽测");
+    else if (title.length > 108) title = mixed + " " + ids.join(", ");
+    title += " · " + levels[c.level] + " · " + (c.instant ? practice : control);
+    begin({title:title, questions:shuffle(selected), file:"mix-" + c.code + ".json", instant:c.instant, custom:true,
+      mix:c.code, category:ids.length === 1 ? "builder-" + String(ids[0]).padStart(2,"0") :
+        ids.length === topics.length && c.size >= ids.length ? "course" : "mixed"});
   }
 
   function t(ru, en) {
@@ -87,11 +229,11 @@
   }
 
   function scrollToQuizTop() {
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var head = quizPane.querySelector(".quiz-head") || quizPane;
-    var offset = 80;
-    var top = head.getBoundingClientRect().top + window.pageYOffset - offset;
-    window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+    head.setAttribute("tabindex","-1");
+    head.focus({preventScroll:true});
+    var top = head.getBoundingClientRect().top + window.pageYOffset - 90;
+    window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
   }
 
   function prepareQuestion(q) {
@@ -112,61 +254,44 @@
   }
 
   function start(file) {
-    if (!Object.prototype.hasOwnProperty.call(RECO, file)) {
-      PP.renderError(listEl, new Error("Недопустимый файл теста."));
-      return;
-    }
-    var requestId = ++state.requestId;
-    PP.loadJson("tests/" + file)
-      .then(function (test) {
-        if (requestId !== state.requestId) return;
-        // PP caches JSON objects. Keep the source bank immutable across attempts.
-        test = JSON.parse(JSON.stringify(test));
-        test.questions = test.questions.map(prepareQuestion);
-        state.current = test;
-        state.startedAt = Date.now();
-        state.reported = false;
-        state.qIndex = 0;
-        state.answers = [];
-        state.order = test.questions
-          .map(function (q, i) {
-            return { i: i, level: Number(q.level) || 2 };
-          })
-          .sort(function (a, b) {
-            return a.level - b.level || a.i - b.i;
-          })
-          .map(function (x) {
-            return x.i;
-          });
-        if (state.randomize) {
-          var byLevel = {};
-          state.order.forEach(function (i) {
-            var lv = Number(test.questions[i].level) || 2;
-            (byLevel[lv] = byLevel[lv] || []).push(i);
-          });
-          state.order = Object.keys(byLevel)
-            .sort()
-            .reduce(function (acc, lv) {
-              return acc.concat(shuffle(byLevel[lv]));
-            }, []);
-        }
-        listPane.hidden = true;
-        quizPane.hidden = false;
-        renderQuestion();
-        scrollToQuizTop();
-      })
-      .catch(function (err) {
-        if (requestId === state.requestId) PP.renderError(listEl, err);
-      });
+    var entry = state.index.find(function (t) { return t.file === file; });
+    if (!entry) return;
+    var rows = bank.filter(function (q) { return q.file === file; });
+    if (el("q-random").checked) rows = shuffle(rows);
+    else rows.sort(function (a,b) { return a.level - b.level; });
+    begin({file:file, title:entry.title, questions:rows});
+  }
+
+  function begin(test) {
+    state.original = test;
+    state.current = Object.assign({},test,{questions:test.questions.map(prepareQuestion)});
+    state.startedAt = Date.now();
+    state.reported = false;
+    state.qIndex = 0;
+    state.answers = [];
+    listPane.hidden = true;
+    quizPane.hidden = false;
+    renderQuestion();
+    scrollToQuizTop();
+  }
+
+  function closeQuiz() {
+    quizPane.hidden = true;
+    quizPane.innerHTML = "";
+    listPane.hidden = false;
+    state.current = state.original = null;
+    state.answers = [];
+    el("generate").focus({preventScroll:true});
+    window.scrollTo({top:0});
   }
 
   function currentQuestion() {
-    return state.current.questions[state.order[state.qIndex]];
+    return state.current.questions[state.qIndex];
   }
 
   function renderQuestion() {
     var q = currentQuestion();
-    var total = state.order.length;
+    var total = state.current.questions.length;
     var pct = Math.round((state.qIndex / total) * 100);
     var hint =
       q.type === "multiple"
@@ -182,11 +307,13 @@
     html += '<div class="bar"><i style="width:' + pct + '%"></i></div>';
 
     html += '<div class="quiz-body">';
-    html += '<p class="q-text">' + PP.escapeHtml(q.text) + "</p>";
+    html += '<div class="qb-row qa-level"><span>' + levels[q.level] + " · " + (state.current.instant ? practice : control) + '</span>' +
+      '<button class="chip" type="button" id="quit">' + tr("Выйти","Exit","退出") + '</button></div>';
+    html += '<p class="q-text" id="question">' + PP.escapeHtml(q.text) + "</p>";
     html += '<p class="q-hint">' + hint + "</p>";
 
     if (q.type === "single" || q.type === "multiple") {
-      html += '<div class="q-opts">';
+      html += '<div class="q-opts" role="group" aria-labelledby="question">';
       q.options.forEach(function (opt, i) {
         var inputType = q.type === "single" ? "radio" : "checkbox";
         html +=
@@ -195,17 +322,32 @@
       });
       html += "</div>";
     } else {
-      html += '<input class="q-input" type="text" id="q-input" autocomplete="off" placeholder="Введите ответ">';
+      html += '<input aria-labelledby="question" maxlength="160" class="q-input" type="text" id="q-input" autocomplete="off" placeholder="Введите ответ">';
     }
 
     html +=
-      '<div class="quiz-foot"><span class="privacy-tag">По умолчанию не сохраняется</span>' +
-      '<button class="btn" type="button" id="q-next">Ответить</button></div>';
-    html += "</div>";
+      '<div id="feedback" role="status"></div><div class="quiz-foot">' +
+      (state.qIndex && !state.current.instant ? '<button class="btn secondary" type="button" id="prev">' + tr("Назад","Back","返回") + '</button>' : '') +
+      '<button class="btn" type="button" id="q-next">' + (state.current.instant ? tr("Проверить","Check","检查") :
+        state.qIndex + 1 === total ? tr("Завершить","Finish","完成") : tr("Ответить","Answer","回答")) + '</button></div></div>';
 
     quizPane.innerHTML = html;
-
+    el("quit").onclick = function () {
+      if (window.confirm(tr("Завершить без результата? Ответы этой попытки будут потеряны.","Leave without a result? Answers will be lost.","退出并放弃本次作答？"))) closeQuiz();
+    };
+    if (el("prev")) el("prev").onclick = function () {
+      state.answers[state.qIndex] = collectAnswer();
+      state.qIndex--;
+      renderQuestion();
+      scrollToQuizTop();
+    };
+    var previous = state.answers[state.qIndex];
+    if (previous && q.type === "input") el("q-input").value = previous;
     quizPane.querySelectorAll(".q-opt input").forEach(function (inp) {
+      if (previous && previous.includes(Number(inp.value))) {
+        inp.checked = true;
+        inp.closest(".q-opt").classList.add("selected");
+      }
       inp.addEventListener("change", function () {
         if (q.type === "single") {
           quizPane.querySelectorAll(".q-opt").forEach(function (l) {
@@ -218,12 +360,12 @@
       });
     });
 
-    document.getElementById("q-next").addEventListener("click", nextQuestion);
+    el("q-next").onclick = nextQuestion;
     var input = document.getElementById("q-input");
     if (input) {
-      input.focus();
+
       input.addEventListener("keydown", function (e) {
-        if (e.key === "Enter") nextQuestion();
+        if (e.key === "Enter" && !e.isComposing) nextQuestion();
       });
     }
   }
@@ -248,17 +390,29 @@
   function nextQuestion() {
     var ans = collectAnswer();
     if (ans === null || (Array.isArray(ans) && ans.length === 0) || (typeof ans === "string" && !ans.trim())) {
-      metaEl.textContent = "Выберите вариант ответа или введите ответ.";
+      el("feedback").textContent = tr("Выберите ответ или заполните поле.","Select or type an answer.","请选择或输入答案。");
       return;
     }
-    metaEl.textContent = "";
-    state.answers.push(ans);
+    state.answers[state.qIndex] = ans;
+    if (state.current.instant) {
+      var q = currentQuestion(), ok = isCorrect(q,ans);
+      quizPane.querySelectorAll("input").forEach(function (inp) { inp.disabled = true; });
+      el("feedback").innerHTML = "<strong>" + (ok ? tr("Верно","Correct","正确") :
+        tr("Правильный ответ — ","Correct answer — ","正确答案为 ") + esc(correctText(q))) + "</strong><p>" + esc(q.explanation) + "</p>";
+      el("q-next").textContent = state.qIndex+1 === state.current.questions.length ? tr("К итогу","See results","查看结果") : tr("Дальше","Next","下一题");
+      el("q-next").onclick = advance;
+      el("q-next").focus();
+    } else advance();
+  }
+
+  function advance() {
     state.qIndex++;
-    if (state.qIndex < state.order.length) {
+    if (state.qIndex < state.current.questions.length) {
       renderQuestion();
       scrollToQuizTop();
     } else {
       renderResult();
+      scrollToQuizTop();
     }
   }
 
@@ -266,7 +420,8 @@
     return String(s || "")
       .toLowerCase()
       .replace(/ё/g, "е")
-      .replace(/[.,;:!?"«»()]/g, "")
+      .replace(/(\d)[.,](?=\d)/g, "$1.")
+      .replace(/[.,;:!?"«»()]+$/g, "")
       .replace(/\s+/g, " ")
       .trim();
   }
@@ -308,13 +463,15 @@
   }
 
   function renderResult() {
-    var total = state.order.length;
+    var total = state.current.questions.length;
     var score = 0;
-    var items = "";
-    state.order.forEach(function (qi, k) {
-      var q = state.current.questions[qi];
+    var items = "", misses = [], counts = {};
+    state.current.questions.forEach(function (q, k) {
       var ok = isCorrect(q, state.answers[k]);
-      if (ok) score++;
+      var row = counts[q.topic] || (counts[q.topic] = {right:0,total:0});
+      row.total++;
+      if (ok) { score++; row.right++; }
+      else misses.push(q);
       items +=
         '<div class="review-item ' + (ok ? "ok" : "fail") + '">' +
         '<div class="rv-status">' + (ok ? t("Верно", "Correct") : t("Неверно", "Incorrect")) + "</div>" +
@@ -322,7 +479,7 @@
         '<div class="rv-line"><b>' + t("Ваш ответ: ", "Your answer: ") + "</b>" + PP.escapeHtml(answerText(q, state.answers[k]) || t("нет ответа", "no answer")) + "</div>" +
         (ok ? "" : '<div class="rv-line"><b>' + t("Правильный ответ: ", "Correct answer: ") + "</b>" + PP.escapeHtml(correctText(q)) + "</div>") +
         '<div class="rv-expl">' + PP.escapeHtml(q.explanation || "") + "</div>" +
-        (q.explanations
+        (q.explanations && !/^u\d+$/.test(q.id)
           ? '<div class="rv-opts">' +
             q.options.map(function (opt, oi) {
               var good = (q.correct || []).indexOf(oi) !== -1;
@@ -339,36 +496,38 @@
     var pct = Math.round((score / total) * 100);
     var html = "";
     html +=
-      '<div class="result-head">' +
-      '<div class="score-ring" style="--p:' + pct + '%"><span>' + pct + "%</span></div>" +
-      '<div class="result-summary"><h3>' + scoreLine(score, total) + "</h3>" +
-      "<p>Ответы не сохраняются. Можно скачать обезличенный файл с итоговым баллом и передать его преподавателю для импорта в локальный журнал.</p></div></div>";
-    if (pct < 100) {
-      var reco = RECO[state.currentSourceFile] || [];
-      html += '<div class="pp-card" style="margin:16px 0"><h3 style="margin-top:0">' + t("Что повторить", "What to review") + '</h3>' +
-        '<p>' + t("Ошибки полезно закрыть сразу: откройте материал по теме и вернитесь к тесту через день.", "It helps to close gaps right away: open the material on the topic and come back to the test a day later.") + '</p>';
-      if (reco.length) {
-        html += '<div class="pp-actions">' + reco.map(function (r) {
-          return '<a class="btn ghost" href="' + r.href + '">' + PP.escapeHtml(r.label) + "</a>";
-        }).join("") + "</div>";
-      }
-      html += "</div>";
-    }
-    html += items;
-    html +=
-      '<div class="quiz-foot" style="padding-top:14px">' +
-      '<button class="btn" type="button" id="r-again">' + t("Пройти заново", "Retake the test") + '</button>' +
-      '<button class="btn secondary" type="button" id="r-print">' + t("Печать результата", "Print the result") + '</button>' +
-      '<button class="btn secondary" type="button" id="r-export">' + t("Скачать файл для преподавателя", "Download result for instructor") + '</button>' +
-      '<button class="btn secondary" type="button" id="r-close">Закрыть</button></div>';
+      '<div class="result-head"><div class="score-ring" style="--p:' + pct + '%"><span>' + pct + "%</span></div>" +
+      '<div class="result-summary"><h2>' + esc(state.current.title) + '</h2><h3>' + scoreLine(score, total) + '</h3>' +
+      (state.current.drill ? tr("Повтор ошибок не влияет на журнал.","Review does not affect the gradebook.","错题复习不计分。") :
+        tr("Для журнала скачайте обезличенный результат и передайте его преподавателю.","Download and send your anonymous score to your instructor.","下载匿名成绩并交给教师。")) + '</div></div>';
+    html += '<div class="quiz-foot qa-actions">' +
+      (misses.length ? '<button class="btn" id="retry">' + tr("Повторить ошибки","Retry mistakes","重做错题") + " · " + misses.length + '</button>' : "") +
+      (state.current.custom ? '<button class="btn secondary" id="redraw">' + tr("Новый вариант","New variant","新试卷") + '</button>' : "") +
+      '<button class="btn secondary" id="r-again">' + tr("Пройти заново","Retake","重做") + '</button>' +
+      (!state.current.drill ? '<button class="btn secondary" id="r-export">' + tr("Скачать файл для преподавателя","Download for instructor","下载成绩文件") + '</button>' : "") +
+      '<button class="btn secondary" id="r-print">' + tr("Печать","Print","打印") + '</button>' +
+      '<button class="btn secondary" id="r-close">' + tr("К тестам","All tests","返回测验") + '</button></div>';
+    html += '<h3>' + tr("Результат по темам","Results by topic","各主题成绩") + '</h3><div class="topic-grid qa-review">';
+    Object.keys(counts).forEach(function (id) {
+      var row = counts[id];
+      var link = id === "16" ? "alg.html" : id === "15" ? "scenarios.html?topic=water" : "method.html#m" + id.padStart(2,"0");
+      html += '<a href="' + link + '" target="_blank" rel="noopener">' + esc(topics[id-1].title) + ' ↗ <b>' + row.right + ' / ' + row.total + '</b></a>';
+    });
+    html += '</div>';
+    if (misses.length && RECO[state.current.file]) html += '<div class="qb-row">' + RECO[state.current.file].map(function (r) {
+      return '<a target="_blank" rel="noopener" href="' + r.href + '">' + esc(r.label) + ' ↗</a>';
+    }).join("") + '</div>';
+    if (misses.length) html += '<label class="qa-filter"><input type="checkbox" id="errors">' + tr("Только ошибки","Only mistakes","仅看错题") + '</label>';
+    quizPane.innerHTML = html + items;
+    if (el("errors")) el("errors").onchange = function () { quizPane.classList.toggle("only-errors",this.checked); };
+    quizPane.classList.remove("only-errors");
 
-    quizPane.innerHTML = html;
-
-    if (!state.reported) {
+    if (!state.reported && !state.current.drill) {
       state.reported = true;
       document.dispatchEvent(new CustomEvent("pp:test-complete", {
         detail: {
-          file: state.currentSourceFile || "",
+          file: state.current.category ? state.current.category + ".json" : state.current.file,
+          mix: state.current.mix,
           title: state.current.title,
           score: score,
           total: total,
@@ -379,46 +538,52 @@
     }
 
     document.getElementById("r-print").addEventListener("click", function () { window.print(); });
-    document.getElementById("r-export").addEventListener("click", function () { downloadQuizResult(state.currentSourceFile || "", state.current.title || "", score, total); });
-
-    document.getElementById("r-again").addEventListener("click", function () {
-      state.reported = false;
-      start(state.current.file || state.currentSourceFile);
-    });
-    document.getElementById("r-close").addEventListener("click", function () {
-      quizPane.hidden = true;
-      listPane.hidden = false;
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
+    if (el("r-export")) el("r-export").onclick = function () { downloadQuizResult(state.current.file, state.current.title, score, total); };
+    el("r-again").onclick = function () { begin(state.original); };
+    if (el("redraw")) el("redraw").onclick = generate;
+    if (el("retry")) el("retry").onclick = function () {
+      begin({title:tr("Работа над ошибками","Review mistakes","错题复习"),questions:misses,drill:true,instant:true,custom:state.current.custom});
+    };
+    el("r-close").onclick = closeQuiz;
   }
 
   document.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-test]");
+    var b = e.target.closest("#test-list [data-test]");
     if (b) {
       var f = b.getAttribute("data-test");
-      state.currentSourceFile = f;
       start(f);
     }
   });
 
-  var rnd = document.getElementById("q-random");
-  if (rnd) {
-    rnd.addEventListener("change", function () {
-      state.randomize = rnd.checked;
+  function loadBank() {
+    PP.loadJson("tests/index.json").then(function (index) {
+      state.index = index.tests;
+      topics = state.index.filter(function (t) { return t.topic; });
+      return Promise.all(state.index.map(function (t) {
+        return PP.loadJson("tests/" + t.file).then(function (data) {
+          if (data.questions.length !== t.count) throw new Error(t.file);
+          return data.questions.map(function (q,i) {
+            var topic = t.topic || t.topics[i];
+            if (!topics[topic-1]) throw new Error(t.file);
+            return Object.assign({},q,{topic:topic,file:t.file});
+          });
+        });
+      }));
+    }).then(function (sets) {
+      bank = sets.flat();
+      renderList();
+      buildPanel();
+      var set = PP.query("set");
+      if (/^[1-9]\d?$/.test(set) && state.index[Number(set)-1]) start(state.index[Number(set)-1].file);
+    }).catch(function (err) {
+      PP.renderError(listEl,err);
+      el("builder").hidden = true;
+      var retry = document.createElement("button");
+      retry.className = "btn";
+      retry.textContent = tr("Повторить загрузку","Retry","重试");
+      retry.onclick = function () { retry.disabled = true; loadBank(); };
+      listEl.appendChild(retry);
     });
   }
-
-    PP.loadJson("tests/index.json")
-    .then(function (index) {
-      state.index = Array.isArray(index) ? index : index.tests || [];
-      renderList();
-      var set = PP.query("set");
-      if (/^[1-5]$/.test(set) && state.index[Number(set)-1]) {
-        state.currentSourceFile = state.index[Number(set)-1].file;
-        start(state.currentSourceFile);
-      }
-    })
-    .catch(function (err) {
-      PP.renderError(listEl, err);
-    });
+  loadBank();
 })();

@@ -1,0 +1,152 @@
+{
+  "id": "topic-07",
+  "title": "Choking",
+  "questions": [
+    {
+      "id": "s055",
+      "type": "single",
+      "level": 1,
+      "text": "The man is choking, coughing loudly and forcefully, and can speak in short words. What should you do?",
+      "options": [
+        "Stand him upright and slap him hard on the back between the shoulder blades five times.",
+        "Lean him forward, maintain a cough and do not leave until he breathes freely",
+        "Make him sit comfortably, pat him on the back and give him a sip of water."
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "An effective cough is the best way to clear your airways. The goal is not to interfere with the cough, monitor its strength, and be prepared to move on to blows and jolts if the cough weakens.",
+      "explanations": [
+        "Back blows are only needed when coughing ineffectively and when bending forward. With an effective cough, they do not help, but can push the object deeper.",
+        "An effective cough is the best way to clear your airways. The goal is not to interfere with the cough, monitor its strength, and be prepared to move on to blows and jolts if the cough weakens.",
+        "In a sitting position without bending forward, blows to the back push the object deeper, and water with incomplete passage increases suffocation. The object has moved further - breathing is impaired."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (suffocation)"
+    },
+    {
+      "id": "s062",
+      "type": "single",
+      "level": 2,
+      "text": "The teenager choked, coughed, but shrugged it off and did not want anyone to approach him. What should you do?",
+      "options": [
+        "Respect the request and move away so as not to embarrass him",
+        "Stay nearby at a distance, explain what to do if it worsens, and call an ambulance if the cough becomes silent"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Consent is important, but when there is a threat to life, help is provided without it. As long as the cough is effective, observation and readiness to act are sufficient, but you cannot let the person out of sight.",
+      "explanations": [
+        "The cough can weaken at any moment, and then help will be needed immediately. Without observation, the deterioration passes without intervention, breathing is impaired.",
+        "Consent is important, but when there is a threat to life, help is provided without it. As long as the cough is effective, observation and readiness to act are sufficient, but you cannot let the person out of sight."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (suffocation)"
+    },
+    {
+      "id": "s057",
+      "type": "single",
+      "level": 3,
+      "text": "A woman in late pregnancy has choked and cannot cough. What should you do?",
+      "options": [
+        "Grab your stomach and perform thrusts like any adult",
+        "Bend forward, strike between the shoulder blades, then push into the lower part of the sternum"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "In pregnant women and people with large bellies, pushes are performed in the chest, and not in the stomach: this way the pressure does not fall on the uterus. Blows on the back with a forward bend alternate with pushes until the airways are cleared.",
+      "explanations": [
+        "During pregnancy, pushes in the abdomen put pressure on the uterus and are dangerous for the fetus, and the object often does not come out. In pregnant women and people with large bellies, thrusts are given to the lower part of the sternum, and not to the stomach.",
+        "In pregnant women and people with large bellies, pushes are performed in the chest, and not in the stomach: this way the pressure does not fall on the uterus. Blows on the back with a forward bend alternate with pushes until the airways are cleared."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (suffocation)"
+    },
+    {
+      "id": "s060",
+      "type": "single",
+      "level": 3,
+      "text": "After several pushes, the man went limp and fell, there was no breathing. What should you do?",
+      "options": [
+        "Lift him up, hold him standing and continue pushing him in the stomach",
+        "Lay him on the floor, call an ambulance and start chest compressions",
+        "Open your mouth, check if the object is visible, and wait for an ambulance"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "In case of loss of consciousness, they proceed to resuscitation: compression on the floor can squeeze out the object. This is the only action that both clears the pathways and maintains blood circulation.",
+      "explanations": [
+        "An unconscious person does not stand or cough; shocks in this position are ineffective. The blockage persists, and time for resuscitation runs out.",
+        "In case of loss of consciousness, they proceed to resuscitation: compression on the floor can squeeze out the object. This is the only action that both clears the pathways and maintains blood circulation.",
+        "Examination of the mouth without compressions will not restore breathing. While you wait, no oxygen is supplied and the condition worsens irreversibly."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (suffocation, resuscitation)"
+    },
+    {
+      "id": "g26",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? An object blocking the airway.",
+      "options": [
+        "Convulsive attack",
+        "Hypothermia",
+        "Foreign body of the upper respiratory tract",
+        "Drowning"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Foreign body of the upper respiratory tract — An object blocking the airway.",
+      "explanations": [
+        "Involuntary muscle contractions with loss of consciousness.",
+        "A drop in core body temperature due to heat loss.",
+        "An object blocking the airway.",
+        "Respiratory impairment following immersion or submersion in liquid."
+      ],
+      "source": "Course glossary · Foreign body of the upper respiratory tract"
+    },
+    {
+      "id": "u9",
+      "type": "multiple",
+      "level": 2,
+      "text": "Which signs suggest severe airway obstruction in a choking adult?",
+      "options": [
+        "Cannot speak",
+        "Cannot cough effectively",
+        "Answers freely in complete sentences"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "Inability to speak or cough effectively indicates severe obstruction.",
+      "explanations": [
+        "Correct",
+        "Correct",
+        "Incorrect"
+      ],
+      "source": "Course materials · Choking · Russian Ministry of Health, First Aid, 2025"
+    },
+    {
+      "id": "u10",
+      "type": "single",
+      "level": 3,
+      "text": "After the second back blow the object comes out and the adult breathes freely. Continue the series?",
+      "options": [
+        "Immediately give abdominal thrusts",
+        "Stop blows and reassess",
+        "Always give all five"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Check after each blow. Once clear, further blows are unnecessary.",
+      "explanations": [
+        "Incorrect",
+        "Correct",
+        "Incorrect"
+      ],
+      "source": "Course materials · Choking · Russian Ministry of Health, First Aid, 2025"
+    }
+  ]
+}

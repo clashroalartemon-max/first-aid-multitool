@@ -1,0 +1,200 @@
+{
+  "id": "topic-08",
+  "title": "Burns and overheating",
+  "questions": [
+    {
+      "id": "s076",
+      "type": "single",
+      "level": 1,
+      "text": "The man's jacket is on fire, he runs and waves his arms. What should you do?",
+      "options": [
+        "Catch up and knock down the flames from the jacket with your hands",
+        "Stop it, lay it on the ground and cover it with a thick cloth",
+        "Extinguish the flame with a fire extinguisher, directing the stream towards your face."
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A fallen person under dense fabric is deprived of oxygen, and the flame goes out. First they stop the traffic, then they extinguish it - in that order.",
+      "explanations": [
+        "Running fans the flames, and it’s easy to burn your hands. As long as a person moves, the fire continues to grow. You need to stop the movement and block the air supply, and not fight the fire on the move.",
+        "A fallen person under dense fabric is deprived of oxygen, and the flame goes out. First they stop the traffic, then they extinguish it - in that order.",
+        "Powder from a fire extinguisher gets into the eyes and respiratory tract, causing eye burns and breathing problems. The fire extinguisher is not pointed at the face - it does not replace cloth or soil for extinguishing clothing."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (burns)"
+    },
+    {
+      "id": "s075",
+      "type": "single",
+      "level": 2,
+      "text": "The woman knocked over a pot of boiling water, her forearm was red, her skin was covered with blisters. What should you do?",
+      "options": [
+        "Cool the burn with room-temperature water for at least 20 minutes",
+        "Puncture the blisters, treat with alcohol and bandage",
+        "Lubricate with vegetable oil, bandage and wrap with a scarf",
+        "Apply ice in a bag directly to the burn"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "For a scald, start cooling immediately. Leave blisters intact. The duration comes from the teaching manual.",
+      "explanations": [
+        "For a scald, start cooling immediately. Leave blisters intact. The duration comes from the teaching manual.",
+        "Opened blisters open the way for infection, and the skin underneath loses protection. Alcohol burns on damaged skin and increases pain. Instead of healing, there is an infection and longer treatment.",
+        "The oil traps heat in the tissue and the burn continues to deepen. The oil film interferes with cooling - by morning the damage is deeper than it would be with simple cooling with water.",
+        "Ice damages already injured skin and blisters. Cool with cool running water, not ice: otherwise, skin damage from the cold will be added to the burn."
+      ],
+      "source": "Order 220n, Annex 2 to the procedure, item 6.3. Ministry manual, 2025. Under review."
+    },
+    {
+      "id": "s079",
+      "type": "single",
+      "level": 2,
+      "text": "The worker was electrocuted, he is conscious, there is a charred wound on his palm, he is disoriented. What should you do?",
+      "options": [
+        "Sit him down, give him water and send him home to change clothes.",
+        "Check that the current is turned off, cover the wound with a dry bandage and call an ambulance",
+        "Apply healing ointment to the charred wound and bandage it"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Help begins only after the power is cut off - otherwise the rescuer himself becomes a victim. The burn is covered with a clean, dry bandage, and an ambulance must be called: electrical trauma is dangerous due to hidden heart problems.",
+      "explanations": [
+        "After an electrical injury, hidden heart rhythm disturbances are possible, so it is impossible to leave a person unattended. Sitting him down and giving him something to drink is no help: you need to turn off the power and call an ambulance, otherwise the condition worsens.",
+        "Help begins only after the power is cut off - otherwise the rescuer himself becomes a victim. The burn is covered with a clean, dry bandage, and an ambulance must be called: electrical trauma is dangerous due to hidden heart problems.",
+        "Ointments should not be applied to an electrical burn: they interfere with inspection of the wound and increase the risk of infection. The charred wound is covered with a dry, clean bandage until examined by a doctor."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (burns)"
+    },
+    {
+      "id": "s083",
+      "type": "single",
+      "level": 2,
+      "text": "The man has been in the sun for a long time, his skin is hot and dry, he is lethargic and does not respond well. What should you do?",
+      "options": [
+        "Give cold water and leave to sit in the sun until it gets better",
+        "Move to the shade, cool the body with damp towels and call an ambulance",
+        "Wrap yourself in a blanket to prevent catching a cold"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The main effect is cooling: shade, damp fabrics, ventilation, cool areas of the body. An ambulance is called because heat stroke can quickly deteriorate consciousness.",
+      "explanations": [
+        "In heatstroke, drinking may cause vomiting while the sun continues to heat the body. Overheating does not stop - confusion and breathing problems increase.",
+        "The main effect is cooling: shade, damp fabrics, ventilation, cool areas of the body. An ambulance is called because heat stroke can quickly deteriorate consciousness.",
+        "Wrapping up retains heat that the body cannot release. The body temperature rises, and the person loses consciousness from overheating."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (overheating)"
+    },
+    {
+      "id": "s077",
+      "type": "single",
+      "level": 3,
+      "text": "Acid from the canister got on the skin of the hand, and the tissue began to deteriorate. What should you do?",
+      "options": [
+        "Neutralize the acid with a soda solution on your hand",
+        "Protect yourself from splashes and rinse the affected skin under running water for at least 20 minutes",
+        "Pat dry with a cloth and apply a sterile bandage."
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "This case involves liquid acid. Rinsing removes the substance. Do not delay to prepare a neutralizer.",
+      "explanations": [
+        "The neutralization reaction produces heat and leaves a new substance on the skin. Instead of protection, you get an additional chemical and thermal burn - noticeably deeper than the original one.",
+        "This case involves liquid acid. Rinsing removes the substance. Do not delay to prepare a neutralizer.",
+        "Rubbing spreads the acid over healthy skin, causing the burn area to grow. A dry bandage retains the reagent near the tissues - the burn becomes wider."
+      ],
+      "source": "Order 220n, Annex 2 to the procedure, item 6.3. Ministry manual, 2025. Under review."
+    },
+    {
+      "id": "s084",
+      "type": "single",
+      "level": 3,
+      "text": "The man is leaning over a pan of steam, coughing, his voice is hoarse, his face is red. What should you do?",
+      "options": [
+        "Remove to air and give cold water to relieve burning sensation.",
+        "Take him to fresh air, sit him down and calm him down, call an ambulance immediately",
+        "Gargle with baking soda solution to relieve burning sensation."
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A burn to the respiratory tract is dangerous due to the rapid increase in swelling, so the call is considered immediate. It’s easier to breathe in the air, and you need to sit next to each other so that the person is not left alone.",
+      "explanations": [
+        "If the respiratory tract is burned, swallowing can increase swelling of the larynx and lead to suffocation. It is correct to take him out into the air, but they do not give him anything to drink: you need to call an ambulance immediately.",
+        "A burn to the respiratory tract is dangerous due to the rapid increase in swelling, so the call is considered immediate. It’s easier to breathe in the air, and you need to sit next to each other so that the person is not left alone.",
+        "Rinsing does not help with thermal damage to the mucosa and may increase swelling. While time is spent rinsing, breathing becomes difficult."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (burns)"
+    },
+    {
+      "id": "g28",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? Damage to tissue from heat, radiation, or chemicals.",
+      "options": [
+        "Burn",
+        "Hypothermia",
+        "Poisoning",
+        "Drowning"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Burn — Damage to tissue from heat, radiation, or chemicals.",
+      "explanations": [
+        "Damage to tissue from heat, radiation, or chemicals.",
+        "A drop in core body temperature due to heat loss.",
+        "Impaired body function caused by exposure to a toxic substance.",
+        "Respiratory impairment following immersion or submersion in liquid."
+      ],
+      "source": "Course glossary · Burn"
+    },
+    {
+      "id": "u11",
+      "type": "multiple",
+      "level": 1,
+      "text": "What should you avoid doing to blisters on a thermal burn?",
+      "options": [
+        "Cut off the blister roofs",
+        "Leave them intact",
+        "Puncture them"
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "explanation": "Breaking blisters injures the skin and increases infection risk.",
+      "explanations": [
+        "Correct",
+        "Incorrect",
+        "Correct"
+      ],
+      "source": "Course materials · Burns and overheating · EMERCOM of Russia, First Aid and Psychological Support"
+    },
+    {
+      "id": "u12",
+      "type": "single",
+      "level": 3,
+      "text": "After cooling a burn some fabric remains stuck. How do you dress it?",
+      "options": [
+        "Leave the stuck fabric and cover loosely with a clean dressing",
+        "Pull all fabric away first",
+        "Bind tightly over the fabric"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Pulling stuck fabric can damage tissue. Protect the burn without pressure.",
+      "explanations": [
+        "Correct",
+        "Incorrect",
+        "Incorrect"
+      ],
+      "source": "Course materials · Burns and overheating · EMERCOM of Russia, First Aid and Psychological Support"
+    }
+  ]
+}

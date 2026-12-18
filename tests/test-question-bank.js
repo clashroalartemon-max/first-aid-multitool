@@ -62,7 +62,7 @@ for (const prefix of ["", "en/", "zh/"]) {
   const before = JSON.stringify(catalog);
   const all = bank.makePack("DEMO", catalog);
   const roundTrip = bank.parsePack(JSON.stringify(all));
-  assert.equal(roundTrip.questions.length, 63);
+  assert.equal(roundTrip.questions.length, 200);
   const typed = roundTrip.questions.filter(x => x.question.type === "input");
   assert.equal(typed.length, 7);
   assert.deepEqual(typed[0].question.correct, catalog.find(x => x.question.type === "input").question.correct);
@@ -83,3 +83,24 @@ assert.match(html, /Исходные формулировки и ключи до
 assert.match(fs.readFileSync("js/question-bank.js", "utf8"), /reader\.readAsText\(file\)/);
 
 console.log("Teacher question bank tests passed: filtering, safe question packs, strict import validation, XSS-safe rendering, teacher UI and offline resource coverage.");
+
+for (const prefix of ["", "en/", "zh/"]) {
+  const read = name => JSON.parse(fs.readFileSync(prefix + "tests/" + name, "utf8"));
+  const seen = new Set(), topics = new Map();
+  const index = read("index.json").tests;
+  assert.equal(index.length,21);
+  for (const [i,t] of index.entries()) {
+    if (i>=5) assert.equal(t.topic,i-4);
+    else assert.equal(t.topics.length,t.count);
+    read(t.file).questions.forEach((q,j)=>{
+      const topic = t.topic || t.topics[j];
+      assert.ok(topic>=1 && topic<=16);
+      assert.ok(!seen.has(q.text.trim()),"Duplicate prompt: "+q.text);
+      seen.add(q.text.trim());
+      const key = topic+"-"+q.level;
+      topics.set(key,(topics.get(key)||0)+1);
+    });
+  }
+  for(let i=1;i<=16;i++) for(let level=1;level<=3;level++)
+    assert.ok(topics.get(i+"-"+level)>=2, "Full course must support two per topic at every level");
+}
