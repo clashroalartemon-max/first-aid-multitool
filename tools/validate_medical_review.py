@@ -265,6 +265,63 @@ def main():
             if phrase.lower() not in combined:
                 fail(f"{relative}: missing hypothermia/frostbite safeguard: {phrase}")
 
+    # Additional scenario-level safeguards for bleeding, epistaxis, amputation, choking, head injury, anaphylaxis and hypothermia.
+    scenario_safety = {
+        "scenarios/bank.json": {
+            "s034": ("давящую повязку", ("приподнять голень", "поднять ноги")),
+            "s035": ("прижать мягкую часть носа", ("приложить холод", "приложить лёд")),
+            "s036": ("не допуская контакта ткани со льдом", ("прямо в лёд", "положить прямо в лёд")),
+            "s061": ("не выполнять слепой поиск пальцами", ("слепой поиск пальцами",)),
+            "s065": ("Не перемещать без необходимости", ("приподнятой головой",)),
+            "s091": ("автоинъектор адреналина", ()),
+            "k06:e4": ("Не поднимать ноги автоматически", ("двойными ногами",)),
+            "k07:e2": ("безопасно глотает", ()),
+        },
+        "en/scenarios/bank.json": {
+            "s034": ("pressure dressing", ("raise the leg", "elevate the legs")),
+            "s035": ("pinch the soft part of the nose", ("apply cold", "apply ice")),
+            "s036": ("without direct contact between tissue and ice", ("directly on ice",)),
+            "s061": ("never perform a blind finger sweep", ("blind finger sweep",)),
+            "s065": ("Avoid unnecessary movement", ("head elevated",)),
+            "s091": ("adrenaline auto-injector", ()),
+            "k06:e4": ("Do not automatically raise the legs", ("raise the legs",)),
+            "k07:e2": ("able to swallow safely", ()),
+        },
+        "zh/scenarios/bank.json": {
+            "s034": ("加压包扎", ("抬高肢体", "抬高双腿")),
+            "s035": ("捏住鼻子柔软部分", ("冷敷", "冰敷")),
+            "s036": ("避免组织直接接触冰块", ("直接放在冰块上",)),
+            "s061": ("不要盲目用手指探查", ("盲目用手指探查",)),
+            "s065": ("避免不必要的移动", ("抬高头部",)),
+            "s091": ("肾上腺素自动注射器", ()),
+            "k06:e4": ("不要自动抬高双腿", ("抬高双腿",)),
+            "k07:e2": ("能安全吞咽", ()),
+        },
+    }
+    for relative, checks in scenario_safety.items():
+        data = load_json(ROOT / relative)
+        if not data:
+            continue
+        items = {item.get("id"): item for item in data.get("items", [])}
+        for key, (required, forbidden) in checks.items():
+            if ":" in key:
+                sid, scene_id = key.split(":", 1)
+            else:
+                sid, scene_id = key, "start"
+            item = items.get(sid)
+            scene = item.get("scenes", {}).get(scene_id, {}) if item else {}
+            choices = scene.get("choices", [])
+            correct = [choice for choice in choices if choice.get("correct") is True]
+            if len(correct) != 1:
+                fail(f"{relative}: {key} must have exactly one correct choice")
+                continue
+            advice = correct[0].get("text", "").lower()
+            if required.lower() not in advice:
+                fail(f"{relative}: {key} missing evidence-based safety phrase: {required}")
+            for phrase in forbidden:
+                if phrase.lower() in advice:
+                    fail(f"{relative}: {key} still marks unsafe action as correct: {phrase}")
+
     if ERRORS:
         print(f"Medical review validation failed: {len(ERRORS)} error(s)")
         for error in ERRORS:
