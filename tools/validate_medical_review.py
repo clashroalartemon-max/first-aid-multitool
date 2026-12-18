@@ -322,6 +322,20 @@ def main():
                 if phrase.lower() in advice:
                     fail(f"{relative}: {key} still marks unsafe action as correct: {phrase}")
 
+        # Explanatory feedback must not accidentally recommend cold for suspected internal bleeding.
+        s038 = items.get("s038")
+        choices = s038.get("scenes", {}).get("start", {}).get("choices", []) if s038 else []
+        incorrect = [choice for choice in choices if choice.get("correct") is False]
+        for choice in incorrect:
+            feedback = (choice.get("comment", "") + " " + choice.get("text", "")).lower()
+            bad_terms = {
+                "scenarios/bank.json": ("покой, холод", "обеспечить покой, холод"),
+                "en/scenarios/bank.json": ("peace, cold", "rest, cold"),
+                "zh/scenarios/bank.json": ("平静、寒冷", "安静、寒冷"),
+            }.get(relative, ())
+            if any(term in feedback for term in bad_terms):
+                fail(f"{relative}: s038 feedback must not recommend cold for suspected internal bleeding")
+
     if ERRORS:
         print(f"Medical review validation failed: {len(ERRORS)} error(s)")
         for error in ERRORS:
