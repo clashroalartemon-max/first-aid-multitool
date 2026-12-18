@@ -2,7 +2,14 @@
   "id": "m11",
   "title": "Head, chest, abdominal and limb injuries",
   "lead": "Occlusive dressing, foreign body in a wound, immobilisation.",
-  "tags": ["injury", "bandage", "occlusive", "immobilisation", "fracture", "foreign body"],
+  "tags": [
+    "injury",
+    "bandage",
+    "occlusive",
+    "immobilisation",
+    "fracture",
+    "foreign body"
+  ],
   "sections": [
     {
       "heading": "Order of the detailed examination",
@@ -19,14 +26,15 @@
       ]
     },
     {
-      "heading": "Chest wound",
+      "heading": "Open chest wound",
       "paras": [
-        "If air is sucked into the wound on inhalation and blood bubbles in the wound on exhalation, this is a sign that the chest is no longer sealed. Primary sealing with the palm is required, then an occlusive (sealing) dressing (subpoint 6.1)."
+        "An open chest wound is an emergency. Call emergency services immediately. AHA/Red Cross 2024 and ERC/RCUK 2025 first-aid guidance recommends leaving the wound exposed; a clean, dry, non-occlusive dressing or a purpose-made vented dressing may be used. Do not cover it with improvised airtight plastic: trapped air can cause or worsen a tension pneumothorax. Help the person remain in the position most comfortable for breathing and monitor breathing."
       ],
       "list": [
-        "An airtight material is placed on the wound (the wrapper of a dressing pack, plastic, oilcloth).",
-        "Secure with adhesive plaster, leaving one corner unfixed — a pressure release valve.",
-        "On top — a pressure bandage; seat the casualty half-sitting leaning towards the injured side."
+        "Do not apply an improvised airtight/occlusive dressing or a pressure dressing over the wound.",
+        "Do not pack a chest wound.",
+        "Use a purpose-made vented dressing only if available and you are trained to use it; otherwise leave the wound open or use a clean, dry, non-occlusive dressing.",
+        "Legal note: clause 6.1 of Russian Order No. 220n literally specifies an occlusive dressing. This conflict with international clinical first-aid guidance is recorded for legal and clinical resolution."
       ]
     },
     {
@@ -54,7 +62,13 @@
     }
   ],
   "sources": [
-    { "label": "subpoints 6.1, 6.5, 6.6 of point 6 of the List of Measures", "href": "alg.html#node-6.6" },
-    { "label": "point 5 of the List of Measures", "href": "alg.html#node-5" }
+    {
+      "label": "subpoints 6.1, 6.5, 6.6 of point 6 of the List of Measures",
+      "href": "alg.html#node-6.6"
+    },
+    {
+      "label": "point 5 of the List of Measures",
+      "href": "alg.html#node-5"
+    }
   ]
 }
