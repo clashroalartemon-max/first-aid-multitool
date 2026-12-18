@@ -1,12 +1,15 @@
 (function(){ "use strict";
   var cats=document.getElementById("international-categories");
   var root=document.getElementById("international-sources");
-  var labels={
-    ru:{organization:"Организация",region:"Регион",audience:"Целевая аудитория",edition:"Редакция/статус",open:"Открыть первоисточник",error:"Не удалось загрузить каталог"},
-    en:{organization:"Organization",region:"Region",audience:"Intended audience",edition:"Edition/status",open:"Open primary source",error:"Unable to load the catalogue"},
-    zh:{organization:"机构",region:"地区",audience:"目标读者",edition:"版本／状态",open:"打开原始来源",error:"无法加载目录"}
-  };
   var lang=PP.getLang();
+  var pageTitles={ru:"Международные источники",en:"International sources",zh:"国际资料来源"};
+  document.documentElement.lang=lang;
+  document.title=pageTitles[lang]||pageTitles.ru;
+  var labels={
+    ru:{organization:"Организация",region:"Регион",audience:"Целевая аудитория",edition:"Редакция/статус",open:"Открыть первоисточник"},
+    en:{organization:"Organization",region:"Region",audience:"Intended audience",edition:"Edition/status",open:"Open primary source"},
+    zh:{organization:"机构",region:"地区",audience:"目标读者",edition:"版本／状态",open:"打开原始来源"}
+  };
   var t=labels[lang]||labels.ru;
   PP.loadJson("data/international-sources.json").then(function(d){
     cats.innerHTML=d.categories.map(function(c){
