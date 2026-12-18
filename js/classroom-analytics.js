@@ -10,24 +10,25 @@
   function today() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function current() { return app.getActive(); }
   function setStatus(message, error) { app.say(message, error); }
+  var selectedStudent = "", lastSession = "";
   function render() {
     if (!app.isEnabled()) { host.innerHTML = '<p class="pc-empty">Включите журнал, чтобы пользоваться аналитикой.</p>'; return; }
     var session = current();
     if (!session) { host.innerHTML = '<p class="pc-empty">Создайте занятие и добавьте участников.</p>'; return; }
+    var switched = lastSession !== session.id;
+    if (switched) {
+      selectedStudent = ""; lastSession = session.id;
+      stopTimer(); timer.remaining = 900000;
+    }
+    var preset = host.querySelector("#pc-timer-preset"), timerStatus = host.querySelector("#pc-timer-status");
     var report = core.groupAnalytics(session);
     var targetSelect = root.querySelector("#pc-quiz-student");
-    var scenarioTargetSelect = root.querySelector("#pc-scenario-student");
-    if (scenarioTargetSelect) {
-      var previousScenarioCode = scenarioTargetSelect.value;
-      scenarioTargetSelect.innerHTML = session.students.length ? session.students.map(function (student) { return '<option value="' + esc(student.code) + '">' + esc(student.code) + '</option>'; }).join("") : '<option value="">Сначала добавьте участника</option>';
-      if (session.students.some(function (student) { return student.code === previousScenarioCode; })) scenarioTargetSelect.value = previousScenarioCode;
-    }
     if (targetSelect) {
       var previousCode = targetSelect.value;
       targetSelect.innerHTML = session.students.length ? session.students.map(function (student) { return '<option value="' + esc(student.code) + '">' + esc(student.code) + '</option>'; }).join("") : '<option value="">Сначала добавьте участника</option>';
       if (session.students.some(function (student) { return student.code === previousCode; })) targetSelect.value = previousCode;
     }
-    var html = `<div class="pc-analytics-summary"><article><span>Участников</span><strong>${report.students}</strong></article><article><span>Входной тест · среднее</span><strong>${report.preAverage == null ? "—" : report.preAverage + "%"}</strong><small>${report.preCount} из ${report.students} заполнено</small></article><article><span>Итоговый тест · среднее</span><strong>${report.postAverage == null ? "—" : report.postAverage + "%"}</strong><small>${report.postCount} из ${report.students} заполнено</small></article><article><span>Динамика группы</span><strong>${report.delta == null ? "—" : (report.delta > 0 ? "+" : "") + report.delta + " п.п."}</strong><small>по участникам с двумя результатами</small></article></div>`;
+    var html = `<h3>Аналитика обучения и повторение</h3><div class="pc-analytics-summary"><article><span>Участников</span><strong>${report.students}</strong></article><article><span>Входной тест · среднее</span><strong>${report.preAverage == null ? "—" : report.preAverage + "%"}</strong><small>${report.preCount} из ${report.students} заполнено</small></article><article><span>Итоговый тест · среднее</span><strong>${report.postAverage == null ? "—" : report.postAverage + "%"}</strong><small>${report.postCount} из ${report.students} заполнено</small></article><article><span>Динамика группы</span><strong>${report.delta == null ? "—" : (report.delta > 0 ? "+" : "") + report.delta + " п.п."}</strong><small>по участникам с двумя результатами</small></article></div>`;
     var practiceResults = [], practiceStudents = 0;
     session.students.forEach(function (student) {
       var items = student.scenarioResults || [];
@@ -47,7 +48,14 @@
     html += '</div></div><div><h4>Контрольное занятие</h4><p class="pc-note">Таймер для организации учебного этапа. Он не измеряет время оказания реальной помощи.</p><label class="pc-field" for="pc-timer-preset">Лимит времени<select id="pc-timer-preset"><option value="600">10 минут</option><option value="900" selected>15 минут</option><option value="1200">20 минут</option><option value="1800">30 минут</option></select></label><div class="pc-timer" id="pc-timer-display" aria-live="off">15:00</div><div class="pc-actions"><button class="btn" type="button" id="pc-timer-start">Старт</button><button class="btn secondary" type="button" id="pc-timer-pause">Пауза</button><button class="btn ghost" type="button" id="pc-timer-reset">Сброс</button></div><p class="pc-note" id="pc-timer-status" role="status" aria-live="polite">Готов к запуску.</p></div></div>';
     html += '<div class="pc-actions"><button class="btn" type="button" id="pc-analytics-print">Отчёт группы / PDF</button><button class="btn secondary" type="button" id="pc-analytics-csv">Экспорт аналитики CSV</button></div>';
     html += '<h4>Индивидуальные карточки прогресса</h4><p class="pc-note">Динамика считается в процентных пунктах. Тематические отметки планируют повторение: оценка 0 — через 1 день, 1 — через 3 дня, 2 — через 7 дней.</p>';
+    if (!session.students.some(function (student) { return student.code === selectedStudent; })) {
+      selectedStudent = session.students.length ? session.students[0].code : "";
+    }
+    if (selectedStudent) html += '<label class="pc-field">Карточка курсанта<select id="pc-card-code">' +
+      session.students.map(function (student) { return '<option' + (student.code === selectedStudent ? ' selected' : '') +
+        ' value="' + esc(student.code) + '">' + esc(student.code) + ' · ситуаций ' + (student.scenarioResults || []).length + '</option>'; }).join("") + '</select></label>';
     session.students.forEach(function (student) {
+      if (student.code !== selectedStudent) return;
       var a = core.studentAnalytics(student);
       html += '<article class="pc-student-card"><div class="pc-student-head"><div><strong>' + esc(student.code) + '</strong><span>Прогресс по темам: ' + a.completion + '%</span></div><span class="pc-delta">' + (a.delta == null ? "Нет сравнения" : (a.delta > 0 ? "+" : "") + a.delta + " п.п.") + '</span></div>';
       var preValue = core.stagePercent(student, "pre"), postValue = core.stagePercent(student, "post");
@@ -92,6 +100,9 @@
     });
     if (!session.students.length) html += '<p class="pc-empty">Добавьте участников, чтобы сформировать индивидуальные карточки.</p>';
     host.innerHTML = html;
+    if (!switched && preset) host.querySelector("#pc-timer-preset").value = preset.value;
+    if (!switched && timerStatus) host.querySelector("#pc-timer-status").textContent = timerStatus.textContent;
+    host.querySelector("#pc-timer-preset").disabled = timer.running;
     resetTimerDisplay();
   }
   function sessionHistory(student, currentSession) {
@@ -138,6 +149,7 @@
           if (existing >= 0 && !window.confirm("Результат этого теста на выбранном этапе уже есть. Заменить его новым?")) return;
           var entry = { file: result.file, title: result.title, score: result.score, total: result.total, percent: result.percent, completedAt: result.completedAt, stage: stage };
           if (existing >= 0) student.quizResults[existing] = entry; else student.quizResults.push(entry);
+          selectedStudent = code;
           if (app.save()) { render(); setStatus("Результат теста импортирован для кода " + code + ". Средний балл этапа пересчитан."); }
         } catch (error) { setStatus(error.message || "Не удалось импортировать результат.", true); }
         finally { quizFileInput.value = ""; }
@@ -147,11 +159,14 @@
     });
   }
   host.addEventListener("change", function (event) {
+    if (event.target.id === "pc-card-code") {
+      selectedStudent = event.target.value; render(); host.querySelector("#pc-card-code").focus({preventScroll:true}); return;
+    }
     var el = event.target, student = el.dataset.code ? findStudent(el.dataset.code) : null;
     if (!student) return;
     if (el.dataset.field === "preTest" || el.dataset.field === "postTest") {
       var value = el.value === "" ? null : Number(el.value);
-      if (value !== null && (!Number.isInteger(value) || value < 0 || value > 100)) { setStatus("Введите целое число от 0 до 100.", true); return; }
+      if (el.validity.badInput || (value !== null && (!Number.isInteger(value) || value < 0 || value > 100))) { el.value = student[el.dataset.field] == null ? "" : student[el.dataset.field]; setStatus("Введите целое число от 0 до 100.", true); return; }
       student[el.dataset.field] = value; saveChange("Результат тестирования сохранён.");
     } else if (el.dataset.topic) {
       var score = el.value === "" ? null : Number(el.value), topicId = el.dataset.topic;
@@ -187,7 +202,7 @@
     var seconds = Math.max(0, Math.ceil(timer.remaining / 1000));
     display.textContent = String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
   }
-  function stopTimer() { if (timer.interval) window.clearInterval(timer.interval); timer.interval = 0; timer.running = false; }
+  function stopTimer() { if (timer.interval) window.clearInterval(timer.interval); timer.interval = 0; timer.running = false; var preset = host.querySelector("#pc-timer-preset"); if (preset) preset.disabled = false; }
   function tick() {
     timer.remaining = Math.max(0, timer.deadline - Date.now()); resetTimerDisplay();
     if (timer.remaining <= 0) { stopTimer(); var label = host.querySelector("#pc-timer-status"); if (label) label.textContent = "Время этапа завершено. Перейдите к разбору."; }
@@ -198,22 +213,24 @@
     if (id === "pc-analytics-csv") { var s = app.getState(); var csv = core.exportCSV({ version: 1, sessions: [current()] }); var url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })), a = document.createElement("a"); a.href = url; a.download = "analitika-obucheniya.csv"; a.click(); URL.revokeObjectURL(url); setStatus("CSV с аналитикой экспортирован."); }
     if (id === "pc-timer-start" && !timer.running) {
       if (!timer.remaining) timer.remaining = Number(host.querySelector("#pc-timer-preset").value) * 1000;
-      timer.deadline = Date.now() + timer.remaining; timer.running = true; timer.interval = window.setInterval(tick, 250);
+      timer.deadline = Date.now() + timer.remaining; timer.running = true; host.querySelector("#pc-timer-preset").disabled = true; timer.interval = window.setInterval(tick, 250);
       host.querySelector("#pc-timer-status").textContent = "Контрольный этап идёт.";
     }
     if (id === "pc-timer-pause" && timer.running) { tick(); stopTimer(); host.querySelector("#pc-timer-status").textContent = "Таймер на паузе."; }
     if (id === "pc-timer-reset") { stopTimer(); timer.remaining = Number(host.querySelector("#pc-timer-preset").value) * 1000; resetTimerDisplay(); host.querySelector("#pc-timer-status").textContent = "Таймер сброшен."; }
   });
   host.addEventListener("change", function (event) {
-    if (event.target.id === "pc-timer-preset" && !timer.running) { timer.remaining = Number(event.target.value) * 1000; resetTimerDisplay(); }
+    if (event.target.id === "pc-timer-preset" && !timer.running) { timer.remaining = Number(event.target.value) * 1000; resetTimerDisplay(); host.querySelector("#pc-timer-status").textContent = "Готов к запуску."; }
   });
   window.addEventListener("afterprint", function () { document.body.classList.remove("print-classroom"); });
-  var originalRender = app.render;
-  app.render = function () { originalRender(); render(); };
-  var originalRoster = app.renderRoster;
-  app.renderRoster = function () { originalRoster(); render(); };
-  root.addEventListener("change", function (event) { if (event.target.id === "pc-session" || event.target.id === "pc-consent" || event.target.matches("#pc-roster select[data-student]")) render(); });
-  root.addEventListener("submit", function () { render(); });
-  root.addEventListener("click", function (event) { if (event.target.closest("#pc-delete-session, #pc-delete-all, #pc-roster [data-remove]")) render(); });
+  root.addEventListener("pp:journal-change", function () {
+    if (!current() || !app.isEnabled()) {
+      stopTimer(); lastSession = ""; selectedStudent = "";
+      root.querySelector("#pc-quiz-student").innerHTML = '<option value="">Сначала добавьте участника</option>';
+    }
+    render();
+  });
+  root.addEventListener("pp:grades-change", render);
+  root.addEventListener("pp:show-card", function (event) { selectedStudent = event.detail; render(); });
   render();
 })();
