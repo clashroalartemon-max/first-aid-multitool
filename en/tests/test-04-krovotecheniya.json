@@ -217,24 +217,24 @@
       "id": "q10",
       "type": "single",
       "level": 2,
-      "text": "Gastric lavage by drinking water and inducing vomiting is indicated for…",
+      "text": "What is the safe first-aid action when oral poisoning is suspected?",
       "options": [
-        "poisoning by mouth",
-        "chest injury",
-        "convulsive attack",
-        "exposure to low temperatures"
+        "Call emergency services/poison centre immediately; do not induce vomiting or give anything by mouth unless a specialist instructs you",
+        "Give 1–1.5 litres of water and induce vomiting",
+        "Give milk or a neutralising agent",
+        "Give activated charcoal and observe at home"
       ],
       "correct": [
         0
       ],
       "explanations": [
-        "Correct: clause 6.2 provides for gastric lavage in case of poisoning through the mouth - taking water and inducing vomiting to remove the poison before it is absorbed. This is the only indication listed.",
-        "If the chest is injured, gastric lavage is not performed: vomit and water are dangerous for the respiratory tract, and first aid consists of an occlusive bandage (section 6.1). It's a mix of different events.",
-        "During a convulsive attack, you cannot induce vomiting: the victim does not control swallowing, and vomit can enter the respiratory tract. Paragraph 6.7 requires something else - not to prevent convulsions and protect the head.",
-        "When exposed to low temperatures, thermal insulation and warming are used (clause 6.4), rather than gastric lavage. Inducing vomiting is not intended here and does not help."
+        "Correct. Seek urgent advice from emergency services or a poison centre. Do not induce vomiting or give food, water, milk, medicines or charcoal unless a specialist specifically instructs you. Keep the packaging and report the substance, amount and time.",
+        "Do not induce vomiting or attempt home gastric lavage; this can cause aspiration and further injury. Current first-aid guidance does not recommend it.",
+        "Milk and neutralising agents are not universal antidotes and may cause harm or delay appropriate care.",
+        "Activated charcoal is not appropriate for every substance or situation; a poison specialist must decide. Home observation can be dangerous when the substance is unknown or symptoms are present."
       ],
-      "explanation": "Subclause 6.2: in case of poisoning by mouth - gastric lavage by drinking water and inducing vomiting.",
-      "source": "order 220n, Appendix No. 2, clause 6.2"
+      "explanation": "Call emergency services/poison centre; do not induce vomiting or give anything by mouth unless specifically instructed by a specialist.",
+      "source": "IFRC First Aid Guidelines 2025; Charité Poison Control Centre; Order No. 220n discrepancy recorded in medical review register."
     },
     {
       "id": "q11",
@@ -274,18 +274,26 @@
     },
     {
       "id": "q13",
-      "type": "input",
-      "level": 1,
-      "text": "What is the name of the bandage applied to a chest injury?",
+      "type": "single",
+      "level": 3,
+      "text": "What should a first aider do for an open chest wound?",
       "correct": [
-        "occlusive",
-        "occlusive dressing",
-        "sealing",
-        "sealing bandage",
-        "occlusive (sealing) bandage"
+        0
       ],
-      "explanation": "Subclause 6.1: if the chest is injured, an occlusive (sealing) bandage is applied.",
-      "source": "order 220n, Appendix No. 2, clause 6.1"
+      "explanation": "Call emergency services; leave the wound open or use a dry non-occlusive/specialised vented dressing; monitor breathing.",
+      "source": "AHA/Red Cross First Aid Guidelines 2024; ERC/RCUK First Aid Guidelines 2025; Russian Order No. 220n discrepancy recorded.",
+      "options": [
+        "Call emergency services; leave the wound open or use a clean, dry non-occlusive dressing; monitor breathing",
+        "Seal it airtight with plastic and apply a pressure bandage",
+        "Pack the wound tightly",
+        "Ask the person to walk to test breathing"
+      ],
+      "explanations": [
+        "Correct. AHA/Red Cross 2024 and ERC/RCUK 2025 recommend leaving the wound exposed or using a dry non-occlusive/specialised vented dressing. Call for help immediately.",
+        "An improvised airtight dressing can prevent air from escaping and cause a tension pneumothorax.",
+        "Do not pack an open chest wound.",
+        "Do not make the casualty walk; keep them at rest in a position comfortable for breathing."
+      ]
     }
   ]
 }
