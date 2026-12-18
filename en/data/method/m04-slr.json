@@ -2,13 +2,20 @@
   "id": "m04",
   "title": "Cardiopulmonary resuscitation",
   "lead": "Checking consciousness and breathing, 30:2 compressions, depth and rate, working in a pair.",
-  "tags": ["CPR", "resuscitation", "compressions", "rescue breaths", "30:2", "respiratory arrest"],
+  "tags": [
+    "CPR",
+    "resuscitation",
+    "compressions",
+    "rescue breaths",
+    "30:2",
+    "respiratory arrest"
+  ],
   "sections": [
     {
       "heading": "When resuscitation is performed",
       "paras": [
-        "Cardiopulmonary resuscitation is performed when the casualty shows no signs of life — no breathing and no circulation. Under Procedure No. 220n only consciousness and breathing are checked separately: the pulse is not checked, and absence of breathing is treated as equivalent to absence of circulation.",
-        "Without circulation, vital organs remain viable for only a few minutes. Resuscitation started immediately after cardiac arrest gives the casualty a real chance of survival."
+        "Start CPR if the casualty is unconscious and is not breathing normally. Assess only consciousness and breathing: do not check for a pulse or waste time trying to find one.",
+        "Without normal breathing, vital organs can quickly suffer irreversible damage. Therefore, start CPR without delay."
       ]
     },
     {
@@ -19,7 +26,10 @@
         "Lean with your ear and cheek to the casualty's mouth and nose and for 10 seconds listen for breathing, feel the exhaled air with your cheek, and watch the movement of the chest.",
         "If there is no breathing, involve a helper and instruct them to call the ambulance on 103 or 112."
       ],
-      "figure": { "src": "media/method/proverka-dyhaniya.svg", "caption": "Head tilt with chin lift and assessment of breathing for 10 seconds." }
+      "figure": {
+        "src": "media/method/proverka-dyhaniya.svg",
+        "caption": "Head tilt with chin lift and assessment of breathing for 10 seconds."
+      }
     },
     {
       "heading": "Compression technique",
@@ -44,12 +54,27 @@
     {
       "heading": "Specific situations",
       "table": {
-        "head": ["Situation", "Action"],
+        "head": [
+          "Situation",
+          "Action"
+        ],
         "rows": [
-          ["Two rescuers", "Switch every 2 minutes, without stopping compressions if possible"],
-          ["Drowning", "Start with 5 rescue breaths, then the 30:2 cycle"],
-          ["In a child", "Compressions are performed with one or two hands with less force in proportion to age; the ratio and depth are determined by age"],
-          ["No possibility of giving rescue breaths", "Continue compressions only, without stopping, until help arrives"]
+          [
+            "Two rescuers",
+            "Switch every 2 minutes, without stopping compressions if possible"
+          ],
+          [
+            "Drowning",
+            "Start with 5 rescue breaths, then the 30:2 cycle"
+          ],
+          [
+            "In a child",
+            "Compressions are performed with one or two hands with less force in proportion to age; the ratio and depth are determined by age"
+          ],
+          [
+            "No possibility of giving rescue breaths",
+            "Continue compressions only, without stopping, until help arrives"
+          ]
         ]
       }
     },
@@ -66,7 +91,13 @@
     }
   ],
   "sources": [
-    { "label": "subpoint 4.1 of point 4 of the List of Measures", "href": "alg.html#node-4.1" },
-    { "label": "subpoint 4.2 of point 4 of the List of Measures", "href": "alg.html#node-4.2" }
+    {
+      "label": "subpoint 4.1 of point 4 of the List of Measures",
+      "href": "alg.html#node-4.1"
+    },
+    {
+      "label": "subpoint 4.2 of point 4 of the List of Measures",
+      "href": "alg.html#node-4.2"
+    }
   ]
 }
