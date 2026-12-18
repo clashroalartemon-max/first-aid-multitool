@@ -125,24 +125,22 @@
       "id": "q6",
       "type": "single",
       "level": 2,
-      "text": "What is checked when determining signs of life according to Order No. 220n?",
+      "text": "What shows that a rescue breath delivers air?",
       "options": [
-        "Consciousness and breathing",
-        "Pulse and pressure",
-        "Body temperature",
-        "Pupil reaction"
+        "Visible chest rise",
+        "Air heard at the lips",
+        "Visible abdominal swelling"
       ],
       "correct": [
         0
       ],
-      "explanation": "Only consciousness and breathing are tested. The pulse is not checked: lack of breathing is equivalent to circulatory arrest.",
+      "explanation": "Watch the chest rise to assess the breath.",
       "explanations": [
-        "Correct: the algorithm requires an assessment of consciousness and breathing. If there is no breathing, perform CPR immediately, without checking whether there is a pulse.",
-        "Incorrect: checking pulse and blood pressure is not for this algorithm. Finding a pulse on the carotid artery by a layperson is time-consuming and often erroneous; lack of breathing is enough.",
-        "Incorrect: body temperature is not a sign of life according to this algorithm; her assessment distracts from resuscitation.",
-        "Incorrect: Pupil reaction is an outdated and unreliable criterion; it is not included in the standard and the search for a reaction to light should not delay the start of CPR."
+        "Watch the chest rise to assess the breath.",
+        "Air leakage can also make a sound.",
+        "Abdominal swelling may indicate air entering the stomach."
       ],
-      "source": "order 220n, Appendix No. 2, clause 3"
+      "source": "Course materials · CPR"
     },
     {
       "id": "q7",

@@ -232,4 +232,4 @@ if ERRORS:
         print(f" - {error}")
     sys.exit(1)
 
-print("Content validation passed: 108 scenarios, 5 aligned tests and offline assets in RU, EN and ZH.")
+print("Content validation passed: 108 scenarios, 21 aligned tests and offline assets in RU, EN and ZH.")

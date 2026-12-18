@@ -1,0 +1,266 @@
+{
+  "id": "topic-14",
+  "title": "Emergency call and handover",
+  "questions": [
+    {
+      "id": "s021",
+      "type": "single",
+      "level": 1,
+      "text": "The man is unconscious, breathing is preserved. You need to call an ambulance and not waste time. What should you do?",
+      "options": [
+        "Dial 103, wait for an answer and immediately tell the address, what happened and the man’s condition",
+        "First, explain to the dispatcher in detail who you are, how it all happened and who was nearby so that the call is accurately accepted",
+        "Do not call until you try to bring the man to consciousness, and make the call only after",
+        "Call the nearest department on duty and ask them to call an ambulance"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "That’s right: a short, precise call using a minimal dialing number—address, situation, condition, your phone—transfers the call to the brigade the fastest.",
+      "explanations": [
+        "That’s right: a short, precise call using a minimal dialing number—address, situation, condition, your phone—transfers the call to the brigade the fastest.",
+        "The dispatcher does not need details of the incident and witnesses: a long monologue delays the transfer of the call, and every minute in the absence of consciousness is important.",
+        "The call is not delayed by attempts to bring the person to consciousness - these are parallel actions. The brigade should leave in the first minute.",
+        "The call takes longer to pass through an intermediary and may be distorted. An ambulance is called directly - 103 or 112."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (calling an ambulance)"
+    },
+    {
+      "id": "s010",
+      "type": "single",
+      "level": 2,
+      "text": "The ambulance team has arrived. The employee contained the bleeding with a pressure bandage. What should you do?",
+      "options": [
+        "Remove the bandage to show the wound and tell what was done",
+        "Provide the team with information about the condition and what has been done",
+        "Provide the team with information about the condition and assistance, but do not mention the time of application of the bandage, so as not to waste the team’s time"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The transfer includes the condition, time and nature of the assistance. This speeds up the work of the team and reduces the risk of errors, and the bandage is not removed until instructed by doctors.",
+      "explanations": [
+        "The story about help is correct, but the bandage is removed only at the direction of medical professionals. When removed, the bleeding resumes, and the team’s work begins from what was already stopped.",
+        "The transfer includes the condition, time and nature of the assistance. This speeds up the work of the team and reduces the risk of errors, and the bandage is not removed until instructed by doctors.",
+        "The fact of transmission and the description of the condition are correct, but time is part of the mandatory information: the assessment of blood loss and further tactics depend on it. Saving a few seconds costs more."
+      ],
+      "source": "clause 4 of Order No. 220n"
+    },
+    {
+      "id": "s023",
+      "type": "single",
+      "level": 2,
+      "text": "The dispatcher asks what happened and what the condition is. What should you do?",
+      "options": [
+        "Give the address and add only “the man feels bad” - the rest will be clarified on the spot",
+        "Address, what happened, condition of the victim, how many people were injured and your phone number",
+        "Shout “come quickly, the person is dying” and immediately hang up"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Correct: this is the minimum set by which the dispatcher determines the brigade profile and the priority of the call, and then can call back.",
+      "explanations": [
+        "An address and a general phrase are not enough: without the nature of the incident and the condition, the team may arrive with the wrong equipment and later.",
+        "Correct: this is the minimum set by which the dispatcher determines the brigade profile and the priority of the call, and then can call back.",
+        "Without data, the dispatcher will not transfer the call to the brigade and will not tell you what to do before arrival. Emotions do not replace information."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (calling an ambulance)"
+    },
+    {
+      "id": "s024",
+      "type": "single",
+      "level": 2,
+      "text": "The place is a long warehouse building, the house number is not visible, the territory is large. What should you do?",
+      "options": [
+        "Name the street and building number and wait for the brigade on the spot, without leaving the victim",
+        "Indicate the address, nearby landmarks and desired entrance, stay in touch and meet the team at the gate",
+        "Ask the victim to go to the gate and wave while you remain in the workshop"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "That's right: landmarks, a specific entrance, and a meeting at the gate shorten the search, and having your phone on allows the dispatcher to contact you.",
+      "explanations": [
+        "The building number is not visible over a large area, and in the evening it is even worse: the team will spend time searching while you are with the victim.",
+        "That's right: landmarks, a specific entrance, and a meeting at the gate shorten the search, and having your phone on allows the dispatcher to contact you.",
+        "If a person is bleeding, he should not walk: he will lose consciousness along the way, and the team will find him away from the place. Meet the one who is healthy."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n"
+    },
+    {
+      "id": "s030",
+      "type": "single",
+      "level": 2,
+      "text": "The ambulance is on the way, the elderly woman is weak and pale, she is conscious. What should you do?",
+      "options": [
+        "Go out to meet the brigade, leaving the woman alone for ten minutes - she is conscious, which means nothing will happen",
+        "Stay nearby, monitor breathing and consciousness, prepare documents and medications to hand over to the team",
+        "Give her some sweet tea and lay her on her back without a pillow so she can rest."
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Correct: observation allows you to notice deterioration and immediately begin assistance, and documents and a list of medications speed up the transfer to the injured team.",
+      "explanations": [
+        "The condition, with weakness and pallor, may suddenly worsen, and then there will be no one to help. You can meet a neighbor or leave the door open, but don’t leave.",
+        "Correct: observation allows you to notice deterioration and immediately begin assistance, and documents and a list of medications speed up the transfer to the injured team.",
+        "If you are weak and have a possible difficulty swallowing, drinking is dangerous due to choking and vomiting. The position is selected according to the condition, and not “to rest.”"
+      ],
+      "source": "clause 4 of Order No. 220n"
+    },
+    {
+      "id": "s025",
+      "type": "single",
+      "level": 3,
+      "text": "The dispatcher offers to stay on the line and dictate the procedure for resuscitation. What should you do?",
+      "options": [
+        "Politely refuse the dispatcher's prompts - you better see what is happening and know the order yourself",
+        "Agree, turn on the speakerphone and follow the dispatcher’s instructions, calling each step out loud",
+        "Say thank you, hang up and work silently to concentrate."
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "That's right: the speakerphone frees up your hands, the dispatcher controls the rhythm of the compressions and suggests the next step, and the voiceover gives him feedback.",
+      "explanations": [
+        "The dispatcher's instructions follow the protocol and set the pace. They are abandoned only if the instructions clearly contradict the situation, and not because of self-confidence.",
+        "That's right: the speakerphone frees up your hands, the dispatcher controls the rhythm of the compressions and suggests the next step, and the voiceover gives him feedback.",
+        "You don’t need to hold the handset in your hand—the speakerphone doesn’t interfere. Silence without prompts and tempo control leads to a failure of the compression rhythm."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n"
+    },
+    {
+      "id": "s026",
+      "type": "single",
+      "level": 3,
+      "text": "The team arrived, the victim had a tourniquet on his thigh, applied twenty minutes ago. What should you do?",
+      "options": [
+        "Say hello, step aside and let the doctors work in peace",
+        "Briefly tell you: the tourniquet was applied twenty minutes ago, what happened, what else has been done and how the condition has changed",
+        "Loosen and remove the tourniquet in front of the team so that doctors can immediately see the wound and assess the bleeding"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "It’s true: “what happened - what was done - when - how the condition changed” - a standard of transmission, without which the team will not know about the time of the tourniquet.",
+      "explanations": [
+        "The team needs information about the tourniquet: the time of application determines how long the limb is without blood flow. Without this information, further assistance may fail.",
+        "It’s true: “what happened - what was done - when - how the condition changed” - a standard of transmission, without which the team will not know about the time of the tourniquet.",
+        "The tourniquet is removed only by medical professionals and only according to their own assessment. Self-removal resumes bleeding at the worst possible moment."
+      ],
+      "source": "clause 4 of Order No. 220n"
+    },
+    {
+      "id": "s027",
+      "type": "single",
+      "level": 3,
+      "text": "There are two victims at the scene: one is unconscious, the second is moaning and asking for help. There is only one phone. What should you do?",
+      "options": [
+        "Get both of you help first - stop the bleeding and put them in a safe position - and call when it becomes clearer",
+        "Immediately call an ambulance, saying that there are two victims, and state the condition of each, and then deal with those who are unconscious",
+        "Call an ambulance only for the one who is unconscious - the second one will be told to get there himself"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "That’s right: the number of victims and their condition determines how many teams will be sent. After the call, forces are directed to the heaviest.",
+      "explanations": [
+        "In a serious condition, calling an ambulance is the first action: the team should leave as soon as possible. While you are busy with the two, the call time is running out.",
+        "That’s right: the number of victims and their condition determines how many teams will be sent. After the call, forces are directed to the heaviest.",
+        "The team must know about all the victims: the second one also needs help, otherwise they will have to wait for a second call. Additional recording of a call - minus time and an extra crew."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (calling an ambulance)"
+    },
+    {
+      "id": "g37",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? Medical service called by number 112 or 103.",
+      "options": [
+        "Automated external defibrillator (AED)",
+        "Cardiopulmonary resuscitation (CPR)",
+        "Immobilization",
+        "Ambulance"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Ambulance — Medical service called by number 112 or 103.",
+      "explanations": [
+        "A device that analyzes the heart rhythm and delivers a shock in case of ventricular fibrillation.",
+        "Unconscious and breathing package: chest compressions and artificial respiration in a ratio of 30:2, using an AED as soon as one is available.",
+        "Immobilization of the damaged part of the body using a splint or improvised means.",
+        "Medical service called by number 112 or 103."
+      ],
+      "source": "Course glossary · Ambulance"
+    },
+    {
+      "id": "g38",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? Providing information to arriving medical workers about the condition, time of application of the tourniquet, measures taken and changes in condition.",
+      "options": [
+        "Detailed inspection",
+        "Stable side position",
+        "Transfer of the victim",
+        "General inspection"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Transfer of the victim — Providing information to arriving medical workers about the condition, time of application of the tourniquet, measures taken and changes in condition.",
+      "explanations": [
+        "Examination of the victim after eliminating the immediate threat to life: clarification of damage, assessment of condition, interview and preparation for measures based on the nature of the damage.",
+        "Position on the side with the leg bent and the head thrown back, ensuring patency of the airway.",
+        "Providing information to arriving medical workers about the condition, time of application of the tourniquet, measures taken and changes in condition.",
+        "A quick examination of the victim to identify life-threatening conditions, primarily external bleeding, which stops first."
+      ],
+      "source": "Course glossary · Transfer of the victim"
+    },
+    {
+      "id": "g25",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? A position that alleviates the condition of the victim in case of a specific injury: for example, half-sitting if there is difficulty breathing, on the side if vomiting, with legs elevated if there are signs of shock.",
+      "options": [
+        "Detailed inspection",
+        "Psychological support",
+        "Immobilization",
+        "Optimal body position"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Optimal body position — A position that alleviates the condition of the victim in case of a specific injury: for example, half-sitting if there is difficulty breathing, on the side if vomiting, with legs elevated if there are signs of shock.",
+      "explanations": [
+        "Examination of the victim after eliminating the immediate threat to life: clarification of damage, assessment of condition, interview and preparation for measures based on the nature of the damage.",
+        "Calm communication with the victim, explanation of actions, maintaining contact and confidence.",
+        "Immobilization of the damaged part of the body using a splint or improvised means.",
+        "A position that alleviates the condition of the victim in case of a specific injury: for example, half-sitting if there is difficulty breathing, on the side if vomiting, with legs elevated if there are signs of shock."
+      ],
+      "source": "Course glossary · Optimal body position"
+    },
+    {
+      "id": "u33",
+      "type": "single",
+      "level": 1,
+      "text": "What is the unified emergency number in Russia?",
+      "options": [
+        "112",
+        "101",
+        "103"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "112 reaches unified emergency services. 103 is ambulance and 101 fire and rescue.",
+      "explanations": [
+        "Correct",
+        "Incorrect",
+        "Incorrect"
+      ],
+      "source": "Course materials · Emergency call and handover"
+    }
+  ]
+}

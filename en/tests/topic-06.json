@@ -1,0 +1,137 @@
+{
+  "id": "topic-06",
+  "title": "Recovery position",
+  "questions": [
+    {
+      "id": "g24",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? Position on the side with the leg bent and the head thrown back, ensuring patency of the airway.",
+      "options": [
+        "Stable side position",
+        "Immobilization",
+        "Cardiopulmonary resuscitation (CPR)",
+        "Chest compression"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Stable side position — Position on the side with the leg bent and the head thrown back, ensuring patency of the airway.",
+      "explanations": [
+        "Position on the side with the leg bent and the head thrown back, ensuring patency of the airway.",
+        "Immobilization of the damaged part of the body using a splint or improvised means.",
+        "Unconscious and breathing package: chest compressions and artificial respiration in a ratio of 30:2, using an AED as soon as one is available.",
+        "Rhythmic pressure on the chest with a frequency of 100–120 per minute and a depth of about 5–6 cm."
+      ],
+      "source": "Course glossary · Stable side position"
+    },
+    {
+      "id": "g11",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? The victim’s ability to perceive addressed speech and respond to it.",
+      "options": [
+        "Poisoning",
+        "Consciousness",
+        "Breath",
+        "External bleeding"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Consciousness — The victim’s ability to perceive addressed speech and respond to it.",
+      "explanations": [
+        "Impaired body function caused by exposure to a toxic substance.",
+        "The victim’s ability to perceive addressed speech and respond to it.",
+        "Assessed by the presence and normality of respiratory movements.",
+        "Bleeding from a wound or natural opening."
+      ],
+      "source": "Course glossary · Consciousness"
+    },
+    {
+      "id": "u5",
+      "type": "single",
+      "level": 2,
+      "text": "Why bend the upper knee in the recovery position?",
+      "options": [
+        "It replaces breathing checks",
+        "It immobilises the neck",
+        "It stabilises the body"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The bent leg supports the body. Continue checking breathing after the turn.",
+      "explanations": [
+        "Incorrect",
+        "Incorrect",
+        "Correct"
+      ],
+      "source": "Course materials · Recovery position · Order 220n, Annex 2 · Russian Ministry of Health, First Aid, 2025"
+    },
+    {
+      "id": "u6",
+      "type": "multiple",
+      "level": 2,
+      "text": "An unresponsive person is breathing normally. What should you check after turning them onto their side?",
+      "options": [
+        "The airway is open",
+        "Breathing remains normal",
+        "The chin is pressed against the chest"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "The aim is to keep the airway open. Neck flexion may obstruct it.",
+      "explanations": [
+        "Correct",
+        "Correct",
+        "Incorrect"
+      ],
+      "source": "Course materials · Recovery position · Order 220n, Annex 2 · Russian Ministry of Health, First Aid, 2025"
+    },
+    {
+      "id": "u7",
+      "type": "single",
+      "level": 3,
+      "text": "An unresponsive person breathes normally but cannot be turned. What does section 4.2 prescribe for the airway?",
+      "options": [
+        "Only raise the legs",
+        "Maintain head tilt and chin lift",
+        "Place a high roll under the back of the head"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Maintain the airway manually and keep monitoring breathing.",
+      "explanations": [
+        "Incorrect",
+        "Correct",
+        "Incorrect"
+      ],
+      "source": "Course materials · Recovery position · Order 220n, Annex 2 · Russian Ministry of Health, First Aid, 2025"
+    },
+    {
+      "id": "u8",
+      "type": "single",
+      "level": 3,
+      "text": "Help is on the way. A person on their side remains unresponsive and stops breathing normally. What changes?",
+      "options": [
+        "Leave on the side and wait",
+        "Try supported sitting",
+        "Turn onto the back on a firm flat surface and start CPR"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The recovery position requires normal breathing. Its loss here calls for CPR.",
+      "explanations": [
+        "Incorrect",
+        "Incorrect",
+        "Correct"
+      ],
+      "source": "Course materials · Recovery position · Order 220n, Annex 2 · Russian Ministry of Health, First Aid, 2025"
+    }
+  ]
+}

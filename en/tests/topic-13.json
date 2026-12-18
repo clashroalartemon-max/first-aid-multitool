@@ -1,0 +1,178 @@
+{
+  "id": "topic-13",
+  "title": "Psychological support",
+  "questions": [
+    {
+      "id": "s098",
+      "type": "single",
+      "level": 2,
+      "text": "The woman is breathing heavily, trembling, repeating that she does not have enough air, although there are no external injuries. What should you do?",
+      "options": [
+        "Stay close, speak calmly, help slow your breathing",
+        "Tell her to calm down and move away so as not to disturb her",
+        "Give a sedative from the first aid kit"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A calm voice, presence nearby and help with slowing breathing are psychological support that is included in first aid. Breathing gradually evens out.",
+      "explanations": [
+        "A calm voice, presence nearby and help with slowing breathing are psychological support that is included in first aid. Breathing gradually evens out.",
+        "Ordering to calm down sounds like a rebuke and increases anxiety and shortness of breath. The person is left alone with the attack.",
+        "Medicines are not included in first aid and require a doctor's prescription. Your own pill can act unpredictably and hide the real reason."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (psychological support)"
+    },
+    {
+      "id": "s099",
+      "type": "single",
+      "level": 3,
+      "text": "A woman witnessed a fall from a height and cannot stop: she cries, shakes, does not hear questions. What should you do?",
+      "options": [
+        "Lead aside, speak in short phrases, give a simple instruction",
+        "Send her home and take care of the victim",
+        "Shame you for panicking so you can pull yourself together"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Simple, specific instructions and short phrases return control to the person and reduce acute stress reactions. Breathing and trembling gradually subside.",
+      "explanations": [
+        "Simple, specific instructions and short phrases return control to the person and reduce acute stress reactions. Breathing and trembling gradually subside.",
+        "An acute reaction cannot be ignored: a person can injure himself, run out onto the road, and his condition prevents him from providing assistance to the victim.",
+        "Reproaches strengthen the reaction and push the person away: he needs a clear task and a calm presence, not shame."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (psychological support)"
+    },
+    {
+      "id": "g36",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? Calm communication with the victim, explanation of actions, maintaining contact and confidence.",
+      "options": [
+        "Psychological support",
+        "Transfer of the victim",
+        "General inspection",
+        "Immobilization"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Psychological support — Calm communication with the victim, explanation of actions, maintaining contact and confidence.",
+      "explanations": [
+        "Calm communication with the victim, explanation of actions, maintaining contact and confidence.",
+        "Providing information to arriving medical workers about the condition, time of application of the tourniquet, measures taken and changes in condition.",
+        "A quick examination of the victim to identify life-threatening conditions, primarily external bleeding, which stops first.",
+        "Immobilization of the damaged part of the body using a splint or improvised means."
+      ],
+      "source": "Course glossary · Psychological support"
+    },
+    {
+      "id": "u21",
+      "type": "single",
+      "level": 1,
+      "text": "How should you open a conversation with a frightened, conscious person?",
+      "options": [
+        "Introduce yourself and offer help",
+        "First establish who is at fault",
+        "Demand they stop worrying"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A calm introduction and explanation of your role build rapport.",
+      "explanations": [
+        "Correct",
+        "Incorrect",
+        "Incorrect"
+      ],
+      "source": "Course materials · Psychological support · EMERCOM of Russia, First Aid and Psychological Support"
+    },
+    {
+      "id": "u22",
+      "type": "single",
+      "level": 2,
+      "text": "What can you say when the ambulance arrival time is unknown?",
+      "options": [
+        "“Stop asking questions.”",
+        "“Help has been called. I am here.”",
+        "“They will definitely be here in a minute.”"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "State what is known and what you are doing. Avoid unconfirmed promises.",
+      "explanations": [
+        "Incorrect",
+        "Correct",
+        "Incorrect"
+      ],
+      "source": "Course materials · Psychological support · EMERCOM of Russia, First Aid and Psychological Support"
+    },
+    {
+      "id": "u23",
+      "type": "multiple",
+      "level": 2,
+      "text": "What helps explain dressing a wound to an anxious person?",
+      "options": [
+        "Check understanding",
+        "Discuss the worst prognosis in front of them",
+        "Briefly explain the aim"
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "explanation": "A simple explanation reduces uncertainty. Check that the person hears and understands.",
+      "explanations": [
+        "Correct",
+        "Incorrect",
+        "Correct"
+      ],
+      "source": "Course materials · Psychological support · EMERCOM of Russia, First Aid and Psychological Support"
+    },
+    {
+      "id": "u24",
+      "type": "single",
+      "level": 3,
+      "text": "Two witnesses simultaneously question a distressed person. How can you improve communication?",
+      "options": [
+        "Have one person speak and allow time for replies",
+        "Have everyone repeat questions louder",
+        "Request several detailed retellings"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "One calm voice and pauses reduce overload. Ask for information relevant to care.",
+      "explanations": [
+        "Correct",
+        "Incorrect",
+        "Incorrect"
+      ],
+      "source": "Course materials · Psychological support · EMERCOM of Russia, First Aid and Psychological Support"
+    },
+    {
+      "id": "u25",
+      "type": "multiple",
+      "level": 3,
+      "text": "A casualty asks whether a friend will survive. Their condition is unknown. Which replies are appropriate?",
+      "options": [
+        "“They are definitely fine.”",
+        "“I do not know their condition yet.”",
+        "“I understand you are worried about them.”"
+      ],
+      "correct": [
+        1,
+        2
+      ],
+      "explanation": "Acknowledge distress and be honest about uncertainty. Speculation can damage trust.",
+      "explanations": [
+        "Incorrect",
+        "Correct",
+        "Correct"
+      ],
+      "source": "Course materials · Psychological support · EMERCOM of Russia, First Aid and Psychological Support"
+    }
+  ]
+}

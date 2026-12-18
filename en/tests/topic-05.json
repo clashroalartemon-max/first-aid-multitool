@@ -1,0 +1,156 @@
+{
+  "id": "topic-05",
+  "title": "Defibrillator (AED)",
+  "questions": [
+    {
+      "id": "s048",
+      "type": "single",
+      "level": 2,
+      "text": "An automated external defibrillator is brought in and resuscitation continues. What should you do?",
+      "options": [
+        "Stop compression and first understand how the device works",
+        "Turn on the device, follow the voice prompts and continue compressions until the command “do not touch”",
+        "Place the electrodes on your chest and wait for the device to start working on its own."
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The AED guides the rescuer by voice: it tells you when to apply electrodes, analyze the rhythm and apply a shock. Compressions continue until the command is given - blood flow must be maintained during this entire time.",
+      "explanations": [
+        "You need to figure it out in parallel, on the go: turn on the device and follow the prompts. Stopping compression while searching for buttons is unacceptable.",
+        "The AED guides the rescuer by voice: it tells you when to apply electrodes, analyze the rhythm and apply a shock. Compressions continue until the command is given - blood flow must be maintained during this entire time.",
+        "Without the device being turned on, the device will not analyze the rhythm and will not give a shock - the electrodes are useless without the device being turned on. The procedure is to turn on the AED and follow the voice prompts."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (use of AEDs)"
+    },
+    {
+      "id": "s049",
+      "type": "single",
+      "level": 3,
+      "text": "The man was pulled out of the water, he is not breathing. The chest is wet. What should you do?",
+      "options": [
+        "Apply the electrodes directly to wet skin - water will not interfere with the device",
+        "Quickly wipe the chest, stick electrodes according to the device diagram and continue resuscitation",
+        "Refuse the AED: the device should not be used after drinking water"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Dry skin ensures reliable contact of the electrodes and correct operation of the device during drowning. The electrodes are placed according to the device diagram, without placing them on the sternum, and resuscitation is not interrupted.",
+      "explanations": [
+        "Water conducts current: skin burns and discharge leakage are possible, which will not pass through the heart. The chest needs to be quickly wiped, and only then the electrodes should be glued.",
+        "Dry skin ensures reliable contact of the electrodes and correct operation of the device during drowning. The electrodes are placed according to the device diagram, without placing them on the sternum, and resuscitation is not interrupted.",
+        "AEDs are also used in cases of drowning: it is enough to remove water from the skin for the device to work properly. Refusal to defibrillate deprives the victim of a chance to restore rhythm."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (use of AEDs)"
+    },
+    {
+      "id": "g23",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? A device that analyzes the heart rhythm and delivers a shock in case of ventricular fibrillation.",
+      "options": [
+        "Pressure bandage",
+        "Automated external defibrillator (AED)",
+        "Tourniquet",
+        "Occlusive dressing"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Automated external defibrillator (AED) — A device that analyzes the heart rhythm and delivers a shock in case of ventricular fibrillation.",
+      "explanations": [
+        "A bandage that applies pressure to the wound and stops bleeding.",
+        "A device that analyzes the heart rhythm and delivers a shock in case of ventricular fibrillation.",
+        "A means of stopping arterial bleeding when direct pressure is ineffective.",
+        "A bandage that seals the chest wound tightly so that air does not enter the pleural cavity."
+      ],
+      "source": "Course glossary · Automated external defibrillator (AED)"
+    },
+    {
+      "id": "u1",
+      "type": "single",
+      "level": 1,
+      "text": "Where can you check AED pad placement?",
+      "options": [
+        "On the battery indicator",
+        "On the pad diagram",
+        "On the shock button"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Follow the illustrated pad positions and device prompts.",
+      "explanations": [
+        "Incorrect",
+        "Correct",
+        "Incorrect"
+      ],
+      "source": "Course materials · Defibrillator (AED) · Order 220n, Annex 2 · Russian Ministry of Health, First Aid, 2025"
+    },
+    {
+      "id": "u2",
+      "type": "multiple",
+      "level": 2,
+      "text": "Rhythm analysis has begun. What should you do?",
+      "options": [
+        "Check that nobody is touching the person",
+        "Continue compressions during analysis",
+        "Tell bystanders to stand clear"
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "explanation": "Movement interferes with analysis. Keep everyone clear during the requested pause.",
+      "explanations": [
+        "Correct",
+        "Incorrect",
+        "Correct"
+      ],
+      "source": "Course materials · Defibrillator (AED) · Order 220n, Annex 2 · Russian Ministry of Health, First Aid, 2025"
+    },
+    {
+      "id": "u3",
+      "type": "single",
+      "level": 3,
+      "text": "The AED advises no shock. Normal breathing has not returned. What next?",
+      "options": [
+        "Immediately resume CPR as directed",
+        "Wait for reanalysis without compressions",
+        "Remove the pads and turn off the device"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "No shock advised does not imply normal breathing. Minimise pauses in CPR.",
+      "explanations": [
+        "Correct",
+        "Incorrect",
+        "Incorrect"
+      ],
+      "source": "Course materials · Defibrillator (AED) · Order 220n, Annex 2 · Russian Ministry of Health, First Aid, 2025"
+    },
+    {
+      "id": "u4",
+      "type": "single",
+      "level": 3,
+      "text": "The AED prompts a shock while a helper holds the person's hand. What do you do?",
+      "options": [
+        "Remove one pad before the shock",
+        "Have them let go, confirm everyone is clear and follow the prompt",
+        "Press if the helper wears gloves"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Everyone must be clear before a shock, even with gloves.",
+      "explanations": [
+        "Incorrect",
+        "Correct",
+        "Incorrect"
+      ],
+      "source": "Course materials · Defibrillator (AED) · Order 220n, Annex 2 · Russian Ministry of Health, First Aid, 2025"
+    }
+  ]
+}

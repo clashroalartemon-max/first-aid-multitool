@@ -1,0 +1,266 @@
+{
+  "id": "topic-03",
+  "title": "Bleeding",
+  "questions": [
+    {
+      "id": "s031",
+      "type": "single",
+      "level": 2,
+      "text": "A man cuts his forearm with glass, blood streams out, he turns pale. What should you do?",
+      "options": [
+        "Apply a tourniquet above the wound, since blood flows in a stream, which means the artery",
+        "Press the wound with your hand through the fabric, apply a pressure bandage and only if the blood gets wet, think about a tourniquet",
+        "Rinse the wound with running water, apply a clean bandage and raise your hand",
+        "Apply a tourniquet just below the cut - this way the pressure is applied directly to the injury site"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Correct: Direct pressure stops most external bleeding; a bandage will hold it until the team arrives. The tourniquet remains a backup measure.",
+      "explanations": [
+        "A tourniquet is a last resort. When the forearm is wounded, most bleeding is stopped by direct pressure on the wound and a pressure bandage, and only if they do not help, a tourniquet is indicated.",
+        "Correct: Direct pressure stops most external bleeding; a bandage will hold it until the team arrives. The tourniquet remains a backup measure.",
+        "Pressure rinsing breaks the clot and increases bleeding. Lifting the limb helps, but does not replace pressure on the wound.",
+        "The tourniquet below the wound does not block the blood flow and only squeezes it out of the wound. It is applied above the site of injury and only when indicated."
+      ],
+      "source": "Appendix No. 2 to order No. 220n (bleeding)"
+    },
+    {
+      "id": "s033",
+      "type": "single",
+      "level": 2,
+      "text": "The tourniquet was applied ten minutes ago, the victim asks when it will be removed. What should you do?",
+      "options": [
+        "Remove the tourniquet after exactly fifteen minutes so that the tissue does not become dead, and then tighten it again",
+        "Leave the tourniquet as is, record the time of application and transmit this information to the team",
+        "Loosen the tourniquet slightly for a couple of minutes to check if blood is flowing and tighten again"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "That’s right: until the brigade arrives, the tourniquet is not touched. Application time is key information used by doctors to decide what to do next.",
+      "explanations": [
+        "The tourniquet is removed only by a medical professional, and in first aid it is not “shifted” by the hour. Self-removal resumes bleeding, and repeated tourniquet causes additional injury.",
+        "That’s right: until the brigade arrives, the tourniquet is not touched. Application time is key information used by doctors to decide what to do next.",
+        "The weakening test breaks the clot: the bleeding returns and intensifies, and the re-tightening begins “from scratch” in time."
+      ],
+      "source": "Appendix No. 2 to order No. 220n (bleeding)"
+    },
+    {
+      "id": "s035",
+      "type": "single",
+      "level": 2,
+      "text": "The teenager has been sitting with his head thrown back, his nose bleeding for five minutes. What should you do?",
+      "options": [
+        "Leave your head back and apply ice to your nose - this will cause the blood to flow back",
+        "Tilt your head forward, press the wings of your nose for ten minutes and apply cold water to the bridge of your nose.",
+        "Push a dry cloth tightly into the nasal cavity, release and wait until it stops."
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "True: bending forward prevents blood from flowing into the throat, pressing the wings of the nose for ten minutes and cold usually stops normal nosebleeds.",
+      "explanations": [
+        "A thrown back head directs blood into the throat: nausea, vomiting and blood in the respiratory tract are possible. The head is tilted forward, not back.",
+        "True: bending forward prevents blood from flowing into the throat, pressing the wings of the nose for ten minutes and cold usually stops normal nosebleeds.",
+        "Rough tamponade with a dry cloth injures the mucous membrane, and when removed, it breaks the clot - bleeding resumes and intensifies."
+      ],
+      "source": "Appendix No. 2 to order No. 220n (bleeding)"
+    },
+    {
+      "id": "s037",
+      "type": "single",
+      "level": 2,
+      "text": "The passenger has a large piece of glass sticking out of his thigh, with blood around it. What should you do?",
+      "options": [
+        "Carefully remove the fragment and press the wound tightly with a napkin.",
+        "Cover the fragment with napkins and apply a bandage around it without removing it",
+        "Press the bleeding area with your palm directly through the fragment"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The foreign body is not touched: it is fixed in place, napkins are placed around it, and a bandage is applied on top so that the fragment does not move. This stops the bleeding and the fragment does not damage the vessels further.",
+      "explanations": [
+        "It is impossible to remove a foreign body: the fragment itself closes the damaged vessel, and without it the bleeding can become massive. After extraction, the blood quickly drains away and the victim loses consciousness.",
+        "The foreign body is not touched: it is fixed in place, napkins are placed around it, and a bandage is applied on top so that the fragment does not move. This stops the bleeding and the fragment does not damage the vessels further.",
+        "Pressure on the protruding fragment pushes it deeper - the vessels and muscles are more damaged, and the bleeding intensifies. You need to press it next to the wound, and cover the fragment itself with napkins."
+      ],
+      "source": "Appendix No. 2 to order No. 220n (bleeding)"
+    },
+    {
+      "id": "s040",
+      "type": "single",
+      "level": 2,
+      "text": "The victim is wearing a jacket and is bleeding heavily from his shoulder; there is no time to undress. What should you do?",
+      "options": [
+        "Cut the sleeve of the jacket to apply the tourniquet to bare skin as required",
+        "Apply a tourniquet over the clothing above the wound, first straightening the folds underneath",
+        "Apply a tourniquet over clothing but below the wound to restrict blood flow to the arm"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A tourniquet works just as effectively on top of a jacket, as long as there are no rough folds underneath - they can interfere with the pressure. Clothes are not a hindrance, the main thing is not to waste time undressing and stop the bleeding.",
+      "explanations": [
+        "Undressing takes minutes, and with arterial bleeding, seconds count. There is no need to undress the person: the tourniquet can be applied over clothing if the folds underneath are straightened out.",
+        "A tourniquet works just as effectively on top of a jacket, as long as there are no rough folds underneath - they can interfere with the pressure. Clothes are not a hindrance, the main thing is not to waste time undressing and stop the bleeding.",
+        "The tourniquet is always applied above the wound, on the side of the heart: below the wound it will not pinch the vessel feeding the bleeding area, and the blood will continue to flow. The location of the tourniquet in case of severe bleeding is no less important than the speed."
+      ],
+      "source": "Appendix No. 2 to order No. 220n (bleeding)"
+    },
+    {
+      "id": "s032",
+      "type": "single",
+      "level": 3,
+      "text": "The worker's shin is crushed, the bleeding is severe, the pressure bandage is soaked through. What should you do?",
+      "options": [
+        "Apply new layers over the wet bandage and bandage tighter until the bleeding stops.",
+        "Apply a tourniquet above the wound, tighten until bleeding stops and write down the application time",
+        "Apply an ice pack to the wound and elevate the shin and remove the bandage to see how the blood flows"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Correct: a tourniquet is used for arterial bleeding that is not stopped by pressure. The application time is in a visible place so that the team knows about it.",
+      "explanations": [
+        "If pressure and a bandage do not stop the bleeding, the next step is a tourniquet. The layers of fabric put pressure on the wet bandage and only become saturated with blood.",
+        "Correct: a tourniquet is used for arterial bleeding that is not stopped by pressure. The application time is in a visible place so that the team knows about it.",
+        "Cold and raising the leg will not stop arterial bleeding of such severity, and removing the bandage opens the wound anew."
+      ],
+      "source": "Appendix No. 2 to order No. 220n (bleeding)"
+    },
+    {
+      "id": "s036",
+      "type": "single",
+      "level": 3,
+      "text": "The worker’s hand was torn off, the bleeding was severe, he was conscious, and a severed fragment lay nearby. What should you do?",
+      "options": [
+        "Wrap the torn fragment in a bag and put it directly in ice to preserve the tissue longer - and apply a tourniquet later",
+        "Apply a tourniquet above the stump, wrap the fragment in a clean cloth, place in a bag and cool outside",
+        "Rinse the stump, apply a regular bandage and attach the torn hand to the wound so that it does not get lost"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Correct: the tourniquet stops the bleeding, and the fragment is kept in a clean package, applying cold from the outside, without touching the tissue.",
+      "explanations": [
+        "The fragment is not placed directly in ice: without packaging, the cold damages the tissues, and it will become more difficult to engraft them. And bleeding from the stump must be stopped first.",
+        "Correct: the tourniquet stops the bleeding, and the fragment is kept in a clean package, applying cold from the outside, without touching the tissue.",
+        "With such bleeding, the bandage will not hold pressure, and rinsing will increase blood loss. The fragment is not applied to the wound - it is packaged and given to the team."
+      ],
+      "source": "Appendix No. 2 to order No. 220n (bleeding)"
+    },
+    {
+      "id": "s039",
+      "type": "single",
+      "level": 3,
+      "text": "The man fell on a metal pin, there was a wound on his thigh, the blood was flowing heavily, but not in a stream. What should you do?",
+      "options": [
+        "Immediately apply a tourniquet above the wound without wasting time on the bandage",
+        "Apply pressure to the wound, apply a tight pressure bandage; if ineffective, apply a tourniquet above the wound",
+        "Apply cold to the thigh and wait for the ambulance to arrive without touching the wound"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The blood flows strongly, but not in a stream, which means there is enough pressure for now. Procedure: Direct palm pressure, then a tight pressure bandage. If bleeding continues, apply a tourniquet over the bandage.",
+      "explanations": [
+        "A tourniquet is the next step when pressure does not help: it is applied when there is ongoing bleeding that cannot be stopped with a pressure bandage. First, direct pressure and a tight pressure bandage, otherwise the tourniquet is applied unnecessarily.",
+        "The blood flows strongly, but not in a stream, which means there is enough pressure for now. Procedure: Direct palm pressure, then a tight pressure bandage. If bleeding continues, apply a tourniquet over the bandage.",
+        "The cold will not stop bleeding from a large thigh wound - blood loss will increase every minute. Cold is used as an adjunct, and the bleeding must be stopped with pressure and a bandage."
+      ],
+      "source": "Appendix No. 2 to order No. 220n (bleeding)"
+    },
+    {
+      "id": "s041",
+      "type": "single",
+      "level": 3,
+      "text": "An elderly man takes anticoagulants; after a fall, the bleeding from his head wound does not stop. What should you do?",
+      "options": [
+        "Apply a regular bandage and wait until the bleeding stops on its own.",
+        "Press the wound tightly, call an ambulance and inform the doctors about taking anticoagulants",
+        "Give the victim a hemostatic tablet from your home medicine cabinet and apply pressure to the wound"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Firm pressure is the first action, and information about thinning drugs is critical for the team: it changes the tactics of stopping bleeding. This reduces the likelihood of continued blood loss and complications.",
+      "explanations": [
+        "When taking anticoagulants, the blood clots more slowly and the bleeding will not stop on its own. You need firm pressure on the wound and an urgent call for an ambulance: without this, blood loss continues, and in the elderly it is difficult to tolerate.",
+        "Firm pressure is the first action, and information about thinning drugs is critical for the team: it changes the tactics of stopping bleeding. This reduces the likelihood of continued blood loss and complications.",
+        "Medicines are not included in first aid and can cause harm without a doctor’s prescription: the dosage and medication depend on the condition. Prescribing is the task of doctors; the rescuer is limited to pressure, calling and transmitting information about medications."
+      ],
+      "source": "Appendix No. 2 to order No. 220n (bleeding)"
+    },
+    {
+      "id": "g13",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? Bleeding from a wound or natural opening.",
+      "options": [
+        "Burn",
+        "Hypothermia",
+        "Poisoning",
+        "External bleeding"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "External bleeding — Bleeding from a wound or natural opening.",
+      "explanations": [
+        "Damage to tissue from heat, radiation, or chemicals.",
+        "A drop in core body temperature due to heat loss.",
+        "Impaired body function caused by exposure to a toxic substance.",
+        "Bleeding from a wound or natural opening."
+      ],
+      "source": "Course glossary · External bleeding"
+    },
+    {
+      "id": "g15",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? Applying pressure to a bleeding vessel in or near a wound to temporarily stop bleeding.",
+      "options": [
+        "Immobilization",
+        "Direct pressure",
+        "Pressure bandage",
+        "Tourniquet"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Direct pressure — Applying pressure to a bleeding vessel in or near a wound to temporarily stop bleeding.",
+      "explanations": [
+        "Immobilization of the damaged part of the body using a splint or improvised means.",
+        "Applying pressure to a bleeding vessel in or near a wound to temporarily stop bleeding.",
+        "A bandage that applies pressure to the wound and stops bleeding.",
+        "A means of stopping arterial bleeding when direct pressure is ineffective."
+      ],
+      "source": "Course glossary · Direct pressure"
+    },
+    {
+      "id": "g16",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? A bandage that applies pressure to the wound and stops bleeding.",
+      "options": [
+        "Pressure bandage",
+        "Occlusive dressing",
+        "Tourniquet",
+        "Direct pressure"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Pressure bandage — A bandage that applies pressure to the wound and stops bleeding.",
+      "explanations": [
+        "A bandage that applies pressure to the wound and stops bleeding.",
+        "A bandage that seals the chest wound tightly so that air does not enter the pleural cavity.",
+        "A means of stopping arterial bleeding when direct pressure is ineffective.",
+        "Applying pressure to a bleeding vessel in or near a wound to temporarily stop bleeding."
+      ],
+      "source": "Course glossary · Pressure bandage"
+    }
+  ]
+}

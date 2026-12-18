@@ -1,0 +1,160 @@
+{
+  "id": "topic-16",
+  "title": "Sequence of care",
+  "questions": [
+    {
+      "id": "g8",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? A quick examination of the victim to identify life-threatening conditions, primarily external bleeding, which stops first.",
+      "options": [
+        "General inspection",
+        "Detailed inspection",
+        "Transfer of the victim",
+        "Immobilization"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "General inspection — A quick examination of the victim to identify life-threatening conditions, primarily external bleeding, which stops first.",
+      "explanations": [
+        "A quick examination of the victim to identify life-threatening conditions, primarily external bleeding, which stops first.",
+        "Examination of the victim after eliminating the immediate threat to life: clarification of damage, assessment of condition, interview and preparation for measures based on the nature of the damage.",
+        "Providing information to arriving medical workers about the condition, time of application of the tourniquet, measures taken and changes in condition.",
+        "Immobilization of the damaged part of the body using a splint or improvised means."
+      ],
+      "source": "Course glossary · General inspection"
+    },
+    {
+      "id": "g9",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? Examination of the victim after eliminating the immediate threat to life: clarification of damage, assessment of condition, interview and preparation for measures based on the nature of the damage.",
+      "options": [
+        "General inspection",
+        "Optimal body position",
+        "Safety of the assistance participant",
+        "Detailed inspection"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Detailed inspection — Examination of the victim after eliminating the immediate threat to life: clarification of damage, assessment of condition, interview and preparation for measures based on the nature of the damage.",
+      "explanations": [
+        "A quick examination of the victim to identify life-threatening conditions, primarily external bleeding, which stops first.",
+        "A position that alleviates the condition of the victim in case of a specific injury: for example, half-sitting if there is difficulty breathing, on the side if vomiting, with legs elevated if there are signs of shock.",
+        "A prerequisite for starting any action: assessing the situation, eliminating or avoiding threats (traffic, fire, electricity, aggressive persons), using gloves and available protective equipment.",
+        "Examination of the victim after eliminating the immediate threat to life: clarification of damage, assessment of condition, interview and preparation for measures based on the nature of the damage."
+      ],
+      "source": "Course glossary · Detailed inspection"
+    },
+    {
+      "id": "g6",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? A list of actions that are performed when providing first aid, with the sequence and features of application.",
+      "options": [
+        "General inspection",
+        "Detailed inspection",
+        "List of events",
+        "List of states"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "List of events — A list of actions that are performed when providing first aid, with the sequence and features of application.",
+      "explanations": [
+        "A quick examination of the victim to identify life-threatening conditions, primarily external bleeding, which stops first.",
+        "Examination of the victim after eliminating the immediate threat to life: clarification of damage, assessment of condition, interview and preparation for measures based on the nature of the damage.",
+        "A list of actions that are performed when providing first aid, with the sequence and features of application.",
+        "Lists conditions requiring first aid, as distinct from the actions taken."
+      ],
+      "source": "Course glossary · List of events"
+    },
+    {
+      "id": "u29",
+      "type": "single",
+      "level": 3,
+      "text": "Severe external bleeding restarts during the detailed exam. What takes priority?",
+      "options": [
+        "Finish examining all limbs",
+        "Complete a report first",
+        "Interrupt the exam to control bleeding"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Address an immediate threat as soon as it recurs, then continue assessment.",
+      "explanations": [
+        "Incorrect",
+        "Incorrect",
+        "Correct"
+      ],
+      "source": "Course materials · Sequence of care · Order 220n, Annex 2"
+    },
+    {
+      "id": "u30",
+      "type": "single",
+      "level": 3,
+      "text": "Smoke makes the scene unsafe during care. How does the sequence change?",
+      "options": [
+        "Reassess the hazard and ensure safety",
+        "Rely solely on the initial safety check",
+        "Finish the interview before checking safety"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Conditions may change at any stage. Safety remains essential throughout.",
+      "explanations": [
+        "Correct",
+        "Incorrect",
+        "Incorrect"
+      ],
+      "source": "Course materials · Sequence of care · Order 220n, Annex 2"
+    },
+    {
+      "id": "u31",
+      "type": "single",
+      "level": 2,
+      "text": "Which examination looks for other injuries after immediate threats are managed?",
+      "options": [
+        "Scene survey only",
+        "Detailed exam",
+        "Only a rapid bleeding check"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "After urgent care, question and examine the person in detail for other injuries.",
+      "explanations": [
+        "Incorrect",
+        "Correct",
+        "Incorrect"
+      ],
+      "source": "Course materials · Sequence of care · Order 220n, Annex 2"
+    },
+    {
+      "id": "u32",
+      "type": "multiple",
+      "level": 2,
+      "text": "The condition is stable and help is coming. What remains until handover?",
+      "options": [
+        "Provide psychological support",
+        "Stop monitoring straight after calling",
+        "Monitor the person's condition"
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "explanation": "Calling for help does not end care. Continue support and observation until handover.",
+      "explanations": [
+        "Correct",
+        "Incorrect",
+        "Correct"
+      ],
+      "source": "Course materials · Sequence of care · Order 220n, Annex 2"
+    }
+  ]
+}

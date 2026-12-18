@@ -4,31 +4,200 @@
       "file": "test-01-obiazannosti.json",
       "title": "警察的职责",
       "description": "联邦法 323 和联邦法 3“关于警察”：谁有义务、到底有什么义务、责任。",
-      "count": 12
+      "count": 12,
+      "topics": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
     },
     {
       "file": "test-02-algoritm.json",
       "title": "急救流程",
       "description": "事件和分支的顺序根据第 220n 号命令。",
-      "count": 14
+      "count": 14,
+      "topics": [
+        16,
+        16,
+        6,
+        4,
+        6,
+        11,
+        8,
+        12,
+        16,
+        16,
+        2,
+        4,
+        16,
+        16
+      ]
     },
     {
       "file": "test-03-slr-and.json",
       "title": "心肺复苏和自动体外除颤器",
       "description": "检查意识和呼吸、按压、除颤。",
-      "count": 12
+      "count": 12,
+      "topics": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        4,
+        6,
+        4
+      ]
     },
     {
       "file": "test-04-krovotecheniya.json",
       "title": "出血和受伤",
       "description": "止血带、压力绷带、闭塞绷带、固定。",
-      "count": 13
+      "count": 13,
+      "topics": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        11,
+        11,
+        3,
+        10,
+        9,
+        7,
+        11
+      ]
     },
     {
       "file": "test-05-situacii.json",
       "title": "情况：实际解决方案",
       "description": "从实际场景分析解决方案：出血、抽搐、溺水、体温过低、转大队。",
-      "count": 12
+      "count": 12,
+      "topics": [
+        3,
+        12,
+        6,
+        10,
+        14,
+        15,
+        9,
+        3,
+        4,
+        15,
+        12,
+        14
+      ]
+    },
+    {
+      "file": "topic-01.json",
+      "title": "法律与职责",
+      "count": 11,
+      "topic": 1
+    },
+    {
+      "file": "topic-02.json",
+      "title": "现场安全",
+      "count": 9,
+      "topic": 2
+    },
+    {
+      "file": "topic-03.json",
+      "title": "出血",
+      "count": 12,
+      "topic": 3
+    },
+    {
+      "file": "topic-04.json",
+      "title": "心肺复苏",
+      "count": 10,
+      "topic": 4
+    },
+    {
+      "file": "topic-05.json",
+      "title": "自动体外除颤器",
+      "count": 7,
+      "topic": 5
+    },
+    {
+      "file": "topic-06.json",
+      "title": "恢复体位",
+      "count": 6,
+      "topic": 6
+    },
+    {
+      "file": "topic-07.json",
+      "title": "气道异物",
+      "count": 7,
+      "topic": 7
+    },
+    {
+      "file": "topic-08.json",
+      "title": "烧伤与过热",
+      "count": 9,
+      "topic": 8
+    },
+    {
+      "file": "topic-09.json",
+      "title": "失温与冻伤",
+      "count": 7,
+      "topic": 9
+    },
+    {
+      "file": "topic-10.json",
+      "title": "中毒与咬伤",
+      "count": 7,
+      "topic": 10
+    },
+    {
+      "file": "topic-11.json",
+      "title": "创伤",
+      "count": 11,
+      "topic": 11
+    },
+    {
+      "file": "topic-12.json",
+      "title": "惊厥",
+      "count": 6,
+      "topic": 12
+    },
+    {
+      "file": "topic-13.json",
+      "title": "心理支持",
+      "count": 8,
+      "topic": 13
+    },
+    {
+      "file": "topic-14.json",
+      "title": "呼救与交接",
+      "count": 12,
+      "topic": 14
+    },
+    {
+      "file": "topic-15.json",
+      "title": "溺水与急症",
+      "count": 8,
+      "topic": 15
+    },
+    {
+      "file": "topic-16.json",
+      "title": "救助顺序",
+      "count": 7,
+      "topic": 16
     }
   ]
 }

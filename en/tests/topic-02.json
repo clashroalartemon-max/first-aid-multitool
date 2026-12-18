@@ -1,0 +1,200 @@
+{
+  "id": "topic-02",
+  "title": "Scene safety",
+  "questions": [
+    {
+      "id": "s011",
+      "type": "single",
+      "level": 1,
+      "text": "The car crashed into a bump stop, the driver was conscious. The second row is not blocked, cars pass by at speed. What should you do?",
+      "options": [
+        "Turn on the hazard lights, put up a sign, and put on a vest after you approach the car.",
+        "Turn on the hazard lights, put up a sign, put on a vest",
+        "Post a sign and wear a vest, but do not turn on the hazard lights so as not to blind drivers.",
+        "Ask passers-by to call an ambulance, turn on the hazard lights and wait for the team at the car without putting up a sign"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Your own safety is a prerequisite for assistance: first, mark the place with emergency lights, a sign and a vest, and only after that you can approach the victim. The second row is not blocked, so any approach without a sign is dangerous.",
+      "explanations": [
+        "The alarm and sign are made correctly, but the reflective vest is worn before exiting the roadway: in the dark, without it, the rescuer himself becomes invisible to passers-by. The order “first the vest, then the exit” is a condition for one’s own safety.",
+        "Your own safety is a prerequisite for assistance: first, mark the place with emergency lights, a sign and a vest, and only after that you can approach the victim. The second row is not blocked, so any approach without a sign is dangerous.",
+        "The sign and vest are correct, but the hazard warning light is the first and most visible sign of the location. Without it, drivers later notice the obstacle, and the risk of hitting the rescuer and the victim remains.",
+        "The emergency call and emergency signal were made correctly, but without a sign, other drivers do not know about the obstacle in advance, and the second lane is not blocked. Waiting by a car without a designated spot leaves both of them at risk of being run over."
+      ],
+      "source": "clause 4 of Order No. 220n"
+    },
+    {
+      "id": "s015",
+      "type": "single",
+      "level": 1,
+      "text": "A man fell in the square, about thirty people gathered around, someone was filming on their phone, the advice contradicted each other. What should you do?",
+      "options": [
+        "Ask the crowd to disperse and make room, and assign assistants after assessing the condition",
+        "Ask the crowd to disperse, make room, appoint specific assistants",
+        "Take the victim away from the crowd and assess the condition already there"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Without organizing a place, help is ineffective, and specific instructions work better than general calls: “you, call an ambulance,” “you, bring a first aid kit.” Free space and assigned assistants make it possible to assess the condition and not waste time.",
+      "explanations": [
+        "Freeing up space is true, but specific instructions are given right away: until the crowd is dispersed, each step of assessing the state is taken by those standing nearby. A specific person with the order “you - call an ambulance” is faster than calling everyone, and time for help is running out.",
+        "Without organizing a place, help is ineffective, and specific instructions work better than general calls: “you, call an ambulance,” “you, bring a first aid kit.” Free space and assigned assistants make it possible to assess the condition and not waste time.",
+        "Moving without assessing the condition can worsen a spinal injury or fracture. First, they free up space, and do not move the person, so even with the goal of removing him from the eyes of the crowd, you cannot drag the person away."
+      ],
+      "source": "clause 4 of Order No. 220n"
+    },
+    {
+      "id": "s016",
+      "type": "single",
+      "level": 2,
+      "text": "The victim is bleeding heavily from a wound on his leg, there are no gloves at hand, time is running out. What should you do?",
+      "options": [
+        "Wear any gloves or a clean bag and apply pressure to the wound, but before doing this, treat your hands with an antiseptic",
+        "Put on the gloves from your first aid kit or use a clean bag, then apply pressure to the wound",
+        "Ask the victim to apply pressure to the wound himself, and in the meantime find gloves",
+        "Wear gloves and apply a pressure bandage, but do not examine the wound so as not to waste time"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "This is the correct sequence: protecting your hands takes seconds and does not interfere with stopping bleeding; any clean, waterproof material will do. Bleeding time is worth more than a minute of searching for the perfect gloves.",
+      "explanations": [
+        "Hand protection and pressure are correct, but antiseptic treatment is time-consuming if bleeding is severe. The protective barrier is enough to start pressure immediately, and hygiene procedures are not a priority here.",
+        "This is the correct sequence: protecting your hands takes seconds and does not interfere with stopping bleeding; any clean, waterproof material will do. Bleeding time is worth more than a minute of searching for the perfect gloves.",
+        "If there is severe bleeding, a person in shock will not be able to maintain pressure, and loss of consciousness will deprive him of this opportunity. The rescuer provides assistance using the bag as protection, rather than entrusting pressure to the victim.",
+        "The protection and bandage are correct, but a pressure bandage is applied to a specific bleeding site, and for this the wound must be at least briefly visible. A blind bandage may not reach the source and will not stop the bleeding."
+      ],
+      "source": "clause 4 of Order No. 220n"
+    },
+    {
+      "id": "s019",
+      "type": "single",
+      "level": 2,
+      "text": "Glass display cases have shattered in the sales area; the seller lies among the fragments and holds his side. What should you do?",
+      "options": [
+        "Quickly walk over the fragments, holding the broken glass with your foot, and help the seller get up",
+        "First, make sure that the path to it is safe: put on shoes and gloves, remove large fragments, and immediately call an ambulance"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "True: a safe approach precedes help - stable shoes, a clear path, gloves - and only then calling and dealing with the bleeding. This way the rescuer does not become a second victim.",
+      "explanations": [
+        "Shards and wet floors pose a risk of cuts and falls for the rescuer himself. Additionally, lifting someone who is bleeding forces them to move and increases blood loss.",
+        "True: a safe approach precedes help - stable shoes, a clear path, gloves - and only then calling and dealing with the bleeding. This way the rescuer does not become a second victim."
+      ],
+      "source": "clause 4 of Order No. 220n"
+    },
+    {
+      "id": "s020",
+      "type": "single",
+      "level": 2,
+      "text": "A pedestrian is hit and killed on the side of a country road. The headlights of oncoming cars are blinding. What should you do?",
+      "options": [
+        "Quickly run across the road to the victim and turn on the emergency lights next to him.",
+        "First, mark the place - emergency lights and a sign, a reflective vest - and only then go to the victim and call an ambulance",
+        "Raise the phone with a flashlight above your head so that you can be seen and go to the victim"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Correct: the vest, emergency signal and sign make the place visible from afar, and only then the path to the victim becomes safe. This is a direct requirement of clause 4 of the Procedure.",
+      "explanations": [
+        "On an unlit highway, the driver will not have time to notice a person in dark clothes: the place must be marked before you find yourself on the roadway.",
+        "Correct: the vest, emergency signal and sign make the place visible from afar, and only then the path to the victim becomes safe. This is a direct requirement of clause 4 of the Procedure.",
+        "The phone's light is weak, narrow, and directed downwards. At speed, the driver notices it too late, so it does not replace the seat designation."
+      ],
+      "source": "clause 4 of Order No. 220n"
+    },
+    {
+      "id": "s014",
+      "type": "single",
+      "level": 3,
+      "text": "You can smell gas in the basement, and a man is lying against the wall. Nearby is a light switch. What should you do?",
+      "options": [
+        "Do not turn on the lights, open the doors for ventilation and call the gas service, remaining close to the person",
+        "Do not turn on the lights, get people out, call the gas service and an ambulance, and do not go inside until specialists arrive",
+        "Turn off the light in the basement to remove the source of the spark and take the person outside"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "This is the correct sequence: do not touch electrical appliances in a gas-filled room, take people out, call special services and do not go inside until they arrive. Any spark can ignite the mixture, and unprotected entry is dangerous.",
+      "explanations": [
+        "Refusal of light and ventilation are correct in direction, but it is impossible to stay in a gas-filled room: without respiratory protection, a person loses consciousness, and the rescuer himself becomes injured. Help begins after people leave and specialists arrive.",
+        "This is the correct sequence: do not touch electrical appliances in a gas-filled room, take people out, call special services and do not go inside until they arrive. Any spark can ignite the mixture, and unprotected entry is dangerous.",
+        "The switch also gives a spark, so it is not touched either to turn it on or off. An attempt to remove a person from a gas-contaminated room without protection leads to the rescuer losing consciousness."
+      ],
+      "source": "clause 4 of Order No. 220n"
+    },
+    {
+      "id": "s018",
+      "type": "single",
+      "level": 3,
+      "text": "The car is standing on the edge of the slope, the driver is unconscious inside, the door is jammed. What should you do?",
+      "options": [
+        "Open the door sharply and pull out the driver",
+        "Call rescuers and an ambulance, secure the car and maintain contact",
+        "Call an ambulance, secure the car and pull the driver out before the rescuers arrive, so as not to waste time"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Extraction from a deformed body is the task of rescuers, and until they arrive it is important not to change the position of the body. Calling services and communicating with the driver allows you to assess his condition and prevent the car from breaking down.",
+      "explanations": [
+        "A sudden movement can push the car off the edge, and removing it from the deformed body without fixing it at any moment can result in the car falling. Before the rescuers arrive, they maintain contact with the driver and do not change the position of the body.",
+        "Extraction from a deformed body is the task of rescuers, and until they arrive it is important not to change the position of the body. Calling services and communicating with the driver allows you to assess his condition and prevent the car from breaking down.",
+        "The call and fixation are done correctly, but extracting it yourself is the most dangerous part: if the body shifts, the driver can receive additional injury and the car can fall off. Until rescuers arrive, contact is maintained rather than extracted."
+      ],
+      "source": "clause 4 of Order No. 220n"
+    },
+    {
+      "id": "g7",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? A prerequisite for starting any action: assessing the situation, eliminating or avoiding threats (traffic, fire, electricity, aggressive persons), using gloves and available protective equipment.",
+      "options": [
+        "Detailed inspection",
+        "Safety of the assistance participant",
+        "Psychological support",
+        "General inspection"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Safety of the assistance participant — A prerequisite for starting any action: assessing the situation, eliminating or avoiding threats (traffic, fire, electricity, aggressive persons), using gloves and available protective equipment.",
+      "explanations": [
+        "Examination of the victim after eliminating the immediate threat to life: clarification of damage, assessment of condition, interview and preparation for measures based on the nature of the damage.",
+        "A prerequisite for starting any action: assessing the situation, eliminating or avoiding threats (traffic, fire, electricity, aggressive persons), using gloves and available protective equipment.",
+        "Calm communication with the victim, explanation of actions, maintaining contact and confidence.",
+        "A quick examination of the victim to identify life-threatening conditions, primarily external bleeding, which stops first."
+      ],
+      "source": "Course glossary · Safety of the assistance participant"
+    },
+    {
+      "id": "u34",
+      "type": "multiple",
+      "level": 3,
+      "text": "Traffic changes after a crash at night. What helps keep the approach safe?",
+      "options": [
+        "Ask a bystander to stand in front of moving traffic",
+        "Recheck the route outside traffic lanes",
+        "Check that drivers can see you"
+      ],
+      "correct": [
+        1,
+        2
+      ],
+      "explanation": "Account for traffic and visibility. Do not transfer the risk to a helper.",
+      "explanations": [
+        "Incorrect",
+        "Correct",
+        "Correct"
+      ],
+      "source": "Course materials · Scene safety"
+    }
+  ]
+}

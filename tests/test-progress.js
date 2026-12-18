@@ -197,3 +197,14 @@ console.log("Progress runtime tests passed: consent, persistence, validation, de
   restored.api.renderInto(root);
   assert.match(root.innerHTML,/Алгоритм<\/a> · 50% · дней до повтора — 1/);
 })();
+
+(function customTestRestoresSettings() {
+  const runtime = createRuntime({"pp-progress-consent":"1"});
+  event(runtime,"pp:test-complete",{file:"mixed.json",mix:"810-3-2-0",score:1,total:2});
+  event(runtime,"pp:test-complete",{file:"topic-16.json",score:5,total:7});
+  const restored = createRuntime(Object.fromEntries(runtime.values));
+  const root = { querySelector() { return { addEventListener() {} }; } };
+  restored.api.renderInto(root);
+  assert.match(root.innerHTML,/tests\.html\?mix=810-3-2-0/);
+  assert.match(root.innerHTML,/tests\.html\?set=21/);
+})();

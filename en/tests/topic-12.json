@@ -1,0 +1,136 @@
+{
+  "id": "topic-12",
+  "title": "Seizures",
+  "questions": [
+    {
+      "id": "s094",
+      "type": "single",
+      "level": 2,
+      "text": "The man fell, his body tensed, convulsions began, there were people around. What should you do?",
+      "options": [
+        "Remove dangerous objects, place something soft under your head, note the time",
+        "Hold his arms and legs so he doesn't twitch",
+        "Unclench your teeth with a spoon to avoid biting your tongue"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The task is to protect the person from injury, protect the head and remember the onset of the attack: the duration is important for doctors. The attack goes away on its own.",
+      "explanations": [
+        "The task is to protect the person from injury, protect the head and remember the onset of the attack: the duration is important for doctors. The attack goes away on its own.",
+        "Forcibly holding the limbs during convulsions breaks and dislocates them, and it is impossible to stop the attack this way. The damage is added to the attack itself.",
+        "A spoon in the mouth breaks teeth and can go into the respiratory tract along with fragments. The tongue is not swallowed during an attack."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (convulsions)"
+    },
+    {
+      "id": "g32",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? Involuntary muscle contractions with loss of consciousness.",
+      "options": [
+        "Convulsive attack",
+        "Poisoning",
+        "Hypothermia",
+        "Drowning"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Convulsive attack — Involuntary muscle contractions with loss of consciousness.",
+      "explanations": [
+        "Involuntary muscle contractions with loss of consciousness.",
+        "Impaired body function caused by exposure to a toxic substance.",
+        "A drop in core body temperature due to heat loss.",
+        "Respiratory impairment following immersion or submersion in liquid."
+      ],
+      "source": "Course glossary · Convulsive attack"
+    },
+    {
+      "id": "u17",
+      "type": "single",
+      "level": 1,
+      "text": "What is the immediate aim during a seizure with loss of consciousness?",
+      "options": [
+        "Stop all movement by force",
+        "Give water",
+        "Prevent further injury"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Protect the head and clear hazards. Do not restrain or give anything by mouth.",
+      "explanations": [
+        "Incorrect",
+        "Incorrect",
+        "Correct"
+      ],
+      "source": "Course materials · Seizures · Order 220n, Annex 2 · Russian Ministry of Health, First Aid, 2025"
+    },
+    {
+      "id": "u18",
+      "type": "multiple",
+      "level": 2,
+      "text": "Which actions must be avoided with clenched jaws during a seizure?",
+      "options": [
+        "Prying teeth apart with fingers",
+        "Putting a spoon between teeth",
+        "Protecting the head from the floor"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "Forcing the mouth open risks dental injury and bites.",
+      "explanations": [
+        "Correct",
+        "Correct",
+        "Incorrect"
+      ],
+      "source": "Course materials · Seizures · Order 220n, Annex 2 · Russian Ministry of Health, First Aid, 2025"
+    },
+    {
+      "id": "u19",
+      "type": "multiple",
+      "level": 3,
+      "text": "A seizure has ended after a fall. Which threats require immediate assessment?",
+      "options": [
+        "Missing identification",
+        "Severe external bleeding from injury",
+        "Blocked airway and absent normal breathing"
+      ],
+      "correct": [
+        1,
+        2
+      ],
+      "explanation": "Check for injury and breathing problems after a seizure. Follow the first aid sequence and ensure emergency help is called.",
+      "explanations": [
+        "Incorrect",
+        "Correct",
+        "Correct"
+      ],
+      "source": "Course materials · Seizures · Order 220n, Annex 2 · Russian Ministry of Health, First Aid, 2025"
+    },
+    {
+      "id": "u20",
+      "type": "single",
+      "level": 3,
+      "text": "A witness saw the seizure start and end but knows no diagnosis. What should they report?",
+      "options": [
+        "State epilepsy as the certain cause",
+        "Only the apparent age",
+        "Duration, observed movements and condition afterwards"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Report observations and changes. One episode does not establish a cause.",
+      "explanations": [
+        "Incorrect",
+        "Incorrect",
+        "Correct"
+      ],
+      "source": "Course materials · Seizures · Order 220n, Annex 2 · Russian Ministry of Health, First Aid, 2025"
+    }
+  ]
+}

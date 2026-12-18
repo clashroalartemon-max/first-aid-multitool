@@ -70,3 +70,11 @@ assert.throws(() => core.normalizeState({ version: 1, sessions: [{ id: "scenario
 ] }] }] }), /Повтор результата одной ситуации/);
 assert.match(core.exportCSV(withScenario), /Средний результат ситуаций %/);
 console.log("Scenario receipt tests passed: strict schema, decision consistency, safe fields, duplicate protection and journal persistence.");
+
+const customFiles = ["topic-16.json","mix-810-3-10-0.json","mix-ffff-0-10-1.json"];
+const customEntries = customFiles.map(file=>({...core.parseQuizResult(JSON.stringify({...receipt,file})), stage:"pre"}));
+const recovered = core.normalizeState({version:1,sessions:[{...session,students:[{...session.students[0],quizResults:customEntries}]}]});
+assert.equal(recovered.sessions[0].students[0].quizResults.length,3);
+for (const file of ["topic-17.json","mix-0000-1-10-1.json","mix-1-4-10-0.json","mix-1-3-20-0.json","../topic-01.json"]) {
+  assert.throws(()=>core.parseQuizResult(JSON.stringify({...receipt,file})));
+}

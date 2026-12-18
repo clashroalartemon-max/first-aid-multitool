@@ -1,0 +1,181 @@
+{
+  "id": "topic-15",
+  "title": "Drowning and acute conditions",
+  "questions": [
+    {
+      "id": "s100",
+      "type": "single",
+      "level": 1,
+      "text": "The swimmer dived and did not resurface for more than a minute. What should you do?",
+      "options": [
+        "Call rescuers and an ambulance, mark the place, use available means",
+        "Dive for it yourself while you still have time.",
+        "Wait on the shore until the current carries the person out"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Water rescue requires skill and insurance. Before rescuers arrive, call for help, mark the area, and use a board, rope, or boat.",
+      "explanations": [
+        "Water rescue requires skill and insurance. Before rescuers arrive, call for help, mark the area, and use a board, rope, or boat.",
+        "An unprepared dive without insurance often ends in a second drowning: the rescuer is pulled away by a panicking person.",
+        "Waiting on the shore excludes help, and time under water is critical. You need to call rescuers and designate a place, and not just wait for the current."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (drowning)"
+    },
+    {
+      "id": "s029",
+      "type": "single",
+      "level": 2,
+      "text": "The victim has stomach pain after the blow, he asks “to give him a lift to the hospital, it’s nearby.” What should you do?",
+      "options": [
+        "Put the victim in your car and quickly take him to the emergency department - this is faster than waiting for a team",
+        "Call an ambulance, help him get into a comfortable semi-sitting position and do not give him food or water.",
+        "Give painkillers to make the person feel better, but still take him to the hospital"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Correct: if internal bleeding is suspected, a team is needed, and drinking and eating are prohibited - surgery is possible. The position is selected based on how you feel.",
+      "explanations": [
+        "If there is an abdominal injury, the condition can worsen sharply on the way: without medical supervision and readiness for resuscitation, the road is more dangerous than a short wait for the team.",
+        "Correct: if internal bleeding is suspected, a team is needed, and drinking and eating are prohibited - surgery is possible. The position is selected based on how you feel.",
+        "Medicines are not included in first aid: they blur the picture and can interfere with the operation, and the road without supervision remains dangerous."
+      ],
+      "source": "Art. 31 FZ-323"
+    },
+    {
+      "id": "s093",
+      "type": "single",
+      "level": 2,
+      "text": "A man is on shore and has no signs of life. A helper is calling 112. What should you do?",
+      "options": [
+        "Start resuscitation: breaths and compressions without delay",
+        "Lift the victim by the legs so that the water drains from the lungs",
+        "Give ammonia and wait for an ambulance",
+        "Turn over on your stomach and press on your back to let the water come out"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Do not try to drain water. The Russian Ministry of Health manual recommends five initial rescue breaths followed by 30 compressions and continued CPR after drowning.",
+      "explanations": [
+        "Do not try to drain water. The Russian Ministry of Health manual recommends five initial rescue breaths followed by 30 compressions and continued CPR after drowning.",
+        "Water in the lungs does not interfere with compressions and does not interfere with inhalations - it is removed only in the hospital. Lifting by the legs takes minutes, without which it is impossible to restore blood circulation.",
+        "In the absence of breathing, ammonia does not restore anything: compressions are needed. Waiting without resuscitation leaves a person without oxygen.",
+        "Water cannot be removed from the lungs through an inverted body: sharp pressure on the stomach is dangerous and ineffective. Any manipulation instead of compression takes time."
+      ],
+      "source": "Russian Ministry of Health, First Aid, 2025, p. 61"
+    },
+    {
+      "id": "s097",
+      "type": "single",
+      "level": 3,
+      "text": "The man's face is distorted, he cannot raise his right hand, and his speech is unintelligible. What should you do?",
+      "options": [
+        "Record the time of onset of symptoms, call an ambulance, and put your head to bed",
+        "Give me a blood pressure pill and put me to bed until the morning.",
+        "Give water and sit down so you can breathe easier",
+        "Give aspirin to thin the blood"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The time of onset of symptoms determines whether treatment can be given, so it is recorded for the team. The victim is not fed or given water; his head is raised.",
+      "explanations": [
+        "The time of onset of symptoms determines whether treatment can be given, so it is recorded for the team. The victim is not fed or given water; his head is raised.",
+        "Sleep and blood pressure pills lose hours when stroke care is still effective. Symptoms may remain forever.",
+        "If swallowing is impaired, water enters the respiratory tract, and choking is added to the stroke. You can't give water or sit down.",
+        "Aspirin is dangerous if the cause is hemorrhage: it increases bleeding. Only a doctor can thin the blood after examination."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n"
+    },
+    {
+      "id": "g31",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? Respiratory impairment following immersion or submersion in liquid.",
+      "options": [
+        "Foreign body of the upper respiratory tract",
+        "Drowning",
+        "Hypothermia",
+        "Convulsive attack"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Drowning — Respiratory impairment following immersion or submersion in liquid.",
+      "explanations": [
+        "An object blocking the airway.",
+        "Respiratory impairment following immersion or submersion in liquid.",
+        "A drop in core body temperature due to heat loss.",
+        "Involuntary muscle contractions with loss of consciousness."
+      ],
+      "source": "Course glossary · Drowning"
+    },
+    {
+      "id": "u26",
+      "type": "single",
+      "level": 1,
+      "text": "What can you throw from a secure position on shore without entering the water?",
+      "options": [
+        "A set of keys",
+        "A folding tool",
+        "A lifebuoy"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Call rescuers and use a flotation aid from safety. Avoid putting yourself at risk.",
+      "explanations": [
+        "Incorrect",
+        "Incorrect",
+        "Correct"
+      ],
+      "source": "Course materials · Drowning and acute conditions"
+    },
+    {
+      "id": "u27",
+      "type": "multiple",
+      "level": 2,
+      "text": "Which sudden changes should be reported immediately in suspected stroke?",
+      "options": [
+        "Facial asymmetry",
+        "Speech difficulty",
+        "Colour of a witness's coat"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "Report sudden changes and their onset time. Do not delay the call to confirm a diagnosis.",
+      "explanations": [
+        "Correct",
+        "Correct",
+        "Incorrect"
+      ],
+      "source": "NHS · Symptoms of a stroke · nhs.uk/conditions/stroke/symptoms/"
+    },
+    {
+      "id": "u28",
+      "type": "single",
+      "level": 3,
+      "text": "A man's sudden speech difficulty resolved while dialling 112. What should you report?",
+      "options": [
+        "Only say he speaks normally now",
+        "Describe symptoms, onset and improvement and complete the call",
+        "Cancel because he improved"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Improvement does not exclude serious illness. Report the full course of symptoms.",
+      "explanations": [
+        "Incorrect",
+        "Correct",
+        "Incorrect"
+      ],
+      "source": "NHS · Symptoms of a stroke · nhs.uk/conditions/stroke/symptoms/"
+    }
+  ]
+}

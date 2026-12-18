@@ -1,0 +1,224 @@
+{
+  "id": "topic-04",
+  "title": "CPR",
+  "questions": [
+    {
+      "id": "s044",
+      "type": "single",
+      "level": 2,
+      "text": "Resuscitation has begun, the second rescuer asks how often to apply pressure. What should you do?",
+      "options": [
+        "About sixty per minute, but with full depth",
+        "100–120 compressions per minute, 5–6 centimeters deep",
+        "As quickly as possible, without counting, the main thing is not to stop"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A frequency of 100–120 and a depth of 5–6 centimeters is the standard for resuscitation: it ensures sufficient blood flow. Both parameters are important together, and it is better to control them by counting out loud.",
+      "explanations": [
+        "At this frequency, the blood flow is insufficient: the organs receive little blood. The standard is 100–120 compressions per minute, this is the rate that provides the minimum sufficient blood supply.",
+        "A frequency of 100–120 and a depth of 5–6 centimeters is the standard for resuscitation: it ensures sufficient blood flow. Both parameters are important together, and it is better to control them by counting out loud.",
+        "If the tempo is too high, there is not enough depth: the compressions become superficial and do not create blood flow. You need to maintain a rhythm of 100-120 and not sacrifice depth for speed."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (resuscitation)"
+    },
+    {
+      "id": "s045",
+      "type": "single",
+      "level": 2,
+      "text": "A man fell during training and was not breathing. We need to start compressions. What should you do?",
+      "options": [
+        "Press on the left side of the chest, closer to the heart",
+        "Place the base of one hand in the center of the lower half of the sternum, the second hand on top, shoulders above the arms",
+        "Press on the abdomen in the solar plexus area",
+        "Pressing your fist into the center of the sternum - this way the force is more accurate"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "It is on the center of the lower half of the sternum that the force is placed, and the second hand from above allows you to press vertically. Shoulders over arms - so that the force goes into the chest, and not at an angle.",
+      "explanations": [
+        "Moving your arms to the side reduces the effectiveness of compressions and increases the risk of rib fractures. Hands should be placed strictly in the center of the lower half of the sternum.",
+        "It is on the center of the lower half of the sternum that the force is placed, and the second hand from above allows you to press vertically. Shoulders over arms - so that the force goes into the chest, and not at an angle.",
+        "Compressions on the abdomen do not create blood flow and damage internal organs. You need to put pressure on the sternum - this is the only way to push blood out of the heart.",
+        "The fist injures the sternum and does not provide the necessary area of ​​pressure, which increases the risk of fractures. They work with the base of the palm, placing the second hand on top."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (resuscitation)"
+    },
+    {
+      "id": "s046",
+      "type": "single",
+      "level": 2,
+      "text": "The rescuer presses quickly, but the chest hardly moves. What should you do?",
+      "options": [
+        "Continue at the same pace: the main thing is to constantly press, even shallowly",
+        "Press deeper - up to 5-6 centimeters - and allow the chest to fully expand",
+        "Press harder, up to eight centimeters, to be sure to push through"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "After each press, the chest should straighten, hands should not be lifted from the sternum. A depth of 5–6 centimeters is the main parameter for effective compression.",
+      "explanations": [
+        "Without depth, blood flow does not occur, so tempo without amplitude is useless. The rescuer needs to press deeper, up to 5–6 centimeters, allowing the chest to fully expand.",
+        "After each press, the chest should straighten, hands should not be lifted from the sternum. A depth of 5–6 centimeters is the main parameter for effective compression.",
+        "Excessive depth increases the risk of internal organ injury and does not improve outcome. You need to accurately fall within the range of 5–6 centimeters, and not press “with all your might.”"
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (resuscitation)"
+    },
+    {
+      "id": "s053",
+      "type": "single",
+      "level": 2,
+      "text": "The victim lies on a soft bed, the compressions “go” into the mattress. What should you do?",
+      "options": [
+        "Press harder to push through the mattress and reach the chest",
+        "Lower the victim to the floor and continue compressions on a hard surface",
+        "Place pillows under your back to make compressions softer"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A hard surface is a prerequisite for resuscitation, otherwise a depth of 5–6 centimeters is unattainable. Transferring to the floor takes seconds and immediately increases the effectiveness of compressions.",
+      "explanations": [
+        "A soft surface absorbs force: efficiency decreases and the risk of injury increases. It is necessary to move the victim onto a hard surface, and not to compensate for this with force.",
+        "A hard surface is a prerequisite for resuscitation, otherwise a depth of 5–6 centimeters is unattainable. Transferring to the floor takes seconds and immediately increases the effectiveness of compressions.",
+        "Pillows reduce efficiency even more: the body begins to absorb, and the required depth is not obtained. There should be a hard surface under your back, not pillows."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (resuscitation)"
+    },
+    {
+      "id": "s047",
+      "type": "single",
+      "level": 3,
+      "text": "Resuscitation has been going on for several minutes, the rescuer is exhausted, the compressions have become weaker. What should you do?",
+      "options": [
+        "Continue alone until the brigade arrives, without interrupting for a second",
+        "Call a second person and change every two minutes, interrupting compressions for no longer than ten seconds",
+        "Take a five-minute break to rest and then work harder"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The change takes seconds and dramatically increases efficiency: a fresh rescuer presses with the required depth. The break in compressions during a change is no more than ten seconds.",
+      "explanations": [
+        "A tired rescuer provides insufficient depth and loses quality unnoticed. Shifting every two minutes maintains depth and rhythm; A second person, not even a doctor, can help.",
+        "The change takes seconds and dramatically increases efficiency: a fresh rescuer presses with the required depth. The break in compressions during a change is no more than ten seconds.",
+        "A long break reduces the chances: the blood flow stops completely, and in five minutes without compression the victim loses what he has already managed to win. A short break is needed, not a rest."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (resuscitation)"
+    },
+    {
+      "id": "s052",
+      "type": "single",
+      "level": 3,
+      "text": "Resuscitation takes twenty minutes, there are no signs of life, a team has arrived. What should you do?",
+      "options": [
+        "Continue until relatives say it’s time to stop",
+        "Continue compressions until transferred to the team and then act according to their instructions",
+        "Stop resuscitation after ten minutes without effect"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The reasons for stopping resuscitation are determined by the team: the rescuer does not have the authority to decide this himself. Compression is continued before transfer to preserve the chance.",
+      "explanations": [
+        "The decision to stop resuscitation is made by medical professionals, not relatives. Help continues until the brigade commands it - this is a rule, not a whim.",
+        "The reasons for stopping resuscitation are determined by the team: the rescuer does not have the authority to decide this himself. Compression is continued before transfer to preserve the chance.",
+        "There is no fixed stop time for the rescuer: the reference point is the arrival of the team, not the minute counter. Self-termination ahead of time deprives the victim of a chance."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (resuscitation)"
+    },
+    {
+      "id": "s054",
+      "type": "single",
+      "level": 3,
+      "text": "A seven-year-old child is not breathing after falling from a height. What should you do?",
+      "options": [
+        "Press in the same way as an adult: with both hands, with full force and to the depth of an adult.",
+        "Compressions with one or two hands, with a depth of about a third of the thickness of the chest",
+        "Limit artificial respiration without compressions so as not to damage the child’s ribs"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A seven-year-old child has one or two arms and a smaller depth corresponding to his chest. The depth is about a third of the thickness of the chest to ensure efficient blood flow without injury.",
+      "explanations": [
+        "A child has a smaller chest: too deep compressions cause organ damage. The depth and number of arms are selected according to the size of the body - about a third of the thickness of the chest.",
+        "A seven-year-old child has one or two arms and a smaller depth corresponding to his chest. The depth is about a third of the thickness of the chest to ensure efficient blood flow without injury.",
+        "Without compressions, blood flow is not maintained, and the oxygen that enters during breathing does not reach the organs. Compressions and artificial respiration must be used together."
+      ],
+      "source": "Appendix No. 2 to Order No. 220n (resuscitation)"
+    },
+    {
+      "id": "g20",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? Unconscious and breathing package: chest compressions and artificial respiration in a ratio of 30:2, using an AED as soon as one is available.",
+      "options": [
+        "Cardiopulmonary resuscitation (CPR)",
+        "Chest compression",
+        "Artificial respiration",
+        "Immobilization"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Cardiopulmonary resuscitation (CPR) — Unconscious and breathing package: chest compressions and artificial respiration in a ratio of 30:2, using an AED as soon as one is available.",
+      "explanations": [
+        "Unconscious and breathing package: chest compressions and artificial respiration in a ratio of 30:2, using an AED as soon as one is available.",
+        "Rhythmic pressure on the chest with a frequency of 100–120 per minute and a depth of about 5–6 cm.",
+        "Two blows of air into the victim’s airway after 30 compressions.",
+        "Immobilization of the damaged part of the body using a splint or improvised means."
+      ],
+      "source": "Course glossary · Cardiopulmonary resuscitation (CPR)"
+    },
+    {
+      "id": "g21",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? Rhythmic pressure on the chest with a frequency of 100–120 per minute and a depth of about 5–6 cm.",
+      "options": [
+        "Direct pressure",
+        "Artificial respiration",
+        "Cardiopulmonary resuscitation (CPR)",
+        "Chest compression"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Chest compression — Rhythmic pressure on the chest with a frequency of 100–120 per minute and a depth of about 5–6 cm.",
+      "explanations": [
+        "Applying pressure to a bleeding vessel in or near a wound to temporarily stop bleeding.",
+        "Two blows of air into the victim’s airway after 30 compressions.",
+        "Unconscious and breathing package: chest compressions and artificial respiration in a ratio of 30:2, using an AED as soon as one is available.",
+        "Rhythmic pressure on the chest with a frequency of 100–120 per minute and a depth of about 5–6 cm."
+      ],
+      "source": "Course glossary · Chest compression"
+    },
+    {
+      "id": "g22",
+      "type": "single",
+      "level": 1,
+      "text": "Which term matches this description? Two blows of air into the victim’s airway after 30 compressions.",
+      "options": [
+        "Stable side position",
+        "Cardiopulmonary resuscitation (CPR)",
+        "Artificial respiration",
+        "Chest compression"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Artificial respiration — Two blows of air into the victim’s airway after 30 compressions.",
+      "explanations": [
+        "Position on the side with the leg bent and the head thrown back, ensuring patency of the airway.",
+        "Unconscious and breathing package: chest compressions and artificial respiration in a ratio of 30:2, using an AED as soon as one is available.",
+        "Two blows of air into the victim’s airway after 30 compressions.",
+        "Rhythmic pressure on the chest with a frequency of 100–120 per minute and a depth of about 5–6 cm."
+      ],
+      "source": "Course glossary · Artificial respiration"
+    }
+  ]
+}

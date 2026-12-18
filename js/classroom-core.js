@@ -26,6 +26,12 @@
     return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
   }
   function blank() { return { version: VERSION, sessions: [] }; }
+  function knownQuiz(file, total) {
+    if (typeof file !== "string") return false;
+    if (QUIZ_FILES.indexOf(file) !== -1 || /^topic-(?:0[1-9]|1[0-6])\.json$/.test(file)) return true;
+    var mix = /^mix-[1-9a-f][0-9a-f]{0,3}-[0-3]-([1-9]\d{0,2})-[01]\.json$/.exec(file);
+    return !!mix && Number(mix[1]) === total && total <= 200;
+  }
   var QUIZ_FILES = ["test-01-obiazannosti.json", "test-02-algoritm.json", "test-03-slr-and.json", "test-04-krovotecheniya.json", "test-05-situacii.json"];
   function parseScenarioResult(raw) {
     if (typeof raw !== "string" || raw.length > 40000) throw new Error("Файл результата ситуации пуст или превышает 40 КБ.");
@@ -127,10 +133,10 @@
           topicScores[topicId] = { score: item.score, reviewedAt: item.reviewedAt };
         });
         var quizResults = [];
-        if (student.quizResults != null && (!Array.isArray(student.quizResults) || student.quizResults.length > 10)) throw new Error("Неверный список импортированных результатов тестов.");
+        if (student.quizResults != null && (!Array.isArray(student.quizResults) || student.quizResults.length > 100)) throw new Error("Неверный список импортированных результатов тестов.");
         var seenQuiz = Object.create(null);
         (student.quizResults || []).forEach(function (item) {
-          if (!item || typeof item !== "object" || Array.isArray(item) || QUIZ_FILES.indexOf(item.file) === -1 || (item.stage !== "pre" && item.stage !== "post")) throw new Error("Неизвестный формат результата теста.");
+          if (!item || typeof item !== "object" || Array.isArray(item) || !knownQuiz(item.file, item.total) || (item.stage !== "pre" && item.stage !== "post")) throw new Error("Неизвестный формат результата теста.");
           var key = item.stage + ":" + item.file;
           if (seenQuiz[key]) throw new Error("Повтор результата одного теста на одном этапе.");
           seenQuiz[key] = true;
@@ -192,7 +198,7 @@
     if (!data || typeof data !== "object" || Array.isArray(data) || data.kind !== "pp-quiz-result" || data.version !== 1) throw new Error("Это не файл результата теста First Aid Multitool.");
     var allowed = ["kind", "version", "file", "title", "score", "total", "completedAt"];
     if (Object.keys(data).some(function (key) { return allowed.indexOf(key) === -1; })) throw new Error("Файл содержит неподдерживаемые поля. Экспортируйте результат повторно со страницы теста.");
-    if (QUIZ_FILES.indexOf(data.file) === -1 || typeof data.title !== "string" || !data.title.trim() || data.title.length > 160 || !Number.isInteger(data.score) || !Number.isInteger(data.total) || data.total < 1 || data.total > 1000 || data.score < 0 || data.score > data.total || !Number.isSafeInteger(data.completedAt) || data.completedAt < 1) throw new Error("В файле результата неверные тест, баллы или дата.");
+    if (!knownQuiz(data.file, data.total) || typeof data.title !== "string" || !data.title.trim() || data.title.length > 160 || !Number.isInteger(data.score) || !Number.isInteger(data.total) || data.total < 1 || data.total > 1000 || data.score < 0 || data.score > data.total || !Number.isSafeInteger(data.completedAt) || data.completedAt < 1) throw new Error("В файле результата неверные тест, баллы или дата.");
     return { file: data.file, title: data.title.trim(), score: data.score, total: data.total, percent: Math.round(data.score / data.total * 100), completedAt: data.completedAt };
   }
   function stagePercent(student, stage) {
