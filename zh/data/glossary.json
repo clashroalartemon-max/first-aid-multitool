@@ -71,7 +71,7 @@
     },
     {
       "id": "perechen-sostoyaniy",
-      "term": "州列表",
+      "term": "急救适用情况清单",
       "aliases": [
         "附录1"
       ],
@@ -80,13 +80,13 @@
       "links": [
         {
           "label": "附录1",
-          "href": "npa.html#prikaz-220n/poryadok"
+          "href": "npa.html#prikaz-220n/prilozhenie-1"
         }
       ]
     },
     {
       "id": "perechen-meropriyatiy",
-      "term": "活动一览",
+      "term": "急救措施清单",
       "aliases": [
         "附录2"
       ],
@@ -95,7 +95,7 @@
       "links": [
         {
           "label": "附录2",
-          "href": "npa.html#prikaz-220n/poryadok"
+          "href": "npa.html#prikaz-220n/prilozhenie-2"
         },
         {
           "label": "算法图",
