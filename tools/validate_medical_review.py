@@ -75,7 +75,7 @@ def main():
     localized_glossaries = {
         "data/glossary.json": ("Девять состояний", "Восемь состояний"),
         "en/data/glossary.json": ("Nine conditions", "Eight conditions"),
-        "zh/data/glossary.json": ("九种情况", "八种情况"),
+        "zh/data/glossary.json": ("提供急救的九种情况", "提供急救的八种情况"),
     }
     for relative, (expected_prefix, obsolete_prefix) in localized_glossaries.items():
         glossary = load_json(ROOT / relative)
