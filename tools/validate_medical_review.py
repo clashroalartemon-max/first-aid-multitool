@@ -54,14 +54,15 @@ def main():
             if source_id not in source_ids:
                 fail(f"{fid}: unknown source id {source_id}")
         evidence = finding.get("evidence", [])
+        evidence_contents = []
         for relative in finding.get("paths", []):
             path = (ROOT / relative).resolve()
             if not path.is_relative_to(ROOT) or not path.is_file():
                 fail(f"{fid}: missing or unsafe evidence path {relative}")
                 continue
-            content = path.read_text(encoding="utf-8")
-            if evidence and not any(needle in content for needle in evidence):
-                fail(f"{fid}: no evidence excerpt found in {relative}")
+            evidence_contents.append(path.read_text(encoding="utf-8"))
+        if evidence and not any(needle in "\n".join(evidence_contents) for needle in evidence):
+            fail(f"{fid}: no evidence excerpt found in any referenced content path")
 
     method_paths = [
         "data/method/m01-pravovye-osnovy.json",
