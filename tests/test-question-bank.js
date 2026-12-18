@@ -54,6 +54,22 @@ assert.throws(() => bank.parsePack(JSON.stringify({ ...pack, questions: [] })), 
 assert.match(bank.escapeHtml('<img src=x onerror="alert(1)">'), /&lt;img/);
 assert.doesNotMatch(bank.escapeHtml('<img src=x onerror="alert(1)">'), /<img/);
 
+// Use the shipping catalog, including free-text questions in every language.
+for (const prefix of ["", "en/", "zh/"]) {
+  const read = name => JSON.parse(fs.readFileSync(prefix + "tests/" + name, "utf8"));
+  const catalog = read("index.json").tests.flatMap(entry =>
+    read(entry.file).questions.map(question => ({ testFile:entry.file, testTitle:entry.title, question })));
+  const before = JSON.stringify(catalog);
+  const all = bank.makePack("DEMO", catalog);
+  const roundTrip = bank.parsePack(JSON.stringify(all));
+  assert.equal(roundTrip.questions.length, 63);
+  const typed = roundTrip.questions.filter(x => x.question.type === "input");
+  assert.equal(typed.length, 7);
+  assert.deepEqual(typed[0].question.correct, catalog.find(x => x.question.type === "input").question.correct);
+  assert.throws(() => bank.makePack("DEMO", [{...typed[0], question:{...typed[0].question, correct:[0]}}]), /структурой/);
+  assert.equal(JSON.stringify(catalog), before);
+}
+
 const html = fs.readFileSync("teachers.html", "utf8");
 const sw = fs.readFileSync("sw.js", "utf8");
 const workflow = fs.readFileSync(".github/workflows/validate-content.yml", "utf8");

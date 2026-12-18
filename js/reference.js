@@ -53,7 +53,7 @@
         return source ? '<a href="' + esc(source.url) + '">' + esc(source.title) + '</a>' : "";
       }).filter(Boolean);
       return '<article class="pp-term"><p class="pp-kicker">' + priority + ' · Ожидает экспертной проверки</p>' +
-        '<h3>' + esc(finding.title) + '</h3><p>' + esc(finding.summary) + '</p>' +
+        '<h3>' + esc(finding.title) + '</h3><p>' + esc(finding.id) + " · Практические указания по этому вопросу проходят экспертную проверку." + '</p>' +
         (finding.required_action ? '<p><strong>Что требуется:</strong> ' + esc(finding.required_action) + '</p>' : '') +
         (methodLinks.length ? '<p><strong>Связанные материалы:</strong> ' + methodLinks.join(" · ") + '</p>' : '') +
         (sourceLinks.length ? '<p><strong>Источники для сверки:</strong> ' + sourceLinks.join(" · ") + '</p>' : '') +

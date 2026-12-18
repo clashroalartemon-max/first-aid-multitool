@@ -1,5 +1,5 @@
 ﻿/* Офлайн-кэш сайта. Работает только по http(s), в APK не регистрируется. */
-var CACHE = "pp-v10.02";
+var CACHE = "pp-v10.03";
 
 var CORE = [
   "./",
@@ -392,6 +392,12 @@ self.addEventListener("fetch", function (event) {
         event.waitUntil(caches.open(CACHE).then(function (c) { return c.put(req, copy); }).catch(function () {}));
       }
       return res;
-    }).catch(function () { return caches.match(req); })
+    }).catch(function () {
+      // The dictionary request includes a version, the precached URL does not.
+      if (url.pathname === new URL("./js/i18n-zh.json", self.location.href).pathname) {
+        return caches.match(req, { ignoreSearch: true });
+      }
+      return caches.match(req);
+    })
   );
 });

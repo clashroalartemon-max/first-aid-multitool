@@ -24,11 +24,28 @@
       if (!needle) return true;
       var q = item.question;
       var haystack = [item.testTitle, q.text, q.explanation, q.source]
-        .concat(Array.isArray(q.options) ? q.options : [])
+        .concat(q.type === "input" ? q.correct : (q.options || []))
         .concat(Array.isArray(q.explanations) ? q.explanations : [])
         .join(" ").toLocaleLowerCase();
       return haystack.indexOf(needle) !== -1;
     });
+  }
+
+  function validAnswers(q) {
+    if (!Array.isArray(q.correct) || !q.correct.length) return false;
+    if (q.type === "input") {
+      return q.options == null && q.correct.every(function (answer) {
+        return typeof answer === "string" && answer.trim().length > 0;
+      });
+    }
+    if (q.type !== "single" && q.type !== "multiple") return false;
+    return Array.isArray(q.options) && q.options.length >= 2 &&
+      q.options.every(function (answer) { return typeof answer === "string"; }) &&
+      (q.type !== "single" || q.correct.length === 1) &&
+      q.correct.every(function (index, position) {
+        return Number.isInteger(index) && index >= 0 && index < q.options.length &&
+          q.correct.indexOf(index) === position;
+      });
   }
 
   function makePack(title, selected) {
@@ -41,9 +58,7 @@
     var questions = selected.map(function (item) {
       if (!item || !/^[a-z0-9_-]{1,64}\.json$/i.test(item.testFile || "") ||
           !item.question || !/^[a-z0-9_-]{1,48}$/i.test(item.question.id || "") ||
-          !Array.isArray(item.question.options) || item.question.options.length < 2 ||
-          !Array.isArray(item.question.correct) || !item.question.correct.length ||
-          item.question.correct.some(function (n) { return !Number.isInteger(n) || n < 0 || n >= item.question.options.length; })) {
+          !validAnswers(item.question)) {
         throw new Error("В подборке обнаружен вопрос с неподдерживаемой структурой.");
       }
       var key = item.testFile + "::" + item.question.id;
@@ -161,8 +176,9 @@
       var q = item.question;
       var key = item.testFile + "::" + q.id;
       var checked = !!selected[key];
-      var options = q.options.map(function (option, index) {
-        var correct = q.correct.indexOf(index) !== -1;
+      var freeText = q.type === "input";
+      var options = (freeText ? q.correct : q.options).map(function (option, index) {
+        var correct = !freeText && q.correct.indexOf(index) !== -1;
         return '<li' + (correct ? ' class="qb-correct"' : "") + '>' + escapeHtml(option) +
           (correct ? ' <strong>' + escapeHtml(t("Правильный вариант", "Correct option")) + "</strong>" : "") + "</li>";
       }).join("");
@@ -170,7 +186,9 @@
         (checked ? " checked" : "") + '><span><strong>' + escapeHtml(item.testTitle) + " · " + escapeHtml(q.id) +
         "</strong><span>" + escapeHtml(q.text) + '</span></span></label><details><summary>' +
         escapeHtml(t("Показать варианты и пояснение", "Show options and explanation")) +
-        '</summary><ol>' + options + '</ol><p>' + escapeHtml(q.explanation || "") +
+        '</summary>' +
+        (freeText ? '<p>' + escapeHtml(t("Допустимые ответы", "Accepted answers")) + '</p>' : '') +
+        '<ol>' + options + '</ol><p>' + escapeHtml(q.explanation || "") +
         '</p><p class="qb-source">' + escapeHtml(q.source || "") + "</p></details></article>";
     }).join("");
     updateCount();

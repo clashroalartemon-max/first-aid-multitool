@@ -67,6 +67,7 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
     await page.goto(base + "/reference.html");
     await page.locator("#reference-version").getByText("Требуется экспертная проверка").waitFor();
     assert.equal(await page.locator("#reference-review article").count(), 3);
+    assert.doesNotMatch(await page.locator("#reference-review").innerText(), /1–1,5 литра/);
     await page.goto(base + "/progress.html");
     await page.evaluate(() => {
       window.PP_PROGRESS.setEnabled(true);
@@ -87,15 +88,17 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
     await questions.first().waitFor();
     assert.equal(await questions.count(), 63);
     await questions.first().check();
+    await page.locator('[data-qb-select="test-01-obiazannosti.json::q10"]').check();
     await page.fill("#qb-title", "DEMO");
     await page.click("#qb-save");
     await page.reload();
     await page.click("[data-qb-load]");
-    assert.equal(await page.locator("[data-qb-select]:checked").count(), 1);
+    assert.equal(await page.locator("[data-qb-select]:checked").count(), 2);
     const [download] = await Promise.all([page.waitForEvent("download"), page.click("#qb-export")]);
     const file = await download.path();
     const pack = JSON.parse(require("node:fs").readFileSync(file, "utf8"));
-    assert.equal(pack.questions.length, 1);
+    assert.equal(pack.questions.length, 2);
+    assert.equal(pack.questions[1].question.type, "input");
     await page.click("[data-qb-delete]");
     await page.setInputFiles("#qb-import-file", {name:"invalid.json", mimeType:"application/json", buffer:Buffer.from("{")});
     await page.locator('#qb-status[data-state="error"]').waitFor();
@@ -103,6 +106,11 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
     await page.setInputFiles("#qb-import-file", file);
     await page.locator("[data-qb-load]").waitFor();
     await page.click("[data-qb-delete]");
+    const heading = await page.evaluate(async () => {
+      const dict = await (await fetch("./js/i18n-zh.json?v=9.73")).json();
+      return dict["Справочник"];
+    });
+    assert.equal(heading, "急救手册");
     await context.setOffline(false);
     assert.deepEqual(pageErrors, [], "PWA не должна вызывать необработанные ошибки JavaScript");
     console.log("PWA offline smoke passed: service worker active, core assets cached, method page opens offline.");

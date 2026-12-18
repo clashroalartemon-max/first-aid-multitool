@@ -38,6 +38,9 @@ const report = { layouts: [], contrast: [], keys: [] };
         await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
       }
       await page.setViewportSize({width:393, height:852});
+      // Force offscreen cards to render too. Otherwise the browser can retain
+      // the previous palette on skipped content until the next scroll.
+      await page.addStyleTag({content: ".scn-card,.pp-term { content-visibility: visible !important; }"});
       await page.addScriptTag({url:base + "/node_modules/axe-core/axe.min.js"});
       for (const theme of ["light", "dark"]) {
         for (const style of ["classic", "ocean", "forest", "sunset", "rose", "graphite"]) {
