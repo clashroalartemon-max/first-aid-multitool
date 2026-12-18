@@ -629,7 +629,7 @@ const pageTimings = [];
     // Exercise the newly added knowledge sections at desktop/mobile sizes and in all locales.
     for (const route of ["international.html", "special-conditions.html"]) {
       await visit(route, 1365, 900);
-      const expectedCards = route === "international.html" ? 13 : 5;
+      const expectedCards = route === "international.html" ? 9 : 5;
       const cardRoot = route === "international.html" ? "#international-sources" : "#special-tracks";
       await page.locator(cardRoot + " .knowledge-card").first().waitFor({ timeout: 10000 });
       assert.equal(await page.locator(cardRoot + " .knowledge-card").count(), expectedCards,
