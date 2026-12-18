@@ -315,7 +315,7 @@ const pageTimings = [];
     const remainingPages = [
       "about.html", "alg.html", "faq.html", "feedback.html",
       "glossary.html", "guide.html", "method.html", "npa.html",
-      "progress.html", "scenarios.html", "search.html", "tests.html", "tools.html"
+      "progress.html", "reference.html", "scenarios.html", "search.html", "tests.html", "tools.html"
     ];
     for (const route of remainingPages) {
       await visit(route, 1365, 900);
@@ -341,6 +341,9 @@ const pageTimings = [];
     await page.locator("[data-adaptive-action=\"json\"]").click();
     const adaptiveReportDownload = await adaptiveReportDownloadPromise;
     assert.equal(adaptiveReportDownload.suggestedFilename(), "first-aid-learning-report.json", "teacher report export must download a JSON file");
+    const adaptiveReport = JSON.parse(fs.readFileSync(await adaptiveReportDownload.path(), "utf8"));
+    assert.equal(adaptiveReport.summary.find(row => row.topic === "bleed").score, 100);
+    assert.ok(adaptiveReport.attempts.some(row => row.id === "s031"));
     await page.evaluate(() => localStorage.clear());
 
     // Exercise core interactive learning flows, not only page navigation.
@@ -457,6 +460,7 @@ const pageTimings = [];
       "экзаменационный разбор должен показывать ненулевое время принятия решения");
 
     await visit("tools.html", 1365, 900);
+    await page.locator("#tq-start").evaluate(el => el.scrollIntoView({block:"center",behavior:"instant"}));
     await page.locator("#tq-start").click();
     await page.waitForFunction(() => document.querySelector("#tq-status-text")?.textContent.length > 0);
     assert.notEqual(await page.locator("#tq-clock").innerText(), "", "таймер жгута должен отображать время");
@@ -465,11 +469,13 @@ const pageTimings = [];
     assert.equal(await page.evaluate(() => localStorage.getItem("pp-tourniquet-start-v1")), null);
     assert.equal((await page.locator("#tq-clock").innerText()).trim(), "00:00", "сброс таймера должен возвращать 00:00");
     const checklist = page.locator("#checklist input[type=checkbox]").first();
-    if (await checklist.count()) {
-      await checklist.check();
-      assert.ok(await checklist.isChecked(), "пункт чек-листа должен отмечаться");
-      await checklist.uncheck();
-    }
+    await checklist.press("Space");
+    assert.ok(await checklist.isChecked(), "пункт чек-листа должен отмечаться с клавиатуры");
+    await page.reload({waitUntil:"networkidle"});
+    assert.ok(await checklist.isChecked(), "отметка должна восстановиться при перезагрузке");
+    await checklist.evaluate(el => el.scrollIntoView({block:"center", behavior:"instant"}));
+    await checklist.uncheck();
+    assert.equal(await checklist.isChecked(), false, "щелчок мыши снимает отметку");
 
     await visit("method.html", 1365, 900);
     await page.locator("#method-list a[data-art]").first().waitFor();
@@ -621,7 +627,7 @@ const pageTimings = [];
     assert.deepEqual(failedRequests, [], "ресурсы не должны завершаться сетевой ошибкой");
     assert.deepEqual(failedResponses, [], "страницы не должны запрашивать отсутствующие локальные ресурсы");
     assert.deepEqual(errors, [], "страницы не должны выдавать ошибки JavaScript/console");
-    console.log("Browser smoke passed: all 16 public pages desktop/mobile plus algorithm, quiz, scenario, first-aid tools, manual/NPA search, language switching with mixed-language chrome assertions, service-worker offline navigation, teacher journal, live classroom, teams, attendance, tasks, lesson builder, CSV, print scope and persistence.");
+    console.log("Browser smoke passed: all 17 public pages desktop/mobile plus algorithm, quiz, scenario, first-aid tools, manual/NPA search, language switching with mixed-language chrome assertions, service-worker offline navigation, teacher journal, live classroom, teams, attendance, tasks, lesson builder, CSV, print scope and persistence.");
     console.log("Browser timing summary: " + JSON.stringify(pageTimings));
     console.log("Screenshots and CSV saved to " + output);
   } finally {

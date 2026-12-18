@@ -7,7 +7,7 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
 
 (async () => {
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
-  const context = await browser.newContext({ serviceWorkers: "allow" });
+  const context = await browser.newContext({ serviceWorkers: "allow", reducedMotion: "reduce" });
   const page = await context.newPage();
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.stack || error.message));
@@ -91,6 +91,7 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
     await page.locator('[data-qb-select="test-01-obiazannosti.json::q10"]').check();
     await page.fill("#qb-title", "DEMO");
     await page.click("#qb-save");
+    await page.locator("[data-qb-load]").waitFor();
     await page.reload();
     await page.click("[data-qb-load]");
     assert.equal(await page.locator("[data-qb-select]:checked").count(), 2);
