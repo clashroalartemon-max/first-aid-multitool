@@ -356,6 +356,9 @@ def validate_npa_registry(prefix):
         if not isinstance(entry, dict):
             fail(f"{language} NPA registry: each entry must be an object")
             continue
+        for field in ("title", "short"):
+            if not isinstance(entry.get(field), str) or not entry[field].strip():
+                fail(f"{language} NPA registry: missing {field} for {entry.get('file', '<unknown>')}")
         filename = entry.get("file")
         if not isinstance(filename, str) or not filename.endswith(".json"):
             fail(f"{language} NPA registry: invalid document file path {filename}")
