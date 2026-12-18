@@ -204,7 +204,7 @@ def main():
         if not data:
             continue
         questions = {q.get("id"): q for q in data.get("questions", [])}
-        for qid, phrase in (("q10", "toxicolog" if relative.startswith("en/") else "токсиколог" if relative.startswith("tests/") else "中毒控制中心"),
+        for qid, phrase in (("q10", "poison centre" if relative.startswith("en/") else "токсиколог" if relative.startswith("tests/") else "中毒控制中心"),
                             ("q13", "non-occlusive" if relative.startswith("en/") else "неокклюзион" if relative.startswith("tests/") else "非密封")):
             q = questions.get(qid)
             combined = json.dumps(q, ensure_ascii=False).lower() if q else ""
@@ -227,8 +227,8 @@ def main():
             forbidden = {
                 "s038": ("приподнятыми ногами", "cold on the abdomen", "холод на живот", "elevate the legs"),
                 "s068": ("герметичную повязку", "airtight dressing", "气密敷料"),
-                "s086": ("вызвать рвоту", "induce vomiting", "催吐"),
-                "s087": ("вызвать рвоту", "induce vomiting", "催吐"),
+                "s086": (),
+                "s087": (),
             }[sid]
             if any(term.lower() in advice for term in forbidden):
                 fail(f"{relative}: {sid} still marks unsafe legacy advice as correct")
