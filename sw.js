@@ -1,5 +1,5 @@
 ﻿/* Офлайн-кэш сайта. Работает только по http(s), в APK не регистрируется. */
-var CACHE = "pp-v10.11";
+var CACHE = "pp-v10.12";
 
 var CORE = [
   "./",
@@ -79,6 +79,10 @@ var CORE = [
   "./data/glossary.json",
   "./data/faq.json",
   "./data/npa-220n.json",
+  "./data/npa-2464.json",
+  "./data/npa-262n.json",
+  "./data/npa-261n.json",
+  "./data/npa-246n.json",
   "./data/npa-323.json",
   "./data/npa-police.json",
   "./data/special-conditions.json",
@@ -272,6 +276,10 @@ var CORE = [
   "./en/data/method/m13-psihologicheskaya-podderzhka.json",
   "./en/data/method/m14-polozhenie-tela.json",
   "./en/data/npa-220n.json",
+  "./en/data/npa-2464.json",
+  "./en/data/npa-262n.json",
+  "./en/data/npa-261n.json",
+  "./en/data/npa-246n.json",
   "./en/data/npa-323.json",
   "./en/data/npa-list.json",
   "./en/data/npa-police.json",
@@ -294,6 +302,10 @@ var CORE = [
   "./zh/data/method-index.json",
   "./zh/data/medical-review.json",
   "./zh/data/npa-220n.json",
+  "./zh/data/npa-2464.json",
+  "./zh/data/npa-262n.json",
+  "./zh/data/npa-261n.json",
+  "./zh/data/npa-246n.json",
   "./zh/data/npa-323.json",
   "./zh/data/npa-list.json",
   "./zh/data/npa-police.json",
