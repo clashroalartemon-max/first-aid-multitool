@@ -887,3 +887,8 @@ html[data-theme="dark"] #reference-version a {
 html[data-theme="dark"] .scn-tags :is(.lvl,.scn-chain) {
   background: var(--v2-panel-2) !important; color: var(--v2-ink) !important;
 }
+/* The tinted hero panel reduces contrast for small accent text in light mode. */
+html:not([data-theme="dark"]) .hero .eyebrow {
+  color: var(--v2-ink) !important;
+  color: color-mix(in srgb, var(--v2-accent) 78%, #000) !important;
+}
