@@ -34,6 +34,16 @@
       "blocks": [
         {
           "kind": "text",
+          "label": "Paragraph 32",
+          "text": "First-aid training provides employees with the knowledge, skills and abilities needed to give first aid before medical care is provided in cases of workplace accidents, injuries, poisoning and other life- or health-threatening conditions."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 33",
+          "text": "The Rules identify categories of employees who must receive first-aid training, including employees required by law to provide first aid, manual workers, drivers, people conducting safety briefings or training, occupational-safety specialists and other employees designated by the employer."
+        },
+        {
+          "kind": "text",
           "label": "Paragraph 35 — current wording",
           "key": true,
           "text": "Training may be provided by occupational-safety training organizations or by employers using staff or other specialists with at least 8 hours of first-aid preparation and additional professional development for first-aid instructors."
