@@ -77,9 +77,9 @@
         "zh/data/method/m10-otravleniya.json"
       ],
       "evidence": [
+        "Не вызывайте рвоту и не пытайтесь самостоятельно промывать желудок.",
         "Do not induce vomiting or attempt to perform gastric lavage yourself.",
-        "For a snake bite, call the emergency number immediately.",
-        "Do not cut or burn the bite, attempt to suck out venom, apply a tourniquet, or apply ice/cold packs."
+        "不要催吐，也不要自行尝试洗胃。"
       ],
       "sources": [
         "RU-220N",
@@ -100,9 +100,9 @@
         "zh/data/method/m10-otravleniya.json"
       ],
       "evidence": [
-        "Do not induce vomiting or attempt to perform gastric lavage yourself.",
+        "При укусе змеи — немедленно вызовите 112/скорую помощь.",
         "For a snake bite, call the emergency number immediately.",
-        "Do not cut or burn the bite, attempt to suck out venom, apply a tourniquet, or apply ice/cold packs."
+        "被蛇咬伤时，立即拨打当地急救电话。"
       ],
       "sources": [
         "RU-220N",
