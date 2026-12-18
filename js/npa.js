@@ -127,7 +127,12 @@
         html +=
           '<p class="search-meta" style="margin-top:0">Источник: <a href="' +
           PP.escapeHtml(doc.source.url) + '" target="_blank" rel="noopener">' +
-          PP.escapeHtml(doc.source.label) + "</a></p>";
+          PP.escapeHtml(doc.source.label) + "</a>";
+        if (doc.source.currentTextUrl && doc.source.currentTextLabel) {
+          html += ' · <a href="' + PP.escapeHtml(doc.source.currentTextUrl) +
+            '" target="_blank" rel="noopener">' + PP.escapeHtml(doc.source.currentTextLabel) + "</a>";
+        }
+        html += "</p>";
       }
 
       if (doc.keyPoints && doc.keyPoints.length) {
