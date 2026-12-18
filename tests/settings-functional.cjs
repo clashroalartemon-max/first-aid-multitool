@@ -65,7 +65,7 @@ const styles = ["classic", "ocean", "forest", "sunset", "rose", "graphite"];
     assert.equal(await page.evaluate(() => localStorage.getItem("pp-accent")), null);
 
     // Preferences must remain stable when navigating between all public routes.
-    await page.locator("[data-style-btn]").click();
+    // The accent reset leaves the appearance dialog open; reuse it instead of clicking the covered toolbar button.
     await page.locator('[data-style-option="graphite"]').click();
     await page.locator('[data-style-mode="dark"]').click();
     for (const route of routes) {
