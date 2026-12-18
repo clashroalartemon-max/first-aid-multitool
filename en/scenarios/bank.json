@@ -5835,11 +5835,11 @@
               "source": "Appendix No. 2 to Order No. 220n (burns)"
             },
             {
-              "text": "Check that the current is turned off, cover the wound with a dry bandage and call an ambulance",
+              "text": "Do not approach the casualty until specialists confirm that the electricity is off. Once the scene is confirmed safe, call emergency services, cover the burn with a clean, dry non-adherent dressing and monitor the person.",
               "next": "o2",
               "correct": true,
-              "comment": "Help begins only after the power is cut off - otherwise the rescuer himself becomes a victim. The burn is covered with a clean, dry bandage, and an ambulance must be called: electrical trauma is dangerous due to hidden heart problems.",
-              "source": "Appendix No. 2 to Order No. 220n (burns)"
+              "comment": "With electrical injury, first eliminate contact with the electrical source: do not touch the person or equipment until specialists confirm the power is off. Then call EMS, cover the burn with a clean dry dressing, and monitor responsiveness and breathing; electrical injury can cause hidden rhythm disturbances.",
+              "source": "Electrical Safety Foundation International; AHA/Red Cross First Aid Guidelines 2024"
             },
             {
               "text": "Apply healing ointment to the charred wound and bandage it",
@@ -6836,11 +6836,11 @@
           "caption": "The man was pulled ashore, unconscious and not breathing.",
           "choices": [
             {
-              "text": "Start resuscitation: breaths and compressions without delay",
+              "text": "Once safely out of the water, open the airway and, if trained and willing, give 5 initial rescue breaths; then start CPR 30:2. If you cannot give breaths, start chest compressions without delay and follow the dispatcher. Do not try to drain water from the lungs.",
               "next": "o2",
               "correct": true,
-              "comment": "In the event of drowning, resuscitation begins immediately, without wasting time removing water. Compressions and breaths return oxygen to the brain, and breathing is restored.",
-              "source": "Appendix No. 2 to Order No. 220n (drowning)"
+              "comment": "Drowning is primarily a hypoxic event. ERC/RCUK 2025 recommend starting with 5 rescue breaths followed by standard CPR. If a bystander is untrained or unable to give breaths, chest compressions are better than doing nothing; follow the dispatcher. Do not waste time turning the person upside down to drain water.",
+              "source": "ERC/RCUK First Aid Guidelines 2025; ERC Special Circumstances 2025; IFRC First Aid Guidelines 2025"
             },
             {
               "text": "Lift the victim by the legs so that the water drains from the lungs",
@@ -7949,11 +7949,11 @@
           "caption": "The compressions are going on, the AED was brought in and turned on. The device says: “Apply electrodes.”",
           "choices": [
             {
-              "text": "Glue the electrodes according to the device diagram without interrupting compressions",
+              "text": "Apply the pads as shown, continuing compressions if possible; stop touching the person during rhythm analysis/shock and immediately resume compressions when prompted.",
               "next": "e3-o1",
               "correct": true,
-              "comment": "The AED is guided by voice: the electrodes are glued according to the diagram, the compression is not interrupted. They stop only to analyze the rhythm and discharge.",
-              "source": "For review · Order 220n, Annex 2 to the procedure, item 4.1. Teaching interpretation under review."
+              "comment": "If a helper is available, they apply the pads while another rescuer continues compressions. Everyone stands clear during rhythm analysis and shock; resume compressions immediately when the device prompts.",
+              "source": "AHA AED Fact Sheet; ERC/RCUK 2025 BLS/AED guidance"
             },
             {
               "text": "Stop compression and understand the device",
