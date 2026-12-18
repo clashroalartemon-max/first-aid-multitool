@@ -2,60 +2,60 @@
   "id": "postanovlenie-2464",
   "shortTitle": "第2464号决议",
   "title": "俄罗斯联邦政府2021年12月24日第2464号决议——职业安全培训与知识考核",
-  "meta": "本译文为学习参考。法律效力以俄文原文为准。Consolidated edition dated 30 June 2026. Amendments introduced by Resolution No. 805 entered into force on 31 August 2026. The rules apply to occupational-safety training for employees; they are not a universal framework for every type of first-aid training.",
+  "meta": "采用2026年6月30日的合并文本。第805号决议的修订自2026年8月31日起生效。本决议适用于劳动者职业安全培训，并非所有急救培训形式的通用规则。",
   "source": {
-    "label": "Consolidated text — ConsultantPlus",
+    "label": "合并文本 — ConsultantPlus",
     "url": "https://www.consultant.ru/document/cons_doc_LAW_405174/"
   },
   "keyPoints": [
-    "• Section IV, paragraphs 32–37, regulates employee first-aid training within occupational safety.",
-    "• A standalone first-aid training programme must be at least 8 hours; practical training must account for at least 50% of total hours.",
-    "• Training is conducted at least once every three years. Newly hired and transferred employees must be trained within the employer's deadline, no later than 60 calendar days.",
-    "• Paragraph 35 requires trainers to have at least 8 hours of first-aid preparation and additional professional development for instructors.",
-    "• Resolution No. 805 updated relevant training provisions and the sample topic lists from 31 August 2026."
+    "第IV部分第32—37款规定职业安全框架下劳动者的急救培训。",
+    "独立急救培训课程不少于8小时；实践训练至少占总课时的50%。",
+    "培训至少每三年进行一次。新入职或调岗人员须在雇主规定期限内完成培训，最迟不得超过60个日历日。",
+    "第35款规定，培训人员须接受不少于8小时的急救培训，并完成急救教师/教员的补充职业培训。",
+    "第805号决议自2026年8月31日起更新了相关培训条款及示范课程主题。"
   ],
   "articles": [
     {
       "id": "first-aid-training",
-      "label": "Section IV, paragraphs 32–37",
-      "title": "First-aid training for employees",
+      "label": "第IV部分，第32—37款",
+      "title": "劳动者急救培训",
       "blocks": [
         {
           "kind": "text",
-          "label": "Paragraph 35 — current wording",
+          "label": "第35款——现行文本",
           "key": true,
-          "text": "Training may be provided by occupational-safety training organizations or by employers using staff or other specialists with at least 8 hours of first-aid preparation and additional professional development for first-aid instructors."
+          "text": "培训可由职业安全培训机构提供，也可由雇主组织并聘请具备不少于8小时急救培训经历、且完成急救教师或教员补充职业培训的人员实施。"
         },
         {
           "kind": "text",
-          "label": "Paragraph 36 — current wording",
+          "label": "第36款——现行文本",
           "key": true,
-          "text": "A standalone first-aid programme must last at least 8 hours, with practical sessions accounting for at least 50% of total training time. Training is required at least once every three years; newly hired and transferred employees must be trained no later than 60 calendar days after the relevant event."
+          "text": "独立急救培训课程不少于8小时，实践训练至少占总课时的50%。培训至少每三年进行一次；新入职及调岗人员最迟应在相关事项发生后60个日历日内完成培训。"
         },
         {
           "kind": "text",
-          "label": "Paragraph 37",
-          "text": "Training concludes with an assessment of knowledge, skills and abilities in first aid."
+          "label": "第37款",
+          "text": "培训结束时应对急救知识、技能和能力进行考核。"
         }
       ]
     },
     {
       "id": "amendment-805",
-      "label": "Resolution No. 805",
-      "title": "Amendments effective 31 August 2026",
+      "label": "第805号决议",
+      "title": "自2026年8月31日起生效的修订",
       "blocks": [
         {
           "kind": "text",
-          "label": "Resolution of 30 June 2026 No. 805",
-          "text": "Amends Resolution No. 2464, including first-aid training provisions and sample training topics. The period of validity is extended to 1 September 2032."
+          "label": "2026年6月30日第805号政府决议",
+          "text": "该决议修订第2464号决议，包括急救培训条款及附录2中的示范培训主题，并将第2464号决议的有效期延长至2032年9月1日。"
         }
       ]
     }
   ],
   "notes": [
     {
-      "title": "适用范围与限制",
-      "text": "本译文仅供学习参考，法律效力以俄文原文为准。This resolution governs employee training within occupational safety. It does not replace Ministry of Health Order No. 220n or special departmental and military rules. Russian original text is legally controlling; this is an informational translation."
+      "title": "适用范围限制",
+      "text": "本决议规范职业安全框架下的劳动者培训。它不取代卫生部第220н号命令，也不取代部门或军事特别规则。此处中文为学习参考，法律效力以俄文原文为准。"
     }
   ]
 }
