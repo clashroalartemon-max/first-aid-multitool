@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "0.1.0",
+  "checkedAt": "2026-12-18",
+  "statusNote": "Каталог источников для редакционной работы. Наличие записи не означает медицинское или юридическое одобрение производных материалов.",
+  "sourceClasses": [
+    {
+      "id": "ru-law",
+      "label": "Российские нормативные правовые акты",
+      "precedence": "Обязательная правовая основа в пределах предмета регулирования"
+    },
+    {
+      "id": "ru-official-guidance",
+      "label": "Официальные российские методические материалы",
+      "precedence": "Методическая основа; проверять дату, адресата и соответствие действующему праву"
+    },
+    {
+      "id": "international-humanitarian",
+      "label": "Международные гуманитарные и образовательные материалы",
+      "precedence": "Сравнительный/дополнительный источник; не заменяет российские нормы"
+    },
+    {
+      "id": "clinical-guidelines",
+      "label": "Клинические рекомендации и профессиональные руководства",
+      "precedence": "Только для соответствующей профессиональной аудитории и области компетенции"
+    }
+  ],
+  "sources": [
+    {
+      "id": "RU-FZ-323",
+      "title": "Федеральный закон от 21.11.2011 № 323-ФЗ «Об основах охраны здоровья граждан в Российской Федерации»",
+      "class": "ru-law",
+      "publisher": "Российская Федерация",
+      "url": "https://publication.pravo.gov.ru/Document/View/0001201111220002",
+      "scope": "Статья 31: понятие первой помощи, круг лиц, порядок и отдельное регулирование условий военного времени/боевых задач.",
+      "audience": [
+        "юристы",
+        "методисты",
+        "сотрудники полиции",
+        "преподаватели"
+      ],
+      "reviewStatus": "verify-current-consolidated-version",
+      "lastChecked": "2026-12-18",
+      "notes": "Перед публикацией сверять действующую редакцию закона и связанные федеральные законы."
+    },
+    {
+      "id": "RU-MZ-220N",
+      "title": "Приказ Минздрава России от 03.05.2024 № 220н «Об утверждении Порядка оказания первой помощи»",
+      "class": "ru-law",
+      "publisher": "Министерство здравоохранения Российской Федерации",
+      "url": "https://publication.pravo.gov.ru/document/0001202405310019",
+      "scope": "Общий порядок оказания первой помощи, перечень состояний и мероприятий.",
+      "audience": [
+        "сотрудники полиции",
+        "население",
+        "преподаватели",
+        "методисты"
+      ],
+      "reviewStatus": "verify-current-and-amendments",
+      "lastChecked": "2026-12-18",
+      "notes": "Не подменять этим порядком специальные правила, прямо установленные федеральным законодательством для отдельных категорий и условий."
+    },
+    {
+      "id": "RU-FZ-3-POLICE",
+      "title": "Федеральный закон от 07.02.2011 № 3-ФЗ «О полиции»",
+      "class": "ru-law",
+      "publisher": "Российская Федерация",
+      "url": "https://pravo.gov.ru/",
+      "scope": "Профессиональные обязанности сотрудника полиции, включая обязанность оказания первой помощи в предусмотренных законом случаях.",
+      "audience": [
+        "сотрудники полиции",
+        "юристы",
+        "методисты"
+      ],
+      "reviewStatus": "exact-official-publication-url-and-current-version-required",
+      "lastChecked": "2026-12-18",
+      "notes": "В текущей базе проекта уже есть извлечение; до публикации сверить его с официальной актуальной редакцией и указать точную карточку документа."
+    },
+    {
+      "id": "RU-MZ-FIRST-AID",
+      "title": "Материалы Минздрава России по первой помощи",
+      "class": "ru-official-guidance",
+      "publisher": "Министерство здравоохранения Российской Федерации",
+      "url": "https://minzdrav.gov.ru/special/pervaya-pomosch",
+      "scope": "Учебные пособия и материалы по подготовке лиц, оказывающих первую помощь.",
+      "audience": [
+        "обучающиеся",
+        "инструкторы",
+        "преподаватели"
+      ],
+      "reviewStatus": "bibliography-and-edition-check-required",
+      "lastChecked": "2026-12-18",
+      "notes": "Для каждой используемой главы фиксировать точное название, год, авторов/организацию, страницы и редакцию."
+    },
+    {
+      "id": "RU-MCHS-FIRST-AID",
+      "title": "Первая помощь и психологическая поддержка: учебные материалы МЧС России",
+      "class": "ru-official-guidance",
+      "publisher": "МЧС России; материалы Центра экстренной психологической помощи",
+      "url": "https://psi.mchs.gov.ru/deyatelnost/podgotovka-i-prosveschenie-naseleniya/pervaya-pomoshch-i-psihologicheskaya-podderzhka",
+      "scope": "Обучающие пособия по первой помощи и психологической поддержке.",
+      "audience": [
+        "население",
+        "спасатели",
+        "преподаватели"
+      ],
+      "reviewStatus": "edition-and-topic-review-required",
+      "lastChecked": "2026-12-18",
+      "notes": "Не считать каждую размещённую памятку нормативным актом; проверять дату и область применения."
+    },
+    {
+      "id": "ICRC-FA-CONFLICT",
+      "title": "First Aid in Armed Conflicts and Other Situations of Violence",
+      "class": "international-humanitarian",
+      "publisher": "International Committee of the Red Cross",
+      "url": "https://www.icrc.org/en/publication/0870-first-aid-armed-conflicts-and-other-situations-violence",
+      "scope": "Безопасность, гуманитарные принципы, организация первой помощи в условиях вооружённого конфликта и насилия.",
+      "audience": [
+        "преподаватели",
+        "подготовленные first aid responders",
+        "исследователи"
+      ],
+      "reviewStatus": "supplementary-not-russian-law",
+      "lastChecked": "2026-12-18",
+      "notes": "Использовать как отдельный международный гуманитарный источник; сверять перевод, издание и ограничения применимости."
+    },
+    {
+      "id": "WHO-ICRC-BEC",
+      "title": "Basic Emergency Care: approach to the acutely ill and injured",
+      "class": "clinical-guidelines",
+      "publisher": "WHO, ICRC, IFEM",
+      "url": "https://www.who.int/publications/i/item/9789241513081",
+      "scope": "Системный подход к оценке острых состояний для медицинских работников первого контакта.",
+      "audience": [
+        "медицинские работники",
+        "преподаватели медицинских дисциплин"
+      ],
+      "reviewStatus": "professional-audience-only-scope-check-required",
+      "lastChecked": "2026-12-18",
+      "notes": "Не позиционировать как пособие для неподготовленного населения: WHO указывает профессиональную целевую аудиторию BEC; навыки ограничиваются локальной компетенцией."
+    },
+    {
+      "id": "WHO-CFAR",
+      "title": "Community First Aid Response learning program",
+      "class": "international-humanitarian",
+      "publisher": "World Health Organization",
+      "url": "https://www.who.int/teams/integrated-health-services/clinical-services-and-systems/emergency-and-critical-care/prehospital-toolkit",
+      "scope": "Обучение немедицинских помощников распознаванию неотложных состояний, базовым вмешательствам и безопасной передаче пострадавшего.",
+      "audience": [
+        "немедицинские помощники",
+        "сотрудники служб реагирования",
+        "инструкторы"
+      ],
+      "reviewStatus": "programme-scope-and-material-access-check-required",
+      "lastChecked": "2026-12-18",
+      "notes": "Сопоставлять с российским правом и локальной подготовкой; не импортировать клинические полномочия."
+    },
+    {
+      "id": "JTS-CPG",
+      "title": "Joint Trauma System Clinical Practice Guidelines",
+      "class": "clinical-guidelines",
+      "publisher": "Joint Trauma System / U.S. Department of Defense",
+      "url": "https://jts.health.mil/index.cfm/CPGs/cpgs",
+      "scope": "Профессиональные клинические руководства по травме и помощи в развёрнутых условиях; отдельные документы имеют собственные даты редакций.",
+      "audience": [
+        "медицинские специалисты",
+        "эксперты по тактической медицине"
+      ],
+      "reviewStatus": "each-guideline-date-and-audience-check-required",
+      "lastChecked": "2026-12-18",
+      "notes": "Не является российским нормативным актом и не предназначен для автоматического переноса в гражданские алгоритмы."
+    },
+    {
+      "id": "JTS-TCCC-2026",
+      "title": "Tactical Combat Casualty Care Guidelines, 01 May 2026",
+      "class": "clinical-guidelines",
+      "publisher": "CoTCCC / Joint Trauma System",
+      "url": "https://www.naemt.org/docs/default-source/tccc/tccc-guidelines-_-updated-may-2026.pdf",
+      "scope": "Международное профессиональное руководство по тактической помощи при боевой травме; редакция 1 мая 2026 года.",
+      "audience": [
+        "подготовленные военные медицинские специалисты",
+        "специалисты, допущенные к соответствующей подготовке"
+      ],
+      "reviewStatus": "supplementary-specialist-review-required",
+      "lastChecked": "2026-12-18",
+      "notes": "Отдельная ветка базы знаний. Не выдавать за российский порядок первой помощи и не смешивать с алгоритмами для гражданских пользователей."
+    }
+  ]
+}
