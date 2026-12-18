@@ -233,12 +233,116 @@ def validate_offline_assets():
             fail(f"sw.js: missing or unsafe offline asset {asset}")
 
 
+def validate_knowledge_catalogs():
+    """Validate glossary completeness and cross-references between knowledge libraries."""
+    glossary = load_json(ROOT / "data" / "glossary.json")
+    international = load_json(ROOT / "data" / "international-sources.json")
+    special = load_json(ROOT / "data" / "special-conditions.json")
+
+    if not isinstance(glossary, dict) or not isinstance(glossary.get("items"), list):
+        fail("glossary: items must be an array")
+        glossary_items = []
+    else:
+        glossary_items = glossary["items"]
+
+    glossary_ids = [item.get("id") for item in glossary_items if isinstance(item, dict)]
+    if len(glossary_ids) != len(glossary_items) or any(not value for value in glossary_ids):
+        fail("glossary: every item must have an ID")
+    if len(glossary_ids) != len(set(glossary_ids)):
+        fail("glossary: duplicate item IDs")
+
+    seen_terms = set()
+    for item in glossary_items:
+        if not isinstance(item, dict):
+            fail("glossary: item must be an object")
+            continue
+        for field in ("term", "definition", "source"):
+            if not isinstance(item.get(field), str) or not item[field].strip():
+                fail(f"glossary {item.get('id', '<unknown>')}: missing {field}")
+        labels = [item.get("term", "")] + (item.get("aliases") if isinstance(item.get("aliases"), list) else [])
+        for label in labels:
+            if not isinstance(label, str) or not label.strip():
+                fail(f"glossary {item.get('id', '<unknown>')}: invalid term/alias")
+                continue
+            key = label.casefold().strip()
+            owner = seen_terms.get(key)
+            if owner and owner != item.get("id"):
+                fail(f"glossary: duplicate term/alias '{label}' in {owner} and {item.get('id')}")
+            seen_terms[key] = item.get("id")
+        links = item.get("links")
+        if not isinstance(links, list) or not links:
+            fail(f"glossary {item.get('id', '<unknown>')}: at least one source/navigation link is required")
+            continue
+        for link in links:
+            href = link.get("href") if isinstance(link, dict) else None
+            if not isinstance(href, str) or not href.strip():
+                fail(f"glossary {item.get('id', '<unknown>')}: invalid link")
+                continue
+            parsed = urlsplit(href)
+            if parsed.scheme or parsed.netloc:
+                if parsed.scheme not in ("http", "https"):
+                    fail(f"glossary {item.get('id')}: unsupported external link {href}")
+                continue
+            relative = Path(unquote(parsed.path or "glossary.html"))
+            target = (ROOT / relative).resolve()
+            if relative.is_absolute() or ".." in relative.parts or not target.is_relative_to(ROOT) or not target.is_file():
+                fail(f"glossary {item.get('id')}: missing or unsafe local link {href}")
+
+    if not isinstance(international, dict) or not isinstance(international.get("sources"), list) or not isinstance(international.get("categories"), list):
+        fail("international sources: categories and sources must be arrays")
+        return
+    categories = [x.get("id") for x in international["categories"] if isinstance(x, dict)]
+    sources = international["sources"]
+    source_ids = [x.get("id") for x in sources if isinstance(x, dict)]
+    if len(categories) != len(set(categories)) or any(not x for x in categories):
+        fail("international sources: missing or duplicate category IDs")
+    if len(source_ids) != len(sources) or len(source_ids) != len(set(source_ids)):
+        fail("international sources: missing or duplicate source IDs")
+    category_set = set(categories)
+    for source in sources:
+        if not isinstance(source, dict):
+            fail("international sources: source entry must be an object")
+            continue
+        if source.get("category") not in category_set:
+            fail(f"international source {source.get('id')}: unknown category {source.get('category')}")
+        for field in ("title", "organization", "audience", "scope", "status", "url"):
+            if not isinstance(source.get(field), str) or not source[field].strip():
+                fail(f"international source {source.get('id')}: missing {field}")
+        if not str(source.get("url", "")).startswith("https://"):
+            fail(f"international source {source.get('id')}: source URL must use HTTPS")
+
+    if not isinstance(special, dict) or not isinstance(special.get("tracks"), list):
+        fail("special conditions: tracks must be an array")
+        return
+    track_ids = [x.get("id") for x in special["tracks"] if isinstance(x, dict)]
+    if len(track_ids) != len(special["tracks"]) or len(track_ids) != len(set(track_ids)):
+        fail("special conditions: missing or duplicate track IDs")
+    known_sources = set(source_ids)
+    for track in special["tracks"]:
+        if not isinstance(track, dict):
+            fail("special conditions: track entry must be an object")
+            continue
+        for field in ("title", "audience", "description"):
+            if not isinstance(track.get(field), str) or not track[field].strip():
+                fail(f"special conditions {track.get('id')}: missing {field}")
+        if not isinstance(track.get("topics"), list) or not track["topics"]:
+            fail(f"special conditions {track.get('id')}: topics must be a non-empty array")
+        refs = track.get("sources")
+        if not isinstance(refs, list) or not refs:
+            fail(f"special conditions {track.get('id')}: sources must be a non-empty array")
+            continue
+        for source_id in refs:
+            if source_id not in known_sources:
+                fail(f"special conditions {track.get('id')}: unknown international source ID {source_id}")
+
+
 ERRORS = []
 for language in LANGS:
     validate_scenarios(language)
     validate_tests(language)
 validate_test_localization()
 validate_offline_assets()
+validate_knowledge_catalogs()
 
 if ERRORS:
     print(f"Content validation failed: {len(ERRORS)} error(s)")
@@ -246,4 +350,4 @@ if ERRORS:
         print(f" - {error}")
     sys.exit(1)
 
-print("Content validation passed: 108 scenarios, 5 aligned tests and offline assets in RU, EN and ZH.")
+print("Content validation passed: scenarios, aligned tests, offline assets, glossary and knowledge-library cross-references in RU, EN and ZH.")
