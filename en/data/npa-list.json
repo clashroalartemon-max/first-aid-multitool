@@ -1,22 +1,46 @@
 {
- "items": [
-  {
-   "file": "data/npa-323.json",
-   "title": "Federal Law No. 323-FZ of 21.11.2011",
-   "short": "Article 31 \u00abFirst aid\u00bb",
-   "order": 1
-  },
-  {
-   "file": "data/npa-police.json",
-   "title": "Federal Law No. 3-FZ of 07.02.2011 \u00abOn the Police\u00bb",
-   "short": "Articles 12, 14, 19, 27",
-   "order": 2
-  },
-  {
-   "file": "data/npa-220n.json",
-   "title": "Order of the Russian Ministry of Health No. 220n of 03.05.2024",
-   "short": "Procedure, Appendices No. 1 and No. 2",
-   "order": 3
-  }
- ]
+  "items": [
+    {
+      "file": "data/npa-323.json",
+      "title": "Federal Law No. 323-FZ of 21.11.2011",
+      "short": "Article 31 «First aid»",
+      "order": 1
+    },
+    {
+      "file": "data/npa-police.json",
+      "title": "Federal Law No. 3-FZ of 07.02.2011 «On the Police»",
+      "short": "Articles 12, 14, 19, 27",
+      "order": 2
+    },
+    {
+      "file": "data/npa-220n.json",
+      "title": "Order of the Russian Ministry of Health No. 220n of 03.05.2024",
+      "short": "Procedure, Appendices No. 1 and No. 2",
+      "order": 3
+    },
+    {
+      "file": "data/npa-2464.json",
+      "title": "Government Resolution No. 2464",
+      "short": "Scope and key provisions",
+      "order": 4
+    },
+    {
+      "file": "data/npa-262n.json",
+      "title": "Ministry of Health Order No. 262n",
+      "short": "Scope and key provisions",
+      "order": 5
+    },
+    {
+      "file": "data/npa-261n.json",
+      "title": "Ministry of Health Order No. 261n",
+      "short": "Scope and key provisions",
+      "order": 6
+    },
+    {
+      "file": "data/npa-246n.json",
+      "title": "Ministry of Health Order No. 246n",
+      "short": "Scope and key provisions",
+      "order": 7
+    }
+  ]
 }
