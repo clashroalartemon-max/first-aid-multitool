@@ -89,6 +89,58 @@
       "status": "На официальной странице JTS указана редакция от 1 мая 2026 года.",
       "url": "https://jts.health.mil/index.cfm/cpgs/cpgs",
       "notes": "Не российский нормативный акт и не общий гражданский алгоритм первой помощи. Использовать только как отдельный профессиональный сравнительный источник."
+    },
+    {
+      "id": "IFRC-FA-2025",
+      "category": "civil",
+      "title": "IFRC International First Aid, Resuscitation and Education Guidelines 2025",
+      "organization": "International Federation of Red Cross and Red Crescent Societies (IFRC)",
+      "date": "2025",
+      "region": "Международный / национальные общества Красного Креста и Красного Полумесяца",
+      "audience": "Разработчики программ первой помощи, инструкторы и обучающиеся — с учётом национальной адаптации",
+      "scope": "Доказательная база и лучшие практики первой помощи, реанимации и обучения.",
+      "status": "Руководство 2025; на официальной странице размещён PDF-документ от 18.03.2026; фиксировать версию файла при цитировании.",
+      "url": "https://www.ifrc.org/document/ifrc-international-first-aid-resuscitation-and-education-guidelines-2025",
+      "notes": "Не заменяет национальные нормы и локальные протоколы; использовать для сравнительного и методического анализа."
+    },
+    {
+      "id": "ICRC-FIRST-AID-2025",
+      "category": "humanitarian",
+      "title": "First Aid in an Emergency",
+      "organization": "International Committee of the Red Cross (ICRC)",
+      "date": "2025-01-09",
+      "region": "Международный",
+      "audience": "Лица, оказывающие первую помощь, и гуманитарные организации; учитывать уровень подготовки",
+      "scope": "Практическое руководство по первоначальной помощи в чрезвычайных обстоятельствах, сохранению жизни, предотвращению дальнейшего вреда и облегчению страданий.",
+      "status": "Публикация ICRC от 9 января 2025 года.",
+      "url": "https://www.icrc.org/en/publication/first-aid-emergency",
+      "notes": "Проверять применимость отдельных рекомендаций к местному праву, подготовке и доступным ресурсам."
+    },
+    {
+      "id": "AHA-ARC-FA-2024",
+      "category": "civil",
+      "title": "2024 American Heart Association and American Red Cross Guidelines for First Aid",
+      "organization": "American Heart Association (AHA) / American Red Cross",
+      "date": "2024-12-10",
+      "region": "США",
+      "audience": "Инструкторы, обучающиеся, лица, оказывающие первую помощь, регуляторы и разработчики программ",
+      "scope": "Рекомендации по первой помощи при медицинских, травматических, экологических и токсикологических состояниях.",
+      "status": "Опубликовано в Circulation, 2024;150:e519–e579; DOI 10.1161/CIR.0000000000001281.",
+      "url": "https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines",
+      "notes": "Рекомендации разработаны AHA совместно с American Red Cross; не являются российским нормативным актом."
+    },
+    {
+      "id": "WHO-ICRC-BEC-2018",
+      "category": "civil",
+      "title": "Basic Emergency Care: approach to the acutely ill and injured",
+      "organization": "World Health Organization (WHO) / International Committee of the Red Cross (ICRC) / International Federation for Emergency Medicine",
+      "date": "2018-10-30",
+      "region": "Международный",
+      "audience": "Медицинские работники первого контакта в условиях ограниченных ресурсов",
+      "scope": "Учебный курс по систематической оценке и первичному ведению острых заболеваний и травм, включая ABCDE и SAMPLE.",
+      "status": "Открытый учебный курс WHO/ICRC; презентационные материалы обновлены в декабре 2025 года.",
+      "url": "https://www.who.int/publications/i/item/9789241513081",
+      "notes": "Целевая аудитория — медицинские работники первого контакта; не переносить клинические процедуры в пользовательские инструкции для населения."
     }
   ]
 }
