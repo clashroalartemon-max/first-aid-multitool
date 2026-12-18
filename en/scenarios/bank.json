@@ -921,11 +921,11 @@
               "source": "clause 4 of Order No. 220n"
             },
             {
-              "text": "Drive people away, call emergency services and an ambulance, cut off the power line",
+              "text": "Do not approach the wire or casualty. Keep people at a safe distance, call emergency services and the electricity network operator, and wait for specialists to confirm that the line is de-energised.",
               "next": "o2",
               "correct": true,
-              "comment": "Help begins with eliminating the source of danger: people are driven away, emergency services and an ambulance are called, and the line is de-energized. You cannot move one step closer to the blackout, otherwise the rescuer becomes the second victim.",
-              "source": "clause 4 of Order No. 220n"
+              "comment": "Treat every fallen wire as live, even if it is not sparking. Do not approach, touch, move or try to disconnect it yourself. Warn others, call emergency services and the utility; approach the casualty only after specialists confirm the line is safe.",
+              "source": "Electrical Safety Foundation International; utility electrical safety guidance"
             },
             {
               "text": "Drive people away, call services and pull the victim by his clothes without touching his skin",
@@ -1299,10 +1299,10 @@
               "source": "clause 4 of Order No. 220n"
             },
             {
-              "text": "Call an ambulance and the catching service, distract the dog and wait",
+              "text": "Call emergency services and animal control, stay behind a safe barrier or at a safe distance, and wait for professionals; do not approach the dog.",
               "next": "o2",
               "correct": true,
-              "comment": "This is the correct sequence: help begins after the threat is eliminated, and before that, calling services and maintaining a safe distance is all that can be done safely. The attack would have made the rescuer a second casualty.",
+              "comment": "Do not approach the casualty while an aggressive animal is nearby. Keep behind a barrier or at a safe distance, call emergency services and animal control, and approach only after the threat has been removed.",
               "source": "clause 4 of Order No. 220n"
             },
             {
@@ -3657,11 +3657,11 @@
               "source": "Appendix No. 2 to Order No. 220n (use of AEDs)"
             },
             {
-              "text": "Quickly wipe the chest, stick electrodes according to the device diagram and continue resuscitation",
+              "text": "Quickly dry the chest and attach AED pads as shown. If possible, continue compressions while the pads are applied; stop touching the person during rhythm analysis/shock and immediately resume CPR when prompted.",
               "next": "o2",
               "correct": true,
-              "comment": "Dry skin ensures reliable contact of the electrodes and correct operation of the device during drowning. The electrodes are placed according to the device diagram, without placing them on the sternum, and resuscitation is not interrupted.",
-              "source": "Appendix No. 2 to Order No. 220n (use of AEDs)"
+              "comment": "Remove water quickly so the pads adhere properly. Compressions may continue while a helper applies the pads; everyone must stand clear during rhythm analysis and shock. Resume compressions immediately when the device prompts you.",
+              "source": "AHA AED Fact Sheet; ERC/RCUK 2025 BLS/AED guidance"
             },
             {
               "text": "Refuse the AED: the device should not be used after drinking water",
@@ -4161,11 +4161,11 @@
               "source": "Appendix No. 2 to Order No. 220n (suffocation)"
             },
             {
-              "text": "Bend forward, hit between the shoulder blades five times, if ineffective, push under the sternum, alternating",
+              "text": "Lean the person forward and give up to 5 back blows; if ineffective, give up to 5 abdominal thrusts (fist between the navel and rib cage, pulling inward and upward). Alternate 5 back blows and 5 thrusts; have someone call emergency services. If the person becomes unresponsive, start CPR.",
               "next": "o2",
               "correct": true,
-              "comment": "There is no cough, no voice - the cough is ineffective, active help is needed. Blows to the back while bending forward alternate with pushes to the stomach or chest until the object comes out.",
-              "source": "Appendix No. 2 to Order No. 220n (suffocation)"
+              "comment": "For severe choking in an adult: give up to 5 back blows, then up to 5 abdominal thrusts. Place the fist between the navel and lower edge of the ribs and pull inward and upward. Alternate sets; if the person becomes unresponsive, start CPR. Never perform a blind finger sweep.",
+              "source": "ERC First Aid Guidelines 2025; IFRC First Aid Guidelines 2025"
             },
             {
               "text": "Immediately place on your back and begin chest compressions.",
