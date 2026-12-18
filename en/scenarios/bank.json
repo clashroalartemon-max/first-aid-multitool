@@ -5907,11 +5907,11 @@
               "source": "Appendix No. 2 to Order No. 220n (hypothermia)"
             },
             {
-              "text": "Take him into a warm room, take off his wet jacket, cover him and give him warm tea.",
+              "text": "Move the person to a sheltered place, carefully remove wet clothing (cut it off rather than pulling it off if hypothermia is significant), cover them with dry layers, and offer a warm sugary drink only if fully alert and swallowing normally.",
               "next": "o2",
               "correct": true,
-              "comment": "Gradual warming up and dry clothing stops heat loss. Warm drinks help to warm up from the inside if the person is conscious and able to swallow.",
-              "source": "Appendix No. 2 to Order No. 220n (hypothermia)"
+              "comment": "Prevent further heat loss, carefully remove wet clothing, cover the person and monitor breathing. A warm sugary drink is appropriate only if the person is fully responsive and can swallow safely; give nothing by mouth if confused or drowsy.",
+              "source": "IFRC First Aid Guidelines 2025"
             },
             {
               "text": "Place them near the fire to warm up, don’t take off your wet jacket yet",
@@ -6069,11 +6069,11 @@
               "source": "Appendix No. 2 to Order No. 220n (hypothermia)"
             },
             {
-              "text": "Move to a warm place, remove wet clothes, cover, call an ambulance and constantly check your breathing",
+              "text": "Call emergency services, handle the person gently and minimise movement, move them to shelter from the cold if necessary, cut off wet clothing, cover them and continuously monitor breathing.",
               "next": "o2",
               "correct": true,
-              "comment": "In case of severe hypothermia, careful warming and breathing control are needed: movements can provoke arrhythmia. The wet material is removed, the body is covered, and the brigade is called immediately.",
-              "source": "Appendix No. 2 to Order No. 220n (hypothermia)"
+              "comment": "In severe hypothermia, handle the person gently and minimise movement because it may trigger dangerous arrhythmias. Cut off wet clothing rather than pulling it off, insulate and cover the person, and call emergency services.",
+              "source": "IFRC First Aid Guidelines 2025"
             },
             {
               "text": "Rub your limbs vigorously and force them to move to warm them up.",
