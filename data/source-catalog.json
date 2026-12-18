@@ -52,7 +52,7 @@
       "title": "Приказ Минздрава России от 03.05.2024 № 220н «Об утверждении Порядка оказания первой помощи»",
       "class": "ru-law",
       "publisher": "Министерство здравоохранения Российской Федерации",
-      "url": "https://publication.pravo.gov.ru/document/0001202405310019",
+      "url": "https://publication.pravo.gov.ru/document/0001202405310015",
       "scope": "Общий порядок оказания первой помощи, перечень состояний и мероприятий.",
       "audience": [
         "сотрудники полиции",
@@ -60,9 +60,14 @@
         "преподаватели",
         "методисты"
       ],
-      "reviewStatus": "verify-current-and-amendments",
+      "reviewStatus": "official-publication-id-corrected; entry-into-force-and-scope-checked; full-clause-amendment-monitoring-required",
       "lastChecked": "2026-12-18",
-      "notes": "Не подменять этим порядком специальные правила, прямо установленные федеральным законодательством для отдельных категорий и условий."
+      "notes": "Официальная публикация: 31.05.2024, № 0001202405310015 (идентификатор исправлен; прежний URL с окончанием 0019 был ошибочным). Зарегистрирован в Минюсте № 78363; действует с 01.09.2024. Порядок содержит 10 общих пунктов, 9 состояний в приложении № 1 и 9 мероприятий в приложении № 2. Сверка не заменяет проверку каждого медицинского действия и мониторинг последующих нормативных изменений.",
+      "officialPublicationUrl": "https://publication.pravo.gov.ru/document/0001202405310015",
+      "consolidatedTextUrl": "https://www.consultant.ru/document/cons_doc_LAW_477698/",
+      "registrationNumber": "78363",
+      "registrationDate": "2024-05-31",
+      "currentEditionDate": "2024-05-03"
     },
     {
       "id": "RU-FZ-3-POLICE",
