@@ -5053,7 +5053,7 @@
         },
         "o2": {
           "media": "scenarios/media/s068-o2.svg",
-          "caption": "伤口被封住",
+          "caption": "已呼叫急救并监测呼吸",
           "end": true,
           "verdict": true,
           "statuses": {
