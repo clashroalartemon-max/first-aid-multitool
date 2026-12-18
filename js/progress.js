@@ -322,6 +322,7 @@
   function reset() {
     state = blank();
     save();
+    document.dispatchEvent(new CustomEvent("pp:progress-reset", { detail: snapshot() }));
     document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() }));
   }
 

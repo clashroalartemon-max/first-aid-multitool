@@ -8,7 +8,7 @@ const outputDir = process.env.QUALITY_ARTIFACT_DIR || "artifacts/quality";
 const routes = [
   "index.html", "about.html", "alg.html", "faq.html", "feedback.html",
   "glossary.html", "guide.html", "learner.html", "method.html", "npa.html",
-  "progress.html", "scenarios.html", "search.html", "teachers.html", "tests.html", "tools.html"
+  "progress.html", "reference.html", "scenarios.html", "search.html", "teachers.html", "tests.html", "tools.html"
 ];
 fs.mkdirSync(outputDir, { recursive: true });
 

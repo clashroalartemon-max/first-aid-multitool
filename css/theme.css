@@ -679,3 +679,216 @@ main a:not(.btn):not(.quick-tile){
   text-underline-offset:.18em;
   text-decoration-thickness:1px;
 }
+
+
+/* ==========================================================================
+   Stage 5 — unified mobile-first design layer
+   Tokens are aliases over the existing theme system: user-selected palettes
+   and dark mode remain authoritative. No component markup or learning logic
+   is changed by this stylesheet.
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  --pp-space-1: .25rem;
+  --pp-space-2: .5rem;
+  --pp-space-3: .75rem;
+  --pp-space-4: 1rem;
+  --pp-space-5: 1.25rem;
+  --pp-space-6: 1.5rem;
+  --pp-space-8: 2rem;
+  --pp-content-max: 76rem;
+  --pp-reading-max: 72ch;
+  --pp-control-min: 2.75rem;
+  --pp-control-radius: .75rem;
+  --pp-focus-ring: 0 0 0 3px rgba(var(--v2-accent-fill-rgb, 63,92,230), .28);
+  --pp-card-radius: clamp(14px, 1.5vw, 22px);
+  --pp-page-gutter: clamp(14px, 3vw, 30px);
+  --pp-motion-fast: 140ms;
+  --pp-motion-base: 200ms;
+}
+html[data-theme="dark"] { color-scheme: dark; }
+html { scroll-padding-top: 5.5rem; }
+body { text-rendering: optimizeLegibility; }
+main { min-width: 0; }
+main .container { width: min(100% - 2 * var(--pp-page-gutter), var(--pp-content-max)); }
+main p, main li { overflow-wrap: anywhere; }
+main :where(h1,h2,h3,h4) { text-wrap: pretty; }
+main :where(.card,.quick-tile,.test-card,.scn-card,.tool-card,.article-page,.stage,.player) {
+  border-radius: var(--pp-card-radius);
+}
+main :where(.card-body,.quick-tile,.test-card .body) { min-width: 0; }
+main :where(button,input,select,textarea,[role="button"]) { font: inherit; }
+main :where(button,.btn,.nav-toggle,.search-jump button,.tabbar a,.tabbar button) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+main :where(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {
+  max-width: 100%;
+  min-height: var(--pp-control-min);
+  border-radius: var(--pp-control-radius);
+}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible {
+  outline: 2px solid var(--v2-accent-fill, #3f5ce6);
+  outline-offset: 3px;
+  box-shadow: var(--pp-focus-ring);
+}
+:where(button,a,.btn,.choice-btn,.nav-toggle,.tabbar a,.tabbar button) { min-height: var(--pp-control-min); }
+.skip-link:focus { z-index: 10000; }
+.topbar { padding-top: env(safe-area-inset-top); }
+.site-footer { padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+
+/* Responsive navigation: preserve the existing toggle contract and avoid
+   overlay clipping on short landscape screens. */
+@media (max-width: 1020px) {
+  .topbar { z-index: 120; }
+  .topbar-inner { min-height: 58px; gap: 10px; }
+  .brand { min-width: 0; }
+  .brand-text { min-width: 0; }
+  .brand-title,.brand-sub { overflow-wrap: anywhere; }
+  .nav-toggle { min-width: 48px; min-height: 48px; flex: 0 0 auto; }
+  .nav {
+    max-height: min(72dvh, 620px);
+    padding: 10px;
+    border: 1px solid var(--v2-line-2, rgba(15,28,52,.14));
+    border-radius: 0 0 18px 18px;
+  }
+  .nav a,.nav button { min-height: 46px; display: flex; align-items: center; }
+  .nav a { padding: 10px 12px; }
+  .nav-backdrop { z-index: 110; }
+  body.nav-open .topbar { z-index: 120; }
+}
+@media (max-width: 760px) {
+  main .container { width: 100%; }
+  .hero { gap: 22px; }
+  .hero h1 { font-size: clamp(2rem, 8vw, 3rem); line-height: 1.08; }
+  .hero-lead { font-size: 1rem; }
+  .hero-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+  .hero-stats > * { min-width: 0; }
+  .btn-row { display: grid; grid-template-columns: 1fr; }
+  .btn-row .btn { width: 100%; justify-content: center; }
+  .grid,.grid-2,.grid-3 { grid-template-columns: minmax(0,1fr) !important; }
+  .quick-tile { align-items: flex-start; }
+  .scn-states { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .player { min-width: 0; }
+  .player .stage { min-height: 0; }
+  .choices { display: grid; grid-template-columns: minmax(0,1fr); }
+  .choice-btn { width: 100%; text-align: left; }
+  .adaptive-table,.pp-table-wrap table,.table-wrap table { min-width: 38rem; }
+  .pp-table-wrap,.table-wrap { max-width: 100%; overflow-x: auto; }
+  .footer-cols { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 420px) {
+  :root { --pp-page-gutter: 12px; }
+  body { font-size: 15.5px; }
+  .brand-sub { font-size: 11px; }
+  .hero-stats { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .hero-stats dt { font-size: clamp(1.35rem, 7vw, 1.8rem); }
+  .card-body { padding: 15px; }
+  .article-page { padding: 16px 13px !important; }
+  .scn-state { padding: 9px; }
+  .tabbar { padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); }
+}
+@media (max-height: 520px) and (max-width: 1020px) {
+  .nav { max-height: 58dvh; }
+  .hero-visual { display: none; }
+}
+@media (hover: hover) and (pointer: fine) {
+  main :where(.card,.quick-tile,.test-card,.scn-card,.tool-card) {
+    transition: box-shadow var(--pp-motion-base) ease, border-color var(--pp-motion-base) ease, transform var(--pp-motion-base) ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *,*::before,*::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  :where(a,button,input,select,textarea,[tabindex]):focus-visible { outline: 2px solid Highlight; }
+  .btn,.choice-btn,.nav-toggle { border: 1px solid ButtonText; }
+}
+
+
+/* Shared component rhythm and responsive hierarchy. */
+.topbar {
+  border-bottom: 1px solid var(--v2-line, rgba(15,28,52,.08));
+  box-shadow: 0 5px 22px -20px rgba(8,20,40,.55);
+}
+.topbar-inner { width: min(100% - 2 * var(--pp-page-gutter), var(--pp-content-max)); }
+.nav a,.nav button {
+  border-radius: 10px;
+  transition: background-color var(--pp-motion-fast) ease, color var(--pp-motion-fast) ease;
+}
+.nav a:focus-visible,.nav button:focus-visible { outline-offset: 2px; }
+.section-title {
+  margin-block: clamp(26px, 4vw, 42px) 16px;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+main :where(.card,.test-card,.tool-card,.article-page,.player,.stage) {
+  border: 1px solid var(--v2-line, rgba(15,28,52,.08));
+  background-color: var(--v2-panel, #fff);
+}
+main :where(.card,.test-card,.tool-card,.quick-tile) { min-width: 0; }
+main :where(.notice,.verdict,.cap-note,.key-points) { border-radius: var(--pp-card-radius); }
+main :where(.btn,.choice-btn,.nav-toggle,.method-toggle) {
+  border-radius: var(--pp-control-radius);
+  font-weight: 650;
+}
+main :where(.btn,.choice-btn):focus-visible { outline-offset: 3px; }
+main :where(.btn,.choice-btn):disabled { cursor: not-allowed; opacity: .62; }
+main :where(.btn,.choice-btn):active { transform: translateY(1px); }
+main :where(label,legend) { line-height: 1.4; }
+main :where(input,select,textarea) { min-width: 0; }
+main :where(pre,code) { overflow-wrap: anywhere; }
+main :where(img,video,svg) { max-width: 100%; }
+main img { height: auto; }
+main :where(.table-wrap,.pp-table-wrap) { max-width: 100%; overflow-x: auto; }
+main table { border-collapse: separate; border-spacing: 0; }
+main th { text-align: left; }
+main :where(.quick-tile,.scn-card,.test-card) { height: 100%; }
+@media (min-width: 761px) and (max-width: 1020px) {
+  .grid-3 { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .hero { grid-template-columns: minmax(0,1.1fr) minmax(260px,.9fr); gap: 22px; }
+  .hero-visual { min-width: 0; }
+  .topbar-inner { flex-wrap: wrap; }
+}
+@media (min-width: 1021px) {
+  .nav a:hover,.nav button:hover { background: var(--v2-grad-soft); color: var(--v2-ink); }
+  main :where(.card,.quick-tile,.test-card,.scn-card,.tool-card):hover { border-color: var(--v2-line-2); }
+}
+@media (max-width: 760px) {
+  .topbar-inner { width: 100%; padding-inline: var(--pp-page-gutter); }
+  .section-title { margin-top: 28px; }
+  main :where(.notice,.verdict,.cap-note) { padding: 14px; }
+  main :where(.grid,.grid-2,.grid-3) { gap: 12px; }
+  main :where(.table-wrap,.pp-table-wrap) { border-radius: 12px; }
+}
+
+/* Stage 5 final note: all shared component rules inherit active theme tokens. */
+
+/* Keep controls still when the timer starts or the pointer crosses the card. */
+main .tool-card, main .tool-card:hover, main .tool-card .btn { transform: none !important; }
+#tq-panel .tq-note { min-height: 3em; }
+#reference-version { min-height: 14rem; }
+#reference-review > .pp-card:only-child { min-height: 18rem; }
+.pp-table-wrap:focus-visible { outline: 3px solid var(--v2-accent); outline-offset: 3px; }
+html[data-theme="dark"] select.pp-lang, html[data-theme="dark"] .topbar select {
+  color: var(--v2-ink) !important; background-color: var(--v2-panel) !important;
+}
+html[data-theme="dark"] .learning-hub-card .learning-hub-action,
+html[data-theme="dark"] #reference-review a, html[data-theme="dark"] #reference-catalog a,
+html[data-theme="dark"] #reference-version a {
+  color: var(--v2-accent) !important;
+}
+html[data-theme="dark"] .scn-tags :is(.lvl,.scn-chain) {
+  background: var(--v2-panel-2) !important; color: var(--v2-ink) !important;
+}
+/* The tinted hero panel reduces contrast for small accent text in light mode. */
+html:not([data-theme="dark"]) .hero .eyebrow {
+  color: var(--v2-ink) !important;
+  color: color-mix(in srgb, var(--v2-accent) 78%, #000) !important;
+}

@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="css/mobile.css?v=9.23">
   <link rel="stylesheet" href="css/theme.css?v=9.24">
   <link rel="stylesheet" href="css/classroom.css?v=1.7">
-<link rel="stylesheet" href="css/teacher-page.css?v=1.4">
+<link rel="stylesheet" href="css/teacher-page.css?v=1.5">
 <link rel="stylesheet" href="css/learning-hub.css?v=1.0">
 <link rel="canonical" href="https://clashroalartemon-max.github.io/first-aid-multitool/teachers.html">
 <meta property="og:type" content="website">
@@ -111,6 +111,37 @@
       </div>
       <p id="tl-status" class="pp-hint" role="status" aria-live="polite">Загрузка тематических материалов…</p>
       <div id="tl-plan" class="tp-builder-plan" aria-live="polite"><div class="tp-builder-empty">Выберите тему и нажмите «Собрать план».</div></div>
+    </section>
+
+    <section class="pp-section qb-manager" id="tp-question-bank" aria-labelledby="qb-heading-title">
+      <div class="qb-heading">
+        <span class="pp-kicker">Инструмент преподавателя</span>
+        <h2 id="qb-heading-title">Банк вопросов и учебные подборки</h2>
+        <p class="pp-lead">Ищите вопросы по темам и сложности, просматривайте обоснования и собирайте подборки для занятия. Исходные формулировки и ключи доступны только для чтения: их изменение требует отдельной медицинской и методической проверки.</p>
+      </div>
+      <div class="pp-card qb-controls">
+        <div class="pp-grid pp-grid-3">
+          <div class="pp-field"><label for="qb-search">Поиск по вопросам</label><input id="qb-search" type="search" placeholder="Текст, вариант ответа или источник"></div>
+          <div class="pp-field"><label for="qb-test">Тематический тест</label><select id="qb-test"><option value="">Загрузка тестов…</option></select></div>
+          <div class="pp-field"><label for="qb-level">Сложность</label><select id="qb-level"><option value="">Все уровни</option><option value="1">Базовый</option><option value="2">Средний</option><option value="3">Продвинутый</option></select></div>
+        </div>
+        <div class="pp-grid pp-grid-2 qb-pack-actions">
+          <div class="pp-field"><label for="qb-title">Название подборки</label><input id="qb-title" type="text" maxlength="80" placeholder="Например, контроль по кровотечениям"></div>
+          <div class="qb-selection-actions">
+            <p id="qb-selected-count" aria-live="polite">Выбрано вопросов: 0</p>
+            <button class="btn" type="button" id="qb-save" disabled>Сохранить подборку</button>
+            <button class="btn ghost" type="button" id="qb-export" disabled>Экспортировать JSON</button>
+          </div>
+        </div>
+        <p id="qb-status" class="pp-hint" role="status" aria-live="polite">Загрузка банка вопросов…</p>
+      </div>
+      <div id="qb-list" class="qb-list" aria-live="polite"><p class="qb-empty">Загрузка вопросов…</p></div>
+      <div class="pp-card qb-saved">
+        <h3>Сохранённые подборки на этом устройстве</h3>
+        <p class="pp-hint">Подборки хранятся локально в браузере. Экспортируйте JSON для резервной копии или переноса.</p>
+        <div class="qb-actions"><button class="btn ghost" type="button" id="qb-import">Импортировать JSON-подборку</button><input id="qb-import-file" type="file" accept="application/json,.json" hidden></div>
+        <div id="qb-saved" class="qb-saved-list"><p class="qb-empty">Подборок пока нет.</p></div>
+      </div>
     </section>
 
     <section class="pp-section ib-builder" id="tp-incident-builder">
@@ -424,6 +455,7 @@
 <script src="js/progress.js?v=9.91"></script>
 <script src="js/pwa.js?v=9.23"></script>
 <script src="js/lesson-builder.js?v=1.0"></script>
+<script src="js/question-bank.js?v=1.0"></script>
 <script src="js/incident-builder.js?v=1.2"></script>
 <script src="js/teachers.js?v=9.25"></script>
 <script src="js/classroom-core.js?v=1.8"></script>

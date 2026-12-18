@@ -9,7 +9,11 @@ on:
       - "tests/**"
       - "en/tests/**"
       - "zh/tests/**"
+      - "tests/test-design-system.js"
       - "tools/validate_content.py"
+      - "tools/contest_audit.py"
+      - "tools/pilot_summary.py"
+      - "tools/review_queue.py"
       - "tools/validate_scenario_parity.py"
       - "tools/validate_medical_review.py"
       - "data/medical-review.json"
@@ -33,6 +37,9 @@ on:
       - "en/tests/**"
       - "zh/tests/**"
       - "tools/validate_content.py"
+      - "tools/contest_audit.py"
+      - "tools/pilot_summary.py"
+      - "tools/review_queue.py"
       - "js/**"
       - "tools/validate_site.py"
       - "manifest.webmanifest"
@@ -57,6 +64,10 @@ jobs:
           python-version: "3.x"
       - name: Validate scenarios and quizzes
         run: python tools/validate_content.py
+      - name: Audit contest graph and cross-language references
+        run: python tools/contest_audit.py
+      - name: Test pilot summary calculations
+        run: python -B tests/pilot_summary_test.py
       - name: Validate RU/EN/ZH scenario decision parity
         run: python tools/validate_scenario_parity.py
       - name: Validate medical review register and legal-content regressions
@@ -69,6 +80,10 @@ jobs:
         run: find js -type f -name "*.js" -print0 | xargs -0 -n1 node --check
       - name: Test common browser utilities
         run: node tests/test-common.js
+      - name: Test versioned reference content release
+        run: node tests/test-reference-version.js
+      - name: Test security boundaries and unsafe input handling
+        run: node tests/test-security-boundaries.js
       - name: Test local classroom register
         run: node tests/test-classroom.js
       - name: Test teacher analytics and spaced repetition
@@ -83,6 +98,8 @@ jobs:
         run: node tests/test-localization.js
       - name: Test teacher page regressions
         run: node tests/test-teacher-page.js
+      - name: Test teacher question bank and safe assignment packs
+        run: node tests/test-question-bank.js
       - name: Test lesson builder
         run: node tests/test-lesson-builder.js
       - name: Test teacher incident builder
@@ -91,9 +108,17 @@ jobs:
         run: node tests/test-scenario-missions.js
       - name: Test progress persistence and event validation
         run: node tests/test-progress.js
+      - name: Test adaptive learning and personalized feedback
+        run: node tests/test-adaptive-learning.js
+      - name: Test unified responsive design system
+        run: node tests/test-design-system.js
+      - name: Test responsive accessibility contracts
+        run: node tests/test-accessibility-contract.js
       - name: Test tourniquet timer persistence and recovery
         run: node tests/test-tourniquet-timer.js
       - name: Test metronome cadence and background recovery
         run: node tests/test-metronome.js
+      - name: Test contest demonstration and release gate
+        run: node tests/test-contest-release.js
       - name: Validate site links, assets, JSON and PWA manifest
         run: python tools/validate_site.py

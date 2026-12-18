@@ -8,6 +8,7 @@
   /* Русский -> английский. Интерфейс целиком; правовые и учебные тексты
      остаются на русском (это юридический корпус). */
   var DICT = {
+    "Справочник": "Reference",
     "для сотрудников полиции": "for police officers",
     "Пять тестов с разбором: обязанности сотрудника, алгоритм, сердечно-легочная реанимация и АНД, кровотечения и травмы, практические решения. По умолчанию не сохраняется; включить сохранение баллов можно в «Моём прогрессе».": "Five tests with explanations: officer duties, the algorithm, CPR and AED, bleeding and injuries, practical decisions. Not stored by default; you can turn on saving points in My progress.",
     "Печать статьи": "Print article",
@@ -1955,7 +1956,7 @@
         scriptStatus: null,
         error: null
       };
-      zhDictionaryLoad = fetch("js/i18n-zh.json?v=9.72", {
+      zhDictionaryLoad = fetch("js/i18n-zh.json?v=9.73", {
         cache: "no-cache",
         credentials: "same-origin"
       }).then(function (response) {
@@ -1980,6 +1981,7 @@
           el.onload = function () {
             var dictionary = window.PP_I18N_ZH;
             if (dictionary && typeof dictionary === "object" && Object.keys(dictionary).length > 0) {
+              dictionary["Справочник"] = dictionary["Справочник"] || "急救手册";
               AUTO_ZH = dictionary;
               window.__ppZhLoadDiagnostics.source = "script-fallback";
             } else {
@@ -2018,7 +2020,7 @@
       return;
     }
     var el = document.createElement("script");
-    el.src = "js/i18n.js" + (location.protocol === "file:" ? "" : "?v=9.25");
+    el.src = "js/i18n.js" + (location.protocol === "file:" ? "" : "?v=9.26");
     el.setAttribute("data-i18n-en", "1");
     el.onload = function () { AUTO = window.PP_I18N || {}; done(); };
     el.onerror = done;

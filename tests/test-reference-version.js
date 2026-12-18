@@ -1,0 +1,29 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const release = JSON.parse(fs.readFileSync("data/reference-release.json", "utf8"));
+const review = JSON.parse(fs.readFileSync("data/medical-review.json", "utf8"));
+const html = fs.readFileSync("reference.html", "utf8");
+const js = fs.readFileSync("js/reference.js", "utf8");
+const sw = fs.readFileSync("sw.js", "utf8");
+assert.match(release.content_release, /^20\d{2}\.\d{2}\.\d+$/);
+assert.equal(release.medical_review_register, "data/medical-review.json");
+assert.equal(release.medical_review_checked_on, review.checked_on);
+assert.equal(release.review_status, "expert_review_required");
+assert.ok(Array.isArray(release.changelog) && release.changelog.length > 0);
+assert.ok(release.sources.some(source => source.id === "RU-220N"));
+assert.equal(release.changelog[0].release, release.content_release);
+assert.equal(release.changelog[0].date, release.published_on);
+for (const prefix of ["", "en/", "zh/"]) {
+  const register = JSON.parse(fs.readFileSync(prefix + release.medical_review_register, "utf8"));
+  assert.equal(register.checked_on, release.medical_review_checked_on);
+  for (const source of release.sources.filter(s => s.id.startsWith("RU-"))) {
+    assert.equal(register.sources.find(s => s.id === source.id)?.url, source.url);
+  }
+}
+assert.match(html, /id="reference-version"/);
+assert.match(js, /function renderVersion\(release\)/);
+assert.match(js, /Версия справочника недоступна/);
+assert.match(js, /data\/reference-release\.json/);
+assert.match(sw, /"\.\/data\/reference-release\.json"/);
+console.log("Reference versioning tests passed.");

@@ -200,7 +200,7 @@
 
   function startMission(size) {
     var pool = state.items.filter(matches).slice();
-    if (!pool.length) pool = state.items.slice();
+    if (!pool.length) return;
     for (var i = pool.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1));
       var swap = pool[i]; pool[i] = pool[j]; pool[j] = swap;
@@ -214,7 +214,7 @@
 
   function startIncident(size) {
     var pool = shuffle(state.items.filter(matches));
-    if (!pool.length) pool = shuffle(state.items);
+    if (!pool.length) return;
     var count = Math.min(size, pool.length);
     if (!count) return;
     state.mission = { ids: pool.slice(0, count).map(function (item) { return item.id; }), index: 0, results: [], startedAt: Date.now(), size: count, recordedFor: null, mode: state.missionMode, incident: true, teamRoles: {}, resources: {}, eventLog: [] };
@@ -423,7 +423,7 @@
     var elapsed = Math.max(0, Math.round((Date.now() - mission.startedAt) / 1000));
     var rows = mission.results.map(function (r, i) {
       var score = r.total ? Math.round(r.correct / r.total * 100) : 0;
-      var review = mission.mode === "exam" ? '<details class="mission-review"><summary>' + missionText("Разбор ответов", "Review answers", "答案复盘") + '</summary><ol>' + (r.decisions || []).map(function (d) { return '<li><strong class="' + (d.correct ? "ok" : "fail") + '">' + PP.escapeHtml(d.text) + '</strong><p>' + PP.escapeHtml(d.comment || "") + '</p>' + (d.source ? '<small>' + missionText("Источник: ", "Source: ", "来源：") + PP.escapeHtml(d.source) + '</small>' : "") + '</li>'; }).join("") + '</ol></details>' : "";
+      var review = mission.mode === "exam" ? '<details class="mission-review"><summary>' + missionText("Разбор ответов", "Review answers", "答案复盘") + '</summary><ol>' + (r.decisions || []).map(function (d) { return '<li><strong class="' + (d.correct ? "ok" : "fail") + '">' + PP.escapeHtml(d.text) + '</strong><p>' + PP.escapeHtml(d.comment || "") + '</p><small>' + missionText("Время на решение: ", "Decision time: ", "决策用时：") + fmtTime(Math.max(0, Number(d.elapsedSeconds) || 0)) + '</small>' + (d.source ? '<p><small>' + missionText("Источник: ", "Source: ", "来源：") + PP.escapeHtml(d.source) + '</small></p>' : "") + '</li>'; }).join("") + '</ol></details>' : "";
       return '<li class="mission-result-item"><div class="mission-result-row"><span class="mission-result-number">' + (i + 1) + '</span><span class="mission-result-title">' + PP.escapeHtml(r.title) + '</span><strong>' + score + '%</strong><span class="mission-result-detail">' + r.correct + '/' + r.total + '</span></div>' + review + '</li>';
     }).join("");
     titleEl.textContent = (mission.custom || mission.assigned) ? (mission.customTitle + " — " + missionText("итоги", "results", "结果")) : missionText("Итоги учебной миссии", "Training mission results", "训练任务结果");
@@ -554,6 +554,10 @@
         }, 140);
       });
     }
+    // Never silently ignore the learner's active filters when launching a task.
+    listEl.querySelectorAll('[data-mission], [data-incident], [data-random]').forEach(function (button) {
+      button.disabled = !all.length;
+    });
     listEl.hidden = false;
   }
 
@@ -917,7 +921,7 @@
       if (!state.reported) {
         state.reported = true;
         if (state.mission && !state.mission.results.some(function (r) { return r.id === state.currentId; })) {
-          state.mission.results.push({ id: state.currentId, title: scn.title, level: levelCode(scn.level), chain: isChain(), timed: !!state.timed, correct: correctChoices, total: totalChoices, elapsedSeconds: Math.max(0, Math.round((Date.now() - state.openTime) / 1000)), completedAt: Date.now(), decisions: state.path.map(function (p) { return { text: p.text, correct: !!p.correct, comment: p.comment || "", source: p.source || "" }; }) });
+          state.mission.results.push({ id: state.currentId, title: scn.title, level: levelCode(scn.level), chain: isChain(), timed: !!state.timed, correct: correctChoices, total: totalChoices, elapsedSeconds: Math.max(0, Math.round((Date.now() - state.openTime) / 1000)), completedAt: Date.now(), decisions: state.path.map(function (p) { return { sceneId: p.sceneId, text: p.text, correct: !!p.correct, comment: p.comment || "", source: p.source || "", elapsedSeconds: Math.max(0, Number(p.elapsedSeconds) || 0) }; }) });
           state.mission.recordedFor = state.currentId;
         }
         document.dispatchEvent(new CustomEvent("pp:scenario-complete", {
@@ -928,7 +932,13 @@
             chain: isChain(),
             correct: correctChoices,
             total: totalChoices,
-            timed: state.timed
+            timed: state.timed,
+            topic: scn.topic,
+            elapsedSeconds: Math.max(0, Math.round((Date.now() - state.openTime) / 1000)),
+            completedAt: Date.now(),
+            decisions: state.path.map(function (p) {
+              return { sceneId: p.sceneId, correct: !!p.correct, elapsedSeconds: Math.max(0, Number(p.elapsedSeconds) || 0) };
+            })
           }
         }));
       }
@@ -1022,12 +1032,16 @@
     var scene = state.scenario.scenes[state.sceneId];
     var ch = (scene.choices || [])[i];
     if (!ch) return;
+    var decisionAt = Date.now();
+    var previousDecisionAt = state.path.length ? state.path[state.path.length - 1].at : state.openTime;
     state.path.push({
       sceneId: state.sceneId,
       text: ch.text,
       correct: !!ch.correct,
       comment: ch.comment,
-      source: ch.source
+      source: ch.source,
+      at: decisionAt,
+      elapsedSeconds: Math.max(0, Math.round((decisionAt - previousDecisionAt) / 1000))
     });
     state.sceneId = ch.next;
     var next = state.scenario.scenes[ch.next];
@@ -1144,7 +1158,7 @@
     if (rnd) {
       if (!state.items.length) return;
       var pool = state.items.filter(matches);
-      if (!pool.length) pool = state.items;
+      if (!pool.length) return;
       var pick = pool[Math.floor(Math.random() * pool.length)];
       openScenario(pick.id);
       return;
@@ -1201,6 +1215,8 @@
       });
       var preset = PP.query("topic");
       if (preset && state.topics[preset]) state.topic = preset;
+      var presetLevel = PP.query("level");
+      if (/^[1-3]$/.test(presetLevel)) state.level = presetLevel;
       var learnerRequested = PP.query("learnerAssignment");
       if (learnerRequested) {
         var assignmentRaw = "";

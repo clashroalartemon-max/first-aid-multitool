@@ -24,6 +24,7 @@ const pageTimings = [];
     window.print = function () { window.__printCalls += 1; };
   });
   const page = await context.newPage();
+  const capture = require("./demo-screen.cjs")(page);
   page.on("pageerror", error => errors.push("pageerror at " + page.url() + ": " + (error.stack || error.message)));
   page.on("console", message => {
     if (message.type() === "error") errors.push("console: " + message.text());
@@ -123,6 +124,7 @@ const pageTimings = [];
     }
     await page.locator('#pc-roster th[scope="row"]').filter({ hasText: "DEMO-01" }).waitFor({ state: "visible", timeout: 10000 });
     assert.match(await page.locator("#pc-roster").innerText(), /DEMO-04/);
+    await capture("journal", "#pc-roster");
     await page.locator("#pc-analytics-content").waitFor();
     assert.ok((await page.locator("#pc-analytics-content").innerText()).length > 20, "аналитика должна заполниться");
 
@@ -299,6 +301,15 @@ const pageTimings = [];
     await page.screenshot({ path: path.join(output, "learner-mobile.png"), fullPage: true });
 
     await visit("index.html", 390, 844);
+    const mobileMenu = page.locator(".nav-toggle");
+    const menuBox = await mobileMenu.boundingBox();
+    assert.ok(menuBox && menuBox.width >= 44 && menuBox.height >= 44, "mobile navigation toggle must meet the 44px touch target");
+    await mobileMenu.click();
+    assert.equal(await mobileMenu.getAttribute("aria-expanded"), "true", "mobile navigation must expose its expanded state");
+    await page.locator("#main-nav.open").waitFor();
+    assert.equal(await page.locator(".nav-backdrop.show").count(), 1, "mobile navigation must expose its dismissible backdrop");
+    await page.keyboard.press("Escape");
+    assert.equal(await mobileMenu.getAttribute("aria-expanded"), "false", "Escape must close mobile navigation");
     await page.screenshot({ path: path.join(output, "home-mobile.png"), fullPage: true });
 
 
@@ -306,13 +317,36 @@ const pageTimings = [];
     const remainingPages = [
       "about.html", "alg.html", "faq.html", "feedback.html",
       "glossary.html", "guide.html", "method.html", "npa.html",
-      "progress.html", "scenarios.html", "search.html", "tests.html", "tools.html"
+      "progress.html", "reference.html", "scenarios.html", "search.html", "tests.html", "tools.html"
     ];
     for (const route of remainingPages) {
       await visit(route, 1365, 900);
       await visit(route, 390, 844);
+      if (route === "progress.html") {
+        assert.equal(await page.locator("#pp-adaptive-root").count(), 1, "adaptive learning section must exist on mobile");
+        const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+        assert.equal(mobileOverflow, false, "progress page must not overflow horizontally on mobile");
+      }
     }
 
+
+    // Verify adaptive-learning persistence and teacher report export through the real page.
+    await visit("progress.html", 1365, 900);
+    await page.evaluate(() => localStorage.setItem("pp-progress-consent", "1"));
+    await page.reload({ waitUntil: "networkidle" });
+    await page.evaluate(() => document.dispatchEvent(new CustomEvent("pp:scenario-complete", { detail: {
+      id: "s031", title: "Browser smoke scenario", topic: "bleed", level: 1,
+      correct: 1, total: 1, elapsedSeconds: 12, completedAt: Date.now(), decisions: []
+    }})));
+    await page.locator("[data-adaptive-action=\"json\"]").waitFor();
+    const adaptiveReportDownloadPromise = page.waitForEvent("download");
+    await page.locator("[data-adaptive-action=\"json\"]").click();
+    const adaptiveReportDownload = await adaptiveReportDownloadPromise;
+    assert.equal(adaptiveReportDownload.suggestedFilename(), "first-aid-learning-report.json", "teacher report export must download a JSON file");
+    const adaptiveReport = JSON.parse(fs.readFileSync(await adaptiveReportDownload.path(), "utf8"));
+    assert.equal(adaptiveReport.summary.find(row => row.topic === "bleed").score, 100);
+    assert.ok(adaptiveReport.attempts.some(row => row.id === "s031"));
+    await page.evaluate(() => localStorage.clear());
 
     // Exercise core interactive learning flows, not only page navigation.
     await visit("alg.html", 1365, 900);
@@ -339,18 +373,35 @@ const pageTimings = [];
 
     await visit("tests.html", 1365, 900);
     await page.locator('#test-list [data-test]').first().waitFor();
+    const quizSourceBefore = await page.evaluate(async () => JSON.stringify(await PP.loadJson("tests/test-01-obiazannosti.json")));
     await page.locator('#test-list [data-test]').first().click();
     await page.locator("#q-next").waitFor();
+    assert.equal(await page.evaluate(async () => JSON.stringify(await PP.loadJson("tests/test-01-obiazannosti.json"))), quizSourceBefore, "starting a quiz must not mutate cached source data");
     assert.ok((await page.locator(".q-text").innerText()).length > 10, "тест должен загружать первый вопрос");
     await page.locator(".q-opt input").first().check();
+    await capture("test", ".q-opts");
     await page.locator("#q-next").click();
     await page.waitForFunction(() => {
       const count = document.querySelector(".q-count");
       return count && /2\s/.test(count.textContent);
     });
     assert.ok((await page.locator(".q-text").innerText()).length > 10, "тест должен переходить к следующему вопрос");
+    const questionCount = JSON.parse(quizSourceBefore).questions.length;
+    for (let index = 1; index < questionCount; index++) {
+      if (await page.locator("#q-input").count()) await page.fill("#q-input", "DEMO");
+      else await page.locator(".q-opt input").first().check();
+      await page.locator("#q-next").press("Enter");
+    }
+    assert.equal(await page.locator(".review-item").count(), questionCount);
+    assert.ok((await page.locator(".rv-expl").first().innerText()).trim().length > 0);
+    await capture("test-result", ".rv-expl");
 
     await visit("scenarios.html", 1365, 900);
+    await page.locator("#scn-q").fill("zz-no-matching-case-987654");
+    await page.waitForFunction(() => Array.from(document.querySelectorAll("[data-mission], [data-incident], [data-random]")).every(button => button.disabled) && document.querySelectorAll("[data-mission]").length > 0);
+    assert.equal(await page.locator("#pane-player").isVisible(), false);
+    await page.locator("#scn-q").fill("");
+    await page.locator("[data-random]:enabled").waitFor();
     await page.locator('#scn-list [data-open]').first().waitFor();
     await page.locator('#scn-list [data-open]').first().click();
     await page.locator("#scn-title").waitFor();
@@ -378,17 +429,27 @@ const pageTimings = [];
         const first = i === 0 ? choices.findIndex(c => !c.correct) : right;
         const button = page.locator('[data-choice="' + first + '"]');
         await button.waitFor();
+        await page.locator("#scn-stage img").evaluate(img => img.decode());
+        if (chain.id === "k06" && i < 2) {
+          await capture("case-" + i, "#scn-stage");
+          if (!i) await capture("choice", "#scn-choices");
+        }
         responseTimes.push(await button.evaluate(el => {
           const start = performance.now();
           el.click();
           return performance.now() - start;
         }));
+        if (chain.id === "k06" && i === 0) await capture("correction", "[data-correct-step]");
         if (i === 0) await page.locator('[data-correct-step="' + right + '"]').click();
         if (i + 1 < chain.steps.length) await page.locator("#scn-next").click();
       }
       assert.ok((await page.locator(".pp-quality").innerText()).includes(Math.round(100*(chain.steps.length-1)/chain.steps.length) + "%"));
+      if (chain.id === "k06") await capture("first-attempt", ".pp-quality");
     }
     console.log("Decision handler ms (synthetic click, excludes paint)", JSON.stringify(responseTimes));
+    await visit("scenarios.html?topic=bleed&level=2", 390, 844);
+    assert.ok(await page.locator('.chip[data-lvl="2"].is-on').count(), "рекомендованный уровень сложности должен применяться к списку ситуаций");
+    assert.ok(await page.locator('.chip[data-topic="bleed"].is-on').count(), "персональный маршрут должен сохранять фильтр слабой темы");
     await page.evaluate(() => {
       sessionStorage.setItem("pp-learner-code-v1","T01");
       sessionStorage.setItem("pp-learner-assignment-v1",JSON.stringify({
@@ -397,9 +458,11 @@ const pageTimings = [];
       }));
     });
     await visit("scenarios.html?learnerAssignment=1", 390, 844);
-    for (const count of [3,4,3]) {
+    for (const [missionIndex, count] of [3,4,3].entries()) {
       assert.equal(await page.locator("[data-choice]").count(), count);
       assert.equal(await page.locator("#scn-note:visible").count(),0);
+      // Hold the first exam decision long enough to verify a non-zero elapsed time in the debrief.
+      if (missionIndex === 0) await page.waitForTimeout(1100);
       await page.locator("[data-choice]").first().click();
       assert.equal(await page.locator(".scn-review,.verdict,.scn-summary,[data-next],.pp-quality").count(),0);
       if (await page.locator("#scn-next").count()) {
@@ -411,19 +474,30 @@ const pageTimings = [];
       await page.locator("#scn-mission-next").click();
     }
     assert.equal(await page.locator(".mission-review").count(),3);
+    await page.locator(".mission-review summary").first().press("Enter");
+    await page.locator(".mission-review li small").first().waitFor({state:"visible"});
+    await capture("exam", ".mission-review li small");
+    const decisionTiming = await page.locator(".mission-review li small").allTextContents();
+    assert.ok(decisionTiming.some(text => text.includes("Время на решение:") && /0:0[1-9]|0:[1-9][0-9]/.test(text)),
+      "экзаменационный разбор должен показывать ненулевое время принятия решения");
 
     await visit("tools.html", 1365, 900);
+    await page.locator("#tq-start").evaluate(el => el.scrollIntoView({block:"center",behavior:"instant"}));
     await page.locator("#tq-start").click();
     await page.waitForFunction(() => document.querySelector("#tq-status-text")?.textContent.length > 0);
     assert.notEqual(await page.locator("#tq-clock").innerText(), "", "таймер жгута должен отображать время");
-    await page.locator("#tq-reset").click();
+    await page.waitForFunction(() => document.querySelector("#tq-clock").textContent !== "00:00");
+    await page.locator("#tq-reset").press("Space");
+    assert.equal(await page.evaluate(() => localStorage.getItem("pp-tourniquet-start-v1")), null);
     assert.equal((await page.locator("#tq-clock").innerText()).trim(), "00:00", "сброс таймера должен возвращать 00:00");
     const checklist = page.locator("#checklist input[type=checkbox]").first();
-    if (await checklist.count()) {
-      await checklist.check();
-      assert.ok(await checklist.isChecked(), "пункт чек-листа должен отмечаться");
-      await checklist.uncheck();
-    }
+    await checklist.press("Space");
+    assert.ok(await checklist.isChecked(), "пункт чек-листа должен отмечаться с клавиатуры");
+    await page.reload({waitUntil:"networkidle"});
+    assert.ok(await checklist.isChecked(), "отметка должна восстановиться при перезагрузке");
+    await checklist.evaluate(el => el.scrollIntoView({block:"center", behavior:"instant"}));
+    await checklist.uncheck();
+    assert.equal(await checklist.isChecked(), false, "щелчок мыши снимает отметку");
 
     await visit("method.html", 1365, 900);
     await page.locator("#method-list a[data-art]").first().waitFor();
@@ -445,6 +519,7 @@ const pageTimings = [];
       const englishChrome = await page.locator(".topbar .brand-text, .topbar .nav").allInnerTexts();
       assert.ok(englishChrome.length > 0, "английская локализация шапки должна быть доступна");
       assert.doesNotMatch(englishChrome.join(" "), /[А-Яа-яЁё]{3,}/, "в английской шапке и навигации не должно оставаться русских фрагментов");
+      assert.match(englishChrome.join(" "), /Reference/, "пункт «Справочник» должен переводиться как Reference");
 
       const zhJsonResponsePromise = page.waitForResponse(
         response => response.url().includes("/js/i18n-zh.json"),
@@ -467,7 +542,7 @@ const pageTimings = [];
         contentLength: zhJsonResponse ? (await zhJsonResponse.body()).length : null,
         ...zhDiagnostics
       }));
-      assert.ok(zhJsonResponse && zhJsonResponse.ok() && zhJsonResponse.url().includes("v=9.72"), "китайский словарь JSON должен загружаться с новой версией кеша по HTTP 200");
+      assert.ok(zhJsonResponse && zhJsonResponse.ok() && zhJsonResponse.url().includes("v=9.73"), "китайский словарь JSON должен загружаться с новой версией кеша по HTTP 200");
       assert.ok(await page.evaluate(() => performance.getEntriesByType("resource").some(entry => entry.name.includes("/js/settings.js?v=9.25"))), "страница должна загружать обновлённый settings.js, а не старую кешированную версию");
       assert.ok(zhDiagnostics.dictionaryKeys > 0, "китайский словарь должен быть загружен и разобран");
       assert.equal(zhDiagnostics.brand, "急救", "название сайта должно быть переведено на китайский");
@@ -565,12 +640,16 @@ const pageTimings = [];
     assert.ok(offlineResponse && offlineResponse.ok(), "алгоритм должен открываться без сети из офлайн-кэша");
     assert.ok((await offlinePage.locator("main").innerText()).length > 100, "офлайн-страница должна содержать учебный материал");
     assert.deepEqual(offlineErrors, [], "офлайн-режим не должен вызывать ошибки JavaScript");
+    const offlineProgressResponse = await offlinePage.goto(base + "/progress.html", { waitUntil: "domcontentloaded" });
+    assert.ok(offlineProgressResponse && offlineProgressResponse.ok(), "страница адаптивного обучения должна открываться без сети");
+    await offlinePage.locator("#pp-adaptive-root").waitFor();
+    assert.ok(await offlinePage.locator("link[href*=\"adaptive-learning.css\"]").count(), "стили адаптивного обучения должны быть доступны в офлайн-кэше");
     await offlineContext.close();
 
     assert.deepEqual(failedRequests, [], "ресурсы не должны завершаться сетевой ошибкой");
     assert.deepEqual(failedResponses, [], "страницы не должны запрашивать отсутствующие локальные ресурсы");
     assert.deepEqual(errors, [], "страницы не должны выдавать ошибки JavaScript/console");
-    console.log("Browser smoke passed: all 16 public pages desktop/mobile plus algorithm, quiz, scenario, first-aid tools, manual/NPA search, language switching with mixed-language chrome assertions, service-worker offline navigation, teacher journal, live classroom, teams, attendance, tasks, lesson builder, CSV, print scope and persistence.");
+    console.log("Browser smoke passed: all 17 public pages desktop/mobile plus algorithm, quiz, scenario, first-aid tools, manual/NPA search, language switching with mixed-language chrome assertions, service-worker offline navigation, teacher journal, live classroom, teams, attendance, tasks, lesson builder, CSV, print scope and persistence.");
     console.log("Browser timing summary: " + JSON.stringify(pageTimings));
     console.log("Screenshots and CSV saved to " + output);
   } finally {

@@ -1,5 +1,5 @@
 ﻿/* Офлайн-кэш сайта. Работает только по http(s), в APK не регистрируется. */
-var CACHE = "pp-v9.93";
+var CACHE = "pp-v10.04";
 
 var CORE = [
   "./",
@@ -13,6 +13,7 @@ var CORE = [
   "./search.html",
   "./guide.html",
   "./glossary.html",
+  "./reference.html",
   "./faq.html",
   "./teachers.html",
   "./learner.html",
@@ -37,6 +38,7 @@ var CORE = [
   "./js/faq.js",
   "./js/feedback.js",
   "./js/glossary.js",
+  "./js/reference.js",
   "./js/method.js",
   "./js/npa.js",
   "./js/progress-page.js",
@@ -45,6 +47,9 @@ var CORE = [
   "./js/search.js",
   "./js/teachers.js",
   "./js/lesson-builder.js",
+  "./js/question-bank.js",
+  "./docs/medical-content-versioning.md",
+  "./docs/adaptive-learning-methodology.md",
   "./js/incident-builder.js",
   "./js/classroom-core.js",
   "./js/classroom.js",
@@ -56,11 +61,13 @@ var CORE = [
   "./js/tools.js",
   "./js/i18n-zh.json",
   "./js/progress.js",
+  "./js/adaptive-learning.js",
   "./js/pwa.js",
   "./data/npa-list.json",
   "./data/algorithm.json",
   "./data/method-index.json",
   "./data/medical-review.json",
+  "./data/reference-release.json",
   "./data/glossary.json",
   "./data/faq.json",
   "./data/npa-220n.json",
@@ -229,6 +236,7 @@ var CORE = [
   "./css/v5.css",
   "./css/v6.css",
   "./css/theme.css",
+  "./css/adaptive-learning.css",
   "./css/classroom.css",
   "./css/teacher-page.css",
   "./css/learning-hub.css",
@@ -384,6 +392,12 @@ self.addEventListener("fetch", function (event) {
         event.waitUntil(caches.open(CACHE).then(function (c) { return c.put(req, copy); }).catch(function () {}));
       }
       return res;
-    }).catch(function () { return caches.match(req); })
+    }).catch(function () {
+      // The dictionary request includes a version, the precached URL does not.
+      if (url.pathname === new URL("./js/i18n-zh.json", self.location.href).pathname) {
+        return caches.match(req, { ignoreSearch: true });
+      }
+      return caches.match(req);
+    })
   );
 });

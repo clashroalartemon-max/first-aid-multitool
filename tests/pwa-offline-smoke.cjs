@@ -7,8 +7,9 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
 
 (async () => {
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
-  const context = await browser.newContext({ serviceWorkers: "allow" });
+  const context = await browser.newContext({ serviceWorkers: "allow", reducedMotion: "reduce" });
   const page = await context.newPage();
+  const capture = require("./demo-screen.cjs")(page);
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.stack || error.message));
 
@@ -63,6 +64,66 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
     await page.goto(base + "/method.html#m10");
     await page.getByText(/MED-CLIN-001/).first().waitFor();
     assert.ok(!(await page.locator("body").innerText()).includes("1–1,5 литра"));
+    await page.setViewportSize({width: 360, height: 800});
+    await page.goto(base + "/reference.html");
+    await page.locator("#reference-version").getByText("Требуется экспертная проверка").waitFor();
+    assert.equal(await page.locator("#reference-review article").count(), 3);
+    assert.doesNotMatch(await page.locator("#reference-review").innerText(), /1–1,5 литра/);
+    await capture("release", "#reference-version");
+    await capture("review", "#reference-review article");
+    await page.fill("#reference-search", "жгут");
+    assert.ok(await page.locator("#reference-catalog article").count() > 0);
+    await capture("catalog", "#reference-status");
+    await page.goto(base + "/progress.html");
+    await page.locator("#pp-consent-toggle").press("Space");
+    await page.evaluate(() => {
+      document.dispatchEvent(new CustomEvent("pp:scenario-complete", {detail: {
+        id:"s031", topic:"bleed", level:2, correct:1, total:2, elapsedSeconds:12, completedAt:Date.now(), decisions:[]
+      }}));
+    });
+    await page.reload();
+    assert.equal(await page.evaluate(() => window.PP_ADAPTIVE.summary()[0]?.score), 50);
+    await capture("adaptive", "#pp-adaptive-root");
+    await capture("consent", "#pp-consent-toggle");
+    page.once("dialog", dialog => dialog.accept());
+    await page.locator("#pp-consent-toggle").press("Space");
+    await page.reload();
+    assert.equal(await page.evaluate(() => window.PP_ADAPTIVE.snapshot().length), 0);
+    await capture("removed", "#pp-adaptive-root");
+    for (const key of ["pp-progress-v1", "pp-adaptive-learning-v1"]) {
+      assert.equal(await page.evaluate(k => localStorage.getItem(k), key), null);
+    }
+    await page.goto(base + "/teachers.html");
+    const questions = page.locator("[data-qb-select]");
+    await questions.first().waitFor();
+    assert.equal(await questions.count(), 63);
+    await questions.first().check();
+    await page.locator('[data-qb-select="test-01-obiazannosti.json::q10"]').check();
+    await page.fill("#qb-title", "DEMO");
+    await capture("selection", "#qb-title");
+    await page.click("#qb-save");
+    await page.locator("[data-qb-load]").waitFor();
+    await page.reload();
+    await page.click("[data-qb-load]");
+    assert.equal(await page.locator("[data-qb-select]:checked").count(), 2);
+    const [download] = await Promise.all([page.waitForEvent("download"), page.click("#qb-export")]);
+    const file = await download.path();
+    const pack = JSON.parse(require("node:fs").readFileSync(file, "utf8"));
+    assert.equal(pack.questions.length, 2);
+    assert.equal(pack.questions[1].question.type, "input");
+    await page.click("[data-qb-delete]");
+    await page.setInputFiles("#qb-import-file", {name:"invalid.json", mimeType:"application/json", buffer:Buffer.from("{")});
+    await page.locator('#qb-status[data-state="error"]').waitFor();
+    assert.equal(await page.locator("[data-qb-load]").count(), 0);
+    await page.setInputFiles("#qb-import-file", file);
+    await page.locator("[data-qb-load]").waitFor();
+    await capture("import", "[data-qb-load]");
+    await page.click("[data-qb-delete]");
+    const heading = await page.evaluate(async () => {
+      const dict = await (await fetch("./js/i18n-zh.json?v=9.73")).json();
+      return dict["Справочник"];
+    });
+    assert.equal(heading, "急救手册");
     await context.setOffline(false);
     assert.deepEqual(pageErrors, [], "PWA не должна вызывать необработанные ошибки JavaScript");
     console.log("PWA offline smoke passed: service worker active, core assets cached, method page opens offline.");

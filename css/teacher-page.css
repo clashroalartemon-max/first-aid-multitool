@@ -161,3 +161,53 @@
   body.print-incident-template #ib-print-sheet li{margin:3pt 0}
   body.print-incident-template #ib-print-sheet .ib-print-note{margin-top:20pt;padding-top:8pt;border-top:1px solid #777;font-size:9pt}
 }
+
+/* Teacher question-bank workspace */
+.qb-manager { display: grid; gap: 1rem; }
+.qb-controls { display: grid; gap: 1rem; }
+.qb-controls .pp-grid { display: grid; gap: .85rem; }
+.qb-pack-actions { align-items: end; }
+.qb-selection-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.qb-selection-actions p { flex-basis: 100%; margin: 0; }
+.qb-list, .qb-saved-list { display: grid; gap: .75rem; }
+.qb-question, .qb-saved-card { border: 1px solid var(--pp-border, #d8dee8); border-radius: 14px; padding: 1rem; background: var(--v2-panel, #fff); }
+.qb-pick { display: flex; gap: .75rem; align-items: flex-start; cursor: pointer; }
+.qb-pick input { margin-top: .25rem; flex: 0 0 auto; }
+.qb-pick > span, .qb-pick > span > span { display: grid; gap: .3rem; }
+.qb-question details { margin: .85rem 0 0 1.7rem; }
+.qb-question details ol { padding-left: 1.25rem; }
+.qb-question .qb-correct { font-weight: 650; }
+.qb-source, .qb-empty, .qb-saved p { color: var(--pp-muted, #667085); }
+.qb-saved-card { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.qb-saved-card p { margin: .25rem 0 0; }
+.qb-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+#qb-status[data-state="error"] { color: #b42318; }
+#qb-status[data-state="ok"] { color: #067647; }
+@media (min-width: 760px) {
+  .qb-controls .pp-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .qb-controls .pp-grid-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .qb-saved-card { align-items: stretch; }
+  .qb-actions { width: 100%; }
+  .qb-actions .btn { flex: 1 1 100%; }
+  .qb-selection-actions .btn { flex: 1 1 100%; }
+}
+
+.qb-controls, .qb-controls .pp-grid, .qb-list, .qb-question, .qb-pick > span,
+.qb-saved-list, .qb-saved-card, .qb-actions, .qb-selection-actions {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.qb-pick input { width: 20px; height: 20px; accent-color: var(--v2-accent-fill); }
+.qb-question summary { cursor: pointer; font-weight: 600; }
+.qb-actions .btn, .qb-selection-actions .btn { max-width: 100%; white-space: normal; }
+html[data-theme="dark"] #qb-status[data-state="ok"] { color: #76eed4; }
+html[data-theme="dark"] #qb-status[data-state="error"] { color: #ffafb8; }
+@media (max-width: 420px) {
+  .teacher-page main :is(input, select, textarea, button, .btn) {
+    max-width: 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere;
+  }
+  .teacher-page .pc-demo-tools > div:first-child { min-width: 0; }
+  .teacher-page main :is(.pp-actions, .pc-fields, .ib-form-grid, .pp-grid, .qb-manager) > * { min-width: 0; }
+}

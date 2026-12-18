@@ -7,7 +7,9 @@
     qIndex: 0,
     answers: [],
     randomize: false,
-    order: []
+    order: [],
+    requestId: 0,
+    startedAt: 0
   };
 
   var RECO = {
@@ -114,10 +116,15 @@
       PP.renderError(listEl, new Error("Недопустимый файл теста."));
       return;
     }
+    var requestId = ++state.requestId;
     PP.loadJson("tests/" + file)
       .then(function (test) {
+        if (requestId !== state.requestId) return;
+        // PP caches JSON objects. Keep the source bank immutable across attempts.
+        test = JSON.parse(JSON.stringify(test));
         test.questions = test.questions.map(prepareQuestion);
         state.current = test;
+        state.startedAt = Date.now();
         state.reported = false;
         state.qIndex = 0;
         state.answers = [];
@@ -149,7 +156,7 @@
         scrollToQuizTop();
       })
       .catch(function (err) {
-        PP.renderError(listEl, err);
+        if (requestId === state.requestId) PP.renderError(listEl, err);
       });
   }
 
@@ -364,7 +371,9 @@
           file: state.currentSourceFile || "",
           title: state.current.title,
           score: score,
-          total: total
+          total: total,
+          elapsedSeconds: Math.max(0, Math.round((Date.now() - state.startedAt) / 1000)),
+          completedAt: Date.now()
         }
       }));
     }
