@@ -9,10 +9,10 @@
   },
   "keyPoints": [
     "Section IV, paragraphs 32–37, regulates employee first-aid training within occupational safety.",
-    "A standalone first-aid training programme must be at least 8 hours; practical training must account for at least 50% of total hours.",
-    "Training is conducted at least once every three years. Newly hired and transferred employees must be trained within the employer's deadline, no later than 60 calendar days.",
-    "Paragraph 35 requires trainers to have at least 8 hours of first-aid preparation and additional professional development for instructors.",
-    "Resolution No. 805 updated relevant training provisions and the sample topic lists from 31 August 2026."
+    "Paragraph 36 sets the current baseline: a standalone programme must last at least 8 hours; practical sessions must account for at least 50% of total hours; training is repeated at least every three years; newly hired and transferred employees must complete it no later than 60 calendar days. These baseline requirements already appeared in the pre-805 version and were not first introduced by Resolution No. 805.",
+    "Paragraph 35 allows training by occupational-safety training organizations or by employers using staff or specialists with at least 8 hours of first-aid preparation and additional professional development for first-aid teachers or instructors.",
+    "Effective 31 August 2026, Resolution No. 805 amended paragraph 35 (adding instructors), paragraph 36 (training simulators and medical devices; programme updates when relevant healthcare regulations change; communicating new requirements through an unscheduled safety briefing), and paragraph 37 (assessment of knowledge, skills and abilities).",
+    "Resolution No. 805 also replaced the sample topic list in Appendix No. 2 and extended Resolution No. 2464 through 1 September 2032."
   ],
   "articles": [
     {
@@ -50,9 +50,9 @@
         },
         {
           "kind": "text",
-          "label": "Paragraph 36 — current wording",
+          "label": "Paragraph 36 — current baseline requirements (retained through Resolution No. 805)",
           "key": true,
-          "text": "A standalone first-aid programme must last at least 8 hours, with practical sessions accounting for at least 50% of total training time. Training is required at least once every three years; newly hired and transferred employees must be trained no later than 60 calendar days after the relevant event."
+          "text": "A standalone first-aid programme must last at least 8 hours, with practical sessions accounting for at least 50% of total training time. Training is repeated at least once every three years; newly hired and transferred employees must complete it within the employer's deadline and no later than 60 calendar days. These baseline time and duration requirements already appeared before Resolution No. 805. Resolution No. 805 clarified the use of simulators and medical devices, programme-update triggers and communication of new requirements through an unscheduled occupational-safety briefing."
         },
         {
           "kind": "text",
@@ -68,8 +68,9 @@
       "blocks": [
         {
           "kind": "text",
-          "label": "Resolution of 30 June 2026 No. 805",
-          "text": "Amends Resolution No. 2464, including first-aid training provisions and sample training topics. The period of validity is extended to 1 September 2032."
+          "label": "Government Resolution No. 805 of 30 June 2026; official publication No. 0001202606300022",
+          "text": "Effective 31 August 2026, Resolution No. 805, among other changes: added “or instructors” to paragraph 35; amended paragraph 36 to refer to simulators and medical devices, programme updates following changes in healthcare regulations, and communication of new requirements through an unscheduled occupational-safety briefing; amended paragraph 37 to assess knowledge, skills and abilities; and replaced the sample topics in Appendix No. 2. It extended Resolution No. 2464 through 1 September 2032. The 8-hour, 50%-practical and 60-day baseline requirements should not be described as newly introduced by Resolution No. 805.",
+          "url": "https://publication.pravo.gov.ru/document/0001202606300022"
         }
       ]
     }
