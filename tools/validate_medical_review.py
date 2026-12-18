@@ -276,6 +276,9 @@ def main():
             "s091": ("автоинъектор адреналина", ()),
             "k06:e4": ("Не поднимать ноги автоматически", ()),
             "k07:e2": ("безопасно глотает", ()),
+            "s083": ("начать активное охлаждение", ("оставить на солнце",)),
+            "s095": ("если нет травмы, боли или затруднения дыхания", ()),
+            "s097": ("немедленно вызвать 112/103", ("уложить с приподнятой головой",)),
         },
         "en/scenarios/bank.json": {
             "s034": ("pressure dressing", ("raise the leg", "elevate the legs")),
@@ -286,6 +289,9 @@ def main():
             "s091": ("adrenaline auto-injector", ()),
             "k06:e4": ("Do not automatically raise the legs", ()),
             "k07:e2": ("able to swallow safely", ()),
+            "s083": ("start active cooling", ("leave the person in the sun",)),
+            "s095": ("if there is no injury, pain or breathing difficulty", ()),
+            "s097": ("call emergency services immediately", ("put your head to bed",)),
         },
         "zh/scenarios/bank.json": {
             "s034": ("加压包扎", ("抬高肢体", "抬高双腿")),
@@ -296,6 +302,9 @@ def main():
             "s091": ("肾上腺素自动注射器", ()),
             "k06:e4": ("不要自动抬高双腿", ()),
             "k07:e2": ("能安全吞咽", ()),
+            "s083": ("立即主动降温", ("让伤者留在阳光下",)),
+            "s095": ("如无外伤、疼痛或呼吸困难", ()),
+            "s097": ("立即呼叫急救", ("上床睡觉",)),
         },
     }
     for relative, checks in scenario_safety.items():
