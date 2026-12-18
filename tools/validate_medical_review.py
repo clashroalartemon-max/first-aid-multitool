@@ -253,7 +253,7 @@ def main():
 
     hypothermia_expectations = {
         "data/method/m09-pereohlazhdenie.json": ("безопасно глотает", "Растирать отмороженные участки снегом"),
-        "en/data/method/m09-pereohlazhdenie.json": ("can swallow safely", "do not rub"),
+        "en/data/method/m09-pereohlazhdenie.json": ("can swallow safely", "Rub frostbitten areas with snow"),
         "zh/data/method/m09-pereohlazhdenie.json": ("能安全吞咽", "不要摩擦"),
     }
     for relative, phrases in hypothermia_expectations.items():
