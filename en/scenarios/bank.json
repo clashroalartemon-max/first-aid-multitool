@@ -5053,7 +5053,7 @@
         },
         "o2": {
           "media": "scenarios/media/s068-o2.svg",
-          "caption": "The wound is sealed",
+          "caption": "Help called; breathing monitored",
           "end": true,
           "verdict": true,
           "statuses": {
