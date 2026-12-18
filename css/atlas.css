@@ -282,6 +282,8 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
   html body[data-page] .atlas-cover .eyebrow{margin:0!important;font-size:12px!important}
   html body[data-page] .atlas-cover h1{font-size:clamp(2rem,8vw,2.7rem)!important;margin:0!important}
   body .atlas-book{grid-row:3;max-height:165px!important}
+  /* Keep the decorative book SVG inside the actual phone viewport, even if a grid track retains its intrinsic SVG width. */
+  html body[data-page] .atlas-cover>.atlas-book{width:min(100%,calc(100vw - 2 * var(--atlas-pad)))!important;max-width:calc(100vw - 2 * var(--atlas-pad))!important;min-width:0!important;height:auto!important;justify-self:center}
   html body[data-page] .atlas-cover .hero-lead{margin:0!important}
   body .atlas-cover .btn{width:100%}
   body[data-page] button.atlas-search{margin:18px 0 24px;font-size:16px;padding:11px 12px}

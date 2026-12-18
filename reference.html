@@ -31,7 +31,17 @@
 <link rel="stylesheet" href="css/theme.css?v=9.24">
 <link rel="preload" href="css/fonts/serif-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/atlas.css?v=1.0">
-</head>
+<style>
+.knowledge-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 24px;padding:6px;border:1px solid var(--v2-line-2,#cbd5e1);border-radius:14px;background:var(--v2-panel,#fff)}
+.knowledge-tabs a{display:inline-flex;align-items:center;padding:11px 15px;border:1px solid transparent;border-radius:10px;text-decoration:none;font-weight:650;color:var(--v2-accent,#174a83)}
+.knowledge-tabs a[aria-current="page"]{background:var(--v2-panel-2,#f1f5f9);color:var(--v2-ink,#111827);border-color:var(--v2-accent-fill,#174a83);box-shadow:inset 0 -2px 0 var(--v2-accent-fill,#174a83)}
+.knowledge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:18px 0}
+.knowledge-card{padding:18px;border:1px solid var(--line,#ddd);border-radius:14px;background:var(--surface,#fff)}
+.knowledge-card h2,.knowledge-card h3{margin-top:0}
+.knowledge-meta{font-size:.92em;opacity:.82}
+.knowledge-card ul{padding-left:20px}
+.knowledge-warning{padding:16px;border-left:4px solid #b7791f;background:var(--surface,#fff);border-radius:8px;margin:16px 0}
+</style></head>
 <body data-page="reference">
 <a class="skip-link" href="#main">Перейти к содержанию</a>
 <header class="topbar">
@@ -47,7 +57,7 @@
       <details class="atlas-group"><summary><span data-atlas-en="Reading" data-atlas-zh="资料">Материалы</span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
           <div><a href="npa.html"><span data-atlas-en="Legal acts" data-atlas-zh="规范性法律文件">Нормативные акты</span></a>
           <a href="alg.html"><span data-atlas-en="First aid algorithm" data-atlas-zh="急救流程">Алгоритм первой помощи</span></a>
-          <a href="method.html"><span data-atlas-en="Manual" data-atlas-zh="教学材料">Методичка</span></a>
+          <a href="method.html"><span data-atlas-en="Manual" data-atlas-zh="教学材料">Методичка</span></a><a href="special-conditions.html">Особые условия</a><a href="international.html">Международные источники</a>
           <a href="glossary.html"><span data-atlas-en="Glossary" data-atlas-zh="术语表">Глоссарий</span></a></div></details>
       <details class="atlas-group"><summary><span data-atlas-en="Practice" data-atlas-zh="练习">Практикум</span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
           <div><a href="tests.html"><span data-atlas-en="Test yourself" data-atlas-zh="自我检测">Проверь себя</span></a>
@@ -68,7 +78,11 @@
   </div>
 </header>
 <main id="main"><div class="container">
-<div class="pp-page-head"><div class="crumbs"><a href="index.html">Главная</a> / Справочник</div><span class="pp-kicker">Единая база знаний</span><h1>Справочник первой помощи</h1>
+<nav class="knowledge-tabs" aria-label="Разделы базы знаний">
+<a href="reference.html" data-tab="civil" aria-current="page">Первая помощь</a>
+<a href="special-conditions.html" data-tab="special">Особые условия</a>
+<a href="international.html" data-tab="international">Международные источники</a>
+</nav><div class="pp-page-head"><div class="crumbs"><a href="index.html">Главная</a> / Справочник</div><span class="pp-kicker">Единая база знаний</span><h1>Справочник первой помощи</h1>
 <p class="pp-lead">Единый каталог состояний, терминов и практических ситуаций. Материалы берутся из действующих методички, глоссария и банка из 108 сценариев — без копирования медицинских инструкций.</p></div>
 <div class="notice"><p><strong>Важно.</strong> Справочник предназначен для обучения и не заменяет практическую подготовку, вызов экстренных служб и указания диспетчера. При расхождении краткого описания с нормативным документом сверяйтесь с первоисточником.</p></div>
 <div class="pp-card atlas-finder" style="margin:18px 0">

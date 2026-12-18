@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated": "2026-12-09",
+  "updated": "2026-12-18",
   "items": [
     {
       "id": "pervaya-pomoshch",
@@ -45,7 +45,7 @@
       "links": [
         {
           "label": "Order, pp. 1–10",
-          "href": "npa.html#prikaz-220n"
+          "href": "npa.html#prikaz-220n/poryadok"
         }
       ]
     },
@@ -61,7 +61,7 @@
       "links": [
         {
           "label": "Full text of the Order",
-          "href": "npa.html#prikaz-220n"
+          "href": "npa.html#prikaz-220n/poryadok"
         },
         {
           "label": "Algorithm",
@@ -71,22 +71,22 @@
     },
     {
       "id": "perechen-sostoyaniy",
-      "term": "List of states",
+      "term": "List of conditions",
       "aliases": [
         "Appendix No. 1"
       ],
-      "definition": "Eight conditions for which first aid is provided: lack of consciousness; respiratory and circulatory arrest; external bleeding; foreign bodies of the upper respiratory tract; injuries; burns and exposure to high temperatures; frostbite and exposure to low temperatures; poisoning",
+      "definition": "Nine conditions: absence of consciousness; respiratory and/or circulatory arrest; foreign-body airway obstruction and other life- or health-threatening breathing disorders; external bleeding; injuries, wounds and effects caused by mechanical, chemical, electrical or thermal factors or radiation; poisoning; bites or stings from venomous animals; a seizure accompanied by loss of consciousness; acute psychological reactions to stress.",
       "source": "Appendix No. 1 to Order No. 220n",
       "links": [
         {
           "label": "Appendix No. 1",
-          "href": "npa.html#prikaz-220n"
+          "href": "npa.html#prikaz-220n/prilozhenie-1"
         }
       ]
     },
     {
       "id": "perechen-meropriyatiy",
-      "term": "List of events",
+      "term": "List of first-aid measures",
       "aliases": [
         "Appendix No. 2"
       ],
@@ -95,7 +95,7 @@
       "links": [
         {
           "label": "Appendix No. 2",
-          "href": "npa.html#prikaz-220n"
+          "href": "npa.html#prikaz-220n/prilozhenie-2"
         },
         {
           "label": "Algorithm diagram",
@@ -665,6 +665,126 @@
         {
           "label": "Article 31 FZ-323",
           "href": "npa.html#fz-323/st-31"
+        }
+      ]
+    },
+    {
+      "id": "obuchenie-pervoy-pomoshchi",
+      "term": "Employee first-aid training",
+      "aliases": [
+        "first-aid training for employees"
+      ],
+      "definition": "Training that gives employees the knowledge and skills to provide first aid before medical care in the occupational-safety contexts covered by Government Resolution No. 2464.",
+      "source": "Government Resolution No. 2464, Section IV, paragraphs 32–37",
+      "links": [
+        {
+          "label": "Resolution No. 2464",
+          "href": "npa.html#postanovlenie-2464/first-aid-training"
+        }
+      ]
+    },
+    {
+      "id": "samostoyatelnoe-obuchenie",
+      "term": "Standalone training programme",
+      "aliases": [
+        "separate first-aid training programme"
+      ],
+      "definition": "First-aid training organized as a standalone process rather than only as part of another occupational-safety programme. Resolution No. 2464 sets a minimum duration for this format.",
+      "source": "Government Resolution No. 2464, paragraphs 34 and 36",
+      "links": [
+        {
+          "label": "Resolution No. 2464",
+          "href": "npa.html#postanovlenie-2464/first-aid-training"
+        }
+      ]
+    },
+    {
+      "id": "prakticheskie-zanyatiya-pervaya-pomoshch",
+      "term": "Practical first-aid training",
+      "aliases": [
+        "hands-on first-aid practice"
+      ],
+      "definition": "Practical sessions intended to develop first-aid skills. For a standalone programme under paragraph 36 of Resolution No. 2464, practical sessions must account for at least 50 percent of total training hours.",
+      "source": "Government Resolution No. 2464, paragraph 36, wording effective 31 August 2026",
+      "links": [
+        {
+          "label": "Resolution No. 2464",
+          "href": "npa.html#postanovlenie-2464/first-aid-training"
+        }
+      ]
+    },
+    {
+      "id": "proverka-znaniy-pervaya-pomoshch",
+      "term": "First-aid skills assessment",
+      "aliases": [
+        "assessment of first-aid knowledge and skills"
+      ],
+      "definition": "The final assessment of an employee's first-aid knowledge, skills and abilities after training.",
+      "source": "Government Resolution No. 2464, paragraph 37",
+      "links": [
+        {
+          "label": "Resolution No. 2464",
+          "href": "npa.html#postanovlenie-2464/first-aid-training"
+        }
+      ]
+    },
+    {
+      "id": "instruktor-pervoy-pomoshchi",
+      "term": "First-aid instructor",
+      "aliases": [
+        "first-aid trainer"
+      ],
+      "definition": "A person who teaches first-aid techniques and must meet the applicable preparation requirements. Paragraph 35 of Resolution No. 2464, as effective from 31 August 2026, provides for additional professional development for first-aid teachers or instructors.",
+      "source": "Government Resolution No. 2464, paragraph 35, wording effective 31 August 2026",
+      "links": [
+        {
+          "label": "Resolution No. 2464",
+          "href": "npa.html#postanovlenie-2464/first-aid-training"
+        }
+      ]
+    },
+    {
+      "id": "aptechka-rabotnika",
+      "term": "Employee first-aid kit",
+      "aliases": [
+        "workplace first-aid kit"
+      ],
+      "definition": "A first-aid kit containing medical devices and assembled under Ministry of Health Order No. 262n for employees providing first aid. Its contents must not be confused with kits for educational organizations or rescue workers.",
+      "source": "Ministry of Health Order No. 262n",
+      "links": [
+        {
+          "label": "Order No. 262n",
+          "href": "npa.html#prikaz-262n/requirements"
+        }
+      ]
+    },
+    {
+      "id": "aptechka-obrazovatelnoy-organizatsii",
+      "term": "Educational-organization first-aid kit",
+      "aliases": [
+        "school first-aid kit"
+      ],
+      "definition": "A first-aid kit using medical devices for an organization carrying out educational activities. Its requirements are set separately by Order No. 261n.",
+      "source": "Ministry of Health Order No. 261n",
+      "links": [
+        {
+          "label": "Order No. 261n",
+          "href": "npa.html#prikaz-261n/requirements"
+        }
+      ]
+    },
+    {
+      "id": "ukladka-spasatelya",
+      "term": "Rescue-worker first-aid pack",
+      "aliases": [
+        "rescue first-aid pack"
+      ],
+      "definition": "A specially assembled first-aid pack for rescuers performing emergency rescue operations. Order No. 246n sets its requirements; it is not a universal standard for all organizations.",
+      "source": "Ministry of Health Order No. 246n",
+      "links": [
+        {
+          "label": "Order No. 246n",
+          "href": "npa.html#prikaz-246n/scope"
         }
       ]
     }

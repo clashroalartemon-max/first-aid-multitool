@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated": "2026-12-09",
+  "updated": "2026-12-18",
   "items": [
     {
       "id": "pervaya-pomoshch",
@@ -45,7 +45,7 @@
       "links": [
         {
           "label": "订单，第 1–10 页",
-          "href": "npa.html#prikaz-220n"
+          "href": "npa.html#prikaz-220n/poryadok"
         }
       ]
     },
@@ -61,7 +61,7 @@
       "links": [
         {
           "label": "命令全文",
-          "href": "npa.html#prikaz-220n"
+          "href": "npa.html#prikaz-220n/poryadok"
         },
         {
           "label": "算法",
@@ -71,22 +71,22 @@
     },
     {
       "id": "perechen-sostoyaniy",
-      "term": "州列表",
+      "term": "急救适用情况清单",
       "aliases": [
         "附录1"
       ],
-      "definition": "提供急救的八种情况： 缺乏意识；呼吸和循环停止；外出血；上呼吸道异物；受伤；烧伤和暴露于高温；冻伤和暴露在低温下；中毒",
+      "definition": "九种情况：意识丧失；呼吸和（或）循环停止；异物阻塞气道及其他危及生命或健康的呼吸障碍；外出血；由机械、化学、电气、热因素或辐射造成的创伤、伤口和损害；中毒；有毒动物咬伤或蜇伤；伴有意识丧失的惊厥发作；急性应激心理反应。",
       "source": "第 220n 号命令的附录 1",
       "links": [
         {
           "label": "附录1",
-          "href": "npa.html#prikaz-220n"
+          "href": "npa.html#prikaz-220n/prilozhenie-1"
         }
       ]
     },
     {
       "id": "perechen-meropriyatiy",
-      "term": "活动一览",
+      "term": "急救措施清单",
       "aliases": [
         "附录2"
       ],
@@ -95,7 +95,7 @@
       "links": [
         {
           "label": "附录2",
-          "href": "npa.html#prikaz-220n"
+          "href": "npa.html#prikaz-220n/prilozhenie-2"
         },
         {
           "label": "算法图",
@@ -665,6 +665,126 @@
         {
           "label": "第31条FZ-323",
           "href": "npa.html#fz-323/st-31"
+        }
+      ]
+    },
+    {
+      "id": "obuchenie-pervoy-pomoshchi",
+      "term": "劳动者急救培训",
+      "aliases": [
+        "员工急救培训"
+      ],
+      "definition": "在职业安全规则适用范围内，使劳动者掌握在医疗救助到来前提供急救所需知识和技能的培训。相关规定见第2464号政府决议。",
+      "source": "俄罗斯联邦政府第2464号决议，第IV部分第32—37款",
+      "links": [
+        {
+          "label": "第2464号决议",
+          "href": "npa.html#postanovlenie-2464/first-aid-training"
+        }
+      ]
+    },
+    {
+      "id": "samostoyatelnoe-obuchenie",
+      "term": "独立培训课程",
+      "aliases": [
+        "单独急救培训课程"
+      ],
+      "definition": "将急救培训作为独立过程组织，而不是仅作为其他职业安全培训课程的一部分。第2464号决议对这种培训形式规定了最低课时。",
+      "source": "俄罗斯联邦政府第2464号决议，第34款和第36款",
+      "links": [
+        {
+          "label": "第2464号决议",
+          "href": "npa.html#postanovlenie-2464/first-aid-training"
+        }
+      ]
+    },
+    {
+      "id": "prakticheskie-zanyatiya-pervaya-pomoshch",
+      "term": "急救实践训练",
+      "aliases": [
+        "急救技能实操"
+      ],
+      "definition": "用于培养急救技能的实践课程。根据第2464号决议第36款，独立培训课程中的实践训练不得少于总课时的50%。",
+      "source": "俄罗斯联邦政府第2464号决议，第36款（自2026年8月31日起生效的文本）",
+      "links": [
+        {
+          "label": "第2464号决议",
+          "href": "npa.html#postanovlenie-2464/first-aid-training"
+        }
+      ]
+    },
+    {
+      "id": "proverka-znaniy-pervaya-pomoshch",
+      "term": "急救知识与技能考核",
+      "aliases": [
+        "急救技能评估"
+      ],
+      "definition": "劳动者完成培训后，对其急救知识、技能和能力进行的最终考核。",
+      "source": "俄罗斯联邦政府第2464号决议，第37款",
+      "links": [
+        {
+          "label": "第2464号决议",
+          "href": "npa.html#postanovlenie-2464/first-aid-training"
+        }
+      ]
+    },
+    {
+      "id": "instruktor-pervoy-pomoshchi",
+      "term": "急救培训教员",
+      "aliases": [
+        "急救教师"
+      ],
+      "definition": "负责教授急救方法并须符合适用培训要求的人员。第2464号决议第35款（自2026年8月31日起生效的文本）规定了急救教师或教员的补充职业培训要求。",
+      "source": "俄罗斯联邦政府第2464号决议，第35款（自2026年8月31日起生效的文本）",
+      "links": [
+        {
+          "label": "第2464号决议",
+          "href": "npa.html#postanovlenie-2464/first-aid-training"
+        }
+      ]
+    },
+    {
+      "id": "aptechka-rabotnika",
+      "term": "劳动者急救箱",
+      "aliases": [
+        "工作场所急救箱"
+      ],
+      "definition": "按照俄罗斯卫生部第262н号命令配置、供劳动者实施急救使用的医疗器械急救箱。不得与教育机构或救援人员的专用急救箱混淆。",
+      "source": "俄罗斯卫生部第262н号命令",
+      "links": [
+        {
+          "label": "第262н号命令",
+          "href": "npa.html#prikaz-262n/requirements"
+        }
+      ]
+    },
+    {
+      "id": "aptechka-obrazovatelnoy-organizatsii",
+      "term": "教育机构急救箱",
+      "aliases": [
+        "学校急救箱"
+      ],
+      "definition": "在开展教育活动的组织中使用、配备医疗器械的急救箱。其配置要求由第261н号命令单独规定。",
+      "source": "俄罗斯卫生部第261н号命令",
+      "links": [
+        {
+          "label": "第261н号命令",
+          "href": "npa.html#prikaz-261n/requirements"
+        }
+      ]
+    },
+    {
+      "id": "ukladka-spasatelya",
+      "term": "救援人员急救装备包",
+      "aliases": [
+        "救援急救包"
+      ],
+      "definition": "为执行应急救援作业的救援人员专门配置的急救装备包。第246н号命令规定其配置要求；该要求不是所有组织的通用标准。",
+      "source": "俄罗斯卫生部第246н号命令",
+      "links": [
+        {
+          "label": "第246н号命令",
+          "href": "npa.html#prikaz-246n/scope"
         }
       ]
     }

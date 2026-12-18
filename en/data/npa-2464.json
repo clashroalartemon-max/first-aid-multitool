@@ -1,0 +1,91 @@
+{
+  "id": "postanovlenie-2464",
+  "shortTitle": "Resolution No. 2464",
+  "title": "Government Resolution No. 2464 of 24 December 2021 — Occupational Safety Training and Knowledge Assessment",
+  "meta": "Consolidated edition dated 30 June 2026. Amendments introduced by Resolution No. 805 entered into force on 31 August 2026. The rules apply to occupational-safety training for employees; they are not a universal framework for every type of first-aid training.",
+  "source": {
+    "label": "Consolidated text — ConsultantPlus",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_405174/"
+  },
+  "keyPoints": [
+    "Section IV, paragraphs 32–37, regulates employee first-aid training within occupational safety.",
+    "Paragraph 36 sets the current baseline: a standalone programme must last at least 8 hours; practical sessions must account for at least 50% of total hours; training is repeated at least every three years; newly hired and transferred employees must complete it no later than 60 calendar days. These baseline requirements already appeared in the pre-805 version and were not first introduced by Resolution No. 805.",
+    "Paragraph 35 allows training by occupational-safety training organizations or by employers using staff or specialists with at least 8 hours of first-aid preparation and additional professional development for first-aid teachers or instructors.",
+    "Effective 31 August 2026, Resolution No. 805 amended paragraph 35 (adding instructors), paragraph 36 (training simulators and medical devices; programme updates when relevant healthcare regulations change; communicating new requirements through an unscheduled safety briefing), and paragraph 37 (assessment of knowledge, skills and abilities).",
+    "Resolution No. 805 also replaced the sample topic list in Appendix No. 2 and extended Resolution No. 2464 through 1 September 2032."
+  ],
+  "articles": [
+    {
+      "id": "scope",
+      "label": "Scope",
+      "title": "Scope of the Rules",
+      "blocks": [
+        {
+          "kind": "text",
+          "label": "Paragraphs 1–6",
+          "text": "The Rules establish mandatory requirements for occupational-safety training and knowledge assessment for employees working under employment contracts, and requirements for organizations and individual entrepreneurs providing such training services. They should not automatically be applied to every form of civilian, departmental or military first-aid training."
+        }
+      ]
+    },
+    {
+      "id": "first-aid-training",
+      "label": "Section IV, paragraphs 32–37",
+      "title": "First-aid training for employees",
+      "blocks": [
+        {
+          "kind": "text",
+          "label": "Paragraph 32",
+          "text": "First-aid training provides employees with the knowledge, skills and abilities needed to give first aid before medical care is provided in cases of workplace accidents, injuries, poisoning and other life- or health-threatening conditions."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 33",
+          "text": "The Rules identify categories of employees who must receive first-aid training, including employees required by law to provide first aid, manual workers, drivers, people conducting safety briefings or training, occupational-safety specialists and other employees designated by the employer."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 35 — current wording",
+          "key": true,
+          "text": "Training may be provided by occupational-safety training organizations or by employers using staff or other specialists with at least 8 hours of first-aid preparation and additional professional development for first-aid instructors."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 36 — current baseline requirements (retained through Resolution No. 805)",
+          "key": true,
+          "text": "A standalone first-aid programme must last at least 8 hours, with practical sessions accounting for at least 50% of total training time. Training is repeated at least once every three years; newly hired and transferred employees must complete it within the employer's deadline and no later than 60 calendar days. These baseline time and duration requirements already appeared before Resolution No. 805. Resolution No. 805 clarified the use of simulators and medical devices, programme-update triggers and communication of new requirements through an unscheduled occupational-safety briefing."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 37",
+          "text": "Training concludes with an assessment of knowledge, skills and abilities in first aid."
+        }
+      ]
+    },
+    {
+      "id": "amendment-805",
+      "label": "Resolution No. 805",
+      "title": "Amendments effective 31 August 2026",
+      "blocks": [
+        {
+          "kind": "text",
+          "label": "Government Resolution No. 805 of 30 June 2026; official publication No. 0001202606300022",
+          "text": "Effective 31 August 2026, Resolution No. 805, among other changes: added “or instructors” to paragraph 35; amended paragraph 36 to refer to simulators and medical devices, programme updates following changes in healthcare regulations, and communication of new requirements through an unscheduled occupational-safety briefing; amended paragraph 37 to assess knowledge, skills and abilities; and replaced the sample topics in Appendix No. 2. It extended Resolution No. 2464 through 1 September 2032. The 8-hour, 50%-practical and 60-day baseline requirements should not be described as newly introduced by Resolution No. 805."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "title": "Scope limitation",
+      "text": "This resolution governs employee training within occupational safety. It does not replace Ministry of Health Order No. 220n or special departmental and military rules. Russian original text is legally controlling; this is an informational translation."
+    },
+    {
+      "title": "Official publication of amendment No. 805",
+      "text": "Official publication of Resolution No. 805: https://publication.pravo.gov.ru/document/0001202606300022"
+    },
+    {
+      "title": "Historical baseline before Resolution No. 805",
+      "text": "The 12 June 2024 consolidated edition of Resolution No. 2464 already contained the 8-hour minimum for standalone first-aid training, at least 50% practical hours, the 60-calendar-day deadline for newly hired/transferred employees, and training at least once every three years. Resolution No. 805 did not introduce these baseline requirements. Historical text: https://www.kontur-extern.ru/info/normativ/document/1/442665-postanovlenie-pravitelstva-rf-ot-24-12-2021-n-2464"
+    }
+  ]
+}
