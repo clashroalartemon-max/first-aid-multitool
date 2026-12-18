@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "content_release": "2026.12.7",
+  "content_release": "2026.12.8",
   "published_on": "2026-12-18",
   "medical_review_register": "data/medical-review.json",
   "medical_review_checked_on": "2026-12-18",
@@ -51,9 +51,29 @@
       "id": "NHS-FIRST-AID",
       "title": "NHS — First aid",
       "url": "https://www.nhs.uk/tests-and-treatments/first-aid/"
+    },
+    {
+      "id": "ESFI-DOWNED-POWERLINES",
+      "title": "Electrical Safety Foundation International — Power Lines Safety Tips",
+      "url": "https://www.esfi.org/power-lines-safety-tips"
+    },
+    {
+      "id": "AHA-AED-FACTSHEET",
+      "title": "American Heart Association — AED Fact Sheet",
+      "url": "https://www.heart.org/-/media/CPR-Files/Training-Programs/AED-Implementation/2023-updates/KJ1729_AED_FactSheet.pdf"
+    },
+    {
+      "id": "ERC-SPECIAL-2025",
+      "title": "European Resuscitation Council Guidelines 2025 — Special Circumstances in Resuscitation",
+      "url": "https://www.erc.edu/media/wwufbysp/gl2025-06-spec-circ-e.pdf"
     }
   ],
   "changelog": [
+    {
+      "release": "2026.12.8",
+      "date": "2026-12-18",
+      "summary": "В реестр и карточку версии добавлены прямые первичные источники по безопасности оборванных линий электропередачи, работе с АНД и реанимации после утопления; сценарии и тестовые проверки синхронизированы во всех языках."
+    },
     {
       "release": "2026.12.7",
       "date": "2026-12-18",
