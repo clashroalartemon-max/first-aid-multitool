@@ -375,6 +375,35 @@ def validate_npa_registry(prefix):
             fail(f"{language} NPA registry: duplicate document path {filename}")
         seen.add(filename)
 
+def validate_glossary_npa_anchors(prefix):
+    """Ensure glossary links into the legal library point to real document articles."""
+    language = prefix or "ru/"
+    glossary = load_json(ROOT / prefix / "data" / "glossary.json")
+    index = load_json(ROOT / prefix / "data" / "npa-list.json")
+    if not isinstance(glossary, dict) or not isinstance(glossary.get("items"), list):
+        return
+    if not isinstance(index, dict) or not isinstance(index.get("items"), list):
+        return
+    articles_by_doc = {}
+    for entry in index["items"]:
+        if not isinstance(entry, dict) or not isinstance(entry.get("file"), str):
+            continue
+        doc = load_json(ROOT / prefix / entry["file"])
+        if isinstance(doc, dict) and isinstance(doc.get("articles"), list):
+            articles_by_doc[doc.get("id")] = {a.get("id") for a in doc["articles"] if isinstance(a, dict)}
+    for item in glossary["items"]:
+        if not isinstance(item, dict):
+            continue
+        for link in item.get("links", []):
+            href = link.get("href") if isinstance(link, dict) else None
+            if not isinstance(href, str) or not href.startswith("npa.html#"):
+                continue
+            target = href.split("#", 1)[1]
+            doc_id, separator, article_id = target.partition("/")
+            if not separator or doc_id not in articles_by_doc or article_id not in articles_by_doc[doc_id]:
+                fail(f"{language} glossary {item.get('id', item.get('term', '<unknown>'))}: broken NPA article link {href}")
+
+
 ERRORS = []
 for language in LANGS:
     validate_scenarios(language)
@@ -384,6 +413,7 @@ validate_offline_assets()
 validate_knowledge_catalogs()
 for language in LANGS:
     validate_npa_registry(language)
+    validate_glossary_npa_anchors(language)
 
 if ERRORS:
     print(f"Content validation failed: {len(ERRORS)} error(s)")
