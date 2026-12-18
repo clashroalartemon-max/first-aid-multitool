@@ -16,8 +16,8 @@
         "Передача пострадавшего медицинским специалистам"
       ],
       "sources": [
-        "ICRC-FA-CONFLICT",
-        "WHO-ICRC-BEC"
+        "ICRC-FA-2020",
+        "WHO-ICRC-BEC-2018"
       ]
     },
     {
@@ -33,8 +33,8 @@
         "Учёт и сопровождение пострадавших"
       ],
       "sources": [
-        "WHO-ICRC-BEC",
-        "ICRC-FA-CONFLICT"
+        "WHO-ICRC-BEC-2018",
+        "ICRC-FA-2020"
       ]
     },
     {
@@ -50,7 +50,7 @@
         "Ограничения и локальный контекст"
       ],
       "sources": [
-        "ICRC-FA-CONFLICT"
+        "ICRC-FA-2020"
       ]
     },
     {
@@ -82,8 +82,8 @@
         "Психологические последствия чрезвычайных ситуаций"
       ],
       "sources": [
-        "WHO-ICRC-BEC",
-        "ICRC-FA-CONFLICT"
+        "WHO-ICRC-BEC-2018",
+        "ICRC-FA-2020"
       ]
     }
   ]
