@@ -125,6 +125,24 @@ def main():
         if relative.startswith("data/") and "признаков жизни — дыхания и кровообращения" in first_paragraph:
             fail(f"{relative}: ambiguous circulation wording returned in CPR start criteria")
 
+    # Interim poisoning and snake-bite safeguards must remain present in all locales.
+    safety_expectations = {
+        "data/method/m10-otravleniya.json": (("Не вызывайте рвоту", "При укусе змеи", "не прикладывайте лёд"), ("Дайте выпить 1–1,5 литра", "вызовите рвоту раздражением", "охлаждение места укуса, обильное питье")),
+        "en/data/method/m10-otravleniya.json": (("Do not induce vomiting", "For a snake bite", "apply ice/cold packs"), ("Give 1–1.5 litres", "induce vomiting by irritating", "cool the bite site, give plenty of fluids")),
+        "zh/data/method/m10-otravleniya.json": (("不要催吐", "被蛇咬伤时", "不要敷冰或冷敷"), ("喝 1-1.5 升温水", "通过刺激喉咙后部催吐", "冷却咬伤部位，喝大量液体")),
+    }
+    for relative, (required, forbidden) in safety_expectations.items():
+        data = load_json(ROOT / relative)
+        if not data:
+            continue
+        combined = json.dumps(data, ensure_ascii=False)
+        for phrase in required:
+            if phrase not in combined:
+                fail(f"{relative}: missing interim safety phrase: {phrase}")
+        for phrase in forbidden:
+            if phrase in combined:
+                fail(f"{relative}: unsafe legacy first-aid advice returned: {phrase}")
+
     if ERRORS:
         print(f"Medical review validation failed: {len(ERRORS)} error(s)")
         for error in ERRORS:
