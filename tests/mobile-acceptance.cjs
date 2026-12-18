@@ -30,7 +30,10 @@ const report = { layouts: [], contrast: [], keys: [] };
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
             return root.scrollWidth - innerWidth;
           }, scale);
-          report.layouts.push({route, width, height, scale, overflow});
+          const elements = overflow > 1 ? await page.evaluate(() => Array.from(document.querySelectorAll("body *"))
+            .filter(el => el.getBoundingClientRect().right > innerWidth + 1 && el.closest("main") && !el.closest(".pp-table-wrap,.pc-table,.pc-scroll"))
+            .slice(0,12).map(el => [el.tagName, el.id, el.className, Math.round(el.getBoundingClientRect().right)])) : [];
+          report.layouts.push({route, width, height, scale, overflow, elements});
         }
         await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
       }
@@ -40,6 +43,10 @@ const report = { layouts: [], contrast: [], keys: [] };
         for (const style of ["classic", "ocean", "forest", "sunset", "rose", "graphite"]) {
           const result = await page.evaluate(async ({theme,style}) => {
             Object.assign(document.documentElement.dataset, {theme, style});
+            // Measure the final colours after the theme switch has settled.
+            await document.fonts.ready;
+            await Promise.all(document.getAnimations().filter(a => a instanceof CSSTransition)
+              .map(a => a.finished.catch(() => {})));
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
             const check = await window.axe.run(document, {runOnly: {type:"rule", values:["color-contrast"]}});
             return {violations:check.violations.flatMap(v => v.nodes.map(n => [n.target, n.failureSummary])),

@@ -139,7 +139,7 @@
     }).join("");
     root.innerHTML='<section class="pp-card adaptive-card"><div class="adaptive-head"><div><span class="pp-kicker">Персональная аналитика</span><h2>Адаптивное обучение</h2></div><span class="pp-badge ok">'+attempts.length+' попыток</span></div>'+
       '<p>Оценка темы рассчитана по последним пяти попыткам. Сложность повышается или снижается в рекомендациях только после двух попыток; решение о следующем задании остаётся за учащимся.</p>'+
-      '<div class="pp-table-wrap"><table class="pp-table adaptive-table"><thead><tr><th>Тема</th><th>Результат</th><th>Попытки</th><th>Среднее время решения</th><th>Следующая сложность</th><th>Вывод</th></tr></thead><tbody>'+table+'</tbody></table></div>'+
+      '<div class="pp-table-wrap" role="region" tabindex="0" aria-label="Результаты по темам"><table class="pp-table adaptive-table"><thead><tr><th>Тема</th><th>Результат</th><th>Попытки</th><th>Среднее время решения</th><th>Следующая сложность</th><th>Вывод</th></tr></thead><tbody>'+table+'</tbody></table></div>'+
       (route?'<h3>Персональный учебный маршрут</h3><ol class="adaptive-route">'+route+'</ol>':'<p>По текущим результатам нет тем ниже 80%. Продолжайте практику и проверяйте динамику.</p>')+
       (errorRows?'<h3>Ошибки для повторения</h3><ul>'+errorRows+'</ul>':'')+
       '<div class="adaptive-actions"><button type="button" class="btn secondary" data-adaptive-action="copy">Скопировать рекомендации преподавателю</button><button type="button" class="btn secondary" data-adaptive-action="json">Экспортировать отчёт JSON</button><button type="button" class="btn ghost" data-adaptive-action="print">Печать сводки</button></div>'+

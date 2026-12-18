@@ -869,3 +869,21 @@ main :where(.quick-tile,.scn-card,.test-card) { height: 100%; }
 }
 
 /* Stage 5 final note: all shared component rules inherit active theme tokens. */
+
+/* Keep controls still when the timer starts or the pointer crosses the card. */
+main .tool-card, main .tool-card:hover, main .tool-card .btn { transform: none !important; }
+#tq-panel .tq-note { min-height: 3em; }
+#reference-version { min-height: 14rem; }
+#reference-review > .pp-card:only-child { min-height: 18rem; }
+.pp-table-wrap:focus-visible { outline: 3px solid var(--v2-accent); outline-offset: 3px; }
+html[data-theme="dark"] select.pp-lang, html[data-theme="dark"] .topbar select {
+  color: var(--v2-ink) !important; background-color: var(--v2-panel) !important;
+}
+html[data-theme="dark"] .learning-hub-card .learning-hub-action,
+html[data-theme="dark"] #reference-review a, html[data-theme="dark"] #reference-catalog a,
+html[data-theme="dark"] #reference-version a {
+  color: var(--v2-accent) !important;
+}
+html[data-theme="dark"] .scn-tags :is(.lvl,.scn-chain) {
+  background: var(--v2-panel-2) !important; color: var(--v2-ink) !important;
+}
