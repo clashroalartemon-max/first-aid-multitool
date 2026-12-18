@@ -3,7 +3,7 @@
   "content_release": "2026.12.2",
   "published_on": "2026-12-18",
   "medical_review_register": "data/medical-review.json",
-  "medical_review_checked_on": "2026-12-14",
+  "medical_review_checked_on": "2026-12-18",
   "review_status": "expert_review_required",
   "policy": "Educational content only. Clinical instructions must not be changed without documented qualified expert review.",
   "sources": [
@@ -27,7 +27,7 @@
     {
       "release": "2026.12.2",
       "date": "2026-12-18",
-      "summary": "Исправлена ссылка на раздел Минздрава России в трёх языковых версиях реестра. Медицинские алгоритмы, ключи и экспертные статусы сохранены."
+      "summary": "Синхронизирован реестр медицинской проверки с защитной редакцией m10 в RU/EN/ZH; MED-CLIN-001/002 остаются на экспертной и правовой проверке. Медицинская сертификация не заявляется."
     },
     {
       "release": "2026.12.1",
