@@ -32,36 +32,50 @@
     },
     {
       "sourceId": "RU-MZ-220N",
-      "editionDate": null,
+      "editionDate": "2024-05-03",
       "checked": [
-        "local extract identifies order and official publication"
+        "official publication number 0001202405310015",
+        "registration 78363",
+        "entry into force 2024-09-01",
+        "general provisions and annex structure"
       ],
       "notChecked": [
-        "full current consolidated text and subsequent amendment check"
+        "complete legal review of every clause against all later acts"
       ],
-      "result": "do not mark full order as legally revalidated"
+      "result": "Official publication identifier corrected to 0001202405310015. The order took effect on 2024-09-01 and repealed orders 477n and 586n. No later amendment identified in the checked current references; retain a date-stamped recheck."
     },
     {
       "sourceId": "RU-PP-2464",
-      "editionDate": null,
+      "editionDate": "2026-06-30",
       "checked": [
-        "catalog entry and cited amendment record 805"
+        "consolidated edition 2026-06-30",
+        "amendment Government Resolution 805 effective 2026-08-31",
+        "section IV paragraphs 32-37",
+        "training minimum 8 hours and 50 percent practice",
+        "training no less often than once every 3 years",
+        "new hire/transfer deadline no later than 60 calendar days"
       ],
       "notChecked": [
-        "full consolidated text, transitional provisions, current validity"
+        "all remaining chapters and paragraphs",
+        "full transition and application analysis for each employer category"
       ],
-      "result": "occupational safety training scope only; legal review required"
+      "result": "Targeted review completed for occupational-safety first-aid training provisions. Government Resolution 805 extends the period to 2032 and updates relevant provisions and Appendix 2 themes. This is not a universal rule for all first-aid training."
     },
     {
       "sourceId": "RU-MZ-261N-EDU-KITS",
-      "editionDate": null,
+      "editionDate": "2024-05-24",
       "checked": [
-        "official publication URL and stated education-organization scope"
+        "registration 78364",
+        "official publication 0001202405310016",
+        "entry into force 2024-09-01",
+        "validity through 2030-09-01",
+        "education-organization scope"
       ],
       "notChecked": [
-        "current validity, later amendments, scope against each organization type"
+        "full item-by-item annex inventory and later amendment search",
+        "whether a specific institution falls within the statutory definition"
       ],
-      "result": "not a universal first-aid kit requirement"
+      "result": "Publication, registration, scope and validity checked. Applies to educational organizations only; not a universal workplace first-aid kit rule."
     },
     {
       "sourceId": "RU-FZ-226-NG",
@@ -87,6 +101,38 @@
         "full consolidated text and subsequent amendment history after 2024-08-08"
       ],
       "result": "Article 19 compared with the consolidated edition dated 2024-08-08. Initial publication bibliographic details identified as Rossiyskaya Gazeta, 24.12.1994 No. 250 and Sobranie zakonodatelstva RF, 26.12.1994 No. 35, Art. 3648. The direct official portal card and subsequent amendment history remain to be confirmed. The provision establishes a citizen learning obligation in the emergency-preparedness context, not a clinical algorithm."
+    },
+    {
+      "sourceId": "RU-MZ-262N-WORK-KITS",
+      "editionDate": "2024-05-24",
+      "checked": [
+        "registration 78396",
+        "official publication 0001202405310074",
+        "entry into force 2024-09-01",
+        "validity through 2030-09-01",
+        "transitional rule for older kits through 2027-09-01"
+      ],
+      "notChecked": [
+        "full item-by-item annex inventory and later amendment search",
+        "workplace-specific implementation and employer duties"
+      ],
+      "result": "Publication, registration, scope and validity checked. The order governs first-aid kits for workers; it must not be conflated with education-specific order 261n."
+    },
+    {
+      "sourceId": "RU-MZ-246N-RESCUE-KITS",
+      "editionDate": "2024-05-20",
+      "checked": [
+        "registration 78371",
+        "official publication 0001202405310023",
+        "entry into force 2024-09-01",
+        "validity through 2030-09-01",
+        "rescue-worker scope"
+      ],
+      "notChecked": [
+        "full item-by-item annex inventory and later amendment search",
+        "application to a specific rescue formation"
+      ],
+      "result": "Publication, registration, scope and validity checked. Applies to rescuers performing emergency rescue operations; do not extend to police or general workplaces without another legal basis."
     }
   ],
   "clinicalLegalConflict": {
