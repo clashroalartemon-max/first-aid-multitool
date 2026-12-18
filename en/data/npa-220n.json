@@ -11,7 +11,7 @@
     "The Procedure consists of general provisions (paragraphs 1–10), a list of conditions (Appendix No. 1, 9 conditions) and a list of measures with the sequence of their performance (Appendix No. 2, 9 measures).",
     "First aid is provided in the absence of an express refusal by the injured person or his or her legal representative (paragraph 5).",
     "Where there are two or more injured persons, priority is determined by the severity of their condition, with priority given to children (minors) — paragraph 8.",
-    "The pulse is not checked: the absence of circulation is determined by the absence of breathing (paragraph 3 of the List of Measures).",
+    "The Procedure has no separate pulse-check step: signs of life are assessed through consciousness and breathing in the sequence set out in Appendix No. 2.",
     "The use of an automated external defibrillator is permitted if one is available (subparagraph 4.1 of paragraph 4 of the List of Measures)."
   ],
   "articles": [
@@ -78,6 +78,10 @@
         {
           "title": "How to apply paragraph 5 at the scene of the incident",
           "text": "Assistance is provided if the injured person (his or her legal representative) has not expressed a refusal, is unconscious or is unable to express his or her will. If the injured person is conscious and refuses, assistance to the extent contrary to his or her will is not provided, but the duty to call emergency medical assistance and provide psychological support remains. In a life-threatening condition, Article 983 of the Civil Code of the Russian Federation applies: actions aimed at preventing danger to the life of a person in danger are permitted even against the will of that person. This Procedure does not provide for documenting a refusal."
+        },
+        {
+          "title": "Legal caution on refusal",
+          "text": "Paragraph 5 allows first aid where no express refusal was made before it began. Do not treat this wording as a blanket authority to override a clear refusal by force. The relationship between paragraph 5 and Civil Code rules on acting in another person's interests, including Article 983, requires a separate legal opinion. Until then, keep the statutory text separate from interpretation and do not teach a universal rule that first aid may be forced against a person's will. The Order itself does not prescribe a separate refusal form."
         }
       ]
     },
