@@ -24,7 +24,7 @@ class Pilot(unittest.TestCase):
         self.assertEqual((r['delta_pp'],r['median_seconds_saved']), (50,11))
 
     def test_reject(self):
-        for text in ['X1,1,2,1,2\nx1,0,10,1,2','X1,2,20,1,9','X1,1,,1,5','X1,1,5,0,0','X1,1,0,1,5','X1,1,5,1,0','X1,1,91,1,5']:
+        for text in ['X1,1,2,1,2\nx1,0,10,1,2','X1,2,20,1,9','X1,1,,1,5','X1,1,5,0,0','X1,1,0,1,5','X1,1,5,1,0','X1,0,40,1,5','X1,1,91,1,5']:
             with self.assertRaises(ValueError):
                 calculate('5',text)
 
