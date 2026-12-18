@@ -41,6 +41,22 @@ def main():
         if parsed.scheme not in {"http", "https"} or not parsed.netloc:
             fail(f"medical-review.json: invalid source URL for {sid}")
 
+    # Legal-reference provenance: official first publication and consolidated current text are distinct sources.
+    legal_documents = {
+        "data/npa-220n.json": False,
+        "data/npa-323.json": True,
+        "data/npa-police.json": True,
+    }
+    for relative, needs_consolidated in legal_documents.items():
+        document = load_json(ROOT / relative)
+        source = (document or {}).get("source", {})
+        official_url = source.get("url", "")
+        if not official_url.startswith("https://publication.pravo.gov.ru/"):
+            fail(f"{relative}: official publication URL must use HTTPS")
+        current_url = source.get("currentTextUrl", "")
+        if needs_consolidated and (not current_url.startswith("https://") or not source.get("currentTextLabel")):
+            fail(f"{relative}: missing clearly labeled consolidated current-text link")
+
     finding_ids, counts = set(), {}
     for finding in registry.get("findings", []):
         fid, status = finding.get("id"), finding.get("status")
