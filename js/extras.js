@@ -72,7 +72,7 @@
       var v = document.createElement("p");
       v.className = "footer-note footer-version";
       v.style.opacity = ".8";
-      v.innerHTML = "Версия 4.7 · декабрь 2026 · <a href=\"about.html#versions\" style=\"color:inherit;text-decoration:underline\">что нового</a>";
+      v.innerHTML = "Версия RC1 · сборка 4.8.5-debug · 18 декабря 2026 · <a href=\"about.html#versions\" style=\"color:inherit;text-decoration:underline\">что нового</a>";
       footer.appendChild(v);
     }
   }

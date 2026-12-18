@@ -15,7 +15,7 @@
     "Источники и связанные разделы": "Sources and related sections",
     "4.5 от 11 декабря 2026 года": "4.5 as of 11 December 2026",
     "4.6 от 11 декабря 2026 года": "4.6 as of 11 December 2026",
-    "Версия 4.7 · декабрь 2026 ·": "Version 4.7 · December 2026 ·",
+    "Версия RC1 · сборка 4.8.5-debug · 18 декабря 2026 ·": "RC1 · build 4.8.5-debug · 18 December 2026 ·",
     "Версия 4.6 · декабрь 2026 ·": "Version 4.6 · December 2026 ·",
     "Полный аудит: фильтры уровней в трёх языках, локализация динамических строк, CSP, ленивая загрузка словарей, права APK, исправление формы опроса": "Full audit: level filters in three languages, localisation of dynamic strings, CSP, lazy loading of dictionaries, APK permissions, survey form fix",
     "Версия 4.5 · декабрь 2026 ·": "Version 4.5 · December 2026 ·",
