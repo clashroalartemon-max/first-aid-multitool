@@ -640,18 +640,22 @@ const pageTimings = [];
       assert.equal(await selector.count(), 1, route + " должен содержать переключатель языка");
       await selector.selectOption("en");
       await page.waitForFunction(() => document.documentElement.lang === "en");
-      await page.waitForTimeout(100);
-      assert.equal(await page.locator(cardRoot + " .knowledge-card").count(), expectedCards,
-        route + " EN должен повторно отрисовать все карточки");
+      await page.waitForFunction(({ root, count }) => {
+        const node = document.querySelector(root);
+        return node && node.querySelectorAll(".knowledge-card").length === count
+          && !/[А-Яа-яЁё]{3,}/.test(node.innerText);
+      }, { root: cardRoot, count: expectedCards }, { timeout: 10000 });
       const englishText = await page.locator("#main").innerText();
       assert.doesNotMatch(englishText, /[А-Яа-яЁё]{3,}/,
         route + " EN не должен оставлять русские фрагменты в основном содержимом");
 
       await selector.selectOption("zh");
       await page.waitForFunction(() => document.documentElement.lang === "zh");
-      await page.waitForTimeout(100);
-      assert.equal(await page.locator(cardRoot + " .knowledge-card").count(), expectedCards,
-        route + " ZH должен повторно отрисовать все карточки");
+      await page.waitForFunction(({ root, count }) => {
+        const node = document.querySelector(root);
+        return node && node.querySelectorAll(".knowledge-card").length === count
+          && !/[А-Яа-яЁё]{3,}/.test(node.innerText);
+      }, { root: cardRoot, count: expectedCards }, { timeout: 10000 });
       const chineseText = await page.locator("#main").innerText();
       assert.doesNotMatch(chineseText, /[А-Яа-яЁё]{3,}/,
         route + " ZH не должен оставлять русские фрагменты в основном содержимом");
