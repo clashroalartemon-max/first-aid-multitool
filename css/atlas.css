@@ -281,7 +281,7 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
   body .atlas-cover>div{display:contents}
   html body[data-page] .atlas-cover .eyebrow{margin:0!important;font-size:12px!important}
   html body[data-page] .atlas-cover h1{font-size:clamp(2rem,8vw,2.7rem)!important;margin:0!important}
-  body .atlas-book{grid-row:3;max-height:165px!important}
+  body .atlas-book{grid-row:3;display:block;width:100%;max-width:100%;min-width:0;height:auto;max-height:165px!important;justify-self:stretch;overflow:hidden;box-sizing:border-box}
   html body[data-page] .atlas-cover .hero-lead{margin:0!important}
   body .atlas-cover .btn{width:100%}
   body[data-page] button.atlas-search{margin:18px 0 24px;font-size:16px;padding:11px 12px}
