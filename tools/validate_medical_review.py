@@ -234,6 +234,37 @@ def main():
             if any(term.lower() in advice for term in forbidden):
                 fail(f"{relative}: {sid} still marks unsafe legacy advice as correct")
 
+    # Positioning and hypothermia safeguards: leg elevation is not a universal shock intervention.
+    position_expectations = {
+        "data/method/m14-polozhenie-tela.json": ("Не поднимайте ноги рутинно", "Не перемещайте человека"),
+        "en/data/method/m14-polozhenie-tela.json": ("Do not routinely raise the legs", "Avoid unnecessary movement"),
+        "zh/data/method/m14-polozhenie-tela.json": ("不要常规抬高双腿", "避免不必要的移动"),
+    }
+    for relative, phrases in position_expectations.items():
+        data = load_json(ROOT / relative)
+        if not data:
+            continue
+        combined = json.dumps(data, ensure_ascii=False)
+        for phrase in phrases:
+            if phrase not in combined:
+                fail(f"{relative}: missing positioning safety instruction: {phrase}")
+        if relative.startswith("data/") and "После остановки сильного кровотечения\\", \\"Лежа на спине с приподнятыми ногами" in combined:
+            fail(f"{relative}: universal leg elevation after traumatic bleeding returned")
+
+    hypothermia_expectations = {
+        "data/method/m09-pereohlazhdenie.json": ("безопасно глотает", "Не растирайте"),
+        "en/data/method/m09-pereohlazhdenie.json": ("can swallow safely", "do not rub"),
+        "zh/data/method/m09-pereohlazhdenie.json": ("能安全吞咽", "不要摩擦"),
+    }
+    for relative, phrases in hypothermia_expectations.items():
+        data = load_json(ROOT / relative)
+        if not data:
+            continue
+        combined = json.dumps(data, ensure_ascii=False).lower()
+        for phrase in phrases:
+            if phrase.lower() not in combined:
+                fail(f"{relative}: missing hypothermia/frostbite safeguard: {phrase}")
+
     if ERRORS:
         print(f"Medical review validation failed: {len(ERRORS)} error(s)")
         for error in ERRORS:
