@@ -77,9 +77,9 @@
         "zh/data/method/m10-otravleniya.json"
       ],
       "evidence": [
-        "不要催吐，也不要自行尝试洗胃。",
-        "被蛇咬伤时，立即拨打当地急救电话。",
-        "不要切开或烧灼伤口，不要吸吮毒液，不要使用止血带，也不要敷冰或冷敷。"
+        "Не вызывайте рвоту и не пытайтесь самостоятельно промывать желудок.",
+        "Do not induce vomiting or attempt to perform gastric lavage yourself.",
+        "不要催吐，也不要自行尝试洗胃。"
       ],
       "sources": [
         "RU-220N",
@@ -100,9 +100,9 @@
         "zh/data/method/m10-otravleniya.json"
       ],
       "evidence": [
-        "不要催吐，也不要自行尝试洗胃。",
-        "被蛇咬伤时，立即拨打当地急救电话。",
-        "不要切开或烧灼伤口，不要吸吮毒液，不要使用止血带，也不要敷冰或冷敷。"
+        "При укусе змеи — немедленно вызовите 112/скорую помощь.",
+        "For a snake bite, call the emergency number immediately.",
+        "被蛇咬伤时，立即拨打当地急救电话。"
       ],
       "sources": [
         "RU-220N",
