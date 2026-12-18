@@ -94,12 +94,17 @@ const styles = ["classic", "ocean", "forest", "sunset", "rose", "graphite"];
       await page.waitForLoadState("networkidle");
       // The current search corpus is Russian source text in every UI locale; use a stable indexed term.
       await page.locator("#site-q").fill("жгут");
-      console.log("Search regression locale:", lang);
+      // Wait for the debounced search AND asynchronous index loading to finish.
+      // The initial idle prompt is not a completed search result.
       await page.waitForFunction(() => {
         const status = document.querySelector("#site-status");
-        return status && !/Загрузка данных|Loading data/i.test(status.textContent);
-      }, { timeout: 15000 }).catch(() => {});
-      await page.locator("#site-results .search-hit-block").first().waitFor({ timeout: 15000 });
+        return status && /^(Найдено:|Found:)/.test(status.textContent.trim());
+      }, { timeout: 30000 });
+      const searchStatus = (await page.locator("#site-status").innerText()).trim();
+      const matchCount = Number((searchStatus.match(/\\d+/) || ["0"])[0]);
+      console.log("Search regression locale:", lang, "status:", searchStatus);
+      assert.ok(matchCount > 0, "search must return a positive result count for " + lang + ": " + searchStatus);
+      await page.locator("#site-results .search-hit-block").first().waitFor({ state: "visible", timeout: 5000 });
       assert.ok((await page.locator("#site-results").innerText()).length > 20, "search results must be rendered for " + lang);
     }
 
