@@ -5053,7 +5053,7 @@
         },
         "o2": {
           "media": "scenarios/media/s068-o2.svg",
-          "caption": "Рана герметизирована",
+          "caption": "Помощь вызвана, дыхание под контролем",
           "end": true,
           "verdict": true,
           "statuses": {
