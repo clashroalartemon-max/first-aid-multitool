@@ -347,8 +347,8 @@ def validate_npa_registry(prefix):
         return
     sw_path = ROOT / "sw.js"
     source = sw_path.read_text(encoding="utf-8-sig") if sw_path.is_file() else ""
-    match = re.search(r"var\\s+CORE\\s*=\\s*\\[([\\s\\S]*?)\\];", source)
-    assets = set(re.findall(r"""["\\'](\\./[^"\\']+)["\\']""", match.group(1))) if match else set()
+    match = re.search(r"var\s+CORE\s*=\s*\[([\s\S]*?)\];", source)
+    assets = set(re.findall(r"""["'](\./[^"']+)["']""", match.group(1))) if match else set()
     if not match:
         fail("sw.js: CORE asset list unavailable for NPA registry validation")
     seen = set()
@@ -365,13 +365,12 @@ def validate_npa_registry(prefix):
         if relative.is_absolute() or ".." in relative.parts or not target.is_relative_to(ROOT) or not target.is_file():
             fail(f"{language} NPA registry: missing or unsafe document file {filename}")
             continue
-        asset = "./" + (prefix + filename).replace("\\\\", "/")
+        asset = "./" + prefix + filename
         if asset not in assets:
             fail(f"{language} NPA registry: document is not included in offline CORE cache: {asset}")
         if filename in seen:
             fail(f"{language} NPA registry: duplicate document path {filename}")
         seen.add(filename)
-
 
 ERRORS = []
 for language in LANGS:
