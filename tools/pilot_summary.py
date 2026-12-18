@@ -42,6 +42,7 @@ def summary(track, stream):
                 # Search duration is a measured value, never zero or above the
                 # pre-registered 90-second task limit (including timeouts).
                 require(1 <= b <= 90)
+                require(a == 1 or b == 90)
             scores.append(100*a/b if track == '2' else 100*a)
         if None in scores[:2]:
             continue
