@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "0.2.0",
+  "catalogVersion": "0.3.0",
   "checkedAt": "2026-12-18",
   "statusNote": "Каталог источников для редакционной работы. Наличие записи не означает медицинское или юридическое одобрение производных материалов.",
   "sourceClasses": [
@@ -39,9 +39,13 @@
         "сотрудники полиции",
         "преподаватели"
       ],
-      "reviewStatus": "verify-current-consolidated-version",
+      "reviewStatus": "article-31-compared-with-consolidated-edition-2026-08-04-full-law-and-original-official-page-recheck-required",
       "lastChecked": "2026-12-18",
-      "notes": "Перед публикацией сверять действующую редакцию закона и связанные федеральные законы."
+      "notes": "Статья 31 сопоставлена с консолидированной редакцией 04.08.2026: части 1–5 и часть 3.1 отражены в текущем тексте. Это не означает постатейной проверки всего закона. Официальная ссылка указывает на первоначальную публикацию; для актуальной редакции использовать отдельную ссылку на консолидированный текст и фиксировать дату редакции.",
+      "officialPublicationUrl": "https://publication.pravo.gov.ru/Document/View/0001201111220002",
+      "consolidatedTextUrl": "https://www.consultant.ru/document/cons_doc_LAW_121895/",
+      "article31CurrentEditionUrl": "https://www.consultant.ru/document/cons_doc_LAW_121895/1fff5edb8554edf5149be5e82cbb6340f23a7474/",
+      "currentEditionDate": "2026-08-04"
     },
     {
       "id": "RU-MZ-220N",
@@ -72,10 +76,14 @@
         "юристы",
         "методисты"
       ],
-      "reviewStatus": "consolidated-text-found-official-publication-record-and-current-version-check-required",
+      "reviewStatus": "articles-12-and-27-compared-with-consolidated-edition-2026-08-04-articles-14-and-19-recheck-required",
       "lastChecked": "2026-12-18",
-      "notes": "Ссылка ведёт на справочную консолидированную редакцию. Точную официальную публикацию и действующую на дату проверки редакцию необходимо подтвердить отдельно; не считать эту ссылку официальным опубликованием.",
-      "officialPublicationUrl": null
+      "notes": "Пункт 3 части 1 статьи 12 и пункт 1 части 2 статьи 27 сопоставлены с консолидированной редакцией от 04.08.2026. Статьи 14 и 19, хотя и присутствуют в локальной карточке, не считать проверенными в этой итерации. В тексте закона есть поправки от 04.08.2026 № 328-ФЗ и № 330-ФЗ; проверить их влияние на все извлечённые статьи. Ссылка на publication.pravo.gov.ru относится к первоначальному опубликованию, а не к консолидированной редакции.",
+      "officialPublicationUrl": "https://publication.pravo.gov.ru/Document/View/000120110200009",
+      "consolidatedTextUrl": "https://www.consultant.ru/document/cons_doc_LAW_110165/",
+      "currentEditionDate": "2026-08-04",
+      "article12CurrentEditionUrl": "https://www.consultant.ru/document/cons_doc_LAW_110165/b37ce6192e74315fb3964dd181c8ed1ebc8492a5/",
+      "article27CurrentEditionUrl": "https://www.consultant.ru/document/cons_doc_LAW_110165/51d39b421b77a041c787ac28aaba6d2527c151f5/"
     },
     {
       "id": "RU-MZ-FIRST-AID",
