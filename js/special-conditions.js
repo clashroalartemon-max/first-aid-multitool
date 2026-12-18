@@ -1,30 +1,32 @@
 (function(){ "use strict";
   var root=document.getElementById("special-tracks");
-  function loadJson(path){
-    return fetch(path,{cache:"no-store"}).then(function(response){
-      if(!response.ok) throw Error("Не удалось загрузить "+path);
-      return response.json();
-    });
-  }
+  var lang=PP.getLang();
+  var labels={
+    ru:{track:"Отдельное направление",audience:"Аудитория",topics:"Темы библиотеки",sources:"Источники и первоисточники",missing:"Источник не найден"},
+    en:{track:"Separate knowledge track",audience:"Intended audience",topics:"Library topics",sources:"Sources and primary references",missing:"Source not found"},
+    zh:{track:"独立专题",audience:"目标读者",topics:"资料库主题",sources:"来源与原始资料",missing:"未找到来源"}
+  };
+  var t=labels[lang]||labels.ru;
   Promise.all([
-    loadJson("data/special-conditions.json"),
-    loadJson("data/international-sources.json")
+    PP.loadJson("data/special-conditions.json"),
+    PP.loadJson("data/international-sources.json")
   ]).then(function(data){
-    var tracks=data[0].tracks||[];
-    var sources=data[1].sources||[];
-    var byId={};
+    var tracks=data[0].tracks||[], sources=data[1].sources||[], byId={};
     sources.forEach(function(source){byId[source.id]=source;});
     root.innerHTML=tracks.map(function(track){
       var sourceLinks=(track.sources||[]).map(function(id){
         var source=byId[id];
-        if(!source) return '<li><span>Источник не найден: '+PP.escapeHtml(id)+'</span></li>';
+        if(!source) return '<li><span>'+PP.escapeHtml(t.missing)+': '+PP.escapeHtml(id)+'</span></li>';
         var href=String(source.url||"");
         var link=href.indexOf("https://")===0
           ? '<a href="'+PP.escapeHtml(href)+'" target="_blank" rel="noopener noreferrer">'+PP.escapeHtml(source.title)+'</a>'
           : PP.escapeHtml(source.title);
         return '<li>'+link+' <span class="knowledge-meta">— '+PP.escapeHtml(source.organization||"")+' · '+PP.escapeHtml(source.date||"")+'</span></li>';
       }).join("");
-      return '<article class="knowledge-card"><p class="pp-kicker">Отдельное направление</p><h2>'+PP.escapeHtml(track.title)+'</h2><p>'+PP.escapeHtml(track.description)+'</p><p class="knowledge-meta"><strong>Аудитория:</strong> '+PP.escapeHtml(track.audience)+'</p><h3>Темы библиотеки</h3><ul>'+track.topics.map(function(topic){return '<li>'+PP.escapeHtml(topic)+'</li>';}).join('')+'</ul><h3>Источники и первоисточники</h3><ul>'+sourceLinks+'</ul></article>';
+      return '<article class="knowledge-card"><p class="pp-kicker">'+PP.escapeHtml(t.track)+'</p><h2>'+PP.escapeHtml(track.title)+'</h2>'+
+        '<p>'+PP.escapeHtml(track.description)+'</p><p class="knowledge-meta"><strong>'+PP.escapeHtml(t.audience)+':</strong> '+PP.escapeHtml(track.audience)+'</p>'+
+        '<h3>'+PP.escapeHtml(t.topics)+'</h3><ul>'+track.topics.map(function(topic){return '<li>'+PP.escapeHtml(topic)+'</li>';}).join("")+
+        '</ul><h3>'+PP.escapeHtml(t.sources)+'</h3><ul>'+sourceLinks+'</ul></article>';
     }).join("");
   }).catch(function(error){PP.renderError(root,error);});
 })();
