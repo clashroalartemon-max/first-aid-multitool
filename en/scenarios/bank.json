@@ -2541,11 +2541,11 @@
               "source": "Appendix No. 2 to order No. 220n (bleeding)"
             },
             {
-              "text": "Apply a pressure bandage to the wound and raise the lower leg above body level",
+              "text": "Apply a pressure dressing to the wound, check that bleeding has stopped and call emergency services",
               "next": "o2",
               "correct": true,
-              "comment": "Correct: pressure on the wound plus an elevated position of the limb stops venous bleeding; a tourniquet is not used for such bleeding.",
-              "source": "Appendix No. 2 to order No. 220n (bleeding)"
+              "comment": "For most external bleeding, direct pressure and a pressure dressing are the main first-aid measures. Limb elevation is not an evidence-based method of stopping bleeding and must not replace pressure.",
+              "source": "ANZCOR Guideline 9.1.1 — First Aid for Management of Bleeding"
             },
             {
               "text": "Allow the blood to drain, wash the wound and leave it open to figure out what is damaged",
@@ -2613,11 +2613,11 @@
               "source": "Appendix No. 2 to order No. 220n (bleeding)"
             },
             {
-              "text": "Tilt your head forward, press the wings of your nose for ten minutes and apply cold water to the bridge of your nose.",
+              "text": "Lean forward, pinch the soft part of the nose continuously for 10–15 minutes and breathe through the mouth",
               "next": "o2",
               "correct": true,
-              "comment": "True: bending forward prevents blood from flowing into the throat, pressing the wings of the nose for ten minutes and cold usually stops normal nosebleeds.",
-              "source": "Appendix No. 2 to order No. 220n (bleeding)"
+              "comment": "Leaning forward reduces blood flowing into the throat. Pinch the soft part continuously without releasing to check. Cold is not essential and must not replace direct pressure.",
+              "source": "AHA/Red Cross First Aid Guidelines 2024; Resuscitation Council UK"
             },
             {
               "text": "Push a dry cloth tightly into the nasal cavity, release and wait until it stops.",
@@ -2685,11 +2685,11 @@
               "source": "Appendix No. 2 to order No. 220n (bleeding)"
             },
             {
-              "text": "Apply a tourniquet above the stump, wrap the fragment in a clean cloth, place in a bag and cool outside",
+              "text": "Control bleeding first with a tourniquet; wrap the amputated part in a clean dressing, place it in a bag and cool the bag externally without direct contact between tissue and ice",
               "next": "o2",
               "correct": true,
-              "comment": "Correct: the tourniquet stops the bleeding, and the fragment is kept in a clean package, applying cold from the outside, without touching the tissue.",
-              "source": "Appendix No. 2 to order No. 220n (bleeding)"
+              "comment": "Priority is to stop life-threatening bleeding. Keep the amputated part cool in separate packaging; never place tissue directly on ice or immerse it in water. Hand it to the emergency team.",
+              "source": "ERC Guidelines 2025 — First Aid; NHS first aid guidance for amputated parts"
             },
             {
               "text": "Rinse the stump, apply a regular bandage and attach the torn hand to the wound so that it does not get lost",
@@ -4496,11 +4496,11 @@
           "caption": "An elderly man choked on a pill, the edge of an object is visible in his mouth, he is conscious.",
           "choices": [
             {
-              "text": "When you see the edge of the tablet, carefully remove it with your fingers.",
+              "text": "If the object is clearly visible at the front of the mouth and easy to grasp, carefully remove it without pushing it deeper; never perform a blind finger sweep",
               "next": "o1",
               "correct": true,
-              "comment": "You can only remove a clearly visible object, carefully, without pushing it deeper into the throat. This is the fastest way to release your breath when the item is available.",
-              "source": "Appendix No. 2 to Order No. 220n (suffocation)"
+              "comment": "Remove only an object that is clearly visible and easily accessible. Do not sweep a finger blindly through the mouth or push the object deeper. If breathing remains impaired, follow the choking algorithm.",
+              "source": "ERC/RCUK First Aid Guidelines 2025"
             },
             {
               "text": "Do not touch your mouth, immediately perform the Heimlich maneuver",
@@ -4791,11 +4791,11 @@
               "source": "Appendix No. 2 to Order No. 220n (injuries)"
             },
             {
-              "text": "Lay on a flat surface with your head elevated, apply cold and call an ambulance",
+              "text": "Avoid unnecessary movement, keep the person at rest, call emergency services and monitor responsiveness and breathing",
               "next": "o2",
               "correct": true,
-              "comment": "If you have a head injury, rest, coolness, and observation may help. Sudden movements and standing up are dangerous, and memory lapses require a doctor's examination.",
-              "source": "Appendix No. 2 to Order No. 220n (injuries)"
+              "comment": "Memory loss after a head impact requires urgent medical assessment. Do not make the person sit or walk and avoid unnecessary head/neck movement; if breathing deteriorates, follow the emergency dispatcher's instructions.",
+              "source": "AHA/Red Cross First Aid Guidelines 2024; ERC/RCUK First Aid Guidelines 2025"
             },
             {
               "text": "Sit them down, give them strong tea and ask them to remember what happened",
@@ -6692,11 +6692,11 @@
           "caption": "After a wasp sting, a man has facial swelling, hoarseness, and is breathing heavily.",
           "choices": [
             {
-              "text": "Call an ambulance immediately, sit half-sitting, watch your breathing",
+              "text": "Call emergency services immediately, help the person use their prescribed adrenaline auto-injector according to its instructions, keep them in a position that eases breathing and monitor continuously",
               "next": "o2",
               "correct": true,
-              "comment": "Hoarseness and heavy breathing after a bite mean swelling of the airways - a team is needed immediately. A semi-sitting position makes breathing easier, and observation allows you to notice deterioration in time.",
-              "source": "Appendix No. 2 to Order No. 220n (bites)"
+              "comment": "Hoarseness and severe breathing difficulty after a sting suggest anaphylaxis. Call for help immediately and use a prescribed adrenaline auto-injector early; do not let the person stand or walk. If breathing is difficult, a seated position with legs extended is acceptable.",
+              "source": "ERC/RCUK First Aid Guidelines 2025; AHA/Red Cross First Aid Guidelines 2024"
             },
             {
               "text": "Give an antihistamine and wait for the swelling to subside",
@@ -9019,11 +9019,11 @@
           "caption": "The bleeding has stopped. The man is pale, his pulse is rapid, and he is chilly.",
           "choices": [
             {
-              "text": "Lay with legs raised, cover, observe",
+              "text": "Keep the person supine if alert and comfortable, cover them and monitor breathing. Do not automatically raise the legs; if responsiveness worsens or vomiting occurs, protect the airway with a safe side position",
               "next": "e4-o1",
               "correct": true,
-              "comment": "Elevating your feet and staying warm reduces the risk of shock. They are not allowed to drink: surgery is possible, and observation allows us to notice deterioration.",
-              "source": "For review · Order 220n, Annex 2 to the procedure, item 6.4, 8, 9. Teaching interpretation under review."
+              "comment": "With traumatic bleeding and signs of shock, keep the person at rest and warm. Leg elevation is not routine after trauma; if consciousness decreases or vomiting occurs, protect the airway and follow dispatcher advice.",
+              "source": "AHA/Red Cross First Aid Guidelines 2024; ERC First Aid Guidelines 2025"
             },
             {
               "text": "Sit down so you can breathe easier",
@@ -9222,11 +9222,11 @@
           "caption": "The car is warm, the man is still shaking, his fingers are white.",
           "choices": [
             {
-              "text": "Cover, give warm drink, call an ambulance",
+              "text": "Cover the person, continue gentle torso warming, call emergency services and monitor breathing; offer a warm drink only if fully alert and able to swallow safely",
               "next": "e2-o1",
               "correct": true,
-              "comment": "Warming continues gradually, but severe hypothermia requires medical examination. An ambulance is called without waiting for the situation to worsen.",
-              "source": "For review · Order 220n, Annex 2 to the procedure, item 6.4, 9. Teaching interpretation under review."
+              "comment": "Slurred speech and poor coordination may indicate significant hypothermia. Call for help, warm the torso first, and give nothing by mouth if the person is confused, drowsy or cannot swallow safely.",
+              "source": "AHA/Red Cross First Aid Guidelines 2024; ERC/RCUK First Aid Guidelines 2025"
             },
             {
               "text": "Place in a hot bath",
