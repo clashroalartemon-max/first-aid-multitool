@@ -336,6 +336,43 @@ def validate_knowledge_catalogs():
                 fail(f"special conditions {track.get('id')}: unknown international source ID {source_id}")
 
 
+def validate_npa_registry(prefix):
+    """Ensure every legal-library index entry resolves and is precached offline."""
+    language = prefix or "ru/"
+    index_path = ROOT / prefix / "data" / "npa-list.json"
+    index = load_json(index_path)
+    items = index.get("items") if isinstance(index, dict) else None
+    if not isinstance(items, list):
+        fail(f"{language} NPA registry: items must be an array")
+        return
+    sw_path = ROOT / "sw.js"
+    source = sw_path.read_text(encoding="utf-8-sig") if sw_path.is_file() else ""
+    match = re.search(r"var\\s+CORE\\s*=\\s*\\[([\\s\\S]*?)\\];", source)
+    assets = set(re.findall(r"""["\\'](\\./[^"\\']+)["\\']""", match.group(1))) if match else set()
+    if not match:
+        fail("sw.js: CORE asset list unavailable for NPA registry validation")
+    seen = set()
+    for entry in items:
+        if not isinstance(entry, dict):
+            fail(f"{language} NPA registry: each entry must be an object")
+            continue
+        filename = entry.get("file")
+        if not isinstance(filename, str) or not filename.endswith(".json"):
+            fail(f"{language} NPA registry: invalid document file path {filename}")
+            continue
+        relative = Path(filename)
+        target = (ROOT / prefix / relative).resolve()
+        if relative.is_absolute() or ".." in relative.parts or not target.is_relative_to(ROOT) or not target.is_file():
+            fail(f"{language} NPA registry: missing or unsafe document file {filename}")
+            continue
+        asset = "./" + (prefix + filename).replace("\\\\", "/")
+        if asset not in assets:
+            fail(f"{language} NPA registry: document is not included in offline CORE cache: {asset}")
+        if filename in seen:
+            fail(f"{language} NPA registry: duplicate document path {filename}")
+        seen.add(filename)
+
+
 ERRORS = []
 for language in LANGS:
     validate_scenarios(language)
@@ -343,6 +380,8 @@ for language in LANGS:
 validate_test_localization()
 validate_offline_assets()
 validate_knowledge_catalogs()
+for language in LANGS:
+    validate_npa_registry(language)
 
 if ERRORS:
     print(f"Content validation failed: {len(ERRORS)} error(s)")
@@ -350,4 +389,4 @@ if ERRORS:
         print(f" - {error}")
     sys.exit(1)
 
-print("Content validation passed: scenarios, aligned tests, offline assets, glossary and knowledge-library cross-references in RU, EN and ZH.")
+print("Content validation passed: scenarios, aligned tests, offline assets, glossary, NPA registries and knowledge-library cross-references in RU, EN and ZH.")
