@@ -2825,7 +2825,7 @@
               "text": "Give the victim water and sit him down to make it easier to breathe, and call an ambulance later",
               "next": "o1",
               "correct": false,
-              "comment": "If you suspect internal bleeding, you should not drink: surgery is possible, and a full stomach prevents this. Sitting down worsens the condition: weakness increases, blood pressure drops.",
+              "comment": "If internal bleeding is suspected, do not give food or drink and do not delay calling emergency services. Keep the person at rest and monitor responsiveness and breathing; choose a position according to comfort and dispatcher advice.",
               "source": "Appendix No. 2 to Order No. 220n"
             },
             {
