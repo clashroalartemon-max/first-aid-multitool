@@ -510,6 +510,16 @@ const pageTimings = [];
     await page.locator("#npa-search").fill("первая помощь");
     await page.waitForFunction(() => document.querySelectorAll("#npa-content mark").length > 0);
     assert.ok((await page.locator("#npa-content").innerText()).length > 30, "поиск по нормативным актам должен находить текст");
+    assert.ok((await page.locator('#npa-content a[href*="consultant.ru/document/cons_doc_LAW_110165"]').count()) > 0, "ссылка на консолидированную редакцию 3-ФЗ должна отображаться");
+    assert.ok((await page.locator('#npa-content a[href*="consultant.ru/document/cons_doc_LAW_121895"]').count()) > 0, "ссылка на консолидированную редакцию 323-ФЗ должна отображаться");
+
+    await visit("search.html", 1365, 900);
+    await page.locator("#site-q").fill("турникет");
+    await page.waitForFunction(() => document.querySelectorAll("#site-results .search-hit-block").length > 0);
+    assert.match(await page.locator("#site-results").innerText(), /жгут|кровотечени/i, "поиск по разговорному синониму должен находить учебный термин");
+    await page.locator("#site-q").fill("дефибрилятор");
+    await page.waitForFunction(() => document.querySelector("#site-results")?.innerText.includes("Возможно, вы искали"));
+    assert.match(await page.locator("#site-results").innerText(), /дефибриллятор/i, "поиск должен предложить исправление частой опечатки");
 
     await visit("index.html", 1365, 900);
     const languageSelect = page.locator("[data-lang-select]").first();
