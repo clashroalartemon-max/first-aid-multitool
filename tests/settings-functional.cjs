@@ -52,7 +52,11 @@ const styles = ["classic", "ocean", "forest", "sunset", "rose", "graphite"];
 
     // Custom accent is stored, restored and removable independently of palette.
     await page.locator("[data-style-btn]").click();
-    await page.locator("#pp-accent-input").fill("#2468ac");
+    await page.locator("#pp-accent-input").evaluate(input => {
+      input.value = "#2468ac";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
     assert.equal(await page.evaluate(() => localStorage.getItem("pp-accent")), "#2468ac");
     await page.reload({ waitUntil: "networkidle" });
     assert.equal(await page.evaluate(() => localStorage.getItem("pp-accent")), "#2468ac");
