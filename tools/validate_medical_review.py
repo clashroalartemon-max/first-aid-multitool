@@ -223,7 +223,7 @@ def main():
             if len(correct) != 1:
                 fail(f"{relative}: {sid} must have exactly one correct choice")
                 continue
-            advice = json.dumps(correct[0], ensure_ascii=False).lower()
+            advice = correct[0].get("text", "").lower()
             forbidden = {
                 "s038": ("приподнятыми ногами", "cold on the abdomen", "холод на живот", "elevate the legs"),
                 "s068": ("герметичную повязку", "airtight dressing", "气密敷料"),
