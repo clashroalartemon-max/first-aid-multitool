@@ -4,7 +4,10 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const base = process.env.QUALITY_BASE_URL || "http://127.0.0.1:4173";
 const output = process.env.QUALITY_ARTIFACT_DIR || "artifacts/quality";
-const pages = ["index", "scenarios", "tests", "progress", "reference", "teachers"];
+const pages = [
+  "index", "about", "alg", "faq", "feedback", "glossary", "guide", "learner",
+  "method", "npa", "progress", "reference", "scenarios", "search", "teachers", "tests", "tools"
+];
 const sizes = [[320, 640], [360, 800], [393, 852], [768, 1024], [800, 360]];
 const report = { layouts: [], contrast: [], keys: [] };
 
