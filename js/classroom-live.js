@@ -75,8 +75,9 @@
       String(Math.floor(seconds % 3600 / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
   }
   function log(run, text, code) {
+    if (run.events.length >= 200) { run.historyLimitReached = true; return false; }
     run.events.push({ at: Date.now(), elapsedSeconds: Math.floor(elapsed(run) / 1000), text: String(text).slice(0, 180), code: code || "" });
-    if (run.events.length > 200) run.events.shift();
+    return true;
   }
   function templates() {
     try {
@@ -204,7 +205,7 @@
     var done = run.participants.filter(function (p) { return p.taskStatus === "done"; }).length;
     var reportsReceived = run.participants.filter(function (p) { return typeof p.assignmentReportId === "string" && /^r-[a-z0-9]{1,16}$/i.test(p.assignmentReportId); }).length;
     var completedStages = run.stages.filter(function (stage) { return stage.status === "done"; }).length;
-    return { participants: run.participants.length, teams: teams.summarize(run.participants).length, present: present, tasksDone: done, assignmentReportsReceived: reportsReceived, stagesDone: completedStages, stagesTotal: run.stages.length, duration: clock(elapsed(run)), teamProgress: teamProgress(run) };
+    return { participants: run.participants.length, teams: teams.summarize(run.participants).length, present: present, tasksDone: done, assignmentReportsReceived: reportsReceived, stagesDone: completedStages, stagesTotal: run.stages.length, duration: clock(elapsed(run)), teamProgress: teamProgress(run), historyLimitReached: !!run.historyLimitReached };
   }
   function renderRun() {
     var run = currentRun(), host = $("#pc-live-run");
@@ -225,7 +226,7 @@
       '<section class="pcl-panel"><div class="pcl-panel-heading"><h4>Этапы занятия</h4><small>Отмечайте ход работы по мере проведения</small></div>' + renderStages(run) + '</section>' +
       '<section class="pcl-panel"><div class="pcl-panel-heading"><h4>Участники, команды и роли</h4><small>Распределение сохраняется в локальном отчёте</small></div>' + renderParticipants(run) + '<h5 class="pcl-team-summary-title">Состав команд</h5>' + renderTeamSummary(run) + '</section>' +
       renderTeamProgress(run) + renderTaskAssignments(run) +
-      '<section class="pcl-panel"><div class="pcl-panel-heading"><h4>Хронология ведущего</h4><small>' + run.events.length + ' записей</small></div><form class="pcl-event-form"><label class="pc-field">Добавить заметку ведущего<input name="event" maxlength="180" placeholder="Краткая организационная запись"></label><button class="btn secondary" type="submit">Добавить в хронологию</button></form>' + renderEvents(run) + '</section>' +
+      '<section class="pcl-panel"><div class="pcl-panel-heading"><h4>Хронология ведущего</h4><small>' + run.events.length + ' записей</small></div>' + (summary.historyLimitReached ? '<p class="pc-note" role="status">Достигнут предел в 200 записей хронологии. Старые записи сохранены; новые события не добавляются. Экспортируйте JSON-отчёт, чтобы сохранить историю.</p>' : '') + '<form class="pcl-event-form"><label class="pc-field">Добавить заметку ведущего<input name="event" maxlength="180" placeholder="Краткая организационная запись"></label><button class="btn secondary" type="submit">Добавить в хронологию</button></form>' + renderEvents(run) + '</section>' +
       '<section class="pcl-panel pcl-report"><div class="pcl-panel-heading"><h4>Итог занятия</h4><small>Обновляется автоматически</small></div><p>Продолжительность: <strong>' + summary.duration + '</strong>. Присутствовали: <strong>' + summary.present + ' из ' + summary.participants + '</strong>. Выполнили задание: <strong>' + summary.tasksDone + '</strong>. Получено отчётов: <strong>' + summary.assignmentReportsReceived + '</strong>. Завершено этапов: <strong>' + summary.stagesDone + ' из ' + summary.stagesTotal + '</strong>.</p><div class="pcl-actions"><button type="button" class="btn secondary" data-report="json">Экспорт отчёта JSON</button><button type="button" class="btn secondary" data-report="csv">Скачать таблицу CSV</button><button type="button" class="btn ghost" data-report="print">Печать / PDF</button>' + templateLink + '</div></section>';
   }
   function render() {
@@ -263,8 +264,8 @@
       events: []
     };
     if (!run.participants.length) { say("Добавьте участников в локальный журнал перед созданием пульта.", true); return; }
+    if (store.runs.length >= 100) { say("Достигнут предел в 100 пультов. Сначала экспортируйте отчёты завершённых занятий и удалите ненужное занятие в журнале преподавателя.", true); return; }
     store.runs.push(run);
-    if (store.runs.length > 100) store.runs.shift();
     activeRunId = run.id;
     log(run, "Создан пульт занятия" + (template ? " · " + run.title : ""));
     if (!persist()) return;
