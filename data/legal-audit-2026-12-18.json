@@ -1,0 +1,78 @@
+{
+  "id": "legal-audit-2026-12-18",
+  "date": "2026-12-18",
+  "branch": "content/knowledge-base-expansion-2026-12",
+  "status": "partial-review-not-legal-approval",
+  "records": [
+    {
+      "sourceId": "RU-FZ-323",
+      "editionDate": "2026-08-04",
+      "checked": [
+        "article 31 parts 1-5, including part 3.1"
+      ],
+      "notChecked": [
+        "all other provisions of the full statute"
+      ],
+      "result": "article 31 matches consolidated edition used for comparison; preserve the distinction between civilian first aid and defense-law conditions"
+    },
+    {
+      "sourceId": "RU-FZ-3-POLICE",
+      "editionDate": "2026-08-04",
+      "checked": [
+        "article 12 part 1 clause 3",
+        "article 27 part 2 clause 1"
+      ],
+      "notChecked": [
+        "articles 14 and 19 in the local extract",
+        "all other provisions"
+      ],
+      "result": "two first-aid duty provisions compared; amendments 328-FZ and 330-FZ dated 2026-08-04 are present in the current change list"
+    },
+    {
+      "sourceId": "RU-MZ-220N",
+      "editionDate": null,
+      "checked": [
+        "local extract identifies order and official publication"
+      ],
+      "notChecked": [
+        "full current consolidated text and subsequent amendment check"
+      ],
+      "result": "do not mark full order as legally revalidated"
+    },
+    {
+      "sourceId": "RU-PP-2464",
+      "editionDate": null,
+      "checked": [
+        "catalog entry and cited amendment record 805"
+      ],
+      "notChecked": [
+        "full consolidated text, transitional provisions, current validity"
+      ],
+      "result": "occupational safety training scope only; legal review required"
+    },
+    {
+      "sourceId": "RU-MZ-261N-EDU-KITS",
+      "editionDate": null,
+      "checked": [
+        "official publication URL and stated education-organization scope"
+      ],
+      "notChecked": [
+        "current validity, later amendments, scope against each organization type"
+      ],
+      "result": "not a universal first-aid kit requirement"
+    }
+  ],
+  "clinicalLegalConflict": {
+    "id": "MED-CLIN-001",
+    "priority": "P0",
+    "related": "Order 220n appendix 2 subclause 6.2 and method m10",
+    "decision": "keep the normative quotation separate from clinical advice; do not present induced vomiting as a universal public instruction; keep the method and assessment items gated pending joint toxicologist and legal review",
+    "files": [
+      "data/medical-review.json",
+      "data/npa-220n.json",
+      "data/method/m10-otravleniya.json",
+      "en/data/method/m10-otravleniya.json",
+      "zh/data/method/m10-otravleniya.json"
+    ]
+  }
+}
