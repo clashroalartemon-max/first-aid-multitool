@@ -11,7 +11,7 @@ on:
       - "tests/mobile-acceptance.cjs"
       - ".github/workflows/quality-audit.yml"
   pull_request:
-    branches: [main]
+    branches: [main, "content/**"]
     paths:
       - "**.html"
       - "css/**"
