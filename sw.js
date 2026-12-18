@@ -1,5 +1,5 @@
 ﻿/* Офлайн-кэш сайта. Работает только по http(s), в APK не регистрируется. */
-var CACHE = "pp-v10.10";
+var CACHE = "pp-v10.11";
 
 var CORE = [
   "./",
@@ -14,6 +14,8 @@ var CORE = [
   "./guide.html",
   "./glossary.html",
   "./reference.html",
+  "./special-conditions.html",
+  "./international.html",
   "./faq.html",
   "./teachers.html",
   "./learner.html",
@@ -43,6 +45,8 @@ var CORE = [
   "./js/feedback.js",
   "./js/glossary.js",
   "./js/reference.js",
+  "./js/special-conditions.js?v=1.0",
+  "./js/international.js?v=1.0",
   "./js/method.js",
   "./js/npa.js",
   "./js/progress-page.js",
@@ -77,6 +81,10 @@ var CORE = [
   "./data/npa-220n.json",
   "./data/npa-323.json",
   "./data/npa-police.json",
+  "./data/special-conditions.json",
+  "./data/international-sources.json",
+  "./data/source-catalog.json",
+  "./data/legal-audit-2026-12-18.json",
   "./data/method/m01-pravovye-osnovy.json",
   "./data/method/m02-osmotr-obstanovki.json",
   "./data/method/m03-krovotecheniya.json",
