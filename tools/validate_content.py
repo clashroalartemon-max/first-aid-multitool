@@ -4,6 +4,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 LANGS = ("", "en/", "zh/")
@@ -213,9 +214,22 @@ def validate_offline_assets():
     if len(assets) != len(set(assets)):
         fail("sw.js: CORE asset list contains duplicates")
     for asset in assets:
-        relative = Path(asset[2:])
+        # CORE entries may include the same cache-busting query strings as HTML.
+        # Filesystem validation must resolve only the URL path, while the
+        # service worker keeps the full URL (including its query) for caching.
+        parsed = urlsplit(asset)
+        relative_text = unquote(parsed.path).removeprefix("./")
+        relative = Path(relative_text)
         target = (ROOT / relative).resolve()
-        if relative.is_absolute() or ".." in relative.parts or not target.is_relative_to(ROOT) or not target.is_file():
+        if (
+            parsed.scheme
+            or parsed.netloc
+            or not parsed.path
+            or relative.is_absolute()
+            or ".." in relative.parts
+            or not target.is_relative_to(ROOT)
+            or not target.is_file()
+        ):
             fail(f"sw.js: missing or unsafe offline asset {asset}")
 
 
