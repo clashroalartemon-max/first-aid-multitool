@@ -1,7 +1,42 @@
 {
   "items": [
-    { "file": "data/npa-323.json", "title": "Федеральный закон от 21.11.2011 № 323-ФЗ", "short": "Статья 31 «Первая помощь»", "order": 1 },
-    { "file": "data/npa-police.json", "title": "Федеральный закон от 07.02.2011 № 3-ФЗ «О полиции»", "short": "Статьи 12, 14, 19, 27", "order": 2 },
-    { "file": "data/npa-220n.json", "title": "Приказ Минздрава России от 03.05.2024 № 220н", "short": "Порядок, приложения № 1 и № 2", "order": 3 }
+    {
+      "file": "data/npa-323.json",
+      "title": "Федеральный закон от 21.11.2011 № 323-ФЗ",
+      "short": "Статья 31 «Первая помощь»",
+      "order": 1
+    },
+    {
+      "file": "data/npa-police.json",
+      "title": "Федеральный закон от 07.02.2011 № 3-ФЗ «О полиции»",
+      "short": "Статьи 12, 14, 19, 27",
+      "order": 2
+    },
+    {
+      "file": "data/npa-220n.json",
+      "title": "Приказ Минздрава России от 03.05.2024 № 220н",
+      "short": "Порядок, приложения № 1 и № 2",
+      "order": 3
+    },
+    {
+      "id": "postanovlenie-2464",
+      "file": "data/npa-2464.json",
+      "order": 4
+    },
+    {
+      "id": "prikaz-262n",
+      "file": "data/npa-262n.json",
+      "order": 5
+    },
+    {
+      "id": "prikaz-261n",
+      "file": "data/npa-261n.json",
+      "order": 6
+    },
+    {
+      "id": "prikaz-246n",
+      "file": "data/npa-246n.json",
+      "order": 7
+    }
   ]
 }
