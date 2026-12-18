@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "content_release": "2026.12.4",
+  "content_release": "2026.12.5",
   "published_on": "2026-12-18",
   "medical_review_register": "data/medical-review.json",
   "medical_review_checked_on": "2026-12-18",
@@ -41,9 +41,24 @@
       "id": "RCUK-FIRST-AID-2025",
       "title": "Resuscitation Council UK / ERC Guidelines 2025 — First Aid",
       "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines"
+    },
+    {
+      "id": "ANZCOR-9.1.1",
+      "title": "ANZCOR Guideline 9.1.1 — First Aid for Management of Bleeding",
+      "url": "https://www.anzcor.org/home/first-aid/guideline-9-1-1-first-aid-for-management-of-bleeding"
+    },
+    {
+      "id": "NHS-FIRST-AID",
+      "title": "NHS — First aid",
+      "url": "https://www.nhs.uk/tests-and-treatments/first-aid/"
     }
   ],
   "changelog": [
+    {
+      "release": "2026.12.5",
+      "date": "2026-12-18",
+      "summary": "Дополнительно исправлены решения в сценариях по кровотечению, носовому кровотечению, ампутации, удушью, травме головы, анафилаксии и гипотермии; добавлены проверки безопасности этих решений."
+    },
     {
       "release": "2026.12.4",
       "date": "2026-12-18",
