@@ -63,6 +63,7 @@
   function writeStore() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, templates: templates }));
+      document.dispatchEvent(new CustomEvent("pp:templates-change"));
       return true;
     } catch (error) {
       say("Не удалось сохранить конструктор в этом браузере. Освободите место или скачайте JSON-копию.", true);

@@ -242,7 +242,27 @@
       studentCode: code, customTitle: assignment.title.trim(), customBriefing: String(assignment.briefing || "").slice(0, 600)
     };
     document.body.classList.toggle("mission-exam", state.mission.mode === "exam");
-    openScenario(ids[0]);
+    var mission = state.mission;
+    try {
+      var saved = JSON.parse(sessionStorage.getItem("pp-learner-checkpoint-v1"));
+      if (saved && saved.assignmentId === mission.assignmentId && saved.studentCode === code &&
+          saved.mode === mission.mode && saved.lessonId === mission.lessonId && saved.results.length <= ids.length &&
+          saved.results.every(function (item, index) { return item.id === ids[index]; })) {
+        var restored = Object.assign({}, mission, { results: saved.results, startedAt: saved.startedAt });
+        window.PP_CLASSROOM_CORE.parseScenarioMissionResult(JSON.stringify(assignedReport(restored)));
+        mission.results = saved.results;
+        mission.startedAt = saved.startedAt;
+        mission.index = mission.results.length;
+        mission.historySaved = !!saved.historySaved;
+      }
+    } catch (error) {
+      if (!window.confirm("Не удалось восстановить попытку. Начать задание заново?")) return false;
+    }
+    if (mission.index === ids.length) {
+      listPane.hidden = true;
+      playerPane.hidden = false;
+      renderMissionSummary();
+    } else openScenario(ids[mission.index]);
     return true;
   }
 
@@ -366,11 +386,21 @@
     } else renderMissionSummary();
   }
 
-  function exportAssignedMissionResult() {
-    var mission = state.mission && state.mission.assigned ? state.mission : state.completedMission;
-    if (!mission || !mission.assigned || !mission.results.length) return;
-    var completedAt = Date.now();
-    var payload = {
+  function saveCheckpoint(mission) {
+    if (!mission.assigned) return;
+    try {
+      sessionStorage.setItem("pp-learner-checkpoint-v1", JSON.stringify({
+        assignmentId: mission.assignmentId, lessonId: mission.lessonId, studentCode: mission.studentCode,
+        mode: mission.mode, startedAt: mission.startedAt, results: mission.results, historySaved: !!mission.historySaved
+      }));
+    } catch (error) {
+      mission.unsaved = true;
+    }
+  }
+
+  function assignedReport(mission) {
+    var completedAt = mission.results[mission.results.length - 1].completedAt;
+    var result = {
       kind: "pp-scenario-mission-result", version: 1, reportId: "r-" + mission.startedAt.toString(36), assignmentId: mission.assignmentId,
       lessonId: mission.lessonId || "", groupLabel: mission.groupLabel || "",
       assignmentTitle: mission.assignmentTitle, studentCode: mission.studentCode,
@@ -385,6 +415,14 @@
         };
       })
     };
+    if (!result.lessonId) delete result.lessonId;
+    return result;
+  }
+
+  function exportAssignedMissionResult() {
+    var mission = state.completedMission;
+    if (!mission || !mission.assigned || mission.results.length !== mission.ids.length) return;
+    var payload = assignedReport(mission);
     var url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }));
     var link = document.createElement("a"); link.href = url; link.download = "otchet-missii-" + mission.studentCode + ".json";
     link.hidden = true; document.body.appendChild(link); link.click(); link.remove();
@@ -393,6 +431,9 @@
 
   function saveLearnerHistory(mission) {
     if (!mission || !mission.assigned || !mission.results || !mission.results.length) return;
+    if (mission.historySaved) return;
+    try { if (sessionStorage.getItem("pp-learner-save") !== "1") return; }
+    catch (error) { return; }
     var total = 0, correct = 0;
     var results = mission.results.map(function (item) {
       var itemTotal = Math.max(0, Number(item.total) || 0), itemCorrect = Math.max(0, Number(item.correct) || 0);
@@ -400,15 +441,21 @@
       return { scenarioId: String(item.id || "").slice(0, 48), title: String(item.title || "Ситуация").slice(0, 120),
         correct: itemCorrect, total: itemTotal, percent: itemTotal ? Math.round(itemCorrect / itemTotal * 100) : 0 };
     });
+    var summary = assignedReport(mission);
     var record = { assignmentId: mission.assignmentId, title: String(mission.assignmentTitle || "Учебное задание").slice(0, 120),
-      studentCode: mission.studentCode, completedAt: Date.now(), elapsedSeconds: Math.max(0, Math.min(86400, Math.round((Date.now() - mission.startedAt) / 1000))),
+      studentCode: mission.studentCode, completedAt: summary.completedAt, elapsedSeconds: summary.elapsedSeconds,
       percent: total ? Math.round(correct / total * 100) : 0, results: results };
     try {
       var history = JSON.parse(localStorage.getItem("pp-learner-history-v1") || "[]");
       if (!Array.isArray(history)) history = [];
+      history = history.filter(function (item) { return item && !(item.assignmentId === record.assignmentId &&
+        item.studentCode === record.studentCode && item.completedAt === record.completedAt); });
       history.push(record);
       localStorage.setItem("pp-learner-history-v1", JSON.stringify(history.slice(-30)));
+      mission.historySaved = true;
+      saveCheckpoint(mission);
     } catch (error) {
+      mission.historyError = true;
       /* История необязательна: её недоступность не должна мешать просмотру или экспорту отчёта. */
     }
   }
@@ -420,10 +467,10 @@
     var total = 0, correct = 0;
     mission.results.forEach(function (r) { total += r.total; correct += r.correct; });
     var pct = total ? Math.round(correct / total * 100) : 0;
-    var elapsed = Math.max(0, Math.round((Date.now() - mission.startedAt) / 1000));
+    var elapsed = mission.assigned ? assignedReport(mission).elapsedSeconds : Math.max(0, Math.round((Date.now() - mission.startedAt) / 1000));
     var rows = mission.results.map(function (r, i) {
       var score = r.total ? Math.round(r.correct / r.total * 100) : 0;
-      var review = mission.mode === "exam" ? '<details class="mission-review"><summary>' + missionText("Разбор ответов", "Review answers", "答案复盘") + '</summary><ol>' + (r.decisions || []).map(function (d) { return '<li><strong class="' + (d.correct ? "ok" : "fail") + '">' + PP.escapeHtml(d.text) + '</strong><p>' + PP.escapeHtml(d.comment || "") + '</p><small>' + missionText("Время на решение: ", "Decision time: ", "决策用时：") + fmtTime(Math.max(0, Number(d.elapsedSeconds) || 0)) + '</small>' + (d.source ? '<p><small>' + missionText("Источник: ", "Source: ", "来源：") + PP.escapeHtml(d.source) + '</small></p>' : "") + '</li>'; }).join("") + '</ol></details>' : "";
+      var review = mission.mode === "exam" || mission.assigned ? '<details class="mission-review"><summary>' + missionText("Разбор ответов", "Review answers", "答案复盘") + '</summary><ol>' + (r.decisions || []).map(function (d) { return '<li><strong class="' + (d.correct ? "ok" : "fail") + '">' + (d.correct ? "✓ " : "✕ ") + PP.escapeHtml(d.text) + '</strong><p>' + PP.escapeHtml(d.comment || "") + '</p><small>' + missionText("Время на решение: ", "Decision time: ", "决策用时：") + fmtTime(Math.max(0, Number(d.elapsedSeconds) || 0)) + '</small>' + (d.source ? '<p><small>' + missionText("Источник: ", "Source: ", "来源：") + PP.escapeHtml(d.source) + '</small></p>' : "") + '</li>'; }).join("") + '</ol></details>' : "";
       return '<li class="mission-result-item"><div class="mission-result-row"><span class="mission-result-number">' + (i + 1) + '</span><span class="mission-result-title">' + PP.escapeHtml(r.title) + '</span><strong>' + score + '%</strong><span class="mission-result-detail">' + r.correct + '/' + r.total + '</span></div>' + review + '</li>';
     }).join("");
     titleEl.textContent = (mission.custom || mission.assigned) ? (mission.customTitle + " — " + missionText("итоги", "results", "结果")) : missionText("Итоги учебной миссии", "Training mission results", "训练任务结果");
@@ -448,6 +495,18 @@
     choicesEl.innerHTML = '<section class="mission-summary"><div class="mission-score"><strong>' + pct + '%</strong><span>' + correct + ' / ' + total + ' ' + missionText("верных решений", "correct decisions", "个正确决策") + '</span></div><div class="mission-stats"><span>' + missionText("Ситуаций", "Scenarios", "情景") + '<b>' + mission.results.length + '</b></span><span>' + missionText("Время", "Time", "用时") + '<b>' + fmtTime(elapsed) + '</b></span></div>' + learnerExport + '<ol class="mission-results">' + rows + '</ol>' + coordinationReport + '<div class="btn-row"><button class="btn" type="button" data-mission-retry="' + mission.size + '">' + missionText("Новая миссия", "New mission", "新任务") + '</button><button class="btn secondary" type="button" data-mission-back="1">' + missionText("К ситуациям", "Back to scenarios", "返回情景列表") + '</button></div></section>';
     debriefEl.innerHTML = "";
     document.body.classList.remove("mission-exam");
+    if (mission.assigned) {
+      var retry = choicesEl.querySelector("[data-mission-retry]");
+      retry.outerHTML = '<a class="btn secondary" href="learner.html">К заданию курсанта</a>';
+      var panel = choicesEl.querySelector(".learner-result-export");
+      var info = document.createElement("strong");
+      info.textContent = [mission.groupLabel, mission.studentCode, mission.mode === "exam" ? "Экзамен" : "Тренировка"].filter(Boolean).join(" · ");
+      panel.prepend(info);
+      if (mission.unsaved || mission.historyError) panel.insertAdjacentHTML("beforeend", '<p role="alert">Браузер не смог сохранить все данные. Скачайте отчёт сейчас.</p>');
+      document.getElementById("scn-steps").hidden = true;
+      if (noteEl) noteEl.hidden = true;
+      scrollToPlayerHead();
+    }
     state.completedMission = mission && mission.assigned ? mission : null;
     state.mission = null;
     state.scenario = null;
@@ -564,6 +623,7 @@
   function backToList() {
     clearTimer();
     document.body.classList.remove("mission-exam");
+    if (state.mission && state.mission.assigned) { window.location.href = "learner.html"; return; }
     state.mission = null;
     state.scenario = null;
     playerPane.hidden = true;
@@ -606,6 +666,11 @@
         '<span class="lvl lvl-' + levelClass(scn.level) + '">' + PP.escapeHtml(levelName(scn.level)) + "</span>" +
         '<span class="scn-topic">' + PP.escapeHtml(state.topics[scn.topic] || "") + "</span>" +
         '<span class="scn-place">' + PP.escapeHtml(scn.place || "") + "</span>";
+    }
+    if (state.mission && state.mission.assigned && metaEl) {
+      var mission = state.mission;
+      var label = (mission.mode === "exam" ? "Экзамен" : "Тренировка") + " · " + (mission.index + 1) + " из " + mission.size;
+      metaEl.insertAdjacentHTML("afterbegin", '<a href="learner.html">К заданию</a><strong>' + label + '</strong>');
     }
     renderScene();
     scrollToPlayerHead();
@@ -872,6 +937,7 @@
           renderScene();
           scrollToPlayerHead();
         });
+        if (state.mission && state.mission.assigned) document.getElementById("scn-back").textContent = "К заданию";
         document.getElementById("scn-back").addEventListener("click", backToList);
         return;
       }
@@ -923,6 +989,7 @@
         if (state.mission && !state.mission.results.some(function (r) { return r.id === state.currentId; })) {
           state.mission.results.push({ id: state.currentId, title: scn.title, level: levelCode(scn.level), chain: isChain(), timed: !!state.timed, correct: correctChoices, total: totalChoices, elapsedSeconds: Math.max(0, Math.round((Date.now() - state.openTime) / 1000)), completedAt: Date.now(), decisions: state.path.map(function (p) { return { sceneId: p.sceneId, text: p.text, correct: !!p.correct, comment: p.comment || "", source: p.source || "", elapsedSeconds: Math.max(0, Number(p.elapsedSeconds) || 0) }; }) });
           state.mission.recordedFor = state.currentId;
+          saveCheckpoint(state.mission);
         }
         document.dispatchEvent(new CustomEvent("pp:scenario-complete", {
           detail: {
@@ -943,7 +1010,15 @@
         }));
       }
 
-      if (exam) {
+      if (state.mission && state.mission.assigned) {
+        if (exam) choicesEl.innerHTML = "";
+        else {
+          choicesEl.querySelector(".scn-export-note").remove();
+          choicesEl.querySelector(".btn-row").remove();
+        }
+        choicesEl.insertAdjacentHTML("beforeend", '<div class="btn-row"><button type="button" class="btn secondary" id="scn-back">К заданию</button></div>');
+        if (state.mission.unsaved) choicesEl.insertAdjacentHTML("beforeend", '<p role="alert">Прогресс не сохранён. Не закрывайте страницу до скачивания отчёта.</p>');
+      } else if (exam) {
         choicesEl.innerHTML = '<div class="btn-row"><button type="button" id="scn-back" class="btn secondary">' +
           missionText("Прервать миссию", "Exit mission", "退出任务") + '</button></div>';
       } else document.getElementById("scn-export").addEventListener("click", exportScenarioResult);
@@ -957,8 +1032,8 @@
         if (missionRow) missionRow.insertBefore(missionBtn, missionRow.firstChild);
         missionBtn.addEventListener("click", advanceMission);
       }
-      if (!exam) document.getElementById("scn-all").addEventListener("click", toggleAll);
-      if (!exam) document.getElementById("scn-restart").addEventListener("click", function () {
+      if (!exam && !(state.mission && state.mission.assigned)) document.getElementById("scn-all").addEventListener("click", toggleAll);
+      if (!exam && !(state.mission && state.mission.assigned)) document.getElementById("scn-restart").addEventListener("click", function () {
         openScenario(state.currentId);
       });
       document.getElementById("scn-back").addEventListener("click", backToList);
@@ -1228,6 +1303,7 @@
           var learnerNotice = document.createElement("div");
           learnerNotice.className = "notice";
           learnerNotice.textContent = missionText("Не удалось открыть задание. Вернитесь на страницу «Задание курсанту», импортируйте файл задания и проверьте свой условный код.", "Could not open the assignment. Return to the learner assignment page, import the assignment file and check your learner code.", "无法打开任务。请返回学员任务页面，重新导入任务文件并检查学员代码。");
+          learnerNotice.insertAdjacentHTML("beforeend", ' <a href="learner.html">Открыть задание</a>');
           listEl.insertBefore(learnerNotice, listEl.firstChild);
         }
         return;

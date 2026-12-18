@@ -31,7 +31,7 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
       const cacheName = keys.find(key => key.startsWith("pp-v"));
       if (!cacheName) return { cacheName: null, entries: [] };
       const cache = await caches.open(cacheName);
-      const required = ["./index.html", "./method.html", "./data/method-index.json", "./js/common.js"];
+      const required = ["./index.html", "./method.html", "./data/method-index.json", "./js/common.js", "./teachers.html", "./learner.html", "./css/workspaces.css", "./js/learner.js"];
       const entries = await Promise.all(required.map(async path => ({
         path,
         cached: !!(await cache.match(new URL(path, location.href).href))
@@ -94,6 +94,7 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
       assert.equal(await page.evaluate(k => localStorage.getItem(k), key), null);
     }
     await page.goto(base + "/teachers.html");
+    await page.selectOption("#pc-jump", "tp-question-bank");
     const questions = page.locator("[data-qb-select]");
     await questions.first().waitFor();
     assert.equal(await questions.count(), 63);
@@ -104,6 +105,7 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
     await page.click("#qb-save");
     await page.locator("[data-qb-load]").waitFor();
     await page.reload();
+    await page.selectOption("#pc-jump", "tp-question-bank");
     await page.click("[data-qb-load]");
     assert.equal(await page.locator("[data-qb-select]:checked").count(), 2);
     const [download] = await Promise.all([page.waitForEvent("download"), page.click("#qb-export")]);

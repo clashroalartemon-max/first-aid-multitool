@@ -19,9 +19,9 @@ for (const id of [
   "pc-live-run", "pc-live-status", "pc-live-print"
 ]) assert.match(html, new RegExp('id="' + id + '"'), "missing live control element " + id);
 
-assert.match(html, /classroom-live\.js\?v=1\.9/);
+assert.match(html, /classroom-live\.js\?v=2\.0/);
 assert.match(html, /classroom-teams\.js\?v=1\.0/);
-assert.match(html, /classroom\.js\?v=2\.4/);
+assert.match(html, /classroom\.js\?v=2\.5/);
 assert.match(classroom, /window\.PP_CLASSROOM_APP = root\.PP_CLASSROOM_APP/);
 assert.match(live, /pp-live-classroom-v1/);
 assert.match(live, /pp-teacher-incidents-v1/);

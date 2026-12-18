@@ -21,6 +21,7 @@
   }
   function say(message, error) {
     var node = $("#pc-live-status");
+    if (app && app.showNotice && (node.getBoundingClientRect().top < 80 || node.getBoundingClientRect().top > innerHeight)) app.showNotice(message, error);
     if (node) { node.textContent = message; node.setAttribute("data-state", error ? "error" : "ok"); }
   }
   function readStore() {
@@ -89,7 +90,7 @@
   }
   function renderSelectors() {
     var journal = activeJournal(), sessionSelect = $("#pc-live-journal"), templateSelect = $("#pc-live-template");
-    var previous = sessionSelect.value;
+    var previous = journal ? journal.id : "";
     var sessions = app && app.isEnabled() && app.getState ? app.getState().sessions : [];
     sessionSelect.innerHTML = sessions.length ? sessions.map(function (session) {
       return '<option value="' + esc(session.id) + '">' + esc(session.date + " · " + session.group + " · " + session.title) + '</option>';
@@ -191,7 +192,7 @@
     return '<section class="pcl-panel pcl-task-panel"><div class="pcl-panel-heading"><h4>Задания командам и курсантам</h4><small>До 240 символов на каждое поручение</small></div>' +
       '<form class="pcl-task-assignments-form"><h5>Групповые задания</h5><div class="pcl-task-grid">' + teamFields + '</div>' +
       '<details class="pcl-individual-task-details"><summary>Индивидуальные поручения (' + run.participants.length + ')</summary><div class="pcl-individual-task-list">' + individualFields + '</div></details>' +
-      '<button class="btn secondary" type="submit">Сохранить задания</button><p class="pc-note">Каждый курсант получает назначенное ему задание и только собственное индивидуальное поручение из локального файла.</p></form></section>';
+      '<button class="btn secondary" type="submit">Сохранить задания</button><p class="pc-note">Сохраните поручения и выберите код в блоке «Задание курсанту». В персональный файл попадут только роль и поручения выбранного курсанта вместе с общим заданием.</p></form></section>';
   }
   function renderEvents(run) {
     if (!run.events.length) return '<p class="pc-empty">События появятся после начала занятия и изменения статусов.</p>';
@@ -210,10 +211,24 @@
   function renderRun() {
     var run = currentRun(), host = $("#pc-live-run");
     if (!run) { host.innerHTML = '<div class="pcl-empty"><strong>Пульт ещё не запущен</strong><p>Выберите занятие из журнала, при необходимости подключите шаблон происшествия и создайте сессию управления.</p></div>'; return; }
+    // A roster or attendance update must not discard unsent notes and tasks.
+    var drafts = new Map(), expanded = false;
+    function draftKey(field) { return JSON.stringify([field.name, field.dataset.personTask, field.dataset.teamTask]); }
+    if (host.dataset.runId === run.id) {
+      host.querySelectorAll("form textarea, form input").forEach(function (field) {
+        if (field.defaultValue !== field.value) drafts.set(draftKey(field), field.value);
+      });
+      expanded = !!host.querySelector(".pcl-individual-task-details[open]");
+    }
+    host.dataset.runId = run.id;
     var summary = report(run), status = runStatus(run);
     var task = esc(run.assignment || "Задание группе ещё не задано.");
     var template = run.templateId ? templates().find(function (item) { return item.id === run.templateId; }) : null;
-    var templateLink = template ? '<a class="btn secondary" href="scenarios.html?customIncident=' + encodeURIComponent(run.templateId) + '">Открыть симулятор происшествия</a><button type="button" class="btn secondary" data-report="assignment">Скачать задание курсанту</button>' : "";
+    if (!run.issued && !run.draft) {
+      var ids = template ? template.casualties.map(function (item) { return item && item.scenarioId; }).filter(Boolean) : [];
+      run.draft = { scenarioIds: Array.from(new Set(ids)), mode: "practice", briefing: String(template && template.briefing || run.assignment || "").slice(0, 600) };
+    }
+    var templateLink = template ? '<a class="btn secondary" href="scenarios.html?customIncident=' + encodeURIComponent(run.templateId) + '">Открыть симулятор происшествия</a>' : "";
     host.innerHTML = '<div class="pcl-run-head"><div><span class="pp-kicker">Пульт ведущего</span><h3>' + esc(run.title) + '</h3><p>' + esc(run.groupLabel) + ' · ' + esc(run.date) + '</p></div><span class="pcl-status ' + esc(run.status) + '">' + status + '</span></div>' +
       '<div class="pcl-kpis"><article><small>Участники</small><strong>' + summary.participants + '</strong></article><article><small>Команды</small><strong>' + summary.teams + '</strong></article><article><small>Присутствуют</small><strong>' + summary.present + '</strong></article><article><small>Задание выполнено</small><strong>' + summary.tasksDone + ' / ' + summary.participants + '</strong></article><article><small>Отчёты получены</small><strong>' + summary.assignmentReportsReceived + ' / ' + summary.participants + '</strong></article><article><small>Этапы</small><strong>' + summary.stagesDone + ' / ' + summary.stagesTotal + '</strong></article></div>' +
       '<div class="pcl-timer-panel"><div><small>Время занятия</small><strong id="pc-live-clock">' + summary.duration + '</strong></div><div class="pcl-actions">' +
@@ -221,13 +236,21 @@
       (run.status === "running" ? '<button type="button" class="btn secondary" data-run-action="pause">Пауза</button>' : '') +
       (run.status !== "completed" ? '<button type="button" class="btn ghost" data-run-action="finish">Завершить занятие</button>' : '') +
       '</div></div>' +
-      '<section class="pcl-panel"><div class="pcl-panel-heading"><h4>Задание группе</h4><small>Общее задание ведущего</small></div><p>' + task + '</p>' +
+      '<section class="pcl-panel" id="pcl-issue">' + issuePanel(run) + '</section>' +
+      '<section class="pcl-panel"><div class="pcl-panel-heading"><h4>Задание группе</h4><small>Запись для ведущего, в файл не входит</small></div><p>' + task + '</p>' +
       '<form class="pcl-assignment-form"><label class="pc-field">Текст задания<textarea name="assignment" maxlength="240" rows="2" placeholder="Например: пройти назначенные учебные ситуации и подготовить передачу бригаде">' + esc(run.assignment || "") + '</textarea></label><button class="btn secondary" type="submit">Сохранить задание</button></form></section>' +
       '<section class="pcl-panel"><div class="pcl-panel-heading"><h4>Этапы занятия</h4><small>Отмечайте ход работы по мере проведения</small></div>' + renderStages(run) + '</section>' +
       '<section class="pcl-panel"><div class="pcl-panel-heading"><h4>Участники, команды и роли</h4><small>Распределение сохраняется в локальном отчёте</small></div>' + renderParticipants(run) + '<h5 class="pcl-team-summary-title">Состав команд</h5>' + renderTeamSummary(run) + '</section>' +
       renderTeamProgress(run) + renderTaskAssignments(run) +
       '<section class="pcl-panel"><div class="pcl-panel-heading"><h4>Хронология ведущего</h4><small>' + run.events.length + ' записей</small></div>' + (summary.historyLimitReached ? '<p class="pc-note" role="status">Достигнут предел в 200 записей хронологии. Старые записи сохранены; новые события не добавляются. Экспортируйте JSON-отчёт, чтобы сохранить историю.</p>' : '') + '<form class="pcl-event-form"><label class="pc-field">Добавить заметку ведущего<input name="event" maxlength="180" placeholder="Краткая организационная запись"></label><button class="btn secondary" type="submit">Добавить в хронологию</button></form>' + renderEvents(run) + '</section>' +
       '<section class="pcl-panel pcl-report"><div class="pcl-panel-heading"><h4>Итог занятия</h4><small>Обновляется автоматически</small></div><p>Продолжительность: <strong>' + summary.duration + '</strong>. Присутствовали: <strong>' + summary.present + ' из ' + summary.participants + '</strong>. Выполнили задание: <strong>' + summary.tasksDone + '</strong>. Получено отчётов: <strong>' + summary.assignmentReportsReceived + '</strong>. Завершено этапов: <strong>' + summary.stagesDone + ' из ' + summary.stagesTotal + '</strong>.</p><div class="pcl-actions"><button type="button" class="btn secondary" data-report="json">Экспорт отчёта JSON</button><button type="button" class="btn secondary" data-report="csv">Скачать таблицу CSV</button><button type="button" class="btn ghost" data-report="print">Печать / PDF</button>' + templateLink + '</div></section>';
+    filterCases();
+    if (expanded) host.querySelector(".pcl-individual-task-details").open = true;
+    if (run.status !== "completed") host.querySelectorAll("form textarea, form input").forEach(function (field) {
+      var key = draftKey(field);
+      if (drafts.has(key)) field.value = drafts.get(key);
+    });
+    if (run.status === "completed") host.querySelectorAll("form input, form textarea, form button, [data-person], [data-stage], [data-team-distribute], #pcl-team-count").forEach(function (el) { el.disabled = true; });
   }
   function render() {
     if (!app || !core || !app.isEnabled()) {
@@ -237,13 +260,14 @@
     $("#pc-live-disabled").hidden = true; $("#pc-live-workspace").hidden = false;
     renderSelectors();
     var sessionId = $("#pc-live-journal").value;
+    $("#pc-live-create").disabled = !activeJournal() || !activeJournal().students.length;
     var candidates = store.runs.filter(function (run) { return run.sessionId === sessionId; });
     if (!candidates.some(function (run) { return run.id === activeRunId; })) {
       activeRunId = candidates.length ? candidates[candidates.length - 1].id : "";
     }
     var history = $("#pc-live-history");
     history.innerHTML = candidates.length ? candidates.map(function (run) {
-      return '<button type="button" class="pcl-history-item ' + (run.id === activeRunId ? "selected" : "") + '" data-open-run="' + esc(run.id) + '"><strong>' + esc(run.title) + '</strong><small>' + esc(run.date) + ' · ' + runStatus(run) + '</small></button>';
+      return '<button type="button" class="pcl-history-item ' + (run.id === activeRunId ? "selected" : "") + '" data-open-run="' + esc(run.id) + '"><strong>' + esc(run.title) + '</strong><small>' + esc(run.date) + ' · ' + esc(run.id.slice(-6)) + ' · ' + runStatus(run) + '</small></button>';
     }).join("") : '<p class="pc-empty">Для этого занятия ещё нет сессий пульта.</p>';
     renderRun();
   }
@@ -280,6 +304,7 @@
     } else if (action === "pause" && run.status === "running") {
       run.elapsedMs = elapsed(run); run.segmentStartedAt = 0; run.status = "paused"; log(run, "Пауза занятия");
     } else if (action === "finish" && run.status !== "completed") {
+      if (!window.confirm("Завершить занятие? Проверьте, что поручения сохранены. После завершения нельзя будет менять этапы и роли.")) return;
       if (run.status === "running") run.elapsedMs = elapsed(run);
       run.segmentStartedAt = 0; run.status = "completed"; run.endedAt = Date.now(); log(run, "Занятие завершено");
     }
@@ -287,7 +312,11 @@
   }
   function updateClock() {
     var run = currentRun(), clockNode = $("#pc-live-clock");
-    if (run && clockNode) clockNode.textContent = clock(elapsed(run));
+    if (run && clockNode) {
+      clockNode.textContent = clock(elapsed(run));
+      var duration = $(".pcl-report p strong");
+      if (duration) duration.textContent = clockNode.textContent;
+    }
   }
   function stageAction(id, action) {
     var run = currentRun(); if (!run || run.status === "completed") return;
@@ -310,18 +339,25 @@
       if (!team) person.role = "unassigned";
       log(run, team ? "Назначена команда " + team : "Участник исключён из команды", code);
     } else if (field === "role") {
-      if (!teams.isRole(value) || (!person.team && value !== "unassigned")) return;
+      if (!teams.isRole(value) || (!person.team && value !== "unassigned")) { render(); say("Сначала выберите команду.", true); return; }
       person.role = value;
       log(run, "Назначена роль: " + roleLabel(value), code);
     } else {
       var allowed = field === "attendance" ? ["unmarked", "present", "late", "absent"] : ["not_started", "working", "done"];
       if (allowed.indexOf(value) === -1) return;
+      if (field === "taskStatus" && person.assignmentReportId && value !== "done") {
+        render(); say("Отчёт уже импортирован. Статус выполнения установлен по отчёту.", true); return;
+      }
       person[field] = value;
       var labels = field === "attendance" ? { unmarked: "не отмечено", present: "присутствует", late: "опоздал(а)", absent: "отсутствует" } :
         { not_started: "не начато", working: "в работе", done: "выполнено" };
       log(run, (field === "attendance" ? "Присутствие: " : "Статус задания: ") + labels[value], code);
     }
-    persist(); if (field === "team" || field === "role")  render();
+    persist(); render();
+    var control = Array.from(root.querySelectorAll("[data-person]")).find(function (node) {
+      return node.dataset.person === code && node.dataset.personField === field;
+    });
+    if (control) control.focus({preventScroll:true});
   }
   function markAssignmentReport(lessonId, assignmentId, studentCode, reportId) {
     if (!lessonId || !assignmentId || !studentCode) return false;
@@ -389,22 +425,101 @@
     });
     say("Отчёт занятия экспортирован в JSON.");
   }
+  // Freeze the ordered selection on first download so subsequent copies are identical.
+  var catalog = [], catalogError = false;
+  function loadCatalog() {
+    catalogError = false;
+    PP.loadJson("scenarios/index.json").then(function (data) {
+      catalog = (data.items || data).filter(function (item) { return /^[a-z0-9_-]{1,48}$/i.test(item.id) && item.title; });
+      if (!catalog.length) throw new Error("empty");
+    }).catch(function () { catalogError = true; }).finally(function () { refreshIssue(); filterCases(); });
+  }
+  function refreshIssue() {
+    var run = currentRun(), box = $("#pcl-issue");
+    if (box && run) box.innerHTML = issuePanel(run);
+  }
+  function issuePanel(run) {
+    var task = run.issued || run.draft;
+    var ready = task.scenarioIds.length >= 2 && task.scenarioIds.length <= 5;
+    var items = task.scenarioIds.map(function (id, index) {
+      var item = catalog.find(function (entry) { return entry.id === id; });
+      if (!item) ready = false;
+      return '<li>' + esc(item ? item.title : id) + (run.issued ? "" : ' <button type="button" class="btn ghost" data-drop-case="' + index + '">Убрать</button>') + '</li>';
+    }).join("");
+    var html = '<h4>Задание курсанту</h4>';
+    if (!run.issued) {
+      html += '<p>Выберите от 2 до 5 ситуаций в порядке прохождения. В общем файле нет списка участников.</p>' +
+        '<div class="issue-fields"><label class="pc-field">Режим<select id="pcl-mode"><option value="practice">Тренировка</option><option value="exam"' +
+        (task.mode === "exam" ? " selected" : "") + '>Экзамен</option></select></label>' +
+        '<label class="pc-field">Поиск по названию<input type="search" id="pcl-filter" placeholder="Например, ДТП"></label></div>' +
+        '<label class="pc-field">Добавить ситуацию<select id="pcl-add-case"' + (task.scenarioIds.length >= 5 ? " disabled" : "") + '></select></label>';
+    } else {
+      html += '<p>' + (task.mode === "exam" ? "Экзамен" : "Тренировка") + ' · Состав выданного задания сохранён. Для другого варианта создайте новый пульт.</p>';
+    }
+    if (!catalog.length && !run.issued) html += catalogError ? '<button type="button" class="btn secondary" data-reload-catalog>Загрузить каталог ещё раз</button>' : '<p>Загрузка каталога…</p>';
+    html += '<ol class="issue-list">' + items + '</ol>';
+    if (!run.issued) html += '<label class="pc-field">Инструкция для курсанта<textarea id="pcl-brief" maxlength="600" rows="2" placeholder="Что нужно выполнить">' + esc(task.briefing) + '</textarea></label>';
+    else if (task.briefing) html += '<p>' + esc(task.briefing) + '</p>';
+    html += '<label class="pc-field">Кому выдать<select id="pcl-recipient"><option value="">Всей группе · без поручений</option>' +
+      run.participants.map(function (person) { return '<option value="' + esc(person.code) + '">' + esc(person.code) + ' · с ролью и поручениями</option>'; }).join("") + '</select></label>';
+    return html + '<div class="pcl-actions"><button type="button" class="btn" data-report="assignment"' + (!ready && !run.issued ? " disabled" : "") + '>' +
+      (run.issued ? "Скачать задание ещё раз" : "Скачать задание курсанту") + '</button><a href="#pc-analytics">Принять отчёты →</a></div>';
+  }
+  function filterCases() {
+    var select = $("#pcl-add-case"), run = currentRun();
+    if (!select || !run || run.issued) return;
+    var query = $("#pcl-filter").value.trim().toLocaleLowerCase();
+    var available = catalog.filter(function (item) {
+      return !run.draft.scenarioIds.includes(item.id) && item.title.toLocaleLowerCase().includes(query);
+    });
+    select.innerHTML = '<option value="">' + (select.disabled ? "Выбрано 5 из 5" : available.length ? "Выберите из списка" : "Нет подходящих ситуаций") + '</option>' +
+      available.map(function (item) { return '<option value="' + esc(item.id) + '">' + esc(item.title) + ' · ур. ' + esc(item.level) + '</option>'; }).join("");
+  }
+  function updateIssue(run, ids) {
+    run.draft.scenarioIds = ids;
+    persist(); refreshIssue(); filterCases();
+    var focus = $("#pcl-add-case");
+    (focus.disabled ? $("#pcl-brief") : focus).focus({preventScroll:true});
+  }
   function exportAssignment() {
-    var run = currentRun(), template = run && run.templateId ? templates().find(function (item) { return item.id === run.templateId; }) : null;
-    if (!run || !template || !Array.isArray(template.casualties)) { say("Для выдачи задания выберите сохранённый шаблон с происшествием.", true); return; }
-    var ids = template.casualties.map(function (item) { return String(item && item.scenarioId || ""); })
-      .filter(function (id) { return /^[a-z0-9_-]{1,48}$/i.test(id); });
-    ids = ids.filter(function (id, index) { return ids.indexOf(id) === index; });
-    if (ids.length < 2 || ids.length > 5) { say("В шаблоне должно быть от двух до пяти уникальных ситуаций из банка.", true); return; }
-    var payload = {
-      kind: "pp-learner-assignment", version: 1, assignmentId: run.id,
-      lessonId: run.sessionId, groupLabel: String(run.groupLabel || "").trim().slice(0, 60),
-      title: String(template.title || run.title || "Учебное задание").trim().slice(0, 120),
-      briefing: String(template.briefing || "").slice(0, 600),
-      scenarioIds: ids, mode: "practice", createdAt: Date.now()
-    };
-    download("zadanie-kursantu-" + run.date + ".json", payload);
-    say("Файл задания подготовлен. Передайте его курсантам вместе с их условными кодами.");
+    var run = currentRun();
+    if (!run) return;
+    var recipient = $("#pcl-recipient").value;
+    var person = run.participants.find(function (item) { return item.code === recipient; });
+    var briefing = (run.issued || run.draft).briefing.trim();
+    if (person) {
+      briefing = [briefing, person.team ? "Команда " + person.team + " · " + roleLabel(person.role) : "",
+        person.team && run.teamTasks[person.team] ? "Команде — " + run.teamTasks[person.team] : "",
+        run.individualTasks[recipient] ? "Лично вам — " + run.individualTasks[recipient] : ""].filter(Boolean).join("\n");
+      if (briefing.length > 600) { say("Сократите текст поручений на " + (briefing.length - 600) + " зн. Общий лимит инструкции — 600 знаков.", true); return; }
+    }
+    if (!run.issued) {
+      var ids = run.draft.scenarioIds;
+      if (ids.length < 2 || ids.length > 5 || new Set(ids).size !== ids.length ||
+          ids.some(function (id) { return !catalog.some(function (item) { return item.id === id; }); })) {
+        say("Выберите от двух до пяти разных ситуаций из каталога.", true); return;
+      }
+      run.issued = {
+        kind: "pp-learner-assignment", version: 1, assignmentId: run.id,
+        lessonId: run.sessionId, groupLabel: String(run.groupLabel || "").trim().slice(0, 60),
+        title: String(run.title || "Учебное задание").trim().slice(0, 120),
+        briefing: run.draft.briefing.trim(), scenarioIds: ids.slice(), mode: run.draft.mode, createdAt: Date.now()
+      };
+      if (!persist()) { delete run.issued; return; }
+      refreshIssue();
+    }
+    var suffix = person ? "-" + recipient : "";
+    download("zadanie-kursantu-" + run.date + "-" + run.id.slice(-6) + suffix + ".json", Object.assign({}, run.issued, { briefing: briefing }));
+    say("Передайте файл задания и условные коды курсантам.");
+  }
+  function checkReport(parsed) {
+    var run = store.runs.find(function (item) { return item.id === parsed.assignmentId; });
+    if (!run || !run.issued) return; // Backups of the journal can be used without the original control board.
+    var expected = run.issued.scenarioIds;
+    if (!parsed.results || !parsed.reportId || run.sessionId !== parsed.lessonId || expected.length !== parsed.results.length ||
+        parsed.results.some(function (item, i) { return item.scenarioId !== expected[i]; })) {
+      throw new Error("Состав отчёта не совпадает с заданием. Запросите полный файл по всем назначенным ситуациям.");
+    }
   }
   function printReport() {
     var run = currentRun(); if (!run) return;
@@ -419,8 +534,19 @@
     document.body.classList.add("print-live-classroom"); window.print();
   }
   window.PP_CLASSROOM_LIVE = { markAssignmentReport: markAssignmentReport };
+  window.PP_CLASSROOM_LIVE.checkReport = checkReport;
+  root.addEventListener("input", function (event) {
+    var run = currentRun(), field = event.target;
+    if (field.id === "pcl-filter") filterCases();
+    if (run && !run.issued && field.id === "pcl-brief") run.draft.briefing = field.value.slice(0, 600);
+  });
   root.addEventListener("click", function (event) {
     var button = event.target.closest("button"); if (!button) return;
+    if (button.hasAttribute("data-reload-catalog")) loadCatalog();
+    if (button.hasAttribute("data-drop-case")) {
+      var run = currentRun();
+      if (run && !run.issued) updateIssue(run, run.draft.scenarioIds.filter(function (id, i) { return i !== Number(button.dataset.dropCase); }));
+    }
     if (button.hasAttribute("data-create-run")) createRun();
     if (button.hasAttribute("data-team-distribute")) distributeTeams();
     if (button.hasAttribute("data-run-action")) runAction(button.getAttribute("data-run-action"));
@@ -433,6 +559,12 @@
   });
   root.addEventListener("change", function (event) {
     var target = event.target;
+    var draftRun = currentRun();
+    if (draftRun && !draftRun.issued && target.id === "pcl-add-case" && target.value && draftRun.draft.scenarioIds.length < 5) {
+      updateIssue(draftRun, draftRun.draft.scenarioIds.concat(target.value));
+    }
+    if (draftRun && !draftRun.issued && target.id === "pcl-mode") { draftRun.draft.mode = target.value; persist(); }
+    if (target.id === "pcl-brief") persist();
     if (target.id === "pc-live-journal") { if (app && app.setActive && target.value) app.setActive(target.value); activeRunId = ""; render(); }
     if (target.id === "pcl-team-count") {
       var run = currentRun();
@@ -450,7 +582,7 @@
     if (form.matches(".pcl-assignment-form")) {
       event.preventDefault(); var run = currentRun(); if (!run || run.status === "completed") return;
       var field = form.querySelector('[name="assignment"]'); run.assignment = String(field.value || "").trim().slice(0, 240);
-      log(run, "Обновлено задание группе"); persist(); render(); say("Задание группы сохранено.");
+      field.value = run.assignment; log(run, "Обновлено задание группе"); persist(); render(); say("Задание группы сохранено.");
     }
     if (form.matches(".pcl-task-assignments-form")) {
       event.preventDefault();
@@ -472,44 +604,50 @@
     if (form.matches(".pcl-event-form")) {
       event.preventDefault(); var active = currentRun(), input = form.querySelector('[name="event"]');
       if (!active || active.status === "completed" || !String(input.value || "").trim()) return;
-      log(active, String(input.value).trim()); persist(); render(); say("Запись добавлена в хронологию.");
+      log(active, String(input.value).trim()); input.value = ""; persist(); render(); say("Запись добавлена в хронологию.");
     }
   });
   var journalRoot = document.getElementById("pp-classroom");
   if (journalRoot) {
-    journalRoot.addEventListener("change", function (event) {
-      if (event.target.id === "pc-consent" && app && !app.isEnabled()) {
+    journalRoot.addEventListener("pp:journal-change", function () {
+      if (!app.isEnabled()) {
         store = { version: 1, runs: [] }; activeRunId = "";
         try { localStorage.removeItem(KEY); } catch (error) {}
-        say("Локальный журнал отключён: данные пульта также удалены с этого устройства.");
+        $("#pc-live-run").textContent = "";
+      } else {
+        var sessions = app.getState().sessions;
+        var retained = store.runs.filter(function (run) { return sessions.some(function (session) { return session.id === run.sessionId; }); });
+        var changed = retained.length !== store.runs.length;
+        store.runs = retained;
+        retained.forEach(function (run) {
+          var session = sessions.find(function (item) { return item.id === run.sessionId; });
+          if (run.status === "completed") return;
+          var roster = session.students.map(function (student) {
+            return run.participants.find(function (person) { return person.code === student.code; }) ||
+              { code: student.code, attendance: "unmarked", taskStatus: "not_started", team: 0, role: "unassigned" };
+          });
+          if (roster.length !== run.participants.length || roster.some(function (person, i) { return person !== run.participants[i]; })) {
+            run.participants = roster;
+            Object.keys(run.individualTasks).forEach(function (code) {
+              if (!roster.some(function (person) { return person.code === code; })) delete run.individualTasks[code];
+            });
+            changed = true;
+          }
+        });
+        if (changed) persist();
       }
-      if (event.target.id === "pc-session") $("#pc-live-journal").value = event.target.value;
-      if (event.target.id === "pc-session" || event.target.id === "pc-consent") render();
+      render();
     });
-    journalRoot.addEventListener("submit", render);
-    journalRoot.addEventListener("click", function (event) {
-      var deleteAll = event.target.closest("#pc-delete-all");
-      var deleteSession = event.target.closest("#pc-delete-session");
-      var removedSessionId = deleteSession && activeJournal() ? activeJournal().id : "";
-      if (deleteAll) {
-        store = { version: 1, runs: [] }; activeRunId = "";
-        try { localStorage.removeItem(KEY); } catch (error) {}
-      } else if (removedSessionId) {
-        window.setTimeout(function () {
-          store.runs = store.runs.filter(function (run) { return run.sessionId !== removedSessionId; });
-          if (currentRun() && currentRun().sessionId === removedSessionId) activeRunId = "";
-          persist(); render();
-        }, 0);
-      }
-      if (event.target.closest("#pc-delete-session, #pc-delete-all, #pc-roster [data-remove], #pc-demo-load, #pc-demo-clear")) window.setTimeout(render, 0);
-    }, true);
   }
+  document.addEventListener("pp:templates-change", renderSelectors);
   window.addEventListener("afterprint", function () { document.body.classList.remove("print-live-classroom"); });
   try {
     if (app && app.isEnabled()) { if (localStorage.getItem(KEY)) store = readStore(); }
-    else localStorage.removeItem(KEY);
+    else if (!document.getElementById("pc-recover")) localStorage.removeItem(KEY);
   } catch (error) { say("Браузер запретил доступ к локальному хранилищу пульта.", true); }
   render();
+  loadCatalog();
   timerHandle = window.setInterval(updateClock, 1000);
+  window.addEventListener("pageshow", function (event) { if (event.persisted) timerHandle = window.setInterval(updateClock, 1000); });
   window.addEventListener("pagehide", function () { if (timerHandle) window.clearInterval(timerHandle); });
 })();

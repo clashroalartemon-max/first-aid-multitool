@@ -233,6 +233,7 @@ const pageTimings = [];
     await page.locator("#pc-live-status").waitFor();
     assert.match(await page.locator("#pc-live-status").innerText(), /сохран|задани/i);
 
+    await page.locator("#pc-jump").selectOption("tp-lesson-builder");
     await page.locator("#tl-duration").selectOption("90");
     await page.locator("#tl-generate").click();
     await page.locator("#tl-total").waitFor();
@@ -250,16 +251,19 @@ const pageTimings = [];
     assert.match(csv, /DEMO-01/);
     assert.match(csv, /Демонстрационное поручение команды/);
 
+    await page.locator("#pc-jump").selectOption("tp-protocol");
     await page.locator("#tp-print-protocol").click();
     assert.equal(await page.evaluate(() => window.__printCalls), 1, "кнопка печати должна вызывать окно печати");
     assert.ok(await page.locator("body").evaluate(el => el.classList.contains("print-protocol")));
     await page.emulateMedia({ media: "print" });
     const printStyles = await page.evaluate(() => ({
       protocol: getComputedStyle(document.querySelector("#tp-protocol")).display,
+      printed: document.querySelector("#tp-protocol").getBoundingClientRect().height > 0,
       journal: getComputedStyle(document.querySelector("#pp-classroom")).display,
       header: getComputedStyle(document.querySelector(".topbar")).display
     }));
     assert.equal(printStyles.protocol, "block");
+    assert.equal(printStyles.printed, true);
     assert.equal(printStyles.journal, "none");
     assert.equal(printStyles.header, "none");
     await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
@@ -662,6 +666,7 @@ const pageTimings = [];
     assert.deepEqual(failedRequests, [], "ресурсы не должны завершаться сетевой ошибкой");
     assert.deepEqual(failedResponses, [], "страницы не должны запрашивать отсутствующие локальные ресурсы");
     assert.deepEqual(errors, [], "страницы не должны выдавать ошибки JavaScript/console");
+    await require("./classroom-workflow.cjs")(browser, base);
     console.log("Browser smoke passed: all 17 public pages desktop/mobile plus algorithm, quiz, scenario, first-aid tools, manual/NPA search, language switching with mixed-language chrome assertions, service-worker offline navigation, teacher journal, live classroom, teams, attendance, tasks, lesson builder, CSV, print scope and persistence.");
     console.log("Browser timing summary: " + JSON.stringify(pageTimings));
     console.log("Screenshots and CSV saved to " + output);

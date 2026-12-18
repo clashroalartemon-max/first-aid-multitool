@@ -1,0 +1,144 @@
+/* Atlas workspaces. Keep all print targets directly under the main container. */
+@media screen {
+  .workspace-head,.teacher-hub,.workspace-nav,.workspace-links,.save-choice,.issue-list li{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap
+  }
+  .workspace-head,.teacher-hub,.workspace-nav,.issue-list li{justify-content:space-between}
+  .workspace-head{margin:22px 0 18px;align-items:baseline}
+  .workspace-head h1{margin:0!important}
+  .workspace-head a,.workspace-links a,.workspace-nav a,#pcl-issue a{
+    color:var(--v2-accent);font-weight:700;display:inline-flex;align-items:center;min-height:44px
+  }
+  .workspace-links{column-gap:24px;row-gap:0;margin:12px 0 20px}
+  .workspace-nav{
+    position:sticky;top:var(--workspace-offset,64px);z-index:9;background:var(--v2-bg);
+    padding:6px 0;border-block:1px solid var(--v2-ink)
+  }
+  .workspace-nav a{padding:0 10px;text-decoration:none}
+  .workspace-nav a:is(:hover,:focus-visible),.workspace-links a:not(.btn):hover{background:var(--atlas-soft)}
+  html body.teacher-page main [id]{scroll-margin-top:calc(var(--workspace-offset,64px) + 80px)}
+  html body.teacher-page main .teacher-hub{margin:18px 0 4px;padding:18px 22px}
+  .teacher-hub strong{font:700 1.35rem/1.3 var(--atlas-serif)}
+  .teacher-hub p{margin:5px 0 0}
+  .teacher-hub>div,.issue-list li,.learner-preview,.workspace-notice,.learner-history-entry{min-width:0;overflow-wrap:anywhere}
+  body.teacher-page main :is(input:not([type=checkbox],[type=radio]),select,textarea),#learner-code{
+    min-height:44px;min-width:0;max-width:100%;font:inherit;background:var(--v2-panel);color:var(--v2-ink);
+    border:1px solid var(--v2-line-2);padding:9px 12px
+  }
+  body.teacher-page main :is(select,input,textarea,.btn){scroll-margin-top:calc(var(--workspace-offset,64px) + 80px)}
+  body.teacher-page main :is(.pc-consent,.pc-demo-tools,.pc-quiz-import,.pcl-panel,.pcl-setup,.pcl-history-item,.pcl-boundary,.pc-student-card,.pc-section,.pc-bulk-add,.pc-analytics,.pcl-kpis article,.pc-analytics-summary article,.pc-table-wrap){
+    border-radius:0;box-shadow:none;background:var(--v2-panel);border-color:var(--v2-line);color:var(--v2-ink)
+  }
+  body.teacher-page main :is(.pc-consent,.pcl-history-item.selected,.pc-analytics-summary article,.pcl-kpis article,.pcl-boundary){background:var(--v2-panel-2)}
+  body.teacher-page main :is(.pc-note,.pc-intro,.pc-empty,.pcl-boundary){color:var(--v2-muted);font-size:.92rem;line-height:1.55}
+  #pc-workspace h3,#pc-analytics-content h4,#pcl-issue h4{margin:20px 0 10px}
+  #pc-status:empty,#pc-import-status:empty,#learner-status:empty,#pc-roster .pc-table-wrap:has(tbody:empty){display:none}
+  body.teacher-page main [hidden],body.learner-page main [hidden],.workspace-notice[hidden]{display:none!important}
+  .pc-receive,.issue-fields,.learner-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  .pc-receive .pc-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pc-receive>*{min-width:0}
+  .pc-receive .pc-scenario-import{order:-1}
+  #pc-roster th:first-child{position:sticky;left:0;z-index:1;background:var(--v2-panel-2);max-width:9rem;white-space:normal;overflow-wrap:anywhere}
+  #pc-roster .pc-table-wrap{max-height:65vh;overflow:auto}
+  #pc-roster thead th{position:sticky;top:0;background:var(--v2-panel-2);z-index:2}
+  #pc-roster thead th:first-child{z-index:3}
+  #pc-roster tr:focus-within{background:var(--v2-panel-2)}
+  #pcl-issue{border-top:2px solid var(--v2-accent)}
+  #pcl-issue .pc-field{margin:10px 0}
+  .issue-list{padding:0;counter-reset:cases}
+  .issue-list li{border-bottom:1px solid var(--v2-line);padding:6px 0;counter-increment:cases;justify-content:flex-start}
+  .issue-list li:before{content:counter(cases,decimal-leading-zero);font-weight:700;color:var(--v2-accent)}
+  .issue-list button{margin-left:auto}
+  .workspace-notice{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:120;max-width:580px;width:90%;background:var(--v2-ink);color:var(--v2-bg);padding:14px 20px;pointer-events:none}
+  .workspace-notice[data-state=error]{border-left:6px solid var(--v2-accent)}
+  body.learner-page #main>.container{max-width:980px}
+  .study-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;list-style:none}
+  .study-steps li{font-weight:700;border-block:1px solid var(--v2-line-2);color:var(--v2-muted);padding:14px;text-align:center}
+  .study-steps li[aria-current]{background:var(--atlas-soft);color:var(--v2-accent);box-shadow:inset 0 -3px var(--v2-accent)}
+  .study-steps span{margin-right:8px;font-variant-numeric:tabular-nums}
+  html body.learner-page main :is(.learner-card,.learner-help,.learner-history){
+    margin:22px 0;max-width:none;padding:clamp(16px,3vw,30px);border:1px solid var(--v2-line);background:var(--v2-panel)
+  }
+  .learner-inputs>div{min-width:0}
+  html body.learner-page main h2{font-size:clamp(1.25rem,2.4vw,1.6rem)!important;margin:0 0 12px}
+  .learner-inputs p,.learner-card .pc-note,.learner-history .pc-note{font-size:1rem;line-height:1.5;color:var(--v2-muted);margin:10px 0}
+  #learner-drop{display:grid;place-content:center;text-align:center;position:relative;cursor:pointer;min-height:105px;background:var(--v2-panel-2);border:1px dashed var(--v2-accent);color:var(--v2-accent)}
+  #learner-drop:is(:focus-within,:hover,.dragging){outline:2px solid var(--v2-accent);outline-offset:3px}
+  #learner-file-name{font-weight:700}
+  #learner-drop input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+  #learner-code{width:100%;font-size:1.05rem}
+  .save-choice{flex-wrap:nowrap;min-height:48px;cursor:pointer;margin-top:8px}
+  .save-choice input{width:20px;height:20px;flex-shrink:0;accent-color:var(--v2-accent)}
+  #learner-status[data-state=error],#pc-live-status[data-state=error]{color:var(--v2-accent);font-weight:700}
+  #learner-status,.learner-preview p{overflow-wrap:anywhere;white-space:pre-line}
+  .learner-actions{border-top:1px solid var(--v2-line);padding:18px 0 4px}
+  .learner-page .learner-preview p{font-size:1rem}
+  .learner-page .learner-scenario-list{padding-left:22px}
+  @media(max-width:850px){
+    .workspace-nav{gap:4px;display:grid;grid-template-columns:1fr 1fr}
+    .workspace-nav a{padding:0 4px;font-size:.95rem;justify-content:center;text-align:center}
+    .workspace-nav select{grid-column:1/-1;width:100%}
+    .workspace-nav{position:static}
+    .pc-receive,.learner-inputs{grid-template-columns:1fr}
+    .study-steps li{font-size:.88rem;padding:10px 4px;line-height:1.25}
+    .study-steps span{display:block;margin:0 0 5px}
+    .workspace-head{gap:2px;margin:12px 0}
+    .workspace-links{column-gap:14px}
+    .workspace-links a{font-size:.94rem}
+    .pc-receive .pc-fields,.issue-fields{grid-template-columns:1fr}
+    #pc-roster th:first-child{max-width:6.5rem}
+    body.teacher-page main :is(.pcl-setup,.pcl-run-head,.pc-roster-tools,.pcl-actions,.pc-demo-tools,.pcl-participant-list,.pcl-panel){min-width:0;overflow-wrap:anywhere}
+    body.teacher-page main :is(.pc-panel,.pcl-panel,.pcl-control,.pc-student-card,.pc-analytics,.pc-quiz-import){padding:12px}
+    body.teacher-page main :is(.pcl-actions,.pc-actions,.pcl-heading,.pcl-setup,.pc-section,.pc-bulk-add)>*{min-width:0;max-width:100%}
+  }
+}
+@media print{
+  .workspace-nav,.workspace-notice,.workspace-head,.workspace-links,.teacher-hub{display:none!important}
+  body.print-plan #main>.container>*:not(#teacher-materials),body.print-plan #teacher-materials>#tp-handouts{display:none!important}
+  body.print-plan #teacher-materials{display:block!important}
+}
+@media screen{
+  .teacher-page{--workspace-offset:80px}
+  .teacher-page .tool-folded{display:none!important}
+  html body.teacher-page main button.tool-toggle{
+    display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;
+    padding:18px 12px;border:0;border-bottom:1px solid var(--v2-line-2);background:var(--v2-panel);
+    color:var(--v2-ink);font:700 1.15rem/1.35 var(--atlas-text);cursor:pointer
+  }
+  .tool-toggle:after{content:"+";font-size:1.55rem;color:var(--v2-accent)}
+  .tool-toggle[aria-expanded=true]:after{content:"−"}
+  html body.teacher-page main button.tool-toggle:is([aria-expanded=true],:hover){background:var(--v2-panel-2)}
+  .tools-heading{margin-top:32px}
+  @media(max-width:1020px){.teacher-page{--workspace-offset:64px}}
+  @media(max-width:850px){
+    .teacher-page .teacher-hub+.workspace-links{display:none}
+    .teacher-page .workspace-nav{position:sticky;grid-template-columns:1fr;padding-block:4px;top:64px}
+    .teacher-page .workspace-nav a{display:none}
+    .teacher-page .workspace-nav select{font-weight:700;color:var(--v2-accent)}
+    .workspace-notice{bottom:calc(68px + env(safe-area-inset-bottom))}
+    body.learner-page main .learner-inputs p{font-size:.94rem}
+    html body.learner-page main .learner-card{margin-top:12px}
+    .learner-inputs{gap:12px}
+  }
+  @media(max-height:520px){.teacher-page .workspace-nav{position:static}}
+}
+@media print{.tool-toggle,.tools-heading{display:none!important}}
+@media screen{
+  #pc-roster .pc-table-wrap{position:relative}
+  #pc-roster th:first-child{min-width:5rem}
+  body.learner-page main .learner-history{border-radius:0}
+  .teacher-page #pc-roster .pc-score-label{position:relative}
+}
+@media screen and (max-width:720px){
+  #pc-roster .pc-table,#pc-roster tbody,#pc-roster tr,#pc-roster td,#pc-roster th{display:block;width:100%;min-width:0;max-width:none}
+  #pc-roster thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #pc-roster .pc-table-wrap{max-height:72vh}
+  #pc-roster th[scope=row]{top:0;min-width:100%;background:var(--v2-panel-2)}
+  #pc-roster td{padding:6px 10px}
+  #pc-roster .pc-score-label{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:8px;align-items:center;font-size:.94rem}
+  #pc-roster .pc-sr-only{position:static;width:auto;height:auto;clip:auto;overflow:visible;white-space:normal;overflow-wrap:anywhere}
+  #pc-roster td:nth-last-child(2)::before{content:"Баллы · ";font-weight:bold}
+}
+@media screen{
+  #pc-roster .pc-open-card{font:inherit;text-decoration:underline;color:var(--v2-accent);background:transparent;border:0;min-height:44px;min-width:44px;padding:0;cursor:pointer;overflow-wrap:anywhere;max-width:100%}
+}

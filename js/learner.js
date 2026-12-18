@@ -8,6 +8,12 @@
   var historyList = document.getElementById("learner-history-list");
   var historyClear = document.getElementById("learner-history-clear");
   var assignment = null, STORAGE_KEY = "pp-learner-assignment-v1", scenarioCatalog = Object.create(null), scenarioCatalogState = "loading";
+  var saveChoice = document.getElementById("learner-save");
+  var retry = document.getElementById("learner-retry");
+  var fileName = document.getElementById("learner-file-name");
+  var drop = document.getElementById("learner-drop");
+  var readNumber = 0, pending = false;
+  var codeKey = "pp-learner-code-v1", progressKey = "pp-learner-checkpoint-v1", historyKey = "pp-learner-history-v1";
   function say(message, error) { status.textContent = message; status.setAttribute("data-state", error ? "error" : "ok"); }
   function localized(ru, en) { return window.PP && typeof PP.t === "function" ? PP.t(ru, en) : ru; }
   function escapeHtml(value) { return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
@@ -30,6 +36,8 @@
   }
   function scenarioName(id) { return scenarioCatalog[id] || ("Ситуация " + id); }
   function loadScenarioCatalog() {
+    scenarioCatalogState = "loading";
+    render();
     var catalogRequest;
     if (window.PP && typeof PP.loadJson === "function") {
       catalogRequest = PP.loadJson("scenarios/index.json");
@@ -54,7 +62,7 @@
       if (!Object.keys(scenarioCatalog).length) throw new Error(localized("В каталоге нет доступных ситуаций.", "No available scenarios were found in the catalog."));
       scenarioCatalogState = "ready";
       render();
-      if (assignment) {
+      if (assignment && !completedCount()) {
         var missing = missingScenarioIds();
         say(missing.length
           ? localized("В задании есть неизвестные ситуации. Попросите преподавателя сформировать новый файл.", "The assignment contains unknown scenarios. Ask the instructor to create a new assignment file.")
@@ -89,57 +97,91 @@
   }
   function renderHistory() {
     if (!historyList) return;
+    historyClear.disabled = true;
     var code = String(codeInput.value || "").trim().toLocaleLowerCase();
     if (!code) { historyList.innerHTML = '<p class="pc-note">Введите условный код выше, чтобы посмотреть сохранённые результаты.</p>'; return; }
     var items = readHistory().filter(function (item) { return item.studentCode.toLocaleLowerCase() === code; })
       .sort(function (a, b) { return b.completedAt - a.completedAt; });
     if (!items.length) { historyList.innerHTML = '<p class="pc-note">Для этого кода пока нет сохранённых завершённых заданий на этом устройстве.</p>'; return; }
+    historyClear.disabled = false;
     historyList.innerHTML = items.map(function (item) {
       var totalCorrect = item.results.reduce(function (sum, result) { return sum + (Number(result.correct) || 0); }, 0);
       var totalQuestions = item.results.reduce(function (sum, result) { return sum + (Number(result.total) || 0); }, 0);
       var weak = item.results.filter(function (result) { return result.percent < 70; });
       var date = new Date(item.completedAt).toLocaleDateString("ru-RU");
       return '<article class="learner-history-entry"><div class="learner-history-entry-head"><strong>' + escapeHtml(item.title) + '</strong><span>' + date + '</span></div>' +
-        '<p><b>' + item.percent + '%</b> общий результат · ' + item.results.length + ' ситуаций · ' + totalCorrect + '/' + totalQuestions + ' верных решений</p>' +
-        '<ul>' + item.results.map(function (result) { return '<li>' + escapeHtml(result.title) + ' — ' + result.percent + '%</li>'; }).join("") + '</ul>' +
+        '<p><b>' + (totalQuestions ? Math.round(totalCorrect * 100 / totalQuestions) : 0) + '%</b> общий результат · ' + item.results.length + ' ситуаций · ' + totalCorrect + '/' + totalQuestions + ' верных решений</p>' +
+        '<ul>' + item.results.map(function (result) { return '<li>' + (Object.hasOwn(scenarioCatalog, result.scenarioId) && result.percent < 70
+          ? '<a href="scenarios.html?case=' + encodeURIComponent(result.scenarioId) + '">' + escapeHtml(result.title) + ' · Повторить</a>'
+          : escapeHtml(result.title)) + ' — ' + result.percent + '%</li>'; }).join("") + '</ul>' +
         (weak.length ? '<p class="learner-history-review"><strong>Стоит повторить:</strong> ' + weak.map(function (result) { return escapeHtml(result.title); }).join(", ") + '</p>' : '<p class="learner-history-good">По результатам этой серии нет ситуаций ниже 70%. Продолжайте практику.</p>') +
         '</article>';
     }).join("");
   }
-  function render() {
-    if (!assignment) { preview.innerHTML = "<strong>Задание ещё не загружено</strong><p>После выбора файла здесь появится название и список назначенных ситуаций.</p>"; startButton.disabled = true; return; }
-    var missing = missingScenarioIds();
-    var catalogMessage = scenarioCatalogState === "loading"
-      ? localized("Проверяем назначенные ситуации…", "Checking assigned scenarios…")
-      : scenarioCatalogState === "error"
-        ? localized("Не удалось загрузить каталог ситуаций. Выполнение заблокировано, чтобы не открыть неполное или неверное задание.", "The scenario catalog could not be loaded. Starting is blocked to prevent an incomplete or invalid assignment.")
-        : missing.length
-          ? localized("В каталоге отсутствуют ситуации: {ids}. Попросите преподавателя сформировать новый файл задания.", "The catalog is missing these scenarios: {ids}. Ask the instructor to create a new assignment file.").replace("{ids}", missing.map(escapeHtml).join(", "))
-           : localized("Все назначенные ситуации найдены.", "All assigned scenarios were found.");
-    preview.innerHTML = "<strong>" + escapeHtml(assignment.title) + "</strong>" + (assignment.briefing ? "<p>" + escapeHtml(assignment.briefing) + "</p>" : "") +
-      "<p>" + assignment.scenarioIds.length + " ситуаций · режим по умолчанию: " + (assignment.mode === "exam" ? "экзамен" : "тренировка") + "</p>" +
-      "<ol class=\"learner-scenario-list\">" + assignment.scenarioIds.map(function (id) { return "<li>" + escapeHtml(scenarioName(id)) + "</li>"; }).join("") + "</ol>" +
-      "<p class=\"pc-note\">" + catalogMessage + "</p>" +
-      "<small>Код задания: " + escapeHtml(assignment.assignmentId.slice(0, 12)) + "…</small>";
-    startButton.disabled = scenarioCatalogState !== "ready" || missing.length > 0;
+  function completedCount() {
+    try {
+      var saved = JSON.parse(sessionStorage.getItem(progressKey));
+      if (assignment && saved && saved.lessonId === assignment.lessonId && saved.assignmentId === assignment.assignmentId && saved.studentCode === codeInput.value.trim() &&
+          saved.mode === assignment.mode && Array.isArray(saved.results) && saved.results.length <= assignment.scenarioIds.length &&
+          saved.results.every(function (result, i) { return result.id === assignment.scenarioIds[i]; })) return saved.results.length;
+    } catch (error) { return 0; }
+    return 0;
   }
-  fileInput.addEventListener("change", function () {
-    var file = fileInput.files && fileInput.files[0]; if (!file) return;
-    if (file.size > 20000) { assignment = null; render(); say("Файл задания превышает 20 КБ.", true); fileInput.value = ""; return; }
-    var reader = new FileReader();
-    reader.onload = function () { try { assignment = validAssignment(JSON.parse(String(reader.result || ""))); render();
-      if (scenarioCatalogState === "ready") {
-        var missing = missingScenarioIds();
-        say(missing.length ? localized("В задании есть неизвестные ситуации. Попросите преподавателя сформировать новый файл.", "The assignment contains unknown scenarios. Ask the instructor to create a new assignment file.") : localized("Задание загружено и список ситуаций проверен. Введите свой условный код.", "The assignment is loaded and its scenarios are verified. Enter your learner code."), missing.length > 0);
-      } else if (scenarioCatalogState === "error") {
-        say(localized("Файл прочитан, но каталог ситуаций недоступен. Обновите страницу и повторите загрузку.", "The file was read, but the scenario catalog is unavailable. Refresh the page and try again."), true);
-      } else {
-        say(localized("Файл задания прочитан. Проверяем назначенные ситуации…", "The assignment file was read. Checking assigned scenarios…"));
-      }
-      } catch (error) { assignment = null; render(); say(error.message || "Не удалось прочитать файл задания.", true); } finally { fileInput.value = ""; } };
-    reader.onerror = function () { say("Не удалось прочитать файл.", true); fileInput.value = ""; };
-    reader.readAsText(file, "utf-8");
+  function render() {
+    retry.hidden = scenarioCatalogState !== "error";
+    preview.hidden = !assignment;
+    var count = completedCount();
+    var complete = assignment && count === assignment.scenarioIds.length;
+    saveChoice.disabled = !!complete;
+    var missing = missingScenarioIds();
+    startButton.disabled = pending || !assignment || scenarioCatalogState !== "ready" || missing.length > 0;
+    startButton.textContent = complete ? "Открыть итог и скачать отчёт" : count ? "Продолжить задание" : "Начать выполнение";
+    var step = complete ? 2 : assignment && !missing.length ? 1 : 0;
+    document.querySelectorAll(".study-steps li").forEach(function (item, i) {
+      if (i === step) item.setAttribute("aria-current", "step"); else item.removeAttribute("aria-current");
+    });
+    renderHistory();
+    fileName.textContent = assignment ? "Выбрать другой файл" : "Открыть задание";
+    if (!assignment) { preview.innerHTML = ""; return; }
+    var mode = assignment.mode === "exam" ? "Экзамен · разбор в конце серии" : "Тренировка · разбор после каждого решения";
+    var message = scenarioCatalogState === "loading" ? "Проверяем ситуации…"
+      : scenarioCatalogState === "error" ? "Выполнение заблокировано до загрузки каталога."
+      : missing.length ? "Нет в каталоге — " + missing.join(", ")
+      : "Пройдено " + count + " из " + assignment.scenarioIds.length;
+    preview.innerHTML = "<strong>" + escapeHtml(assignment.title) + "</strong><p>" +
+      (assignment.groupLabel ? "Группа " + escapeHtml(assignment.groupLabel) + " · " : "") + mode + "</p>" +
+      (assignment.briefing ? "<p>" + escapeHtml(assignment.briefing) + "</p>" : "") +
+      '<ol class="learner-scenario-list">' + assignment.scenarioIds.map(function (id, i) {
+        return "<li>" + escapeHtml(scenarioName(id)) + (i < count ? " · пройдено" : "") + "</li>";
+      }).join("") + "</ol><b>" + escapeHtml(message) + "</b>";
+  }
+  async function loadFile(file) {
+    if (!file) return;
+    var number = ++readNumber;
+    pending = true;
+    render();
+    try {
+      if (file.size > 20000) throw new Error("Файл задания превышает 20 КБ.");
+      var data = JSON.parse(await file.text());
+      if (number !== readNumber) return;
+      if (data && data.kind === "pp-scenario-mission-result") throw new Error("Это отчёт. Выберите файл задания от преподавателя.");
+      assignment = validAssignment(data);
+      say(missingScenarioIds().length ? "Есть неизвестные ситуации. Запросите новый файл." : "Файл открыт. Проверьте код и группу.", !!missingScenarioIds().length);
+    } catch (error) {
+      if (number !== readNumber) return;
+      assignment = null;
+      say(error instanceof SyntaxError ? "Не удалось прочитать JSON. Проверьте файл задания." : error.message, true);
+    } finally {
+      if (number === readNumber) { pending = false; render(); }
+    }
+  }
+  fileInput.addEventListener("change", function () { loadFile(fileInput.files[0]); fileInput.value = ""; });
+  drop.addEventListener("dragover", function (event) { event.preventDefault(); drop.classList.add("dragging"); });
+  drop.addEventListener("dragleave", function () { drop.classList.remove("dragging"); });
+  drop.addEventListener("drop", function (event) {
+    event.preventDefault(); drop.classList.remove("dragging"); loadFile(event.dataTransfer.files[0]);
   });
+  retry.addEventListener("click", loadScenarioCatalog);
   startButton.addEventListener("click", function () {
     if (!assignment) { say("Сначала загрузите файл задания.", true); return; }
     if (scenarioCatalogState !== "ready") { say(localized("Список ситуаций ещё не проверен. Обновите страницу и повторите попытку.", "The scenario list has not been verified yet. Refresh the page and try again."), true); return; }
@@ -147,22 +189,52 @@
     if (unavailableScenarios.length) { say(localized("В задании есть неизвестные ситуации: {ids}. Попросите преподавателя сформировать новый файл.", "The assignment contains unknown scenarios: {ids}. Ask the instructor to create a new assignment file.").replace("{ids}", unavailableScenarios.join(", ")), true); return; }
     var code = String(codeInput.value || "").trim();
     if (!/^[\p{L}\p{N}._-]{1,24}$/u.test(code)) { say("Введите условный код: до 24 букв, цифр, точки, дефиса или подчёркивания.", true); codeInput.focus(); return; }
-    var selectedMode = document.querySelector('input[name="learner-mode"]:checked'), payload = Object.assign({}, assignment, { mode: selectedMode ? selectedMode.value : assignment.mode });
-    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); sessionStorage.setItem("pp-learner-code-v1", code); }
+    try {
+      if (!completedCount() && sessionStorage.getItem(progressKey)) {
+        if (!window.confirm("Заменить прошлую попытку в этой вкладке? Сначала скачайте отчёт, если он ещё нужен.")) return;
+        sessionStorage.removeItem(progressKey);
+      }
+      var payload = Object.assign({}, assignment);
+      if (!payload.lessonId) delete payload.lessonId;
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      sessionStorage.setItem(codeKey, code);
+      sessionStorage.setItem("pp-learner-save", saveChoice.checked ? "1" : "0");
+    }
     catch (error) { say("Браузер не разрешил временно сохранить задание. Проверьте настройки хранения сайта.", true); return; }
     say("Задание открывается. Удачной работы."); window.location.href = "scenarios.html?learnerAssignment=1";
   });
   document.getElementById("learner-clear").addEventListener("click", function () {
-    assignment = null; codeInput.value = ""; try { sessionStorage.removeItem(STORAGE_KEY); sessionStorage.removeItem("pp-learner-code-v1"); } catch (error) {}
-    render(); say("Загруженное задание и код очищены.");
+    try {
+      if (sessionStorage.getItem(progressKey) && !window.confirm("Удалить текущую попытку и отчёт из вкладки? Сохранённые баллы останутся в истории.")) return;
+      [STORAGE_KEY, codeKey, progressKey, "pp-learner-save"].forEach(function (key) { sessionStorage.removeItem(key); });
+    } catch (error) { say("Не удалось очистить данные вкладки.", true); return; }
+    readNumber++; pending = false; assignment = null; codeInput.value = ""; saveChoice.checked = false;
+    render(); say("Задание и код очищены.");
   });
-  codeInput.addEventListener("input", renderHistory);
-  if (historyClear) historyClear.addEventListener("click", function () {
-    if (!window.confirm("Удалить всю локальную историю заданий из этого браузера?")) return;
-    try { localStorage.removeItem("pp-learner-history-v1"); renderHistory(); say("Локальная история удалена."); }
-    catch (error) { say("Не удалось очистить историю в этом браузере.", true); }
+  codeInput.addEventListener("input", render);
+  codeInput.addEventListener("keydown", function (event) { if (event.key === "Enter") startButton.click(); });
+  historyClear.addEventListener("click", function () {
+    var code = codeInput.value.trim().toLocaleLowerCase();
+    if (!code || !window.confirm("Удалить сохранённые баллы для кода " + code + "?")) return;
+    try {
+      var remaining = JSON.parse(localStorage.getItem(historyKey) || "[]").filter(function (item) {
+        return !item || typeof item.studentCode !== "string" || item.studentCode.toLocaleLowerCase() !== code;
+      });
+      localStorage.setItem(historyKey, JSON.stringify(remaining));
+      renderHistory(); say("История этого кода удалена.");
+    } catch (error) { say("Не удалось очистить историю в этом браузере.", true); }
   });
-  render();
-  renderHistory();
+  function restore() {
+    try {
+      var raw = sessionStorage.getItem(STORAGE_KEY);
+      assignment = raw ? validAssignment(JSON.parse(raw)) : null;
+      codeInput.value = assignment ? sessionStorage.getItem(codeKey) || "" : "";
+      saveChoice.checked = sessionStorage.getItem("pp-learner-save") === "1";
+    } catch (error) { assignment = null; }
+    render();
+    if (completedCount()) say("Попытка восстановлена в этой вкладке.");
+  }
+  window.addEventListener("pageshow", function (event) { if (event.persisted) restore(); });
+  restore();
   loadScenarioCatalog();
 })();

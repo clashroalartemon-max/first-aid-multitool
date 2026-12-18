@@ -16,7 +16,7 @@ for (const id of [
 ]) {
   assert.match(html, new RegExp('id="' + id + '"'), "missing incident builder control " + id);
 }
-assert.match(html, /incident-builder\.js\?v=1\.2/);
+assert.match(html, /incident-builder\.js\?v=1\.3/);
 assert.ok(html.includes("css/teacher-page.css?v=1.5"), "teacher stylesheet cache must match the current version");
 assert.match(builder, /pp-teacher-incidents-v1/);
 assert.match(builder, /scenarios\/index\.json/);

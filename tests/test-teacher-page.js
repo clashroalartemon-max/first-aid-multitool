@@ -26,7 +26,7 @@ assert.ok(classroom.includes("function say(message, error)") && classroom.includ
 assert.ok(classroom.includes('status.setAttribute("data-state", error ? "error" : (temporary ? "warning" : "ok"))'));
 assert.ok(classroomCss.includes("#pc-status[data-state=warning]"));
 assert.ok(html.includes("css/classroom.css?v=1.7"));
-assert.ok(html.includes("js/classroom.js?v=2.4"));
+assert.ok(html.includes("js/classroom.js?v=2.5"));
 assert.match(classroom, /DEMO-TRAINING/);
 assert.match(classroom, /visibleStudents/);
 assert.match(classroom, /rosterSearch = root\.querySelector\("#pc-roster-search"\)/);
@@ -50,7 +50,7 @@ assert.match(analytics, /Импортировано ситуаций/);
 assert.match(analytics, /Повторный импорт одного отчёта не увеличивает показатели/);
 assert.match(analytics, /history\.forEach/);
 assert.match(analytics, /item\.group === currentSession\.group/);
-assert.match(html, /classroom-analytics\.js\?v=1\.6/);
+assert.match(html, /classroom-analytics\.js\?v=1\.7/);
 assert.match(html, /class="tp-plan-list"/);
 assert.equal((html.match(/class="tp-plan-list"/g) || []).length, 2);
 assert.match(html, /id="tp-protocol"/);
