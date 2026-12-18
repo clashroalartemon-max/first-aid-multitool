@@ -45,7 +45,7 @@
       "links": [
         {
           "label": "订单，第 1–10 页",
-          "href": "npa.html#prikaz-220n"
+          "href": "npa.html#prikaz-220n/poryadok"
         }
       ]
     },
@@ -61,7 +61,7 @@
       "links": [
         {
           "label": "命令全文",
-          "href": "npa.html#prikaz-220n"
+          "href": "npa.html#prikaz-220n/poryadok"
         },
         {
           "label": "算法",
@@ -80,7 +80,7 @@
       "links": [
         {
           "label": "附录1",
-          "href": "npa.html#prikaz-220n"
+          "href": "npa.html#prikaz-220n/poryadok"
         }
       ]
     },
@@ -95,7 +95,7 @@
       "links": [
         {
           "label": "附录2",
-          "href": "npa.html#prikaz-220n"
+          "href": "npa.html#prikaz-220n/poryadok"
         },
         {
           "label": "算法图",
