@@ -100,8 +100,23 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: cd android && gradle --no-daemon connectedDebugAndroidTest
+          script: |
+            set +e
+            cd android
+            gradle --no-daemon connectedDebugAndroidTest --stacktrace
+            result=$?
+            adb logcat -d > "$GITHUB_WORKSPACE/android-instrumentation-logcat.txt"
+            exit $result
+      - name: Upload Android instrumentation diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-instrumentation-diagnostics
+          path: android-instrumentation-logcat.txt
+          if-no-files-found: warn
+          retention-days: 7
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
