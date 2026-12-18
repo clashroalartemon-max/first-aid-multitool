@@ -96,6 +96,8 @@ jobs:
         run: node tests/test-learner-assignment.js
       - name: Validate teacher/learner EN/ZH localization coverage
         run: node tests/test-localization.js
+      - name: Validate knowledge-section EN/ZH localization and source parity
+        run: node tests/test-knowledge-localization.js
       - name: Test teacher page regressions
         run: node tests/test-teacher-page.js
       - name: Test teacher question bank and safe assignment packs
