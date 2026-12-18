@@ -67,7 +67,7 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
     await page.setViewportSize({width: 360, height: 800});
     await page.goto(base + "/reference.html");
     await page.locator("#reference-version").getByText("Требуется экспертная проверка").waitFor();
-    assert.equal(await page.locator("#reference-review article").count(), 3);
+    assert.equal(await page.locator("#reference-review article").count(), 5, "all five unresolved medical review findings must be visible");
     assert.doesNotMatch(await page.locator("#reference-review").innerText(), /1–1,5 литра/);
     await capture("release", "#reference-version");
     await capture("review", "#reference-review article");
