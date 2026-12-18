@@ -69,8 +69,7 @@
         {
           "kind": "text",
           "label": "Government Resolution No. 805 of 30 June 2026; official publication No. 0001202606300022",
-          "text": "Effective 31 August 2026, Resolution No. 805, among other changes: added “or instructors” to paragraph 35; amended paragraph 36 to refer to simulators and medical devices, programme updates following changes in healthcare regulations, and communication of new requirements through an unscheduled occupational-safety briefing; amended paragraph 37 to assess knowledge, skills and abilities; and replaced the sample topics in Appendix No. 2. It extended Resolution No. 2464 through 1 September 2032. The 8-hour, 50%-practical and 60-day baseline requirements should not be described as newly introduced by Resolution No. 805.",
-          "url": "https://publication.pravo.gov.ru/document/0001202606300022"
+          "text": "Effective 31 August 2026, Resolution No. 805, among other changes: added “or instructors” to paragraph 35; amended paragraph 36 to refer to simulators and medical devices, programme updates following changes in healthcare regulations, and communication of new requirements through an unscheduled occupational-safety briefing; amended paragraph 37 to assess knowledge, skills and abilities; and replaced the sample topics in Appendix No. 2. It extended Resolution No. 2464 through 1 September 2032. The 8-hour, 50%-practical and 60-day baseline requirements should not be described as newly introduced by Resolution No. 805."
         }
       ]
     }
@@ -79,6 +78,10 @@
     {
       "title": "Scope limitation",
       "text": "This resolution governs employee training within occupational safety. It does not replace Ministry of Health Order No. 220n or special departmental and military rules. Russian original text is legally controlling; this is an informational translation."
+    },
+    {
+      "title": "Official publication of amendment No. 805",
+      "text": "Official publication of Resolution No. 805: https://publication.pravo.gov.ru/document/0001202606300022"
     }
   ]
 }
