@@ -70,7 +70,7 @@
       "priority": "critical",
       "status": "review_required",
       "title": "Вызывание рвоты при отравлении через рот",
-      "summary": "A temporary protective edit was applied to m10 in all three languages: self-induced vomiting and a fixed water volume were removed; the text now directs readers to emergency services/poison control and says not to give anything by mouth unless instructed by a professional. For snake bites, cooling and abundant fluids were removed; rest, movement restriction and explicit prohibitions on ice, cutting, suction and tourniquets were added. This is risk reduction, not a clinically approved final text; joint review by a Russian toxicology/first-aid expert and legal reviewer remains required.",
+      "summary": "Временная защитная редакция m10 внесена во все три языка: удалены самостоятельное вызывание рвоты и фиксированный объём воды; вместо этого указаны срочное обращение в экстренную службу/токсикологический центр и запрет давать что-либо внутрь без указания специалиста. Для укуса змеи удалены охлаждение и обильное питьё; добавлены покой, ограничение движений и запрет льда, разрезов, отсасывания яда и жгута. Это мера снижения риска, а не утверждённая клиническая редакция; требуется совместное заключение российского токсиколога/специалиста по первой помощи и юриста.",
       "paths": [
         "data/method/m10-otravleniya.json",
         "en/data/method/m10-otravleniya.json",
@@ -93,7 +93,7 @@
       "priority": "high",
       "status": "review_required",
       "title": "Укус змеи: охлаждение и обильное питье",
-      "summary": "A temporary protective edit was applied to m10 in all three languages: self-induced vomiting and a fixed water volume were removed; the text now directs readers to emergency services/poison control and says not to give anything by mouth unless instructed by a professional. For snake bites, cooling and abundant fluids were removed; rest, movement restriction and explicit prohibitions on ice, cutting, suction and tourniquets were added. This is risk reduction, not a clinically approved final text; joint review by a Russian toxicology/first-aid expert and legal reviewer remains required.",
+      "summary": "Временная защитная редакция m10 внесена во все три языка: удалены самостоятельное вызывание рвоты и фиксированный объём воды; вместо этого указаны срочное обращение в экстренную службу/токсикологический центр и запрет давать что-либо внутрь без указания специалиста. Для укуса змеи удалены охлаждение и обильное питьё; добавлены покой, ограничение движений и запрет льда, разрезов, отсасывания яда и жгута. Это мера снижения риска, а не утверждённая клиническая редакция; требуется совместное заключение российского токсиколога/специалиста по первой помощи и юриста.",
       "paths": [
         "data/method/m10-otravleniya.json",
         "en/data/method/m10-otravleniya.json",
