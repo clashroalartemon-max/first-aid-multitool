@@ -84,7 +84,7 @@ def main():
         if not definition.startswith(expected_prefix) or obsolete_prefix in definition:
             fail(f"{relative}: state-list glossary must describe nine conditions, not the obsolete eight-condition list")
         if relative == "data/glossary.json" and isinstance(states, list):
-            missing = [state for state in states if state.rstrip(".") not in definition]
+            missing = [state for state in states if state.rstrip(".").casefold() not in definition.casefold()]
             if missing:
                 fail("data/glossary.json: missing Order 220n Appendix No. 1 states: " + "; ".join(missing))
 
