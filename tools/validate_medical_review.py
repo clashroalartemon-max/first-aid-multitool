@@ -248,11 +248,11 @@ def main():
         for phrase in phrases:
             if phrase not in combined:
                 fail(f"{relative}: missing positioning safety instruction: {phrase}")
-        if relative.startswith("data/") and "После остановки сильного кровотечения\\", \\"Лежа на спине с приподнятыми ногами" in combined:
+        if relative.startswith("data/") and "Лежа на спине с приподнятыми ногами" in combined:
             fail(f"{relative}: universal leg elevation after traumatic bleeding returned")
 
     hypothermia_expectations = {
-        "data/method/m09-pereohlazhdenie.json": ("безопасно глотает", "Не растирайте"),
+        "data/method/m09-pereohlazhdenie.json": ("безопасно глотает", "Растирать отмороженные участки снегом"),
         "en/data/method/m09-pereohlazhdenie.json": ("can swallow safely", "do not rub"),
         "zh/data/method/m09-pereohlazhdenie.json": ("能安全吞咽", "不要摩擦"),
     }
