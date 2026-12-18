@@ -76,15 +76,17 @@
         "юристы",
         "методисты"
       ],
-      "reviewStatus": "current-consolidated-text-2026-08-04-articles-12-and-27-compared-direct-official-portal-record-url-not-yet-verified-articles-14-and-19-open",
+      "reviewStatus": "articles-12-27-14-19-compared-with-consolidated-edition-2026-08-04-full-law-and-original-official-publication-check-required",
       "lastChecked": "2026-12-18",
-      "notes": "Прямая ссылка на карточку первоначального официального опубликования на publication.pravo.gov.ru в этой проверке не подтверждена; не использовать неподтверждённый URL. Для чтения актуального консолидированного текста использовать ConsultantPlus. Пункт 3 части 1 статьи 12 и пункт 1 части 2 статьи 27 сопоставлены с редакцией 04.08.2026. Статьи 14 и 19 не перепроверены. Поправки № 328-ФЗ и № 330-ФЗ от 04.08.2026 учтены в контрольной дате редакции.",
+      "notes": "Прямая ссылка на карточку первоначального официального опубликования на publication.pravo.gov.ru в этой проверке не подтверждена; не использовать неподтверждённый URL. Для чтения актуального консолидированного текста использовать ConsultantPlus. С редакцией 04.08.2026 сопоставлены пункт 3 части 1 статьи 12, пункт 1 части 2 статьи 27, часть 12 статьи 14 и часть 4 статьи 19. Остальные положения закона не проверены.",
       "officialPublicationUrl": null,
       "consolidatedTextUrl": "https://www.consultant.ru/document/cons_doc_LAW_110165/",
       "currentEditionDate": "2026-08-04",
       "article12CurrentEditionUrl": "https://www.consultant.ru/document/cons_doc_LAW_110165/b37ce6192e74315fb3964dd181c8ed1ebc8492a5/",
       "article27CurrentEditionUrl": "https://www.consultant.ru/document/cons_doc_LAW_110165/51d39b421b77a041c787ac28aaba6d2527c151f5/",
-      "originalPublicationDetails": "Российская газета, 08.02.2011 № 25 и 10.02.2011 № 28; Парламентская газета, 11.02.2011 № 7; Собрание законодательства РФ, 14.02.2011, № 7, ст. 900."
+      "originalPublicationDetails": "Российская газета, 08.02.2011 № 25 и 10.02.2011 № 28; Парламентская газета, 11.02.2011 № 7; Собрание законодательства РФ, 14.02.2011, № 7, ст. 900.",
+      "article14CurrentEditionUrl": "https://www.consultant.ru/document/cons_doc_LAW_110165/470587377529cc0483835a17aa4de30f4b0e67e3/",
+      "article19CurrentEditionUrl": "https://www.consultant.ru/document/cons_doc_LAW_110165/b0e7a72817927f6520504c25498b9f687209dfee/"
     },
     {
       "id": "RU-MZ-FIRST-AID",
@@ -244,9 +246,10 @@
         "юристы ведомств",
         "инструкторы ведомственной подготовки"
       ],
-      "reviewStatus": "relevant-articles-identified-full-current-text-and-official-publication-check-required",
+      "reviewStatus": "articles-18-2-and-6-compared-with-consolidated-edition-2026-08-04-full-law-and-original-official-publication-check-required",
       "lastChecked": "2026-12-18",
-      "notes": "Не переносить на сотрудников полиции МВД или гражданских лиц без отдельного правового основания. Статья 18(2),(6) найдена в тексте; перед включением в обучающий контент требуется полная юридическая проверка редакции и контекста."
+      "notes": "Статья 18, части 2 и 6, сопоставлены с консолидированной редакцией от 04.08.2026. Положения относятся к военнослужащим и сотрудникам войск национальной гвардии. Не переносить на сотрудников полиции МВД или гражданских лиц без отдельного правового основания. Полный закон и первоначальная официальная публикация не проверены.",
+      "article18CurrentEditionUrl": "https://www.consultant.ru/document/cons_doc_LAW_200506/fb28335b3f1a74593b217a85b1d9325973db3cfe/"
     },
     {
       "id": "RU-FZ-68-EMERGENCY",
@@ -263,9 +266,10 @@
         "специалисты по ГО и ЧС",
         "методисты"
       ],
-      "reviewStatus": "article-19-identified-current-edition-and-subsequent-amendment-check-required",
+      "reviewStatus": "article-19-first-aid-learning-paragraph-compared-with-consolidated-edition-2024-08-08-full-law-and-subsequent-amendment-check-required",
       "lastChecked": "2026-12-18",
-      "notes": "Не использовать как источник клинических процедур. Перед юридическим допуском проверить текущую редакцию статьи 19 и последующие изменения после редакции 08.08.2024."
+      "notes": "Абзац статьи 19 об изучении приёмов оказания первой помощи пострадавшим сопоставлен с консолидированной редакцией от 08.08.2024. Норма относится к обязанностям граждан в сфере защиты от ЧС и не задаёт клинический алгоритм. Полный закон, официальная первоначальная публикация и последующая история изменений требуют отдельной проверки.",
+      "article19CurrentEditionUrl": "https://www.consultant.ru/document/cons_doc_LAW_5295/f11d2ad3a1469882296a6eeed0555f878c39fb32/"
     }
   ]
 }
