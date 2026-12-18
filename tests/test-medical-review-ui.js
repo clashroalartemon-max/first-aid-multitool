@@ -32,7 +32,7 @@ for (const finding of pending) {
     if (match) affected.add(match[1]);
   }
 }
-assert.ok(affected.has("m04"), "the CPR article with an open expert-review finding must be covered");
+assert.ok(!affected.has("m04"), "the CPR wording issue closed by 2025 source comparison must not produce a pending notice");
 assert.ok(affected.has("m10"), "the poisoning article with open expert-review findings must be covered");
 assert.ok(!affected.has("m03"), "resolved tourniquet attribution findings must not produce a pending notice");
 
