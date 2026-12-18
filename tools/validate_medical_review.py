@@ -143,6 +143,96 @@ def main():
             if phrase in combined:
                 fail(f"{relative}: unsafe legacy first-aid advice returned: {phrase}")
 
+    # Practical first-aid safeguards must be consistent across the algorithm, articles, quizzes and scenario bank.
+    algorithm_expectations = {
+        "data/algorithm.json": {
+            "6.1": ("Не закрывайте рану самодельной герметичной повязкой", "Оставьте рану открытой"),
+            "6.2": ("Не вызывайте рвоту", "токсикологическим центром"),
+            "6.3": ("обездвижьте укушенную конечность", "Не прикладывайте лёд"),
+        },
+        "en/data/algorithm.json": {
+            "6.1": ("Do not apply an improvised airtight dressing", "Leave the wound exposed"),
+            "6.2": ("Do not induce vomiting", "poison centre"),
+            "6.3": ("immobilise the bitten limb", "Do not apply ice"),
+        },
+        "zh/data/algorithm.json": {
+            "6.1": ("不要使用塑料膜或自制密封敷料", "让伤口保持开放"),
+            "6.2": ("不要催吐", "中毒控制中心"),
+            "6.3": ("将被咬肢体固定", "不要冰敷"),
+        },
+    }
+    for relative, expected_nodes in algorithm_expectations.items():
+        data = load_json(ROOT / relative)
+        if not data:
+            continue
+        nodes = {node.get("id"): node for node in data.get("nodes", [])}
+        for node_id, phrases in expected_nodes.items():
+            node = nodes.get(node_id)
+            if not node:
+                fail(f"{relative}: missing algorithm node {node_id}")
+                continue
+            practical = " ".join(node.get("how", []))
+            for phrase in phrases:
+                if phrase not in practical:
+                    fail(f"{relative}: node {node_id} missing safety instruction: {phrase}")
+            if node_id == "6.2" and any(term in practical.lower() for term in ("1–1,5 литра", "1-1.5 litres", "1-1.5 升", "induce vomiting by irritating", "刺激喉咙后部催吐")):
+                fail(f"{relative}: legacy home gastric-lavage instruction returned")
+            if node_id == "6.3" and any(term in practical.lower() for term in ("охлаждение места укуса", "cool the bite site", "冷却咬伤部位", "обильное питье", "plenty of fluids", "大量液体")):
+                fail(f"{relative}: legacy snakebite instruction returned")
+
+    for relative in [
+        "data/method/m11-travmy.json",
+        "en/data/method/m11-travmy.json",
+        "zh/data/method/m11-travmy.json",
+    ]:
+        data = load_json(ROOT / relative)
+        if not data:
+            continue
+        chest = next((s for s in data.get("sections", []) if s.get("heading") in {"Открытая рана грудной клетки", "Open chest wound", "开放性胸部伤口"}), None)
+        combined = json.dumps(chest, ensure_ascii=False) if chest else ""
+        if not chest or not any(term in combined for term in ("неокклюзион", "non-occlusive", "非密封")):
+            fail(f"{relative}: chest-wound section must describe a non-occlusive first-aid option")
+        if any(term in combined for term in ("На рану — воздухонепроницаемый материал", "airtight material is placed on the wound", "在伤口上放置密封材料")):
+            fail(f"{relative}: legacy improvised airtight chest dressing returned")
+
+    for relative in [
+        "tests/test-04-krovotecheniya.json",
+        "en/tests/test-04-krovotecheniya.json",
+        "zh/tests/test-04-krovotecheniya.json",
+    ]:
+        data = load_json(ROOT / relative)
+        if not data:
+            continue
+        questions = {q.get("id"): q for q in data.get("questions", [])}
+        for qid, phrase in (("q10", "toxicolog" if relative.startswith("en/") else "токсиколог" if relative.startswith("tests/") else "中毒控制中心"),
+                            ("q13", "non-occlusive" if relative.startswith("en/") else "неокклюзион" if relative.startswith("tests/") else "非密封")):
+            q = questions.get(qid)
+            combined = json.dumps(q, ensure_ascii=False).lower() if q else ""
+            if not q or phrase.lower() not in combined or q.get("correct") != [0]:
+                fail(f"{relative}: {qid} must assess safe first-aid practice, not the unsafe legacy action")
+
+    for relative in ["scenarios/bank.json", "en/scenarios/bank.json", "zh/scenarios/bank.json"]:
+        data = load_json(ROOT / relative)
+        if not data:
+            continue
+        items = {item.get("id"): item for item in data.get("items", [])}
+        for sid in ("s038", "s068", "s086", "s087"):
+            item = items.get(sid)
+            choices = item.get("scenes", {}).get("start", {}).get("choices", []) if item else []
+            correct = [choice for choice in choices if choice.get("correct") is True]
+            if len(correct) != 1:
+                fail(f"{relative}: {sid} must have exactly one correct choice")
+                continue
+            advice = json.dumps(correct[0], ensure_ascii=False).lower()
+            forbidden = {
+                "s038": ("приподнятыми ногами", "cold on the abdomen", "холод на живот", "elevate the legs"),
+                "s068": ("герметичную повязку", "airtight dressing", "气密敷料"),
+                "s086": ("вызвать рвоту", "induce vomiting", "催吐"),
+                "s087": ("вызвать рвоту", "induce vomiting", "催吐"),
+            }[sid]
+            if any(term.lower() in advice for term in forbidden):
+                fail(f"{relative}: {sid} still marks unsafe legacy advice as correct")
+
     if ERRORS:
         print(f"Medical review validation failed: {len(ERRORS)} error(s)")
         for error in ERRORS:
