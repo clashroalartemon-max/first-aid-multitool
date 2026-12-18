@@ -1,0 +1,47 @@
+{
+  "id": "prikaz-262n",
+  "shortTitle": "第262н号命令",
+  "title": "俄罗斯卫生部2024年5月24日第262н号命令——员工急救箱",
+  "meta": "本译文为学习参考。法律效力以俄文原文为准。Registered by the Ministry of Justice on 31 May 2024, No. 78396. Effective 1 September 2024 through 1 September 2030. Applies specifically to first-aid kits for employees.",
+  "source": {
+    "label": "Official Legal Information Portal — publication No. 0001202405310074",
+    "url": "https://publication.pravo.gov.ru/document/0001202405310074"
+  },
+  "keyPoints": [
+    "• Sets requirements for first-aid kits for employees using medical devices.",
+    "• The kit includes an instruction, notebook, marker or pencil, and case or bag, in addition to the listed medical devices.",
+    "• Previously assembled kits may be used until the expiry of their medical devices, but no later than 1 September 2027.",
+    "• Do not confuse with Order No. 261n for educational organizations or Order No. 246n for rescue workers."
+  ],
+  "articles": [
+    {
+      "id": "requirements",
+      "label": "Kit requirements",
+      "title": "First-aid kits for employees",
+      "blocks": [
+        {
+          "kind": "text",
+          "label": "Paragraph 1",
+          "text": "The first-aid kit for employees is assembled with the medical devices listed in the Order."
+        },
+        {
+          "kind": "text",
+          "label": "Paragraph 2",
+          "text": "The kit includes first-aid instructions, a notebook of at least A7 size, a black or blue marker or pencil, and a case or bag."
+        },
+        {
+          "kind": "text",
+          "label": "Transitional provision",
+          "key": true,
+          "text": "Kits assembled before the Order entered into force may be used until the expiry of the medical devices, but no later than 1 September 2027."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "title": "适用范围与限制",
+      "text": "本译文仅供学习参考，法律效力以俄文原文为准。This is the most directly relevant kit standard for employee workplaces. It does not automatically settle workplace-specific placement, quantity or departmental requirements. Russian original text is legally controlling; this is an informational translation."
+    }
+  ]
+}
