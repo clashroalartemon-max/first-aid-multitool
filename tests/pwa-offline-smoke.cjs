@@ -9,6 +9,7 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
   const context = await browser.newContext({ serviceWorkers: "allow", reducedMotion: "reduce" });
   const page = await context.newPage();
+  const capture = require("./demo-screen.cjs")(page);
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.stack || error.message));
 
@@ -68,18 +69,27 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
     await page.locator("#reference-version").getByText("Требуется экспертная проверка").waitFor();
     assert.equal(await page.locator("#reference-review article").count(), 3);
     assert.doesNotMatch(await page.locator("#reference-review").innerText(), /1–1,5 литра/);
+    await capture("release", "#reference-version");
+    await capture("review", "#reference-review article");
+    await page.fill("#reference-search", "жгут");
+    assert.ok(await page.locator("#reference-catalog article").count() > 0);
+    await capture("catalog", "#reference-status");
     await page.goto(base + "/progress.html");
+    await page.locator("#pp-consent-toggle").press("Space");
     await page.evaluate(() => {
-      window.PP_PROGRESS.setEnabled(true);
       document.dispatchEvent(new CustomEvent("pp:scenario-complete", {detail: {
         id:"s031", topic:"bleed", level:2, correct:1, total:2, elapsedSeconds:12, completedAt:Date.now(), decisions:[]
       }}));
     });
     await page.reload();
     assert.equal(await page.evaluate(() => window.PP_ADAPTIVE.summary()[0]?.score), 50);
-    await page.evaluate(() => window.PP_PROGRESS.setEnabled(false));
+    await capture("adaptive", "#pp-adaptive-root");
+    await capture("consent", "#pp-consent-toggle");
+    page.once("dialog", dialog => dialog.accept());
+    await page.locator("#pp-consent-toggle").press("Space");
     await page.reload();
     assert.equal(await page.evaluate(() => window.PP_ADAPTIVE.snapshot().length), 0);
+    await capture("removed", "#pp-adaptive-root");
     for (const key of ["pp-progress-v1", "pp-adaptive-learning-v1"]) {
       assert.equal(await page.evaluate(k => localStorage.getItem(k), key), null);
     }
@@ -90,6 +100,7 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
     await questions.first().check();
     await page.locator('[data-qb-select="test-01-obiazannosti.json::q10"]').check();
     await page.fill("#qb-title", "DEMO");
+    await capture("selection", "#qb-title");
     await page.click("#qb-save");
     await page.locator("[data-qb-load]").waitFor();
     await page.reload();
@@ -106,6 +117,7 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
     assert.equal(await page.locator("[data-qb-load]").count(), 0);
     await page.setInputFiles("#qb-import-file", file);
     await page.locator("[data-qb-load]").waitFor();
+    await capture("import", "[data-qb-load]");
     await page.click("[data-qb-delete]");
     const heading = await page.evaluate(async () => {
       const dict = await (await fetch("./js/i18n-zh.json?v=9.73")).json();

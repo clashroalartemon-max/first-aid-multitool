@@ -24,6 +24,7 @@ const pageTimings = [];
     window.print = function () { window.__printCalls += 1; };
   });
   const page = await context.newPage();
+  const capture = require("./demo-screen.cjs")(page);
   page.on("pageerror", error => errors.push("pageerror at " + page.url() + ": " + (error.stack || error.message)));
   page.on("console", message => {
     if (message.type() === "error") errors.push("console: " + message.text());
@@ -123,6 +124,7 @@ const pageTimings = [];
     }
     await page.locator('#pc-roster th[scope="row"]').filter({ hasText: "DEMO-01" }).waitFor({ state: "visible", timeout: 10000 });
     assert.match(await page.locator("#pc-roster").innerText(), /DEMO-04/);
+    await capture("journal", "#pc-roster");
     await page.locator("#pc-analytics-content").waitFor();
     assert.ok((await page.locator("#pc-analytics-content").innerText()).length > 20, "аналитика должна заполниться");
 
@@ -377,12 +379,22 @@ const pageTimings = [];
     assert.equal(await page.evaluate(async () => JSON.stringify(await PP.loadJson("tests/test-01-obiazannosti.json"))), quizSourceBefore, "starting a quiz must not mutate cached source data");
     assert.ok((await page.locator(".q-text").innerText()).length > 10, "тест должен загружать первый вопрос");
     await page.locator(".q-opt input").first().check();
+    await capture("test", ".q-opts");
     await page.locator("#q-next").click();
     await page.waitForFunction(() => {
       const count = document.querySelector(".q-count");
       return count && /2\s/.test(count.textContent);
     });
     assert.ok((await page.locator(".q-text").innerText()).length > 10, "тест должен переходить к следующему вопрос");
+    const questionCount = JSON.parse(quizSourceBefore).questions.length;
+    for (let index = 1; index < questionCount; index++) {
+      if (await page.locator("#q-input").count()) await page.fill("#q-input", "DEMO");
+      else await page.locator(".q-opt input").first().check();
+      await page.locator("#q-next").press("Enter");
+    }
+    assert.equal(await page.locator(".review-item").count(), questionCount);
+    assert.ok((await page.locator(".rv-expl").first().innerText()).trim().length > 0);
+    await capture("test-result", ".rv-expl");
 
     await visit("scenarios.html", 1365, 900);
     await page.locator("#scn-q").fill("zz-no-matching-case-987654");
@@ -417,15 +429,21 @@ const pageTimings = [];
         const first = i === 0 ? choices.findIndex(c => !c.correct) : right;
         const button = page.locator('[data-choice="' + first + '"]');
         await button.waitFor();
+        if (chain.id === "k06" && i < 2) {
+          await capture("case-" + i, "#scn-stage");
+          if (!i) await capture("choice", "#scn-choices");
+        }
         responseTimes.push(await button.evaluate(el => {
           const start = performance.now();
           el.click();
           return performance.now() - start;
         }));
+        if (chain.id === "k06" && i === 0) await capture("correction", "[data-correct-step]");
         if (i === 0) await page.locator('[data-correct-step="' + right + '"]').click();
         if (i + 1 < chain.steps.length) await page.locator("#scn-next").click();
       }
       assert.ok((await page.locator(".pp-quality").innerText()).includes(Math.round(100*(chain.steps.length-1)/chain.steps.length) + "%"));
+      if (chain.id === "k06") await capture("first-attempt", ".pp-quality");
     }
     console.log("Decision handler ms (synthetic click, excludes paint)", JSON.stringify(responseTimes));
     await visit("scenarios.html?topic=bleed&level=2", 390, 844);
@@ -455,6 +473,7 @@ const pageTimings = [];
       await page.locator("#scn-mission-next").click();
     }
     assert.equal(await page.locator(".mission-review").count(),3);
+    await capture("exam", ".mission-review li small");
     const decisionTiming = await page.locator(".mission-review li small").allTextContents();
     assert.ok(decisionTiming.some(text => text.includes("Время на решение:") && /0:0[1-9]|0:[1-9][0-9]/.test(text)),
       "экзаменационный разбор должен показывать ненулевое время принятия решения");
