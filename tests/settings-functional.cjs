@@ -101,7 +101,7 @@ const styles = ["classic", "ocean", "forest", "sunset", "rose", "graphite"];
         return status && /^(Найдено:|Found:)/.test(status.textContent.trim());
       }, { timeout: 30000 });
       const searchStatus = (await page.locator("#site-status").innerText()).trim();
-      const matchCount = Number((searchStatus.match(/\\d+/) || ["0"])[0]);
+      const matchCount = Number((searchStatus.split(":")[1] || ["0"])[0]);
       console.log("Search regression locale:", lang, "status:", searchStatus);
       assert.ok(matchCount > 0, "search must return a positive result count for " + lang + ": " + searchStatus);
       await page.locator("#site-results .search-hit-block").first().waitFor({ state: "visible", timeout: 5000 });
