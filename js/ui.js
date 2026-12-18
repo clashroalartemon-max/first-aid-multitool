@@ -1,9 +1,6 @@
 ﻿(function () {
   "use strict";
 
-  var reduce =
-    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
   /* ---------- Индикатор прокрутки ---------- */
 
   var bar = document.createElement("div");
@@ -43,31 +40,36 @@
     onScroll();
   }
 
-  /* ---------- Появление блоков ---------- */
-
-  if (!reduce && "IntersectionObserver" in window) {
-    var targets = document.querySelectorAll(
-      ".card, .quick-tile, .test-card, .cheat, .article-page, .node-panel, .hero-copy > *, .section-title"
-    );
-    var io = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("in");
-          io.unobserve(entry.target);
-        });
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
-    );
-    var revealCount = 0;
-    Array.prototype.forEach.call(targets, function (el, i) {
-      if (revealCount >= 24) return;
-      revealCount += 1;
-      el.classList.add("reveal");
-      el.style.transitionDelay = Math.min(i % 6, 5) * 40 + "ms";
-      io.observe(el);
+  // Static navigation is usable even before the language dictionary loads.
+  function localizeAtlas() {
+    var lang = window.PP ? PP.getLang() : document.documentElement.lang;
+    if (lang !== "en" && lang !== "zh") return;
+    document.querySelectorAll("[data-atlas-" + lang + "]").forEach(function (el) {
+      el.textContent = el.getAttribute("data-atlas-" + lang);
     });
   }
+  localizeAtlas();
+  document.addEventListener("DOMContentLoaded", localizeAtlas);
+  var groups = document.querySelectorAll(".atlas-group");
+  groups.forEach(function (group) {
+    group.addEventListener("toggle", function () {
+      if (group.open) groups.forEach(function (other) { if (group !== other) other.open = false; });
+    });
+    group.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && group.open) {
+        event.stopPropagation();
+        group.open = false;
+        group.querySelector("summary").focus();
+      }
+    });
+  });
+  function closeMenus(event) {
+    groups.forEach(function (group) {
+      if (group.open && !group.contains(event.target)) group.open = false;
+    });
+  }
+  document.addEventListener("click", closeMenus);
+  document.addEventListener("focusin", closeMenus);
 
   /* ---------- Командная палитра ---------- */
 
@@ -76,6 +78,8 @@
   }
 
   var PAGES = [
+    pg("Справочник|указатель каталог","Reference|index catalogue","参考资料|索引","reference.html"),
+    pg("Задание курсанту|миссия файл","Assignment|mission file","学员任务|任务 文件","learner.html"),
     pg("Главная|справочник обязанности сотрудника", "Home|officer duties reference", "首页|参考资料 警察职责", "index.html"),
     pg("Нормативные правовые акты|статьи законы приказ 220н", "Legal acts|articles laws order 220n", "规范性法律文件|条款 法律 第220n号命令", "npa.html"),
     pg("Алгоритм первой помощи|схема шаги пошаговый режим", "First aid algorithm|scheme steps step-by-step mode", "急救流程|流程图 步骤 分步模式", "alg.html"),
@@ -136,7 +140,7 @@
           items.push({ title: uiLabel("Тест: ", "Test: ", "测试：") + t.title, text: t.description || "", href: "tests.html" });
         });
         res[3].items.forEach(function (s) {
-          items.push({ title: uiLabel("Ситуация: ", "Scenario: ", "情景：") + s.title, text: s.description || "", href: "scenarios.html" });
+          items.push({ title: uiLabel("Ситуация: ", "Scenario: ", "情景：") + s.title, text: s.description || "", href: "scenarios.html?case=" + encodeURIComponent(s.id) });
         });
         res[4].nodes.forEach(function (n) {
           items.push({
@@ -232,7 +236,11 @@
     if (active && active.scrollIntoView) active.scrollIntoView({ block: "nearest" });
   }
 
+  var lastFocus;
   function open() {
+    var menuButton = document.querySelector('.nav-toggle[aria-expanded="true"]');
+    if (menuButton) menuButton.click();
+    lastFocus = menuButton || document.activeElement;
     overlay.hidden = false;
     document.body.classList.add("cmdk-open");
     input.value = "";
@@ -246,6 +254,7 @@
   function close() {
     overlay.hidden = true;
     document.body.classList.remove("cmdk-open");
+    if (lastFocus) lastFocus.focus({ preventScroll: true });
   }
 
   function go(i) {
@@ -316,21 +325,14 @@
 
   /* ---------- Нижняя панель разделов на узких экранах ---------- */
 
-  if (window.matchMedia && window.matchMedia("(max-width: 1180px)").matches) {
+  // CSS handles rotation and resizing, including wide-to-narrow transitions.
+  {
     var here = (location.pathname.split("/").pop() || "index.html").toLowerCase();
-    var icon = function (d) {
-      return (
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        d +
-        "</svg>"
-      );
-    };
     var tabs = [
-      { href: "index.html", label: "Главная", d: '<path d="M4 10.5 12 4l8 6.5V20h-5v-5.5H9V20H4z"/>' },
-      { href: "alg.html", label: "Алгоритм", d: '<circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.4 6H13a3.5 3.5 0 0 1 0 7H9a3.5 3.5 0 0 0 0 7h6.6"/>' },
-      { href: "scenarios.html", label: "Ситуации", d: '<path d="M4 6.5h16M4 12h16M4 17.5h10"/>' },
-      { href: "tests.html", label: "Тесты", d: '<path d="M5 12.5l4 4 10-10"/>' },
-      { href: "tools.html", label: "Инструменты", d: '<circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/>' }
+      { href: "index.html", label: uiLabel("Главная", "Home", "首页"), icon: '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>' },
+      { href: "scenarios.html", label: uiLabel("Практика", "Practice", "练习"), icon: '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>' },
+      { href: "search.html", label: uiLabel("Поиск", "Search", "搜索"), icon: '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>' },
+      { href: "progress.html", label: uiLabel("Профиль", "Profile", "个人"), icon: '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>' }
     ];
     var bar2 = document.createElement("nav");
     bar2.className = "tabbar";
@@ -340,7 +342,7 @@
           var on = t.href === here;
           return (
             '<a href="' + t.href + '" class="' + (on ? "is-current" : "") + '"' +
-            (on ? ' aria-current="page"' : "") + ">" + icon(t.d) + "<span>" + t.label + "</span></a>"
+            (on ? ' aria-current="page"' : "") + ">" + t.icon + "<span>" + t.label + "</span></a>"
           );
         })
         .join("");
@@ -348,6 +350,8 @@
   }
 
   /* Кнопка «Поиск» в шапке открывает палитру вместо перехода на страницу поиска */
+  var coverSearch = document.querySelector(".atlas-search");
+  if (coverSearch) coverSearch.addEventListener("click", open);
   var jumpWrap = document.querySelector(".search-jump");
   if (jumpWrap) {
     var btn = jumpWrap.querySelector("button");

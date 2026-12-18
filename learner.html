@@ -8,8 +8,8 @@
 <title>Задание курсанту — Первая помощь</title>
 <meta name="description" content="Загрузите учебное задание от преподавателя, пройдите назначенные ситуации и передайте итоговый файл отчёта.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#eef2f9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d1524" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fffbf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191c22" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="css/main.css?v=9.23">
 <link rel="stylesheet" href="css/v2.css?v=9.23">
 <link rel="stylesheet" href="css/v2-home.css?v=9.23">
@@ -33,15 +33,44 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Задание курсанту — Первая помощь">
 <meta name="twitter:description" content="Загрузите учебное задание от преподавателя, пройдите назначенные ситуации и скачайте JSON-отчёт для передачи преподавателю.">
+<link rel="preload" href="css/fonts/serif-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/atlas.css?v=1.0">
 </head>
-<body class="learner-page">
+<body class="learner-page" data-page="learner">
 <a class="skip-link" href="#main">Перейти к содержанию</a>
-<header class="topbar"><div class="topbar-inner">
-<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">ПП</span><span class="brand-text"><span class="brand-title">Первая помощь</span><span class="brand-sub">для сотрудников полиции</span></span></a>
-<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Меню</button>
-<nav class="nav" id="main-nav" aria-label="Основная навигация">
-<a href="index.html">Главная</a><a href="tests.html">Проверь себя</a><a href="scenarios.html">Ситуации</a><a href="teachers.html">Преподавателю</a><a href="learner.html" class="active">Задание курсанту</a>
-</nav></div></header>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span>
+      <span class="brand-text"><span class="brand-title">Первая помощь</span><span class="brand-sub">для сотрудников полиции</span></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg><span>Меню</span></button>
+    <nav class="nav" id="main-nav" aria-label="Основная навигация">
+      <a href="index.html"><span data-atlas-en="Home" data-atlas-zh="首页">Главная</span></a>
+      <a href="reference.html"><span data-atlas-en="Reference" data-atlas-zh="参考资料">Справочник</span></a>
+      <details class="atlas-group"><summary><span data-atlas-en="Reading" data-atlas-zh="资料">Материалы</span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div><a href="npa.html"><span data-atlas-en="Legal acts" data-atlas-zh="规范性法律文件">Нормативные акты</span></a>
+          <a href="alg.html"><span data-atlas-en="First aid algorithm" data-atlas-zh="急救流程">Алгоритм первой помощи</span></a>
+          <a href="method.html"><span data-atlas-en="Manual" data-atlas-zh="教学材料">Методичка</span></a>
+          <a href="glossary.html"><span data-atlas-en="Glossary" data-atlas-zh="术语表">Глоссарий</span></a></div></details>
+      <details class="atlas-group"><summary class="atlas-here"><span data-atlas-en="Practice" data-atlas-zh="练习">Практикум</span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div><a href="tests.html"><span data-atlas-en="Test yourself" data-atlas-zh="自我检测">Проверь себя</span></a>
+          <a href="scenarios.html"><span data-atlas-en="Scenarios" data-atlas-zh="情景演练">Ситуации</span></a>
+          <a href="tools.html"><span data-atlas-en="Tools" data-atlas-zh="工具">Инструменты</span></a>
+          <a href="learner.html" aria-current="page"><span data-atlas-en="Assignment" data-atlas-zh="学员任务">Задание курсанту</span></a></div></details>
+      <details class="atlas-group"><summary><span data-atlas-en="Journal" data-atlas-zh="记录">Журнал</span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div><a href="progress.html"><span data-atlas-en="My progress" data-atlas-zh="我的进度">Мой прогресс</span></a>
+          <a href="teachers.html"><span data-atlas-en="For teachers" data-atlas-zh="教师专区">Преподавателю</span></a></div></details>
+      <details class="atlas-group"><summary><span data-atlas-en="More" data-atlas-zh="更多">Ещё</span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div><a href="guide.html"><span data-atlas-en="Guide" data-atlas-zh="使用说明">Как пользоваться</span></a>
+          <a href="faq.html"><span data-atlas-en="FAQ" data-atlas-zh="问答">Вопросы и ответы</span></a>
+          <a href="feedback.html"><span data-atlas-en="Feedback" data-atlas-zh="反馈">Обратная связь</span></a>
+          <a href="about.html"><span data-atlas-en="About" data-atlas-zh="关于本站">О ресурсе</span></a>
+          <a href="search.html"><span data-atlas-en="Site search" data-atlas-zh="站内搜索">Поиск по сайту</span></a></div></details>
+      <span class="search-jump"><button type="button" aria-keyshortcuts="Control+K" aria-label="Поиск по сайту"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></button></span>
+    </nav>
+  </div>
+</header>
 <main id="main"><div class="container">
 <div class="page-head"><div class="crumbs"><a href="index.html">Главная</a> / Задание курсанту</div><span class="pp-kicker">Учебная работа</span><h1>Задание курсанту</h1>
 <p class="lead">Откройте файл задания от преподавателя, выполните назначенные учебные ситуации и передайте общий отчёт файлом. Регистрация и подключение к отдельному серверу не нужны.</p></div>
@@ -69,5 +98,5 @@
 <section class="pp-section learner-help"><h2>Как передать результат</h2><ol><li>Пройдите все ситуации в открывшемся тренажёре.</li><li>На итоговом экране нажмите «Скачать общий отчёт для преподавателя».</li><li>Передайте скачанный JSON-файл преподавателю согласованным способом — например, через локальную передачу файлов или носитель.</li><li>Преподаватель проверит отчёт и импортирует его в журнал под вашим условным кодом.</li></ol><p class="pc-note">Результат показывает прохождение учебных ветвящихся ситуаций. Он не подтверждает практический навык и не заменяет оценку действий преподавателем.</p></section>
 </div></main>
 <footer class="site-footer"><div class="container"><p class="footer-note">Учебный материал. Не заменяет практическую подготовку и обучение под контролем преподавателя.</p></div></footer>
-<script src="js/settings.js?v=9.25"></script><script src="js/effects.js?v=9.23"></script><script src="js/common.js?v=9.88"></script><script src="js/ui.js?v=9.24"></script><script src="js/pwa.js?v=9.23"></script><script src="js/learner.js?v=1.9"></script>
+<script src="js/settings.js?v=10.10"></script><script src="js/effects.js?v=9.23"></script><script src="js/common.js?v=10.10"></script><script src="js/ui.js?v=10.10"></script><script src="js/pwa.js?v=9.23"></script><script src="js/learner.js?v=1.9"></script>
 </body></html>

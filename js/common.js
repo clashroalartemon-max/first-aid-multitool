@@ -251,7 +251,11 @@
         backdrop.classList.toggle("show", open);
         if (open && window.matchMedia && window.matchMedia("(pointer: fine)").matches) {
           var first = nav.querySelector("a");
-          if (first) setTimeout(function () { first.focus({ preventScroll: true }); }, 60);
+          if (first) setTimeout(function () {
+            if (nav.classList.contains("open") && document.activeElement === toggle) {
+              first.focus({ preventScroll: true });
+            }
+          }, 60);
         }
       };
 

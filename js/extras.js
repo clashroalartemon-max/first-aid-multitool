@@ -16,45 +16,6 @@
     return (location.pathname.split("/").pop() || "index.html").toLowerCase();
   }
 
-  function buildNav() {
-    var nav = document.getElementById("main-nav");
-    if (!nav || nav.querySelector(".nav-more")) return;
-    var d = document.createElement("details");
-    d.className = "nav-more";
-    var menu = LINKS.map(function (l) {
-      return '<a href="' + l.href + '"><b>' + l.title + "</b><span>" + l.text + "</span></a>";
-    }).join("");
-    d.innerHTML = "<summary>Ещё</summary><div class=\"nav-more-menu\">" + menu + "</div>";
-    var jump = nav.querySelector(".search-jump");
-    if (jump) nav.insertBefore(d, jump);
-    else nav.appendChild(d);
-
-    var menu = d.querySelector(".nav-more-menu");
-
-    function place() {
-      if (!d.open || window.innerWidth <= 1020) return;
-      var r = d.getBoundingClientRect();
-      var w = menu.offsetWidth || 250;
-      var left = Math.min(r.right - w, window.innerWidth - w - 10);
-      menu.style.top = Math.round(r.bottom + 8) + "px";
-      menu.style.left = Math.max(10, Math.round(left)) + "px";
-    }
-
-    d.addEventListener("toggle", function () {
-      if (d.open) requestAnimationFrame(place);
-    });
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", function () { if (d.open) d.open = false; }, { passive: true });
-
-    document.addEventListener("click", function (e) {
-      if (!d.open) return;
-      if (!d.contains(e.target)) d.open = false;
-    });
-    d.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") { d.open = false; d.querySelector("summary").focus(); }
-    });
-  }
-
   function buildFooter() {
     var footer = document.querySelector(".site-footer .container");
     if (!footer || footer.querySelector(".footer-extra")) return;
@@ -76,15 +37,6 @@
       footer.appendChild(v);
     }
   }
-
-  function closeOnNavigate() {
-    var d = document.querySelector(".nav-more");
-    if (!d) return;
-    d.addEventListener("click", function (e) {
-      if (e.target.closest("a")) d.open = false;
-    });
-  }
-
 
   var CONTENT_RU = {};
 
@@ -115,9 +67,7 @@
   function init() {
     var searchBtn = document.querySelector(".search-jump button");
     if (searchBtn) searchBtn.title = "Поиск по сайту (Ctrl+K)";
-    buildNav();
     buildFooter();
-    closeOnNavigate();
     if (window.PP_SETTINGS && window.PP_SETTINGS.applyLang) {
       try { window.PP_SETTINGS.applyLang(); } catch (e) {}
     }

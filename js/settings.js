@@ -1196,7 +1196,7 @@
     if (id === "sunset") return T("Закат", "Sunset", "日落");
     if (id === "rose") return T("Вишня", "Cherry", "樱桃");
     if (id === "graphite") return T("Графит", "Graphite", "石墨");
-    return T("Классика", "Classic", "经典");
+    return T("Атлас", "Atlas", "图集");
   }
 
   function getStyle() {

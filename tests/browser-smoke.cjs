@@ -310,6 +310,19 @@ const pageTimings = [];
     assert.equal(await page.locator(".nav-backdrop.show").count(), 1, "mobile navigation must expose its dismissible backdrop");
     await page.keyboard.press("Escape");
     assert.equal(await mobileMenu.getAttribute("aria-expanded"), "false", "Escape must close mobile navigation");
+    const practiceMenu = page.locator(".atlas-group").filter({has: page.locator('a[href="scenarios.html"]')});
+    await mobileMenu.click();
+    await practiceMenu.locator("summary").click();
+    await practiceMenu.locator('a[href="scenarios.html"]').waitFor({state: "visible"});
+    await page.keyboard.press("Escape");
+    assert.equal(await practiceMenu.getAttribute("open"), null);
+    await page.keyboard.press("Escape");
+    assert.equal(await mobileMenu.getAttribute("aria-expanded"), "false");
+    await page.locator(".atlas-search").click();
+    await page.locator("#cmdk-input").waitFor({state: "visible"});
+    await page.keyboard.press("Escape");
+    assert.ok(await page.locator(".atlas-search").evaluate(el => el === document.activeElement),
+      "Escape must return focus from search to the Atlas cover");
     await page.screenshot({ path: path.join(output, "home-mobile.png"), fullPage: true });
 
 
