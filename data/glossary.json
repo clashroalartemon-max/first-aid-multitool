@@ -45,7 +45,7 @@
       "links": [
         {
           "label": "Порядок, пп. 1–10",
-          "href": "npa.html#prikaz-220n"
+          "href": "npa.html#prikaz-220n/poryadok"
         }
       ]
     },
@@ -61,7 +61,7 @@
       "links": [
         {
           "label": "Полный текст Порядка",
-          "href": "npa.html#prikaz-220n"
+          "href": "npa.html#prikaz-220n/poryadok"
         },
         {
           "label": "Алгоритм",
@@ -80,7 +80,7 @@
       "links": [
         {
           "label": "Приложение № 1",
-          "href": "npa.html#prikaz-220n"
+          "href": "npa.html#prikaz-220n/prilozhenie-1"
         }
       ]
     },
@@ -95,7 +95,7 @@
       "links": [
         {
           "label": "Приложение № 2",
-          "href": "npa.html#prikaz-220n"
+          "href": "npa.html#prikaz-220n/prilozhenie-2"
         },
         {
           "label": "Схема алгоритма",
