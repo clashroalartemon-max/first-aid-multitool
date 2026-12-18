@@ -63,6 +63,21 @@
       "id": "NHS-FIRST-AID",
       "title": "NHS — First aid",
       "url": "https://www.nhs.uk/tests-and-treatments/first-aid/"
+    },
+    {
+      "id": "ESFI-DOWNED-POWERLINES",
+      "title": "Electrical Safety Foundation International — Power Lines Safety Tips",
+      "url": "https://www.esfi.org/power-lines-safety-tips"
+    },
+    {
+      "id": "AHA-AED-FACTSHEET",
+      "title": "American Heart Association — AED Fact Sheet",
+      "url": "https://www.heart.org/-/media/CPR-Files/Training-Programs/AED-Implementation/2023-updates/KJ1729_AED_FactSheet.pdf"
+    },
+    {
+      "id": "ERC-SPECIAL-2025",
+      "title": "European Resuscitation Council Guidelines 2025 — Special Circumstances in Resuscitation",
+      "url": "https://www.erc.edu/media/wwufbysp/gl2025-06-spec-circ-e.pdf"
     }
   ],
   "findings": [
@@ -312,6 +327,35 @@
         "NHS-FIRST-AID"
       ],
       "required_action": "Изменения внесены и защищены регрессионными проверками по всем трём языкам. Повторно проверять при обновлении международных рекомендаций и при добавлении новых сценариев."
+    },
+    {
+      "id": "MED-CONTENT-004",
+      "priority": "high",
+      "status": "corrected",
+      "title": "Уточнение сценариев: электротравма, АНД, удушье и утопление",
+      "summary": "В RU/EN/ZH исправлены практические решения и объяснения: при оборванном проводе запрещено приближаться или пытаться отключать линию самостоятельно до подтверждения безопасности специалистами; при работе с АНД уточнено, что компрессии можно продолжать во время наклеивания электродов, но все отходят при анализе/разряде и сразу возобновляют СЛР по команде; при тяжёлой закупорке у взрослого уточнена техника абдоминальных толчков (между пупком и рёберной дугой, внутрь и вверх); при утоплении добавлены 5 начальных спасательных вдохов для обученного и готового очевидца, затем стандартная СЛР, с компрессиями без задержки, если вдохи невозможны.",
+      "evidence": [
+        "не приближаться к проводу",
+        "5 начальных спасательных вдохов",
+        "do not approach the wire",
+        "5 initial rescue breaths",
+        "不要接近电线",
+        "5次初始救援呼吸"
+      ],
+      "paths": [
+        "scenarios/bank.json",
+        "en/scenarios/bank.json",
+        "zh/scenarios/bank.json"
+      ],
+      "sources": [
+        "ESFI-DOWNED-POWERLINES",
+        "AHA-AED-FACTSHEET",
+        "ERC-FIRST-AID-2025",
+        "ERC-SPECIAL-2025",
+        "RCUK-FIRST-AID-2025",
+        "IFRC-FIRST-AID-2025"
+      ],
+      "required_action": "Изменения внесены во все три языковые версии и защищены регрессионными проверками. Повторно проверять при изменении алгоритмов ERC/IFRC/AHA и при расширении банка сценариев."
     }
   ]
 }
