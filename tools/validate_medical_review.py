@@ -149,17 +149,17 @@ def main():
         "data/algorithm.json": {
             "6.1": ("Не закрывайте рану самодельной герметичной повязкой", "Оставьте рану открытой"),
             "6.2": ("Не вызывайте рвоту", "токсикологическим центром"),
-            "6.3": ("обездвижьте укушенную конечность", "Не прикладывайте лёд"),
+            "6.3": ("обездвижьте укушенную конечность", "Не распространяйте охлаждение на укусы змей"),
         },
         "en/data/algorithm.json": {
             "6.1": ("Do not apply an improvised airtight dressing", "Leave the wound exposed"),
             "6.2": ("Do not induce vomiting", "poison centre"),
-            "6.3": ("immobilise the bitten limb", "Do not apply ice"),
+            "6.3": ("immobilise the bitten limb", "Do not apply this cooling advice to snakebites"),
         },
         "zh/data/algorithm.json": {
             "6.1": ("不要使用塑料膜或自制密封敷料", "让伤口保持开放"),
             "6.2": ("不要催吐", "中毒控制中心"),
-            "6.3": ("将被咬肢体固定", "不要冰敷"),
+            "6.3": ("将被咬肢体固定", "不要把此冷却建议用于蛇咬伤"),
         },
     }
     for relative, expected_nodes in algorithm_expectations.items():
