@@ -71,7 +71,7 @@
     },
     {
       "id": "perechen-sostoyaniy",
-      "term": "List of states",
+      "term": "List of conditions",
       "aliases": [
         "Appendix No. 1"
       ],
@@ -80,13 +80,13 @@
       "links": [
         {
           "label": "Appendix No. 1",
-          "href": "npa.html#prikaz-220n/poryadok"
+          "href": "npa.html#prikaz-220n/prilozhenie-1"
         }
       ]
     },
     {
       "id": "perechen-meropriyatiy",
-      "term": "List of events",
+      "term": "List of first-aid measures",
       "aliases": [
         "Appendix No. 2"
       ],
@@ -95,7 +95,7 @@
       "links": [
         {
           "label": "Appendix No. 2",
-          "href": "npa.html#prikaz-220n/poryadok"
+          "href": "npa.html#prikaz-220n/prilozhenie-2"
         },
         {
           "label": "Algorithm diagram",
