@@ -6141,11 +6141,11 @@
               "source": "Appendix No. 2 to Order No. 220n (overheating)"
             },
             {
-              "text": "Move to the shade, cool the body with damp towels and call an ambulance",
+              "text": "Call emergency services immediately, move the person to a cool place, remove excess clothing and start active cooling: if it can be done safely, immerse the body in cool water with the head/neck kept clear; otherwise use cool water, wet towels, fanning and cold packs. Do not give anything by mouth if consciousness or swallowing is impaired.",
               "next": "o2",
               "correct": true,
-              "comment": "The main effect is cooling: shade, damp fabrics, ventilation, cool areas of the body. An ambulance is called because heat stroke can quickly deteriorate consciousness.",
-              "source": "Appendix No. 2 to Order No. 220n (overheating)"
+              "comment": "Heatstroke with altered mental status is an emergency: activate EMS and do not delay active cooling. Cool-water immersion is the preferred rapid method when it can be organised safely; otherwise use available alternatives such as wet towels, water spray with fanning, or cold packs. Give nothing by mouth if responsiveness or swallowing is impaired.",
+              "source": "AHA/Red Cross First Aid Guidelines 2024; ERC/RCUK First Aid Guidelines 2025"
             },
             {
               "text": "Wrap yourself in a blanket to prevent catching a cold",
@@ -6998,11 +6998,11 @@
           "caption": "The woman has turned pale and limp, but is breathing.",
           "choices": [
             {
-              "text": "Lay down with legs raised, collar unbuttoned, provide air",
+              "text": "Lay the person flat; if there is no injury, pain or breathing difficulty, raise the legs. Keep them safe and observe. Call emergency services if recovery is not prompt.",
               "next": "o2",
               "correct": true,
-              "comment": "Elevated legs improve blood flow to the brain, an open collar and fresh air help breathing. After waking up, a person is not allowed to stand up abruptly.",
-              "source": "Appendix No. 2 to Order No. 220n (fainting)"
+              "comment": "For a simple faint without injury, lying flat and raising the legs may help if it causes no pain or worsening. Call emergency services if recovery is not prompt or there is injury, chest pain, palpitations or breathing difficulty. Do not give anything to drink until fully alert.",
+              "source": "AHA/Red Cross First Aid Guidelines 2024; IFRC First Aid Guidelines 2025; NHS First Aid"
             },
             {
               "text": "Sit him down, give him water and wait until he comes to his senses.",
@@ -7142,11 +7142,11 @@
           "caption": "The man's face is distorted, he cannot raise his right hand, and his speech is unintelligible.",
           "choices": [
             {
-              "text": "Record the time of onset of symptoms, call an ambulance, and put your head to bed",
+              "text": "Call emergency services immediately; note the symptom-onset time or when the person was last known to be well. Help them into a comfortable, safe position; give no food, drink or medication; monitor breathing.",
               "next": "o2",
               "correct": true,
-              "comment": "The time of onset of symptoms determines whether treatment can be given, so it is recorded for the team. The victim is not fed or given water; his head is raised.",
-              "source": "Appendix No. 2 to Order No. 220n"
+              "comment": "For suspected stroke, activate EMS immediately and record the time symptoms began or when the person was last known to be well. Help them into a comfortable, safe position, do not make them walk, give no food, drink or medication, and monitor responsiveness and breathing.",
+              "source": "IFRC First Aid Guidelines 2025; AHA/Red Cross First Aid Guidelines 2024"
             },
             {
               "text": "Give me a blood pressure pill and put me to bed until the morning.",
@@ -7159,7 +7159,7 @@
               "text": "Give water and sit down so you can breathe easier",
               "next": "o3",
               "correct": false,
-              "comment": "If swallowing is impaired, water enters the respiratory tract, and choking is added to the stroke. You can't give water or sit down.",
+              "comment": "If swallowing is impaired, water may enter the airway. Do not give food or drink; choose a position based on comfort and safety and do not force the person to stand or walk.",
               "source": "Appendix No. 2 to Order No. 220n"
             },
             {
