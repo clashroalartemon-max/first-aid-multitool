@@ -109,7 +109,23 @@ def main():
             if not question or "2025" not in question.get("source", ""):
                 fail(f"{relative}: {qid} must cite the 2025 teaching manual for tourniquet technique")
 
-    # CPR start criteria must be explicit in every published language; this is a wording regression guard, not clinical certification.\n    cpr_expectations = {\n        "data/method/m04-slr.json": ("СЛР начинают, если пострадавший без сознания и не дышит нормально", "пульс не проверяют"),\n        "en/data/method/m04-slr.json": ("Start CPR if the casualty is unconscious and is not breathing normally", "do not check for a pulse"),\n        "zh/data/method/m04-slr.json": ("如果伤员失去意识且没有正常呼吸，应立即开始心肺复苏", "不要检查脉搏"),\n    }\n    for relative, phrases in cpr_expectations.items():\n        data = load_json(ROOT / relative)\n        if not data:\n            continue\n        first_paragraph = data.get("sections", [{}])[0].get("paras", [""])[0]\n        if any(phrase not in first_paragraph for phrase in phrases):\n            fail(f"{relative}: CPR start criteria must state unconsciousness, absent normal breathing, and no pulse check")\n        if relative.startswith("data/") and "признаков жизни — дыхания и кровообращения" in first_paragraph:\n            fail(f"{relative}: ambiguous circulation wording returned in CPR start criteria")\n\n    if ERRORS:
+    # CPR start criteria must be explicit in every published language; this is a wording regression guard, not clinical certification.
+    cpr_expectations = {
+        "data/method/m04-slr.json": ("СЛР начинают, если пострадавший без сознания и не дышит нормально", "пульс не проверяют"),
+        "en/data/method/m04-slr.json": ("Start CPR if the casualty is unconscious and is not breathing normally", "do not check for a pulse"),
+        "zh/data/method/m04-slr.json": ("如果伤员失去意识且没有正常呼吸，应立即开始心肺复苏", "不要检查脉搏"),
+    }
+    for relative, phrases in cpr_expectations.items():
+        data = load_json(ROOT / relative)
+        if not data:
+            continue
+        first_paragraph = data.get("sections", [{}])[0].get("paras", [""])[0]
+        if any(phrase not in first_paragraph for phrase in phrases):
+            fail(f"{relative}: CPR start criteria must state unconsciousness, absent normal breathing, and no pulse check")
+        if relative.startswith("data/") and "признаков жизни — дыхания и кровообращения" in first_paragraph:
+            fail(f"{relative}: ambiguous circulation wording returned in CPR start criteria")
+
+    if ERRORS:
         print(f"Medical review validation failed: {len(ERRORS)} error(s)")
         for error in ERRORS:
             print(f" - {error}")
