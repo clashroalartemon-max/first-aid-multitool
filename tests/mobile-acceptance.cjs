@@ -8,6 +8,73 @@ const pages = ["index", "scenarios", "tests", "progress", "reference", "teachers
 const sizes = [[320, 640], [360, 800], [393, 852], [768, 1024], [800, 360]];
 const report = { layouts: [], contrast: [], keys: [] };
 
+// Supplement axe's "incomplete" results on gradients. Sample backgrounds
+// beneath visible text at three points per line, without altering the layout.
+// This deliberately excludes clipped, translucent and image-filled lettering.
+async function sampleBackgrounds(page) {
+  const regions = await page.evaluate(() => {
+    const samples = [];
+    for (const selector of [".brand-title",".nav-toggle","h1",".eyebrow",".hero-lead",".pp-kicker",".crumbs a",".hero .btn"]) {
+      const el = document.querySelector(selector);
+      if (!el) continue;
+      const style = getComputedStyle(el);
+      const color = style.webkitTextFillColor;
+      if (!color.startsWith("rgb(") || style.backgroundClip === "text") continue;
+      let opaque = true;
+      for (let node = el; node; node = node.parentElement) {
+        if (Number(getComputedStyle(node).opacity) !== 1) opaque = false;
+      }
+      if (!opaque) continue;
+      const size = parseFloat(style.fontSize);
+      const large = size >= 24 || (size >= 56/3 && parseInt(style.fontWeight,10) >= 700);
+      const points = [];
+      for (const child of el.childNodes) {
+        if (child.nodeType !== Node.TEXT_NODE || !child.textContent.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(child);
+        for (const rect of range.getClientRects()) {
+          if (rect.width < 5 || !rect.height) continue;
+          for (const fraction of [0.2,0.5,0.8]) {
+            const x = Math.floor(rect.left + rect.width * fraction);
+            const y = Math.floor(rect.top + rect.height / 2);
+            if (document.elementFromPoint(x,y) === el) points.push([x,y]);
+          }
+        }
+      }
+      if (points.length) samples.push({selector, points, foreground:color.match(/\d+/g).map(Number), threshold:large?3:4.5});
+    }
+    return samples;
+  });
+  const mask = await page.addStyleTag({content:"body * { -webkit-text-fill-color:transparent !important; text-shadow:none !important; }"});
+  try {
+    const png = await page.screenshot({scale:"css", animations:"disabled"});
+    return await page.evaluate(async ({regions,src}) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext("2d",{willReadFrequently:true});
+      ctx.drawImage(img,0,0);
+      function luminance(rgb) {
+        const [r,g,b] = rgb.map(n => n/255).map(v => v<=0.04045 ? v/12.92 : ((v+0.055)/1.055)**2.4);
+        return .2126*r + .7152*g + .0722*b;
+      }
+      return regions.map(({selector,points,foreground,threshold}) => {
+        const fg = luminance(foreground);
+        const ratios = points.map(([x,y]) => {
+          const bg = luminance(Array.from(ctx.getImageData(x,y,1,1).data));
+          return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);
+        });
+        return {selector,threshold,points:points.length,minRatio:Math.min(...ratios)};
+      });
+    },{regions,src:"data:image/png;base64,"+png.toString("base64")});
+  } finally {
+    await mask.evaluate(node => node.remove());
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
   try {
@@ -38,6 +105,7 @@ const report = { layouts: [], contrast: [], keys: [] };
         await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
       }
       await page.setViewportSize({width:393, height:852});
+      await page.evaluate(() => window.scrollTo({top:0,behavior:"instant"}));
       // Force offscreen cards to render too. Otherwise the browser can retain
       // the previous palette on skipped content until the next scroll.
       await page.addStyleTag({content: ".scn-card,.pp-term { content-visibility: visible !important; }"});
@@ -55,7 +123,8 @@ const report = { layouts: [], contrast: [], keys: [] };
             return {violations:check.violations.flatMap(v => v.nodes.map(n => [n.target, n.failureSummary])),
               incomplete:check.incomplete.flatMap(v => v.nodes.map(n => n.target))};
           }, {theme, style});
-          report.contrast.push({route, theme, style, ...result});
+          const measured = await sampleBackgrounds(page);
+          report.contrast.push({route, theme, style, ...result, measured});
         }
       }
     }
@@ -63,6 +132,11 @@ const report = { layouts: [], contrast: [], keys: [] };
     const contrastIssues = report.contrast.filter(x => x.violations.length);
     console.log("Mobile acceptance", JSON.stringify({layouts:report.layouts.length, themes:report.contrast.length,
       keys:report.keys, layoutIssues, contrastIssues:contrastIssues.map(x => [x.route,x.theme,x.style,x.violations.length,x.violations[0]])}));
+    const failures = report.contrast.flatMap(c => c.measured.filter(m => m.minRatio < m.threshold)
+      .map(m => [c.route,c.theme,c.style,m.selector,m.minRatio]));
+    console.log("Contrast sample failures", JSON.stringify(failures.slice(0,12)));
+    assert.ok(report.contrast.every(c => c.measured.length), "Each theme needs visible text samples");
+    assert.deepEqual(failures, []);
     assert.deepEqual(layoutIssues, []);
     assert.ok(report.keys.every(x => x.skipLinkFirst), "Keyboard navigation must start with the skip link");
     assert.equal(contrastIssues.length, 0, "Contrast violations in built-in themes");

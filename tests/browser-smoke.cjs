@@ -429,6 +429,7 @@ const pageTimings = [];
         const first = i === 0 ? choices.findIndex(c => !c.correct) : right;
         const button = page.locator('[data-choice="' + first + '"]');
         await button.waitFor();
+        await page.locator("#scn-stage img").evaluate(img => img.decode());
         if (chain.id === "k06" && i < 2) {
           await capture("case-" + i, "#scn-stage");
           if (!i) await capture("choice", "#scn-choices");
@@ -473,6 +474,8 @@ const pageTimings = [];
       await page.locator("#scn-mission-next").click();
     }
     assert.equal(await page.locator(".mission-review").count(),3);
+    await page.locator(".mission-review summary").first().press("Enter");
+    await page.locator(".mission-review li small").first().waitFor({state:"visible"});
     await capture("exam", ".mission-review li small");
     const decisionTiming = await page.locator(".mission-review li small").allTextContents();
     assert.ok(decisionTiming.some(text => text.includes("Время на решение:") && /0:0[1-9]|0:[1-9][0-9]/.test(text)),
