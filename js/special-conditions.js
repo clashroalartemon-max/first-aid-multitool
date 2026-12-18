@@ -1,16 +1,16 @@
 (function(){ "use strict";
   var root=document.getElementById("special-tracks");
   var lang=PP.getLang();
+  var pageTitles={ru:"Первая помощь в особых условиях",en:"First aid in special conditions",zh:"特殊环境下的急救"};
+  document.documentElement.lang=lang;
+  document.title=pageTitles[lang]||pageTitles.ru;
   var labels={
     ru:{track:"Отдельное направление",audience:"Аудитория",topics:"Темы библиотеки",sources:"Источники и первоисточники",missing:"Источник не найден"},
     en:{track:"Separate knowledge track",audience:"Intended audience",topics:"Library topics",sources:"Sources and primary references",missing:"Source not found"},
     zh:{track:"独立专题",audience:"目标读者",topics:"资料库主题",sources:"来源与原始资料",missing:"未找到来源"}
   };
   var t=labels[lang]||labels.ru;
-  Promise.all([
-    PP.loadJson("data/special-conditions.json"),
-    PP.loadJson("data/international-sources.json")
-  ]).then(function(data){
+  Promise.all([PP.loadJson("data/special-conditions.json"),PP.loadJson("data/international-sources.json")]).then(function(data){
     var tracks=data[0].tracks||[], sources=data[1].sources||[], byId={};
     sources.forEach(function(source){byId[source.id]=source;});
     root.innerHTML=tracks.map(function(track){
