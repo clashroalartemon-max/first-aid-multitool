@@ -631,6 +631,11 @@ const pageTimings = [];
       await visit(route, 1365, 900);
       const expectedCards = route === "international.html" ? 9 : 5;
       const cardRoot = route === "international.html" ? "#international-sources" : "#special-tracks";
+      if (route === "international.html") {
+        await page.locator("#international-categories .knowledge-card").first().waitFor({ timeout: 10000 });
+        assert.equal(await page.locator("#international-categories .knowledge-card").count(), 4,
+          "международный каталог должен загрузить все четыре категории");
+      }
       await page.locator(cardRoot + " .knowledge-card").first().waitFor({ timeout: 10000 });
       assert.equal(await page.locator(cardRoot + " .knowledge-card").count(), expectedCards,
         route + " должен загрузить полный набор динамических карточек");
