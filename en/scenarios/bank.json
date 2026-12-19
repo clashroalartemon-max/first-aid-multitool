@@ -5025,18 +5025,18 @@
               "source": "Appendix No. 2 to Order No. 220n (injuries)"
             },
             {
-              "text": "Call emergency services, leave the wound open or use a clean, dry non-occlusive dressing; monitor breathing",
+              "text": "Call 112/103. If a purpose-made vented chest seal is available, use it as instructed. If trained, a three-sided dressing with one free edge/corner acting as a valve may be used; do not seal all edges. If the equipment or skill is unavailable, leave the wound open or cover it with a clean, dry non-occlusive dressing; monitor breathing.",
               "next": "o2",
               "correct": true,
-              "comment": "Modern first-aid guidance advises against sealing an open chest wound with improvised plastic: this can prevent air from escaping and cause a tension pneumothorax. Do not pack the wound. Help the casualty remain in a position comfortable for breathing.",
-              "source": "AHA/Red Cross First Aid Guidelines 2024; ERC/RCUK First Aid Guidelines 2025"
+              "comment": "The 2025 Russian Ministry of Health first-aid handbook (pp. 81–82) describes an airtight material fixed on three sides with a free edge/corner that acts as a valve. AHA/Red Cross 2024 supports leaving the wound open, using a non-occlusive dressing, or a specialised vented chest seal. Do not seal all edges airtight. Use a valve dressing only if trained; otherwise leave the wound open or use a non-occlusive dressing.",
+              "source": "Russian Ministry of Health First Aid Handbook 2025, pp. 81–82; AHA/Red Cross First Aid Guidelines 2024; ERC/RCUK First Aid Guidelines 2025"
             },
             {
-              "text": "Apply an improvised airtight plastic dressing and secure it tightly",
+              "text": "Apply an improvised airtight plastic dressing and secure every edge tightly",
               "next": "o3",
               "correct": false,
-              "comment": "An improvised airtight dressing can trap air in the pleural space. First aid guidance favours leaving the wound open or using a dry non-occlusive/specialised vented dressing.",
-              "source": "Appendix No. 2 to Order No. 220n (injuries)"
+              "comment": "A fully sealed dressing without a free edge/valve can prevent air from escaping and cause a tension pneumothorax. If trained, use a three-sided dressing with a free valve edge or a purpose-made vented chest seal; otherwise leave the wound open or use a non-occlusive dressing.",
+              "source": "Russian Ministry of Health First Aid Handbook 2025, pp. 81–82; AHA/Red Cross First Aid Guidelines 2024"
             }
           ]
         },
