@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Validate the medical-content review register and guard corrected legal wording.
 
-This is a traceability/regression check, not a medical or legal correctness test.\nRelease integrity metadata must be regenerated whenever signed JSON assets change.
+This is a traceability/regression check, not a medical or legal correctness test.
+Release integrity metadata must be regenerated whenever signed JSON assets change.
 """
 import json
 import sys
@@ -41,7 +42,8 @@ def main():
         if parsed.scheme not in {"http", "https"} or not parsed.netloc:
             fail(f"medical-review.json: invalid source URL for {sid}")
 
-    # Passing structural checks never auto-closes clinical or legal expert-review findings.\n    finding_ids, counts = set(), {}
+    # Passing structural checks never auto-closes clinical or legal expert-review findings.
+    finding_ids, counts = set(), {}
     for finding in registry.get("findings", []):
         fid, status = finding.get("id"), finding.get("status")
         if not fid or fid in finding_ids:
