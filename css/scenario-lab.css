@@ -77,10 +77,11 @@ body[data-page] .player:has(#scn-stage[hidden]){grid-template-columns:1fr!import
   #lab-panel .lab-controls label:has(input[type=number]){width:calc(50% - 6px)}
   #lab-panel .lab-controls button{width:100%}
 }
-/* Reserve the space used by the controls while the language bank loads. */
-#lab-top:empty{min-height:54px}
-#lab-panel:empty{min-height:264px}
+/* Keep control geometry stable before and after the language bank and fonts finish loading.
+   The final measured panel is ~269px desktop / ~379px mobile; keep a small safety margin. */
+#lab-top{min-height:54px}
+#lab-panel{min-height:270px}
 @media(max-width:620px){
-  #lab-top:empty{min-height:155px}
-  #lab-panel:empty{min-height:382px}
+  #lab-top{min-height:155px}
+  #lab-panel{min-height:382px}
 }
