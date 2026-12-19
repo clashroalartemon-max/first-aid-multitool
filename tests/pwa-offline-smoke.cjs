@@ -4,10 +4,13 @@ const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 
 const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/, "");
-const withTimeout = (promise, ms, label) => Promise.race([
-  promise,
-  new Promise((_, reject) => setTimeout(() => reject(new Error(label + " (timeout " + ms + "ms)")), ms))
-]);
+const withTimeout = (promise, ms, label) => new Promise((resolve, reject) => {
+  const timer = setTimeout(() => reject(new Error(label + " (timeout " + ms + "ms)")), ms);
+  Promise.resolve(promise).then(
+    value => { clearTimeout(timer); resolve(value); },
+    error => { clearTimeout(timer); reject(error); }
+  );
+});
 
 (async () => {
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
