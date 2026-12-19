@@ -451,6 +451,24 @@
         "RU-220N",
         "RU-MINZDRAV-2025"
       ]
+    },
+    {
+      "id": "MED-REF-002",
+      "priority": "high",
+      "status": "review_required",
+      "title": "Legal citation crosswalk for handover and CPR explanations",
+      "summary": "Several learning flows cite clauses 5 and 8 of Russian Order No. 220n without always distinguishing the literal legal text from technique described in the training handbook. A consolidated citation map is drafted, but each variant still needs line-by-line verification and a clear separation between statutory requirements and methodological recommendations.",
+      "paths": [
+        "docs/contest/medical.md"
+      ],
+      "sources": [
+        "RU-220N",
+        "RU-MINZDRAV-2025"
+      ],
+      "evidence": [
+        "MED-REF-002"
+      ],
+      "required_action": "Open: continue clause-by-clause verification and distinguish the order's wording from handbook technique. Do not present a methodological technique as the literal text of the law."
     }
   ]
 }
