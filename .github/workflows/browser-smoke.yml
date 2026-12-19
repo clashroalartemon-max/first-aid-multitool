@@ -17,6 +17,7 @@ on:
       - "tests/demo-screen.cjs"
       - "tests/static-integrity.cjs"
       - "tests/pwa-offline-smoke.cjs"
+      - "tests/settings-functional.cjs"
       - ".github/workflows/browser-smoke.yml"
   pull_request:
     branches: [main, "contest/**", "feature/**", "design/**"]
@@ -34,6 +35,7 @@ on:
       - "tests/browser-smoke.cjs"
       - "tests/demo-screen.cjs"
       - "tests/pwa-offline-smoke.cjs"
+      - "tests/settings-functional.cjs"
       - ".github/workflows/browser-smoke.yml"
   workflow_dispatch:
 
@@ -96,6 +98,13 @@ jobs:
           SMOKE_BASE_URL: http://127.0.0.1:4173
           SMOKE_ARTIFACT_DIR: artifacts/browser-smoke
         run: node tests/browser-smoke.cjs
+
+      - name: Verify appearance, language and search persistence
+        if: success() || failure()
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SETTINGS_BASE_URL: http://127.0.0.1:4173
+        run: node tests/settings-functional.cjs
 
       - name: Upload screenshots and demo export
         if: always()
