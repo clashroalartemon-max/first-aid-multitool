@@ -246,9 +246,9 @@
     {
       "id": "MED-CLIN-008",
       "priority": "critical",
-      "status": "corrected",
+      "status": "review_required",
       "title": "Open chest wound: a vented dressing reconciles the order with current first-aid guidance",
-      "summary": "The substantive technique conflict is resolved. Clause 6.1 of Russian Order No. 220n requires a sealing dressing; the official 2025 Russian Ministry of Health first-aid handbook (pp. 81–82) clarifies the method: airtight material is fixed on three sides, leaving one free edge/corner as a valve for air to escape. AHA/Red Cross 2024 allows an exposed wound, a clean dry non-occlusive dressing, or a specialised vented chest seal. The method, algorithm, test and scenario have been corrected in RU/EN/ZH: fully sealing all edges without a valve is not permitted; a valve dressing is used only when the first aider is trained.",
+      "summary": "A safer user-facing edit is prepared, but full legal/clinical reconciliation is not claimed. Russian Order No. 220n requires a sealing dressing; the 2025 Russian Ministry of Health handbook (pp. 81–82) describes a three-sided dressing with a free valve edge. AHA/Red Cross 2024 separately recommends an exposed wound, a clean dry non-occlusive dressing, or a specialised vented chest seal and warns about fully airtight sealing. The distinction between the national three-sided method and the international recommendation for a specialised vented dressing is explicit; final legal interpretation remains open.",
       "evidence": [
         "three-sided",
         "three-sided",
@@ -275,7 +275,7 @@
         "ERC-FIRST-AID-2025",
         "RCUK-FIRST-AID-2025"
       ],
-      "required_action": "Completed: all language versions use safe vented/valved technique and warn against fully airtight sealing. The remaining limitation is not a clinical content conflict but that this independent editorial review must not be presented as a legal opinion or certification."
+      "required_action": "The user-facing instruction warns against fully airtight sealing and distinguishes the Russian three-sided method from AHA/Red Cross 2024. Do not close this finding without separate legal interpretation and clinical assessment; no external sign-off is available."
     },
     {
       "id": "MED-CLIN-009",
