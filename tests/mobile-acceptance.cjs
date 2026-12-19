@@ -96,6 +96,7 @@ async function sampleBackgrounds(page) {
       report.keys.push({route, skipLinkFirst: first});
       if (first) {
         await page.keyboard.press("Enter");
+        await page.waitForURL(url=>url.hash==="#main",{timeout:3000});
         assert.equal(new URL(page.url()).hash, "#main");
       }
       for (const [width, height] of sizes) {
@@ -104,6 +105,7 @@ async function sampleBackgrounds(page) {
           const overflow = await page.evaluate(async scale => {
             const root = document.documentElement;
             root.style.fontSize = scale === 100 ? "" : "200%";
+            await document.fonts.ready;
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
             return root.scrollWidth - innerWidth;
           }, scale);
@@ -128,6 +130,7 @@ async function sampleBackgrounds(page) {
             await document.fonts.ready;
             await Promise.all(document.getAnimations().filter(a => a instanceof CSSTransition)
               .map(a => a.finished.catch(() => {})));
+            await document.fonts.ready;
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
             const check = await window.axe.run(document, {runOnly: {type:"rule", values:["color-contrast"]}});
             return {violations:check.violations.flatMap(v => v.nodes.map(n => [n.target, n.failureSummary])),
