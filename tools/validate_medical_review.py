@@ -405,6 +405,10 @@ def main():
                     fail(f"{relative}: {key} still marks unsafe action as correct: {phrase}")
 
         # Explanatory feedback must not accidentally recommend cold for suspected internal bleeding.
+        for key in ("s064", "k06"):
+            case = json.dumps(items.get(key, {}), ensure_ascii=False).lower()
+            if key not in items or any(token in case for token in ("литра", "liter of blood", "a liter", "a litre", "一升")):
+                fail(f"{relative}: {key} missing or unsupported blood-loss estimate")
         s038 = items.get("s038")
         choices = s038.get("scenes", {}).get("start", {}).get("choices", []) if s038 else []
         incorrect = [choice for choice in choices if choice.get("correct") is False]

@@ -768,9 +768,13 @@
       })
       .map(function (k) {
         var v = st[k];
+        // Absence of bleeding and absence of breathing have opposite meanings.
         var tone = "mid";
-        if (/^(есть|в норме|норма|спокойное|остановлено|восстановлено)/.test(v)) tone = "good";
-        else if (/^(нет|отсутствует|продолжается|критично)/.test(v)) tone = "bad";
+        if (k === "bleed") {
+          if (["нет","absent","无","остановлено","stopped","已停止"].includes(v)) tone = "good";
+          else if (["продолжается","continues","持续","уменьшилось","decreased","减少"].includes(v)) tone = "bad";
+        } else if (["есть","responsive","present","有"].includes(v)) tone = "good";
+        else if (["нет","unresponsive","absent","无","нарушено","abnormal","异常","спутано","confused","意识模糊"].includes(v)) tone = "bad";
         return (
           '<li class="scn-state ' + tone + '"><span>' + PP.escapeHtml(labels[k]) + "</span>" +
           '<b>' + PP.escapeHtml(v) + "</b></li>"

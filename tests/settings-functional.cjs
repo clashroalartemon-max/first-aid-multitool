@@ -65,7 +65,12 @@ async function verifySettings(browser, base) {
     await page.locator('[data-style-mode="dark"]').click();
     for (const route of routes) {
       const response = await page.goto(base + "/" + route, { waitUntil: "networkidle" });
-      assert.ok(response && response.ok(), route + " must load");
+      // Firefox may report the conditional GET itself after visiting a cached route.
+      // Even on HTTP 304 require the expected document and its visible main content.
+      assert.ok(response && (response.ok() || response.status() === 304),
+        route + " HTTP " + (response ? response.status() : "no response"));
+      assert.equal(await page.locator("body").getAttribute("data-page"), route.slice(0, -5));
+      await page.locator("main#main").waitFor({state:"visible"});
       assert.equal(await page.locator("html").getAttribute("data-style"), "graphite", route + " must retain palette");
       assert.equal(await page.locator("html").getAttribute("data-theme"), "dark", route + " must retain theme");
     }

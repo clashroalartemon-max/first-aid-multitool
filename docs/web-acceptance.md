@@ -1,4 +1,4 @@
-# Приёмка веб-версии 2026.12.19.5
+# Приёмка веб-версии 2026.12.19.6
 
 Дата внутренней проверки 19.12.2026. [Реестр качества](QUALITY-READINESS-REGISTER.md) содержит решение о выпуске. Ниже описана проверка кандидата из [PR 129](https://github.com/clashroalartemon-max/first-aid-multitool/pull/129). Никакие действия с APK для неё не нужны.
 
@@ -36,6 +36,7 @@
 | Обязанности сотрудника независимо от должности, места и времени | [3-ФЗ](https://www.consultant.ru/document/cons_doc_LAW_110165/51d39b421b77a041c787ac28aaba6d2527c151f5/) | 27 | 2 | 1 | 04.08.2026 | 19.12.2026 | SIGN-OFF |
 | Девять состояний | [220н](https://publication.pravo.gov.ru/document/0001202405310015) | — | прил. 1 к Порядку | 1–9 | 03.05.2024 | 19.12.2026 | SIGN-OFF |
 | Рана груди, отравление, охлаждение | [220н](https://www.consultant.ru/document/cons_doc_LAW_477698/b3bff558c42175d685ba919d095586a664ff2f7d/) | — | прил. 2 к Порядку | 6.1–6.3 | 03.05.2024 | 19.12.2026 | SIGN-OFF |
+| Обездвиживание при травмах, включая обездвиживание руками | [220н](https://www.consultant.ru/document/cons_doc_LAW_477698/b3bff558c42175d685ba919d095586a664ff2f7d/) | — | прил. 2 к Порядку | 6.6 | 03.05.2024 | 19.12.2026 | SIGN-OFF |
 | Контроль состояния и передача | 220н | — | прил. 2 к Порядку | 8, 9 | 03.05.2024 | 19.12.2026 | SIGN-OFF |
 | Обучение работников в сфере охраны труда | [Постановление 2464](https://www.consultant.ru/document/cons_doc_LAW_405174/) | — | раздел IV | 32–37 | 30.06.2026 | 19.12.2026 | SIGN-OFF |
 | Отдельные требования к оснащению | [246н](https://publication.pravo.gov.ru/document/0001202405310023), [261н](https://publication.pravo.gov.ru/document/0001202405310016), [262н](https://publication.pravo.gov.ru/document/0001202405310074) | — | по адресату | требуется постатейная сверка | май 2024 | 19.12.2026 | BLOCKED |
@@ -52,6 +53,7 @@
 | 002 | [CDC/NIOSH, Venomous Snakes](https://www.cdc.gov/niosh/topics/snakes/default.html/), 16.09.2024 | Проверить запрет льда и отличие от термина «охлаждение». Требуется региональная оценка. |
 | 003 и ожоги | [Resuscitation Council UK, Adult BLS 2025](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines), [МЧС России, термический ожог](https://mchs.gov.ru/deyatelnost/bezopasnost-grazhdan/termicheskiy-ozhog_2), дата страницы не установлена | Устранена подмена критерия СЛР старым уведомлением. Согласовано время охлаждения термического ожога в трёх языках. Отдельно оценить исключения. |
 | 008 | [American Heart Association и American Red Cross, First Aid 2024](https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines) | Варианты повязок в рекомендациях и текст п. 6.1 различаются. Согласование не заявлено. |
+| s064 и k06 | Приказ 220н, прил. 2 к Порядку, п. 2 и 6.6. Для сравнения — American Red Cross, [переломы](https://www.redcross.org/take-a-class/resources/learn-first-aid/fractures), [наружное](https://www.redcross.org/take-a-class/resources/learn-first-aid/bleeding-life-threatening-external) и [внутреннее кровотечение](https://www.redcross.org/take-a-class/resources/learn-first-aid/bleeding-life-threatening-internal), даты страниц не установлены | Исправлены численные оценки без достаточного обоснования и техника в разборе травмы. Эти материалы не предсказывают объём потери крови для конкретной ситуации. Решение эксперта ожидается. |
 | REF-002 | Минздрав России, приказ от 03.05.2024 и [пособие 2025](https://minzdrav.gov.ru/special/pervaya-pomosch) | Не приписывать приказу технические детали пособия. Построчное сопоставление остаётся открытым. |
 
 Все девять ссылок международного раздела открылись при веб-проверке. Доступность не подтверждает точность пересказа, дату редакции или допустимость применения в России.
