@@ -147,17 +147,17 @@ def main():
     # Practical first-aid safeguards must be consistent across the algorithm, articles, quizzes and scenario bank.
     algorithm_expectations = {
         "data/algorithm.json": {
-            "6.1": ("Не закрывайте рану самодельной герметичной повязкой", "Оставьте рану открытой"),
+            "6.1": ("Не закрывайте рану самодельной герметичной повязкой", "Оставьте рану открытой", "трёхстороннюю"),
             "6.2": ("Не вызывайте рвоту", "токсикологическим центром"),
             "6.3": ("обездвижьте укушенную конечность", "Не распространяйте охлаждение на укусы змей"),
         },
         "en/data/algorithm.json": {
-            "6.1": ("Do not apply an improvised airtight dressing", "Leave the wound exposed"),
+            "6.1": ("Do not apply an improvised airtight dressing", "Leave the wound exposed", "three-sided"),
             "6.2": ("Do not induce vomiting", "poison centre"),
             "6.3": ("immobilise the bitten limb", "Do not apply this cooling advice to snakebites"),
         },
         "zh/data/algorithm.json": {
-            "6.1": ("不要使用塑料膜或自制密封敷料", "让伤口保持开放"),
+            "6.1": ("不要使用塑料膜或自制密封敷料", "让伤口保持开放", "三边固定"),
             "6.2": ("不要催吐", "中毒控制中心"),
             "6.3": ("将被咬肢体固定", "不要把此冷却建议用于蛇咬伤"),
         },
@@ -193,6 +193,9 @@ def main():
         combined = json.dumps(chest, ensure_ascii=False) if chest else ""
         if not chest or not any(term in combined for term in ("неокклюзион", "non-occlusive", "非密封")):
             fail(f"{relative}: chest-wound section must describe a non-occlusive first-aid option")
+        valve_phrase = "three-sided" if relative.startswith("en/") else "三边固定" if relative.startswith("zh/") else "трёхсторон"
+        if valve_phrase not in combined:
+            fail(f"{relative}: chest-wound section must document a three-sided/vented valve dressing")
         if any(term in combined for term in ("На рану — воздухонепроницаемый материал", "airtight material is placed on the wound", "在伤口上放置密封材料")):
             fail(f"{relative}: legacy improvised airtight chest dressing returned")
 
