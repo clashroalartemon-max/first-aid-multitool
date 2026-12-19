@@ -7,11 +7,6 @@ on:
     paths:
       - "android/**"
       - ".github/workflows/android-build.yml"
-  push:
-    branches: ["android/release-4.9-signing"]
-    paths:
-      - "android/**"
-      - ".github/workflows/android-build.yml"
 
 permissions:
   contents: read
