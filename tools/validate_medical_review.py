@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the medical-content review register and guard corrected legal wording.
 
-This is a traceability/regression check, not a medical or legal correctness test.
+This is a traceability/regression check, not a medical or legal correctness test.\nRelease integrity metadata must be regenerated whenever signed JSON assets change.
 """
 import json
 import sys
