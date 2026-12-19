@@ -37,6 +37,10 @@ on:
       - ".github/workflows/browser-smoke.yml"
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
   actions: read
