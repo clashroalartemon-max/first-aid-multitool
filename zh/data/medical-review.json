@@ -451,6 +451,24 @@
         "RU-220N",
         "RU-MINZDRAV-2025"
       ]
+    },
+    {
+      "id": "MED-REF-002",
+      "priority": "high",
+      "status": "review_required",
+      "title": "交接与心肺复苏说明中的法规引用核对",
+      "summary": "部分教学流程引用俄罗斯第220n号令第5款和第8款，但未始终明确区分法规原文与培训手册中的操作方法。已起草统一引用表，但仍需逐条核验每个选项，并明确区分法定要求和教学建议。",
+      "paths": [
+        "docs/contest/medical.md"
+      ],
+      "sources": [
+        "RU-220N",
+        "RU-MINZDRAV-2025"
+      ],
+      "evidence": [
+        "MED-REF-002"
+      ],
+      "required_action": "未关闭：继续逐款核对引用，区分法规原文与手册操作方法，不得将教学方法表述为法律原文。"
     }
   ]
 }
