@@ -3,7 +3,7 @@ name: Android 4.9 Release
 on:
   workflow_dispatch:
   pull_request:
-    branches: ["main"]
+    branches: ["main", "android/release-4.9-signing"]
     paths:
       - "android/**"
       - ".github/workflows/android-build.yml"
@@ -15,6 +15,7 @@ jobs:
   build:
     if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/android/release-4.9-signing'
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
@@ -28,6 +29,13 @@ jobs:
         with:
           ref: main
           path: website-source
+
+      - name: Record Android and website commits
+        run: |
+          {
+            printf 'Android commit: `%s`\n\n' "$(git rev-parse HEAD)"
+            printf 'Website commit: `%s`\n' "$(git -C website-source rev-parse HEAD)"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Sync stable website into Android WebView
         run: python3 android/scripts/sync_web_assets.py "$GITHUB_WORKSPACE/website-source" "$GITHUB_WORKSPACE/android"
@@ -57,6 +65,36 @@ jobs:
         if: github.event_name == 'pull_request'
         working-directory: android
         run: gradle --no-daemon assembleDebug
+
+      - name: Enable KVM for the Android emulator
+        if: github.event_name == 'pull_request'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -r /dev/kvm
+          test -w /dev/kvm
+
+      - name: Run Android WebView instrumentation test
+        if: github.event_name == 'pull_request'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: gradle -p android --no-daemon connectedDebugAndroidTest
+
+      - name: Upload Android instrumentation results
+        if: "${{ !cancelled() && github.event_name == 'pull_request' }}"
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-webview-test-results
+          path: android/app/build/outputs/androidTest-results/connected/
+          if-no-files-found: ignore
+          retention-days: 7
 
       # Release builds fail closed: all secrets and the expected alias are mandatory.
       - name: Validate release signing secrets and keystore
@@ -111,7 +149,7 @@ jobs:
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: firstaid-android-debug-pr-${{ github.event_number }}
+          name: firstaid-android-debug-pr-${{ github.event.pull_request.number }}
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
