@@ -42,7 +42,7 @@ def main():
         if parsed.scheme not in {"http", "https"} or not parsed.netloc:
             fail(f"medical-review.json: invalid source URL for {sid}")
 
-    # Passing structural checks never auto-closes clinical or legal expert-review findings.
+    # Structural checks never close clinical or legal expert-review findings; signed asset changes require a fresh release signature.
     finding_ids, counts = set(), {}
     for finding in registry.get("findings", []):
         fid, status = finding.get("id"), finding.get("status")
