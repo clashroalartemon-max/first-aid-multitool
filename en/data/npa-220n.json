@@ -2,16 +2,17 @@
   "id": "prikaz-220n",
   "shortTitle": "Order No. 220n",
   "title": "Order No. 220n of the Ministry of Health of Russia of 03.05.2024 \"On the Approval of the Procedure for Providing First Aid\"",
-  "meta": "Registered with the Ministry of Justice of Russia on 31.05.2024 under No. 78363. Enters into force on 1 September 2024. By paragraph 2 of the Order, Order No. 477n of the Ministry of Health and Social Development of Russia of 04.05.2012 and Order No. 586n of the Ministry of Health of Russia of 07.11.2012 are recognised as no longer in force.",
+  "meta": "Unofficial study translation. Refer to the Russian text and check amendments before use.",
   "source": {
-    "label": "Official Internet Portal of Legal Information, publication.pravo.gov.ru",
-    "url": "http://publication.pravo.gov.ru/document/0001202405310019"
+    "url": "https://publication.pravo.gov.ru/document/0001202405310015",
+    "label": "Original publication in Russian",
+    "currentEditionUrl": "https://www.consultant.ru/document/cons_doc_LAW_477698/"
   },
   "keyPoints": [
     "The Procedure consists of general provisions (paragraphs 1–10), a list of conditions (Appendix No. 1, 9 conditions) and a list of measures with the sequence of their performance (Appendix No. 2, 9 measures).",
     "First aid is provided in the absence of an express refusal by the injured person or his or her legal representative (paragraph 5).",
     "Where there are two or more injured persons, priority is determined by the severity of their condition, with priority given to children (minors) — paragraph 8.",
-    "The pulse is not checked: the absence of circulation is determined by the absence of breathing (paragraph 3 of the List of Measures).",
+    "The Procedure has no separate pulse-check step: signs of life are assessed through consciousness and breathing in the sequence set out in Appendix No. 2.",
     "The use of an automated external defibrillator is permitted if one is available (subparagraph 4.1 of paragraph 4 of the List of Measures)."
   ],
   "articles": [
@@ -78,6 +79,10 @@
         {
           "title": "How to apply paragraph 5 at the scene of the incident",
           "text": "Assistance is provided if the injured person (his or her legal representative) has not expressed a refusal, is unconscious or is unable to express his or her will. If the injured person is conscious and refuses, assistance to the extent contrary to his or her will is not provided, but the duty to call emergency medical assistance and provide psychological support remains. In a life-threatening condition, Article 983 of the Civil Code of the Russian Federation applies: actions aimed at preventing danger to the life of a person in danger are permitted even against the will of that person. This Procedure does not provide for documenting a refusal."
+        },
+        {
+          "title": "Legal caution on refusal",
+          "text": "Paragraph 5 allows first aid where no express refusal was made before it began. Do not treat this wording as a blanket authority to override a clear refusal by force. The relationship between paragraph 5 and Civil Code rules on acting in another person's interests, including Article 983, requires a separate legal opinion. Until then, keep the statutory text separate from interpretation and do not teach a universal rule that first aid may be forced against a person's will. The Order itself does not prescribe a separate refusal form."
         }
       ]
     },
@@ -216,12 +221,12 @@
       ],
       "notes": [
         {
-          "title": "Why the call for emergency assistance is mentioned in three paragraphs",
-          "text": "The call is provided for in subparagraphs 4.1, 4.2 and paragraph 9. This is because the call is made after determining the condition of the injured person — so that information is transmitted to the dispatcher more accurately. At the same time, measures requiring immediate action (arrest of severe bleeding, maintaining airway patency) are performed before the call."
+          "title": "Sections 6.1–6.3. Editorial warning",
+          "text": "This is a legal extract. For poisoning, snakebite or an open chest wound, immediately call emergency services (112 in Russia). Do not induce vomiting on your own. Follow dispatcher instructions. Practical guidance in chapters 10 and 11 awaits clinical and legal review."
         },
         {
-          "title": "Paragraph 6.2: when gastric lavage is not performed",
-          "text": "Gastric lavage by drinking water and inducing vomiting is performed in cases of poisoning with toxic substances. Swallowing caustic substances constitutes a burn of the oesophagus — in this case gastric lavage is not performed."
+          "title": "Why the call for emergency assistance is mentioned in three paragraphs",
+          "text": "The call is provided for in subparagraphs 4.1, 4.2 and paragraph 9. This is because the call is made after determining the condition of the injured person — so that information is transmitted to the dispatcher more accurately. At the same time, measures requiring immediate action (arrest of severe bleeding, maintaining airway patency) are performed before the call."
         }
       ]
     }

@@ -108,6 +108,16 @@ const pageTimings = [];
     await page.reload({ waitUntil: "networkidle" });
     await page.locator("#pc-demo-load").click();
     await page.waitForTimeout(250);
+    const savedRegister = await page.evaluate(() => localStorage.getItem("pp-classroom-v1"));
+    const [backup] = await Promise.all([page.waitForEvent("download"),page.locator("#pc-export-json").click()]);
+    assert.deepEqual(JSON.parse(fs.readFileSync(await backup.path(),"utf8")), JSON.parse(savedRegister));
+    await page.setInputFiles("#pc-import-file", {name:"invalid.json",mimeType:"application/json",buffer:Buffer.from("{")});
+    await page.waitForFunction(()=>document.querySelector("#pc-import-file").value === "");
+    assert.equal(await page.evaluate(() => localStorage.getItem("pp-classroom-v1")),savedRegister);
+    page.once("dialog", dialog => dialog.accept());
+    await page.setInputFiles("#pc-import-file",await backup.path());
+    await page.waitForFunction(()=>document.querySelector("#pc-status").textContent.includes("импортирована"));
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("pp-classroom-v1"))),JSON.parse(savedRegister));
     page.once("dialog", dialog => dialog.dismiss());
     await page.locator("#pc-consent").click();
     assert.equal(await page.locator("#pc-consent").isChecked(), true);
@@ -333,8 +343,8 @@ const pageTimings = [];
     // Full public-site route sweep: every remaining page at desktop and mobile widths.
     const remainingPages = [
       "about.html", "alg.html", "faq.html", "feedback.html",
-      "glossary.html", "guide.html", "method.html", "npa.html",
-      "progress.html", "reference.html", "scenarios.html", "search.html", "tests.html", "tools.html"
+      "glossary.html", "guide.html", "international.html", "method.html", "npa.html",
+      "progress.html", "reference.html", "scenarios.html", "search.html", "special-conditions.html", "tests.html", "tools.html"
     ];
     for (const route of remainingPages) {
       await visit(route, 1365, 900);
@@ -586,16 +596,13 @@ const pageTimings = [];
     // Verify EN → ZH → RU switching on every public page with the shared selector.
     const localeRoutes = [
       "about.html", "alg.html", "faq.html", "feedback.html", "glossary.html",
-      "guide.html", "learner.html", "method.html", "npa.html", "progress.html",
-      "scenarios.html", "search.html", "teachers.html", "tests.html", "tools.html"
+      "guide.html", "international.html", "learner.html", "method.html", "npa.html", "progress.html", "reference.html",
+      "scenarios.html", "search.html", "special-conditions.html", "teachers.html", "tests.html", "tools.html"
     ];
     for (const route of localeRoutes) {
       await page.goto(base + "/" + route, { waitUntil: "networkidle" });
       const selector = page.locator("[data-lang-select]").first();
-      if (!(await selector.count())) {
-        console.log("Locale selector absent; route skipped: " + route);
-        continue;
-      }
+      assert.equal(await selector.count(), 1, "Missing language selector on " + route);
 
       await selector.selectOption("en");
       await page.waitForFunction(() => document.documentElement.lang === "en"
@@ -635,6 +642,62 @@ const pageTimings = [];
       console.log("Locale round-trip passed: " + route);
     }
 
+    // Exercise the newly added knowledge sections at desktop/mobile sizes and in all locales.
+    for (const route of ["international.html", "special-conditions.html"]) {
+      await visit(route, 1365, 900);
+      const expectedCards = route === "international.html" ? 9 : 5;
+      const cardRoot = route === "international.html" ? "#international-sources" : "#special-tracks";
+      if (route === "international.html") {
+        await page.locator("#international-categories .knowledge-card").first().waitFor({ timeout: 10000 });
+        assert.equal(await page.locator("#international-categories .knowledge-card").count(), 4,
+          "международный каталог должен загрузить все четыре категории");
+      }
+      await page.locator(cardRoot + " .knowledge-card").first().waitFor({ timeout: 10000 });
+      assert.equal(await page.locator(cardRoot + " .knowledge-card").count(), expectedCards,
+        route + " должен загрузить полный набор динамических карточек");
+      await page.screenshot({ path: path.join(output, route.replace(".html", "") + "-desktop.png"), fullPage: true });
+
+      const selector = page.locator("[data-lang-select]").first();
+      assert.equal(await selector.count(), 1, route + " должен содержать переключатель языка");
+      await selector.selectOption("en");
+      await page.waitForFunction(() => document.documentElement.lang === "en");
+      await page.waitForFunction(({ root, count }) => {
+        const node = document.querySelector(root);
+        return node && node.querySelectorAll(".knowledge-card").length === count
+          && !/[А-Яа-яЁё]{3,}/.test(node.innerText);
+      }, { root: cardRoot, count: expectedCards }, { timeout: 10000 });
+      const englishText = await page.locator("#main").innerText();
+      assert.doesNotMatch(englishText, /[А-Яа-яЁё]{3,}/,
+        route + " EN не должен оставлять русские фрагменты в основном содержимом");
+
+      await selector.selectOption("zh");
+      await page.waitForFunction(() => document.documentElement.lang === "zh");
+      await page.waitForFunction(({ root, count }) => {
+        const node = document.querySelector(root);
+        return node && node.querySelectorAll(".knowledge-card").length === count
+          && !/[А-Яа-яЁё]{3,}/.test(node.innerText);
+      }, { root: cardRoot, count: expectedCards }, { timeout: 10000 });
+      const chineseText = await page.locator("#main").innerText();
+      assert.doesNotMatch(chineseText, /[А-Яа-яЁё]{3,}/,
+        route + " ZH не должен оставлять русские фрагменты в основном содержимом");
+
+      await selector.selectOption("ru");
+      await page.waitForFunction(() => document.documentElement.lang === "ru");
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForTimeout(100);
+      const mobileDimensions = await page.evaluate(() => ({
+        viewport: window.innerWidth,
+        document: document.documentElement.scrollWidth,
+        body: document.body.scrollWidth
+      }));
+      assert.ok(mobileDimensions.document <= mobileDimensions.viewport + 1
+        && mobileDimensions.body <= mobileDimensions.viewport + 1,
+      route + " RU mobile не должен иметь горизонтального переполнения: " + JSON.stringify(mobileDimensions));
+      assert.equal(await page.locator(cardRoot + " .knowledge-card").count(), expectedCards,
+        route + " RU mobile должен сохранить все карточки");
+      await page.screenshot({ path: path.join(output, route.replace(".html", "") + "-mobile.png"), fullPage: true });
+    }
+
     // Verify that the installed PWA service worker serves a core page offline.
     const offlineContext = await browser.newContext({ serviceWorkers: "allow" });
     const offlinePage = await offlineContext.newPage();
@@ -672,7 +735,8 @@ const pageTimings = [];
     assert.deepEqual(failedResponses, [], "страницы не должны запрашивать отсутствующие локальные ресурсы");
     assert.deepEqual(errors, [], "страницы не должны выдавать ошибки JavaScript/console");
     await require("./classroom-workflow.cjs")(browser, base);
-    console.log("Browser smoke passed: all 17 public pages desktop/mobile plus algorithm, quiz, scenario, first-aid tools, manual/NPA search, language switching with mixed-language chrome assertions, service-worker offline navigation, teacher journal, live classroom, teams, attendance, tasks, lesson builder, CSV, print scope and persistence.");
+    await require("./settings-functional.cjs")(browser, base);
+    console.log("Browser smoke passed: all 19 public pages desktop/mobile plus algorithm, quiz, scenario, first-aid tools, manual/NPA search, language switching with mixed-language chrome assertions, service-worker offline navigation, teacher journal, live classroom, teams, attendance, tasks, lesson builder, CSV, print scope and persistence.");
     console.log("Browser timing summary: " + JSON.stringify(pageTimings));
     console.log("Screenshots and CSV saved to " + output);
   } finally {

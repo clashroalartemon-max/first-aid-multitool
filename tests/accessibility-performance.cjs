@@ -5,11 +5,7 @@ const { chromium } = require("playwright");
 
 const base = (process.env.QUALITY_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/, "");
 const outputDir = process.env.QUALITY_ARTIFACT_DIR || "artifacts/quality";
-const routes = [
-  "index.html", "about.html", "alg.html", "faq.html", "feedback.html",
-  "glossary.html", "guide.html", "learner.html", "method.html", "npa.html",
-  "progress.html", "reference.html", "scenarios.html", "search.html", "teachers.html", "tests.html", "tools.html"
-];
+const routes = fs.readdirSync(".").filter(f => f.endsWith(".html")).sort();
 fs.mkdirSync(outputDir, { recursive: true });
 
 (async () => {

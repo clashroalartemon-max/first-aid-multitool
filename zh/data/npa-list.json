@@ -17,6 +17,30 @@
       "title": "俄罗斯卫生部 2024 年 5 月 3 日第 220n 号命令",
       "short": "程序，附录 1 和 2",
       "order": 3
+    },
+    {
+      "file": "data/npa-2464.json",
+      "title": "俄罗斯联邦政府第2464号决议",
+      "short": "适用范围与主要规定",
+      "order": 4
+    },
+    {
+      "file": "data/npa-262n.json",
+      "title": "俄罗斯卫生部第262н号命令",
+      "short": "适用范围与主要规定",
+      "order": 5
+    },
+    {
+      "file": "data/npa-261n.json",
+      "title": "俄罗斯卫生部第261н号命令",
+      "short": "适用范围与主要规定",
+      "order": 6
+    },
+    {
+      "file": "data/npa-246n.json",
+      "title": "俄罗斯卫生部第246н号命令",
+      "short": "适用范围与主要规定",
+      "order": 7
     }
   ]
 }

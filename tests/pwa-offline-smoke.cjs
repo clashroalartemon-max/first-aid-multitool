@@ -71,13 +71,22 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
     await page.setViewportSize({width: 360, height: 800});
     await page.goto(base + "/reference.html");
     await page.locator("#reference-version").getByText("Требуется экспертная проверка").waitFor();
-    assert.equal(await page.locator("#reference-review article").count(), 3);
+    const pending = require("../data/medical-review.json").findings.filter(f => f.status === "review_required");
+    const reviews = page.locator("#reference-review article");
+    assert.equal(await reviews.count(), pending.length);
+    for (const finding of pending) assert.equal(await reviews.filter({hasText:finding.id}).count(), 1);
     assert.doesNotMatch(await page.locator("#reference-review").innerText(), /1–1,5 литра/);
     await capture("release", "#reference-version");
     await capture("review", "#reference-review article");
     await page.fill("#reference-search", "жгут");
     assert.ok(await page.locator("#reference-catalog article").count() > 0);
     await capture("catalog", "#reference-status");
+    for (const [route, selector, count] of [["international", "#international-sources", 9], ["special-conditions", "#special-tracks", 5]]) {
+      await page.goto(base + "/" + route + ".html");
+      const cards = page.locator(selector + " .knowledge-card");
+      await cards.first().waitFor();
+      assert.equal(await cards.count(), count);
+    }
     await page.goto(base + "/progress.html");
     await page.locator("#pp-consent-toggle").press("Space");
     await page.evaluate(() => {

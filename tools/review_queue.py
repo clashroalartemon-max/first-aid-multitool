@@ -52,9 +52,9 @@ def export(stream):
             raise ValueError(str(tables[0].keys() ^ other.keys()))
     for key, (file, _) in tables[0].items():
         priority = 'P0' if key.split('/')[0] in {
-            'm04','m08','m10','s043','s051','s075','s077','s078','s085','s086',
+            'm04','m08','m10','m11','s043','s051','s075','s077','s078','s085','s086',
             's087','s088','s089','k01','k02','k03','k04','k05','steps','nodes'
-        } or key in ('test-04/q10','test-05/q4','test-03/q8') else 'Проверить'
+        } or key in ('test-04/q10','test-04/q13','glossary/okklyuzionnaya-povyazka','test-05/q4','test-03/q8') else 'Проверить'
         writer.writerow([key,file,*(t[key][1] for t in tables),priority,*(['']*6)])
 
 

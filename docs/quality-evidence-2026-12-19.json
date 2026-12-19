@@ -1,0 +1,1239 @@
+{
+  "siteCommit": "c3fa5f6db0318c087d2a3d1d652c092c75111433",
+  "main": "c373b49078caed560e949923e4f1025e43207dff",
+  "date": "2026-12-19",
+  "labOnly": true,
+  "environment": {
+    "node": "24.24.0",
+    "playwright": "1.62.1",
+    "axe-core": "4.14.1",
+    "web-vitals": "6.2.3",
+    "settingsRuns": [
+      [
+        "chromium 158.0.8127.0",
+        "Settings functional regression passed: 6 palettes, 3 theme modes, custom accent, all routes, 3 languages and search."
+      ],
+      [
+        "firefox 153.0",
+        "Settings functional regression passed: 6 palettes, 3 theme modes, custom accent, all routes, 3 languages and search."
+      ],
+      [
+        "webkit 26.5",
+        "Settings functional regression passed: 6 palettes, 3 theme modes, custom accent, all routes, 3 languages and search."
+      ]
+    ]
+  },
+  "passedTwice": [
+    "tools/validate_content.py",
+    "tools/validate_site.py",
+    "tools/contest_audit.py",
+    "tools/validate_scenario_parity.py",
+    "tools/validate_medical_review.py",
+    "tools/audit_scenario_coverage.py",
+    "tests/pilot_summary_test.py",
+    "tests/test-accessibility-contract.js",
+    "tests/test-adaptive-learning.js",
+    "tests/test-classroom-analytics.js",
+    "tests/test-classroom-live.js",
+    "tests/test-classroom-teams.js",
+    "tests/test-classroom.js",
+    "tests/test-common.js",
+    "tests/test-contest-release.js",
+    "tests/test-design-system.js",
+    "tests/test-incident-builder.js",
+    "tests/test-knowledge-localization.js",
+    "tests/test-learner-assignment.js",
+    "tests/test-lesson-builder.js",
+    "tests/test-localization.js",
+    "tests/test-medical-review-ui.js",
+    "tests/test-metronome.js",
+    "tests/test-progress.js",
+    "tests/test-question-bank.js",
+    "tests/test-reference-version.js",
+    "tests/test-scenario-missions.js",
+    "tests/test-scenario-routes.js",
+    "tests/test-security-boundaries.js",
+    "tests/test-teacher-page.js",
+    "tests/test-tourniquet-timer.js",
+    "tests/static-integrity.cjs"
+  ],
+  "browserFinalExitCodes": {
+    "mobile-acceptance": 0,
+    "browser-smoke": 0,
+    "pwa-offline-smoke": 0,
+    "site-trust": 0,
+    "scenario-lab": 0,
+    "accessibility-performance": 0,
+    "settings-functional": 0,
+    "pwa-upgrade": 0,
+    "interaction-lab": 0
+  },
+  "mobile": {
+    "layouts": 342,
+    "maxOverflow": 0,
+    "sizes": [
+      [
+        320,
+        640
+      ],
+      [
+        360,
+        800
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        393,
+        852
+      ],
+      [
+        430,
+        932
+      ],
+      [
+        768,
+        1024
+      ],
+      [
+        800,
+        360
+      ],
+      [
+        1024,
+        768
+      ],
+      [
+        1366,
+        900
+      ]
+    ],
+    "scales": [
+      100,
+      200
+    ],
+    "contrast": 228,
+    "contrastViolations": 0,
+    "skipLinkFirst": 19
+  },
+  "load": {
+    "utc": "2026-12-19T12:40:54.026Z",
+    "summary": {
+      "violations": {},
+      "critical": 0,
+      "serious": 0,
+      "moderate": 0,
+      "minor": 0,
+      "performanceBudgetViolations": 0
+    },
+    "samples": [
+      {
+        "route": "about.html",
+        "viewport": 1365,
+        "lcpMs": 164,
+        "cls": 0.018,
+        "totalEncodedKB": 750,
+        "incomplete": 0
+      },
+      {
+        "route": "alg.html",
+        "viewport": 1365,
+        "lcpMs": 88,
+        "cls": 0.0012,
+        "totalEncodedKB": 807,
+        "incomplete": 1
+      },
+      {
+        "route": "faq.html",
+        "viewport": 1365,
+        "lcpMs": 108,
+        "cls": 0.0031,
+        "totalEncodedKB": 766,
+        "incomplete": 0
+      },
+      {
+        "route": "feedback.html",
+        "viewport": 1365,
+        "lcpMs": 80,
+        "cls": 0.0012,
+        "totalEncodedKB": 758,
+        "incomplete": 0
+      },
+      {
+        "route": "glossary.html",
+        "viewport": 1365,
+        "lcpMs": 60,
+        "cls": 0.0224,
+        "totalEncodedKB": 797,
+        "incomplete": 0
+      },
+      {
+        "route": "guide.html",
+        "viewport": 1365,
+        "lcpMs": 56,
+        "cls": 0.0012,
+        "totalEncodedKB": 750,
+        "incomplete": 0
+      },
+      {
+        "route": "index.html",
+        "viewport": 1365,
+        "lcpMs": 72,
+        "cls": 0.0012,
+        "totalEncodedKB": 750,
+        "incomplete": 1
+      },
+      {
+        "route": "international.html",
+        "viewport": 1365,
+        "lcpMs": 60,
+        "cls": 0.0012,
+        "totalEncodedKB": 765,
+        "incomplete": 0
+      },
+      {
+        "route": "learner.html",
+        "viewport": 1365,
+        "lcpMs": 72,
+        "cls": 0.0012,
+        "totalEncodedKB": 822,
+        "incomplete": 0
+      },
+      {
+        "route": "method.html",
+        "viewport": 1365,
+        "lcpMs": 124,
+        "cls": 0.0114,
+        "totalEncodedKB": 933,
+        "incomplete": 0
+      },
+      {
+        "route": "npa.html",
+        "viewport": 1365,
+        "lcpMs": 188,
+        "cls": 0.0012,
+        "totalEncodedKB": 901,
+        "incomplete": 1
+      },
+      {
+        "route": "progress.html",
+        "viewport": 1365,
+        "lcpMs": 56,
+        "cls": 0.0422,
+        "totalEncodedKB": 766,
+        "incomplete": 0
+      },
+      {
+        "route": "reference.html",
+        "viewport": 1365,
+        "lcpMs": 64,
+        "cls": 0.0012,
+        "totalEncodedKB": 1369,
+        "incomplete": 0
+      },
+      {
+        "route": "scenarios.html",
+        "viewport": 1365,
+        "lcpMs": 144,
+        "cls": 0.0012,
+        "totalEncodedKB": 1641,
+        "incomplete": 1
+      },
+      {
+        "route": "search.html",
+        "viewport": 1365,
+        "lcpMs": 84,
+        "cls": 0.0012,
+        "totalEncodedKB": 767,
+        "incomplete": 0
+      },
+      {
+        "route": "special-conditions.html",
+        "viewport": 1365,
+        "lcpMs": 60,
+        "cls": 0.0012,
+        "totalEncodedKB": 771,
+        "incomplete": 0
+      },
+      {
+        "route": "teachers.html",
+        "viewport": 1365,
+        "lcpMs": 76,
+        "cls": 0.003,
+        "totalEncodedKB": 2049,
+        "incomplete": 0
+      },
+      {
+        "route": "tests.html",
+        "viewport": 1365,
+        "lcpMs": 72,
+        "cls": 0.0311,
+        "totalEncodedKB": 1184,
+        "incomplete": 0
+      },
+      {
+        "route": "tools.html",
+        "viewport": 1365,
+        "lcpMs": 72,
+        "cls": 0.0012,
+        "totalEncodedKB": 765,
+        "incomplete": 1
+      },
+      {
+        "route": "about.html",
+        "viewport": 390,
+        "lcpMs": 76,
+        "cls": 0.0155,
+        "totalEncodedKB": 750,
+        "incomplete": 0
+      },
+      {
+        "route": "alg.html",
+        "viewport": 390,
+        "lcpMs": 68,
+        "cls": 0,
+        "totalEncodedKB": 807,
+        "incomplete": 1
+      },
+      {
+        "route": "faq.html",
+        "viewport": 390,
+        "lcpMs": 76,
+        "cls": 0.003,
+        "totalEncodedKB": 766,
+        "incomplete": 0
+      },
+      {
+        "route": "feedback.html",
+        "viewport": 390,
+        "lcpMs": 52,
+        "cls": 0,
+        "totalEncodedKB": 758,
+        "incomplete": 0
+      },
+      {
+        "route": "glossary.html",
+        "viewport": 390,
+        "lcpMs": 36,
+        "cls": 0.0364,
+        "totalEncodedKB": 797,
+        "incomplete": 1
+      },
+      {
+        "route": "guide.html",
+        "viewport": 390,
+        "lcpMs": 64,
+        "cls": 0,
+        "totalEncodedKB": 750,
+        "incomplete": 0
+      },
+      {
+        "route": "index.html",
+        "viewport": 390,
+        "lcpMs": 44,
+        "cls": 0,
+        "totalEncodedKB": 750,
+        "incomplete": 1
+      },
+      {
+        "route": "international.html",
+        "viewport": 390,
+        "lcpMs": 36,
+        "cls": 0,
+        "totalEncodedKB": 765,
+        "incomplete": 0
+      },
+      {
+        "route": "learner.html",
+        "viewport": 390,
+        "lcpMs": 52,
+        "cls": 0,
+        "totalEncodedKB": 822,
+        "incomplete": 0
+      },
+      {
+        "route": "method.html",
+        "viewport": 390,
+        "lcpMs": 44,
+        "cls": 0.0341,
+        "totalEncodedKB": 933,
+        "incomplete": 0
+      },
+      {
+        "route": "npa.html",
+        "viewport": 390,
+        "lcpMs": 28,
+        "cls": 0,
+        "totalEncodedKB": 901,
+        "incomplete": 1
+      },
+      {
+        "route": "progress.html",
+        "viewport": 390,
+        "lcpMs": 48,
+        "cls": 0,
+        "totalEncodedKB": 766,
+        "incomplete": 0
+      },
+      {
+        "route": "reference.html",
+        "viewport": 390,
+        "lcpMs": 48,
+        "cls": 0,
+        "totalEncodedKB": 1369,
+        "incomplete": 1
+      },
+      {
+        "route": "scenarios.html",
+        "viewport": 390,
+        "lcpMs": 84,
+        "cls": 0,
+        "totalEncodedKB": 1628,
+        "incomplete": 1
+      },
+      {
+        "route": "search.html",
+        "viewport": 390,
+        "lcpMs": 32,
+        "cls": 0.0028,
+        "totalEncodedKB": 767,
+        "incomplete": 0
+      },
+      {
+        "route": "special-conditions.html",
+        "viewport": 390,
+        "lcpMs": 48,
+        "cls": 0,
+        "totalEncodedKB": 771,
+        "incomplete": 0
+      },
+      {
+        "route": "teachers.html",
+        "viewport": 390,
+        "lcpMs": 72,
+        "cls": 0,
+        "totalEncodedKB": 2049,
+        "incomplete": 0
+      },
+      {
+        "route": "tests.html",
+        "viewport": 390,
+        "lcpMs": 100,
+        "cls": 0.0084,
+        "totalEncodedKB": 1184,
+        "incomplete": 0
+      },
+      {
+        "route": "tools.html",
+        "viewport": 390,
+        "lcpMs": 56,
+        "cls": 0,
+        "totalEncodedKB": 765,
+        "incomplete": 1
+      }
+    ]
+  },
+  "cleanReplay": {
+    "utc": "2026-12-19T12:45:52.501Z",
+    "summary": {
+      "violations": {},
+      "critical": 0,
+      "serious": 0,
+      "moderate": 0,
+      "minor": 0,
+      "performanceBudgetViolations": 0
+    },
+    "samples": [
+      {
+        "route": "about.html",
+        "viewport": 1365,
+        "lcpMs": 128,
+        "cls": 0.018,
+        "totalEncodedKB": 750,
+        "incomplete": 0
+      },
+      {
+        "route": "alg.html",
+        "viewport": 1365,
+        "lcpMs": 104,
+        "cls": 0.0013,
+        "totalEncodedKB": 57,
+        "incomplete": 1
+      },
+      {
+        "route": "faq.html",
+        "viewport": 1365,
+        "lcpMs": 92,
+        "cls": 0.0031,
+        "totalEncodedKB": 766,
+        "incomplete": 0
+      },
+      {
+        "route": "feedback.html",
+        "viewport": 1365,
+        "lcpMs": 100,
+        "cls": 0.0017,
+        "totalEncodedKB": 758,
+        "incomplete": 0
+      },
+      {
+        "route": "glossary.html",
+        "viewport": 1365,
+        "lcpMs": 60,
+        "cls": 0.0224,
+        "totalEncodedKB": 797,
+        "incomplete": 0
+      },
+      {
+        "route": "guide.html",
+        "viewport": 1365,
+        "lcpMs": 84,
+        "cls": 0.0012,
+        "totalEncodedKB": 750,
+        "incomplete": 0
+      },
+      {
+        "route": "index.html",
+        "viewport": 1365,
+        "lcpMs": 84,
+        "cls": 0.0012,
+        "totalEncodedKB": 750,
+        "incomplete": 1
+      },
+      {
+        "route": "international.html",
+        "viewport": 1365,
+        "lcpMs": 72,
+        "cls": 0.0019,
+        "totalEncodedKB": 765,
+        "incomplete": 0
+      },
+      {
+        "route": "learner.html",
+        "viewport": 1365,
+        "lcpMs": 92,
+        "cls": 0.0014,
+        "totalEncodedKB": 822,
+        "incomplete": 0
+      },
+      {
+        "route": "method.html",
+        "viewport": 1365,
+        "lcpMs": 160,
+        "cls": 0.0114,
+        "totalEncodedKB": 933,
+        "incomplete": 0
+      },
+      {
+        "route": "npa.html",
+        "viewport": 1365,
+        "lcpMs": 132,
+        "cls": 0.0012,
+        "totalEncodedKB": 901,
+        "incomplete": 1
+      },
+      {
+        "route": "progress.html",
+        "viewport": 1365,
+        "lcpMs": 112,
+        "cls": 0.0172,
+        "totalEncodedKB": 766,
+        "incomplete": 0
+      },
+      {
+        "route": "reference.html",
+        "viewport": 1365,
+        "lcpMs": 80,
+        "cls": 0.0012,
+        "totalEncodedKB": 1369,
+        "incomplete": 0
+      },
+      {
+        "route": "scenarios.html",
+        "viewport": 1365,
+        "lcpMs": 160,
+        "cls": 0.0012,
+        "totalEncodedKB": 1641,
+        "incomplete": 1
+      },
+      {
+        "route": "search.html",
+        "viewport": 1365,
+        "lcpMs": 60,
+        "cls": 0.0017,
+        "totalEncodedKB": 767,
+        "incomplete": 0
+      },
+      {
+        "route": "special-conditions.html",
+        "viewport": 1365,
+        "lcpMs": 80,
+        "cls": 0.0015,
+        "totalEncodedKB": 771,
+        "incomplete": 0
+      },
+      {
+        "route": "teachers.html",
+        "viewport": 1365,
+        "lcpMs": 96,
+        "cls": 0.0038,
+        "totalEncodedKB": 2049,
+        "incomplete": 0
+      },
+      {
+        "route": "tests.html",
+        "viewport": 1365,
+        "lcpMs": 60,
+        "cls": 0.0314,
+        "totalEncodedKB": 1184,
+        "incomplete": 0
+      },
+      {
+        "route": "tools.html",
+        "viewport": 1365,
+        "lcpMs": 104,
+        "cls": 0.0041,
+        "totalEncodedKB": 765,
+        "incomplete": 1
+      },
+      {
+        "route": "about.html",
+        "viewport": 390,
+        "lcpMs": 68,
+        "cls": 0.0155,
+        "totalEncodedKB": 750,
+        "incomplete": 0
+      },
+      {
+        "route": "alg.html",
+        "viewport": 390,
+        "lcpMs": 36,
+        "cls": 0,
+        "totalEncodedKB": 807,
+        "incomplete": 1
+      },
+      {
+        "route": "faq.html",
+        "viewport": 390,
+        "lcpMs": 72,
+        "cls": 0.003,
+        "totalEncodedKB": 766,
+        "incomplete": 0
+      },
+      {
+        "route": "feedback.html",
+        "viewport": 390,
+        "lcpMs": 56,
+        "cls": 0.015,
+        "totalEncodedKB": 758,
+        "incomplete": 0
+      },
+      {
+        "route": "glossary.html",
+        "viewport": 390,
+        "lcpMs": 132,
+        "cls": 0.0364,
+        "totalEncodedKB": 797,
+        "incomplete": 1
+      },
+      {
+        "route": "guide.html",
+        "viewport": 390,
+        "lcpMs": 88,
+        "cls": 0.0069,
+        "totalEncodedKB": 750,
+        "incomplete": 0
+      },
+      {
+        "route": "index.html",
+        "viewport": 390,
+        "lcpMs": 96,
+        "cls": 0,
+        "totalEncodedKB": 750,
+        "incomplete": 1
+      },
+      {
+        "route": "international.html",
+        "viewport": 390,
+        "lcpMs": 72,
+        "cls": 0,
+        "totalEncodedKB": 765,
+        "incomplete": 0
+      },
+      {
+        "route": "learner.html",
+        "viewport": 390,
+        "lcpMs": 60,
+        "cls": 0.0188,
+        "totalEncodedKB": 822,
+        "incomplete": 0
+      },
+      {
+        "route": "method.html",
+        "viewport": 390,
+        "lcpMs": 64,
+        "cls": 0.0341,
+        "totalEncodedKB": 933,
+        "incomplete": 0
+      },
+      {
+        "route": "npa.html",
+        "viewport": 390,
+        "lcpMs": 52,
+        "cls": 0,
+        "totalEncodedKB": 901,
+        "incomplete": 1
+      },
+      {
+        "route": "progress.html",
+        "viewport": 390,
+        "lcpMs": 60,
+        "cls": 0.0158,
+        "totalEncodedKB": 766,
+        "incomplete": 0
+      },
+      {
+        "route": "reference.html",
+        "viewport": 390,
+        "lcpMs": 88,
+        "cls": 0,
+        "totalEncodedKB": 1369,
+        "incomplete": 1
+      },
+      {
+        "route": "scenarios.html",
+        "viewport": 390,
+        "lcpMs": 148,
+        "cls": 0,
+        "totalEncodedKB": 1628,
+        "incomplete": 1
+      },
+      {
+        "route": "search.html",
+        "viewport": 390,
+        "lcpMs": 92,
+        "cls": 0.0028,
+        "totalEncodedKB": 767,
+        "incomplete": 0
+      },
+      {
+        "route": "special-conditions.html",
+        "viewport": 390,
+        "lcpMs": 56,
+        "cls": 0.0006,
+        "totalEncodedKB": 771,
+        "incomplete": 0
+      },
+      {
+        "route": "teachers.html",
+        "viewport": 390,
+        "lcpMs": 96,
+        "cls": 0.0005,
+        "totalEncodedKB": 2049,
+        "incomplete": 0
+      },
+      {
+        "route": "tests.html",
+        "viewport": 390,
+        "lcpMs": 124,
+        "cls": 0.0084,
+        "totalEncodedKB": 1184,
+        "incomplete": 0
+      },
+      {
+        "route": "tools.html",
+        "viewport": 390,
+        "lcpMs": 96,
+        "cls": 0.017,
+        "totalEncodedKB": 765,
+        "incomplete": 1
+      }
+    ]
+  },
+  "inpMs": [
+    {
+      "route": "index",
+      "width": 390,
+      "inp": 32
+    },
+    {
+      "route": "npa",
+      "width": 390,
+      "inp": 40
+    },
+    {
+      "route": "reference",
+      "width": 390,
+      "inp": 32
+    },
+    {
+      "route": "search",
+      "width": 390,
+      "inp": 24
+    },
+    {
+      "route": "tests",
+      "width": 390,
+      "inp": 24
+    },
+    {
+      "route": "scenarios",
+      "width": 390,
+      "inp": 32
+    },
+    {
+      "route": "teachers",
+      "width": 390,
+      "inp": 24
+    },
+    {
+      "route": "learner",
+      "width": 390,
+      "inp": 24
+    },
+    {
+      "route": "index",
+      "width": 1366,
+      "inp": 32
+    },
+    {
+      "route": "npa",
+      "width": 1366,
+      "inp": 24
+    },
+    {
+      "route": "reference",
+      "width": 1366,
+      "inp": 32
+    },
+    {
+      "route": "search",
+      "width": 1366,
+      "inp": 40
+    },
+    {
+      "route": "tests",
+      "width": 1366,
+      "inp": 32
+    },
+    {
+      "route": "scenarios",
+      "width": 1366,
+      "inp": 40
+    },
+    {
+      "route": "teachers",
+      "width": 1366,
+      "inp": 32
+    },
+    {
+      "route": "learner",
+      "width": 1366,
+      "inp": 48
+    }
+  ],
+  "pagesMainMatches": 488,
+  "siteVersion": "2026.12.19.5",
+  "followUp": {
+    "siteVersion": "2026.12.19.6",
+    "pin": "87a037467c64cd41f12dfcaf10f3b2a128f676b67121c92124e014656edd542b",
+    "utc": "2026-12-19T12:57:18.105Z",
+    "summary": {
+      "violations": {},
+      "critical": 0,
+      "serious": 0,
+      "moderate": 0,
+      "minor": 0,
+      "performanceBudgetViolations": 0
+    },
+    "samples": [
+      {
+        "route": "about.html",
+        "viewport": 1365,
+        "lcpMs": 152,
+        "cls": 0.018,
+        "totalEncodedKB": 750,
+        "incomplete": 0
+      },
+      {
+        "route": "alg.html",
+        "viewport": 1365,
+        "lcpMs": 104,
+        "cls": 0,
+        "totalEncodedKB": 783,
+        "incomplete": 1
+      },
+      {
+        "route": "faq.html",
+        "viewport": 1365,
+        "lcpMs": 96,
+        "cls": 0.0031,
+        "totalEncodedKB": 766,
+        "incomplete": 0
+      },
+      {
+        "route": "feedback.html",
+        "viewport": 1365,
+        "lcpMs": 76,
+        "cls": 0,
+        "totalEncodedKB": 758,
+        "incomplete": 0
+      },
+      {
+        "route": "glossary.html",
+        "viewport": 1365,
+        "lcpMs": 60,
+        "cls": 0.0224,
+        "totalEncodedKB": 797,
+        "incomplete": 0
+      },
+      {
+        "route": "guide.html",
+        "viewport": 1365,
+        "lcpMs": 104,
+        "cls": 0,
+        "totalEncodedKB": 750,
+        "incomplete": 0
+      },
+      {
+        "route": "index.html",
+        "viewport": 1365,
+        "lcpMs": 104,
+        "cls": 0,
+        "totalEncodedKB": 750,
+        "incomplete": 1
+      },
+      {
+        "route": "international.html",
+        "viewport": 1365,
+        "lcpMs": 68,
+        "cls": 0.0012,
+        "totalEncodedKB": 765,
+        "incomplete": 0
+      },
+      {
+        "route": "learner.html",
+        "viewport": 1365,
+        "lcpMs": 156,
+        "cls": 0.0012,
+        "totalEncodedKB": 822,
+        "incomplete": 0
+      },
+      {
+        "route": "method.html",
+        "viewport": 1365,
+        "lcpMs": 160,
+        "cls": 0.0114,
+        "totalEncodedKB": 933,
+        "incomplete": 0
+      },
+      {
+        "route": "npa.html",
+        "viewport": 1365,
+        "lcpMs": 252,
+        "cls": 0.0012,
+        "totalEncodedKB": 901,
+        "incomplete": 1
+      },
+      {
+        "route": "progress.html",
+        "viewport": 1365,
+        "lcpMs": 60,
+        "cls": 0.0341,
+        "totalEncodedKB": 766,
+        "incomplete": 0
+      },
+      {
+        "route": "reference.html",
+        "viewport": 1365,
+        "lcpMs": 80,
+        "cls": 0.0012,
+        "totalEncodedKB": 1370,
+        "incomplete": 0
+      },
+      {
+        "route": "scenarios.html",
+        "viewport": 1365,
+        "lcpMs": 236,
+        "cls": 0.0012,
+        "totalEncodedKB": 1641,
+        "incomplete": 1
+      },
+      {
+        "route": "search.html",
+        "viewport": 1365,
+        "lcpMs": 80,
+        "cls": 0.0012,
+        "totalEncodedKB": 767,
+        "incomplete": 0
+      },
+      {
+        "route": "special-conditions.html",
+        "viewport": 1365,
+        "lcpMs": 52,
+        "cls": 0.0012,
+        "totalEncodedKB": 771,
+        "incomplete": 0
+      },
+      {
+        "route": "teachers.html",
+        "viewport": 1365,
+        "lcpMs": 148,
+        "cls": 0.003,
+        "totalEncodedKB": 2049,
+        "incomplete": 0
+      },
+      {
+        "route": "tests.html",
+        "viewport": 1365,
+        "lcpMs": 60,
+        "cls": 0.0311,
+        "totalEncodedKB": 1184,
+        "incomplete": 0
+      },
+      {
+        "route": "tools.html",
+        "viewport": 1365,
+        "lcpMs": 80,
+        "cls": 0.0012,
+        "totalEncodedKB": 765,
+        "incomplete": 1
+      },
+      {
+        "route": "about.html",
+        "viewport": 390,
+        "lcpMs": 80,
+        "cls": 0.0155,
+        "totalEncodedKB": 750,
+        "incomplete": 0
+      },
+      {
+        "route": "alg.html",
+        "viewport": 390,
+        "lcpMs": 68,
+        "cls": 0,
+        "totalEncodedKB": 807,
+        "incomplete": 1
+      },
+      {
+        "route": "faq.html",
+        "viewport": 390,
+        "lcpMs": 60,
+        "cls": 0.003,
+        "totalEncodedKB": 766,
+        "incomplete": 0
+      },
+      {
+        "route": "feedback.html",
+        "viewport": 390,
+        "lcpMs": 60,
+        "cls": 0,
+        "totalEncodedKB": 758,
+        "incomplete": 0
+      },
+      {
+        "route": "glossary.html",
+        "viewport": 390,
+        "lcpMs": 56,
+        "cls": 0.0364,
+        "totalEncodedKB": 797,
+        "incomplete": 1
+      },
+      {
+        "route": "guide.html",
+        "viewport": 390,
+        "lcpMs": 60,
+        "cls": 0,
+        "totalEncodedKB": 750,
+        "incomplete": 0
+      },
+      {
+        "route": "index.html",
+        "viewport": 390,
+        "lcpMs": 44,
+        "cls": 0,
+        "totalEncodedKB": 750,
+        "incomplete": 1
+      },
+      {
+        "route": "international.html",
+        "viewport": 390,
+        "lcpMs": 60,
+        "cls": 0,
+        "totalEncodedKB": 765,
+        "incomplete": 0
+      },
+      {
+        "route": "learner.html",
+        "viewport": 390,
+        "lcpMs": 80,
+        "cls": 0,
+        "totalEncodedKB": 822,
+        "incomplete": 0
+      },
+      {
+        "route": "method.html",
+        "viewport": 390,
+        "lcpMs": 84,
+        "cls": 0.0341,
+        "totalEncodedKB": 933,
+        "incomplete": 0
+      },
+      {
+        "route": "npa.html",
+        "viewport": 390,
+        "lcpMs": 56,
+        "cls": 0,
+        "totalEncodedKB": 901,
+        "incomplete": 1
+      },
+      {
+        "route": "progress.html",
+        "viewport": 390,
+        "lcpMs": 48,
+        "cls": 0,
+        "totalEncodedKB": 766,
+        "incomplete": 0
+      },
+      {
+        "route": "reference.html",
+        "viewport": 390,
+        "lcpMs": 48,
+        "cls": 0,
+        "totalEncodedKB": 1370,
+        "incomplete": 1
+      },
+      {
+        "route": "scenarios.html",
+        "viewport": 390,
+        "lcpMs": 120,
+        "cls": 0,
+        "totalEncodedKB": 1629,
+        "incomplete": 1
+      },
+      {
+        "route": "search.html",
+        "viewport": 390,
+        "lcpMs": 52,
+        "cls": 0,
+        "totalEncodedKB": 767,
+        "incomplete": 0
+      },
+      {
+        "route": "special-conditions.html",
+        "viewport": 390,
+        "lcpMs": 40,
+        "cls": 0,
+        "totalEncodedKB": 771,
+        "incomplete": 0
+      },
+      {
+        "route": "teachers.html",
+        "viewport": 390,
+        "lcpMs": 100,
+        "cls": 0,
+        "totalEncodedKB": 2049,
+        "incomplete": 0
+      },
+      {
+        "route": "tests.html",
+        "viewport": 390,
+        "lcpMs": 96,
+        "cls": 0.0084,
+        "totalEncodedKB": 1184,
+        "incomplete": 0
+      },
+      {
+        "route": "tools.html",
+        "viewport": 390,
+        "lcpMs": 80,
+        "cls": 0,
+        "totalEncodedKB": 765,
+        "incomplete": 1
+      }
+    ],
+    "inpMs": [
+      {
+        "route": "index",
+        "width": 390,
+        "inp": 32
+      },
+      {
+        "route": "npa",
+        "width": 390,
+        "inp": 48
+      },
+      {
+        "route": "reference",
+        "width": 390,
+        "inp": 32
+      },
+      {
+        "route": "search",
+        "width": 390,
+        "inp": 24
+      },
+      {
+        "route": "tests",
+        "width": 390,
+        "inp": 32
+      },
+      {
+        "route": "scenarios",
+        "width": 390,
+        "inp": 24
+      },
+      {
+        "route": "teachers",
+        "width": 390,
+        "inp": 24
+      },
+      {
+        "route": "learner",
+        "width": 390,
+        "inp": 16
+      },
+      {
+        "route": "index",
+        "width": 1366,
+        "inp": 80
+      },
+      {
+        "route": "npa",
+        "width": 1366,
+        "inp": 40
+      },
+      {
+        "route": "reference",
+        "width": 1366,
+        "inp": 80
+      },
+      {
+        "route": "search",
+        "width": 1366,
+        "inp": 32
+      },
+      {
+        "route": "tests",
+        "width": 1366,
+        "inp": 40
+      },
+      {
+        "route": "scenarios",
+        "width": 1366,
+        "inp": 48
+      },
+      {
+        "route": "teachers",
+        "width": 1366,
+        "inp": 48
+      },
+      {
+        "route": "learner",
+        "width": 1366,
+        "inp": 40
+      }
+    ]
+  }
+}

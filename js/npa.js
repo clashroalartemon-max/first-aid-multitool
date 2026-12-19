@@ -123,11 +123,19 @@
       html += '<div class="meta">' + highlight(doc.meta, q) + "</div></div>";
       html += '<div class="npa-body">';
 
-      if (doc.source) {
+      if (doc.source && /^https:\/\//.test(doc.source.url)) {
         html +=
           '<p class="search-meta" style="margin-top:0">Источник: <a href="' +
           PP.escapeHtml(doc.source.url) + '" target="_blank" rel="noopener">' +
           PP.escapeHtml(doc.source.label) + "</a></p>";
+        const edition = {ru:"Консолидированный текст",en:"Consolidated text",zh:"汇编文本"}[PP.getLang()];
+        for (const [field, section] of [["currentEditionUrl",""],["article14CurrentEditionUrl","14"],["article19CurrentEditionUrl","19"]]) {
+          const url = doc.source[field];
+          if (url && /^https:\/\//.test(url)) {
+            html += '<p><a target="_blank" rel="noopener noreferrer" href="' + PP.escapeHtml(url) + '">' +
+              edition + (section ? " · § " + section : "") + "</a></p>";
+          }
+        }
       }
 
       if (doc.keyPoints && doc.keyPoints.length) {
@@ -185,7 +193,7 @@
     var hash = location.hash.slice(1);
     if (!hash) return;
     var id = "art-" + hash.replace("/", "-").replace(".", "-");
-    var el = document.getElementById(id);
+    var el = document.getElementById(id) || document.getElementById("doc-" + hash);
     if (el) el.scrollIntoView({ block: "start" });
   }
 
@@ -196,13 +204,13 @@
     links.forEach(function (a) {
       byId["art-" + a.getAttribute("data-target").replace("/", "-").replace(".", "-")] = a;
     });
-    var arts = Array.prototype.slice.call(contentEl.querySelectorAll("[id^='art-']"));
+
     function update() {
       var current = null;
-      arts.forEach(function (art) {
+      contentEl.querySelectorAll("[id^='art-']").forEach(function (art) {
         if (art.getBoundingClientRect().top <= 120) current = art.id;
       });
-      if (!current) current = arts.length ? arts[0].id : null;
+      if (!current) current = contentEl.querySelector("[id^='art-']")?.id;
       links.forEach(function (a) {
         a.classList.toggle("active", byId[current] === a);
       });

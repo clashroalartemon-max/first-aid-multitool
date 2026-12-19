@@ -1,0 +1,162 @@
+{
+  "id": "legal-audit-2026-12-18",
+  "date": "2026-12-18",
+  "branch": "content/knowledge-base-expansion-2026-12",
+  "status": "partial-review-not-legal-approval",
+  "records": [
+    {
+      "sourceId": "RU-FZ-323",
+      "editionDate": "2026-08-04",
+      "checked": [
+        "article 31 parts 1-5, including part 3.1"
+      ],
+      "notChecked": [
+        "all other provisions of the full statute"
+      ],
+      "result": "article 31 matches consolidated edition used for comparison; preserve the distinction between civilian first aid and defense-law conditions"
+    },
+    {
+      "sourceId": "RU-FZ-3-POLICE",
+      "editionDate": "2026-08-04",
+      "checked": [
+        "article 12 part 1 clause 3",
+        "article 27 part 2 clause 1",
+        "article 14 part 12",
+        "article 19 part 4"
+      ],
+      "notChecked": [
+        "all other provisions of the full statute",
+        "official original-publication card on publication.pravo.gov.ru"
+      ],
+      "result": "four first-aid-related provisions compared with the consolidated edition dated 2026-08-04: article 12(1)(3), article 27(2)(1), article 14(12), and article 19(4). The local extracts for articles 14 and 19 match the compared text. This is not a full-statute review or legal approval."
+    },
+    {
+      "sourceId": "RU-MZ-220N",
+      "editionDate": "2024-05-03",
+      "checked": [
+        "official publication number 0001202405310015",
+        "registration 78363",
+        "entry into force 2024-09-01",
+        "general provisions and annex structure"
+      ],
+      "notChecked": [
+        "complete legal review of every clause against all later acts"
+      ],
+      "result": "Official publication identifier corrected to 0001202405310015. The order took effect on 2024-09-01 and repealed orders 477n and 586n. No later amendment identified in the checked current references; retain a date-stamped recheck."
+    },
+    {
+      "sourceId": "RU-PP-2464",
+      "editionDate": "2026-06-30",
+      "checked": [
+        "consolidated edition 2026-06-30",
+        "amendment Government Resolution 805 effective 2026-08-31",
+        "section IV paragraphs 32-37",
+        "training minimum 8 hours and 50 percent practice",
+        "training no less often than once every 3 years",
+        "new hire/transfer deadline no later than 60 calendar days"
+      ],
+      "notChecked": [
+        "all remaining chapters and paragraphs",
+        "full transition and application analysis for each employer category"
+      ],
+      "result": "Targeted review completed for occupational-safety first-aid training provisions. Government Resolution 805 extends the period to 2032 and updates relevant provisions and Appendix 2 themes. This is not a universal rule for all first-aid training."
+    },
+    {
+      "sourceId": "RU-MZ-261N-EDU-KITS",
+      "editionDate": "2024-05-24",
+      "checked": [
+        "registration 78364",
+        "official publication 0001202405310016",
+        "entry into force 2024-09-01",
+        "validity through 2030-09-01",
+        "education-organization scope"
+      ],
+      "notChecked": [
+        "full item-by-item annex inventory and later amendment search",
+        "whether a specific institution falls within the statutory definition"
+      ],
+      "result": "Publication, registration, scope and validity checked. Applies to educational organizations only; not a universal workplace first-aid kit rule."
+    },
+    {
+      "sourceId": "RU-FZ-226-NG",
+      "editionDate": "2026-08-04",
+      "checked": [
+        "article 18 part 2",
+        "article 18 part 6"
+      ],
+      "notChecked": [
+        "all other provisions of the full statute",
+        "official original-publication card and complete amendment history"
+      ],
+      "result": "article 18 parts 2 and 6 compared with the consolidated edition dated 2026-08-04. The provisions concern National Guard personnel only; do not extend them to other agencies or civilians without a separate legal basis."
+    },
+    {
+      "sourceId": "RU-FZ-68-EMERGENCY",
+      "editionDate": "2024-08-08",
+      "checked": [
+        "article 19, paragraph on studying first-aid techniques for persons affected by emergencies"
+      ],
+      "notChecked": [
+        "direct publication.pravo.gov.ru document card not located",
+        "full consolidated text and subsequent amendment history after 2024-08-08"
+      ],
+      "result": "Article 19 compared with the consolidated edition dated 2024-08-08. Initial publication bibliographic details identified as Rossiyskaya Gazeta, 24.12.1994 No. 250 and Sobranie zakonodatelstva RF, 26.12.1994 No. 35, Art. 3648. The direct official portal card and subsequent amendment history remain to be confirmed. The provision establishes a citizen learning obligation in the emergency-preparedness context, not a clinical algorithm."
+    },
+    {
+      "sourceId": "RU-MZ-262N-WORK-KITS",
+      "editionDate": "2024-05-24",
+      "checked": [
+        "registration 78396",
+        "official publication 0001202405310074",
+        "entry into force 2024-09-01",
+        "validity through 2030-09-01",
+        "transitional rule for older kits through 2027-09-01"
+      ],
+      "notChecked": [
+        "full item-by-item annex inventory and later amendment search",
+        "workplace-specific implementation and employer duties"
+      ],
+      "result": "Publication, registration, scope and validity checked. The order governs first-aid kits for workers; it must not be conflated with education-specific order 261n."
+    },
+    {
+      "sourceId": "RU-MZ-246N-RESCUE-KITS",
+      "editionDate": "2024-05-20",
+      "checked": [
+        "registration 78371",
+        "official publication 0001202405310023",
+        "entry into force 2024-09-01",
+        "validity through 2030-09-01",
+        "rescue-worker scope"
+      ],
+      "notChecked": [
+        "full item-by-item annex inventory and later amendment search",
+        "application to a specific rescue formation"
+      ],
+      "result": "Publication, registration, scope and validity checked. Applies to rescuers performing emergency rescue operations; do not extend to police or general workplaces without another legal basis."
+    }
+  ],
+  "clinicalLegalConflict": {
+    "id": "MED-CLIN-001",
+    "priority": "P0",
+    "related": "Order 220n appendix 2 subclause 6.2 and method m10",
+    "decision": "keep the normative quotation separate from clinical advice; do not present induced vomiting as a universal public instruction; keep the method and assessment items gated pending joint toxicologist and legal review",
+    "files": [
+      "data/medical-review.json",
+      "data/npa-220n.json",
+      "data/method/m10-otravleniya.json",
+      "en/data/method/m10-otravleniya.json",
+      "zh/data/method/m10-otravleniya.json"
+    ]
+  },
+  "legalInterpretationRisks": [
+    {
+      "id": "LEG-REFUSAL-001",
+      "priority": "P1",
+      "source": "Приказ Минздрава России № 220н, пункт 5; статья 983 ГК РФ",
+      "issue": "Локальная методическая заметка ранее представляла статью 983 ГК РФ как универсальное исключение, позволяющее оказывать первую помощь против выраженной воли пострадавшего.",
+      "risk": "Это правовая интерпретация, а не буквальное содержание приказа № 220н. Без отдельного заключения нельзя обучать универсальному правилу о преодолении ясно выраженного отказа.",
+      "action": "Нормативную цитату отделить от интерпретации; удалить категоричное разрешение на принуждение; получить заключение юриста о соотношении норм и ведомственных процедур.",
+      "status": "mitigated-in-text-pending-legal-opinion"
+    }
+  ]
+}

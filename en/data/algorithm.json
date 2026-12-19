@@ -104,39 +104,44 @@
       "id": "6.1",
       "num": "6.1",
       "parent": "6",
-      "short": "Chest wound — occlusive dressing",
+      "short": "Open chest wound — vented/valved dressing",
       "full": "6.1. For a chest wound, applying an occlusive (sealing) dressing;",
       "how": [
-        "Sign of an open pneumothorax: on inhalation, air is sucked in through the wound; on exhalation, blood in the wound bubbles.",
-        "Initial sealing — with the palm, immediately, before preparing dressing material.",
-        "Place an airtight material over the wound (the wrapper of a dressing package, plastic film, oilcloth) and secure it with adhesive tape, leaving one corner untaped — a pressure-release valve.",
-        "Apply a pressure bandage over it. Position the person semi-recumbent, tilted toward the injured side."
+        "Call 112/103 immediately. An open chest wound is life-threatening.",
+        "If a purpose-made vented chest seal is available, use it according to the manufacturer's instructions.",
+        "If trained, use a three-sided sealing dressing with one free edge/corner acting as a valve: secure the material on three sides and leave one edge free for air to escape. This method is described in the 2025 Russian Ministry of Health first-aid handbook (pp. 81–82). Do not seal all edges.",
+        "Do not apply an improvised airtight dressing secured on all sides. If suitable equipment or training is unavailable, Leave the wound exposed or cover it with a clean, dry non-occlusive dressing. Do not pack the wound or apply a pressure dressing over it.",
+        "Help the person remain in a position comfortable for breathing and monitor responsiveness and breathing. If breathing worsens, loosen/remove the dressing and follow the dispatcher.",
+        "Legal note: clause 6.1 of Appendix 2 to Russian Order No. 220n requires a sealing dressing; the 2025 Russian Ministry of Health handbook clarifies the valve technique. Fully sealing the wound without a valve is not recommended; AHA/Red Cross 2024 allows an exposed wound, a non-occlusive dressing, or a specialised vented chest seal."
       ]
     },
     {
       "id": "6.2",
       "num": "6.2",
       "parent": "6",
-      "short": "Poisoning through the mouth — gastric lavage",
+      "short": "Oral poisoning — urgent advice, do not induce vomiting",
       "full": "6.2. For poisoning through the mouth, performing gastric lavage by drinking water and inducing vomiting;",
       "how": [
-        "Indicated when toxic substances have entered the stomach through the mouth.",
-        "Have the affected person drink 1–1.5 liters of warm water and induce vomiting by irritating the back of the throat.",
-        "Do not perform lavage in case of poisoning with acids and alkalis (esophageal burn), gasoline and petroleum products, in case of loss of consciousness, seizures, or in pregnant women.",
-        "Keep the remaining substance or its packaging to hand over to the emergency medical team."
+        "Call emergency services immediately for symptoms, an unknown substance, a child, or a potentially dangerous dose. Contact a poison centre at the same time if available.",
+        "Do not induce vomiting or attempt home gastric lavage. Do not give fixed amounts of water, milk, food, medicines, activated charcoal or neutralising agents unless a poison specialist or emergency dispatcher specifically instructs you.",
+        "If the person is fully alert and can spit safely, remove visible residue from the mouth, rinse with water and spit it out. Do not give anything to swallow unless instructed by a specialist.",
+        "If consciousness is impaired, seizures occur, or breathing is difficult, give nothing by mouth; monitor breathing. If the person is not breathing normally, start CPR and follow the dispatcher’s instructions.",
+        "Keep the packaging/label or photograph the container; report the substance, estimated amount and time of exposure.",
+        "Russian legal-text note: clause 6.2 of Appendix 2 to Order No. 220n literally describes water-induced gastric lavage and vomiting. This conflicts with modern toxicology first-aid guidance. Do not perform these actions yourself; the conflict is recorded in the review register."
       ]
     },
     {
       "id": "6.3",
       "num": "6.3",
       "parent": "6",
-      "short": "Injuries, high temperature, chemicals, bites — cooling",
+      "short": "Burns — cooling; bites require separate care",
       "full": "6.3. For injuries, radiation exposure, high temperatures, chemical substances, bites or stings by venomous animals — cooling;",
       "how": [
-        "Cool with water (comfortable, not icy) or a cold object through a cloth, for at least 20 minutes.",
-        "For a burn, stop the action of the damaging factor, remove smoldering clothing, do not burst blisters.",
-        "For a chemical burn, rinse copiously with running water for at least 20 minutes.",
-        "For a snake bite, immobilize the limb, cool the bite site, and provide plenty of fluids."
+        "Cool a thermal burn with cool running water for at least 20 minutes; do not use ice. Do not apply this cooling advice to snakebites, ordinary injuries or hypothermic body parts.",
+        "If possible, immobilise the bitten limb in a comfortable position. Remove rings, watches and tight items before swelling develops. Do not apply a tourniquet or tight pressure.",
+        "For chemical exposure to skin or eyes, immediately remove contaminated clothing if safe and rinse the affected area with plenty of running water; follow emergency-dispatcher/poison-centre advice. Do not attempt to neutralise the chemical.",
+        "Do not let the person walk. Do not delay transport to find or capture the snake; if safe, remember its appearance or take a photo from a distance.",
+        "Snakebite guidance depends on species and region. Follow emergency-dispatcher and regional poison-centre/antivenom-service advice; do not automatically transfer protocols from other continents."
       ]
     },
     {

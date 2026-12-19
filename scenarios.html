@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; script-src-attr 'none'">
 <meta name="referrer" content="no-referrer">
-<script src="js/site-trust.js?v=kX33R3SMKZcbkR" integrity="sha384-+VZZW1iIuf6KHnLNOj2S7Y6mqWo75kMfwKEaboqCntNPcHRA0PezmF/3E79yF0U5"></script>
+<script src="js/site-trust.js?v=5m2584ICBiutCT" integrity="sha384-/N2yP9SyhI/Ye8Kr10a9a9+BI3QnavGobUkXVdQ/16c+X9rdxt3A2U89zQ4BGokx"></script>
 <link rel="stylesheet" href="css/site-trust.css?v=Kgyxw3FRtQ4XOp" integrity="sha384-+ji4QnSsU9eZlcCBHLzfbdxOokwNEHpTE/nyYnVnRqIY0zzPE0Z6raUPgZQEYCjF">
 <title>Ситуации — Первая помощь</title>
 <meta name="description" content="Учебные интерактивные ситуации по первой помощи с ветвлением решений и разбором по пунктам нормативных актов.">
@@ -37,7 +37,7 @@
 <meta name="twitter:title" content="Ситуации — Первая помощь">
 <meta name="twitter:description" content="Учебные интерактивные ситуации по первой помощи с ветвлением решений и разбором по пунктам нормативных актов.">
 <link rel="preload" href="css/fonts/serif-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/atlas.css?v=1.0" integrity="sha384-Vh/fut6Zil/+faJwJ3VJOyCpyTfb1BeUfxqQVG5zQmXMSQvqIIcW6NTLN8PZZUbO">
+<link rel="stylesheet" href="css/atlas.css?v=1.0" integrity="sha384-J4xDA0+cI+edNiRffSTKnAoaBiLs3XK+G+wZL8aTbYGvb0/aEUWUvJoIwG6BTm7w">
 <link rel="stylesheet" href="css/scenario-lab.css?v=1" integrity="sha384-CQL7dSrZrDJbXgp8vrb3Iu6HBHMlizDwYVE9Mughyr8FocQR6UwNPKNuQbcEUMWI">
 </head>
 <body data-page="scenarios">
@@ -56,7 +56,7 @@
       <details class="atlas-group"><summary><span data-atlas-en="Reading" data-atlas-zh="资料">Материалы</span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
           <div><a href="npa.html"><span data-atlas-en="Legal acts" data-atlas-zh="规范性法律文件">Нормативные акты</span></a>
           <a href="alg.html"><span data-atlas-en="First aid algorithm" data-atlas-zh="急救流程">Алгоритм первой помощи</span></a>
-          <a href="method.html"><span data-atlas-en="Manual" data-atlas-zh="教学材料">Методичка</span></a>
+          <a href="method.html"><span data-atlas-en="Manual" data-atlas-zh="教学材料">Методичка</span></a><a href="special-conditions.html"><span data-atlas-en="Special conditions" data-atlas-zh="特殊环境">Особые условия</span></a><a href="international.html"><span data-atlas-en="International sources" data-atlas-zh="国际资料来源">Международные источники</span></a>
           <a href="glossary.html"><span data-atlas-en="Glossary" data-atlas-zh="术语表">Глоссарий</span></a></div></details>
       <details class="atlas-group"><summary class="atlas-here"><span data-atlas-en="Practice" data-atlas-zh="练习">Практикум</span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
           <div><a href="tests.html"><span data-atlas-en="Test yourself" data-atlas-zh="自我检测">Проверь себя</span></a>
@@ -112,7 +112,7 @@
           <div class="cap" id="scn-caption" aria-live="polite"></div>
           <div class="cap-note" id="scn-note" hidden></div>
           <div class="choices" id="scn-choices"></div>
-          <p class="hint-line">Выбор оценивается по требованиям Порядка № 220н. По умолчанию ход прохождения не сохраняется; сохранение баллов включается в разделе «Мой прогресс».</p>
+          <p class="hint-line" data-atlas-en="Feedback follows the training scenario. Order 220n does not prescribe every detail. Do not use disputed decisions for grading while review is pending. Saving scores is optional in My progress." data-atlas-zh="反馈依据教学情景。第220н号令并未规定所有操作细节。审核完成前，请勿将有争议的选项用于评分。可在“我的进度”中选择保存分数。">Ответы разбираются по учебному сценарию. Не все детали описаны в Порядке № 220н. До завершения экспертизы не используйте спорные решения для выставления оценок. Сохранение баллов включается в разделе «Мой прогресс».</p>
         </div>
       </div>
       <div id="scn-debrief"></div>
@@ -161,17 +161,17 @@
 </footer>
 
 <button class="to-top" id="to-top" type="button" aria-label="Наверх">↑</button>
-<script src="js/settings.js?v=Ct7UaudqOcXyIF" integrity="sha384-ZwB2e7HnTxbPzyU8a8d/fnJEXCdkPMvhobBWEWdA0tvHLKj21XEwyLkNs13E+f4C"></script>
+<script src="js/settings.js?v=eSqn8mQ0PLdTeD" integrity="sha384-6+odII+qEwkLHBqzkfki/Op1BvZ/xtNEJ+7zeL8qzqVDHYcdNFEgrRWY4h7svDCM"></script>
 <script src="js/effects.js?v=9.23" integrity="sha384-Vd+07/RvF5GJeqD5WMaMb+1YtgZQhZHpE8W9U2KQKivQTbu+nkLEVGMOmVNEOEtT"></script>
-<script src="js/common.js?v=9WQtspnqb2QSjq" integrity="sha384-2zm5oIxowBv6cpjem9eBleCdDJR8ko9TQEtmiWjJoU8kb49ziqDqT/1HtJg5OjL3"></script>
+<script src="js/common.js?v=Do3SKfI3tsIEyj" integrity="sha384-1WZMoXGpkk0B+QSipXmItLSveJ12DOXiKMBBUgGW6+hKWVYZ5ozVI/OHBCaD2Nzu"></script>
 <script src="js/ui.js?v=10.10" integrity="sha384-f3htHcqQWHrLqFlhFJT1n9ZIOAlH8Xia9XcEpvhKf97YWZB/coNmG4rTSSciI6kp"></script>
 <script src="js/classroom-core.js?v=1.8" integrity="sha384-96YZJqfmieXwXotzAlhKq9Sh2jPWSYZVkVfrgYLwR0XOOqrybZEYlc7eaadkEHdq"></script>
 <script src="js/scenario-routes.js?v=1" integrity="sha384-vvwHYMVKgd1accHd9GFn4c1NyKFKtVGVCBOo1/TbPke4iQb3BcHg/vJq/7MMjf66"></script>
 <script src="js/scenario-keys.js?v=pZv1k7H2SiLX44" integrity="sha384-LkSI2yOaT+IgGrgt5et2zFTfzjLZVh2KfAfRuFwsWuvXAX4cLeRW8xGvQh4W49vj"></script>
 <script src="js/scenario-lab.js?v=WpH92D7eAoRaGI" integrity="sha384-Bso/MiDYAR9KMnFdEY+xbSr98HwOvYXQSiXpfpSWasrGRvTLzyGL/a8yKkMW5v/1"></script>
-<script src="js/scenarios.js?v=10.14" integrity="sha384-9N48eg/tFO525+yfExt6+XoCrLz6GIYTGBl3evwVAg1ZAlvMdlQWw9RT6PC5+0F5"></script>
+<script src="js/scenarios.js?v=10.15" integrity="sha384-WnTtEjni969g8wGCdaJ70l+7a4DmDecBPPKH2LI48K6mw0Wf8/FtBvqKnuIiDIMM"></script>
 <script src="js/extras.js?v=10.10" integrity="sha384-DAF54O6N6FNn2MFBKOGvxYA7Nczn65ffWUiMNjrwYNb21hhoiLbAIzba75y89Y0x"></script>
 <script src="js/progress.js?v=9.91" integrity="sha384-0E5wgc2DHVu6frpqcrX5NB3FSMp+jVNeIEoMQrMcgV3DLe6fHzFBqJsOr26Z/C6P"></script>
-<script src="js/pwa.js?v=9.23" integrity="sha384-/2wf5lNLDzQ0qJFSX9hRzeAsQWpxxtaYklH+SKF5QyJxML53dTVcBmKwyHsZtCks"></script>
+<script src="js/pwa.js?v=9.23" integrity="sha384-ZR8QG7WSuRmhJT6FzQLEv7YTokmZKGskcHIJ4Xw1/LP1QOpXbOZWMpSce36RqDpm"></script>
 </body>
 </html>

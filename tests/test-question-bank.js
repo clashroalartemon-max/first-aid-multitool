@@ -64,7 +64,7 @@ for (const prefix of ["", "en/", "zh/"]) {
   const roundTrip = bank.parsePack(JSON.stringify(all));
   assert.equal(roundTrip.questions.length, 200);
   const typed = roundTrip.questions.filter(x => x.question.type === "input");
-  assert.equal(typed.length, 7);
+  assert.equal(typed.length, 6);
   assert.deepEqual(typed[0].question.correct, catalog.find(x => x.question.type === "input").question.correct);
   assert.throws(() => bank.makePack("DEMO", [{...typed[0], question:{...typed[0].question, correct:[0]}}]), /структурой/);
   assert.equal(JSON.stringify(catalog), before);

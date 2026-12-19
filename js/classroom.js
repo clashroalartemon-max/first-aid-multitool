@@ -289,7 +289,18 @@
   if (demoLoad) demoLoad.addEventListener("click", loadDemoJournal);
   if (demoClear) demoClear.addEventListener("click", clearDemoJournal);
   root.querySelector("#pc-export-csv").addEventListener("click", function () { if (!enabled) return; download("zhurnal-praktiki.csv", "text/csv;charset=utf-8", core.exportCSV(state)); say("CSV-выгрузка подготовлена. Проверьте файл перед передачей."); });
-  root.querySelector("#pc-export-json").addEventListener("click", function () { if (!enabled) return; download("zhurnal-praktiki-backup.json", "application/json;charset=utf-8", JSON.stringify(state, null, 2)); say("Резервная копия JSON подготовлена."); });
+  root.querySelector("#pc-export-json").addEventListener("click", function () {
+    if (!enabled) return;
+    // The file picker enforces bytes, not JS characters. Preserve all records
+    // even when a large archive needs to be restored in smaller parts.
+    const raw = JSON.stringify(state);
+    download("zhurnal-praktiki-backup.json", "application/json;charset=utf-8", raw);
+    if (new Blob([raw]).size > 1000000) {
+      say("Архив превышает лимит импорта 1 МБ. Сохраните исходный журнал. Этот файл нельзя восстановить целиком.", true);
+      return;
+    }
+    say("Резервная копия JSON подготовлена.");
+  });
   root.querySelector("#pc-import-json").addEventListener("click", function () { fileInput.click(); });
   fileInput.addEventListener("change", function () {
     var file = fileInput.files && fileInput.files[0]; if (!enabled || !file) return;
@@ -318,6 +329,7 @@
       if (file.size > 150000) { say("Файл результата превышает 150 КБ.", true); scenarioFileInput.value = ""; return; }
       var reader = new FileReader();
       reader.onload = function () {
+        if (!enabled) { scenarioFileInput.value = ""; return; }
         try {
           var raw = String(reader.result || ""), parsed, results, code, assignmentTitle = "";
           var probe;

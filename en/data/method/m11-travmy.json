@@ -2,7 +2,14 @@
   "id": "m11",
   "title": "Head, chest, abdominal and limb injuries",
   "lead": "Occlusive dressing, foreign body in a wound, immobilisation.",
-  "tags": ["injury", "bandage", "occlusive", "immobilisation", "fracture", "foreign body"],
+  "tags": [
+    "injury",
+    "bandage",
+    "occlusive",
+    "immobilisation",
+    "fracture",
+    "foreign body"
+  ],
   "sections": [
     {
       "heading": "Order of the detailed examination",
@@ -19,14 +26,15 @@
       ]
     },
     {
-      "heading": "Chest wound",
+      "heading": "Open chest wound",
       "paras": [
-        "If air is sucked into the wound on inhalation and blood bubbles in the wound on exhalation, this is a sign that the chest is no longer sealed. Primary sealing with the palm is required, then an occlusive (sealing) dressing (subpoint 6.1)."
+        "An open chest wound is an emergency. Call 112/103 immediately. If a purpose-made vented chest seal is available, use it according to the manufacturer's instructions. If trained, a three-sided dressing with one free edge/corner acting as a valve may be used; this method is described in the 2025 Russian Ministry of Health first-aid handbook (pp. 81–82). Do not seal all edges: trapped air can cause a tension pneumothorax. If suitable equipment or training is unavailable, leave the wound open or cover it with a clean, dry non-occlusive dressing. Help the person remain in the position most comfortable for breathing and monitor breathing; loosen or remove a dressing if symptoms worsen and follow the dispatcher."
       ],
       "list": [
-        "An airtight material is placed on the wound (the wrapper of a dressing pack, plastic, oilcloth).",
-        "Secure with adhesive plaster, leaving one corner unfixed — a pressure release valve.",
-        "On top — a pressure bandage; seat the casualty half-sitting leaning towards the injured side."
+        "Do not apply a fully airtight improvised dressing secured on all sides or a pressure dressing over the wound.",
+        "Do not pack a chest wound.",
+        "If trained, use a purpose-made vented dressing or a three-sided dressing with a free valve edge/corner; do not close the valve. Otherwise leave the wound open or use a clean, dry non-occlusive dressing.",
+        "Legal note: clause 6.1 of Appendix 2 to Russian Order No. 220n requires a sealing dressing. The official 2025 Russian Ministry of Health handbook (pp. 81–82) describes a three-sided method with a free valve edge/corner. AHA/Red Cross 2024 separately recommends leaving the wound open, using a clean dry non-occlusive dressing, or a specialised vented chest seal; it does not separately endorse an improvised three-sided dressing. Fully sealing the wound without a valve is not recommended."
       ]
     },
     {
@@ -54,7 +62,25 @@
     }
   ],
   "sources": [
-    { "label": "subpoints 6.1, 6.5, 6.6 of point 6 of the List of Measures", "href": "alg.html#node-6.6" },
-    { "label": "point 5 of the List of Measures", "href": "alg.html#node-5" }
+    {
+      "label": "subpoints 6.1, 6.5, 6.6 of point 6 of the List of Measures",
+      "href": "alg.html#node-6.6"
+    },
+    {
+      "label": "point 5 of the List of Measures",
+      "href": "alg.html#node-5"
+    },
+    {
+      "label": "Russian Ministry of Health First Aid Handbook (2025), pp. 81–82",
+      "href": "https://static-0.minzdrav.gov.ru/system/attachments/attaches/000/080/130/original/%D0%A3%D1%87%D0%B5%D0%B1%D0%BD%D0%BE%D0%B5_%D0%BF%D0%BE%D1%81%D0%BE%D0%B1%D0%B8%D0%B5_%D0%B4%D0%BB%D1%8F_%D1%83%D1%87%D0%B0%D1%89%D0%B8%D1%85%D1%81%D1%8F.pdf?1766135281="
+    },
+    {
+      "label": "AHA/Red Cross First Aid Guidelines 2024 — Open Chest Wounds",
+      "href": "https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines"
+    },
+    {
+      "label": "Russian Ministry of Health Order No. 220n, Appendix 2, clause 6.1",
+      "href": "npa.html#prikaz-220n/prilozhenie-2"
+    }
   ]
 }
