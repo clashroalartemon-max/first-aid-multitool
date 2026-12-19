@@ -291,6 +291,12 @@ def main():
             "s083": ("начать активное охлаждение", ("оставить на солнце",)),
             "s095": ("если нет травмы, боли или затруднения дыхания", ()),
             "s097": ("немедленно вызвать 112/103", ("уложить с приподнятой головой",)),
+            "s085": ("Остаться в безопасном месте", ("Быстро войти",)),
+            "k05:e1": ("Остаться в безопасном месте", ("Войти и вынести",)),
+            "k04:e2": ("до пяти толчков", ("Продолжать удары по спине, пока",)),
+            "k01:e3": ("Одновременно организовать", ("Сначала остановить кровотечение",)),
+            "s075": ("не менее 20 минут", ("Приложить лёд",)),
+            "s077": ("не менее 20 минут", ("Нейтрализовать кислоту",)),
         },
         "en/scenarios/bank.json": {
             "s034": ("pressure dressing", ("raise the leg", "elevate the legs")),
@@ -313,6 +319,12 @@ def main():
             "s083": ("start active cooling", ("leave the person in the sun",)),
             "s095": ("if there is no injury, pain or breathing difficulty", ()),
             "s097": ("call emergency services immediately", ("put your head to bed",)),
+            "s085": ("Stay in a safe area", ("Quickly enter",)),
+            "k05:e1": ("Stay in a safe area", ("Enter and carry out",)),
+            "k04:e2": ("up to five abdominal thrusts", ("Continue hitting the back until",)),
+            "k01:e3": ("at the same time", ("Stop the driver's bleeding first",)),
+            "s075": ("at least 20 minutes", ("Apply ice",)),
+            "s077": ("at least 20 minutes", ("Neutralize the acid",)),
         },
         "zh/scenarios/bank.json": {
             "s034": ("加压包扎", ("抬高肢体", "抬高双腿")),
@@ -335,6 +347,12 @@ def main():
             "s083": ("立即主动降温", ("让伤者留在阳光下",)),
             "s095": ("如无外伤、疼痛或呼吸困难", ()),
             "s097": ("立即呼叫急救", ("上床睡觉",)),
+            "s085": ("留在安全区域", ("快速进入",)),
+            "k05:e1": ("留在安全区域", ("进入并救出",)),
+            "k04:e2": ("最多五次腹部冲击", ("继续敲打背部，直到",)),
+            "k01:e3": ("同时", ("先给司机止血",)),
+            "s075": ("至少20分钟", ("将袋装冰块直接敷在",)),
+            "s077": ("至少20分钟", ("中和酸",)),
         },
     }
     for relative, checks in scenario_safety.items():
