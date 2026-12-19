@@ -10,6 +10,7 @@ const zh = JSON.parse(fs.readFileSync(root + "/js/i18n-zh.json", "utf8"));
 const legacyContext = { window: {} };
 vm.runInNewContext(fs.readFileSync(root + "/js/i18n-zh.js", "utf8"), legacyContext);
 const legacyZh = legacyContext.window.PP_I18N_ZH;
+require("./test-knowledge-localization.js");
 const required = [
   "Рабочее пространство",
   "Панель преподавателя",

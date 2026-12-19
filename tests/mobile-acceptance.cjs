@@ -4,8 +4,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const base = process.env.QUALITY_BASE_URL || "http://127.0.0.1:4173";
 const output = process.env.QUALITY_ARTIFACT_DIR || "artifacts/quality";
-const pages = ["index", "scenarios", "tests", "progress", "reference", "teachers", "learner"];
-const sizes = [[320, 640], [360, 800], [393, 852], [768, 1024], [800, 360]];
+const pages = fs.readdirSync(".").filter(f => f.endsWith(".html")).sort().map(f => f.slice(0, -5));
+const sizes = [[320, 640], [360, 800], [390, 844], [393, 852], [430, 932], [768, 1024], [1024, 768], [1366, 900], [800, 360]];
 const report = { layouts: [], contrast: [], keys: [] };
 
 // Supplement axe's "incomplete" results on gradients. Sample backgrounds

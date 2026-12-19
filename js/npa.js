@@ -123,11 +123,19 @@
       html += '<div class="meta">' + highlight(doc.meta, q) + "</div></div>";
       html += '<div class="npa-body">';
 
-      if (doc.source) {
+      if (doc.source && /^https:\/\//.test(doc.source.url)) {
         html +=
           '<p class="search-meta" style="margin-top:0">Источник: <a href="' +
           PP.escapeHtml(doc.source.url) + '" target="_blank" rel="noopener">' +
           PP.escapeHtml(doc.source.label) + "</a></p>";
+        const edition = {ru:"Консолидированный текст",en:"Consolidated text",zh:"汇编文本"}[PP.getLang()];
+        for (const [field, section] of [["currentEditionUrl",""],["article14CurrentEditionUrl","14"],["article19CurrentEditionUrl","19"]]) {
+          const url = doc.source[field];
+          if (url && /^https:\/\//.test(url)) {
+            html += '<p><a target="_blank" rel="noopener noreferrer" href="' + PP.escapeHtml(url) + '">' +
+              edition + (section ? " · § " + section : "") + "</a></p>";
+          }
+        }
       }
 
       if (doc.keyPoints && doc.keyPoints.length) {

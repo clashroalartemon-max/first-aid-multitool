@@ -2,16 +2,34 @@
   "id": "m08",
   "title": "Thermal and chemical burns",
   "lead": "Cooling, estimating the area, airway burns, self-help mistakes.",
-  "tags": ["burn", "thermal", "chemical", "cooling", "heat exhaustion"],
+  "tags": [
+    "burn",
+    "thermal",
+    "chemical",
+    "cooling",
+    "heat exhaustion"
+  ],
   "sections": [
     {
       "heading": "Signs and depth",
       "table": {
-        "head": ["Degree", "Signs"],
+        "head": [
+          "Degree",
+          "Signs"
+        ],
         "rows": [
-          ["Superficial burn", "Redness, swelling, sharp pain"],
-          ["Burn with blistering", "Blisters with clear contents, severe pain"],
-          ["Deep burn", "Blisters with bloody contents, white or charred areas, sensation reduced or absent"]
+          [
+            "Superficial burn",
+            "Redness, swelling, sharp pain"
+          ],
+          [
+            "Burn with blistering",
+            "Blisters with clear contents, severe pain"
+          ],
+          [
+            "Deep burn",
+            "Blisters with bloody contents, white or charred areas, sensation reduced or absent"
+          ]
         ]
       }
     },
@@ -20,7 +38,7 @@
       "list": [
         "Stop the action of the damaging factor: move the casualty away from the heat source, put out burning clothing, remove smouldering clothing without tearing off stuck fabric.",
         "Cool the burn area with water of a comfortable temperature (not ice-cold) or a cold object through cloth for at least 20 minutes (subpoint 6.3 of point 6 of the List of Measures).",
-        "For a chemical burn — copious rinsing with running water for at least 20 minutes; for an alkali burn the rinsing time is increased.",
+        "For a chemical skin burn, irrigate generously with running water for at least 20 minutes. Protect yourself from splashes; do not try to neutralise an acid or alkali with another solution.",
         "Cover with a dry clean cloth. Do not open blisters, do not apply oil, cream, alcohol or toothpaste.",
         "For extensive burns — keep the casualty warm to prevent hypothermia, monitor breathing.",
         "Call the ambulance; for burns of the face, neck or airway — immediately."
@@ -40,7 +58,17 @@
     }
   ],
   "sources": [
-    { "label": "subpoint 6.3 of point 6 of the List of Measures", "href": "alg.html#node-6.3" },
-    { "label": "Appendix No. 1, point 5", "href": "npa.html#prikaz-220n/prilozhenie-1" }
+    {
+      "label": "subpoint 6.3 of point 6 of the List of Measures",
+      "href": "alg.html#node-6.3"
+    },
+    {
+      "label": "Appendix No. 1, point 5",
+      "href": "npa.html#prikaz-220n/prilozhenie-1"
+    },
+    {
+      "label": "Russian Ministry of Health First Aid Handbook (2025), burns and chemical exposure sections",
+      "href": "https://static-0.minzdrav.gov.ru/system/attachments/attaches/000/080/130/original/%D0%A3%D1%87%D0%B5%D0%B1%D0%BD%D0%BE%D0%B5_%D0%BF%D0%BE%D1%81%D0%BE%D0%B1%D0%B8%D0%B5_%D0%B4%D0%BB%D1%8F_%D1%83%D1%87%D0%B0%D1%89%D0%B8%D1%85%D1%81%D1%8F.pdf?1766135281="
+    }
   ]
 }

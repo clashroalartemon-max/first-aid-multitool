@@ -4,6 +4,30 @@ var CACHE = "pp-v11.0";
 var CORE = [
   "./",
   "./index.html",
+  "./international.html",
+  "./special-conditions.html",
+  "./js/international.js",
+  "./js/special-conditions.js",
+  "./data/source-catalog.json",
+  "./data/legal-audit-2026-12-18.json",
+  "./data/npa-2464.json",
+  "./data/npa-246n.json",
+  "./data/npa-261n.json",
+  "./data/npa-262n.json",
+  "./data/international-sources.json",
+  "./data/special-conditions.json",
+  "./en/data/npa-2464.json",
+  "./en/data/npa-246n.json",
+  "./en/data/npa-261n.json",
+  "./en/data/npa-262n.json",
+  "./en/data/international-sources.json",
+  "./en/data/special-conditions.json",
+  "./zh/data/npa-2464.json",
+  "./zh/data/npa-246n.json",
+  "./zh/data/npa-261n.json",
+  "./zh/data/npa-262n.json",
+  "./zh/data/international-sources.json",
+  "./zh/data/special-conditions.json",
   "./js/site-trust.js",
   "./css/site-trust.css",
   "./npa.html",
@@ -494,7 +518,7 @@ var CORE = [
   "./js/i18n-zh.js"
 ];
 
-const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEoKY9IzanbasnAbh3uGHR8S42e9aOw9YzOuYqruQkFy1GWpbfjL71Snm83yJdxjSzYgyfNHITS9cXNqpvidA4Qg==";
+const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEx8+4k96hR/V65U3RGJ0Sx/4/zfMZXwdf6Uxv+aSXEHfEM8yZCxlvRE3L4Uds9vGwsSbOFCk+8s7uo5DHOhdEuw==";
 const official = "https://clashroalartemon-max.github.io/first-aid-multitool/";
 const base = new URL("./", self.location.href);
 const manifestURL = new URL("release.json",base).href;

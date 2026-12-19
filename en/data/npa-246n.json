@@ -1,0 +1,36 @@
+{
+  "id": "prikaz-246n",
+  "shortTitle": "Order No. 246n",
+  "title": "Ministry of Health Order No. 246n of 20 May 2024 — First-Aid Equipment for Rescue Workers",
+  "meta": "Registered by the Ministry of Justice on 31 May 2024, No. 78371. Effective 1 September 2024 through 1 September 2030. Applies to rescuers performing emergency rescue operations.",
+  "source": {
+    "label": "Official Legal Information Portal — publication No. 0001202405310023",
+    "url": "https://publication.pravo.gov.ru/document/0001202405310023"
+  },
+  "keyPoints": [
+    "Sets requirements for first-aid kits, packs, sets and equipment for rescuers performing emergency rescue operations.",
+    "Provides separate equipment configurations according to purpose.",
+    "Includes medical devices and medicinal products within the specified scope.",
+    "It is not a universal kit standard for police or ordinary workplaces."
+  ],
+  "articles": [
+    {
+      "id": "scope",
+      "label": "Subject matter",
+      "title": "Rescue-worker equipment",
+      "blocks": [
+        {
+          "kind": "text",
+          "label": "Paragraph 1",
+          "text": "The Order approves requirements for first-aid kits, packs, sets and equipment using medical devices and medicinal products for rescuers performing emergency rescue operations."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "title": "Scope limitation",
+      "text": "Apply only to rescuers and the relevant types of equipment. Do not extend to police or general workplaces without another legal basis. Russian original text is legally controlling; this is an informational translation."
+    }
+  ]
+}

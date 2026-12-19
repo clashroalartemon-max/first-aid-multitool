@@ -1,0 +1,35 @@
+{
+  "id": "prikaz-261n",
+  "shortTitle": "Order No. 261n",
+  "title": "Ministry of Health Order No. 261n of 24 May 2024 — First-Aid Kits in Educational Organizations",
+  "meta": "Registered by the Ministry of Justice on 31 May 2024, No. 78364. Effective 1 September 2024 through 1 September 2030. Applies specifically to organizations carrying out educational activities.",
+  "source": {
+    "label": "Official Legal Information Portal — publication No. 0001202405310016",
+    "url": "https://publication.pravo.gov.ru/document/0001202405310016"
+  },
+  "keyPoints": [
+    "Sets first-aid kit requirements for educational organizations.",
+    "It is not a universal kit standard for employers, police, rescue services, transport or the general public.",
+    "For employee workplace kits, review Order No. 262n separately."
+  ],
+  "articles": [
+    {
+      "id": "requirements",
+      "label": "Kit requirements",
+      "title": "First-aid kits in educational organizations",
+      "blocks": [
+        {
+          "kind": "text",
+          "label": "Paragraph 1",
+          "text": "A first-aid kit using medical devices in an organization carrying out educational activities must contain the medical devices specified in the Order."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "title": "Scope limitation",
+      "text": "Use only for educational organizations. Do not apply this kit list to other types of organizations without a separate legal basis. Russian original text is legally controlling; this is an informational translation."
+    }
+  ]
+}

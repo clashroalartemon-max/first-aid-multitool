@@ -2,7 +2,12 @@
   "id": "m14",
   "title": "Optimal body position and handover of the casualty",
   "lead": "Body position for different injuries, monitoring the condition, handover to the ambulance crew.",
-  "tags": ["body position", "monitoring the condition", "handover", "transportation"],
+  "tags": [
+    "body position",
+    "monitoring the condition",
+    "handover",
+    "transportation"
+  ],
   "sections": [
     {
       "heading": "Why give a position",
@@ -13,17 +18,44 @@
     {
       "heading": "Position by condition",
       "table": {
-        "head": ["Condition", "Position"],
+        "head": [
+          "Condition",
+          "Position"
+        ],
         "rows": [
-          ["Chest injury", "Half-sitting, with the torso leaning towards the injured side"],
-          ["Pelvic injury", "Lying on the back, legs half-bent and brought together at the knee and ankle joints, support under the knees"],
-          ["Unconscious, breathing preserved", "Recovery position"],
-          ["After stopping severe bleeding", "Lying on the back with the legs raised, support under the legs"],
-          ["Spinal injury", "Firm, flat surface"],
-          ["Severe injury", "Wrap up, emergency blanket with the silver side towards the body"],
-          ["Limb injury", "The most comfortable position taking the injuries into account"]
+          [
+            "Chest injury",
+            "The position that makes breathing easiest; do not force a fixed posture."
+          ],
+          [
+            "Pelvic injury",
+            "Avoid unnecessary movement; support a comfortable position. Do not bring the legs together or bend them against pain."
+          ],
+          [
+            "Unconscious, breathing preserved",
+            "If no suspected trauma, use the recovery position. If spinal/pelvic injury is possible, avoid unnecessary movement; maintain the airway and follow dispatcher instructions."
+          ],
+          [
+            "Signs of shock with normal alertness",
+            "Supine if tolerated; recovery position if there is a risk of airway obstruction. Do not routinely raise the legs when trauma, pain or deterioration is present."
+          ],
+          [
+            "Spinal injury",
+            "Leave the person in the position found if the scene is safe and the airway is clear. Avoid unnecessary movement; move only for immediate danger or to manage breathing/CPR."
+          ],
+          [
+            "Severe injury",
+            "Keep warm and protect from cold; avoid unnecessary movement."
+          ],
+          [
+            "Limb injury",
+            "Support the limb in the most comfortable position; do not forcibly straighten deformity."
+          ]
         ]
-      }
+      },
+      "paras": [
+        "Choose the position according to the person's condition and comfort. Avoid unnecessary movement when spinal, pelvic or hip injury is suspected. If breathing is compromised or there is immediate danger, safety and airway management take priority."
+      ]
     },
     {
       "heading": "Monitoring the condition",
@@ -49,6 +81,9 @@
     }
   ],
   "sources": [
-    { "label": "points 8 and 9 of the List of Measures", "href": "alg.html#node-8" }
+    {
+      "label": "points 8 and 9 of the List of Measures",
+      "href": "alg.html#node-8"
+    }
   ]
 }

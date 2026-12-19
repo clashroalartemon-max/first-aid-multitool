@@ -11,6 +11,9 @@
   var query = "";
   var type = "all";
 
+  function label(ru, en, zh) {
+    return PP.getLang() === "en" ? en : PP.getLang() === "zh" ? zh : ru;
+  }
   function esc(value) { return PP.escapeHtml(value == null ? "" : value); }
   function norm(value) { return PP.normalizeText(value); }
 
@@ -21,7 +24,7 @@
       return;
     }
     var statusLabel = release.review_status === "expert_review_required" ? "Требуется экспертная проверка" : "Статус проверки указан в реестре";
-    versionRoot.innerHTML = '<p class="pp-kicker">Выпуск справочника</p><p><strong>' + esc(release.content_release) + '</strong> · опубликован '+ esc(release.published_on) + '</p><p>' + esc(statusLabel) + '</p><p><a href="docs/medical-content-versioning.md">Правила версионирования</a></p>';
+    versionRoot.innerHTML = '<p class="pp-kicker">Выпуск справочника</p><p><strong>' + esc(release.content_release) + '</strong> · ' + label('Дата версии ', 'Version date ', '版本日期 ') + esc(release.published_on) + '</p><p>' + esc(statusLabel) + '</p><p><a href="docs/medical-content-versioning.md">Правила версионирования</a></p>';
   }
 
   function renderReview(registry, methods) {
@@ -36,7 +39,7 @@
     var heading = '<section class="pp-card" style="margin:18px 0;padding:18px" aria-labelledby="reference-review-title">' +
       '<h2 id="reference-review-title">Экспертная проверка материалов</h2>' +
       '<p>' + esc(registry.scope || "Реестр редакционных замечаний не является клинической валидацией или юридическим заключением.") + '</p>' +
-      '<p class="pp-level">Дата реестра: ' + esc(registry.checked_on || "не указана") + ' · Открытых вопросов: ' + pending.length + '</p>';
+      '<p class="pp-level">' + label("Дата реестра ", "Register date ", "登记日期 ") + esc(registry.checked_on || "не указана") + label(' · Открытых вопросов ', ' · Pending ', ' · 待审核 ') + pending.length + '</p>';
     if (!pending.length) {
       reviewRoot.innerHTML = heading + '<p>В реестре нет пунктов со статусом «ожидает проверки». Это не заменяет независимую клиническую и юридическую экспертизу.</p></section>';
       return;
@@ -50,10 +53,10 @@
       }).filter(Boolean);
       var sourceLinks = (finding.sources || []).map(function (id) {
         var source = sources[id];
-        return source ? '<a href="' + esc(source.url) + '">' + esc(source.title) + '</a>' : "";
+        return source && /^https:\/\//.test(source.url) ? '<a href="' + esc(source.url) + '">' + esc(source.title) + '</a>' : "";
       }).filter(Boolean);
       return '<article class="pp-term"><p class="pp-kicker">' + priority + ' · Ожидает экспертной проверки</p>' +
-        '<h3>' + esc(finding.title) + '</h3><p>' + esc(finding.id) + " · Практические указания по этому вопросу проходят экспертную проверку." + '</p>' +
+        '<h3>' + esc(finding.title) + '</h3><p>' + esc(finding.id) + label(" · Идёт экспертная проверка.", " · Expert review pending.", " · 待专家审核。") + '</p>' +
         (finding.required_action ? '<p><strong>Что требуется:</strong> ' + esc(finding.required_action) + '</p>' : '') +
         (methodLinks.length ? '<p><strong>Связанные материалы:</strong> ' + methodLinks.join(" · ") + '</p>' : '') +
         (sourceLinks.length ? '<p><strong>Источники для сверки:</strong> ' + sourceLinks.join(" · ") + '</p>' : '') +
@@ -85,7 +88,7 @@
       return '<section class="pp-card" style="margin:14px 0;padding:18px"><h2>' + esc(group.name) + '</h2><div class="pp-grid pp-grid-terms">' +
         group.items.map(makeCard).join("") + '</div></section>';
     }).join("") : '<div class="notice"><p>По запросу ничего не найдено. Попробуйте другое название или выберите «Все материалы».</p></div>';
-    status.textContent = "Найдено материалов: " + filtered.length + " из " + records.length;
+    status.textContent = label("Найдено материалов ", "Materials found ", "找到资料 ") + filtered.length + " / " + records.length;
   }
 
   if (search) search.addEventListener("input", function () { query = search.value; render(); });
@@ -133,7 +136,7 @@
       records.push({
         type: "scenario", group: "Практические ситуации",
         title: topic.title,
-        description: topic.short + ". Учебных ситуаций: " + count + ".",
+        description: topic.short + label(" · Учебных ситуаций ", " · Cases ", " · 情景数 ") + count + ".",
         searchText: topic.id + " " + topic.short,
         href: "scenarios.html?topic=" + encodeURIComponent(topic.id)
       });

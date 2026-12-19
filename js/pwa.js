@@ -5,7 +5,7 @@
   if (location.protocol !== "http:" && location.protocol !== "https:") return;
   window.addEventListener("load", function () {
     navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
-      if (reg && reg.update) reg.update();
+      if (reg && reg.update) return reg.update();
     }).catch(function () {
       /* офлайн-режим недоступен — сайт продолжает работать онлайн */
     });

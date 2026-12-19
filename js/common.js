@@ -24,35 +24,28 @@
     return map[path];
   }
 
-  // Preserve the source records for reviewers. Apply the same restrictions to
-  // embedded Android data, direct navigation, both search indexes and print.
+  // Keep the source text separate from the review notice. Never overwrite an
+  // emergency call, a CPR criterion or a warning based on its array offset.
   function reviewView(path, data) {
-    var lang = path.split("/")[0];
-    var file = path.replace(/^(en|zh)\//, "");
-    function label(ru, en, zh) { return lang === "en" ? en : lang === "zh" ? zh : ru; }
-    var pending = label("Идёт экспертная проверка. Практические указания временно скрыты.",
-      "Expert review pending. Practical instructions temporarily withheld.",
-      "正在等待专家审核。实操说明暂时隐藏。");
-    var oral = "MED-CLIN-001 · " + label("Отравление через рот", "Oral poisoning", "经口中毒") + ". " + pending;
-    var bite = "MED-CLIN-002 · " + label("Укус змеи", "Snakebite", "蛇咬伤") + ". " + pending;
-    var cpr = "MED-CLIN-003 · " + label("Критерии начала СЛР уточняются. Обсудите с преподавателем.",
-      "CPR criteria under review. Discuss with your instructor.", "心肺复苏启动标准正在审核，请咨询教师。");
+    const file = path.replace(/^(en|zh)\//, "");
+    const pending = path.startsWith("en/") ? "Clinical and legal review pending. In an emergency call the local emergency number (112 in Russia) and follow dispatcher instructions."
+      : path.startsWith("zh/") ? "尚待临床与法律审核。紧急时请拨打当地急救电话（俄罗斯为112），遵循调度员指示。"
+      : "Требуется клиническая и правовая проверка. В экстренной ситуации звоните 112 и следуйте указаниям диспетчера.";
+    const notice = id => "MED-CLIN-" + id + " · " + pending;
     if (file === "data/algorithm.json") {
-      data.nodes.forEach(function (node) {
-        if (node.id === "6.2") node.how = [oral];
-        if (node.id === "6.3") node.how[3] = bite;
-        if (node.id === "4.1") node.how.unshift(cpr);
-      });
+      const flags = {"6.1":"008","6.2":"001","6.3":"002"};
+      for (const node of data.nodes) {
+        if (Object.hasOwn(flags, node.id)) node.how.unshift(notice(flags[node.id]));
+      }
     } else if (file === "data/method/m10-otravleniya.json") {
-      data.sections[1] = { heading: data.sections[1].heading, paras: [oral] };
-      data.sections[3].list[1] = bite;
-    } else if (file === "data/method/m04-slr.json") {
-      data.sections[0].paras[0] = cpr;
+      data.sections[1].list.unshift(notice("001"));
+      data.sections[3].list.unshift(notice("002"));
+    } else if (file === "data/method/m11-travmy.json") {
+      data.sections[2].list.unshift(notice("008"));
     } else if (file === "tests/test-04-krovotecheniya.json") {
-      data.questions.forEach(function (q) {
-        if (q.id === "q10") q.text = label("Только знание текста п. 6.2. Практическое применение на экспертизе.",
-          "Recall of clause 6.2 only. Practical use under review.", "仅考查第6.2条原文。实际应用正在审核。") + " " + q.text;
-      });
+      for (const q of data.questions) {
+        if (q.id === "q10" || q.id === "q13") q.text = notice(q.id === "q10" ? "001" : "008") + " " + q.text;
+      }
     }
     return data;
   }
@@ -81,7 +74,12 @@
       lang = localStorage.getItem("pp-lang") || "ru";
       if (lang !== "en" && lang !== "zh") lang = "ru";
     } catch (e) {}
+    if (path === "data/reference-release.json") return loadJsonRaw(path);
     if (lang !== "ru" && path.indexOf(lang + "/") !== 0) {
+      // Do not silently substitute a different language for learning content.
+      if (/^(?:scenarios|tests)\/|^data\/(?:method|algorithm|npa-|glossary|faq|international-sources|special-conditions)/.test(path)) {
+        return loadJsonRaw(lang + "/" + path);
+      }
       return loadJsonRaw(lang + "/" + path).catch(function () {
         return loadJsonRaw(path);
       });
