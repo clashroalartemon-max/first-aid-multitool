@@ -41,7 +41,7 @@ def main():
         if parsed.scheme not in {"http", "https"} or not parsed.netloc:
             fail(f"medical-review.json: invalid source URL for {sid}")
 
-    finding_ids, counts = set(), {}
+    # Passing structural checks never auto-closes clinical or legal expert-review findings.\n    finding_ids, counts = set(), {}
     for finding in registry.get("findings", []):
         fid, status = finding.get("id"), finding.get("status")
         if not fid or fid in finding_ids:
