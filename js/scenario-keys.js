@@ -16,7 +16,7 @@
   }
   function exact(obj,keys) {
     check(obj && typeof obj === "object" && !Array.isArray(obj) &&
-      Object.keys(obj).sort().join(" ") === keys.split(" ").sort().join(" "));
+      Object.keys(obj).length===keys.split(" ").length && keys.split(" ").every(k=>Object.prototype.hasOwnProperty.call(obj,k)));
   }
   function base64(bytes) {
     let binary = "";
@@ -40,6 +40,7 @@
   }
   async function open(k,context,box) {
     exact(box,"iv data");
+    check(text(box.iv,16) && text(box.data,1000000));
     const iv = bytes(box.iv);
     check(iv.length === 12);
     const data = await crypto.subtle.decrypt({name:"AES-GCM",iv,additionalData:enc.encode(context)},k,bytes(box.data));
@@ -51,11 +52,12 @@
       {name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
   }
   function validate(work,privateView) {
+    exact(work,privateView?"title minutes ids rules":"title minutes ids publicKey");
     check(work && text(work.title,100) && integer(work.minutes,1,240));
     check(Array.isArray(work.ids) && integer(work.ids.length,1,50) &&
-      new Set(work.ids).size===work.ids.length && work.ids.every(x=>/^[skr]\d{2,3}$/.test(x)));
-    if (privateView) check(work.rules.length === work.ids.length && work.rules.every(steps=>
-      integer(steps.length,1,5) && steps.every(([count,answer])=>integer(count,2,10) && integer(answer,0,count-1))));
+      new Set(work.ids).size===work.ids.length && work.ids.every(x=>typeof x==="string" && /^[skr]\d{2,3}$/.test(x)));
+    if (privateView) check(Array.isArray(work.rules) && work.rules.length === work.ids.length && work.rules.every(steps=>
+      Array.isArray(steps) && integer(steps.length,1,5) && steps.every(pair=>Array.isArray(pair) && pair.length===2 && integer(pair[0],2,10) && integer(pair[1],0,pair[0]-1))));
   }
   function assess(work,answers,status) {
     validate(work,true);
@@ -102,26 +104,42 @@
     try {
       exact(vault,"kind exam salt box");
       check(vault.kind==="pp-scenario-vault-v1" && id(vault.exam));
+      check(text(password,200) && password.length>=12 && text(vault.salt,24) && bytes(vault.salt).length===16);
       const data = await open(await passwordKey(password,bytes(vault.salt)),"vault:"+vault.exam,vault.box);
+      exact(data,"work privateKey members paper");
       validate(data.work,true);
+      check(Array.isArray(data.members) && text(data.privateKey,8192));
+      validatePaper(data.paper);
+      check(data.paper.slots.length===data.members.length);
       roster(data.members.map(m=>m.code));
       check(data.paper.exam===vault.exam && data.members.every((m,i)=>m.slot===i+1 && id(m.token) && id(m.ticket)));
       const secret = await crypto.subtle.importKey("pkcs8",bytes(data.privateKey),rsa,false,["decrypt"]);
       return {work:data.work,secret,members:data.members,paper:data.paper};
     } catch (_) { throw new Error("Проверьте пароль и файл преподавателя."); }
   }
+  function validatePaper(paper){
+    exact(paper,"kind exam body slots");
+    check(paper.kind==="pp-scenario-paper-v1" && id(paper.exam) && Array.isArray(paper.slots) && integer(paper.slots.length,1,100));
+    paper.slots.forEach(slot=>exact(slot,"iv data"));
+    exact(paper.body,"iv data");
+  }
   async function join(paper,code) {
     try {
-      exact(paper,"kind exam body slots");
-      check(paper.kind==="pp-scenario-paper-v1" && id(paper.exam) && Array.isArray(paper.slots) && paper.slots.length<=100);
+      validatePaper(paper);
+      check(text(code,40));
       const parts = /^(\d{1,3})-([a-f0-9]{32})$/.exec(code.trim().toLowerCase());
       const slot = Number(parts[1]), exam = paper.exam;
+      check(integer(slot,1,paper.slots.length));
       const invite = await open(await accessKey(parts[2]),"slot:"+exam+":"+slot,paper.slots[slot-1]);
+      exact(invite,"digest code ticket raw");
+      check(text(invite.raw,44) && bytes(invite.raw).length===32);
       roster([invite.code]);
       check(id(invite.ticket) && invite.digest===await fingerprint(paper.body));
       const work = await open(await key(bytes(invite.raw)),"paper:"+exam,paper.body);
       validate(work,false);
+      check(text(work.publicKey,1024));
       const publicKey = await crypto.subtle.importKey("spki",bytes(work.publicKey),rsa,false,["encrypt"]);
+      check(publicKey.algorithm.modulusLength===3072);
       return {exam,slot,code:invite.code,ticket:invite.ticket,work,publicKey};
     } catch (_) { throw new Error("Личный ключ не подходит или файл задания повреждён."); }
   }
@@ -139,7 +157,9 @@
     try {
       exact(receipt,"kind exam wrapped box");
       check(receipt.kind==="pp-scenario-sealed-v1" && receipt.exam===teacher.paper.exam);
+      check(text(receipt.wrapped,512) && bytes(receipt.wrapped).length===384 && text(receipt.box.data,8192));
       const raw = await crypto.subtle.decrypt({name:"RSA-OAEP"},teacher.secret,bytes(receipt.wrapped));
+      check(raw.byteLength===32);
       data = await open(await key(raw),"receipt:"+receipt.exam+":"+receipt.wrapped,receipt.box);
       exact(data,"code ticket answers status seconds");
       check(teacher.members.some(m=>m.code===data.code && m.ticket===data.ticket));

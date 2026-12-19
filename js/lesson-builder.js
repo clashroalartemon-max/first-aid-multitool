@@ -107,7 +107,7 @@
     catch (e) { say("Браузер не разрешил сохранение. Используйте «Скачать JSON» для резервной копии."); }
   }
   function applyPlan(plan) {
-    if (!plan || !Array.isArray(plan.stages) || !plan.stages.length) throw new Error("Некорректный файл плана.");
+    if (!plan || !Array.isArray(plan.stages) || !plan.stages.length || plan.stages.length>100) throw new Error("Некорректный файл плана.");
     duration.value = String(plan.duration === 90 ? 90 : 45);
     if (topics.some(function (x) { return x.id === plan.topic; })) topic.value = plan.topic;
     level.value = String([1, 2, 3].indexOf(Number(plan.level)) >= 0 ? Number(plan.level) : 2);
@@ -115,7 +115,7 @@
     if (tests.some(function (x) { return x.file === plan.test; })) testSelect.value = plan.test;
     renderScenarios(Array.isArray(plan.scenarios) ? plan.scenarios : []);
     currentStages = plan.stages.map(function (s) { return { title: String(s.title || ""), description: String(s.description || ""),
-      minutes: Math.max(1, Math.min(180, Number(s.minutes) || 1)), href: String(s.href || "teachers.html") }; });
+      minutes: Math.max(1, Math.min(180, Number(s.minutes) || 1)), href: typeof s.href==="string" && /^(?:(?:teachers|alg|scenarios|npa|glossary)\.html|tests\.html(?:\?set=\d{1,3})?)$/.test(s.href) ? s.href : "teachers.html" }; });
     renderPlan(); say("Сохранённый план загружен. Проверьте сумму времени перед печатью.");
   }
   function download(name, content, type) {
@@ -165,9 +165,9 @@
   });
   window.addEventListener("afterprint", function () { document.body.classList.remove("print-lesson"); });
   Promise.all([
-    fetch("scenarios/index.json").then(function (r) { if (!r.ok) throw new Error("Не удалось загрузить банк ситуаций."); return r.json(); }),
-    fetch("scenarios/bank.json").then(function (r) { if (!r.ok) throw new Error("Не удалось загрузить список тематических блоков."); return r.json(); }),
-    fetch("tests/index.json").then(function (r) { if (!r.ok) throw new Error("Не удалось загрузить список тестов."); return r.json(); })
+    window.PP_TRUST.data("scenarios/index.json").then(function (r) { if (!r.ok) throw new Error("Не удалось загрузить банк ситуаций."); return r.json(); }),
+    window.PP_TRUST.data("scenarios/bank.json").then(function (r) { if (!r.ok) throw new Error("Не удалось загрузить список тематических блоков."); return r.json(); }),
+    window.PP_TRUST.data("tests/index.json").then(function (r) { if (!r.ok) throw new Error("Не удалось загрузить список тестов."); return r.json(); })
   ]).then(function (data) {
     scenarios = Array.isArray(data[0].items) ? data[0].items : [];
     tests = Array.isArray(data[2].tests) ? data[2].tests : [];

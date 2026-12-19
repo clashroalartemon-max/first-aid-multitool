@@ -26,16 +26,11 @@ overlay = project / "overlay"
 shutil.copy2(overlay / "android-mobile.css", assets / "android-mobile.css")
 shutil.copy2(overlay / "android-mobile.js", assets / "android-mobile.js")
 # The app uses a local HTTPS asset origin; PWA service-worker registration is not needed here.
-pwa = assets / "js/pwa.js"
-if pwa.is_file():
-    pwa_source = pwa.read_text(encoding="utf-8-sig")
-    pwa_source = pwa_source.replace('"use strict";', '"use strict";' + chr(10) + '  if (location.pathname.startsWith("/assets/www/")) return;', 1)
-    pwa.write_text(pwa_source, encoding="utf-8")
-
 pages = sorted(assets.rglob("*.html"))
 for page in pages:
     source = page.read_text(encoding="utf-8-sig")
-    source = source.replace("connect-src 'self'", "connect-src 'self' https: wss:")
+    # Do not rewrite signed JS or widen the network policy in the WebView.
+    source = re.sub(r'<script src="js/pwa\.js[^"]*"[^>]*></script>', '', source)
     # Refresh cache keys even when a page already contains an older Android overlay.
     source = re.sub(r'(android-mobile\.(?:css|js)\?v=)[^"' + "'" + r'\s]+', r'\g<1>4.8.5', source)
     if "android-mobile.css" not in source:

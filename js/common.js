@@ -10,7 +10,9 @@
   }
 
   function fetchText(path) {
-    return fetch(resolveUrl(path), { cache: "no-store" }).then(function (r) {
+    var resource = resolveUrl(path);
+    var request = window.PP_TRUST.data(resource);
+    return request.then(function (r) {
       if (!r.ok) throw new Error("Не удалось загрузить " + path + " (код " + r.status + ")");
       return r.text();
     });

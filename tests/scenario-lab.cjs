@@ -79,6 +79,16 @@ const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173")+"/scenarios.htm
     await button("unlock").click();await button("paper").waitFor();
   }
   await unlock();
+  assert.equal(await button("password").inputValue(),"");
+  await page.evaluate(()=>{
+    const now=Date.now();
+    Date.now=()=>now+600100;
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  assert.equal(await button("desk").isVisible(),false);
+  assert.equal(await button("invites").textContent(),"");
+  assert.equal(await button("expected").locator("option").count(),0);
+  await unlock();
   const task=await download("paper");
   const token=(await button("invites").textContent()).split(/\s+/)[1];
   for(const status of ["submitted","timeout","void"]){
