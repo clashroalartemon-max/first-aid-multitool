@@ -1075,7 +1075,7 @@ footer.site-footer{
 }
 footer.site-footer a{color:#dbe6f4;text-decoration:none;border-bottom:1px solid rgba(219,230,244,.35)}
 footer.site-footer a:hover{color:#fff;border-bottom-color:var(--gold)}
-.site-footer h3{
+.site-footer h2,.site-footer h3{
   color:#fff;font-size:13px;margin:0 0 10px;letter-spacing:1px;text-transform:uppercase;font-weight:700;
 }
 .footer-cols{display:grid;grid-template-columns:2fr 1fr 1.4fr;gap:28px}
