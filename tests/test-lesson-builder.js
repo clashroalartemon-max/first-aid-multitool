@@ -8,7 +8,7 @@ const sw = fs.readFileSync("sw.js", "utf8");
 for (const id of ["tp-lesson-builder", "tl-duration", "tl-topic", "tl-level", "tl-scenarios", "tl-test", "tl-generate", "tl-add-stage", "tl-save", "tl-load", "tl-export", "tl-print"]) {
   assert.match(html, new RegExp('id="' + id + '"'), "missing builder control " + id);
 }
-assert.match(html, /js\/lesson-builder\.js\?v=1\.0/);
+assert.match(html, /js\/lesson-builder\.js\?v=[a-zA-Z0-9]{14}" integrity="sha384-/);
 assert.match(js, /scenarios\/index\.json/);
 assert.match(js, /scenarios\/bank\.json/);
 assert.match(js, /tests\/index\.json/);

@@ -21,7 +21,7 @@
   }
   async function read(id) {
     const f=$(id).files[0];
-    valid(f && f.size<=2000000);
+    valid(f && f.size>0 && f.size<=({vault:1000000,task:250000,receipt:16384})[id]);
     return JSON.parse(await f.text());
   }
   function bind(id,action) {
@@ -31,7 +31,7 @@
       msg.textContent="";
       target.disabled=true;
       try {
-        if(!crypto.subtle) throw Error(t("Нужен защищённый адрес HTTPS.","HTTPS is required.","需要 HTTPS。"));
+        if(!window.PP_TRUST?.sensitive || !crypto.subtle) throw Error(t("Нужен защищённый адрес HTTPS.","HTTPS is required.","需要 HTTPS。"));
         await action(msg);
       } catch(e) {
         msg.textContent=t("Проверьте поля, пароль, код участника и соответствие файлов. Изменённые и чужие отчёты не принимаются.",
@@ -85,16 +85,16 @@
       '<details id="lab-check"><summary>'+t("Преподавателю · выдать задание и расшифровать отчёт","Teacher · distribute and decrypt","教师 · 分发任务并解密报告")+'</summary>'+
       '<div class="lab-controls">'+file("vault",t("Личный файл .vault","Private .vault file","私密文件 .vault"))+password("password")+
       button("unlock",t("Открыть","Unlock","解锁"))+'</div><p role="status"></p>'+
-      '<div id="lab-desk" hidden><h3 id="lab-work"></h3><p>'+t("Передайте группе только .task, каждому отдельно — его ключ входа. Никому не передавайте .vault и пароль. Проверка локальная. Файл не удостоверяет личность.",
-        "Share only the .task with the group and each access key privately. Keep the .vault and password secret. Local checks cannot prove identity.",
-        "只向全组发放 .task，单独发送个人密钥。请保管好 .vault 和密码。本地验证不能证明身份。")+'</p>'+
+      '<div id="lab-desk" hidden><h3 id="lab-work"></h3><p>'+t("Передайте группе только .task, каждому отдельно — его ключ входа. Никому не передавайте .vault и пароль. Через 10 минут бездействия доступ закроется. Проверка локальная. Файл не удостоверяет личность.",
+        "Share only the .task with the group and each access key privately. Keep the .vault and password secret. Access locks after 10 idle minutes. Local checks cannot prove identity.",
+        "只向全组发放 .task，单独发送个人密钥。请保管好 .vault 和密码。闲置10分钟后自动锁定。本地验证不能证明身份。")+'</p>'+
       button("paper",t("Скачать задание","Download assignment","下载任务"))+
       '<details><summary>'+t("Личные ключи входа","Individual access keys","个人访问密钥")+'</summary><pre id="lab-invites"></pre></details>'+
       '<div class="lab-controls"><label>'+t("Чей отчёт проверяем","Expected learner","指定学员")+'<select id="lab-expected"></select></label>'+
       file("receipt",t("Отчёт .key","Report .key","报告 .key"))+button("verify",t("Расшифровать","Decrypt","解密"))+
       button("lock",t("Закрыть доступ","Lock","锁定"))+'</div><div id="lab-grade" aria-live="polite"></div></div></details>'+
       '<details id="lab-learn"><summary>'+t("Курсанту · открыть задание по ключу","Learner · open with access key","学员 · 用密钥打开任务")+'</summary><div class="lab-controls">'+
-      file("task",t("Файл .task","Assignment .task","任务 .task"))+input("token",t("Ключ входа","Access key","访问密钥"),'autocomplete="off" maxlength="40"')+
+      file("task",t("Файл .task","Assignment .task","任务 .task"))+input("token",t("Ключ входа","Access key","访问密钥"),'type="password" autocomplete="off" maxlength="40"')+
       button("join",t("Начать контрольную","Start assessment","开始考核"))+'</div><p role="status"></p></details>';
     function openSection(){
       const hash=location.hash.slice(1);
@@ -103,24 +103,66 @@
         $(hash).scrollIntoView();
       }
     }
-    openSection();
-    window.addEventListener("hashchange",openSection);
+
     $("run").onclick=()=>{
       try {const work=plan();$("info").textContent="";api.start(work);}
       catch { $("info").textContent=t("Выберите от 1 до 50 доступных задач и от 1 до 240 минут.","Choose 1–50 available cases and 1–240 minutes.","请选择1至50个可用情景，并设置1至240分钟。"); }
     };
     $("clear").onclick=()=>{selected.clear();api.refresh();};
+    const restricted=["create","check","learn"].map($);
+    function disable(){
+      restricted.forEach(panel=>{panel.hidden=true;panel.inert=true;});
+      $("info").textContent=t("Для работы с ключами откройте официальный сайт и обновите страницу.",
+        "To use keys, open the official site and reload.","如需使用密钥，请打开官网并刷新页面。");
+    }
+    restricted.forEach(panel=>{panel.hidden=true;panel.inert=true;});
+    update();
+    if(!window.PP_TRUST?.sensitive){disable();return;}
+    window.PP_TRUST.authorize().then(()=>{
+      restricted.forEach(panel=>{panel.hidden=false;panel.inert=false;});
+      openSection();
+      window.addEventListener("hashchange",openSection);
+    }).catch(disable);
     bind("create-key",async msg=>{
       const work=plan();
       work.rules=rules(work.ids);
       work.title=$("title").value.trim();
       const codes=$("codes").value.trim().split(/[\s,，]+/);
-      const vault=await keys.create(work,codes,$("newpass").value);
+      const pass=$("newpass").value;
       $("newpass").value="";
+      const vault=await keys.create(work,codes,pass);
+      valid(window.PP_TRUST.sensitive);
       download("teacher-"+vault.exam.slice(0,8)+".vault",vault);
       msg.textContent=t("Сохраните файл и пароль. Откройте файл в следующем блоке.","Keep the file and password. Open the file in the next panel.","请保存文件和密码，并在下方打开文件。");
     });
+    let timer, deadline=0, generation=0;
+    function expired(){
+      if(teacher && Date.now()>=deadline){
+        lock();
+        $("check").querySelector("[role=status]").textContent=t("Доступ закрыт после 10 минут бездействия.",
+          "Locked after 10 minutes of inactivity.","闲置10分钟后已锁定。");
+      }
+    }
+    function activity(){
+      expired();
+      if(!teacher) return;
+      clearTimeout(timer);
+      deadline=Date.now()+600000;
+      timer=setTimeout(expired,600010);
+    }
+    ["keydown","pointerdown","change"].forEach(name=>$("check").addEventListener(name,activity,true));
+    document.addEventListener("visibilitychange",expired);
+    function reset(){
+      lock();
+      for(const field of ["newpass","token","vault","task"]) $(field).value="";
+    }
+    window.addEventListener("pagehide",reset);
+    window.addEventListener("pp:trust-error",()=>{reset();disable();});
     function lock() {
+      generation++;
+      clearTimeout(timer);
+      $("work").textContent="";
+      $("invites").parentElement.open=false;
       teacher=null;
       $("desk").hidden=true;
       $("invites").textContent=$("grade").textContent=$("password").value="";
@@ -132,9 +174,12 @@
     bind("unlock",async()=>{
       const pass=$("password").value, file=$("vault").files[0];
       lock();
+      const attempt=generation;
       const unlocked=await keys.unlock(await read("vault"),pass);
-      valid(file===$("vault").files[0]);
+      valid(attempt===generation && file===$("vault").files[0] && window.PP_TRUST.sensitive);
+      deadline=Date.now()+600000;
       teacher=unlocked;
+      activity();
       $("work").textContent=teacher.work.title+" · "+teacher.work.ids.length+" · "+teacher.work.minutes+" "+t("мин","min","分钟");
       $("invites").textContent=teacher.members.map(m=>m.code+"   "+m.slot+"-"+m.token).join("\n");
       teacher.members.forEach(m=>$("expected").add(new Option(m.code,m.code)));
@@ -169,10 +214,12 @@
       }
     });
     bind("join",async()=>{
-      const session=await keys.join(await read("task"),$("token").value);
+      const code=$("token").value, file=$("task").files[0], attempt=generation;
+      $("token").value="";
+      const session=await keys.join(await read("task"),code);
+      valid(attempt===generation && file===$("task").files[0] && window.PP_TRUST.sensitive);
       valid(!document.hidden && !document.getElementById("pane-list").hidden);
       rules(session.work.ids);
-      $("token").value="";
       lock();
       api.start(session.work,session);
     });

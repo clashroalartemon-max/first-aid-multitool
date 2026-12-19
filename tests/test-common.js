@@ -16,6 +16,7 @@ function runtime(options = {}) {
   const location = { protocol: "https:", get search() { return search; }, hash: "" };
   const window = { PP_EMBEDDED: options.embedded || null, scrollTo() {}, addEventListener() {} };
   const fetch = options.fetch || (async () => ({ ok: true, status: 200, text: async () => '{"source":"network"}' }));
+  window.PP_TRUST = { data: fetch };
   const context = { window, document, location, localStorage: storage, fetch, URL, Promise, Object, String, RegExp, Math, Array, Error, JSON, Number, setTimeout() { return 1; }, console };
   vm.runInNewContext(source, context, { filename: "js/common.js" });
   return { PP: window.PP, values };

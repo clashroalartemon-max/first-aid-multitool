@@ -1956,10 +1956,7 @@
         scriptStatus: null,
         error: null
       };
-      zhDictionaryLoad = fetch("js/i18n-zh.json?v=9.73", {
-        cache: "no-cache",
-        credentials: "same-origin"
-      }).then(function (response) {
+      zhDictionaryLoad = window.PP_TRUST.data("js/i18n-zh.json?v=9.73").then(function (response) {
         window.__ppZhLoadDiagnostics.jsonStatus = response.status;
         if (!response.ok) throw new Error("Chinese dictionary JSON HTTP " + response.status);
         return response.json();
@@ -1976,6 +1973,7 @@
         window.__ppZhLoadDiagnostics.error = String(jsonError && jsonError.message || jsonError);
         return new Promise(function (resolve) {
           var el = document.createElement("script");
+          el.integrity = window.PP_TRUST.hash("js/i18n-zh.js");
           el.src = "js/i18n-zh.js" + (location.protocol === "file:" ? "" : "?v=9.72");
           el.setAttribute("data-i18n-zh", "1");
           el.onload = function () {
@@ -2020,7 +2018,8 @@
       return;
     }
     var el = document.createElement("script");
-    el.src = "js/i18n.js" + (location.protocol === "file:" ? "" : "?v=9.26");
+    el.integrity = window.PP_TRUST.hash("js/i18n.js");
+          el.src = "js/i18n.js" + (location.protocol === "file:" ? "" : "?v=9.26");
     el.setAttribute("data-i18n-en", "1");
     el.onload = function () { AUTO = window.PP_I18N || {}; done(); };
     el.onerror = done;

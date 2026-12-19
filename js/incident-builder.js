@@ -440,7 +440,7 @@
 
   templates = readStore();
   renderSaved();
-  fetch("scenarios/index.json").then(function (response) {
+  window.PP_TRUST.data("scenarios/index.json").then(function (response) {
     if (!response.ok) throw new Error("Не удалось загрузить банк ситуаций.");
     return response.json();
   }).then(function (data) {

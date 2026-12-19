@@ -42,7 +42,7 @@
     if (window.PP && typeof PP.loadJson === "function") {
       catalogRequest = PP.loadJson("scenarios/index.json");
     } else if (window.fetch) {
-      catalogRequest = fetch("scenarios/index.json", { cache: "no-cache" }).then(function (response) {
+      catalogRequest = window.PP_TRUST.data("scenarios/index.json").then(function (response) {
         if (!response.ok) throw new Error(localized("Каталог ситуаций недоступен.", "The scenario catalog is unavailable."));
         return response.json();
       });

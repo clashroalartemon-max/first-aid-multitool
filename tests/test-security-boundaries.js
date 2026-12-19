@@ -79,3 +79,5 @@ function loadClassroomCore() {
 })();
 
 console.log("Security boundary tests passed: HTML escaping, safe highlighting, strict and size-limited imports, journal schema validation, CSV formula neutralization, and consent regression presence.");
+
+require("../tools/release.cjs").verify();

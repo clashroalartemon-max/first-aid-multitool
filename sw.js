@@ -1,9 +1,11 @@
 ﻿/* Офлайн-кэш сайта. Работает только по http(s), в APK не регистрируется. */
-var CACHE = "pp-v10.14";
+var CACHE = "pp-v11.0";
 
 var CORE = [
   "./",
   "./index.html",
+  "./js/site-trust.js",
+  "./css/site-trust.css",
   "./npa.html",
   "./alg.html",
   "./method.html",
@@ -138,6 +140,107 @@ var CORE = [
   "./tests/topic-16.json",
   "./scenarios/index.json",
   "./scenarios/bank.json",
+  "./scenarios/media/s001-intro.svg",
+  "./scenarios/media/s002-intro.svg",
+  "./scenarios/media/s003-intro.svg",
+  "./scenarios/media/s004-intro.svg",
+  "./scenarios/media/s005-intro.svg",
+  "./scenarios/media/s006-intro.svg",
+  "./scenarios/media/s007-intro.svg",
+  "./scenarios/media/s008-intro.svg",
+  "./scenarios/media/s009-intro.svg",
+  "./scenarios/media/s010-intro.svg",
+  "./scenarios/media/s011-intro.svg",
+  "./scenarios/media/s012-intro.svg",
+  "./scenarios/media/s013-intro.svg",
+  "./scenarios/media/s014-intro.svg",
+  "./scenarios/media/s015-intro.svg",
+  "./scenarios/media/s016-intro.svg",
+  "./scenarios/media/s017-intro.svg",
+  "./scenarios/media/s018-intro.svg",
+  "./scenarios/media/s019-intro.svg",
+  "./scenarios/media/s020-intro.svg",
+  "./scenarios/media/s021-intro.svg",
+  "./scenarios/media/s022-intro.svg",
+  "./scenarios/media/s023-intro.svg",
+  "./scenarios/media/s024-intro.svg",
+  "./scenarios/media/s025-intro.svg",
+  "./scenarios/media/s026-intro.svg",
+  "./scenarios/media/s027-intro.svg",
+  "./scenarios/media/s028-intro.svg",
+  "./scenarios/media/s029-intro.svg",
+  "./scenarios/media/s030-intro.svg",
+  "./scenarios/media/s031-intro.svg",
+  "./scenarios/media/s032-intro.svg",
+  "./scenarios/media/s033-intro.svg",
+  "./scenarios/media/s034-intro.svg",
+  "./scenarios/media/s035-intro.svg",
+  "./scenarios/media/s036-intro.svg",
+  "./scenarios/media/s037-intro.svg",
+  "./scenarios/media/s038-intro.svg",
+  "./scenarios/media/s039-intro.svg",
+  "./scenarios/media/s040-intro.svg",
+  "./scenarios/media/s041-intro.svg",
+  "./scenarios/media/s042-intro.svg",
+  "./scenarios/media/s043-intro.svg",
+  "./scenarios/media/s044-intro.svg",
+  "./scenarios/media/s045-intro.svg",
+  "./scenarios/media/s046-intro.svg",
+  "./scenarios/media/s047-intro.svg",
+  "./scenarios/media/s048-intro.svg",
+  "./scenarios/media/s049-intro.svg",
+  "./scenarios/media/s050-intro.svg",
+  "./scenarios/media/s051-intro.svg",
+  "./scenarios/media/s052-intro.svg",
+  "./scenarios/media/s053-intro.svg",
+  "./scenarios/media/s054-intro.svg",
+  "./scenarios/media/s055-intro.svg",
+  "./scenarios/media/s056-intro.svg",
+  "./scenarios/media/s057-intro.svg",
+  "./scenarios/media/s058-intro.svg",
+  "./scenarios/media/s059-intro.svg",
+  "./scenarios/media/s060-intro.svg",
+  "./scenarios/media/s061-intro.svg",
+  "./scenarios/media/s062-intro.svg",
+  "./scenarios/media/s063-intro.svg",
+  "./scenarios/media/s064-intro.svg",
+  "./scenarios/media/s065-intro.svg",
+  "./scenarios/media/s066-intro.svg",
+  "./scenarios/media/s067-intro.svg",
+  "./scenarios/media/s068-intro.svg",
+  "./scenarios/media/s069-intro.svg",
+  "./scenarios/media/s070-intro.svg",
+  "./scenarios/media/s071-intro.svg",
+  "./scenarios/media/s072-intro.svg",
+  "./scenarios/media/s073-intro.svg",
+  "./scenarios/media/s074-intro.svg",
+  "./scenarios/media/s075-intro.svg",
+  "./scenarios/media/s076-intro.svg",
+  "./scenarios/media/s077-intro.svg",
+  "./scenarios/media/s078-intro.svg",
+  "./scenarios/media/s079-intro.svg",
+  "./scenarios/media/s080-intro.svg",
+  "./scenarios/media/s081-intro.svg",
+  "./scenarios/media/s082-intro.svg",
+  "./scenarios/media/s083-intro.svg",
+  "./scenarios/media/s084-intro.svg",
+  "./scenarios/media/s085-intro.svg",
+  "./scenarios/media/s086-intro.svg",
+  "./scenarios/media/s087-intro.svg",
+  "./scenarios/media/s088-intro.svg",
+  "./scenarios/media/s089-intro.svg",
+  "./scenarios/media/s090-intro.svg",
+  "./scenarios/media/s091-intro.svg",
+  "./scenarios/media/s092-intro.svg",
+  "./scenarios/media/s093-intro.svg",
+  "./scenarios/media/s094-intro.svg",
+  "./scenarios/media/s095-intro.svg",
+  "./scenarios/media/s096-intro.svg",
+  "./scenarios/media/s097-intro.svg",
+  "./scenarios/media/s098-intro.svg",
+  "./scenarios/media/s099-intro.svg",
+  "./scenarios/media/s100-intro.svg",
+
   "./scenarios/media/k01-cover.svg",
   "./scenarios/media/k01-e1-o1.svg",
   "./scenarios/media/k01-e1-o2.svg",
@@ -391,94 +494,107 @@ var CORE = [
   "./js/i18n-zh.js"
 ];
 
-self.addEventListener("install", function (event) {
-  event.waitUntil(
-    caches.open(CACHE).then(function (cache) {
-      // De-duplicate entries and fail installation if any required offline asset
-      // cannot be fetched. A partially populated cache is unsafe for offline use.
-      var requests = Array.from(new Set(CORE)).map(function (url) {
-        return new Request(url, { cache: "reload" });
-      });
-      return cache.addAll(requests).catch(function (err) {
-        return caches.delete(CACHE).then(function () { throw err; });
-      });
-    }).then(function () { return self.skipWaiting(); })
-  );
+const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE70q7pxjdzXRTOPphCKJt+4pYBn/mwjXlrrxPwV+p2xTbABaxVn+aN+1ynwGbxTEWb4QD3iN8Cs2zUXfA7nJBrw==";
+const official = "https://clashroalartemon-max.github.io/first-aid-multitool/";
+const base = new URL("./", self.location.href);
+const manifestURL = new URL("release.json",base).href;
+const signatureBytes = value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
+const cachePrefix = CACHE+"-first-aid-"+base.pathname+"-";
+const storeName = cachePrefix+publicKey.slice(-25);
+const paths = new Set(CORE.filter(p=>p!=="./").map(p=>p.slice(2)).concat("sw.js"));
+
+async function verifiedManifest(response) {
+  if (!response?.ok || response.redirected) throw Error("No signed release");
+  const {key,payload,signature}=await response.json();
+  if (key!==publicKey || payload?.format!=="first-aid-release-1" || payload.site!==official ||
+      Object.keys(payload.files).length!==paths.size || [...paths].some(path=>!payload.files[path]))
+    throw Error("Unexpected release");
+  const signer=await crypto.subtle.importKey("spki",signatureBytes(key),{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+  const verified=await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},signer,
+    signatureBytes(signature),new TextEncoder().encode(JSON.stringify(payload)));
+  if (!verified) throw Error("Invalid signature");
+  return {...payload.images,...payload.files};
+}
+const fileRequest=(path,files)=>new Request(new URL(path,base),{
+  cache:"reload",mode:"same-origin",credentials:"omit",redirect:"error",integrity:"sha256-"+files[path]
 });
-
-self.addEventListener("activate", function (event) {
-  event.waitUntil(
-    caches.keys().then(function (keys) {
-      return Promise.all(
-        keys.filter(function (k) { return k.indexOf("pp-v") === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); })
-      );
-    }).then(function () { return self.clients.claim(); })
-  );
+self.addEventListener("install",event=>{
+  event.waitUntil((async()=>{
+    const response=await fetch(manifestURL,{cache:"no-store",mode:"same-origin",credentials:"omit",redirect:"error"});
+    const files=await verifiedManifest(response.clone());
+    const cache=await caches.open(storeName);
+    try {
+      // Only public, listed resources are installed. Never cache URL parameters.
+      const requests=[...paths].map(path=>fileRequest(path,files));
+      await cache.addAll(requests);
+      await cache.put(manifestURL,response);
+    } catch (error) {
+      await caches.delete(storeName);
+      throw error;
+    }
+    await self.skipWaiting();
+  })());
 });
-
-self.addEventListener("fetch", function (event) {
-  var req = event.request;
-  if (req.method !== "GET") return;
-
-  var url = new URL(req.url);
-  if (url.origin !== location.origin) return;
-
-  if (req.mode === "navigate") {
-    event.respondWith(
-      fetch(req, { cache: "no-store" }).then(function (res) {
-        if (res.ok && !url.search) {
-          var copy = res.clone();
-          event.waitUntil(caches.open(CACHE).then(function (c) { return c.put(req, copy); }).catch(function () {}));
-        }
-        return res;
-      }).catch(function () {
-        // Navigation query strings (for example search.html?q=...) are not
-        // part of the precache key. Retry by pathname before falling back home.
-        return caches.match(req).then(function (hit) {
-          if (hit) return hit;
-          return caches.match(url.pathname).then(function (pathHit) {
-            return pathHit || caches.match("./index.html");
-          });
-        });
-      })
-    );
-    return;
-  }
-
-  var dest = req.destination;
-  if (dest === "script" || dest === "style" || dest === "image" || dest === "font") {
-    event.respondWith(
-      // Static assets use versioned query strings in HTML; ignore the query so
-      // the freshly installed precache is used instead of stale HTTP-cache copies.
-      caches.match(req, { ignoreSearch: true }).then(function (hit) {
-        if (hit) return hit;
-        return fetch(req).then(function (res) {
-          if (res.ok) {
-            var copy = res.clone();
-            event.waitUntil(caches.open(CACHE).then(function (c) { return c.put(req, copy); }).catch(function () {}));
-          }
-          return res;
-        }).catch(function () {
-          return caches.match(new URL(req.url).pathname);
-        });
-      })
-    );
-    return;
-  }
-
-  event.respondWith(
-    fetch(req).then(function (res) {
-      if (res.ok) {
-        var copy = res.clone();
-        event.waitUntil(caches.open(CACHE).then(function (c) { return c.put(req, copy); }).catch(function () {}));
+self.addEventListener("activate",event=>{
+  event.waitUntil((async()=>{
+    for(const name of await caches.keys()) {
+      if(name===storeName) continue;
+      if(name.startsWith(cachePrefix)) await caches.delete(name);
+      else if(/^pp-v\d+\.\d+$/.test(name)){
+        const old=await caches.open(name);
+        if(await old.match(new URL("index.html",base))) await caches.delete(name);
       }
-      return res;
-    }).catch(function () {
-      // The dictionary request includes a version, the precached URL does not.
-      if (url.pathname === new URL("./js/i18n-zh.json", self.location.href).pathname) {
-        return caches.match(req, { ignoreSearch: true });
-      }
-      return caches.match(req);
-    })
-  );
+    }
+    await self.clients.claim();
+  })());
+});
+let manifest;
+async function loadManifest(cache){
+  const cached=await cache.match(manifestURL);
+  try{
+    return await verifiedManifest(cached);
+  } catch {
+    const fresh=await fetch(manifestURL,{cache:"no-store",mode:"same-origin",credentials:"omit",redirect:"error"});
+    const verified=await verifiedManifest(fresh.clone());
+    await cache.put(manifestURL,fresh);
+    return verified;
+  }
+}
+async function serve(path) {
+  const cache=await caches.open(storeName);
+  if(!manifest) manifest=loadManifest(cache).catch(e=>{manifest=null;throw e;});
+  const files=await manifest;
+  if(path==="release.json"){
+    const response=await cache.match(manifestURL);
+    try{
+      await verifiedManifest(response.clone());
+      return response;
+    } catch {
+      manifest=null;
+      await loadManifest(cache);
+      const restored=await cache.match(manifestURL);
+      await verifiedManifest(restored.clone());
+      return restored;
+    }
+  }
+  if(!Object.prototype.hasOwnProperty.call(files,path)) throw Error("Unlisted resource");
+  const url=new URL(path,base);
+  const hit=await cache.match(url);
+  if(hit?.ok && !hit.redirected && hit.url===url.href) {
+    const actual=await crypto.subtle.digest("SHA-256",await hit.clone().arrayBuffer());
+    if(btoa(String.fromCharCode(...new Uint8Array(actual)))===files[path]) return hit;
+  }
+  // Recover a missing or changed cache entry only from the same signed release.
+  const verified=await fetch(fileRequest(path,files));
+  if(!verified.ok) throw Error("No verified replacement");
+  await cache.put(url,verified.clone());
+  return verified;
+}
+self.addEventListener("fetch",event=>{
+  const req=event.request, url=new URL(req.url);
+  if(req.method!=="GET" || url.origin!==base.origin || !url.pathname.startsWith(base.pathname)) return;
+  const path=url.pathname.slice(base.pathname.length)||"index.html";
+  const image=/^(?:(?:(?:en|zh)\/)?scenarios\/media|media\/method)\/[a-z0-9_-]+\.svg$/.test(path);
+  if(!paths.has(path) && path!=="release.json" && !image) return;
+  event.respondWith(serve(path).catch(()=>Response.error()));
 });
