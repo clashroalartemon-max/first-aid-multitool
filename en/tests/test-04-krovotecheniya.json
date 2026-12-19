@@ -159,13 +159,13 @@
         0
       ],
       "explanations": [
-        "Correct: a violation of the tightness of the chest is manifested by air being sucked in when inhaling and blood bubbling when exhaling - air enters the cavity and puts pressure on the lung. An occlusive (sealing) bandage is immediately needed - clause 6.1.",
+        "Correct: use a vented/valved dressing for an open chest wound — a purpose-made vented chest seal or, if trained, a three-sided dressing with one free edge/corner acting as a valve. The 2025 Russian Ministry of Health handbook (pp. 81–82) describes this method. Do not seal all edges airtight; if equipment or training is unavailable, leave the wound open or use a clean, dry non-occlusive dressing.",
         "A dark stream of blood without pauses is a picture of venous bleeding, not pneumothorax. With venous bleeding, there is no air suction or bubbling, and other measures are needed - a pressure bandage. This confuses the cause and leads to the wrong tactics.",
         "Lack of breathing is not a sign of pneumothorax, but of respiratory arrest; it requires resuscitation rather than a sealing dressing. Replacing one condition with another can cost the victim his life, since actions will be directed in the wrong direction.",
         "A rash around the wound is not associated with pneumothorax: it is neither a sign of air penetration nor a sign of bleeding, but a possible skin reaction. The rash cannot be used to diagnose pneumothorax, and treatment for it is not started."
       ],
-      "explanation": "Violation of the tightness of the chest is manifested by the suction of air during inhalation and bubbling of blood during exhalation. An occlusive (sealing) bandage is required - subsection 6.1.",
-      "source": "order 220n, Appendix No. 2, clause 6.1"
+      "explanation": "For an open chest wound, use a purpose-made vented dressing or, if trained, a three-sided dressing with a free valve edge/corner. Do not seal all edges airtight; without the equipment or skill, leave the wound open or use a non-occlusive dressing. Russian Ministry of Health First Aid Handbook 2025, pp. 81–82; AHA/Red Cross 2024.",
+      "source": "Russian Order No. 220n, Appendix 2, clause 6.1; Russian Ministry of Health First Aid Handbook 2025, pp. 81–82; AHA/Red Cross First Aid Guidelines 2024"
     },
     {
       "id": "q8",
@@ -280,16 +280,16 @@
       "correct": [
         0
       ],
-      "explanation": "Call emergency services; leave the wound open or use a dry non-occlusive/specialised vented dressing; monitor breathing.",
-      "source": "AHA/Red Cross First Aid Guidelines 2024; ERC/RCUK First Aid Guidelines 2025; Russian Order No. 220n discrepancy recorded.",
+      "explanation": "Call emergency services immediately. Use a purpose-made vented dressing as instructed; a trained first aider may use a three-sided dressing with a free valve edge. Do not seal all edges. If equipment or training is unavailable, leave the wound open or use a non-occlusive dressing and monitor breathing.",
+      "source": "Russian Ministry of Health First Aid Handbook 2025, pp. 81–82; AHA/Red Cross First Aid Guidelines 2024; ERC/RCUK First Aid Guidelines 2025",
       "options": [
-        "Call emergency services; leave the wound open or use a clean, dry non-occlusive dressing; monitor breathing",
+        "Call emergency services; use a purpose-made vented chest seal if available; if trained, use a three-sided dressing with one free valve edge/corner. Otherwise leave the wound open or use a clean, dry non-occlusive dressing; monitor breathing.",
         "Seal it airtight with plastic and apply a pressure bandage",
         "Pack the wound tightly",
         "Ask the person to walk to test breathing"
       ],
       "explanations": [
-        "Correct. AHA/Red Cross 2024 and ERC/RCUK 2025 recommend leaving the wound exposed or using a dry non-occlusive/specialised vented dressing. Call for help immediately.",
+        "Correct. The 2025 Russian Ministry of Health handbook (pp. 81–82) describes a three-sided valve dressing. AHA/Red Cross 2024 allows an exposed wound, a non-occlusive dressing, or a specialised vented chest seal. Do not fully seal the wound without a valve.",
         "An improvised airtight dressing can prevent air from escaping and cause a tension pneumothorax.",
         "Do not pack an open chest wound.",
         "Do not make the casualty walk; keep them at rest in a position comfortable for breathing."
