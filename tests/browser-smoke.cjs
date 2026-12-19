@@ -561,7 +561,11 @@ const pageTimings = [];
         ...zhDiagnostics
       }));
       assert.ok(zhJsonResponse && zhJsonResponse.ok() && zhJsonResponse.url().includes("v=9.73"), "китайский словарь JSON должен загружаться с новой версией кеша по HTTP 200");
-      assert.ok(await page.evaluate(() => performance.getEntriesByType("resource").some(entry => entry.name.includes("/js/settings.js?v=10.10"))), "страница должна загружать обновлённый settings.js, а не старую кешированную версию");
+      const settingsRev = require("node:crypto").createHash("sha256")
+        .update(fs.readFileSync(path.join(__dirname, "../js/settings.js")))
+        .digest("base64").replace(/[^a-zA-Z0-9]/g, "").slice(0, 14);
+      assert.ok(await page.evaluate(rev => performance.getEntriesByType("resource").some(entry =>
+        entry.name.endsWith("/js/settings.js?v=" + rev)), settingsRev), "Версия settings.js должна соответствовать содержимому файла");
       assert.ok(zhDiagnostics.dictionaryKeys > 0, "китайский словарь должен быть загружен и разобран");
       assert.equal(zhDiagnostics.brand, "急救", "название сайта должно быть переведено на китайский");
       assert.equal(zhDiagnostics.subtitle, "面向警察", "подзаголовок сайта должен быть переведён на китайский");
