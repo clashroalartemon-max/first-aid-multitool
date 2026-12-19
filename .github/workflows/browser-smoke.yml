@@ -1,3 +1,4 @@
+# Stage 7 revalidation: keep this workflow eligible for explicit PR verification.
 name: Browser smoke
 
 on:
