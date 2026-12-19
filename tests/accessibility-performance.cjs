@@ -110,7 +110,7 @@ fs.mkdirSync(outputDir, { recursive: true });
         // performance without pretending to replace field Core Web Vitals data.
         const budgetViolations = [];
         if (metrics.domContentLoadedMs > 5000) budgetViolations.push({ metric: "domContentLoadedMs", actual: metrics.domContentLoadedMs, limit: 5000 });
-        if (metrics.lcpMs > 4000) budgetViolations.push({ metric: "lcpMs", actual: metrics.lcpMs, limit: 4000 });
+        if (metrics.lcpMs > 2500) budgetViolations.push({ metric: "lcpMs", actual: metrics.lcpMs, limit: 2500 });
         if (metrics.cls > 0.1) budgetViolations.push({ metric: "cls", actual: metrics.cls, limit: 0.1 });
         if (metrics.totalEncodedKB > 5000) budgetViolations.push({ metric: "totalEncodedKB", actual: metrics.totalEncodedKB, limit: 5000 });
         if (metrics.resourceCount > 160) budgetViolations.push({ metric: "resourceCount", actual: metrics.resourceCount, limit: 160 });
