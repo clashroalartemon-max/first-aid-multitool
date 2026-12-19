@@ -154,8 +154,8 @@
       "id": "MED-CLIN-004",
       "priority": "critical",
       "status": "corrected",
-      "title": "Hazardous scene: do not enter a possible carbon-monoxide environment",
-      "summary": "Scenarios s085 and k05 are corrected: the first aider remains in a safe location, calls 112 and reports people inside; professional rescuers perform the evacuation. Self-entry into a potentially gas-filled room is excluded.",
+      "title": "Опасная зона: не входить в помещение с возможным угарным газом",
+      "summary": "Сценарии s085 и k05 исправлены: оказывающий помощь остаётся в безопасном месте, вызывает 112 и сообщает о людях внутри; эвакуацию выполняют профессиональные спасатели. Самостоятельный вход в потенциально загазованное помещение исключён.",
       "paths": [
         "scenarios/bank.json",
         "en/scenarios/bank.json",
@@ -169,14 +169,14 @@
         "s085",
         "k05"
       ],
-      "required_action": "Corrected in PR #106. Do not enter the hazardous area; call from a safe location. Independent editorial review is not certification."
+      "required_action": "Исправлено в PR #106. Не входить в опасную зону; вызов из безопасного места. Независимая редакционная проверка не является сертификацией."
     },
     {
       "id": "MED-CLIN-005",
       "priority": "critical",
       "status": "corrected",
-      "title": "Complete airway obstruction: bounded sequence and reassessment",
-      "summary": "Scenario k04 and method m07 are clarified: up to five back blows, then up to five abdominal thrusts, checking the result after each action; if consciousness is lost, transition to the appropriate algorithm.",
+      "title": "Полная закупорка дыхательных путей: ограниченная серия и проверка результата",
+      "summary": "Сценарий k04 и метод m07 уточнены: до пяти ударов между лопатками, затем до пяти толчков в живот с проверкой результата каждого действия; при потере сознания — переход к соответствующему алгоритму.",
       "paths": [
         "scenarios/bank.json",
         "en/scenarios/bank.json",
@@ -193,14 +193,14 @@
         "up to five",
         "最多五次"
       ],
-      "required_action": "Corrected in scenario k04 and method m07; action sequences are bounded and reassessed after each action."
+      "required_action": "Исправлено в сценарии k04 и методе m07; серии ограничены и результат проверяется после каждого действия."
     },
     {
       "id": "MED-CLIN-006",
       "priority": "critical",
       "status": "corrected",
-      "title": "Burns: cooling duration and chemical irrigation",
-      "summary": "Method m08 and scenarios s075, s077 and k03 are aligned with the 2025 Russian Ministry of Health handbook: cool a thermal burn with cool running water for at least 20 minutes; irrigate a chemical skin burn with running water for at least 20 minutes while protecting the first aider. Do not attempt chemical neutralisation.",
+      "title": "Ожоги: длительность охлаждения и химическое промывание",
+      "summary": "Метод m08 и сценарии s075, s077 и k03 синхронизированы с пособием Минздрава России 2025: термический ожог охлаждают прохладной проточной водой не менее 20 минут; химический ожог кожи промывают проточной водой не менее 20 минут с защитой оказывающего помощь. Нейтрализация реагента не рекомендуется.",
       "paths": [
         "data/method/m08-ozhogi.json",
         "en/data/method/m08-ozhogi.json",
@@ -220,14 +220,14 @@
         "at least 20 minutes",
         "至少20分钟"
       ],
-      "required_action": "Corrected against the 2025 Ministry handbook: at least 20 minutes for thermal cooling and chemical skin irrigation; unsupported extra duration for alkali has been removed."
+      "required_action": "Исправлено по пособию Минздрава 2025: не менее 20 минут для термического охлаждения и промывания химического ожога кожи; неподтверждённое увеличение времени для щёлочи удалено."
     },
     {
       "id": "MED-CLIN-007",
       "priority": "critical",
       "status": "corrected",
-      "title": "Task allocation with two trained first aiders",
-      "summary": "Scenario k01 clarifies that when a second trained responder is present, tasks can be performed in parallel: one supports the unconscious casualty who is still breathing, while the other controls severe bleeding. This does not replace scene safety and priority assessment.",
+      "title": "Распределение задач при двух обученных спасателях",
+      "summary": "Сценарий k01 уточняет, что при наличии второго обученного сотрудника задачи можно выполнять параллельно: один обеспечивает помощь пострадавшему без сознания с сохранённым дыханием, второй останавливает интенсивное кровотечение. Это не отменяет оценку безопасности и приоритетов.",
       "paths": [
         "scenarios/bank.json",
         "en/scenarios/bank.json",
@@ -241,16 +241,16 @@
       "evidence": [
         "k01"
       ],
-      "required_action": "Corrected in k01: parallel actions are only used when a second trained responder is present; do not generalise this scenario to a lone rescuer."
+      "required_action": "Исправлено в k01: параллельные действия допускаются только при наличии второго обученного сотрудника; для одиночного спасателя не переносить этот сценарий механически."
     },
     {
       "id": "MED-CLIN-008",
       "priority": "critical",
       "status": "review_required",
-      "title": "Open chest wound: a vented dressing reconciles the order with current first-aid guidance",
-      "summary": "A safer user-facing edit is prepared, but full legal/clinical reconciliation is not claimed. Russian Order No. 220n requires a sealing dressing; the 2025 Russian Ministry of Health handbook (pp. 81–82) describes a three-sided dressing with a free valve edge. AHA/Red Cross 2024 separately recommends an exposed wound, a clean dry non-occlusive dressing, or a specialised vented chest seal and warns about fully airtight sealing. The distinction between the national three-sided method and the international recommendation for a specialised vented dressing is explicit; final legal interpretation remains open.",
+      "title": "Открытая рана грудной клетки: клапанная повязка согласует приказ и современные рекомендации",
+      "summary": "Безопасная пользовательская редакция подготовлена, но полное нормативно-клиническое согласование не заявляется. Приказ № 220н требует герметизирующую повязку; пособие Минздрава России 2025 (с. 81–82) описывает трёхстороннюю повязку со свободным клапанным краем. AHA/Красный Крест 2024 отдельно рекомендуют открытую рану, чистую сухую неокклюзионную или специальную вентилируемую повязку и предупреждают о риске полностью герметичного закрытия. Различие между национальным трёхсторонним способом и международной рекомендацией по специальной вентилируемой повязке явно отражено; окончательное правовое толкование остаётся открытым.",
       "evidence": [
-        "three-sided",
+        "трёхстороннюю",
         "three-sided",
         "三边固定"
       ],
@@ -275,7 +275,7 @@
         "ERC-FIRST-AID-2025",
         "RCUK-FIRST-AID-2025"
       ],
-      "required_action": "The user-facing instruction warns against fully airtight sealing and distinguishes the Russian three-sided method from AHA/Red Cross 2024. Do not close this finding without separate legal interpretation and clinical assessment; no external sign-off is available."
+      "required_action": "Пользовательская инструкция предупреждает против полностью герметичного закрытия и различает российский трёхсторонний способ и AHA/Red Cross 2024. Не закрывать finding без отдельного юридического толкования и клинической оценки; внешняя подпись отсутствует."
     },
     {
       "id": "MED-CLIN-009",
@@ -456,8 +456,8 @@
       "id": "MED-REF-002",
       "priority": "high",
       "status": "review_required",
-      "title": "Legal citation crosswalk for handover and CPR explanations",
-      "summary": "Several learning flows cite clauses 5 and 8 of Russian Order No. 220n without always distinguishing the literal legal text from technique described in the training handbook. A consolidated citation map is drafted, but each variant still needs line-by-line verification and a clear separation between statutory requirements and methodological recommendations.",
+      "title": "Сверка юридических ссылок в пояснениях к передаче бригаде и СЛР",
+      "summary": "В нескольких учебных цепочках ссылки на пункты 5 и 8 приказа № 220н не всегда объясняют, где приводится буквальный текст нормы, а где — методическая техника из учебного пособия. Сводная карта ссылок подготовлена, но требуется постатейная проверка каждого варианта и явное разделение нормативного требования и методической рекомендации.",
       "paths": [
         "docs/contest/medical.md"
       ],
@@ -468,7 +468,7 @@
       "evidence": [
         "MED-REF-002"
       ],
-      "required_action": "Open: continue clause-by-clause verification and distinguish the order's wording from handbook technique. Do not present a methodological technique as the literal text of the law."
+      "required_action": "Открыто: продолжить постатейную сверку ссылок и отделить формулировку приказа от рекомендаций учебного пособия. Не выдавать методическую технику за буквальный текст нормы."
     }
   ]
 }
