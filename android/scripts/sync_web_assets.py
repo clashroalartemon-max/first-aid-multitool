@@ -11,7 +11,7 @@ repo, project = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
 # Keep Android asset cache-busting aligned with the Gradle release version.
 gradle_file = project / "app/build.gradle"
 gradle_text = gradle_file.read_text(encoding="utf-8")
-version_match = re.search(r"versionName\\s+['\"]([^'\"]+)['\"]", gradle_text)
+version_match = re.search(r"versionName\s+['\"]([^'\"]+)['\"]", gradle_text)
 if not version_match:
     raise SystemExit(f"Could not determine Android versionName from {gradle_file}")
 cache_version = version_match.group(1)
