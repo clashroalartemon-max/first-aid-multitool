@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checked_on": "2026-12-18",
+  "checked_on": "2026-12-19",
   "scope": "Редакционный и источниковедческий аудит. Реестр не является клинической валидацией или юридическим заключением. Медицинские вопросы высокого риска остаются открытыми до проверки квалифицированными российскими специалистами.",
   "review_policy": "Не менять спорную медицинскую инструкцию только на основании перевода международного руководства в российский контекст. Сверять приказ № 220н, учебное пособие Минздрава 2025 года и современные доказательные рекомендации; фиксировать специалиста, дату, решение и обоснование.",
   "sources": [
@@ -82,25 +82,6 @@
   ],
   "findings": [
     {
-      "id": "MED-LAW-001",
-      "priority": "high",
-      "status": "corrected",
-      "title": "Неверное обобщение последствий крайней необходимости",
-      "summary": "Статья 1067 ГК РФ ошибочно была представлена как норма, исключающая уголовную/административную противоправность. Она регулирует возмещение вреда; статья 39 УК РФ и статья 2.7 КоАП РФ имеют собственные условия применения. Исправлены методические тексты и вопрос q7 во всех трёх языках.",
-      "paths": [
-        "data/method/m01-pravovye-osnovy.json",
-        "en/data/method/m01-pravovye-osnovy.json",
-        "zh/data/method/m01-pravovye-osnovy.json",
-        "tests/test-01-obiazannosti.json",
-        "en/tests/test-01-obiazannosti.json",
-        "zh/tests/test-01-obiazannosti.json"
-      ],
-      "sources": [
-        "UK-CRIMINAL-39",
-        "RU-CIVIL-1067"
-      ]
-    },
-    {
       "id": "MED-CLIN-001",
       "priority": "critical",
       "status": "review_required",
@@ -170,24 +151,100 @@
       "required_action": "Текстовая неоднозначность закрыта по сопоставлению российского пособия Минздрава 2025 и ERC BLS 2025. Повторно открывать при изменении нормативных или клинических рекомендаций."
     },
     {
-      "id": "MED-REF-001",
-      "priority": "medium",
+      "id": "MED-CLIN-004",
+      "priority": "critical",
       "status": "corrected",
-      "title": "Недостаточно точная атрибуция техники наложения жгута",
-      "summary": "Подробности о расстоянии 5–7 см, положении относительно суставов и фиксации времени изложены в учебном пособии Минздрава 2025, а не в буквальном тексте подпункта 2 приказа № 220н. Добавлена ссылка на пособие в методический раздел; источники вопросов q2, q4 и q5 уточнены во всех языках.",
+      "title": "Hazardous scene: do not enter a possible carbon-monoxide environment",
+      "summary": "Scenarios s085 and k05 are corrected: the first aider remains in a safe location, calls 112 and reports people inside; professional rescuers perform the evacuation. Self-entry into a potentially gas-filled room is excluded.",
       "paths": [
-        "data/method/m03-krovotecheniya.json",
-        "tests/test-04-krovotecheniya.json",
-        "en/tests/test-04-krovotecheniya.json",
-        "zh/tests/test-04-krovotecheniya.json"
+        "scenarios/bank.json",
+        "en/scenarios/bank.json",
+        "zh/scenarios/bank.json"
       ],
       "sources": [
         "RU-220N",
         "RU-MINZDRAV-2025"
-      ]
+      ],
+      "evidence": [
+        "s085",
+        "k05"
+      ],
+      "required_action": "Corrected in PR #106. Do not enter the hazardous area; call from a safe location. Independent editorial review is not certification."
     },
     {
-      "id": "MED-CLIN-004",
+      "id": "MED-CLIN-005",
+      "priority": "critical",
+      "status": "corrected",
+      "title": "Complete airway obstruction: bounded sequence and reassessment",
+      "summary": "Scenario k04 and method m07 are clarified: up to five back blows, then up to five abdominal thrusts, checking the result after each action; if consciousness is lost, transition to the appropriate algorithm.",
+      "paths": [
+        "scenarios/bank.json",
+        "en/scenarios/bank.json",
+        "zh/scenarios/bank.json"
+      ],
+      "sources": [
+        "RU-220N",
+        "RU-MINZDRAV-2025",
+        "ERC-FIRST-AID-2025",
+        "IFRC-FIRST-AID-2025"
+      ],
+      "evidence": [
+        "до пяти",
+        "up to five",
+        "最多五次"
+      ],
+      "required_action": "Corrected in scenario k04 and method m07; action sequences are bounded and reassessed after each action."
+    },
+    {
+      "id": "MED-CLIN-006",
+      "priority": "critical",
+      "status": "corrected",
+      "title": "Burns: cooling duration and chemical irrigation",
+      "summary": "Method m08 and scenarios s075, s077 and k03 are aligned with the 2025 Russian Ministry of Health handbook: cool a thermal burn with cool running water for at least 20 minutes; irrigate a chemical skin burn with running water for at least 20 minutes while protecting the first aider. Do not attempt chemical neutralisation.",
+      "paths": [
+        "data/method/m08-ozhogi.json",
+        "en/data/method/m08-ozhogi.json",
+        "zh/data/method/m08-ozhogi.json",
+        "scenarios/bank.json",
+        "en/scenarios/bank.json",
+        "zh/scenarios/bank.json"
+      ],
+      "sources": [
+        "RU-220N",
+        "RU-MINZDRAV-2025",
+        "AHA-RED-CROSS-2024",
+        "NHS-FIRST-AID"
+      ],
+      "evidence": [
+        "не менее 20 минут",
+        "at least 20 minutes",
+        "至少20分钟"
+      ],
+      "required_action": "Corrected against the 2025 Ministry handbook: at least 20 minutes for thermal cooling and chemical skin irrigation; unsupported extra duration for alkali has been removed."
+    },
+    {
+      "id": "MED-CLIN-007",
+      "priority": "critical",
+      "status": "corrected",
+      "title": "Task allocation with two trained first aiders",
+      "summary": "Scenario k01 clarifies that when a second trained responder is present, tasks can be performed in parallel: one supports the unconscious casualty who is still breathing, while the other controls severe bleeding. This does not replace scene safety and priority assessment.",
+      "paths": [
+        "scenarios/bank.json",
+        "en/scenarios/bank.json",
+        "zh/scenarios/bank.json"
+      ],
+      "sources": [
+        "RU-220N",
+        "RU-MINZDRAV-2025",
+        "ERC-FIRST-AID-2025"
+      ],
+      "evidence": [
+        "k01"
+      ],
+      "required_action": "Corrected in k01: parallel actions are only used when a second trained responder is present; do not generalise this scenario to a lone rescuer."
+    },
+    {
+      "id": "MED-CLIN-008",
       "priority": "critical",
       "status": "corrected",
       "title": "Open chest wound: a vented dressing reconciles the order with current first-aid guidance",
@@ -219,6 +276,34 @@
         "RCUK-FIRST-AID-2025"
       ],
       "required_action": "Completed: all language versions use safe vented/valved technique and warn against fully airtight sealing. The remaining limitation is not a clinical content conflict but that this independent editorial review must not be presented as a legal opinion or certification."
+    },
+    {
+      "id": "MED-CLIN-009",
+      "priority": "high",
+      "status": "corrected",
+      "title": "Положение при шоке, травмах и переохлаждении: исключено универсальное поднятие ног и уточнены ограничения",
+      "summary": "В m14 убрано универсальное поднятие ног после сильного кровотечения; уточнены положения при травмах груди, таза и позвоночника, а также при шоке. AHA/Красный Крест 2024 рекомендуют положение лёжа на спине при шоке у человека в сознании; поднятие ног рассматривается лишь как возможный вариант при отсутствии травмы/повреждений. ERC 2025 не рекомендует пассивное поднятие ног рутинно. В m09 питьё при гипотермии ограничено случаями лёгкого переохлаждения при полном сознании и безопасном глотании; добавлены запрет сильного прямого нагрева и предупреждение о повторном замерзании.",
+      "evidence": [
+        "s038"
+      ],
+      "paths": [
+        "data/method/m09-pereohlazhdenie.json",
+        "en/data/method/m09-pereohlazhdenie.json",
+        "zh/data/method/m09-pereohlazhdenie.json",
+        "data/method/m14-polozhenie-tela.json",
+        "en/data/method/m14-polozhenie-tela.json",
+        "zh/data/method/m14-polozhenie-tela.json",
+        "scenarios/bank.json",
+        "en/scenarios/bank.json",
+        "zh/scenarios/bank.json"
+      ],
+      "sources": [
+        "AHA-RED-CROSS-2024",
+        "ERC-FIRST-AID-2025",
+        "ANZCOR-9.1.1",
+        "NHS-FIRST-AID"
+      ],
+      "required_action": "Текстовая ошибка с универсальным поднятием ног исправлена по рекомендациям AHA/Красного Креста 2024 и ERC 2025. Регрессионно проверить отсутствие возврата универсальной рекомендации; при обновлении источников пересмотреть."
     },
     {
       "id": "MED-CONTENT-001",
@@ -277,34 +362,6 @@
       "required_action": "Техническая и содержательная несогласованность между статьёй, алгоритмом, тестом и сценариями исправлена и покрыта регрессионными проверками. Остаточный вопрос юридического/клинического согласования приказа № 220н и пособия Минздрава отдельно отслеживается в MED-CLIN-002; это не является официальной сертификацией."
     },
     {
-      "id": "MED-CLIN-005",
-      "priority": "high",
-      "status": "corrected",
-      "title": "Положение при шоке, травмах и переохлаждении: исключено универсальное поднятие ног и уточнены ограничения",
-      "summary": "В m14 убрано универсальное поднятие ног после сильного кровотечения; уточнены положения при травмах груди, таза и позвоночника, а также при шоке. AHA/Красный Крест 2024 рекомендуют положение лёжа на спине при шоке у человека в сознании; поднятие ног рассматривается лишь как возможный вариант при отсутствии травмы/повреждений. ERC 2025 не рекомендует пассивное поднятие ног рутинно. В m09 питьё при гипотермии ограничено случаями лёгкого переохлаждения при полном сознании и безопасном глотании; добавлены запрет сильного прямого нагрева и предупреждение о повторном замерзании.",
-      "evidence": [
-        "s038"
-      ],
-      "paths": [
-        "data/method/m09-pereohlazhdenie.json",
-        "en/data/method/m09-pereohlazhdenie.json",
-        "zh/data/method/m09-pereohlazhdenie.json",
-        "data/method/m14-polozhenie-tela.json",
-        "en/data/method/m14-polozhenie-tela.json",
-        "zh/data/method/m14-polozhenie-tela.json",
-        "scenarios/bank.json",
-        "en/scenarios/bank.json",
-        "zh/scenarios/bank.json"
-      ],
-      "sources": [
-        "AHA-RED-CROSS-2024",
-        "ERC-FIRST-AID-2025",
-        "ANZCOR-9.1.1",
-        "NHS-FIRST-AID"
-      ],
-      "required_action": "Текстовая ошибка с универсальным поднятием ног исправлена по рекомендациям AHA/Красного Креста 2024 и ERC 2025. Регрессионно проверить отсутствие возврата универсальной рекомендации; при обновлении источников пересмотреть."
-    },
-    {
       "id": "MED-CONTENT-003",
       "priority": "high",
       "status": "corrected",
@@ -358,6 +415,42 @@
         "IFRC-FIRST-AID-2025"
       ],
       "required_action": "Изменения внесены во все три языковые версии и защищены регрессионными проверками. Повторно проверять при изменении алгоритмов ERC/IFRC/AHA и при расширении банка сценариев."
+    },
+    {
+      "id": "MED-LAW-001",
+      "priority": "high",
+      "status": "corrected",
+      "title": "Неверное обобщение последствий крайней необходимости",
+      "summary": "Статья 1067 ГК РФ ошибочно была представлена как норма, исключающая уголовную/административную противоправность. Она регулирует возмещение вреда; статья 39 УК РФ и статья 2.7 КоАП РФ имеют собственные условия применения. Исправлены методические тексты и вопрос q7 во всех трёх языках.",
+      "paths": [
+        "data/method/m01-pravovye-osnovy.json",
+        "en/data/method/m01-pravovye-osnovy.json",
+        "zh/data/method/m01-pravovye-osnovy.json",
+        "tests/test-01-obiazannosti.json",
+        "en/tests/test-01-obiazannosti.json",
+        "zh/tests/test-01-obiazannosti.json"
+      ],
+      "sources": [
+        "UK-CRIMINAL-39",
+        "RU-CIVIL-1067"
+      ]
+    },
+    {
+      "id": "MED-REF-001",
+      "priority": "medium",
+      "status": "corrected",
+      "title": "Недостаточно точная атрибуция техники наложения жгута",
+      "summary": "Подробности о расстоянии 5–7 см, положении относительно суставов и фиксации времени изложены в учебном пособии Минздрава 2025, а не в буквальном тексте подпункта 2 приказа № 220н. Добавлена ссылка на пособие в методический раздел; источники вопросов q2, q4 и q5 уточнены во всех языках.",
+      "paths": [
+        "data/method/m03-krovotecheniya.json",
+        "tests/test-04-krovotecheniya.json",
+        "en/tests/test-04-krovotecheniya.json",
+        "zh/tests/test-04-krovotecheniya.json"
+      ],
+      "sources": [
+        "RU-220N",
+        "RU-MINZDRAV-2025"
+      ]
     }
   ]
 }
