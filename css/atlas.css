@@ -317,3 +317,8 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
   .atlas-tiles a{display:block}
   .atlas-tiles svg{display:none}
 }
+/* Reserve the text column as fonts and orientation change on narrow phones. */
+.atlas-tiles a>span:not(.atlas-symbol),.atlas-cover .btn>span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:420px){
+  .atlas-tiles a>svg,.atlas-cover .btn>svg{display:none}
+}

@@ -25,7 +25,7 @@
   function safeRemove() { try { localStorage.removeItem(KEY); } catch (e) {} }
   function integer(v,min,max) { return typeof v === "number" && Number.isSafeInteger(v) && v >= min && v <= max; }
   function clean(v,max) { return typeof v === "string" ? v.replace(/[\u0000-\u001f]/g," ").trim().slice(0,max) : ""; }
-  function validId(id) { return /^(?:s(?:00[1-9]|0[1-9][0-9]|100)|k0[1-8])$/.test(id); }
+  function validId(id) { return /^(?:s(?:00[1-9]|0[1-9][0-9]|100)|k0[1-8]|r(?:00[1-9]|0[1-9]\d|[12]\d{2}|3[0-8]\d|39[0-2]))$/.test(id); }
   function normalize(item) {
     if (!item || typeof item !== "object" || Array.isArray(item)) return null;
     var kind=item.kind, id=clean(item.id,100), topic=clean(item.topic,24), total=item.total, correct=item.correct, at=item.at, elapsed=item.elapsedSeconds;

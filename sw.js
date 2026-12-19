@@ -1,5 +1,5 @@
 ﻿/* Офлайн-кэш сайта. Работает только по http(s), в APK не регистрируется. */
-var CACHE = "pp-v10.12";
+var CACHE = "pp-v10.14";
 
 var CORE = [
   "./",
@@ -47,6 +47,33 @@ var CORE = [
   "./js/npa.js",
   "./js/progress-page.js",
   "./js/scenarios.js",
+  "./js/scenario-lab.js",
+  "./js/scenario-keys.js",
+  "./js/scenario-routes.js",
+  "./css/scenario-lab.css",
+  "./scenarios/atlas/real1-small.webp",
+  "./scenarios/atlas/real1.webp",
+  "./scenarios/atlas/real10-small.webp",
+  "./scenarios/atlas/real10.webp",
+  "./scenarios/atlas/real11-small.webp",
+  "./scenarios/atlas/real11.webp",
+  "./scenarios/atlas/real2-small.webp",
+  "./scenarios/atlas/real2.webp",
+  "./scenarios/atlas/real3-small.webp",
+  "./scenarios/atlas/real3.webp",
+  "./scenarios/atlas/real4-small.webp",
+  "./scenarios/atlas/real4.webp",
+  "./scenarios/atlas/real5-small.webp",
+  "./scenarios/atlas/real5.webp",
+  "./scenarios/atlas/real6-small.webp",
+  "./scenarios/atlas/real6.webp",
+  "./scenarios/atlas/real7-small.webp",
+  "./scenarios/atlas/real7.webp",
+  "./scenarios/atlas/real8-small.webp",
+  "./scenarios/atlas/real8.webp",
+  "./scenarios/atlas/real9-small.webp",
+  "./scenarios/atlas/real9.webp",
+
   "./js/learner.js",
   "./js/search.js",
   "./js/teachers.js",

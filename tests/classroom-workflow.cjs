@@ -90,6 +90,10 @@ module.exports = async function checkClassroom(browser, base) {
     assert.equal(await learner.locator(".verdict,#scn-export,#scn-restart").count(),0);
     await learner.reload();
     await learner.waitForSelector("[data-choice]");
+    // Leaving an unfinished exam clears its checkpoint, even between cases.
+    assert.match(await learner.innerText("#scn-title"),/Отказ от помощи/);
+    await learner.locator("[data-choice]").first().click();
+    await learner.click("#scn-mission-next");
     assert.match(await learner.innerText("#scn-title"),/Двое пострадавших/);
     await learner.locator("[data-choice]").first().click();
     await learner.click("#scn-mission-next");
