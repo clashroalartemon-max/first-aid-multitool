@@ -49,6 +49,13 @@ function runtime(options = {}) {
   }});
   assert.equal((await fallback.PP.loadJson("data/missing.json")).language, "ru-fallback");
   assert.equal(fallbackCalls, 2);
+  const learningRequests = [];
+  const localized = runtime({ storage: { "pp-lang":"zh" }, fetch: async url => {
+    learningRequests.push(url);
+    return {ok:false,status:404};
+  }});
+  await assert.rejects(localized.PP.loadJson("data/glossary.json"));
+  assert.deepEqual(learningRequests,["https://example.test/app/zh/data/glossary.json"]);
   let attempts = 0;
   const retry = runtime({ fetch: async () => {
     attempts++;

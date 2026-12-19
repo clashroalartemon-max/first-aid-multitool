@@ -518,7 +518,7 @@ var CORE = [
   "./js/i18n-zh.js"
 ];
 
-const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEx8+4k96hR/V65U3RGJ0Sx/4/zfMZXwdf6Uxv+aSXEHfEM8yZCxlvRE3L4Uds9vGwsSbOFCk+8s7uo5DHOhdEuw==";
+const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE4SHlV/7v7yKReipVr3YQJku6HE4oXGZzwbbU1gJMll3RgjRe23aeXnLw2DZo6LsPANQsl6Q1RhNCa8N1rgi0JQ==";
 const official = "https://clashroalartemon-max.github.io/first-aid-multitool/";
 const base = new URL("./", self.location.href);
 const manifestURL = new URL("release.json",base).href;

@@ -339,3 +339,14 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
   #special-tracks:empty, #special-tracks:has(> :only-child) { min-block-size: 32rem }
   .knowledge-card:focus, .knowledge-card:target { scroll-margin-block-start: 7rem; outline: 2px solid var(--v2-accent) }
 }
+/* Keep the search field stable when the seven legal documents finish loading.
+   Keep the full contents available to keyboard users and in print. */
+@media screen and (max-width:1020px) {
+  body[data-page="npa"] .npa-side {position:static}
+  body[data-page="npa"] #npa-nav {
+    block-size:clamp(10rem,30vh,18rem);
+    overflow:auto;
+    align-content:start;
+    scrollbar-gutter:stable;
+  }
+}

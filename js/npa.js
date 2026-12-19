@@ -193,7 +193,7 @@
     var hash = location.hash.slice(1);
     if (!hash) return;
     var id = "art-" + hash.replace("/", "-").replace(".", "-");
-    var el = document.getElementById(id);
+    var el = document.getElementById(id) || document.getElementById("doc-" + hash);
     if (el) el.scrollIntoView({ block: "start" });
   }
 
@@ -204,13 +204,13 @@
     links.forEach(function (a) {
       byId["art-" + a.getAttribute("data-target").replace("/", "-").replace(".", "-")] = a;
     });
-    var arts = Array.prototype.slice.call(contentEl.querySelectorAll("[id^='art-']"));
+
     function update() {
       var current = null;
-      arts.forEach(function (art) {
+      contentEl.querySelectorAll("[id^='art-']").forEach(function (art) {
         if (art.getBoundingClientRect().top <= 120) current = art.id;
       });
-      if (!current) current = arts.length ? arts[0].id : null;
+      if (!current) current = contentEl.querySelector("[id^='art-']")?.id;
       links.forEach(function (a) {
         a.classList.toggle("active", byId[current] === a);
       });

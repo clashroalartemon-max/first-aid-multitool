@@ -1392,6 +1392,7 @@
   }
 
   const workspaceLabels = {
+    "Архив превышает лимит импорта 1 МБ. Сохраните исходный журнал. Этот файл нельзя восстановить целиком.": ["Archive exceeds the 1 MB import limit. Keep the original register. This file cannot be restored as a whole.", "存档超过1 MB导入限制。请保留原始登记册，无法整体恢复此文件。"],
     "Все материалы": ["All materials", "全部资料"],
     "Состояния и учебные темы": ["Conditions and study topics", "病情与学习主题"],
     "По запросу ничего не найдено. Попробуйте другое название или выберите «Все материалы».": ["No matches. Try a different name or select All materials.", "没有找到匹配结果。请更换搜索词或选择全部资料。"],
