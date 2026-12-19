@@ -1,8 +1,13 @@
 {
   "id": "m10",
   "title": "Poisoning",
-  "lead": "Gastric lavage, when it is contraindicated, carbon monoxide poisoning.",
-  "tags": ["poisoning", "gastric lavage", "carbon monoxide", "toxic substances"],
+  "lead": "Safer first actions for poisoning, carbon monoxide exposure and venomous bites.",
+  "tags": [
+    "poisoning",
+    "gastric lavage",
+    "carbon monoxide",
+    "toxic substances"
+  ],
   "sections": [
     {
       "heading": "Routes of entry of poison",
@@ -13,12 +18,12 @@
     {
       "heading": "Poisoning by mouth (subpoint 6.2)",
       "list": [
-        "Find out which substance and in what quantity was taken and when it happened; keep the packaging or the remains of the substance to hand over to the crew.",
-        "Lay the casualty on their side, make sure they are conscious.",
-        "Give 1–1.5 litres of warm water to drink and induce vomiting by irritating the back of the throat.",
-        "Do not induce vomiting in an unconscious casualty, during seizures, or in pregnant women.",
-        "Do not perform gastric lavage in poisoning with acids and alkalis (risk of repeated burns to the oesophagus), petrol and petroleum products.",
-        "Call the ambulance, monitor consciousness and breathing."
+        "Immediately call the local emergency number or poison centre and follow the dispatcher’s instructions.",
+        "Do not induce vomiting or attempt to perform gastric lavage yourself.",
+        "Do not give the casualty water, milk, food, medicines or other substances unless specifically instructed by the emergency dispatcher or poison centre.",
+        "Identify the substance, approximate amount and time of exposure; keep the packaging or label for medical professionals.",
+        "If the casualty is unconscious but breathing normally, place them safely on their side and monitor breathing. Give nothing by mouth.",
+        "If breathing is abnormal or absent, follow the dispatcher’s instructions and start CPR if the casualty is unconscious and not breathing normally."
       ]
     },
     {
@@ -31,14 +36,21 @@
     {
       "heading": "Poisoning through the skin and by injection",
       "list": [
-        "If the substance gets on the skin — remove contaminated clothing and rinse the area with plenty of running water.",
-        "For a snake bite — immobilise the limb, cool the bite site, give plenty of fluids, call the ambulance immediately.",
-        "For an insect bite — cooling, observation for signs of an allergic reaction (facial swelling, difficulty breathing): if they appear — call the ambulance immediately."
+        "For skin exposure, avoid contact with the substance, remove contaminated clothing and rinse the affected area with running water; for an unknown substance, follow the dispatcher’s or poison centre’s instructions.",
+        "For a snake bite, call the emergency number immediately. Reassure the casualty, minimise movement and keep them at rest; if possible, gently immobilise the bitten limb in a comfortable position without tight constriction.",
+        "Do not cut or burn the bite, attempt to suck out venom, apply a tourniquet, or apply ice/cold packs. Do not force large amounts of fluid; follow the dispatcher’s instructions.",
+        "After an insect sting, watch for signs of a severe allergic reaction (difficulty breathing, swelling of the tongue/face, sudden weakness); call emergency services immediately if they occur."
       ]
     }
   ],
   "sources": [
-    { "label": "subpoint 6.2 of point 6 of the List of Measures", "href": "alg.html#node-6.2" },
-    { "label": "Appendix No. 1, points 6 and 7", "href": "npa.html#prikaz-220n/prilozhenie-1" }
+    {
+      "label": "subpoint 6.2 of point 6 of the List of Measures",
+      "href": "alg.html#node-6.2"
+    },
+    {
+      "label": "Appendix No. 1, points 6 and 7",
+      "href": "npa.html#prikaz-220n/prilozhenie-1"
+    }
   ]
 }

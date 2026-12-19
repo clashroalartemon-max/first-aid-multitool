@@ -22,6 +22,10 @@ on:
       - "manifest.webmanifest"
       - "sw.js"
       - "assets/**"
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 jobs:

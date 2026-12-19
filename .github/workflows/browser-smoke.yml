@@ -37,6 +37,10 @@ on:
       - ".github/workflows/browser-smoke.yml"
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
   actions: read
@@ -84,6 +88,7 @@ jobs:
         run: node tests/static-integrity.cjs
 
       - name: Test service worker installation and offline navigation
+        timeout-minutes: 5
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           PWA_BASE_URL: http://127.0.0.1:4173
