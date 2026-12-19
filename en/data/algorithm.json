@@ -104,14 +104,15 @@
       "id": "6.1",
       "num": "6.1",
       "parent": "6",
-      "short": "Open chest wound — do not seal it yourself",
+      "short": "Open chest wound — vented/valved dressing",
       "full": "6.1. For a chest wound, applying an occlusive (sealing) dressing;",
       "how": [
-        "Call emergency services immediately. An open chest wound is life-threatening.",
-        "Do not apply an improvised airtight dressing, plastic film or an occlusive seal, and do not put a pressure dressing over it. Trapping air can worsen a tension pneumothorax.",
-        "Leave the wound exposed. If protection from contamination is essential, use only a clean, dry, non-occlusive dressing without sealing; use a purpose-made vented chest seal only if available and you are trained.",
-        "Do not pack a chest wound. Help the person remain in the position most comfortable for breathing, discourage walking, and monitor responsiveness and breathing until help arrives.",
-        "Russian legal-text note: clause 6.1 of Appendix 2 to Order No. 220n literally specifies an occlusive dressing. This conflicts with AHA/Red Cross 2024 and ERC/RCUK 2025 first-aid guidance. Do not present the statutory wording as a universal clinical instruction; the conflict is recorded in the review register."
+        "Call 112/103 immediately. An open chest wound is life-threatening.",
+        "If a purpose-made vented chest seal is available, use it according to the manufacturer's instructions.",
+        "If trained, use a three-sided sealing dressing with one free edge/corner acting as a valve: secure the material on three sides and leave one edge free for air to escape. This method is described in the 2025 Russian Ministry of Health first-aid handbook (pp. 81–82). Do not seal all edges.",
+        "If suitable equipment or training is unavailable, leave the wound open or cover it with a clean, dry non-occlusive dressing. Do not pack the wound or apply a pressure dressing over it.",
+        "Help the person remain in a position comfortable for breathing and monitor responsiveness and breathing. If breathing worsens, loosen/remove the dressing and follow the dispatcher.",
+        "Legal note: clause 6.1 of Appendix 2 to Russian Order No. 220n requires a sealing dressing; the 2025 Russian Ministry of Health handbook clarifies the valve technique. Fully sealing the wound without a valve is not recommended; AHA/Red Cross 2024 allows an exposed wound, a non-occlusive dressing, or a specialised vented chest seal."
       ]
     },
     {
