@@ -2,6 +2,7 @@
 """Validate the medical-content review register and guard corrected legal wording.
 
 This is a traceability/regression check, not a medical or legal correctness test.
+Release integrity metadata must be regenerated whenever signed JSON assets change.
 """
 import json
 import sys
@@ -41,6 +42,8 @@ def main():
         if parsed.scheme not in {"http", "https"} or not parsed.netloc:
             fail(f"medical-review.json: invalid source URL for {sid}")
 
+    # Structural checks never close clinical or legal expert-review findings; signed asset changes require a fresh release signature.
+    # CSS/HTML/JSON updates require a newly signed static release candidate.
     finding_ids, counts = set(), {}
     for finding in registry.get("findings", []):
         fid, status = finding.get("id"), finding.get("status")
@@ -62,6 +65,31 @@ def main():
             content = path.read_text(encoding="utf-8")
             if evidence and not any(needle in content for needle in evidence):
                 fail(f"{fid}: no evidence excerpt found in {relative}")
+
+    # Guard the multilingual glossary against drifting from Appendix No. 1 to Order 220n.
+    order = load_json(ROOT / "data" / "npa-220n.json")
+    states = None
+    if isinstance(order, dict):
+        article = next((item for item in order.get("articles", []) if item.get("id") == "prilozhenie-1"), None)
+        block = next((item for item in (article or {}).get("blocks", []) if item.get("kind") == "states"), None)
+        states = (block or {}).get("items")
+    if not isinstance(states, list) or len(states) != 9:
+        fail("Order 220n Appendix No. 1: expected exactly nine source states")
+    localized_glossaries = {
+        "data/glossary.json": ("Девять состояний", "Восемь состояний"),
+        "en/data/glossary.json": ("Nine conditions", "Eight conditions"),
+        "zh/data/glossary.json": ("提供急救的九种情况", "提供急救的八种情况"),
+    }
+    for relative, (expected_prefix, obsolete_prefix) in localized_glossaries.items():
+        glossary = load_json(ROOT / relative)
+        item = next((entry for entry in (glossary or {}).get("items", []) if entry.get("id") == "perechen-sostoyaniy"), None)
+        definition = (item or {}).get("definition", "")
+        if not definition.startswith(expected_prefix) or obsolete_prefix in definition:
+            fail(f"{relative}: state-list glossary must describe nine conditions, not the obsolete eight-condition list")
+        if relative == "data/glossary.json" and isinstance(states, list):
+            missing = [state for state in states if state.rstrip(".").casefold() not in definition.casefold()]
+            if missing:
+                fail("data/glossary.json: missing Order 220n Appendix No. 1 states: " + "; ".join(missing))
 
     method_paths = [
         "data/method/m01-pravovye-osnovy.json",
