@@ -1,0 +1,58 @@
+name: Sign reviewed static-content candidate
+
+on:
+  push:
+    branches:
+      - quality/project-10-of-10-2026-12-19
+    paths:
+      - "data/glossary.json"
+      - "en/data/glossary.json"
+      - "zh/data/glossary.json"
+      - "tools/validate_medical_review.py"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the reviewed candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Sign and verify the release candidate
+        id: sign
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/release.cjs --sign 2026.12.19.2
+          FINGERPRINT="$(node -e 'const fs=require("fs"),c=require("crypto");const r=JSON.parse(fs.readFileSync("release.json","utf8"));process.stdout.write(c.createHash("sha256").update(Buffer.from(r.key,"base64")).digest("hex"))')"
+          echo "fingerprint=$FINGERPRINT" >> "$GITHUB_OUTPUT"
+          echo "::notice title=Release signing fingerprint::SHA-256 SPKI $FINGERPRINT"
+
+      - name: Commit signed assets to this candidate branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release.json js/site-trust.js sw.js '*.html'
+          git commit -m "build(release): sign 2026.12.19.2 candidate"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Publish the fingerprint independently in the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FINGERPRINT: ${{ steps.sign.outputs.fingerprint }}
+        shell: bash
+        run: |
+          gh pr comment 126 --repo "${GITHUB_REPOSITORY}" --body "Release candidate 2026.12.19.2 was signed and locally verified by the release script.\n\nIndependent SHA-256 SPKI fingerprint: `$FINGERPRINT`.\n\nVerify this value through the PR discussion, not only from the hosted site. This is a candidate signature, not a production release approval."
