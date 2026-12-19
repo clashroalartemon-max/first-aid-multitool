@@ -6,6 +6,7 @@ on:
       - quality/project-10-of-10-2026-12-19
     paths:
       - "css/scenario-lab.css"
+      - "tools/validate_medical_review.py"
 
 permissions:
   contents: write
@@ -48,8 +49,4 @@ jobs:
           FINGERPRINT: ${{ steps.sign.outputs.fingerprint }}
         shell: bash
         run: |
-          gh pr comment 126 --repo "${GITHUB_REPOSITORY}" --body "Release candidate 2026.12.19.3 was signed and locally verified by the release script.
-
-Independent SHA-256 SPKI fingerprint: `$FINGERPRINT`.
-
-This is a candidate signature, not a production release approval."
+          gh pr comment 126 --repo "${GITHUB_REPOSITORY}" --body "Release candidate 2026.12.19.3 was signed and locally verified by the release script.\\n\\nIndependent SHA-256 SPKI fingerprint: `$FINGERPRINT`.\\n\\nThis is a candidate signature, not a production release approval."
