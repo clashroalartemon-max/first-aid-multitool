@@ -36,6 +36,7 @@
 <meta name="twitter:description" content="Учебные интерактивные ситуации по первой помощи с ветвлением решений и разбором по пунктам нормативных актов.">
 <link rel="preload" href="css/fonts/serif-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/atlas.css?v=1.0">
+<link rel="stylesheet" href="css/scenario-lab.css?v=1">
 </head>
 <body data-page="scenarios">
 <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -78,15 +79,16 @@
   <div class="container">
     <div class="page-head">
       <div class="crumbs"><a href="index.html">Главная</a> / Ситуации</div>
-      <h1>108 ситуаций</h1>
-      <details class="atlas-intro"><summary><span data-atlas-en="How practice works" data-atlas-zh="练习说明">Как устроен практикум</span></summary>      <p class="lead">Банк учебных ситуаций по всему курсу: право и обязанности, безопасность на месте, вызов скорой, кровотечения, реанимация, удушье, травмы, ожоги и переохлаждение, отравления, утопление и судороги. После каждого выбора показывается, что произошло с пострадавшим, дается пояснение и ссылка на норму. Восемь задач — цепочки: одно происшествие и 3–5 последовательных решений, где каждый шаг влияет на следующий. Фильтруйте по уровню и теме, сортируйте по сложности.</p></details>
-    </div>
-
-    <div class="notice">
-      <p><strong>По умолчанию результат не сохраняется.</strong> Ход разбора существует только в памяти вкладки. Включите сохранение в «Моём прогрессе», чтобы баллы и достижения остались в этом браузере. Ситуации носят учебный характер и не воспроизводят конкретное происшествие.</p>
+      <h1 data-atlas-en="500 scenarios" data-atlas-zh="500 个情景">500 ситуаций</h1>
+      <details class="atlas-intro"><summary><span data-atlas-en="How practice works" data-atlas-zh="练习说明">Как устроен практикум</span></summary>
+        <p data-atlas-en="100 single decisions, 8 original sequences and 392 composite exercises. The sequences include 3–5 decisions. Opening scenes and illustrations recur. Practice gives feedback after each decision. In exam mode, review follows the series." data-atlas-zh="100 个单步情景、8 个原始连续情景和 392 个组合练习。每组包含 3 至 5 个决策，初始场景和插图会重复。练习模式逐步反馈，考试模式结束后复盘。">100 одиночных задач, 8 исходных цепочек и 392 составных упражнения. В цепочках 3–5 решений. Исходные ситуации и иллюстрации повторяются. В тренировке разбор появляется после каждого выбора, в экзаменационной серии — в конце.</p>
+        <p data-atlas-en="Local progress is optional. Only keyed assignments produce encrypted reports. The original journal uses plain JSON." data-atlas-zh="可选择保存本地进度。只有密钥任务生成加密报告。原记录系统使用明文 JSON。">Сохранение прогресса включается отдельно. Зашифрованный отчёт создаётся в задании по ключу. Для прежнего журнала используется открытый JSON.</p>
+      </details>
     </div>
 
     <section id="pane-list">
+      <div id="lab-top" class="lab-controls"></div>
+      <div id="lab-panel"></div>
       <div id="scn-list"><p class="empty">Загрузка ситуаций…</p></div>
 
       
@@ -94,6 +96,7 @@
 
     <section id="pane-player" hidden>
       <div class="player-head">
+        <div class="lab-controls" id="lab-player-tools"></div>
         <h2 id="scn-title"></h2>
         <div class="scn-meta-line" id="scn-meta"></div>
         <div class="scn-steps" id="scn-steps" hidden></div>
@@ -154,7 +157,10 @@
 <script src="js/common.js?v=10.10"></script>
 <script src="js/ui.js?v=10.10"></script>
 <script src="js/classroom-core.js?v=1.8"></script>
-<script src="js/scenarios.js?v=9.96"></script>
+<script src="js/scenario-routes.js?v=1"></script>
+<script src="js/scenario-keys.js?v=1"></script>
+<script src="js/scenario-lab.js?v=1"></script>
+<script src="js/scenarios.js?v=10.14"></script>
 <script src="js/extras.js?v=10.10"></script>
 <script src="js/progress.js?v=9.91"></script>
 <script src="js/pwa.js?v=9.23"></script>

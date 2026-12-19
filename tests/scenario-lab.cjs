@@ -1,0 +1,120 @@
+"use strict";
+const {chromium}=require("playwright");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173")+"/scenarios.html";
+(async()=>{
+ const browser=await chromium.launch({args:["--no-sandbox"]});
+ try {
+  const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:"block",reducedMotion:"reduce",acceptDownloads:true});
+  const errors=[];
+  page.on("pageerror",err=>errors.push(err.message));
+  page.setDefaultTimeout(9000);
+  const el=s=>page.locator(s);
+  const click=s=>el(s).first().click();
+  const button=s=>el("#lab-"+s);
+  async function download(id) {
+    const [file]=await Promise.all([page.waitForEvent("download"),button(id).click()]);
+    assert.equal(await file.failure(),null);
+    return file.path();
+  }
+  await page.goto(base);
+  await click('[data-topic="bleed"]');await click('[data-topic="burn"]');await click('[data-chains]');
+  assert.equal(await el('[data-topic][aria-pressed=true]').count(),2);
+  await button("size").fill("2");
+  await button("minutes").fill("1");
+  await button("run").click();
+  await el("#scn-timer").waitFor();
+  await page.evaluate(()=>{const now=Date.now();Date.now=()=>now+61000;document.querySelector("[data-choice]").click();});
+  assert.equal(await el("[data-choice]").count(),0);
+  assert.match(await el("#scn-title").innerText(),/истекло/);
+  await page.goto(base+"?case=r001");
+  await el("[data-choice]").first().waitFor();
+  await page.evaluate(()=>{Object.defineProperty(document,"hidden",{value:true,configurable:true});document.dispatchEvent(new Event("visibilitychange"));});
+  assert.equal(await el("[data-choice]").count(),0);
+  assert.match(await el("#scn-title").innerText(),/сброшена/);
+  for(const lang of ["en","zh","ru"]){
+    await page.goto(base);
+    await Promise.all([page.waitForEvent("load"),el("[data-lang-select]").selectOption(lang)]);
+    await el("[data-pick]").first().waitFor();
+    assert.match(await el("h1").innerText(),/500/);
+    await page.goto(base+"?case=r001");
+    await el("[data-choice]").first().waitFor();
+    await el("#lab-player-tools select").selectOption("real");
+    await el("#scn-stage img").evaluate(img=>img.decode());
+    await click(".art-enlarge");
+    await click("dialog button");
+    await el("#lab-player-tools select").selectOption("simple");
+    for(let n=0;n<3;n++){
+      await click("[data-choice]");
+      while(await el("[data-correct-step]:enabled").count())await click("[data-correct-step]:enabled");
+      if(n<2)await click("#scn-next");
+    }
+    await click("#scn-all");
+    await el(".alt-card").first().waitFor();
+    if(lang!=="ru")assert.doesNotMatch((await el("main").innerText()).replaceAll("220н","220n"),/[а-яё]/i);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    const order=()=>el("[data-choice]").evaluateAll(list=>list.map(b=>b.dataset.choice));
+    await click("#scn-restart");
+    const a=await order();
+    await button("exit").click();
+    await el("#scn-q").fill(await el("#scn-title").textContent());
+    await el('[data-open="r001"]').first().waitFor();
+    await click('[data-open="r001"]');
+    assert.notDeepEqual(await order(),a);
+    console.log("Language, pictures, review, restart and shuffle",lang);
+  }
+  await page.goto(base+"#create");
+  await click("[data-chains]");
+  await el("[data-pick]").first().check();
+  await button("title").fill("Practice 7");
+  await button("codes").fill("A01 A02");
+  await button("minutes").fill("1");
+  await button("newpass").fill("example-000000000");
+  const vault=await download("create-key");
+  await click("#lab-check > summary");
+  async function unlock(){
+    await button("vault").setInputFiles(vault);
+    await button("password").fill("example-000000000");
+    await button("unlock").click();await button("paper").waitFor();
+  }
+  await unlock();
+  const task=await download("paper");
+  const token=(await button("invites").textContent()).split(/\s+/)[1];
+  for(const status of ["submitted","timeout","void"]){
+    await page.goto(base+"?student="+status+"#learn");
+    await button("task").setInputFiles(task);
+    await button("token").fill(token);
+    await button("join").click();
+    await click("[data-choice]");
+    if(status==="timeout")await page.evaluate(()=>{const n=Date.now();Date.now=()=>n+61000;});
+    if(status==="void")await page.evaluate(()=>window.dispatchEvent(new Event("pagehide")));
+    if(status==="submitted"){
+      for(let i=0;i<5 && await el("[data-choice]").count();i++)await click("[data-choice]");
+    }
+    await button("save").waitFor();
+    assert.equal(await el("[data-choice],#scn-export,.pp-quality").count(),0);
+    const result=await download("save");
+    const raw=fs.readFileSync(result,"utf8");
+    assert.doesNotMatch(raw,/"answers"|"A01"|Practice 7/);
+    await page.goto(base+"?teacher="+status+"#check");await unlock();
+    await button("receipt").setInputFiles(result);
+    await button("expected").selectOption("A02");
+    await button("verify").click();
+    await el("#lab-check > [role=status]:not(:empty)").waitFor();
+    assert.equal(await button("grade").textContent(),"");
+    await button("expected").selectOption("A01");
+    await button("verify").click();
+    await el("#lab-grade h3").waitFor();
+    assert.match(await button("grade").innerText(),{submitted:/завершено/,timeout:/истекло/,void:/сброшена/}[status]);
+    const bad=JSON.parse(raw);
+    bad.box.data=(bad.box.data.startsWith("A")?"B":"A")+bad.box.data.slice(1);
+    await button("receipt").setInputFiles({name:"changed.key",mimeType:"application/octet-stream",buffer:Buffer.from(JSON.stringify(bad))});
+    await button("verify").click();
+    await el("#lab-check > [role=status]:not(:empty)").waitFor();
+    assert.equal(await button("grade").textContent(),"");
+    console.log("Keyed assignment",status,"checked, wrong code and modified report rejected");
+  }
+  assert.deepEqual(errors,[]);
+ }finally{await browser.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});

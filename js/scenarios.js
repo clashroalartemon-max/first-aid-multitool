@@ -14,7 +14,7 @@
     path: [],
     finished: false,
     level: "all",
-    topic: "all",
+    selectedTopics: [],
     sort: "level",
     chainsOnly: false,
     query: "",
@@ -49,10 +49,15 @@
     return a;
   }
 
+  var previous=Object.create(null);
   function choiceOrder(sceneId, scene) {
     if (!state.perm) state.perm = {};
     if (!state.perm[sceneId]) {
-      state.perm[sceneId] = shuffle((scene.choices || []).map(function (_, i) { return i; }));
+      var key=state.scenario.id+"-"+sceneId;
+      var order=shuffle((scene.choices || []).map(function (_, i) { return i; }));
+      if (previous[key]===order.join(",")) order.push(order.shift());
+      previous[key]=order.join(",");
+      state.perm[sceneId]=order;
     }
     return state.perm[sceneId];
   }
@@ -150,7 +155,7 @@
     function pool(filterLevel, sameTopic) {
       return state.items.filter(function (s) {
         if (s.id === scn.id) return false;
-        if (s.steps && s.steps.length) return false;
+        if (!matches(s) || (s.baseId||s.id)===(scn.baseId||scn.id)) return false;
         if (sameTopic && s.topic !== scn.topic) return false;
         if (filterLevel && levelCode(s.level) !== targetLevel) return false;
         return true;
@@ -165,7 +170,7 @@
 
   function matches(s) {
     if (state.level !== "all" && levelCode(s.level) !== Number(state.level)) return false;
-    if (state.topic !== "all" && s.topic !== state.topic) return false;
+    if (state.selectedTopics.length && !state.selectedTopics.includes(s.topic)) return false;
     if (state.chainsOnly && !(s.steps && s.steps.length)) return false;
     if (!state.query) return true;
     var q = PP.normalizeText(state.query);
@@ -173,13 +178,12 @@
     return hay.indexOf(q) !== -1;
   }
 
-  function card(s, i) {
-    var eager = typeof i === 'number' && i < 6;
+  function card(s) {
     var topic = state.topics[s.topic] || "";
     return (
       '<article class="scn-card">' +
       '<a class="thumb" href="#" data-open="' + PP.escapeHtml(s.id) + '">' +
-      '<img src="' + PP.escapeHtml(s.thumb) + '" alt="' + PP.escapeHtml(s.title) + '" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async"></a>' +
+      picture(s,s.start,true) + '<span class="lab-sr">'+PP.escapeHtml(s.title)+'</span></a>' +
       '<div class="body">' +
       '<div class="scn-tags"><span class="lvl lvl-' + levelClass(s.level) + '">' + PP.escapeHtml(levelName(s.level)) + "</span>" +
       (topic ? '<span class="scn-topic">' + PP.escapeHtml(topic) + "</span>" : "") +
@@ -189,7 +193,7 @@
       '<p class="scn-desc">' + PP.escapeHtml(s.description || "") + "</p>" +
       '<button class="btn" type="button" data-open="' + PP.escapeHtml(s.id) + '">' +
       (s.steps && s.steps.length ? missionText("Пройти цепочку", "Play sequence", "开始情景链") : missionText("Разобрать", "Review", "开始分析")) + "</button>" +
-      "</div></article>"
+      '<label class="lab-pick"><input type="checkbox" data-pick="'+s.id+'" '+(PP_LAB.checked(s.id)?"checked":"")+'>'+missionText("В мою серию","Add to my set","加入我的练习组")+'</label></div></article>'
     );
   }
 
@@ -199,21 +203,15 @@
   }
 
   function startMission(size) {
-    var pool = state.items.filter(matches).slice();
-    if (!pool.length) return;
-    for (var i = pool.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var swap = pool[i]; pool[i] = pool[j]; pool[j] = swap;
-    }
-    var count = Math.min(size, pool.length);
-    if (!count) return;
-    state.mission = { ids: pool.slice(0, count).map(function (item) { return item.id; }), index: 0, results: [], startedAt: Date.now(), size: count, recordedFor: null, mode: state.missionMode };
+    var ids=sample(size);
+    if(!ids.length) return;
+    state.mission={ids:ids,index:0,results:[],startedAt:Date.now(),size:ids.length,mode:state.missionMode};
     document.body.classList.toggle("mission-exam", state.mission.mode === "exam");
     openScenario(state.mission.ids[0]);
   }
 
   function startIncident(size) {
-    var pool = shuffle(state.items.filter(matches));
+    var pool = PP_ROUTES.sample(state.items.filter(matches),state.selectedTopics,size,shuffle);
     if (!pool.length) return;
     var count = Math.min(size, pool.length);
     if (!count) return;
@@ -256,7 +254,7 @@
         mission.historySaved = !!saved.historySaved;
       }
     } catch (error) {
-      if (!window.confirm("Не удалось восстановить попытку. Начать задание заново?")) return false;
+      if (!window.confirm(missionText("Не удалось восстановить попытку. Начать задание заново?", "Cannot restore this attempt. Start again?", "无法恢复进度，是否重新开始？"))) return false;
     }
     if (mission.index === ids.length) {
       listPane.hidden = true;
@@ -326,11 +324,11 @@
     var pending = mission.ids.map(function (id, index) { return { id: id, index: index }; }).filter(function (item) {
       return !mission.results.some(function (r) { return r.id === item.id; });
     });
+    if (!state.reported && state.currentId) pending = pending.filter(function (item) { return item.id !== state.currentId; });
     var buttons = pending.map(function (item) {
       var scenario = state.items.filter(function (x) { return x.id === item.id; })[0];
       return '<button type="button" class="btn secondary incident-case-btn" data-incident-open="' + item.index + '"><span>' + missionText("Пострадавший ", "Casualty ", "伤者 ") + (item.index + 1) + '</span><small>' + PP.escapeHtml(scenario ? scenario.title : item.id) + '</small></button>';
     }).join("");
-    if (!state.reported && state.currentId) pending = pending.filter(function (item) { return item.id !== state.currentId; });
     var done = mission.results.length;
     var roles = [
       ["coordinator", "Координатор", "Coordinator", "协调员"],
@@ -463,6 +461,10 @@
   function renderMissionSummary() {
     var mission = state.mission;
     if (!mission) return;
+    stopClock();
+    document.getElementById("scn-steps").hidden=true;
+    document.getElementById("lab-player-tools").hidden=true;
+    noteEl.hidden=true;
     saveLearnerHistory(mission);
     var total = 0, correct = 0;
     mission.results.forEach(function (r) { total += r.total; correct += r.correct; });
@@ -495,14 +497,18 @@
     choicesEl.innerHTML = '<section class="mission-summary"><div class="mission-score"><strong>' + pct + '%</strong><span>' + correct + ' / ' + total + ' ' + missionText("верных решений", "correct decisions", "个正确决策") + '</span></div><div class="mission-stats"><span>' + missionText("Ситуаций", "Scenarios", "情景") + '<b>' + mission.results.length + '</b></span><span>' + missionText("Время", "Time", "用时") + '<b>' + fmtTime(elapsed) + '</b></span></div>' + learnerExport + '<ol class="mission-results">' + rows + '</ol>' + coordinationReport + '<div class="btn-row"><button class="btn" type="button" data-mission-retry="' + mission.size + '">' + missionText("Новая миссия", "New mission", "新任务") + '</button><button class="btn secondary" type="button" data-mission-back="1">' + missionText("К ситуациям", "Back to scenarios", "返回情景列表") + '</button></div></section>';
     debriefEl.innerHTML = "";
     document.body.classList.remove("mission-exam");
+    if (mission.minutes) {
+      choicesEl.querySelector("[data-mission-retry]").removeAttribute("data-mission-retry");
+      choicesEl.querySelector(".btn-row button").onclick=()=>startSet({ids:mission.ids,minutes:mission.minutes});
+    }
     if (mission.assigned) {
       var retry = choicesEl.querySelector("[data-mission-retry]");
-      retry.outerHTML = '<a class="btn secondary" href="learner.html">К заданию курсанта</a>';
+      retry.outerHTML = '<a class="btn secondary" href="learner.html">' + missionText("К заданию курсанта", "Back to the learner assignment", "返回学员任务") + '</a>';
       var panel = choicesEl.querySelector(".learner-result-export");
       var info = document.createElement("strong");
-      info.textContent = [mission.groupLabel, mission.studentCode, mission.mode === "exam" ? "Экзамен" : "Тренировка"].filter(Boolean).join(" · ");
+      info.textContent = [mission.groupLabel, mission.studentCode, mission.mode === "exam" ? missionText("Экзамен","Exam","考试") : missionText("Тренировка","Practice","练习")].filter(Boolean).join(" · ");
       panel.prepend(info);
-      if (mission.unsaved || mission.historyError) panel.insertAdjacentHTML("beforeend", '<p role="alert">Браузер не смог сохранить все данные. Скачайте отчёт сейчас.</p>');
+      if (mission.unsaved || mission.historyError) panel.insertAdjacentHTML("beforeend", '<p role="alert">' + missionText("Браузер не смог сохранить все данные. Скачайте отчёт сейчас.", "The browser could not save everything. Download the report now.", "浏览器无法保存全部数据，请立即下载报告。") + '</p>');
       document.getElementById("scn-steps").hidden = true;
       if (noteEl) noteEl.hidden = true;
       scrollToPlayerHead();
@@ -514,7 +520,7 @@
 
   function renderList() {
     var levels = ["all", 1, 2, 3];
-    var chips = '<div class="chips" role="group" aria-label="Фильтр по уровню">';
+    var chips = '<div class="chips" role="group" aria-label="'+missionText("Фильтр по уровню","Difficulty","难度筛选")+'">';
     levels.forEach(function (l) {
       var label = l === "all" ? t("Все уровни", "All levels") : levelName(l);
       var on = state.level === String(l);
@@ -525,12 +531,12 @@
     });
     chips += "</div>";
 
-    var topicChips = '<div class="chips chips-line" role="group" aria-label="Фильтр по теме">' +
-      '<button type="button" class="chip' + (state.topic === "all" ? " is-on" : "") +
-      '" data-topic="all" aria-pressed="' + (state.topic === "all") + '">Все темы</button>';
+    var topicChips = '<div class="chips chips-line" role="group" aria-label="'+missionText("Фильтр по теме","Topics","主题筛选")+'">' +
+      '<button type="button" class="chip' + (!state.selectedTopics.length ? " is-on" : "") +
+      '" data-topic="all" aria-pressed="' + (!state.selectedTopics.length) + '">' + missionText("Все темы", "All topics", "所有主题") + '</button>';
     Object.keys(state.topics).forEach(function (id) {
-      topicChips += '<button type="button" class="chip' + (state.topic === id ? " is-on" : "") +
-        '" data-topic="' + PP.escapeHtml(id) + '" aria-pressed="' + (state.topic === id) + '">' +
+      topicChips += '<button type="button" class="chip' + (state.selectedTopics.includes(id) ? " is-on" : "") +
+        '" data-topic="' + PP.escapeHtml(id) + '" aria-pressed="' + (state.selectedTopics.includes(id)) + '">' +
         PP.escapeHtml(state.topics[id]) + "</button>";
     });
     topicChips += "</div>";
@@ -575,7 +581,7 @@
       '<button type="button" class="chip' + (state.timed ? " is-on" : "") +
       '" data-timed="1" aria-pressed="' + state.timed + '">' + t("На время", "Timed") + '</button>' +
       '<button type="button" class="chip" data-random="1">' + t("Случайный вызов", "Random call") + '</button>' +
-      '<div class="mission-launch" role="group" aria-label="Учебная миссия"><span>' + missionText("Учебная миссия", "Training mission", "训练任务") + '</span><button type="button" class="chip" data-mission="3">3</button><button type="button" class="chip" data-mission="5">5</button><button type="button" class="chip" data-mission="8">8</button><span class="incident-launch-label">' + missionText("Происшествие:", "Incident:", "事件：") + '</span><button type="button" class="chip" data-incident="3">3</button><button type="button" class="chip" data-incident="5">5</button><span class="mission-mode-label">' + missionText("Режим:", "Mode:", "模式：") + '</span><button type="button" class="chip' + (state.missionMode === "practice" ? " is-on" : "") + '" data-mission-mode="practice">' + missionText("Тренировка", "Practice", "练习") + '</button><button type="button" class="chip' + (state.missionMode === "exam" ? " is-on" : "") + '" data-mission-mode="exam">' + missionText("Экзамен", "Exam", "考试") + '</button></div>' +
+      '<div class="mission-launch" role="group" aria-label="'+missionText("Учебная миссия","Training mission","训练任务")+'"><span>' + missionText("Учебная миссия", "Training mission", "训练任务") + '</span><button type="button" class="chip" data-mission="3">3</button><button type="button" class="chip" data-mission="5">5</button><button type="button" class="chip" data-mission="8">8</button><span class="incident-launch-label">' + missionText("Происшествие:", "Incident:", "事件：") + '</span><button type="button" class="chip" data-incident="3">3</button><button type="button" class="chip" data-incident="5">5</button><span class="mission-mode-label">' + missionText("Режим:", "Mode:", "模式：") + '</span><button type="button" class="chip' + (state.missionMode === "practice" ? " is-on" : "") + '" data-mission-mode="practice">' + missionText("Тренировка", "Practice", "练习") + '</button><button type="button" class="chip' + (state.missionMode === "exam" ? " is-on" : "") + '" data-mission-mode="exam">' + missionText("Экзамен", "Exam", "考试") + '</button></div>' +
       '<div class="scn-sort" role="group" aria-label="' + t("Сортировка", "Sorting") + '">' +
       '<button type="button" class="chip' + (state.sort === "level" ? " is-on" : "") + '" data-sort="level">' + t("По сложности", "By difficulty") + '</button>' +
       '<button type="button" class="chip' + (state.sort === "topic" ? " is-on" : "") + '" data-sort="topic">' + t("По темам", "By topic") + '</button>' +
@@ -617,13 +623,20 @@
     listEl.querySelectorAll('[data-mission], [data-incident], [data-random]').forEach(function (button) {
       button.disabled = !all.length;
     });
+    PP_LAB.update();
     listEl.hidden = false;
   }
 
   function backToList() {
-    clearTimer();
+    if (state.mission?.session) { terminate("void"); return; }
+    stopClock();
     document.body.classList.remove("mission-exam");
-    if (state.mission && state.mission.assigned) { window.location.href = "learner.html"; return; }
+    if (state.mission && state.mission.assigned) {
+      if (state.mission.results.length<state.mission.ids.length) {
+        try { sessionStorage.removeItem("pp-learner-checkpoint-v1"); } catch {}
+      }
+      window.location.href = "learner.html"; return;
+    }
     state.mission = null;
     state.scenario = null;
     playerPane.hidden = true;
@@ -641,6 +654,11 @@
   }
 
   function openScenario(id) {
+    if (state.mission && expire()) return;
+    if (state.timed && !state.mission?.minutes) {
+      const field=document.getElementById("lab-minutes");
+      if(!field.checkValidity() || !field.value){stopClock();state.mission=null;field.reportValidity();return;}
+    }
     var scn = null;
     for (var i = 0; i < state.items.length; i++) {
       if (state.items[i].id === id) {
@@ -657,7 +675,15 @@
     state.currentId = id;
     state.reported = false;
     state.openTime = Date.now();
-    clearTimer();
+    const partial=state.mission?.partial?.[id];
+    if(partial) {
+      Object.assign(state,partial);
+      delete state.mission.partial[id];
+    }
+    debriefEl.dataset.open="0";
+    stageEl.hidden=false;
+    document.getElementById("lab-player-tools").hidden=false;
+    if (!state.mission) stopClock();
     listPane.hidden = true;
     playerPane.hidden = false;
     if (titleEl) titleEl.textContent = scn.title;
@@ -667,22 +693,75 @@
         '<span class="scn-topic">' + PP.escapeHtml(state.topics[scn.topic] || "") + "</span>" +
         '<span class="scn-place">' + PP.escapeHtml(scn.place || "") + "</span>";
     }
+    if (state.mission && !state.mission.assigned) {
+      metaEl.insertAdjacentHTML("afterbegin","<strong>"+(state.mission.index+1)+" / "+state.mission.size+"</strong>");
+    }
     if (state.mission && state.mission.assigned && metaEl) {
       var mission = state.mission;
-      var label = (mission.mode === "exam" ? "Экзамен" : "Тренировка") + " · " + (mission.index + 1) + " из " + mission.size;
-      metaEl.insertAdjacentHTML("afterbegin", '<a href="learner.html">К заданию</a><strong>' + label + '</strong>');
+      var label = (mission.mode === "exam" ? missionText("Экзамен","Exam","考试") : missionText("Тренировка","Practice","练习")) + " · " + ofTotal(mission.index+1,mission.size);
+      metaEl.insertAdjacentHTML("afterbegin", '<a href="learner.html">' + missionText("К заданию", "Back to assignment", "返回任务") + '</a><strong>' + label + '</strong>');
     }
     renderScene();
     scrollToPlayerHead();
   }
 
-  function renderMedia(media) {
-    stageEl.innerHTML =
-      '<img class="scn-img" src="' + PP.escapeHtml(media) + '" alt="" decoding="async">';
+  let style="simple";
+  try { style=localStorage.getItem("pp-case-picture")==="real"?"real":"simple"; } catch {}
+  function artControls(){
+    return '<label class="lab-picture">'+missionText("Иллюстрации","Illustrations","插图")+
+      '<select data-picture><option value="simple">'+missionText("Схема","Diagram","示意图")+
+      '</option><option value="real">'+missionText("Реалистично","Realistic","写实")+'</option></select></label>';
+  }
+  function artSource(s,step) {
+    const id=s.baseId||s.id;
+    if(id.startsWith("s")) return +id.slice(1)-1;
+    return [100,105,109,112,116,120,125,128][+id.slice(1)-1]+s.steps.indexOf(step);
+  }
+  function picture(s,step,small) {
+    const slot=artSource(s,step);
+    const src="scenarios/atlas/real"+(Math.floor(slot/12)+1)+(small?"-small":"")+".webp";
+    const fallback=s.scenes[step].media;
+    return '<span class="art-crop'+(style==="simple"?" lab-symbol":"")+'" style="--art-x:'+slot%3+';--art-y:'+Math.floor(slot%12/3)+'">'+
+      '<img data-simple="'+PP.escapeHtml(fallback)+'" data-real="'+src+'" src="'+PP.escapeHtml(style==="real"?src:fallback)+'" alt="" decoding="async" loading="'+(small?"lazy":"eager")+'"></span>';
+  }
+  document.addEventListener("change",function(e){
+    if(e.target.matches("[data-pick]")) PP_LAB.pick(e.target.dataset.pick,e.target.checked);
+    if(!e.target.matches("[data-picture]")) return;
+    style=e.target.value;
+    try {localStorage.setItem("pp-case-picture",style);} catch {}
+    document.querySelectorAll("[data-picture]").forEach(el=>el.value=style);
+    document.querySelectorAll("img[data-real]").forEach(img=>{
+      img.parentElement.classList.toggle("lab-symbol",style==="simple");
+      img.src=img.dataset[style];
+    });
+  });
+  document.addEventListener("error",function(e){
+    const img=e.target;
+    if(img.dataset?.real && img.getAttribute("src")!==img.dataset.simple) {
+      img.parentElement.classList.add("lab-symbol");
+      img.src=img.dataset.simple;
+    }
+  },true);
+  function renderMedia(stepId,step) {
+    const label=state.scenario.baseId && stepId!=="start"?
+      missionText("Исходная обстановка","Opening scene","初始场景"):
+      missionText("Учебная реконструкция","Training reconstruction","教学模拟");
+    stageEl.innerHTML='<button type="button" class="art-enlarge" aria-label="'+missionText("Увеличить иллюстрацию","Enlarge illustration","放大插图")+'">'+
+      picture(state.scenario,stepId,false)+'<span class="art-legend">'+label+'<span aria-hidden="true">⤢</span></span></button>';
+    stageEl.querySelector("button").onclick=function(){
+      const d=document.createElement("dialog");
+      d.className="art-lightbox";
+      d.innerHTML='<header><strong>'+PP.escapeHtml(state.scenario.title)+'</strong><button type="button">'+missionText("Закрыть","Close","关闭")+' ×</button></header>'+
+        picture(state.scenario,stepId,false)+'<p>'+PP.escapeHtml(step.caption)+'</p>';
+      d.querySelector("button").onclick=()=>d.close();
+      d.onclose=()=>d.remove();
+      document.body.append(d);
+      d.showModal();
+    };
   }
 
   function statesBlock(st) {
-    var labels = { conscious: "Сознание", breath: "Дыхание", bleed: "Кровотечение" };
+    var labels = { conscious: missionText("Сознание", "Responsiveness", "意识"), breath: missionText("Дыхание", "Breathing", "呼吸"), bleed: missionText("Кровотечение", "Bleeding", "出血") };
     var rows = Object.keys(labels)
       .filter(function (k) {
         return st[k];
@@ -699,7 +778,7 @@
       })
       .join("");
     if (!rows) return "";
-    return '<ul class="scn-states" aria-label="Состояние пострадавшего">' + rows + "</ul>";
+    return '<ul class="scn-states" aria-label="'+missionText("Состояние пострадавшего","Condition","伤员状况")+'">' + rows + "</ul>";
   }
 
   function isChain() {
@@ -768,7 +847,7 @@
         "<span>" + PP.escapeHtml(p.comment || "") + "</span></div>" +
         '<span class="sum-mark" aria-hidden="true">' + (p.correct ? "✓" : "✕") + "</span></li>";
     });
-    return '<h3 class="scn-group">Вся цепочка решений</h3><ol class="scn-summary">' + rows + "</ol>";
+    return '<h3 class="scn-group">' + missionText("Вся цепочка решений", "All decisions", "全部决策") + '</h3><ol class="scn-summary">' + rows + "</ol>";
   }
 
 
@@ -777,11 +856,6 @@
       clearInterval(state.timerId);
       state.timerId = null;
     }
-  }
-
-  function timerLimit() {
-    var code = state.scenario ? levelCode(state.scenario.level) : 1;
-    return code === 3 ? 60 : code === 2 ? 45 : 30;
   }
 
   function timerEl() {
@@ -805,31 +879,103 @@
     return m + ":" + (s < 10 ? "0" : "") + s;
   }
 
-  function startTimer() {
-    clearTimer();
-    var el = timerEl();
-    if (!el) return;
-    if (!state.timed) { el.hidden = true; return; }
-    var limit = timerLimit();
-    el.hidden = false;
-    el.classList.remove("is-low");
-    var deadline = Date.now() + limit * 1000;
-    el.textContent = "⏱ " + fmtTime(limit);
-    state.sceneStart = Date.now();
-    state.timerId = setInterval(function () {
-      // Derive the remaining time from a wall-clock deadline. Interval callbacks
-      // are throttled in background tabs, so decrementing a counter drifts.
-      var left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-      if (left <= 0) {
-        clearTimer();
-        el.textContent = t("⏱ 0:00 · время вышло", "⏱ 0:00 · time is up");
-        el.classList.add("is-low");
-        return;
-      }
-      el.textContent = "⏱ " + fmtTime(left);
-      el.classList.toggle("is-low", left <= 10);
-    }, 1000);
+  function sample(size) {
+    return PP_ROUTES.sample(state.items.filter(matches),state.selectedTopics,size,shuffle).map(s=>s.id);
   }
+
+  function startSet(work,session) {
+    state.mission = { ids:work.ids.slice(), index:0, results:[], startedAt:Date.now(),
+      size:work.ids.length, mode:session?"exam":state.missionMode,
+      session:session, minutes:work.minutes, answers:[] };
+    document.body.classList.toggle("mission-exam",state.mission.mode==="exam");
+    openScenario(work.ids[0]);
+  }
+
+  function stopClock() {
+    clearTimer();
+    state.deadline=0;
+    state.monotonicEnd=0;
+    const el=document.getElementById("scn-timer");
+    if (el) el.hidden=true;
+  }
+  function remaining() {
+    return Math.min(state.deadline-Date.now(),state.monotonicEnd-performance.now());
+  }
+  function expire() {
+    if (!state.deadline || remaining()>0) return false;
+    terminate("timeout");
+    return true;
+  }
+  function startTimer() {
+    const mission=state.mission;
+    if (!(state.timed || mission?.minutes) || state.deadline) return;
+    const field=document.getElementById("lab-minutes");
+    const duration=(mission?.minutes||(field.checkValidity() && Number(field.value))||5)*60000;
+    state.deadline=Date.now()+duration;
+    state.monotonicEnd=performance.now()+duration;
+    const el=timerEl();
+    el.hidden=false;
+    function tick(){
+      if (expire()) return;
+      const left=Math.ceil(remaining()/1000);
+      el.textContent="⏱ "+fmtTime(left);
+      el.classList.toggle("is-low",left<=30);
+    }
+    tick();
+    state.timerId=setInterval(tick,250);
+  }
+  function terminate(status) {
+    const m=state.mission, session=m?.session;
+    const elapsed=session ? Math.floor((session.work.minutes*60000-remaining())/1000) : 0;
+    stopClock();
+    document.querySelectorAll("dialog.art-lightbox").forEach(d=>d.close());
+    document.body.classList.remove("mission-exam");
+    if(m?.assigned) {
+      try { sessionStorage.removeItem("pp-learner-checkpoint-v1"); } catch {}
+    }
+    titleEl.textContent=session?session.work.title:PP_LAB.statusText(status);
+    metaEl.textContent="";
+    document.getElementById("scn-steps").hidden=true;
+    document.getElementById("lab-player-tools").hidden=true;
+    stageEl.textContent="";
+    stageEl.hidden=true;
+    noteEl.hidden=true;
+    debriefEl.textContent="";
+    choicesEl.textContent="";
+    capEl.textContent=status==="void"?
+      missionText("Страница была скрыта или задание прервано. Ответы сброшены.","The page was hidden or the attempt was interrupted. Answers cleared.","页面已隐藏或任务中断，答案已清空。"):
+      missionText("Приём ответов закрыт.","Answers are now locked.","作答已结束。");
+    if (session) {
+      PP_LAB.report(choicesEl,session,status==="void"?null:m.answers,status,
+        status==="timeout"?session.work.minutes*60:Math.max(0,Math.min(session.work.minutes*60-1,elapsed)));
+    } else if (status==="timeout") {
+      const completed=m?.results||[];
+      const current=state.reported?[]:state.path;
+      const total=(m?m.ids:[state.currentId]).reduce((n,id)=>n+(state.items.find(s=>s.id===id).steps?.length||1),0);
+      const partial=Object.values(m?.partial||{}).flatMap(saved=>saved.path);
+      const points=completed.reduce((n,r)=>n+r.correct,0)+current.concat(partial).filter(p=>p.correct).length;
+      capEl.textContent+=" "+qualityCount(points,total);
+    }
+    choicesEl.insertAdjacentHTML("beforeend",'<button type="button" class="btn secondary" data-mission-back="1">'+missionText("К списку ситуаций","Back to scenarios","返回情景列表")+'</button>');
+    state.mission=null;
+    state.scenario=null;
+    state.path=[];
+    state.reported=false;
+    state.finished=true;
+    scrollToPlayerHead();
+  }
+  function interrupt() {
+    if(!state.scenario || (!state.mission && state.reported)) return;
+    if(!expire()) terminate("void");
+  }
+  document.addEventListener("visibilitychange",()=>{if(document.hidden) interrupt();});
+  window.addEventListener("pagehide",interrupt);
+  document.addEventListener("click",function(e){
+    if (playerPane.contains(e.target) && expire()) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  },true);
 
   // Guided chains use the original options and explanations. Only the first
   // decision counts. A correction cannot change an assigned result.
@@ -869,7 +1015,7 @@
     var scn = state.scenario;
     var scene = scn.scenes[state.sceneId];
     if (!scene) {
-      capEl.textContent = "Сцена не найдена";
+      capEl.textContent = missionText("Сцена не найдена", "Scene unavailable", "找不到场景");
       return;
     }
 
@@ -884,7 +1030,7 @@
     var hiddenResult = exam && scene.end;
     var prior = state.path[state.path.length - 1];
     var origin = prior && scn.scenes[prior.sceneId];
-    renderMedia(hiddenResult && origin ? origin.media : scene.media);
+    renderMedia(scene.end && origin ? prior.sceneId : state.sceneId,scene.end && origin ? origin : scene);
     stageEl.appendChild(badgeEl);
     capEl.textContent = scene.caption || "";
 
@@ -894,7 +1040,7 @@
     if (noteEl) {
       if (scene.note && !exam) {
         noteEl.hidden = false;
-        noteEl.innerHTML = '<span class="cap-note-label">Практика</span>' + PP.escapeHtml(scene.note);
+        noteEl.innerHTML = '<span class="cap-note-label">' + missionText("Практика", "Practice", "练习") + '</span>' + PP.escapeHtml(scene.note);
       } else {
         noteEl.hidden = true;
         noteEl.innerHTML = "";
@@ -907,29 +1053,27 @@
       if (noteEl) { noteEl.hidden = true; noteEl.textContent = ""; }
     }
     if (scene.end || state.finished) {
-      clearTimer();
-      var te = timerEl();
-      if (te) te.hidden = true;
+      if (state.finished && (!state.mission || state.mission.results.length+1>=state.mission.ids.length)) stopClock();
       var last = state.path[state.path.length - 1];
       var ok = last && last.correct;
-      if (!state.mission && lessons[scn.id] && last && !ok && !last.repaired && !state.timed) {
+      if (!state.mission && isChain() && last && !ok && !last.repaired && !state.timed) {
         correction(origin, last);
         return;
       }
       var html = "";
       html += '<div class="verdict ' + (ok ? "ok" : "fail") + '">';
       html += '<span class="verdict-mark" aria-hidden="true">' + (ok ? "✓" : "✕") + "</span>";
-      html += '<div class="verdict-body"><strong>' + (ok ? "Верное решение" : "Решение с ошибкой") + "</strong>";
+      html += '<div class="verdict-body"><strong>' + (ok ? missionText("Верное решение", "Correct decision", "决策正确") : missionText("Решение с ошибкой", "Incorrect decision", "决策有误")) + "</strong>";
       html += "<span>" + PP.escapeHtml(last ? last.text : "") + "</span></div></div>";
       if (scene.statuses) html += statesBlock(scene.statuses);
       if (last && last.comment) html += '<p class="scn-comment">' + PP.escapeHtml(last.comment) + "</p>";
-      if (last && last.source) html += '<p class="scn-source">Источник: ' + PP.escapeHtml(last.source) + "</p>";
+      if (last && last.source) html += '<p class="scn-source">' + missionText("Источник: ","Source: ","来源：") + PP.escapeHtml(last.source) + "</p>";
       html += choicesReview(last);
       if (exam) html = "";
       if (scene.continues) {
         var nIdx = state.scenario.steps.indexOf(scene.continues);
         html += '<div class="btn-row"><button class="btn" type="button" id="scn-next">' + t("Дальше", "Next") + " · " + stepPhrase(nIdx + 1, state.scenario.steps.length, false) + "</button>";
-        html += '<button class="btn secondary" type="button" id="scn-back">К списку ситуаций</button></div>';
+        html += '<button class="btn secondary" type="button" id="scn-back">' + missionText("К списку ситуаций", "Back to scenarios", "返回情景列表") + '</button></div>';
         choicesEl.innerHTML = html;
         debriefEl.innerHTML = exam ? "" : stepsSummary();
         document.getElementById("scn-next").addEventListener("click", function () {
@@ -937,7 +1081,7 @@
           renderScene();
           scrollToPlayerHead();
         });
-        if (state.mission && state.mission.assigned) document.getElementById("scn-back").textContent = "К заданию";
+        if (state.mission && state.mission.assigned) document.getElementById("scn-back").textContent = missionText("К заданию", "Back to assignment", "返回任务");
         document.getElementById("scn-back").addEventListener("click", backToList);
         return;
       }
@@ -956,7 +1100,7 @@
       html += '<div class="pp-quality"><strong>' + t("Качество помощи: ", "Quality of care: ") + qpct + "%</strong>" +
         '<div class="pp-q-row"><span>' + qualityCount(correctChoices, totalChoices) + "</span>" +
         '<span>' + t("Оценка: ", "Rating: ") + "<b>" + verdictText + "</b></span>" +
-        (state.timed ? "<span>Время: <b>" + fmtTime(spent) + "</b></span>" : "") +
+        (state.timed ? '<span>'+missionText("Время","Time","用时")+' <b>' + fmtTime(spent) + "</b></span>" : "") +
         "</div></div>";
 
       var rec = recommendNext(correctChoices, totalChoices);
@@ -977,10 +1121,10 @@
       if (state.mission) {
         html += '<div class="mission-progress"><strong>' + missionText("Учебная миссия", "Training mission", "训练任务") + '</strong><span>' + (state.mission.index + 1) + ' / ' + state.mission.ids.length + '</span></div>';
       }
-      html += '<div class="scn-export-note"><strong>Для преподавателя?</strong> Скачайте обезличенный файл результата и передайте его преподавателю. Он импортирует его в журнал под вашим условным кодом.</div>';
-      html += '<div class="btn-row"><button class="btn" type="button" id="scn-export">Скачать результат для преподавателя</button><button class="btn secondary" type="button" id="scn-all">Показать все варианты</button>';
-      html += '<button class="btn secondary" type="button" id="scn-restart">Начать заново</button>';
-      html += '<button class="btn secondary" type="button" id="scn-back">К списку ситуаций</button></div>';
+      html += '<div class="scn-export-note">'+missionText("Открытый JSON для журнала. Для зашифрованного отчёта начните задание по ключу.","Plain JSON for the journal. Start a keyed assignment for an encrypted report.","普通记录使用明文 JSON。如需加密报告，请使用密钥开始任务。")+'</div>';
+      html += '<div class="btn-row"><button class="btn" type="button" id="scn-export">' + missionText("Скачать результат для преподавателя", "Download result for teacher", "下载教师用结果") + '</button><button class="btn secondary" type="button" id="scn-all">' + missionText("Показать все варианты", "Show all options", "显示所有选项") + '</button>';
+      html += '<button class="btn secondary" type="button" id="scn-restart">' + missionText("Начать заново", "Restart", "重新开始") + '</button>';
+      html += '<button class="btn secondary" type="button" id="scn-back">' + missionText("К списку ситуаций", "Back to scenarios", "返回情景列表") + '</button></div>';
       choicesEl.innerHTML = html;
       debriefEl.innerHTML = exam ? "" : stepsSummary();
 
@@ -1016,8 +1160,8 @@
           choicesEl.querySelector(".scn-export-note").remove();
           choicesEl.querySelector(".btn-row").remove();
         }
-        choicesEl.insertAdjacentHTML("beforeend", '<div class="btn-row"><button type="button" class="btn secondary" id="scn-back">К заданию</button></div>');
-        if (state.mission.unsaved) choicesEl.insertAdjacentHTML("beforeend", '<p role="alert">Прогресс не сохранён. Не закрывайте страницу до скачивания отчёта.</p>');
+        choicesEl.insertAdjacentHTML("beforeend", '<div class="btn-row"><button type="button" class="btn secondary" id="scn-back">' + missionText("К заданию", "Back to assignment", "返回任务") + '</button></div>');
+        if (state.mission.unsaved) choicesEl.insertAdjacentHTML("beforeend", '<p role="alert">' + missionText("Прогресс не сохранён. Не закрывайте страницу до скачивания отчёта.", "Progress was not saved. Download the report before closing this page.", "进度未保存，下载报告前请勿关闭页面。") + '</p>');
       } else if (exam) {
         choicesEl.innerHTML = '<div class="btn-row"><button type="button" id="scn-back" class="btn secondary">' +
           missionText("Прервать миссию", "Exit mission", "退出任务") + '</button></div>';
@@ -1033,7 +1177,8 @@
         missionBtn.addEventListener("click", advanceMission);
       }
       if (!exam && !(state.mission && state.mission.assigned)) document.getElementById("scn-all").addEventListener("click", toggleAll);
-      if (!exam && !(state.mission && state.mission.assigned)) document.getElementById("scn-restart").addEventListener("click", function () {
+      if(state.mission) document.getElementById("scn-restart")?.remove();
+      if (!state.mission) document.getElementById("scn-restart").addEventListener("click", function () {
         openScenario(state.currentId);
       });
       document.getElementById("scn-back").addEventListener("click", backToList);
@@ -1080,21 +1225,21 @@
     if (!btn) return;
     if (debriefEl.dataset.open === "1") {
       debriefEl.dataset.open = "0";
-      debriefEl.innerHTML = "";
-      btn.textContent = "Показать все варианты";
+      debriefEl.innerHTML = stepsSummary();
+      btn.textContent = missionText("Показать все варианты", "Show all options", "显示所有选项");
       return;
     }
     debriefEl.dataset.open = "1";
-    btn.textContent = "Скрыть варианты";
+    btn.textContent = missionText("Скрыть варианты", "Hide options", "隐藏选项");
     var start = currentStepScene() || state.scenario.scenes[state.scenario.start];
-    var html = '<h3 class="scn-group">Что произошло бы в каждом случае</h3><div class="alt-grid">';
+    var html = '<h3 class="scn-group">' + missionText("Что произошло бы в каждом случае", "Possible outcomes", "各种可能的结果") + '</h3><div class="alt-grid">';
     (start.choices || []).forEach(function (c) {
       var end = state.scenario.scenes[c.next] || {};
       html +=
         '<figure class="alt-card ' + (c.correct ? "ok" : "fail") + '">' +
-        '<img src="' + PP.escapeHtml(end.media) + '" alt="" loading="lazy">' +
+        picture(state.scenario,state.path[state.path.length-1].sceneId,true) +
         "<figcaption>" +
-        '<span class="alt-verdict">' + (c.correct ? "Верно" : "Ошибка") + "</span>" +
+        '<span class="alt-verdict">' + (c.correct ? missionText("Верно", "Correct", "正确") : missionText("Ошибка", "Incorrect", "错误")) + "</span>" +
         "<strong>" + PP.escapeHtml(end.caption || "") + "</strong>" +
         "<span>" + PP.escapeHtml(c.text) + "</span></figcaption></figure>";
     });
@@ -1103,7 +1248,7 @@
   }
 
   function choose(i) {
-    clearTimer();
+    if (!state.scenario || expire()) return;
     var scene = state.scenario.scenes[state.sceneId];
     var ch = (scene.choices || [])[i];
     if (!ch) return;
@@ -1121,6 +1266,17 @@
     state.sceneId = ch.next;
     var next = state.scenario.scenes[ch.next];
     state.finished = !next || (!!next.end && !next.continues);
+    if (state.mission?.session) {
+      const m=state.mission;
+      m.answers.push(i);
+      if (next.continues) {
+        state.sceneId=next.continues;
+        renderScene();
+        scrollToPlayerHead();
+      } else if (++m.index<m.ids.length) openScenario(m.ids[m.index]);
+      else terminate("submitted");
+      return;
+    }
     var keepY = window.pageYOffset;
     renderScene();
     // Остаёмся на прежнем месте, чтобы не листать заново
@@ -1155,6 +1311,10 @@
     if (incident) { startIncident(Number(incident.getAttribute("data-incident"))); return; }
     var incidentOpen = e.target.closest("[data-incident-open]");
     if (incidentOpen && state.mission && state.mission.incident) {
+      if (!state.reported && state.path.length) {
+        const saved=state.mission.partial || (state.mission.partial={});
+        saved[state.currentId]={path:state.path,sceneId:state.sceneId,perm:state.perm,openTime:state.openTime};
+      }
       state.mission.index = Number(incidentOpen.getAttribute("data-incident-open"));
       openScenario(state.mission.ids[state.mission.index]); return;
     }
@@ -1205,7 +1365,9 @@
     }
     var tp = e.target.closest("[data-topic]");
     if (tp) {
-      state.topic = tp.getAttribute("data-topic");
+      var key=tp.dataset.topic;
+      state.selectedTopics=key==="all"?[]:state.selectedTopics.includes(key)?
+        state.selectedTopics.filter(x=>x!==key):state.selectedTopics.concat(key);
       state.limit = 24;
       renderList();
       return;
@@ -1226,6 +1388,7 @@
     var tm = e.target.closest("[data-timed]");
     if (tm) {
       state.timed = !state.timed;
+      if(state.timed && !document.getElementById("lab-minutes").checkValidity()) document.getElementById("lab-minutes").value="5";
       renderList();
       return;
     }
@@ -1283,13 +1446,23 @@
 
   PP.loadJson("scenarios/bank.json")
     .then(function (bank) {
+      bank=PP_ROUTES.expand(bank,PP.getLang());
       state.bank = bank;
       state.items = bank.items || [];
       (bank.topics || []).forEach(function (t) {
         state.topics[t.id] = t.title;
       });
+      PP_LAB.configure({sample:sample,lookup:id=>state.items.find(s=>s.id===id),start:startSet,
+        count:()=>state.items.filter(matches).length,refresh:renderList});
+      const hint=missionText("Можно выбрать несколько тем. При сворачивании или смене вкладки попытка сбросится. По истечении времени ответы закроются.",
+        "Select one or more topics. Hiding or switching tabs resets your attempt. The timer locks all answers when it expires.",
+        "可多选主题。最小化或切换标签页将重置本次作答。时间到后无法继续答题。");
+      document.getElementById("lab-top").innerHTML=artControls()+"<span>"+hint+"</span>";
+      document.getElementById("lab-player-tools").innerHTML=artControls()+'<button class="chip" type="button" id="lab-exit">'+missionText("Прервать","Exit","退出")+'</button>';
+      document.getElementById("lab-exit").onclick=backToList;
+      document.querySelectorAll("[data-picture]").forEach(el=>el.value=style);
       var preset = PP.query("topic");
-      if (preset && state.topics[preset]) state.topic = preset;
+      if (preset && state.topics[preset]) state.selectedTopics = [preset];
       var presetLevel = PP.query("level");
       if (/^[1-3]$/.test(presetLevel)) state.level = presetLevel;
       var learnerRequested = PP.query("learnerAssignment");
@@ -1303,7 +1476,7 @@
           var learnerNotice = document.createElement("div");
           learnerNotice.className = "notice";
           learnerNotice.textContent = missionText("Не удалось открыть задание. Вернитесь на страницу «Задание курсанту», импортируйте файл задания и проверьте свой условный код.", "Could not open the assignment. Return to the learner assignment page, import the assignment file and check your learner code.", "无法打开任务。请返回学员任务页面，重新导入任务文件并检查学员代码。");
-          learnerNotice.insertAdjacentHTML("beforeend", ' <a href="learner.html">Открыть задание</a>');
+          learnerNotice.insertAdjacentHTML("beforeend", ' <a href="learner.html">' + missionText("Открыть задание", "Open assignment", "打开任务") + '</a>');
           listEl.insertBefore(learnerNotice, listEl.firstChild);
         }
         return;

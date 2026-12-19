@@ -100,7 +100,7 @@
   ]).then(function (data) {
     var methods = data[0].articles || [];
     var glossary = data[1].items || [];
-    var bank = data[2];
+    var bank = PP_ROUTES.expand(data[2],PP.getLang());
     renderReview(data[3], methods);
     var release = data[4], registry = data[3];
     renderVersion(release);
