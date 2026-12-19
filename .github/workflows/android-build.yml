@@ -22,67 +22,108 @@ on:
       - "manifest.webmanifest"
       - "sw.js"
       - "assets/**"
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      HAS_SIGNING_KEY: ${{ github.event_name != 'pull_request' && secrets.FIRSTAID_KEYSTORE_BASE64 != '' }}
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
-      - name: Checkout Android project
+      - name: Checkout source
         uses: actions/checkout@v4
-      - name: Checkout current website
+
+      - name: Checkout website source at the same commit
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           path: website-source
-      - name: Sync current site and Android-only mobile layout
+
+      - name: Sync website assets into Android project
         run: python3 android/scripts/sync_web_assets.py "$GITHUB_WORKSPACE/website-source" "$GITHUB_WORKSPACE/android"
+
       - name: Check JavaScript syntax
         run: find android/app/src/main/assets/www -name '*.js' -print0 | xargs -0 -n1 node --check
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
+
       - name: Install Android SDK packages
         run: |
-          set -e
+          set -euo pipefail
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
           "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0"
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Configure signing key when available
-        if: env.HAS_SIGNING_KEY == 'true'
-        env:
-          KEYSTORE_B64: ${{ secrets.FIRSTAID_KEYSTORE_BASE64 }}
-        run: |
-          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/firstaid-release.jks"
-          echo "FIRSTAID_KEYSTORE_PATH=$RUNNER_TEMP/firstaid-release.jks" >> "$GITHUB_ENV"
+
+      # Pull requests never receive signing secrets and produce debug builds only.
       - name: Build PR debug APK
         if: github.event_name == 'pull_request'
         working-directory: android
         run: gradle --no-daemon assembleDebug
-      - name: Build APK
+
+      # Every non-PR build must be signed. Never silently publish a debug APK as a release.
+      - name: Validate release signing secrets
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_B64: ${{ secrets.FIRSTAID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.FIRSTAID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.FIRSTAID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.FIRSTAID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64" || { echo "::error::FIRSTAID_KEYSTORE_BASE64 is missing"; exit 1; }
+          test -n "$KEYSTORE_PASSWORD" || { echo "::error::FIRSTAID_KEYSTORE_PASSWORD is missing"; exit 1; }
+          test -n "$KEY_ALIAS" || { echo "::error::FIRSTAID_KEY_ALIAS is missing"; exit 1; }
+          test -n "$KEY_PASSWORD" || { echo "::error::FIRSTAID_KEY_PASSWORD is missing"; exit 1; }
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/firstaid-release.jks"
+          chmod 600 "$RUNNER_TEMP/firstaid-release.jks"
+          keytool -list -keystore "$RUNNER_TEMP/firstaid-release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          echo "FIRSTAID_KEYSTORE_PATH=$RUNNER_TEMP/firstaid-release.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed Release APK
         if: github.event_name != 'pull_request'
         working-directory: android
         env:
           FIRSTAID_KEYSTORE_PASSWORD: ${{ secrets.FIRSTAID_KEYSTORE_PASSWORD }}
           FIRSTAID_KEY_ALIAS: ${{ secrets.FIRSTAID_KEY_ALIAS }}
           FIRSTAID_KEY_PASSWORD: ${{ secrets.FIRSTAID_KEY_PASSWORD }}
+        run: gradle --no-daemon clean assembleRelease
+
+      - name: Verify Release APK signature
+        if: github.event_name != 'pull_request'
         run: |
-          if [ -n "$FIRSTAID_KEYSTORE_PATH" ]; then gradle --no-daemon assembleRelease; else gradle --no-daemon assembleDebug; fi
-      - name: Upload APK artifact
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort | tail -n 1)"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          sha256sum "$APK"
+
+      - name: Upload signed Release APK
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: firstaid-android-4.9
-          path: |
-            android/app/build/outputs/apk/debug/*.apk
-            android/app/build/outputs/apk/release/*.apk
+          name: firstaid-android-release-${{ github.run_number }}
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Upload PR debug APK
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: firstaid-android-debug-pr-${{ github.event_number }}
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
