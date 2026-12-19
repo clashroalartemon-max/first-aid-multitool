@@ -22,11 +22,33 @@ on:
       - "manifest.webmanifest"
       - "sw.js"
       - "assets/**"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "android/**"
+      - ".github/workflows/android-build.yml"
+      - "*.html"
+      - "css/**"
+      - "js/**"
+      - "data/**"
+      - "scenarios/**"
+      - "tests/**"
+      - "en/**"
+      - "zh/**"
+      - "icons/**"
+      - "images/**"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "assets/**"
 permissions:
   contents: read
+concurrency:
+  group: android-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     env:
       HAS_SIGNING_KEY: ${{ github.event_name != 'pull_request' && secrets.FIRSTAID_KEYSTORE_BASE64 != '' }}
       ANDROID_HOME: /usr/local/lib/android/sdk
@@ -72,11 +94,37 @@ jobs:
         if: github.event_name != 'pull_request'
         working-directory: android
         env:
-          FIRSTAID_KEYSTORE_PASSWORD: ${{ secrets.FIRSTAID_KEYSTORE_PASSWORD }}
-          FIRSTAID_KEY_ALIAS: ${{ secrets.FIRSTAID_KEY_ALIAS }}
-          FIRSTAID_KEY_PASSWORD: ${{ secrets.FIRSTAID_KEY_PASSWORD }}
+          FIRSTAID_KEYSTORE_PASSWORD: ${{ github.event_name != 'pull_request' && secrets.FIRSTAID_KEYSTORE_PASSWORD || '' }}
+          FIRSTAID_KEY_ALIAS: ${{ github.event_name != 'pull_request' && secrets.FIRSTAID_KEY_ALIAS || '' }}
+          FIRSTAID_KEY_PASSWORD: ${{ github.event_name != 'pull_request' && secrets.FIRSTAID_KEY_PASSWORD || '' }}
         run: |
           if [ -n "$FIRSTAID_KEYSTORE_PATH" ]; then gradle --no-daemon assembleRelease; else gradle --no-daemon assembleDebug; fi
+      - name: Run Android WebView instrumentation test
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: yes
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            set +e
+            cd android
+            gradle --no-daemon connectedDebugAndroidTest --stacktrace
+            result=$?
+            adb logcat -d > "$GITHUB_WORKSPACE/android-instrumentation-logcat.txt"
+            exit $result
+      - name: Upload Android instrumentation diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-instrumentation-diagnostics
+          path: android-instrumentation-logcat.txt
+          if-no-files-found: warn
+          retention-days: 7
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
