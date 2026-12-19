@@ -6,6 +6,8 @@ import shutil
 import sys
 import re
 
+repo, project = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
+
 # Keep Android asset cache-busting aligned with the Gradle release version.
 gradle_file = project / "app/build.gradle"
 gradle_text = gradle_file.read_text(encoding="utf-8")
@@ -13,8 +15,6 @@ version_match = re.search(r"versionName\\s+['\"]([^'\"]+)['\"]", gradle_text)
 if not version_match:
     raise SystemExit(f"Could not determine Android versionName from {gradle_file}")
 cache_version = version_match.group(1)
-
-repo, project = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
 assets = project / "app/src/main/assets/www"
 if not (repo / "index.html").is_file():
     raise SystemExit(f"Website root not found: {repo}")
@@ -40,10 +40,10 @@ for page in pages:
     # Do not rewrite signed JS or widen the network policy in the WebView.
     source = re.sub(r'<script src="js/pwa\.js[^"]*"[^>]*></script>', '', source)
     # Refresh cache keys even when a page already contains an older Android overlay.
-    source = re.sub(r'(android-mobile\.(?:css|js)\?v=)[^"' + "'" + r'\s]+', r'\g<1>4.8.5', source)
+    source = re.sub(r'(android-mobile\.(?:css|js)\?v=)[^"' + "'" + r'\s]+', r'\g<1>' + cache_version, source)
     if "android-mobile.css" not in source:
-        source = source.replace("</head>", '  <link rel="stylesheet" href="android-mobile.css?v={cache_version}">' + chr(10) + "</head>", 1)
+        source = source.replace("</head>", f'  <link rel="stylesheet" href="android-mobile.css?v={cache_version}">' + chr(10) + "</head>", 1)
     if "android-mobile.js" not in source:
-        source = source.replace("</body>", '  <script src="android-mobile.js?v={cache_version}" defer></script>' + chr(10) + "</body>", 1)
+        source = source.replace("</body>", f'  <script src="android-mobile.js?v={cache_version}" defer></script>' + chr(10) + "</body>", 1)
     page.write_text(source, encoding="utf-8")
 print(f"Synced {len(pages)} HTML pages and Android mobile overlay into {assets}")
