@@ -1,7 +1,7 @@
 "use strict";
 const fs = require("node:fs");
 const assert = require("node:assert/strict");
-const { chromium } = require("playwright");
+const playwright = require("playwright");
 
 
 const routes = fs.readdirSync(".").filter(f => f.endsWith(".html")).sort();
@@ -134,7 +134,10 @@ async function verifySettings(browser, base) {
 }
 module.exports = verifySettings;
 if (require.main === module) (async () => {
-  const browser = await chromium.launch({headless:true,args:["--no-sandbox"]});
+  const engine = process.env.SETTINGS_BROWSER || "chromium";
+  assert.ok(["chromium", "firefox", "webkit"].includes(engine), "Unknown browser engine");
+  const browser = await playwright[engine].launch({headless:true});
+  console.log(engine, browser.version());
   try {
     await verifySettings(browser, process.env.SETTINGS_BASE_URL || "http://127.0.0.1:4173");
   } finally {
