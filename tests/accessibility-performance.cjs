@@ -73,7 +73,18 @@ fs.mkdirSync(outputDir, { recursive: true });
             })).sort((a, b) => b.encodedKB - a.encodedKB).slice(0, 10),
             lcpMs: Math.round(vitals.lcp || 0),
             cls: Number((vitals.cls || 0).toFixed(4)),
-            layoutShifts: (vitals.shifts || []).slice(0, 10)
+            layoutShifts: (vitals.shifts || []).slice(0, 10),
+            layoutBoxes: ["lab-top", "lab-panel", "scn-list"].map(id => {
+              const el = document.getElementById(id);
+              if (!el) return { id, missing: true };
+              const rect = el.getBoundingClientRect();
+              const style = getComputedStyle(el);
+              return {
+                id, hidden: el.hidden, empty: !el.children.length,
+                top: Number(rect.top.toFixed(2)), height: Number(rect.height.toFixed(2)),
+                minHeight: style.minHeight, display: style.display
+              };
+            })
           };
         });
         await page.addScriptTag({ url: base + "/node_modules/axe-core/axe.min.js" });
@@ -110,7 +121,7 @@ fs.mkdirSync(outputDir, { recursive: true });
           report.summary.violations[violation.id] = (report.summary.violations[violation.id] || 0) + violation.totalNodes;
           report.summary[violation.impact || "minor"] = (report.summary[violation.impact || "minor"] || 0) + violation.totalNodes;
         }
-        console.log(JSON.stringify({ route, viewport: width, domContentLoadedMs: item.domContentLoadedMs, loadEventMs: item.loadEventMs, totalEncodedKB: item.totalEncodedKB, lcpMs: item.lcpMs, cls: item.cls, performanceBudgetViolations: budgetViolations, violations: item.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.totalNodes })) }));
+        console.log(JSON.stringify({ route, viewport: width, domContentLoadedMs: item.domContentLoadedMs, loadEventMs: item.loadEventMs, totalEncodedKB: item.totalEncodedKB, lcpMs: item.lcpMs, cls: item.cls, layoutBoxes: item.layoutBoxes, performanceBudgetViolations: budgetViolations, violations: item.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.totalNodes })) }));
       }
       await page.close();
     }
