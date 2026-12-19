@@ -4,6 +4,10 @@ const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 
 const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/, "");
+const withTimeout = (promise, ms, label) => Promise.race([
+  promise,
+  new Promise((_, reject) => setTimeout(() => reject(new Error(label + " (timeout " + ms + "ms)")), ms))
+]);
 
 (async () => {
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
@@ -22,8 +26,15 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
       const registrations = await navigator.serviceWorker.getRegistrations();
       return registrations.some(registration => registration.active);
     }, null, { timeout: 60000 });
-    await page.evaluate(() => navigator.serviceWorker.ready);
-    await page.reload({ waitUntil: "networkidle" });
+    console.log("PWA smoke: waiting for Service Worker activation");
+    await withTimeout(
+      page.evaluate(() => navigator.serviceWorker.ready.then(() => true)),
+      30000,
+      "Service Worker ready did not resolve"
+    );
+    console.log("PWA smoke: Service Worker activated");
+    console.log("PWA smoke: reloading under active Service Worker");
+    await page.reload({ waitUntil: "networkidle", timeout: 30000 });
     await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30000 });
 
     const cacheState = await page.evaluate(async () => {
@@ -43,6 +54,7 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
       assert.ok(entry.cached, "Обязательный офлайн-ресурс отсутствует в кэше: " + entry.path);
     }
 
+    console.log("PWA smoke: checking cached assets before offline navigation");
     await context.setOffline(true);
     const offlineResponse = await page.goto(base + "/method.html", {
       waitUntil: "domcontentloaded",
@@ -52,6 +64,7 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
     await page.waitForLoadState("domcontentloaded");
     const offlineContent = await page.locator("body").innerText();
     assert.ok(offlineContent.trim().length > 100, "Офлайн-страница должна содержать учебный материал");
+    console.log("PWA smoke: offline method page rendered from cache");
 
     await page.goto(base + "/search.html?q=" + encodeURIComponent("турникет"));
     const route = page.locator('.study-links a[href="scenarios.html?case=k06"]');
