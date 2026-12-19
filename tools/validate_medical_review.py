@@ -43,6 +43,7 @@ def main():
             fail(f"medical-review.json: invalid source URL for {sid}")
 
     # Structural checks never close clinical or legal expert-review findings; signed asset changes require a fresh release signature.
+    # CSS/HTML/JSON updates require a newly signed static release candidate.
     finding_ids, counts = set(), {}
     for finding in registry.get("findings", []):
         fid, status = finding.get("id"), finding.get("status")
