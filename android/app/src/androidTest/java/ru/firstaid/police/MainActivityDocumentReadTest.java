@@ -261,7 +261,8 @@ public final class MainActivityDocumentReadTest {
               return 'ready';
             })()
             """.formatted(url);
-        assertEquals("\"ready\"", pollJs(prepare, "\"ready\"", 20_000));
+        assertEquals("Journal page must become ready before tapping export",
+            "\"ready\"", pollJs(prepare, "\"ready\"", 20_000, true));
 
         Context context = instrumentation.getTargetContext();
         ContentResolver resolver = context.getContentResolver();
@@ -425,20 +426,30 @@ public final class MainActivityDocumentReadTest {
     }
 
     private String pollJs(String script, String expected, long timeout) throws Exception {
+        return pollJs(script, expected, timeout, false);
+    }
+
+    private String pollJs(String script, String expected, long timeout, boolean allowSlowStartup) throws Exception {
         long deadline = SystemClock.elapsedRealtime() + timeout;
-        AtomicReference<String> result = new AtomicReference<>();
+        String lastResult = null;
         do {
             CountDownLatch returned = new CountDownLatch(1);
+            AtomicReference<String> result = new AtomicReference<>();
             activityRule.getScenario().onActivity(activity ->
                 webView(activity).evaluateJavascript(script, value -> {
                     result.set(value);
                     returned.countDown();
                 }));
-            assertTrue("WebView did not return script result", returned.await(3, TimeUnit.SECONDS));
-            if (expected.equals(result.get())) break;
+            long waitMillis = Math.max(1, Math.min(3_000, deadline - SystemClock.elapsedRealtime()));
+            boolean answered = returned.await(waitMillis, TimeUnit.MILLISECONDS);
+            if (!allowSlowStartup) assertTrue("WebView did not return script result", answered);
+            if (answered) {
+                lastResult = result.get();
+                if (expected.equals(lastResult)) return lastResult;
+            }
             SystemClock.sleep(150);
         } while (SystemClock.elapsedRealtime() < deadline);
-        return result.get();
+        return lastResult;
     }
 
     private void tapFileInput(Instrumentation instrumentation) {
