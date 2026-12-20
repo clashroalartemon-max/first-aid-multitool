@@ -1,4 +1,4 @@
-name: Android journal native save regression (no release)
+name: Android learner report and native saves (debug only)
 
 on:
   pull_request:
@@ -32,7 +32,7 @@ jobs:
           echo "Android merge input: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
           echo "Android diagnostic head: ${{ github.event.pull_request.head.sha }}" >> "$GITHUB_STEP_SUMMARY"
           echo "Website: $(git -C website-source rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-          echo "Only teacher-issued assignment exact bytes; journal passed the prior run" >> "$GITHUB_STEP_SUMMARY"
+          echo "Learner report and two regression routes; debug only, no publication" >> "$GITHUB_STEP_SUMMARY"
       - name: Sync the pinned website into debug assets
         run: python3 android/scripts/sync_web_assets.py "$GITHUB_WORKSPACE/website-source" "$GITHUB_WORKSPACE/android"
       - uses: actions/setup-java@v4
@@ -89,7 +89,7 @@ jobs:
           grep -F "$runner" "$out/runner.txt"
           failed=0
           : > "$out/status.txt"
-          for method in teacherAssignmentSavesExactOriginalJson; do
+          for method in learnerMissionReportSavesExactOriginalJson teacherAssignmentSavesExactOriginalJson journalBackupPreservesActualBlobBytesAndCancelDoesNotWrite; do
             file="$out/$method.txt"
             if timeout --kill-after=5s 90s adb shell am instrument -w \
                 -e class "ru.firstaid.police.MainActivityDocumentReadTest#$method" \
@@ -105,7 +105,7 @@ jobs:
           test "$failed" -eq 0
           cat "$out/status.txt" >> "$GITHUB_STEP_SUMMARY"
           SCRIPT
-      - name: Run only the teacher-issued assignment save via ADB
+      - name: Run native learner report and both teacher saves via ADB
         timeout-minutes: 8
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -124,7 +124,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: android-journal-native-save-results
+          name: android-learner-native-save-results
           path: ${{ runner.temp }}/paired-adb-results/
           if-no-files-found: ignore
           retention-days: 7
