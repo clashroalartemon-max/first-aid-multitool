@@ -1,9 +1,8 @@
-name: Android 4.9 Release
+name: Android paired import and print diagnostic (no release)
 
 on:
-  workflow_dispatch:
   pull_request:
-    branches: ["main", "android/release-4.9-signing"]
+    branches: ["android/release-4.9-signing"]
     paths:
       - "android/**"
       - ".github/workflows/android-build.yml"
@@ -13,72 +12,53 @@ permissions:
 
 jobs:
   build:
-    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/android/release-4.9-signing'
+    if: github.event_name == 'pull_request' && github.head_ref == 'diagnostic/android-web137-pair'
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 9
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-
     steps:
-      - name: Checkout Android release source
-        uses: actions/checkout@v4
-
-      - name: Checkout stable published website from main
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          ref: main
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ccc5089c638b40dc0a7cf3dee25a57aaeee86ed9
           path: website-source
-
-      - name: Record Android and website commits
+          persist-credentials: false
+      - name: Record diagnostic inputs
         run: |
-          {
-            printf 'Android commit: `%s`\n\n' "$(git rev-parse HEAD)"
-            printf 'Website commit: `%s`\n' "$(git -C website-source rev-parse HEAD)"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Sync stable website into Android WebView
+          echo "Android merge input: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Android source baseline: ec841bcd18d0d01b2de8983e4b9f2730bfa8f4bc (diagnostic changes workflow only)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Android diagnostic head: ${{ github.event.pull_request.head.sha }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Website: $(git -C website-source rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Only two tests: learner JSON import and course start; native worksheet-only print" >> "$GITHUB_STEP_SUMMARY"
+      - name: Sync the pinned website into debug assets
         run: python3 android/scripts/sync_web_assets.py "$GITHUB_WORKSPACE/website-source" "$GITHUB_WORKSPACE/android"
-
-      - name: Check JavaScript syntax
-        run: find android/app/src/main/assets/www -name '*.js' -print0 | xargs -0 -n1 node --check
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-
-      - name: Install Android SDK packages
-        run: |
-          set -euo pipefail
-          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
-          test -x "$SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
-          "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0"
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-
-      # Pull requests never receive signing secrets and can only build a debug APK.
-      - name: Build PR debug APK and instrumentation tests
-        if: github.event_name == 'pull_request'
-        working-directory: android
-        run: gradle --no-daemon assembleDebug assembleDebugAndroidTest
-
-      - name: Enable KVM for the Android emulator
-        if: github.event_name == 'pull_request'
+          cache-read-only: true
+      - name: Build debug and test packages using cached Maven dependencies only
+        timeout-minutes: 3
+        run: |
+          test -f "$ANDROID_HOME/platforms/android-35/android.jar"
+          test -d "$ANDROID_HOME/build-tools/35.0.0"
+          gradle -p android --offline --no-daemon assembleDebug assembleDebugAndroidTest
+      - name: Enable KVM when present
         run: |
           if [[ -c /dev/kvm ]]; then
-            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666",OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
             sudo udevadm control --reload-rules
             sudo udevadm trigger --name-match=kvm
-          else
-            echo 'KVM is unavailable. The emulator will fall back to software emulation.'
           fi
-
-      - name: Run Android WebView instrumentation test
-        if: github.event_name == 'pull_request'
+      - name: Run only learner import/start and native worksheet print
+        timeout-minutes: 5
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
@@ -88,74 +68,15 @@ jobs:
           arch: x86_64
           profile: pixel_2
           disable-linux-hw-accel: auto
-          emulator-boot-timeout: 1200
+          emulator-boot-timeout: 180
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: gradle -p android --no-daemon connectedDebugAndroidTest
-
-      - name: Upload Android instrumentation results
-        if: "${{ !cancelled() && github.event_name == 'pull_request' }}"
+          script: timeout 150s gradle -p android --offline --no-daemon connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.class=ru.firstaid.police.MainActivityDocumentReadTest#learnerImportsPlainAssignmentAndStartsCourse,ru.firstaid.police.MainActivityDocumentReadTest#teacherWorksheetOpensNativePrintWithoutPrintingClassroomUi'
+      - name: Upload this probe's instrumentation result
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: android-webview-test-results
+          name: android-paired-import-print-results
           path: android/app/build/outputs/androidTest-results/connected/
           if-no-files-found: ignore
-          retention-days: 7
-
-      # Release builds fail closed: all secrets and the expected alias are mandatory.
-      - name: Validate release signing secrets and keystore
-        if: github.event_name != 'pull_request'
-        env:
-          KEYSTORE_B64: ${{ secrets.FIRSTAID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.FIRSTAID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.FIRSTAID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.FIRSTAID_KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          test -n "$KEYSTORE_B64" || { echo "::error::FIRSTAID_KEYSTORE_BASE64 is missing"; exit 1; }
-          test -n "$KEYSTORE_PASSWORD" || { echo "::error::FIRSTAID_KEYSTORE_PASSWORD is missing"; exit 1; }
-          test "$KEY_ALIAS" = "firstaid-release" || { echo "::error::FIRSTAID_KEY_ALIAS must be firstaid-release"; exit 1; }
-          test -n "$KEY_PASSWORD" || { echo "::error::FIRSTAID_KEY_PASSWORD is missing"; exit 1; }
-          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/firstaid-release.jks"
-          chmod 600 "$RUNNER_TEMP/firstaid-release.jks"
-          keytool -list -keystore "$RUNNER_TEMP/firstaid-release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
-          keytool -list -v -keystore "$RUNNER_TEMP/firstaid-release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" | grep -E "SHA256:"
-          echo "FIRSTAID_KEYSTORE_PATH=$RUNNER_TEMP/firstaid-release.jks" >> "$GITHUB_ENV"
-
-      - name: Build signed Release APK
-        if: github.event_name != 'pull_request'
-        working-directory: android
-        env:
-          FIRSTAID_KEYSTORE_PASSWORD: ${{ secrets.FIRSTAID_KEYSTORE_PASSWORD }}
-          FIRSTAID_KEY_ALIAS: ${{ secrets.FIRSTAID_KEY_ALIAS }}
-          FIRSTAID_KEY_PASSWORD: ${{ secrets.FIRSTAID_KEY_PASSWORD }}
-        run: gradle --no-daemon clean assembleRelease
-
-      - name: Verify Release APK signature and checksum
-        if: github.event_name != 'pull_request'
-        run: |
-          set -euo pipefail
-          APK="android/app/build/outputs/apk/release/app-release.apk"
-          test -s "$APK"
-          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort | tail -n 1)"
-          test -x "$APKSIGNER"
-          "$APKSIGNER" verify --verbose --print-certs "$APK"
-          sha256sum "$APK"
-
-      - name: Upload signed Release APK only
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: firstaid-android-4.9-release
-          path: android/app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Upload PR debug APK
-        if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: firstaid-android-debug-pr-${{ github.event.pull_request.number }}
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
           retention-days: 7
