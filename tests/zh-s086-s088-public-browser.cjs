@@ -26,6 +26,13 @@ const base=(process.env.SMOKE_BASE_URL || 'http://127.0.0.1:4173').replace(/\/$/
    a.equal(await d.locator('header strong').innerText(),await title.innerText());
    a.match(await d.locator(':scope > p').innerText(),expected);
    if(svg){
+    // In this release locale rewriting is scheduled after the lightbox is inserted.
+    await p.waitForFunction(() => {
+     const image = document.querySelector("dialog.art-lightbox[open] img");
+     return !!image?.currentSrc &&
+       new URL(image.currentSrc).pathname.endsWith("/zh/scenarios/media/s086-intro.svg") &&
+       image.complete && image.naturalWidth > 0;
+    });
     await d.locator('img').evaluate(i=>i.decode());
     const src=await d.locator('img').evaluate(i=>i.currentSrc);
     const response=await p.request.get(src);
