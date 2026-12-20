@@ -21,6 +21,7 @@ on:
       - "tests/pwa-signed-upgrade.cjs"
       - "tests/knowledge-browser.cjs"
       - "tests/knowledge-quick-search.cjs"
+      - "tests/feedback-browser.cjs"
       - ".github/workflows/browser-smoke.yml"
   pull_request:
     branches: [main, "contest/**", "feature/**", "design/**", "fix/android-authored-assessments-20261220", "fix/pwa-release-acceptance-20261220"]
@@ -42,6 +43,7 @@ on:
       - "tests/pwa-signed-upgrade.cjs"
       - "tests/knowledge-browser.cjs"
       - "tests/knowledge-quick-search.cjs"
+      - "tests/feedback-browser.cjs"
       - ".github/workflows/browser-smoke.yml"
   workflow_dispatch:
 
@@ -121,6 +123,12 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/knowledge-quick-search.cjs
+
+      - name: Test that feedback previews and exports do not disclose diagnostics
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/feedback-browser.cjs
 
       - name: Run desktop/mobile browser smoke tests
         if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}

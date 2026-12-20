@@ -12,8 +12,12 @@ const routes = [
 
 (async () => {
   const name = process.env.KNOWLEDGE_BROWSER || "chromium";
-  assert.ok(["chromium","firefox","webkit"].includes(name));
-  const browser = await browsers[name].launch({headless:true, args:name === "chromium" ? ["--no-sandbox"] : []});
+  assert.ok(["chromium","firefox","webkit","msedge"].includes(name));
+  const engine = name === "msedge" ? "chromium" : name;
+  const browser = await browsers[engine].launch({headless:true,
+    ...(name === "msedge" ? {channel:"msedge"} : {}),
+    ...(engine === "chromium" ? {args:["--no-sandbox"]} : {})
+  });
   try {
     for (const [lang, width] of [["ru",1365],["en",390],["zh",320]]) {
       const context = await browser.newContext({serviceWorkers:"block", viewport:{width,height:900}});
@@ -32,6 +36,14 @@ const routes = [
         assert.equal(await page.locator(route.cards).count(), route.count);
         if (route.page === "international") assert.equal(await page.locator("#international-categories > article.knowledge-card").count(), 4);
         await page.waitForFunction(lang => document.documentElement.lang === lang, lang);
+        await page.keyboard.press("Tab");
+        assert.ok(await page.locator(".skip-link").evaluate(el => el === document.activeElement),
+          name + ": skip link must be the first Tab stop");
+        await page.keyboard.press("Enter");
+        await page.waitForURL(url + "#main");
+        await page.keyboard.press("Tab");
+        assert.ok(await page.locator("main").evaluate(el => el.contains(document.activeElement)),
+          name + ": skip link must advance keyboard navigation into main");
         if (lang !== "ru") {
           await page.waitForFunction(title => document.title.includes(title), route.titles[lang]);
           const russian = "/data/" + route.file + ".json";

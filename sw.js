@@ -507,7 +507,7 @@ var CORE = [
   "./js/i18n-zh.js"
 ];
 
-const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEXAyqAbCKi8iIDVnaku6q665JvSHXlQqauaYBOk2wTgBW0WBRnJdkWZfsugZnRwHmg3YDSFjFwRUFjPsBWMfi8A==";
+const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEcLeMp0GN6Bl7o0BZUsyQdSVpNQaMvqtx4r5o4KajTCdCVCUVA+n12Nbm7vZUxDaY2Zyq1kkoXozwbwKmxDWHfw==";
 const official = "https://clashroalartemon-max.github.io/first-aid-multitool/";
 const base = new URL("./", self.location.href);
 const manifestURL = new URL("release.json",base).href;
@@ -602,7 +602,10 @@ async function serve(path) {
   // Recover a missing or changed cache entry only from the same signed release.
   const verified=await fetch(fileRequest(path,files));
   if(!verified.ok) throw Error("No verified replacement");
-  await cache.put(url,verified.clone());
+  // A full cache must not discard a valid response after connectivity returns.
+  try { await cache.put(url,verified.clone()); } catch (error) {
+    if(error.name!=="QuotaExceededError") throw error;
+  }
   return verified;
 }
 self.addEventListener("fetch",event=>{

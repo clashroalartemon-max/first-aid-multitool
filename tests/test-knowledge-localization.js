@@ -13,6 +13,20 @@ function requiredStrings(object, keys, label) {
 }
 const baseIntl = readJson("data/international-sources.json");
 const baseSpecial = readJson("data/special-conditions.json");
+const verifiedSources = {
+  "ERC-2025": ["2025-10-22", "publisher-release", "https://www.erc.edu/news/2025-erc-guidelines-is-released/"],
+  "IFRC-FA-2025": ["2026-03-18", "publisher-document-listing", "https://www.ifrc.org/document/ifrc-international-first-aid-resuscitation-and-education-guidelines-2025"]
+};
+for (const [locale, catalogue] of [["ru", baseIntl], ...["en", "zh"].map(lang => [lang, readJson(lang + "/data/international-sources.json")])]) {
+  for (const [id, [publicationDate, publicationDateKind, publicationEvidenceUrl]] of Object.entries(verifiedSources)) {
+    const matches = catalogue.sources.filter(source => source.id === id);
+    assert.strictEqual(matches.length, 1, locale + ": expected one " + id);
+    assert.deepStrictEqual(matches[0].provenance, {
+      editionYear: 2025, publicationDate, publicationDateKind, verifiedOn: "2026-12-20", publicationEvidenceUrl
+    }, locale + ": " + id + " provenance");
+    assert.strictEqual(new URL(matches[0].url).protocol, "https:");
+  }
+}
 for (const lang of ["en", "zh"]) {
   const intl = readJson(lang + "/data/international-sources.json");
   const special = readJson(lang + "/data/special-conditions.json");

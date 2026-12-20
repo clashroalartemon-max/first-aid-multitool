@@ -31,6 +31,13 @@
       "title": "European Resuscitation Council Guidelines 2025",
       "organization": "European Resuscitation Council (ERC)",
       "date": "2025-10-22",
+      "provenance": {
+        "editionYear": 2025,
+        "publicationDate": "2025-10-22",
+        "publicationDateKind": "publisher-release",
+        "verifiedOn": "2026-12-20",
+        "publicationEvidenceUrl": "https://www.erc.edu/news/2025-erc-guidelines-is-released/"
+      },
       "region": "Europe",
       "audience": "Public, trained first aiders and healthcare professionals, depending on chapter",
       "scope": "Resuscitation, basic and advanced life support, first aid, education and special circumstances.",
@@ -96,6 +103,13 @@
       "title": "IFRC International First Aid, Resuscitation and Education Guidelines 2025",
       "organization": "International Federation of Red Cross and Red Crescent Societies (IFRC)",
       "date": "2025",
+      "provenance": {
+        "editionYear": 2025,
+        "publicationDate": "2026-03-18",
+        "publicationDateKind": "publisher-document-listing",
+        "verifiedOn": "2026-12-20",
+        "publicationEvidenceUrl": "https://www.ifrc.org/document/ifrc-international-first-aid-resuscitation-and-education-guidelines-2025"
+      },
       "region": "International / national Red Cross and Red Crescent societies",
       "audience": "First-aid programme developers, instructors and learners, subject to national adaptation",
       "scope": "Evidence base and good practice in first aid, resuscitation and education.",
