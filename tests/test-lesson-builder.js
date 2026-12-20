@@ -30,4 +30,28 @@ assert.match(css, /\.tp-builder-controls/);
 assert.match(css, /body\.print-lesson #tp-lesson-builder/);
 assert.match(sw, /\bvar CACHE = "pp-v\d+\.\d+";/);
 assert.match(sw, /\.\/js\/lesson-builder\.js/);
+
+const vm = require("node:vm");
+const renderStart = js.indexOf("  function renderScenarios(");
+const renderEnd = js.indexOf("  function selectedTopicTitle(", renderStart);
+const applyStart = js.indexOf("  function applyPlan(");
+const applyEnd = js.indexOf("  function download(", applyStart);
+assert.ok(renderStart >= 0 && renderEnd > renderStart && applyStart >= 0 && applyEnd > applyStart);
+const fixture = {duration:45, topic:"sample", level:2, test:"fixture.json",
+  stages:[{title:"Synthetic stage", description:"Synthetic", minutes:45, href:"teachers.html"}]};
+const env = {
+  duration:{}, topic:{}, level:{}, title:{}, group:{}, testSelect:{}, scenarioBox:{},
+  tests:[{file:"fixture.json"}], topics:[{id:"sample"}],
+  scenarios:["s001","s002","s003"].map(id=>({id,topic:"sample",level:1,title:id})),
+  esc:value=>String(value), renderPlan(){}, say(){}
+};
+vm.runInNewContext(js.slice(renderStart,renderEnd)+js.slice(applyStart,applyEnd),env);
+const checked = () => Array.from(env.scenarioBox.innerHTML.matchAll(/value="([^"]*)" checked/g), m=>m[1]);
+env.applyPlan(fixture);
+assert.deepEqual(checked(),["s001","s002"],"older plan with absent selection keeps template defaults");
+env.applyPlan({...fixture,scenarios:["s003"]});
+assert.deepEqual(checked(),["s003"],"an explicit non-default saved selection is restored");
+env.applyPlan({...fixture,scenarios:[]});
+assert.deepEqual(checked(),[],"restoring explicit empty selection must not add default scenarios");
+
 console.log("Lesson builder regression tests passed: source data, 45/90 templates, editing, exact duration, local save/load, JSON export, print-only view and offline cache.");
