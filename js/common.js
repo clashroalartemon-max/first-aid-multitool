@@ -82,7 +82,11 @@
       if (lang !== "en" && lang !== "zh") lang = "ru";
     } catch (e) {}
     if (lang !== "ru" && path.indexOf(lang + "/") !== 0) {
-      return loadJsonRaw(lang + "/" + path).catch(function () {
+      var localized = loadJsonRaw(lang + "/" + path);
+      if (path === "data/special-conditions.json" || path === "data/international-sources.json") {
+        return localized;
+      }
+      return localized.catch(function () {
         return loadJsonRaw(path);
       });
     }

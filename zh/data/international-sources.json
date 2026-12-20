@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-12-18",
+  "notice": "国际建议和专业指南用于比较研究，并不会自动成为俄罗斯或其他国家具有约束力的规范。实际使用前，应核对国家法律、当地规程、文件版本和目标读者。",
+  "categories": [
+    {
+      "id": "evidence",
+      "title": "国际循证依据",
+      "description": "为各国指南提供依据的系统综述和共识建议。"
+    },
+    {
+      "id": "civil",
+      "title": "公众急救与复苏",
+      "description": "面向公众、受训急救人员和急救医疗系统的指导。"
+    },
+    {
+      "id": "humanitarian",
+      "title": "人道主义环境与暴力情境",
+      "description": "武装冲突及其他暴力情境中的安全、人道主义原则和援助。"
+    },
+    {
+      "id": "specialist",
+      "title": "专业及专项指南",
+      "description": "面向受训医务人员和专业服务机构的文件，并非面向公众的通用操作说明。"
+    }
+  ],
+  "sources": [
+    {
+      "id": "ERC-2025",
+      "category": "civil",
+      "title": "European Resuscitation Council Guidelines 2025",
+      "organization": "欧洲复苏委员会（ERC）",
+      "date": "2025-10-22",
+      "region": "欧洲",
+      "audience": "公众、受训急救人员及医务人员，具体取决于章节",
+      "scope": "复苏、基础及高级生命支持、急救、培训和特殊情境。",
+      "status": "2025年已发布版本；应核对各国实施情况。",
+      "notes": "ERC指出，指南提供的是框架，实施时须考虑当地法律和医疗体系安排。",
+      "url": "https://www.erc.edu/science-research/guidelines/guidelines-2025/guidelines-2025-English/"
+    },
+    {
+      "id": "ILCOR-CoSTR",
+      "category": "evidence",
+      "title": "Consensus on Science with Treatment Recommendations (CoSTR)",
+      "organization": "国际复苏联络委员会（ILCOR）",
+      "date": "ILCOR网站持续更新",
+      "region": "国际",
+      "audience": "指南制定者、研究人员和专业人员",
+      "scope": "复苏与急救领域的证据评估及共识建议。",
+      "status": "持续更新的证据库；引用具体综述时应记录日期。",
+      "notes": "这是证据评估来源，不是单一法律或通用地方规程。",
+      "url": "https://www.ilcor.org/"
+    },
+    {
+      "id": "WHO-ECC",
+      "category": "civil",
+      "title": "Emergency, Critical and Operative Care / Prehospital Emergency Care",
+      "organization": "世界卫生组织（WHO）",
+      "date": "持续更新的资源",
+      "region": "国际",
+      "audience": "卫生系统、急救服务规划者、医务人员及受训急救人员，视具体材料而定",
+      "scope": "院前及急救服务组织、卫生系统工具和培训。",
+      "status": "门户网站；应核对每份文件的具体版本。",
+      "notes": "不同材料面向不同读者。不得将专业操作程序直接转化为公众说明。",
+      "url": "https://www.who.int/teams/integrated-health-services/clinical-services-and-systems/emergency-and-critical-care/prehospital-toolkit"
+    },
+    {
+      "id": "ICRC-FA-2020",
+      "category": "humanitarian",
+      "title": "First Aid in Armed Conflicts and Other Situations of Violence",
+      "organization": "红十字国际委员会（ICRC）",
+      "date": "2020-06-10",
+      "region": "国际人道法／多个国家",
+      "audience": "受训急救人员和人道主义组织",
+      "scope": "安全、人道主义原则、权利与义务，以及武装冲突和其他暴力情境中的急救。",
+      "status": "2020年版；应结合具体情境及现行人道法使用。",
+      "notes": "该指南强调，实际行动取决于当地情况、培训和准备程度。",
+      "url": "https://www.icrc.org/en/publication/0870-first-aid-armed-conflicts-and-other-situations-violence"
+    },
+    {
+      "id": "JTS-TCCC-2026",
+      "category": "specialist",
+      "title": "Tactical Combat Casualty Care Guidelines",
+      "organization": "联合创伤系统／战术战伤救护委员会",
+      "date": "2026-05-01",
+      "region": "美国及联盟军事体系",
+      "audience": "接受相关专项训练的军事医务人员和人员",
+      "scope": "战术战伤救护；不同训练级别及临床指南。",
+      "status": "JTS官方网站列出的版本日期为2026年5月1日。",
+      "notes": "这不是俄罗斯法律文件，也不是一般公众急救流程。仅作为独立的专业比较资料使用。",
+      "url": "https://jts.health.mil/index.cfm/cpgs/cpgs"
+    },
+    {
+      "id": "IFRC-FA-2025",
+      "category": "civil",
+      "title": "IFRC International First Aid, Resuscitation and Education Guidelines 2025",
+      "organization": "红十字会与红新月会国际联合会（IFRC）",
+      "date": "2025",
+      "region": "国际／各国红十字会与红新月会",
+      "audience": "急救项目制定者、培训师和学习者；须结合各国适配",
+      "scope": "急救、复苏和教育领域的循证依据及良好实践。",
+      "status": "2025年指南；官方网站提供的PDF日期为2026年3月18日。引用时应记录文件版本。",
+      "notes": "不能替代国家规定或当地规程；用于比较和教学分析。",
+      "url": "https://www.ifrc.org/document/ifrc-international-first-aid-resuscitation-and-education-guidelines-2025"
+    },
+    {
+      "id": "ICRC-FIRST-AID-2025",
+      "category": "humanitarian",
+      "title": "First Aid in an Emergency",
+      "organization": "红十字国际委员会（ICRC）",
+      "date": "2025-01-09",
+      "region": "国际",
+      "audience": "急救人员和人道主义组织；应考虑培训水平",
+      "scope": "关于紧急情况下初步援助、挽救生命、防止进一步伤害和减轻痛苦的实用指南。",
+      "status": "ICRC于2025年1月9日发布。",
+      "notes": "应结合当地法律、培训水平和可用资源核对各项建议的适用性。",
+      "url": "https://www.icrc.org/en/publication/first-aid-emergency"
+    },
+    {
+      "id": "AHA-ARC-FA-2024",
+      "category": "civil",
+      "title": "2024 American Heart Association and American Red Cross Guidelines for First Aid",
+      "organization": "美国心脏协会（AHA）／美国红十字会",
+      "date": "2024-12-10",
+      "region": "美国",
+      "audience": "培训师、学习者、急救人员、监管机构和项目制定者",
+      "scope": "针对医疗、创伤、环境及毒理学状况的急救建议。",
+      "status": "发表于Circulation，2024;150:e519–e579；DOI 10.1161/CIR.0000000000001281。",
+      "notes": "由AHA与美国红十字会联合制定；不是俄罗斯法律文件。",
+      "url": "https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines"
+    },
+    {
+      "id": "WHO-ICRC-BEC-2018",
+      "category": "civil",
+      "title": "Basic Emergency Care: approach to the acutely ill and injured",
+      "organization": "世界卫生组织（WHO）／红十字国际委员会（ICRC）／国际急诊医学联合会",
+      "date": "2018-10-30",
+      "region": "国际",
+      "audience": "资源有限环境中的首诊医务人员",
+      "scope": "关于急性疾病和损伤系统评估及初步处理的培训课程，包括ABCDE和SAMPLE。",
+      "status": "WHO/ICRC开放培训课程；演示材料于2025年12月更新。",
+      "notes": "目标读者为首诊医务人员。不得将临床操作程序直接转化为公众说明。",
+      "url": "https://www.who.int/publications/i/item/9789241513081"
+    }
+  ]
+}
