@@ -9,7 +9,7 @@
     return;
   }
   var KEY = "pp-classroom-v1", CONSENT = "pp-classroom-consent", state = core.blank(), activeId = "", enabled = false;
-  var volatileStorage = false, memoryStore = Object.create(null), pendingScenarioImport = null;
+  var memoryStore = Object.create(null), pendingScenarioImport = null;
   var status = root.querySelector("#pc-status"), consent = root.querySelector("#pc-consent"), sessionForm = root.querySelector("#pc-session-form"), studentForm = root.querySelector("#pc-student-form"), sessionSelect = root.querySelector("#pc-session"), roster = root.querySelector("#pc-roster"), rosterSearch = root.querySelector("#pc-roster-search"), rosterCount = root.querySelector("#pc-roster-count"), printArea = root.querySelector("#pc-print-area"), fileInput = root.querySelector("#pc-import-file"), scenarioStudentSelect = root.querySelector("#pc-scenario-student"), scenarioStageSelect = root.querySelector("#pc-scenario-stage"), scenarioImportButton = root.querySelector("#pc-scenario-import"), scenarioFileInput = root.querySelector("#pc-scenario-file");
   var lastSession = "", noticeTimer;
   var jump = document.getElementById("pc-jump");
@@ -24,7 +24,10 @@
     clearTimeout(noticeTimer);
     noticeTimer = setTimeout(function () { notice.hidden = true; }, error ? 8000 : 4000);
   }
-  function say(message, error) { if (!status) return; var warning = "ВНИМАНИЕ: временное хранение — данные находятся только в памяти этой вкладки и будут потеряны при её закрытии. Скачайте резервную копию JSON."; var temporary = enabled && volatileStorage; if (temporary && message.indexOf(warning) === -1) message += " " + warning; status.textContent = message; status.setAttribute("data-state", error ? "error" : (temporary ? "warning" : "ok"));
+  function journalIsTemporary() {
+    return Object.hasOwn(memoryStore, KEY) || Object.hasOwn(memoryStore, CONSENT);
+  }
+  function say(message, error) { if (!status) return; var warning = "ВНИМАНИЕ: временное хранение — данные находятся только в памяти этой вкладки и будут потеряны при её закрытии. Скачайте резервную копию JSON."; var temporary = enabled && journalIsTemporary(); if (temporary && message.indexOf(warning) === -1) message += " " + warning; status.textContent = message; status.setAttribute("data-state", error ? "error" : (temporary ? "warning" : "ok"));
     if (root.querySelector("#pc-analytics").contains(document.activeElement) || pendingScenarioImport) {
       root.querySelector("#pc-import-status").textContent = message;
     }
@@ -35,18 +38,27 @@
   function safeGet(key) {
     if (Object.hasOwn(memoryStore, key)) return memoryStore[key];
     try { return localStorage.getItem(key); }
-    catch (e) { volatileStorage = true; return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null; }
+    catch (e) { return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null; }
   }
   function safeSet(key, value) {
     try { localStorage.setItem(key, value); delete memoryStore[key]; return true; }
-    catch (e) { volatileStorage = true; memoryStore[key] = String(value); return true; }
+    catch (e) { memoryStore[key] = String(value); return true; }
   }
   function safeRemove(key) {
     try { localStorage.removeItem(key); }
-    catch (e) { volatileStorage = true; }
+    catch (e) {}
     delete memoryStore[key];
   }
-  function save() { if (!enabled) return false; if (!safeSet(KEY, JSON.stringify(state))) { say("Браузер не разрешил сохранение. Экспортируйте резервную копию или освободите место.", true); return false; } return true; }
+  function save() {
+    if (!enabled) return false;
+    var wasTemporary = journalIsTemporary();
+    if (!safeSet(KEY, JSON.stringify(state))) { say("Браузер не разрешил сохранение. Экспортируйте резервную копию или освободите место.", true); return false; }
+    // Some journal saves only render the scores/analytics, not the live board.
+    if (wasTemporary !== journalIsTemporary()) {
+      Promise.resolve().then(function () { root.dispatchEvent(new CustomEvent("pp:journal-change")); });
+    }
+    return true;
+  }
   function active() { return state.sessions.find(function (s) { return s.id === activeId; }) || null; }
   function createId() { return "lesson-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8); }
   function renderSessions() {
@@ -171,7 +183,7 @@
       if (!safeSet(CONSENT, "1")) { consent.checked = false; say("Хранилище недоступно. Разрешите локальное сохранение в браузере.", true); return; }
       if (!readJournal()) return;
       save(); render();
-      say(volatileStorage ? "Журнал включён во временном режиме: браузер запретил постоянное сохранение. Скачивайте резервную копию перед закрытием вкладки." : "Локальный журнал включён. Данные остаются в этом браузере.");
+      say(journalIsTemporary() ? "Журнал включён во временном режиме: браузер запретил постоянное сохранение. Скачивайте резервную копию перед закрытием вкладки." : "Локальный журнал включён. Данные остаются в этом браузере.");
     } else {
       if (state.sessions.length && !window.confirm("Отключение удалит журнал со всеми занятиями. Скачайте резервную копию перед удалением. Удалить журнал?")) {
         consent.checked = true;
@@ -276,7 +288,7 @@
     }] });
     state.sessions.unshift(demo.sessions[0]); activeId = demo.sessions[0].id;
     save(); render();
-    say(volatileStorage ? "Демонстрационный пример загружен во временный режим. Он исчезнет после закрытия вкладки; экспортируйте резервную копию." : "Демонстрационный пример загружен. Посмотрите таблицу, аналитику и карточки. Удалите пример перед реальной работой.");
+    say(journalIsTemporary() ? "Демонстрационный пример загружен во временный режим. Он исчезнет после закрытия вкладки; экспортируйте резервную копию." : "Демонстрационный пример загружен. Посмотрите таблицу, аналитику и карточки. Удалите пример перед реальной работой.");
   }
   function clearDemoJournal() {
     var before = state.sessions.length;
@@ -442,6 +454,7 @@
     getState: function () { return state; },
     getActive: function () { return active(); },
     isEnabled: function () { return enabled; },
+    isTemporary: journalIsTemporary,
     save: save,
     render: function () { render(); },
     renderRoster: renderRoster,

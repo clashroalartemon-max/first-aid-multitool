@@ -84,8 +84,20 @@
       return { version: 1, runs: [] };
     }
   }
+  function journalTemporary() {
+    return !!(app && app.isTemporary && app.isTemporary());
+  }
+  var temporaryNotices = {
+    ru: "Пульт приостановлен: изменения журнала не сохранены. Скачайте резервную копию журнала. Сохранённые данные пульта не изменены.",
+    en: "The control board is paused because journal changes were not saved. Download a journal backup. The saved control board data has not changed.",
+    zh: "管理台已暂停，因为日志更改尚未保存。请下载日志备份。已保存的管理台数据未更改。"
+  };
+  function temporaryBoardNotice() {
+    var lang = window.PP && typeof window.PP.getLang === "function" ? window.PP.getLang() : document.documentElement.lang;
+    return temporaryNotices[lang] || temporaryNotices.ru;
+  }
   function persist() {
-    if (storeReadBlocked) return false;
+    if (storeReadBlocked || journalTemporary()) return false;
     try { localStorage.setItem(KEY, JSON.stringify(store)); return true; }
     catch (error) { say("Браузер не смог сохранить пульт. Освободите место и экспортируйте отчёт.", true); return false; }
   }
@@ -113,6 +125,7 @@
     } catch (error) { return []; }
   }
   function renderSelectors() {
+    if (journalTemporary()) return;
     var journal = activeJournal(), sessionSelect = $("#pc-live-journal"), templateSelect = $("#pc-live-template");
     var previous = journal ? journal.id : "";
     var sessions = app && app.isEnabled() && app.getState ? app.getState().sessions : [];
@@ -277,6 +290,17 @@
     if (run.status === "completed") host.querySelectorAll("form input, form textarea, form button, [data-person], [data-stage], [data-team-distribute], #pcl-team-count").forEach(function (el) { el.disabled = true; });
   }
   function render() {
+    var status = $("#pc-live-status");
+    if (app && app.isEnabled() && journalTemporary()) {
+      $("#pc-live-disabled").hidden = true; $("#pc-live-workspace").hidden = true;
+      var notice = temporaryBoardNotice();
+      if (status.textContent !== notice) say(notice, true);
+      return;
+    }
+    if (Object.values(temporaryNotices).includes(status.textContent)) {
+      status.textContent = "";
+      status.removeAttribute("data-state");
+    }
     if (!app || !core || !app.isEnabled()) {
       $("#pc-live-disabled").hidden = false; $("#pc-live-workspace").hidden = true;
       return;
@@ -385,6 +409,7 @@
     if (control) control.focus({preventScroll:true});
   }
   function markAssignmentReport(lessonId, assignmentId, studentCode, reportId) {
+    if (journalTemporary()) return false;
     if (!lessonId || !assignmentId || !studentCode) return false;
     var run = store.runs.find(function (item) { return item.id === assignmentId && item.sessionId === lessonId; });
     if (!run) return false;
@@ -463,6 +488,7 @@
     }).catch(function () { catalogError = true; }).finally(function () { refreshIssue(); filterCases(); });
   }
   function refreshIssue() {
+    if (journalTemporary()) return;
     var run = currentRun(), box = $("#pcl-issue");
     if (box && run) box.innerHTML = issuePanel(run);
   }
@@ -494,6 +520,7 @@
       (run.issued ? "Скачать задание ещё раз" : "Скачать задание курсанту") + '</button><a href="#pc-analytics">Принять отчёты →</a></div>';
   }
   function filterCases() {
+    if (journalTemporary()) return;
     var select = $("#pcl-add-case"), run = currentRun();
     if (!select || !run || run.issued) return;
     var query = $("#pcl-filter").value.trim().toLocaleLowerCase();
@@ -564,11 +591,13 @@
   window.PP_CLASSROOM_LIVE = { markAssignmentReport: markAssignmentReport };
   window.PP_CLASSROOM_LIVE.checkReport = checkReport;
   root.addEventListener("input", function (event) {
+    if (journalTemporary()) { render(); return; }
     var run = currentRun(), field = event.target;
     if (field.id === "pcl-filter") filterCases();
     if (run && !run.issued && field.id === "pcl-brief") run.draft.briefing = field.value.slice(0, 600);
   });
   root.addEventListener("click", function (event) {
+    if (journalTemporary()) { render(); return; }
     var button = event.target.closest("button"); if (!button) return;
     if (button.hasAttribute("data-reload-catalog")) loadCatalog();
     if (button.hasAttribute("data-drop-case")) {
@@ -586,6 +615,7 @@
     if (button.getAttribute("data-report") === "assignment") exportAssignment();
   });
   root.addEventListener("change", function (event) {
+    if (journalTemporary()) { render(); return; }
     var target = event.target;
     var draftRun = currentRun();
     if (draftRun && !draftRun.issued && target.id === "pcl-add-case" && target.value && draftRun.draft.scenarioIds.length < 5) {
@@ -606,6 +636,7 @@
     if (target.hasAttribute("data-person")) updateParticipant(target.getAttribute("data-person"), target.getAttribute("data-person-field"), target.value);
   });
   root.addEventListener("submit", function (event) {
+    if (journalTemporary()) { event.preventDefault(); render(); return; }
     var form = event.target;
     if (form.matches(".pcl-assignment-form")) {
       event.preventDefault(); var run = currentRun(); if (!run || run.status === "completed") return;
@@ -648,6 +679,7 @@
   var journalRoot = document.getElementById("pp-classroom");
   if (journalRoot) {
     journalRoot.addEventListener("pp:journal-change", function () {
+      if (app.isEnabled() && journalTemporary()) { render(); return; }
       if (!app.isEnabled()) {
         store = { version: 1, runs: [] }; activeRunId = "";
         journalWasEnabled = false;

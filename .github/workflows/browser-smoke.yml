@@ -14,6 +14,8 @@ on:
       - "sw.js"
       - "manifest.webmanifest"
       - "tests/browser-smoke.cjs"
+      - "tests/teacher-journal-quota-browser.cjs"
+      - "tests/teacher-pult-durability-browser.cjs"
       - "tests/test-custom-assessment-browser.cjs"
       - "tests/demo-screen.cjs"
       - "tests/static-integrity.cjs"
@@ -28,7 +30,7 @@ on:
       - "tests/scenario-choice-keyboard.cjs"
       - ".github/workflows/browser-smoke.yml"
   pull_request:
-    branches: [main, "contest/**", "feature/**", "design/**", "fix/android-authored-assessments-20261220", "fix/pwa-release-acceptance-20261220", "integration/release-candidate-20261220", "docs/exact-acceptance-checkpoint-20261220"]
+    branches: [main, "contest/**", "feature/**", "design/**", "fix/android-authored-assessments-20261220", "fix/pwa-release-acceptance-20261220", "integration/release-candidate-20261220", "docs/exact-acceptance-checkpoint-20261220", "integration/technical-acceptance-20261220"]
     paths:
       - "**.html"
       - "tests/static-integrity.cjs"
@@ -41,6 +43,8 @@ on:
       - "sw.js"
       - "manifest.webmanifest"
       - "tests/browser-smoke.cjs"
+      - "tests/teacher-journal-quota-browser.cjs"
+      - "tests/teacher-pult-durability-browser.cjs"
       - "tests/test-custom-assessment-browser.cjs"
       - "tests/demo-screen.cjs"
       - "tests/pwa-offline-smoke.cjs"
@@ -175,6 +179,29 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/test-custom-assessment-browser.cjs
+
+      - name: Verify teacher journal durability warnings in Chromium
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+          EXPECT_QUOTA_BEHAVIOR: candidate
+        run: node tests/teacher-journal-quota-browser.cjs
+
+      - name: Verify volatile-import pult preservation in Chromium
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+          PULT_TEST_MODE: red
+        run: node tests/teacher-pult-durability-browser.cjs
+
+      - name: Verify pult cleanup after a confirmed durable replacement and storage recovery
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: |
+          set -euo pipefail
+          PULT_TEST_MODE=healthy node tests/teacher-pult-durability-browser.cjs
+          PULT_TEST_MODE=recovered node tests/teacher-pult-durability-browser.cjs
 
       - name: Upload screenshots and demo export
         if: always()

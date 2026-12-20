@@ -2,7 +2,7 @@ name: Knowledge cross-browser acceptance
 
 on:
   pull_request:
-    branches: [main, "integration/release-candidate-20261220", "feature/knowledge-live-locale-20261220", "docs/exact-acceptance-checkpoint-20261220"]
+    branches: [main, "integration/release-candidate-20261220", "feature/knowledge-live-locale-20261220", "docs/exact-acceptance-checkpoint-20261220", "integration/technical-acceptance-20261220"]
     paths:
       - "international.html"
       - "special-conditions.html"
