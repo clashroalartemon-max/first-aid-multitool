@@ -7,7 +7,7 @@
 <title>Преподавателю — Первая помощь</title>
 <meta name="description" content="Планы занятий на 45 и 90 минут, контрольные точки, критерии оценивания и печать теста с ключом по первой помощи.">
 <meta name="referrer" content="no-referrer">
-<script src="js/site-trust.js?v=l2Fai8aUHSUfm3" integrity="sha384-OMqKdHvvf/47KPnzS1y4SdO9ACATChh3kakgX+8y2yNaq3FtybNvrxKKnEeASYGC"></script>
+<script src="js/site-trust.js?v=i7HZahJtPkaWpv" integrity="sha384-zGm1w9FXI+bV6JMpuf8xjpJjs3KwospO2sKsYOv2tzkLqmBb5o/+If7RjmYmxRDW"></script>
 <link rel="stylesheet" href="css/site-trust.css?v=Kgyxw3FRtQ4XOp" integrity="sha384-+ji4QnSsU9eZlcCBHLzfbdxOokwNEHpTE/nyYnVnRqIY0zzPE0Z6raUPgZQEYCjF">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="favicon.svg">
@@ -107,6 +107,7 @@
         <option value="pc-files">Экспорт и копии</option>
         <option value="tp-lesson-builder">Конструктор занятия</option>
         <option value="tp-question-bank">Банк вопросов</option>
+        <option value="tp-graded-assessment" data-atlas-en="Custom assessments" data-atlas-zh="自编测验">Авторские контрольные</option>
         <option value="tp-incident-builder">Конструктор происшествия</option>
         <option value="teacher-materials">Планы и критерии</option>
         <option value="tp-handouts">Печать теста</option>
@@ -119,7 +120,7 @@
       <a class="btn" href="#pp-classroom" id="pc-go">К журналу</a>
     </section>
     <div class="workspace-links">
-      <a href="#tp-lesson-builder">План занятия</a><a href="#tp-question-bank">Банк вопросов</a>
+      <a href="#tp-lesson-builder">План занятия</a><a href="#tp-question-bank">Банк вопросов</a><a href="#tp-graded-assessment" data-atlas-en="Custom assessments" data-atlas-zh="自编测验">Авторские контрольные</a>
       <a href="#tp-incident-builder">Конструктор происшествия</a><a href="#tp-handouts">Печать теста</a>
       <a href="#teacher-materials">Готовые планы</a><a href="#tp-protocol">Протокол</a><a href="#pc-howto">Инструкция</a>
     </div>
@@ -245,6 +246,50 @@
         <p class="pp-hint">Подборки хранятся локально в браузере. Экспортируйте JSON для резервной копии или переноса.</p>
         <div class="qb-actions"><button class="btn ghost" type="button" id="qb-import">Импортировать JSON-подборку</button><input id="qb-import-file" type="file" accept="application/json,.json" hidden></div>
         <div id="qb-saved" class="qb-saved-list"><p class="qb-empty">Подборок пока нет.</p></div>
+      </div>
+    </section>
+
+    <section class="pp-section" id="tp-graded-assessment" aria-labelledby="ca-teacher-heading">
+      <h2 id="ca-teacher-heading" data-atlas-en="Custom assessments" data-atlas-zh="自编测验">Авторские контрольные</h2>
+      <p data-atlas-en="Select single-answer questions in the question bank above, including your own. Create one assignment for the group and keep the separate marking key." data-atlas-zh="请在上方题库选择单选题，可以使用自编题。为小组创建一份题目文件，并自行保管单独的评分密钥。">Выберите в банке выше вопросы с одним правильным вариантом, в том числе свои. Подготовьте один файл для группы и оставьте отдельный ключ у себя.</p>
+      <form class="pp-card pp-grid pp-grid-2" id="ca-teacher-form">
+        <div class="pp-field"><label for="ca-teacher-title" data-atlas-en="Assessment title" data-atlas-zh="测验标题">Название контрольной</label><input id="ca-teacher-title" type="text" maxlength="120" required></div>
+        <div class="pp-field"><label for="ca-teacher-minutes" data-atlas-en="Time limit in minutes" data-atlas-zh="时限（分钟）">Время в минутах</label><input id="ca-teacher-minutes" type="number" min="1" max="240" value="15" required></div>
+        <div class="pp-field"><label for="ca-teacher-pass" data-atlas-en="Minimum for grade 3 (%)" data-atlas-zh="3 分最低百分比">Отметка 3: минимум, %</label><input id="ca-teacher-pass" type="number" min="1" max="100" value="50" required></div>
+        <div class="pp-field"><label for="ca-teacher-good" data-atlas-en="Minimum for grade 4 (%)" data-atlas-zh="4 分最低百分比">Отметка 4: минимум, %</label><input id="ca-teacher-good" type="number" min="1" max="100" value="70" required></div>
+        <div class="pp-field"><label for="ca-teacher-excellent" data-atlas-en="Minimum for grade 5 (%)" data-atlas-zh="5 分最低百分比">Отметка 5: минимум, %</label><input id="ca-teacher-excellent" type="number" min="1" max="100" value="90" required></div>
+        <div><button class="btn" type="submit" data-atlas-en="Prepare assessment" data-atlas-zh="生成测验">Подготовить контрольную</button></div>
+      </form>
+      <p id="ca-setup-status" role="status" aria-live="polite"></p>
+      <div class="qb-actions">
+        <button id="ca-download-assignment" class="btn" type="button" disabled data-atlas-en="Download learner file" data-atlas-zh="下载学员题目">Скачать файл для курсантов</button>
+        <button id="ca-download-key" class="btn secondary" type="button" disabled data-atlas-en="Download private marking key" data-atlas-zh="下载私有评分密钥">Скачать ключ преподавателя</button>
+      </div>
+      <div class="pp-card">
+        <h3 data-atlas-en="Assessment gradebook" data-atlas-zh="测验成绩册">Журнал контрольных</h3>
+        <p data-atlas-en="Use the marking key for this assessment. The browser calculates grades from the submitted answers, but cannot verify who took the assessment or whether the report was altered. Use participant codes, not names." data-atlas-zh="请使用对应的评分密钥。浏览器按提交的答案计算成绩，但无法确认答题者身份，也无法证明报告未被修改。请使用学员编号，不要填写姓名。">Загрузите ключ нужной контрольной. Браузер выставляет отметку по полученным ответам, но не подтверждает личность курсанта и не доказывает неизменность файла. Используйте условные коды, а не имена.</p>
+        <div class="pp-grid pp-grid-2">
+          <div class="pp-field"><label for="ca-key-file" data-atlas-en="Open a marking key" data-atlas-zh="打开评分密钥">Открыть ключ преподавателя</label><input id="ca-key-file" type="file" accept="application/json,.json"></div>
+          <div class="pp-field"><label for="ca-report-file" data-atlas-en="Import a learner report" data-atlas-zh="导入学员报告">Импортировать отчёт курсанта</label><input id="ca-report-file" type="file" accept="application/json,.json" disabled></div>
+        </div>
+        <p id="ca-key-caption"></p>
+        <p id="ca-journal-status" role="status" aria-live="polite"></p>
+        <label><input id="ca-persist" type="checkbox"> <span data-atlas-en="Keep this gradebook in this browser" data-atlas-zh="在此浏览器中保存成绩册">Сохранять журнал в этом браузере</span></label>
+        <p id="ca-gradebook-count" aria-live="polite"></p>
+        <div class="pp-table-wrap"><table id="ca-gradebook">
+          <thead><tr>
+            <th scope="col" data-atlas-en="Assessment" data-atlas-zh="测验">Контрольная</th>
+            <th scope="col" data-atlas-en="Code" data-atlas-zh="编号">Код</th>
+            <th scope="col" data-atlas-en="Score" data-atlas-zh="得分">Баллы</th>
+            <th scope="col" data-atlas-en="Percent" data-atlas-zh="百分比">Процент</th>
+            <th scope="col" data-atlas-en="Grade" data-atlas-zh="等级">Отметка</th>
+            <th scope="col" data-atlas-en="Status" data-atlas-zh="状态">Статус</th>
+          </tr></thead><tbody></tbody>
+        </table></div>
+        <div class="qb-actions">
+          <button id="ca-download-journal" class="btn secondary" type="button" disabled data-atlas-en="Download gradebook JSON" data-atlas-zh="下载成绩册 JSON">Скачать журнал JSON</button>
+          <button id="ca-clear-journal" class="btn ghost" type="button" disabled data-atlas-en="Clear gradebook" data-atlas-zh="清空成绩册">Очистить журнал</button>
+        </div>
       </div>
     </section>
 
@@ -513,7 +558,7 @@
 <script src="js/progress.js?v=9.91" integrity="sha384-0E5wgc2DHVu6frpqcrX5NB3FSMp+jVNeIEoMQrMcgV3DLe6fHzFBqJsOr26Z/C6P"></script>
 <script src="js/pwa.js?v=9.23" integrity="sha384-/2wf5lNLDzQ0qJFSX9hRzeAsQWpxxtaYklH+SKF5QyJxML53dTVcBmKwyHsZtCks"></script>
 <script src="js/lesson-builder.js?v=ezDto9kBuQfqdO" integrity="sha384-nmZBZ7FABmAptyynLwI0ZjK7MNdlTSkA3Njv5tuLMxsoQSEuxKTwm1WcjhP/6s2s"></script>
-<script src="js/question-bank.js?v=1.0" integrity="sha384-C3bp9AQdrLe4HNohyQOnjp+VACtZthH5bqRqFs/2mnRc0PdTzfiCga2MNrgBZXkc"></script>
+<script src="js/question-bank.js?v=1.0" integrity="sha384-rPezQFPUhEobL6bGCmADXmp1Xx9ThXrJ92hkzcDXcXBOPhSTnyVPQuYVn4HvsO5h"></script>
 <script src="js/incident-builder.js?v=U8OA0vsDMNZUTz" integrity="sha384-gc1M8W5krJidBQzbA1A3gXqPJvEFqncYjeqPH1kVhP1TNB9xWzT3iPCcrWn3GnxI"></script>
 <script src="js/teachers.js?v=9.25" integrity="sha384-EK0oYccxS0FR9hS2kCWJK5Gtq5lPqLUTXkVK9GFdntIfvofcecAsq5lmB/tX2+pv"></script>
 <script src="js/classroom-core.js?v=1.8" integrity="sha384-96YZJqfmieXwXotzAlhKq9Sh2jPWSYZVkVfrgYLwR0XOOqrybZEYlc7eaadkEHdq"></script>
@@ -522,5 +567,7 @@
 <script src="js/classroom-teams.js?v=1.0" integrity="sha384-cZlDZQC5qhT2yolzvDctjVy+seH1G5sRThjPhxoqrOz3zzksgpznyH/Lk6bePNL7"></script>
 <script src="js/classroom-export.js?v=1.0" integrity="sha384-3cDvxbb4VWWCZga7NAhgNgaOSQcI2FFqupG6Z8YGh7IP5acft3Uc/LG88XSsiOw3"></script>
 <script src="js/classroom-live.js?v=2.0" integrity="sha384-HaPINUlP2Sttd87LZgrPjON3V4/nROl52pslf/vfJg266tX6gvWmOpj/4H6IV1w2"></script>
+<script src="js/custom-assessment-core.js" integrity="sha384-EJnGX12fpMvwpbQIZs1rzQ6kUlmX3qQz9ARYahNa1J2d0NkbglvLPj/fZI5NjnY0"></script>
+<script src="js/custom-assessment-teacher.js" integrity="sha384-Cxit8dwQp6eM/z0tpGy4lEWdGeenWIC39t5TTiDji+qEOhk9fqbc3H/Z+gciC/7Q"></script>
 </body>
 </html>
