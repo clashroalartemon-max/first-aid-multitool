@@ -82,11 +82,18 @@ const { chromium } = require("playwright");
     context = await launch(true);
     console.log("Cold-starting the retained browser profile without network");
     const cold = await context.newPage();
-    await cold.goto(base + "scenarios.html");
+    await context.setOffline(true);
+    const response = await cold.goto(base + "scenarios.html");
+    assert.ok(response?.ok() && response.fromServiceWorker(), "Cold navigation must come from the service worker");
     await cold.locator("#scn-list [data-open]").first().waitFor();
     assert.equal(await cold.locator("html").getAttribute("lang"), "en");
     assert.match(await cold.locator("#scn-count").innerText(), /500/);
-    assert.equal(await cold.evaluate(() => navigator.onLine), false);
+    // navigator.onLine can differ across Chromium builds for an offline
+    // persistent context. Prove a non-cached request cannot reach the server.
+    assert.equal(await cold.evaluate(async () => {
+      try { await fetch("signed-upgrade-network-probe.txt", {cache:"no-store"}); return true; }
+      catch (_) { return false; }
+    }), false, "A fresh request must fail while the cached training route still works");
     console.log("Signed upgrade across cache-prefix versions passed: stale cache retired, sibling caches and language kept, scenarios start offline.");
   } finally {
     if (context) await context.close();
