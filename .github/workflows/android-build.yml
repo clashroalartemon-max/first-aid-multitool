@@ -8,7 +8,7 @@ on:
         required: true
         type: string
   pull_request:
-    branches: ["main", "android/release-4.9-signing", "integration/unified-acceptance-20261220", "feature/teacher-authored-assessments-20261220", "fix/android-authored-assessments-20261220", "fix/pwa-release-acceptance-20261220", "integration/release-candidate-20261220", "feature/knowledge-live-locale-20261220", "docs/exact-acceptance-checkpoint-20261220", "integration/technical-acceptance-20261220"]
+    branches: ["main", "android/release-4.9-signing", "integration/unified-acceptance-20261220", "feature/teacher-authored-assessments-20261220", "fix/android-authored-assessments-20261220", "fix/pwa-release-acceptance-20261220", "integration/release-candidate-20261220", "feature/knowledge-live-locale-20261220", "docs/exact-acceptance-checkpoint-20261220", "integration/technical-acceptance-20261220", "fix/teacher-journal-durability-20261220"]
     paths:
       - "android/**"
       - "release.json"
@@ -101,6 +101,9 @@ jobs:
           set -euo pipefail
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
           test -x "$SDKMANAGER"
+          APKANALYZER="$(dirname "$SDKMANAGER")/apkanalyzer"
+          test -x "$APKANALYZER"
+          printf 'FIRSTAID_APKANALYZER=%s\n' "$APKANALYZER" >> "$GITHUB_ENV"
           yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
           "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0"
 
@@ -113,6 +116,12 @@ jobs:
         if: github.event_name == 'pull_request'
         working-directory: android
         run: gradle --no-daemon assembleDebug assembleDebugAndroidTest
+
+      - name: Verify the PR debug APK binary manifest
+        if: github.event_name == 'pull_request'
+        run: |
+          bash android/scripts/test_verify_apk_manifest.sh
+          bash android/scripts/verify_apk_manifest.sh "$FIRSTAID_APKANALYZER" android/app/build/outputs/apk/debug/app-debug.apk debug
 
       - name: Enable KVM for the Android emulator
         if: github.event_name == 'pull_request'
@@ -197,6 +206,7 @@ jobs:
             echo '::error::Release APK does not have the one verified v4.7 signer. Do not publish it.'
             exit 1
           fi
+          bash android/scripts/verify_apk_manifest.sh "$FIRSTAID_APKANALYZER" "$APK" release
           sha256sum "$APK"
 
       - name: Upload signed Release APK only
