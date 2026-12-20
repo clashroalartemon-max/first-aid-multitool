@@ -4,15 +4,19 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.app.Instrumentation;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.view.KeyEvent;
 import android.view.ViewGroup;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -33,6 +37,9 @@ import org.junit.runner.RunWith;
 public final class MainActivityWebViewTest {
     private static final String PAGE_URL =
         "https://clashroalartemon-max.github.io/assets/www/index.html";
+    private static final String LEARNER_URL =
+        "https://clashroalartemon-max.github.io/assets/www/learner.html";
+    private static final String READY = String.valueOf('"') + "ready" + '"';
     private static final String CHECK_PAGE = """
         (() => {
           if (location.href !== '%s') return 'URL: ' + location.href;
@@ -166,6 +173,89 @@ public final class MainActivityWebViewTest {
             }
         } finally {
             instrumentation.removeMonitor(monitor);
+        }
+    }
+
+    private static WebView webView(Activity activity) {
+        ViewGroup content = activity.findViewById(android.R.id.content);
+        assertTrue("Activity must display a WebView", content.getChildAt(0) instanceof WebView);
+        return (WebView) content.getChildAt(0);
+    }
+
+    private void awaitReady(String script, int expectedOrientation, String stage) throws Exception {
+        long deadline = SystemClock.elapsedRealtime() + 20_000;
+        String last = null;
+        do {
+            CountDownLatch returned = new CountDownLatch(1);
+            AtomicReference<String> result = new AtomicReference<>();
+            activityRule.getScenario().onActivity(activity -> {
+                if (expectedOrientation != Configuration.ORIENTATION_UNDEFINED
+                    && activity.getResources().getConfiguration().orientation != expectedOrientation) {
+                    returned.countDown();
+                    return;
+                }
+                webView(activity).evaluateJavascript(script, value -> {
+                    result.set(value);
+                    returned.countDown();
+                });
+            });
+            long wait = Math.max(1, Math.min(1_000, deadline - SystemClock.elapsedRealtime()));
+            if (returned.await(wait, TimeUnit.MILLISECONDS)) {
+                if (READY.equals(result.get())) return;
+                if (result.get() != null) last = result.get();
+            }
+            SystemClock.sleep(120);
+        } while (SystemClock.elapsedRealtime() < deadline);
+        throw new AssertionError(stage + " did not become ready; last result: " + last);
+    }
+
+    @Test
+    public void systemBackAndRotationKeepBundledWebViewState() throws Exception {
+        AtomicReference<Activity> originalActivity = new AtomicReference<>();
+        AtomicReference<WebView> originalWebView = new AtomicReference<>();
+        int[] originalRequest = new int[1];
+        int[] originalOrientation = new int[1];
+        activityRule.getScenario().onActivity(activity -> {
+            originalActivity.set(activity);
+            originalWebView.set(webView(activity));
+            originalRequest[0] = activity.getRequestedOrientation();
+            originalOrientation[0] = activity.getResources().getConfiguration().orientation;
+        });
+        String marker = "lifecycle-" + SystemClock.elapsedRealtime();
+        String key = "pp-test-lifecycle-state";
+        String checkHome = """
+            (() => location.href === '%s' && document.readyState === 'complete'
+                && sessionStorage.getItem('%s') === '%s' ? 'ready' : 'wait')()
+            """.formatted(PAGE_URL, key, marker);
+        awaitReady("""
+            (() => { if (location.href !== '%s' || document.readyState !== 'complete') return 'wait';
+              sessionStorage.setItem('%s','%s'); return 'ready'; })()
+            """.formatted(PAGE_URL, key, marker), Configuration.ORIENTATION_UNDEFINED, "Bundled home");
+        activityRule.getScenario().onActivity(activity -> webView(activity).loadUrl(LEARNER_URL));
+        awaitReady("""
+            (() => location.href === '%s' && document.readyState === 'complete'
+                && document.querySelector('#learner-drop') ? 'ready' : 'wait')()
+            """.formatted(LEARNER_URL), Configuration.ORIENTATION_UNDEFINED, "Learner page");
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+        awaitReady(checkHome, Configuration.ORIENTATION_UNDEFINED, "System Back and saved state");
+
+        boolean toLandscape = originalOrientation[0] != Configuration.ORIENTATION_LANDSCAPE;
+        int target = toLandscape ? Configuration.ORIENTATION_LANDSCAPE : Configuration.ORIENTATION_PORTRAIT;
+        int request = toLandscape ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
+        try {
+            activityRule.getScenario().onActivity(activity -> activity.setRequestedOrientation(request));
+            String rotated = """
+                (() => location.href === '%s' && document.readyState === 'complete'
+                    && sessionStorage.getItem('%s') === '%s'
+                    && matchMedia('(orientation: %s)').matches ? 'ready' : 'wait')()
+                """.formatted(PAGE_URL, key, marker, toLandscape ? "landscape" : "portrait");
+            awaitReady(rotated, target, "Rotated WebView and saved state");
+            activityRule.getScenario().onActivity(activity -> {
+                assertSame("Configuration change must retain the Activity", originalActivity.get(), activity);
+                assertSame("Configuration change must retain the WebView", originalWebView.get(), webView(activity));
+            });
+        } finally {
+            activityRule.getScenario().onActivity(activity -> activity.setRequestedOrientation(originalRequest[0]));
         }
     }
 

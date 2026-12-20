@@ -7,7 +7,7 @@
 <title>Преподавателю — Первая помощь</title>
 <meta name="description" content="Планы занятий на 45 и 90 минут, контрольные точки, критерии оценивания и печать теста с ключом по первой помощи.">
 <meta name="referrer" content="no-referrer">
-<script src="js/site-trust.js?v=Ytu1djJXm4RdAf" integrity="sha384-9q8d8KqOEnVfpnRUKKEQFHIhnQlFIYbqTXVxPvcQKLIe9HdvQ043WnigB+jfpRLF"></script>
+<script src="js/site-trust.js?v=yjeWQY787ANqTK" integrity="sha384-gz3ADqb1DodBMm8lBZTqBgoHVEeB1fR7xZKPxWnf6dCmV1CaT936I5lLlU2Cteef"></script>
 <link rel="stylesheet" href="css/site-trust.css?v=Kgyxw3FRtQ4XOp" integrity="sha384-+ji4QnSsU9eZlcCBHLzfbdxOokwNEHpTE/nyYnVnRqIY0zzPE0Z6raUPgZQEYCjF">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="favicon.svg">
@@ -40,7 +40,7 @@
 <meta name="twitter:title" content="Преподавателю — Первая помощь">
 <meta name="twitter:description" content="Планы занятий на 45 и 90 минут, контрольные точки, критерии оценивания и печать теста с ключом по первой помощи.">
 <link rel="preload" href="css/fonts/serif-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/atlas.css?v=1.0" integrity="sha384-UXousdkzH+wdRWY2hORjNgM1Q51H7h8Q2prOYy7yr94LjV+nZSeWs5GbvEVzis1p">
+<link rel="stylesheet" href="css/atlas.css?v=1.0" integrity="sha384-TqPwPdoE3+ghr1u93jgzEmtamSexw82TcpcA06dOiFuvYZc8oaFaxek8ZXkEqy/t">
 <link rel="stylesheet" href="css/workspaces.css?v=1.0" integrity="sha384-sKcUQaO7PsoW1+XuSZIN+v92wDEaDA6bQ17hN+JZ/DJoXco9/FsQk2lT7aakYCpX">
 </head>
 <body class="teacher-page" data-page="teachers">
@@ -266,7 +266,7 @@
         <button id="ca-download-key" class="btn secondary" type="button" disabled data-atlas-en="Download private marking key" data-atlas-zh="下载私有评分密钥">Скачать ключ преподавателя</button>
       </div>
       <div class="pp-card">
-        <h3 data-atlas-en="Assessment gradebook" data-atlas-zh="测验成绩册">Журнал контрольных</h3>
+        <h3 id="ca-gradebook-heading" data-atlas-en="Assessment gradebook" data-atlas-zh="测验成绩册">Журнал контрольных</h3>
         <p data-atlas-en="Use the marking key for this assessment. The browser calculates grades from the submitted answers, but cannot verify who took the assessment or whether the report was altered. Use participant codes, not names." data-atlas-zh="请使用对应的评分密钥。浏览器按提交的答案计算成绩，但无法确认答题者身份，也无法证明报告未被修改。请使用学员编号，不要填写姓名。">Загрузите ключ нужной контрольной. Браузер выставляет отметку по полученным ответам, но не подтверждает личность курсанта и не доказывает неизменность файла. Используйте условные коды, а не имена.</p>
         <div class="pp-grid pp-grid-2">
           <div class="pp-field"><label for="ca-key-file" data-atlas-en="Open a marking key" data-atlas-zh="打开评分密钥">Открыть ключ преподавателя</label><input id="ca-key-file" type="file" accept="application/json,.json"></div>
@@ -276,7 +276,7 @@
         <p id="ca-journal-status" role="status" aria-live="polite"></p>
         <label><input id="ca-persist" type="checkbox"> <span data-atlas-en="Keep this gradebook in this browser" data-atlas-zh="在此浏览器中保存成绩册">Сохранять журнал в этом браузере</span></label>
         <p id="ca-gradebook-count" aria-live="polite"></p>
-        <div class="pp-table-wrap"><table id="ca-gradebook">
+        <div class="pp-table-wrap" role="region" tabindex="0" aria-labelledby="ca-gradebook-heading"><table id="ca-gradebook">
           <thead><tr>
             <th scope="col" data-atlas-en="Assessment" data-atlas-zh="测验">Контрольная</th>
             <th scope="col" data-atlas-en="Code" data-atlas-zh="编号">Код</th>

@@ -214,6 +214,11 @@ body #reference-catalog{display:block!important;min-width:0}
 body #reference-catalog>.pp-card{margin:0 0 24px!important;padding:18px 0!important;border-inline:none!important}
 body #reference-catalog .pp-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 body #reference-catalog h2{margin-top:0}
+/* These are stand-alone card actions, not inline prose links. */
+body #reference-catalog .pp-grid-terms>article>a,
+body #reference-catalog .pp-grid-terms>article>h3>a{
+  display:inline-block;min-block-size:28px;min-inline-size:24px;max-inline-size:100%
+}
 body .atlas-finder{display:grid;grid-template-columns:1.8fr 1fr;gap:8px 18px;align-items:end}
 body .atlas-finder .pp-field{margin:0}
 body .atlas-finder #reference-status{grid-column:1/-1;margin:0}

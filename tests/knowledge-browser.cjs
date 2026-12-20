@@ -24,7 +24,11 @@ const routes = [
       await context.addInitScript(lang => localStorage.setItem("pp-lang", lang), lang);
       const page = await context.newPage();
       const unexpected = [];
-      page.on("pageerror",error => unexpected.push(error.message));
+      let controlledFailure = null;
+      page.on("pageerror", error => {
+        if (name === "webkit" && controlledFailure) controlledFailure.errors.push(error.message);
+        else unexpected.push(error.message);
+      });
       for (const route of routes) {
         const url = base + "/" + route.page + ".html";
         const data = "/" + (lang === "ru" ? "" : lang + "/") + "data/" + route.file + ".json";
@@ -50,7 +54,12 @@ const routes = [
           const leaks = [];
           const watch = request => { if (new URL(request.url()).pathname === russian) leaks.push(request.url()); };
           page.on("request", watch);
-          const handle = resource => resource.fulfill({status:503, body:"fixture unavailable"});
+          const fixture = { errors: [], url: null };
+          const handle = resource => {
+            fixture.url = new URL(resource.request().url());
+            return resource.fulfill({status:503, body:"fixture unavailable"});
+          };
+          controlledFailure = fixture;
           await page.route("**" + data, handle);
           await page.reload();
           const notice = page.locator(route.output + " .notice.danger > strong");
@@ -60,6 +69,15 @@ const routes = [
           assert.deepEqual(leaks, [], "Localized failures must not fall back to Russian");
           await page.unroute("**" + data, handle);
           page.off("request", watch);
+          controlledFailure = null;
+          assert.equal(fixture.url?.pathname, data, "The fixture must exercise the intended local 503");
+          // Some WebKit builds report exactly the intentionally failed request
+          // as a resource diagnostic. Do not ignore other page exceptions.
+          const diagnostic = "/" + fixture.url.host + fixture.url.pathname + " due to access control checks.";
+          const diagnosticWithScheme = fixture.url.href + " due to access control checks.";
+          for (const error of fixture.errors) {
+            if (error !== diagnostic && error !== diagnosticWithScheme) unexpected.push(error);
+          }
           await page.reload();
           await page.locator(route.cards).last().waitFor();
           assert.equal(await page.locator(route.cards).count(), route.count);
