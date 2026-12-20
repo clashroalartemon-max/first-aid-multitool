@@ -173,7 +173,16 @@ jobs:
           test -s "$APK"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort | tail -n 1)"
           test -x "$APKSIGNER"
-          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          # Public certificate pin independently verified from the published v4.7 APK.
+          # Do not replace it merely to make a build pass; a key change requires a migration decision.
+          report="$(LC_ALL=C "$APKSIGNER" verify --verbose --print-certs "$APK")"
+          printf '%s\n' "$report"
+          mapfile -t signer_digests < <(printf '%s\n' "$report" | awk '/^Signer #[0-9]+ certificate SHA-256 digest:/{print tolower($NF)}')
+          expected='9fe847a3e22685791634400a499e7b8b12575e3cf3bd888d1e29d98af1669b97'
+          if [[ ${#signer_digests[@]} -ne 1 || ${signer_digests[0]:-} != "$expected" ]]; then
+            echo '::error::Release APK does not have the one verified v4.7 signer. Do not publish it.'
+            exit 1
+          fi
           sha256sum "$APK"
 
       - name: Upload signed Release APK only
