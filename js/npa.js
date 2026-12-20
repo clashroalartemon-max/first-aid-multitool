@@ -184,7 +184,7 @@
   function goToHash() {
     var hash = location.hash.slice(1);
     if (!hash) return;
-    var id = "art-" + hash.replace("/", "-").replace(".", "-");
+    var id = hash.indexOf("/") === -1 ? "doc-" + hash : "art-" + hash.replace("/", "-").replace(".", "-");
     var el = document.getElementById(id);
     if (el) el.scrollIntoView({ block: "start" });
   }

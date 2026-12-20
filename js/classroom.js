@@ -289,7 +289,24 @@
   if (demoLoad) demoLoad.addEventListener("click", loadDemoJournal);
   if (demoClear) demoClear.addEventListener("click", clearDemoJournal);
   root.querySelector("#pc-export-csv").addEventListener("click", function () { if (!enabled) return; download("zhurnal-praktiki.csv", "text/csv;charset=utf-8", core.exportCSV(state)); say("CSV-выгрузка подготовлена. Проверьте файл перед передачей."); });
-  root.querySelector("#pc-export-json").addEventListener("click", function () { if (!enabled) return; download("zhurnal-praktiki-backup.json", "application/json;charset=utf-8", JSON.stringify(state, null, 2)); say("Резервная копия JSON подготовлена."); });
+  root.querySelector("#pc-export-json").addEventListener("click", function () {
+    if (!enabled) return;
+    var limit = 1000000, body = JSON.stringify(state, null, 2);
+    if (new Blob([body]).size > limit) {
+      body = JSON.stringify(state);
+      if (new Blob([body]).size > limit) {
+        var message = {
+          ru: "Журнал превышает 1 МБ даже без отступов. Восстанавливаемая копия не создана. Не очищайте журнал и не закрывайте эту вкладку.",
+          en: "The journal exceeds 1 MB even without formatting. No restorable backup was created. Do not clear the journal or close this tab.",
+          zh: "即使去除格式，日志仍超过 1 MB。未创建可恢复的备份。请勿清除日志或关闭此标签页。"
+        };
+        say(message[document.documentElement.lang] || message.ru, true);
+        return;
+      }
+    }
+    download("zhurnal-praktiki-backup.json", "application/json;charset=utf-8", body);
+    say("Резервная копия JSON подготовлена.");
+  });
   root.querySelector("#pc-import-json").addEventListener("click", function () { fileInput.click(); });
   fileInput.addEventListener("change", function () {
     var file = fileInput.files && fileInput.files[0]; if (!enabled || !file) return;
