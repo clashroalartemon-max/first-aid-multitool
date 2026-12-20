@@ -373,7 +373,8 @@
     return '<section class="incident-board">' + customIntro + '<div class="incident-board-head"><strong>' + (mission.custom ? PP.escapeHtml(mission.customTitle || "") : missionText("Обзор происшествия", "Incident overview", "事件概览")) + '</strong><span>' + done + " / " + mission.ids.length + '</span></div><p>' + missionText("Выберите следующего пострадавшего. Порядок выбора не оценивается и не является медицинской сортировкой.", "Choose the next casualty to review. Selection order is not scored and is not medical triage.", "选择下一位伤者进行练习。选择顺序不计分，也不构成医疗检伤分类。") + '</p><div class="incident-coordination"><h3>' + missionText("Координация команды", "Team coordination", "团队协调") + '</h3><p>' + missionText("Распределите организационные роли и отметьте доступность ресурсов. Это учебная запись, она не оценивает медицинские приоритеты.", "Assign coordination roles and record resource availability. This is a training log, not an assessment of medical priorities.", "分配协调角色并记录资源可用性。这是训练记录，不评估医疗优先级。") + '</p><div class="incident-role-grid">' + roleRows + '</div><h4>' + missionText("Ресурсы и условия", "Resources and conditions", "资源与现场条件") + '</h4><div class="incident-resource-grid">' + resourceRows + '</div></div>' + timeline + '<div class="incident-case-list">' + buttons + '</div>' + finish + '</section>';
   }
 
-  function advanceMission() {
+  function advanceMission(event) {
+    var moveFocus = keepSceneFocus(event, event.currentTarget);
     if (!state.mission) return;
     if (state.mission.incident) {
       if (state.mission.results.length >= state.mission.ids.length) renderMissionSummary();
@@ -381,8 +382,11 @@
     }
     if (state.mission.index + 1 < state.mission.ids.length) {
       state.mission.index += 1;
-      openScenario(state.mission.ids[state.mission.index]);
-    } else renderMissionSummary();
+      openScenario(state.mission.ids[state.mission.index], moveFocus);
+    } else {
+      renderMissionSummary();
+      if (moveFocus) focusSceneContent(titleEl);
+    }
   }
 
   function saveCheckpoint(mission) {
@@ -1018,6 +1022,23 @@
   var lessons = { k01:"m02", k02:"m04", k03:"m08", k04:"m07",
     k05:"m10", k06:"m03", k07:"m09", k08:"m11" };
 
+  // Target only explicit activations that are about to replace or disable a
+  // focused control. Initial loads and language-only renders never move focus.
+  function keepSceneFocus(event, trigger) {
+    return document.activeElement === trigger || (event.isTrusted && event.detail === 0);
+  }
+
+  function focusSceneContent(target) {
+    if (!target) return;
+    target.tabIndex = -1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:"nearest",behavior:"instant"});
+  }
+
+  function focusDecisionOutcome() {
+    focusSceneContent(choicesEl.querySelector(".notice[role=status],.verdict") || capEl);
+  }
+
   function correction(step, last) {
     var html = '<p class="notice" role="status">' + PP.escapeHtml(last.comment) +
       '</p><h3>' + missionText("Исправьте решение. В зачёт идёт первая попытка.",
@@ -1032,19 +1053,22 @@
     choicesEl.innerHTML = html;
     debriefEl.innerHTML = "";
     choicesEl.querySelectorAll("[data-correct-step]").forEach(function (button) {
-      button.addEventListener("click", function () {
+      button.addEventListener("click", function (event) {
+        var moveFocus = keepSceneFocus(event, button);
         var option = step.choices[Number(button.dataset.correctStep)];
         if (!option.correct) {
           button.disabled = true;
-          choicesEl.querySelector("[role=status]").textContent = option.comment;
+          var notice = choicesEl.querySelector("[role=status]");
+          notice.textContent = option.comment;
+          if (moveFocus) focusSceneContent(notice);
           return;
         }
         last.repaired = true;
         renderScene();
-        scrollToPlayerHead();
+        if (moveFocus) focusDecisionOutcome();
+        else scrollToPlayerHead();
       });
     });
-    choicesEl.querySelector("button").focus({preventScroll:true});
   }
 
   function renderScene() {
@@ -1112,10 +1136,12 @@
         html += '<button class="btn secondary" type="button" id="scn-back">' + missionText("К списку ситуаций", "Back to scenarios", "返回情景列表") + '</button></div>';
         choicesEl.innerHTML = html;
         debriefEl.innerHTML = exam ? "" : stepsSummary();
-        document.getElementById("scn-next").addEventListener("click", function () {
+        document.getElementById("scn-next").addEventListener("click", function (event) {
+          var moveFocus = keepSceneFocus(event, event.currentTarget);
           state.sceneId = scene.continues;
           renderScene();
-          scrollToPlayerHead();
+          if (moveFocus) focusSceneContent(capEl);
+          else scrollToPlayerHead();
         });
         if (state.mission && state.mission.assigned) document.getElementById("scn-back").textContent = missionText("К заданию", "Back to assignment", "返回任务");
         document.getElementById("scn-back").addEventListener("click", backToList);
@@ -1283,7 +1309,7 @@
     debriefEl.innerHTML = html;
   }
 
-  function choose(i) {
+  function choose(i, moveFocus) {
     if (!state.scenario || expire()) return;
     var scene = state.scenario.scenes[state.sceneId];
     var ch = (scene.choices || [])[i];
@@ -1308,15 +1334,22 @@
       if (next.continues) {
         state.sceneId=next.continues;
         renderScene();
-        scrollToPlayerHead();
-      } else if (++m.index<m.ids.length) openScenario(m.ids[m.index]);
-      else terminate("submitted");
+        if (moveFocus) focusSceneContent(capEl);
+        else scrollToPlayerHead();
+      } else if (++m.index<m.ids.length) openScenario(m.ids[m.index], moveFocus);
+      else {
+        terminate("submitted");
+        if (moveFocus) focusSceneContent(titleEl);
+      }
       return;
     }
     var keepY = window.pageYOffset;
     renderScene();
-    // Остаёмся на прежнем месте, чтобы не листать заново
-    window.scrollTo({ top: keepY, behavior: "auto" });
+    if (moveFocus) focusDecisionOutcome();
+    else {
+      // Указатель сохраняет прежнюю прокрутку, если выбор не забрал фокус.
+      window.scrollTo({ top: keepY, behavior: "auto" });
+    }
   }
 
   document.addEventListener("change", function (e) {
@@ -1458,7 +1491,7 @@
     }
     var c = e.target.closest("[data-choice]");
     if (c) {
-      choose(Number(c.getAttribute("data-choice")));
+      choose(Number(c.getAttribute("data-choice")), keepSceneFocus(e, c));
     }
   });
 
