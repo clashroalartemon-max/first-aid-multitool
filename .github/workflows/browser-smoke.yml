@@ -34,6 +34,8 @@ on:
       - "tests/scenario-choice-keyboard.cjs"
       - "tests/scenario-catalog-recovery.cjs"
       - "tests/teacher-criteria-tab-browser.cjs"
+      - "tests/glossary-anchor-browser.cjs"
+      - "tests/teacher-quiz-import-browser.cjs"
       - ".github/workflows/browser-smoke.yml"
   pull_request:
     branches: [main, "contest/**", "feature/**", "design/**", "fix/android-authored-assessments-20261220", "fix/pwa-release-acceptance-20261220", "integration/release-candidate-20261220", "docs/exact-acceptance-checkpoint-20261220", "integration/technical-acceptance-20261220"]
@@ -68,6 +70,8 @@ on:
       - "tests/scenario-choice-keyboard.cjs"
       - "tests/scenario-catalog-recovery.cjs"
       - "tests/teacher-criteria-tab-browser.cjs"
+      - "tests/glossary-anchor-browser.cjs"
+      - "tests/teacher-quiz-import-browser.cjs"
       - ".github/workflows/browser-smoke.yml"
   workflow_dispatch:
 
@@ -203,6 +207,20 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/teacher-criteria-tab-browser.cjs
+
+      - name: Follow glossary search links and bookmarks on narrow screens, online and offline
+        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/glossary-anchor-browser.cjs
+
+      - name: Preserve weighted quiz results and duplicate decisions in the teacher journal
+        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/teacher-quiz-import-browser.cjs
 
       - name: Run desktop/mobile browser smoke tests
         if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}

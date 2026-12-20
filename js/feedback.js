@@ -164,8 +164,9 @@
         t("3. Помог ли ресурс разобраться в порядке действий: ", "3. Did the resource help you understand the sequence of actions: ") + help.value + t(" из 5", " of 5") + "\n" +
         t("Комментарий: ", "Comment: ") + (val("fb-survey-comment") || t("нет", "none"));
 
+      var preview = document.getElementById("fb-survey-preview");
       var out = document.getElementById("fb-survey-out");
-      if (out) { out.hidden = false; out.value = text; }
+      if (preview && out) { out.value = text; preview.hidden = false; }
 
       var mail = document.getElementById("fb-survey-mail");
       if (mail) {
