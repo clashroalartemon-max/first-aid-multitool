@@ -6,6 +6,7 @@
   var app = window.PP_CLASSROOM_APP, core = window.PP_CLASSROOM_CORE, teams = window.PP_CLASSROOM_TEAMS;
   var KEY = "pp-live-classroom-v1", TEMPLATE_KEY = "pp-teacher-incidents-v1";
   var store = { version: 1, runs: [] }, activeRunId = "";
+  var storeReadBlocked = false, journalWasEnabled = !!(app && app.isEnabled());
   var timerHandle = 0;
   var stagesDefault = [
     { id: "briefing", title: "Вводная и правила занятия" },
@@ -24,16 +25,34 @@
     if (app && app.showNotice && (node.getBoundingClientRect().top < 80 || node.getBoundingClientRect().top > innerHeight)) app.showNotice(message, error);
     if (node) { node.textContent = message; node.setAttribute("data-state", error ? "error" : "ok"); }
   }
+  function showRecovery(raw) {
+    var button = $("#pc-live-recover");
+    if (raw === null) { if (button) button.remove(); return; }
+    if (!button) {
+      button = document.createElement("button");
+      button.id = "pc-live-recover";
+      button.type = "button";
+      button.className = "btn secondary";
+      button.textContent = "Скачать исходные данные пульта для восстановления";
+      $("#pc-live-status").insertAdjacentElement("afterend", button);
+    }
+    button.onclick = function () {
+      if (app && app.isEnabled()) downloadBlob("pult-recovery.txt", new Blob([raw], { type: "text/plain;charset=utf-8" }));
+    };
+  }
   function readStore() {
+    var raw = null;
+    storeReadBlocked = false;
+    showRecovery(null);
     try {
-      var raw = localStorage.getItem(KEY);
-      if (!raw) return { version: 1, runs: [] };
+      raw = localStorage.getItem(KEY);
+      if (raw === null) return { version: 1, runs: [] };
       var parsed = JSON.parse(raw);
       if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.runs) || parsed.runs.length > 100) throw new Error("format");
-      parsed.runs = parsed.runs.filter(function (run) {
+      if (!parsed.runs.every(function (run) {
         return run && typeof run.id === "string" && typeof run.sessionId === "string" &&
           Array.isArray(run.participants) && Array.isArray(run.stages) && Array.isArray(run.events);
-      });
+      })) throw new Error("run format");
       parsed.runs.forEach(function (run) {
         run.teamCount = teams.normalizeCount(run.teamCount || 2, run.participants.length);
         run.participants = run.participants.map(function (person) {
@@ -57,11 +76,16 @@
       });
       return parsed;
     } catch (error) {
-      say("Не удалось прочитать пульт занятий. Существующий журнал не изменён; экспортируйте резервные копии, если они есть.", true);
+      storeReadBlocked = true;
+      showRecovery(raw);
+      say(raw === null
+        ? "Браузер запретил чтение данных пульта. Создание пульта заблокировано."
+        : "Не удалось прочитать данные пульта. Создание заблокировано, исходные данные не изменены. Скачайте их для восстановления.", true);
       return { version: 1, runs: [] };
     }
   }
   function persist() {
+    if (storeReadBlocked) return false;
     try { localStorage.setItem(KEY, JSON.stringify(store)); return true; }
     catch (error) { say("Браузер не смог сохранить пульт. Освободите место и экспортируйте отчёт.", true); return false; }
   }
@@ -260,7 +284,7 @@
     $("#pc-live-disabled").hidden = true; $("#pc-live-workspace").hidden = false;
     renderSelectors();
     var sessionId = $("#pc-live-journal").value;
-    $("#pc-live-create").disabled = !activeJournal() || !activeJournal().students.length;
+    $("#pc-live-create").disabled = storeReadBlocked || !activeJournal() || !activeJournal().students.length;
     var candidates = store.runs.filter(function (run) { return run.sessionId === sessionId; });
     if (!candidates.some(function (run) { return run.id === activeRunId; })) {
       activeRunId = candidates.length ? candidates[candidates.length - 1].id : "";
@@ -272,6 +296,7 @@
     renderRun();
   }
   function createRun() {
+    if (storeReadBlocked) return;
     var session = activeJournal(), selectedId = $("#pc-live-journal").value;
     if (!session || session.id !== selectedId) {
       if (!app || !app.setActive || !app.setActive(selectedId)) { say("Сначала выберите занятие в журнале преподавателя.", true); return; }
@@ -384,7 +409,10 @@
     persist();  render(); say("Команды сформированы равномерно, роли назначены. При необходимости измените их вручную.");
   }
   function download(name, data) {
-    var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" }));
+    downloadBlob(name, new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" }));
+  }
+  function downloadBlob(name, blob) {
+    var url = URL.createObjectURL(blob);
     var link = document.createElement("a"); link.href = url; link.download = name; link.hidden = true;
     document.body.appendChild(link); link.click(); link.remove(); window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
@@ -604,7 +632,17 @@
     if (form.matches(".pcl-event-form")) {
       event.preventDefault(); var active = currentRun(), input = form.querySelector('[name="event"]');
       if (!active || active.status === "completed" || !String(input.value || "").trim()) return;
-      log(active, String(input.value).trim()); input.value = ""; persist(); render(); say("Запись добавлена в хронологию.");
+      if (!log(active, String(input.value).trim())) {
+        var limitSaved = persist();
+        render();
+        if (limitSaved) say("Запись не добавлена: достигнут предел в 200 записей. Скопируйте заметку и экспортируйте хронологию.", true);
+        return;
+      }
+      if (!persist()) {
+        active.events.pop();
+        return;
+      }
+      input.value = ""; render(); say("Запись добавлена в хронологию.");
     }
   });
   var journalRoot = document.getElementById("pp-classroom");
@@ -612,9 +650,13 @@
     journalRoot.addEventListener("pp:journal-change", function () {
       if (!app.isEnabled()) {
         store = { version: 1, runs: [] }; activeRunId = "";
+        journalWasEnabled = false;
+        storeReadBlocked = false;
+        showRecovery(null);
         try { localStorage.removeItem(KEY); } catch (error) {}
         $("#pc-live-run").textContent = "";
       } else {
+        if (!journalWasEnabled) { store = readStore(); journalWasEnabled = true; }
         var sessions = app.getState().sessions;
         var retained = store.runs.filter(function (run) { return sessions.some(function (session) { return session.id === run.sessionId; }); });
         var changed = retained.length !== store.runs.length;
@@ -642,7 +684,7 @@
   document.addEventListener("pp:templates-change", renderSelectors);
   window.addEventListener("afterprint", function () { document.body.classList.remove("print-live-classroom"); });
   try {
-    if (app && app.isEnabled()) { if (localStorage.getItem(KEY)) store = readStore(); }
+    if (journalWasEnabled) store = readStore();
     else if (!document.getElementById("pc-recover")) localStorage.removeItem(KEY);
   } catch (error) { say("Браузер запретил доступ к локальному хранилищу пульта.", true); }
   render();

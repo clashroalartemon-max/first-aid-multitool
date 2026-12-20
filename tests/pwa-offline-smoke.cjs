@@ -71,7 +71,24 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
     await page.setViewportSize({width: 360, height: 800});
     await page.goto(base + "/reference.html");
     await page.locator("#reference-version").getByText("Требуется экспертная проверка").waitFor();
-    assert.equal(await page.locator("#reference-review article").count(), 3);
+    const review = page.locator("#reference-review");
+    const cards = review.locator("article");
+    await cards.first().waitFor();
+    const reviewIDs = (await cards.evaluateAll(articles => articles.map(article => {
+      const idLines = [...article.querySelectorAll("p")]
+        .map(p => (p.textContent || "").match(/^\s*(MED-(?:CLIN|LAW|REF)-[0-9]{3})\s+·/))
+        .filter(Boolean);
+      return idLines.length === 1 ? idLines[0][1] : null;
+    }))).sort();
+    assert.deepEqual(reviewIDs, [
+      "MED-CLIN-001",
+      "MED-CLIN-002",
+      "MED-CLIN-003",
+      "MED-CLIN-008",
+      "MED-REF-002"
+    ], "Офлайн-справочник должен показывать ровно открытые пункты экспертной проверки");
+    assert.ok(!reviewIDs.includes("MED-LAW-001") && !reviewIDs.includes("MED-REF-001"),
+      "Исправленные пункты не должны показываться среди ожидающих экспертной проверки");
     assert.doesNotMatch(await page.locator("#reference-review").innerText(), /1–1,5 литра/);
     await capture("release", "#reference-version");
     await capture("review", "#reference-review article");
