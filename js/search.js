@@ -206,6 +206,24 @@
         PAGES.forEach(function (p) {
           next.pages.push({ group: "Разделы", title: p.title, text: p.text, href: p.href });
         });
+        return Promise.all([
+          PP.loadJson("data/special-conditions.json")
+            .then(function (data) { return data.tracks || []; }, function () { return []; }),
+          PP.loadJson("data/international-sources.json")
+            .then(function (data) { return data.sources || []; }, function () { return []; })
+        ]);
+      })
+      .then(function (catalogs) {
+        catalogs[0].forEach(function (track) {
+          next.pages.push({ group: "Разделы", title: track.title,
+            text: [track.description, track.audience].concat(track.topics || []).join(" "),
+            href: "special-conditions.html#track-" + encodeURIComponent(track.id) });
+        });
+        catalogs[1].forEach(function (source) {
+          next.pages.push({ group: "Разделы", title: source.title,
+            text: [source.organization, source.scope, source.region].join(" "),
+            href: "international.html#source-" + encodeURIComponent(source.id) });
+        });
         src = next;
         loaded = true;
       });
