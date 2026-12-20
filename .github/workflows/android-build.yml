@@ -1,4 +1,4 @@
-name: Android paired import and print diagnostic (no release)
+name: Android journal export observation (no release)
 
 on:
   pull_request:
@@ -33,7 +33,7 @@ jobs:
           echo "Android source baseline: ec841bcd18d0d01b2de8983e4b9f2730bfa8f4bc (diagnostic changes workflow and instrumentation only)" >> "$GITHUB_STEP_SUMMARY"
           echo "Android diagnostic head: ${{ github.event.pull_request.head.sha }}" >> "$GITHUB_STEP_SUMMARY"
           echo "Website: $(git -C website-source rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-          echo "Direct ADB, separate bounded results: learner import/start; worksheet-only print; journal JSON diagnostic" >> "$GITHUB_STEP_SUMMARY"
+          echo "Exactly one method: consent-gated journal Blob and save UX; Downloads recorded by host ADB" >> "$GITHUB_STEP_SUMMARY"
       - name: Sync the pinned website into debug assets
         run: python3 android/scripts/sync_web_assets.py "$GITHUB_WORKSPACE/website-source" "$GITHUB_WORKSPACE/android"
       - uses: actions/setup-java@v4
@@ -88,28 +88,53 @@ jobs:
           timeout 10s adb shell pm list instrumentation | tee "$out/runner.txt"
           runner='ru.firstaid.police.test/androidx.test.runner.AndroidJUnitRunner'
           grep -F "$runner" "$out/runner.txt"
-          failed=0
-          for method in learnerImportsPlainAssignmentAndStartsCourse teacherWorksheetOpensNativePrintWithoutPrintingClassroomUi observeTeacherJsonSaveHandoff; do
-            printf '\n::group::%s\n' "$method"
-            file="$out/$method.txt"
-            if timeout --kill-after=5s 60s adb shell am instrument -w \
-                -e class "ru.firstaid.police.MainActivityDocumentReadTest#$method" \
-                "$runner" | tee "$file" \
-                && grep -Fq 'OK (1 test)' "$file" \
-                && ! grep -Eqi 'FAILURES!!!|INSTRUMENTATION_FAILED|INSTRUMENTATION_ABORTED|Process crashed|shortMsg=' "$file"; then
-              echo "$method: PASS (one test)" | tee -a "$out/status.txt"
-            else
-              failed=1
-              echo "$method: FAIL or infrastructure timeout" | tee -a "$out/status.txt"
+          sentinel='firstaid-ci-download-inventory-sentinel.txt'
+          printf 'harmless emulator inventory marker\n' > "$out/$sentinel"
+          inventory() {
+            local phase="$1" raw="$out/downloads-$1.raw" listing="$out/downloads-$1.txt"
+            if timeout 8s adb shell ls -a -1 /sdcard/Download > "$raw" 2>&1; then
+              tr -d '\r' < "$raw" > "$listing"
+              if grep -Fxq "$sentinel" "$listing"; then
+                echo "Downloads $phase: valid directory listing with sentinel" | tee -a "$out/status.txt"
+                grep -E '^zhurnal-praktiki-backup.*\.json$' "$listing" > "$out/journal-files-$phase.txt" || true
+                return
+              fi
             fi
-            timeout 8s adb shell am force-stop ru.firstaid.police.test || true
-            timeout 8s adb shell am force-stop ru.firstaid.police || true
-            echo '::endgroup::'
-          done
+            echo "Downloads $phase: inconclusive (directory or marker not visible)" | tee -a "$out/status.txt"
+          }
+          if timeout 8s adb shell mkdir -p /sdcard/Download; then
+            timeout 8s adb push "$out/$sentinel" "/sdcard/Download/$sentinel" > "$out/inventory-marker-push.txt" 2>&1 || true
+          fi
+          inventory before
+          method=observeTeacherJsonSaveHandoff
+          file="$out/$method.txt"
+          failed=0
+          if timeout --kill-after=5s 60s adb shell am instrument -w \
+              -e class "ru.firstaid.police.MainActivityDocumentReadTest#$method" \
+              "$runner" 2>&1 | tee "$file" \
+              && grep -Fq 'OK (1 test)' "$file" \
+              && ! grep -Eqi 'FAILURES!!!|INSTRUMENTATION_FAILED|INSTRUMENTATION_ABORTED|Process crashed|shortMsg=' "$file"; then
+            echo "$method: PASS (one test; Blob verified, UX reported separately)" | tee -a "$out/status.txt"
+          else
+            failed=1
+            echo "$method: FAIL or infrastructure timeout" | tee -a "$out/status.txt"
+          fi
+          grep -E '^INSTRUMENTATION_STATUS: journal_(blob|save_ux)=' "$file" | tee -a "$out/status.txt" || true
+          inventory after
+          if [[ -f "$out/journal-files-before.txt" && -f "$out/journal-files-after.txt" ]]; then
+            diff -u "$out/journal-files-before.txt" "$out/journal-files-after.txt" > "$out/journal-files-diff.txt" || true
+            cat "$out/journal-files-diff.txt"
+            if [[ -s "$out/journal-files-diff.txt" ]]; then
+              echo 'Downloads: standard journal filename listing changed (not an exact-byte readback)' | tee -a "$out/status.txt"
+            else
+              echo 'Downloads: no standard journal filename change; this alone does not establish save behavior' | tee -a "$out/status.txt"
+            fi
+          fi
+          timeout 8s adb shell rm -f "/sdcard/Download/$sentinel" || true
           cat "$out/status.txt" >> "$GITHUB_STEP_SUMMARY"
           exit "$failed"
           SCRIPT
-      - name: Run each selected instrumentation method directly via ADB
+      - name: Run only the journal JSON export method directly via ADB
         timeout-minutes: 8
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -128,7 +153,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: android-paired-import-print-results
+          name: android-journal-export-only-results
           path: ${{ runner.temp }}/paired-adb-results/
           if-no-files-found: ignore
           retention-days: 7
