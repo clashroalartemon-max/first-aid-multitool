@@ -101,7 +101,44 @@
     return checked;
   }
 
-  var api = { filterQuestions: filterQuestions, makePack: makePack, parsePack: parsePack, escapeHtml: escapeHtml };
+  function questionsForSelection(catalogue, loadedPack) {
+    var byKey = new Map();
+    (Array.isArray(catalogue) ? catalogue : []).forEach(function (item) {
+      byKey.set(item.testFile + "::" + item.question.id, item);
+    });
+    // The local pack is a snapshot. Keep its questions if the public bank has
+    // removed them or has since changed the contents under the same ID.
+    (loadedPack || []).forEach(function (item) {
+      byKey.set(item.testFile + "::" + item.question.id, item);
+    });
+    return Array.from(byKey.values());
+  }
+
+  function makeAuthoredQuestion(input, id, label) {
+    var text = input && typeof input.text === "string" ? input.text.trim() : "";
+    var options = input && typeof input.options === "string" ?
+      input.options.split(/\r?\n/).map(function (value) { return value.trim(); }).filter(Boolean) : [];
+    var level = Number(input && input.level);
+    var correct = Number(input && input.correct);
+    if (!/^[a-z0-9_-]{1,48}$/i.test(id || "") || !text || text.length > 360 ||
+        options.length < 2 || options.length > 6 ||
+        options.some(function (value) { return value.length > 160; }) ||
+        new Set(options.map(function (value) { return value.toLocaleLowerCase(); })).size !== options.length ||
+        !Number.isInteger(correct) || correct < 1 || correct > options.length ||
+        !Number.isInteger(level) || level < 1 || level > 3) {
+      throw new Error("invalid authored question");
+    }
+    return {
+      testFile: "teacher-local.json", testTitle: label,
+      question: { id: id, level: level, type: "single", text: text,
+        options: options, correct: [correct - 1],
+        explanation: cleanText(input.explanation, 500), source: label }
+    };
+  }
+
+  var api = { filterQuestions: filterQuestions, makePack: makePack, parsePack: parsePack,
+    escapeHtml: escapeHtml, questionsForSelection: questionsForSelection,
+    makeAuthoredQuestion: makeAuthoredQuestion };
   root.PP_QUESTION_BANK = api;
 
   if (!root.document) return;
@@ -121,8 +158,12 @@
   var exportButton = doc.getElementById("qb-export");
   var importButton = doc.getElementById("qb-import");
   var importFile = doc.getElementById("qb-import-file");
+  var authorForm = doc.getElementById("qb-author-form");
+  var authorStatus = doc.getElementById("qb-author-status");
+  var authoredSequence = 0, authoredUnsaved = false;
   var selected = Object.create(null);
   var questions = [];
+  var loadedPackQuestions = [];
   var saved = [];
   var PP = root.PP || {};
 
@@ -134,6 +175,10 @@
   }
 
   function t(ru, en) { return PP.t ? PP.t(ru, en) : ru; }
+  function authorText(ru, en, zh) {
+    var lang = PP.getLang ? PP.getLang() : "ru";
+    return lang === "zh" ? zh : lang === "en" ? en : ru;
+  }
 
   function loadSaved() {
     try {
@@ -155,8 +200,18 @@
   }
 
   function selectedItems() {
-    return questions.filter(function (item) { return !!selected[item.testFile + "::" + item.question.id]; });
+    return api.questionsForSelection(questions, loadedPackQuestions).filter(function (item) {
+      return !!selected[item.testFile + "::" + item.question.id];
+    });
   }
+
+  api.copyCurrentAssessmentQuestions = function () {
+    return selectedItems().map(function (item) {
+      var q = item.question;
+      if (q.type !== "single" || !validAnswers(q)) return null;
+      return {text: q.text.replace(/[\t\r\n]+/g, " "), options: q.options.slice(), correct: q.correct[0]};
+    });
+  };
 
   function updateCount() {
     var count = selectedItems().length;
@@ -166,7 +221,8 @@
   }
 
   function renderQuestions() {
-    var visible = api.filterQuestions(questions, search.value, testSelect.value, levelSelect.value);
+    var visible = api.filterQuestions(api.questionsForSelection(questions, loadedPackQuestions),
+      search.value, testSelect.value, levelSelect.value);
     if (!visible.length) {
       list.innerHTML = '<p class="qb-empty">' + escapeHtml(t("По заданным условиям вопросы не найдены.", "No questions match these filters.")) + "</p>";
       updateCount();
@@ -221,11 +277,6 @@
     root.URL.revokeObjectURL(url);
   }
 
-  function clearSelection() {
-    selected = Object.create(null);
-    renderQuestions();
-  }
-
   search.addEventListener("input", renderQuestions);
   testSelect.addEventListener("change", renderQuestions);
   levelSelect.addEventListener("change", renderQuestions);
@@ -236,11 +287,44 @@
     updateCount();
   });
 
+  if (authorForm) authorForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var sayAuthor = function (message, error) {
+      authorStatus.textContent = message;
+      authorStatus.setAttribute("data-state", error ? "error" : "ok");
+    };
+    if (selectedItems().length >= MAX_QUESTIONS) {
+      sayAuthor(authorText("В подборке уже 200 вопросов.", "This pack already contains 200 questions.", "此题集已有 200 道题。"), true);
+      return;
+    }
+    try {
+      var values = new FormData(authorForm);
+      var id = "local-" + Date.now().toString(36) + "-" + (++authoredSequence).toString(36);
+      var authorLabel = authorText("Авторские вопросы преподавателя", "Teacher-authored questions", "教师自编问题");
+      var item = api.makeAuthoredQuestion({text:values.get("question"), options:values.get("options"),
+        correct:values.get("correct"), level:values.get("level"), explanation:values.get("explanation")},
+        id, authorLabel);
+      loadedPackQuestions = loadedPackQuestions.concat([item]);
+      selected[item.testFile + "::" + item.question.id] = true;
+      authoredUnsaved = true;
+      search.value = testSelect.value = levelSelect.value = "";
+      renderQuestions();
+      authorForm.reset();
+      sayAuthor(authorText("Вопрос добавлен в черновик. Сохраните подборку перед закрытием.",
+        "Question added to the draft. Save the pack before leaving.", "问题已加入草稿。离开前请保存题集。"), false);
+    } catch (error) {
+      sayAuthor(authorText("Заполните вопрос, 2–6 разных вариантов и номер одного правильного ответа.",
+        "Enter the question, 2–6 distinct options and the number of one correct answer.", "请输入问题、2–6 个不同选项和一个正确选项的编号。"), true);
+    }
+  });
+
   saveButton.addEventListener("click", function () {
     try {
       var pack = api.makePack(titleInput.value, selectedItems());
       saved = [pack].concat(saved.filter(function (item) { return item.title !== pack.title; })).slice(0, MAX_PACKS);
       if (!persistSaved()) return;
+      authoredUnsaved = false;
+      if (authorStatus) authorStatus.textContent = "";
       renderSaved();
       say(t("Подборка сохранена локально. Исходный банк вопросов не изменён.", "Question pack saved locally. The source question bank was not changed."));
     } catch (error) { say(error.message, true); }
@@ -261,8 +345,13 @@
     if (target.dataset.qbLoad != null) {
       index = Number(target.dataset.qbLoad);
       if (!Number.isInteger(index) || !saved[index]) return;
-      clearSelection();
-      saved[index].questions.forEach(function (item) {
+      if (authoredUnsaved && !root.confirm(authorText("Заменить черновик с несохранёнными авторскими вопросами?",
+        "Replace the draft containing unsaved authored questions?", "是否替换含有未保存自编问题的草稿？"))) return;
+      authoredUnsaved = false;
+      selected = Object.create(null);
+      loadedPackQuestions = saved[index].questions;
+      search.value = testSelect.value = levelSelect.value = "";
+      loadedPackQuestions.forEach(function (item) {
         selected[item.testFile + "::" + item.question.id] = true;
       });
       titleInput.value = saved[index].title;

@@ -6,6 +6,126 @@
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cleanPath = value => (value || '').split('#')[0].split('?')[0].split('/').pop().toLowerCase();
   const current = cleanPath(location.pathname) || 'index.html';
+  // The teacher's existing handler builds the worksheet before this bubbling listener.
+  // Android handles only this one main-frame navigation; browser assets stay unchanged.
+  if (current === 'teachers.html') {
+    document.addEventListener('click', event => {
+      if (!(event.target instanceof Element) || !event.target.closest('#pc-print')) return;
+      const worksheet = document.getElementById('pc-print-area');
+      if (!worksheet || !worksheet.querySelector('tr')) return;
+      location.assign(new URL('__print_classroom_worksheet', location.href));
+    });
+  }
+
+  // Only the APK uses this native action. Ordinary web printing keeps window.print().
+  if (current === 'teachers.html') {
+    document.addEventListener('click', event => {
+      if (!event.isTrusted || !(event.target instanceof Element)) return;
+      const button = event.target.closest('#tl-print');
+      if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      location.assign(new URL('__print_lesson_plan', location.href));
+    }, true);
+  }
+
+  // Scope each Save As to an existing trusted button, filename and bundled page.
+  // The accessor only reads the short-lived captured Blob; it grants no native capability.
+  const assessmentLimit = 256 * 1024;
+  const exportsByPage = {
+    'teachers.html': [
+      ['#pc-export-json', /^zhurnal-praktiki-backup\.json$/, '__save_classroom_journal', 1000000],
+      ['#pc-live-run button[data-report="assignment"]', /^zadanie-kursantu-[^/\\]{1,120}\.json$/, '__save_classroom_assignment', 1000000],
+      ['#ca-download-assignment', /^assessment-a-[a-f0-9]{32}\.json$/, '__save_custom_assessment', assessmentLimit],
+      ['#ca-download-key', /^teacher-key-a-[a-f0-9]{32}\.json$/, '__save_custom_assessment_key', assessmentLimit],
+      ['#ca-download-journal', /^assessment-gradebook\.json$/, '__save_custom_assessment_gradebook', assessmentLimit]
+    ],
+    'scenarios.html': [
+      ['.learner-result-export button[data-mission-export="1"]', /^otchet-missii-[^/\\]{1,36}\.json$/, '__save_learner_mission_report', 1000000]
+    ],
+    'learner.html': [
+      ['#cal-download', /^assessment-report\.json$/, '__save_custom_assessment_report', assessmentLimit]
+    ]
+  };
+  const pageExports = Object.prototype.hasOwnProperty.call(exportsByPage, current) ? exportsByPage[current] : null;
+  if (pageExports) {
+    let pending = null;
+    window.__firstAidJournalRead = (operation, offset) => {
+      const job = pending;
+      if (operation === 'clear') {
+        pending = null;
+        return null;
+      }
+      if (!job) return null;
+      if (operation === 'metadata') return job.error ? -1 : job.bytes ? job.bytes.length : 'waiting';
+      if (operation !== 'chunk' || !job.bytes || !Number.isInteger(offset) || offset < 0 ||
+          offset >= job.bytes.length || offset % 16384 !== 0) return null;
+      const slice = job.bytes.subarray(offset, Math.min(job.bytes.length, offset + 16384));
+      let binary = '';
+      for (const byte of slice) binary += String.fromCharCode(byte);
+      return btoa(binary);
+    };
+    document.addEventListener('click', event => {
+      if (!event.isTrusted || !(event.target instanceof Element) || pending) return;
+      const selected = pageExports.find(([selector]) => {
+        const button = event.target.closest(selector);
+        return button && !button.disabled && !button.hidden;
+      });
+      if (!selected) return;
+      const [, filename, action, max] = selected;
+      const original = URL.createObjectURL;
+      let candidate = null;
+      let objectUrl = null;
+      let captured = null;
+      const wrapCreate = function (blob) {
+        const url = original.call(this, blob);
+        if (!candidate && blob instanceof Blob &&
+            blob.type === 'application/json;charset=utf-8') {
+          candidate = blob;
+          objectUrl = url;
+        }
+        return url;
+      };
+      URL.createObjectURL = wrapCreate;
+      const download = nested => {
+        const link = nested.target instanceof HTMLAnchorElement && nested.target;
+        const correctFile = link && filename.test(link.download);
+        if (!captured && link && candidate && correctFile && link.href === objectUrl) {
+          nested.preventDefault();
+          captured = candidate;
+        }
+      };
+      const restore = () => {
+        if (URL.createObjectURL === wrapCreate) URL.createObjectURL = original;
+        document.removeEventListener('click', download, true);
+        document.removeEventListener('click', complete);
+      };
+      const complete = outer => {
+        if (outer !== event) return;
+        restore();
+        if (!captured) return;
+        const blob = captured;
+        const job = pending = { bytes: null, error: false };
+        setTimeout(() => { if (pending === job) pending = null; }, 15000);
+        if (blob.size < 1 || blob.size > max) {
+          job.error = true;
+        } else {
+          blob.arrayBuffer().then(buffer => {
+            if (pending !== job) return;
+            if (buffer.byteLength !== blob.size) job.error = true;
+            else job.bytes = new Uint8Array(buffer);
+          }, () => { if (pending === job) job.error = true; });
+        }
+        location.assign(new URL(action, location.href));
+      };
+      document.addEventListener('click', download, true);
+      // The assignment handler delegates to the classroom container. Wait for
+      // the original trusted click to reach document after that handler ran.
+      document.addEventListener('click', complete);
+      setTimeout(restore, 0);
+    }, true);
+  }
+
   const primary = [
     { href:'index.html', label:'Главная', icon:'⌂' },
     { href:'alg.html', label:'Алгоритм', icon:'＋' },

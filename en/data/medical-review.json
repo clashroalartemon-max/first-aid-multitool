@@ -7,7 +7,7 @@
     {
       "id": "RU-220N",
       "title": "Приказ Минздрава России от 03.05.2024 № 220н",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_477698/"
+      "url": "https://publication.pravo.gov.ru/document/0001202405310015"
     },
     {
       "id": "RU-MINZDRAV-2025",
@@ -150,6 +150,75 @@
         "RU-220N",
         "RU-MINZDRAV-2025"
       ]
+    },
+    {
+      "id": "MED-CLIN-008",
+      "priority": "high",
+      "status": "review_required",
+      "title": "Open chest wounds: teaching materials",
+      "summary": "Review of this topic across all three languages remains open.",
+      "paths": [
+        "data/method/m11-travmy.json",
+        "data/algorithm.json",
+        "scenarios/bank.json",
+        "data/glossary.json",
+        "tests/topic-11.json",
+        "tests/test-02-algoritm.json",
+        "tests/test-04-krovotecheniya.json",
+        "en/data/method/m11-travmy.json",
+        "en/data/algorithm.json",
+        "en/scenarios/bank.json",
+        "en/data/glossary.json",
+        "en/tests/topic-11.json",
+        "en/tests/test-02-algoritm.json",
+        "en/tests/test-04-krovotecheniya.json",
+        "zh/data/method/m11-travmy.json",
+        "zh/data/algorithm.json",
+        "zh/scenarios/bank.json",
+        "zh/data/glossary.json",
+        "zh/tests/topic-11.json",
+        "zh/tests/test-02-algoritm.json",
+        "zh/tests/test-04-krovotecheniya.json"
+      ],
+      "evidence": [
+        "Ранение грудной клетки",
+        "Chest wound",
+        "胸部伤口",
+        "\"6.1\"",
+        "\"s068\"",
+        "\"okklyuzionnaya-povyazka\"",
+        "\"test-02\"",
+        "\"test-04\""
+      ],
+      "sources": [
+        "RU-220N",
+        "RU-MINZDRAV-2025",
+        "ERC-FIRST-AID-2025"
+      ],
+      "required_action": "First aid reviewer: check article m11, node 6.1, case s068, the glossary entry and answer keys against the primary sources. Record a decision for each passage and translation.",
+      "editorial_entry_on": "2026-12-20"
+    },
+    {
+      "id": "MED-REF-002",
+      "priority": "medium",
+      "status": "review_required",
+      "title": "Sources for explanations in scenarios k01–k08",
+      "summary": "Source references in the answer options require review in the context of each step.",
+      "paths": [
+        "scenarios/bank.json",
+        "en/scenarios/bank.json",
+        "zh/scenarios/bank.json"
+      ],
+      "evidence": [
+        "\"k01\"",
+        "\"k08\""
+      ],
+      "sources": [
+        "RU-220N",
+        "RU-MINZDRAV-2025"
+      ],
+      "required_action": "Legal and education reviewers: distinguish the legal text from the teaching explanation for each citation; check the provision, version and translation.",
+      "editorial_entry_on": "2026-12-20"
     }
   ]
 }
