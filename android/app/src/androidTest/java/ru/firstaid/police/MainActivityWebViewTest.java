@@ -2,15 +2,23 @@ package ru.firstaid.police;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import android.app.Activity;
+import android.app.Instrumentation;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.ViewGroup;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
+import androidx.test.filters.SdkSuppress;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import java.io.InputStream;
@@ -104,5 +112,69 @@ public final class MainActivityWebViewTest {
         assertTrue("WebView check timed out, last result: " + state.get(),
             finished.await(40, TimeUnit.SECONDS));
         assertEquals("WebView smoke check", "\"ready\"", state.get());
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = 26) // getWebChromeClient() is used only by the test.
+    public void singleFileRequestOpensDocumentPickerAndCanBeCancelledTwice() throws Exception {
+        AtomicReference<String> page = new AtomicReference<>();
+        long deadline = SystemClock.elapsedRealtime() + TimeUnit.SECONDS.toMillis(20);
+        do {
+            activityRule.getScenario().onActivity(activity -> {
+                ViewGroup content = activity.findViewById(android.R.id.content);
+                page.set(((WebView) content.getChildAt(0)).getUrl());
+            });
+            if (PAGE_URL.equals(page.get())) break;
+            SystemClock.sleep(100);
+        } while (SystemClock.elapsedRealtime() < deadline);
+        assertEquals("The bundled page must be loaded before testing imports", PAGE_URL, page.get());
+
+        Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        AtomicReference<Intent> opened = new AtomicReference<>();
+        Instrumentation.ActivityMonitor monitor = new Instrumentation.ActivityMonitor() {
+            @Override public Instrumentation.ActivityResult onStartActivity(Intent intent) {
+                if (!Intent.ACTION_OPEN_DOCUMENT.equals(intent.getAction())) return null;
+                opened.set(new Intent(intent));
+                return new Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null);
+            }
+        };
+        instrumentation.addMonitor(monitor);
+        try {
+            for (int attempt = 0; attempt < 2; attempt++) {
+                opened.set(null);
+                CountDownLatch returned = new CountDownLatch(1);
+                AtomicReference<Uri[]> chosen = new AtomicReference<>();
+                activityRule.getScenario().onActivity(activity -> {
+                    ViewGroup content = activity.findViewById(android.R.id.content);
+                    WebView webView = (WebView) content.getChildAt(0);
+                    assertTrue(webView.getWebChromeClient().onShowFileChooser(webView, uris -> {
+                        chosen.set(uris);
+                        returned.countDown();
+                    }, new SingleDocumentParams()));
+                });
+                assertTrue("The canceled picker must resolve its WebView callback",
+                    returned.await(5, TimeUnit.SECONDS));
+                assertNull(chosen.get());
+                Intent intent = opened.get();
+                assertNotNull("The system picker must launch on each request", intent);
+                assertTrue(intent.hasCategory(Intent.CATEGORY_OPENABLE));
+                assertEquals("*/*", intent.getType()); // Custom course file extensions are supported.
+                assertEquals(Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                    intent.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                        | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION));
+            }
+        } finally {
+            instrumentation.removeMonitor(monitor);
+        }
+    }
+
+    private static final class SingleDocumentParams extends WebChromeClient.FileChooserParams {
+        @Override public int getMode() { return MODE_OPEN; }
+        @Override public String[] getAcceptTypes() { return new String[] { "application/json" }; }
+        @Override public boolean isCaptureEnabled() { return false; }
+        @Override public CharSequence getTitle() { return null; }
+        @Override public String getFilenameHint() { return null; }
+        @Override public Intent createIntent() { return new Intent(Intent.ACTION_GET_CONTENT); }
     }
 }
