@@ -7,7 +7,7 @@
 <title>Преподавателю — Первая помощь</title>
 <meta name="description" content="Планы занятий на 45 и 90 минут, контрольные точки, критерии оценивания и печать теста с ключом по первой помощи.">
 <meta name="referrer" content="no-referrer">
-<script src="js/site-trust.js?v=WcPhye6inE2KQk" integrity="sha384-9i7YWSqe/wK8D7z9ETPMaeMIPRkOPCTCkK8gL0mvcVUE42TSw4NqVq0ayCjBqvDn"></script>
+<script src="js/site-trust.js?v=xHJaxMv3RKsNQF" integrity="sha384-9U/ZO2f5JkwRTg7mcNTEMIQOymHEoFkeiiI+ln8NU0Brzt6c0wI8/wCjYFX0UGcb"></script>
 <link rel="stylesheet" href="css/site-trust.css?v=Kgyxw3FRtQ4XOp" integrity="sha384-+ji4QnSsU9eZlcCBHLzfbdxOokwNEHpTE/nyYnVnRqIY0zzPE0Z6raUPgZQEYCjF">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="favicon.svg">
@@ -275,6 +275,11 @@
         <p id="ca-key-caption"></p>
         <p id="ca-journal-status" role="status" aria-live="polite"></p>
         <label><input id="ca-persist" type="checkbox"> <span data-atlas-en="Keep this gradebook in this browser" data-atlas-zh="在此浏览器中保存成绩册">Сохранять журнал в этом браузере</span></label>
+        <div class="pp-field">
+          <label for="ca-restore" data-atlas-en="Restore grades from a gradebook JSON file" data-atlas-zh="从成绩册 JSON 文件恢复成绩">Восстановить оценки из журнала JSON</label>
+          <input type="file" id="ca-restore" accept=".json,application/json" aria-describedby="ca-restore-help">
+          <p class="pp-hint" id="ca-restore-help" data-atlas-en="Only missing rows will be added. Conflicting grades cancel the import. The backup contains no answers or keys." data-atlas-zh="仅添加缺少的记录。成绩冲突时取消导入。备份不含答卷或密钥。">Добавятся только отсутствующие записи. При расхождении оценок импорт отменится. В копии нет ответов и ключей.</p>
+        </div>
         <p id="ca-gradebook-count" aria-live="polite"></p>
         <div class="pp-table-wrap" role="region" tabindex="0" aria-labelledby="ca-gradebook-heading"><table id="ca-gradebook">
           <thead><tr>
@@ -567,7 +572,7 @@
 <script src="js/classroom-teams.js?v=1.0" integrity="sha384-cZlDZQC5qhT2yolzvDctjVy+seH1G5sRThjPhxoqrOz3zzksgpznyH/Lk6bePNL7"></script>
 <script src="js/classroom-export.js?v=1.0" integrity="sha384-3cDvxbb4VWWCZga7NAhgNgaOSQcI2FFqupG6Z8YGh7IP5acft3Uc/LG88XSsiOw3"></script>
 <script src="js/classroom-live.js?v=2.0" integrity="sha384-HaPINUlP2Sttd87LZgrPjON3V4/nROl52pslf/vfJg266tX6gvWmOpj/4H6IV1w2"></script>
-<script src="js/custom-assessment-core.js" integrity="sha384-EJnGX12fpMvwpbQIZs1rzQ6kUlmX3qQz9ARYahNa1J2d0NkbglvLPj/fZI5NjnY0"></script>
-<script src="js/custom-assessment-teacher.js" integrity="sha384-8+B9z4KkQP1MsJnmYAs68FeiJaZiFfe4YfgbFKXUEI7EyWfgFZmy92q4YVafLZek"></script>
+<script src="js/custom-assessment-core.js" integrity="sha384-qI7FtcrQrXPYuXLXPYHkZ5PtseeAjalAOQTJz8cQq8XRU5VA7/rOWKZLvN3xenLg"></script>
+<script src="js/custom-assessment-teacher.js" integrity="sha384-wEu6BH0UnoiAO10NpSYpFmDa/XSMEUTruAdpB1sU0xBvyizKcGpniSLaiqyJzAFz"></script>
 </body>
 </html>

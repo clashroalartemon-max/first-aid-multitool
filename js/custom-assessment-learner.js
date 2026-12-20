@@ -79,7 +79,9 @@
         const work = api.parseAssignment(saved.assignment);
         const now = Date.now(), limit = work.minutes * 60_000;
         const finished = saved.report ? api.parseReport(saved.report) : null;
-        if (finished && finished.assignmentId !== work.id) throw new Error('mismatch');
+        if (saved.startedAt > now || (finished && (finished.assignmentId !== work.id ||
+            finished.code !== saved.code || finished.startedAt !== saved.startedAt ||
+            finished.finishedAt > now))) throw new Error('mismatch');
         const validated = api.makeReport(work, {
           code: saved.code, startedAt: saved.startedAt,
           finishedAt: finished ? finished.finishedAt : Math.min(Math.max(now, saved.startedAt), saved.startedAt + limit),

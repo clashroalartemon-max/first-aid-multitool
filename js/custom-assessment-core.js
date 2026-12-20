@@ -85,11 +85,15 @@
     const key=parseKey({kind:K,version:1,assignment:{kind:A,version:1,id:v.id,title:v.title,minutes:v.minutes,questions},thresholds:v.thresholds,correct});
     return {assignment:parseAssignment(key.assignment),key};
   }
+  function learnerCode(value) {
+    check(typeof value === "string" && /^[\p{L}\p{N}._-]{1,24}$/u.test(value));
+    return value;
+  }
   function parseReport(v) {
     fields(v,["kind","version","assignmentId","code","startedAt","finishedAt","status","answers"]);
     check(v.kind===R && v.version===1 && (v.status==="completed" || v.status==="expired"));
     const startedAt=int(v.startedAt,0,8640000000000000), finishedAt=int(v.finishedAt,startedAt,8640000000000000);
-    check(typeof v.code==="string" && /^[\p{L}\p{N}._-]{1,24}$/u.test(v.code));
+    learnerCode(v.code);
     return {kind:R,version:1,assignmentId:id(v.assignmentId),code:v.code,startedAt,finishedAt,status:v.status,answers:choices(v.answers)};
   }
   // These checks enforce consistency only. A local file cannot establish identity or a trusted clock.
@@ -113,7 +117,43 @@
     const points=score*100, t=k.thresholds;
     return {score,total,percent:Math.round(points/total),grade:points>=t.excellent*total?5:points>=t.good*total?4:points>=t.pass*total?3:2};
   }
-  const api=Object.freeze({create,parseAssignment,parseKey,parseReport,makeReport,grade});
+  const journalLimit = 250;
+  function rowId(row) {
+    return row.assignmentId + ":" + row.code.toLowerCase();
+  }
+  function parseJournal(value) {
+    fields(value, ["kind","version","entries"]);
+    check(value.kind === A + "-journal" && value.version === 1);
+    const seen = new Set();
+    return list(value.entries, 0, journalLimit, row => {
+      fields(row, ["assignmentId","title","code","status","score","total","percent","grade"]);
+      const total = int(row.total, 1, 50), score = int(row.score, 0, total);
+      check(row.percent === Math.round(score * 100 / total));
+      check(row.status === "completed" || row.status === "expired");
+      const entry = {
+        assignmentId:id(row.assignmentId), title:str(row.title,120), code:learnerCode(row.code),
+        status:row.status, score, total, percent:row.percent, grade:int(row.grade,2,5)
+      };
+      const key = rowId(entry);
+      check(!seen.has(key));
+      seen.add(key);
+      return entry;
+    });
+  }
+  // A v1 backup contains grades only. Never infer answers or replace a conflicting grade.
+  function mergeJournal(entries, value) {
+    const current = new Map(entries.map(row => [rowId(row), row]));
+    const additions = parseJournal(value).filter(row => {
+      const match = current.get(rowId(row));
+      if (!match) return true;
+      check(Object.keys(row).every(key => match[key] === row[key]));
+      return false;
+    });
+    check(entries.length + additions.length <= journalLimit);
+    return additions.concat(entries);
+  }
+  const api=Object.freeze({create,parseAssignment,parseKey,parseReport,makeReport,grade,
+    journalLimit,parseJournal,mergeJournal});
   if(typeof module==="object" && module.exports) module.exports=api;
   else root.PP_CUSTOM_ASSESSMENT=api;
 })(typeof globalThis === "object" ? globalThis : this);
