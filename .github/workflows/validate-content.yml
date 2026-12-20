@@ -78,6 +78,8 @@ jobs:
         run: python tools/audit_scenario_coverage.py
       - name: Check JavaScript syntax
         run: find js -type f -name "*.js" -print0 | xargs -0 -n1 node --check
+      - name: Test offline cache cleanup across releases and scopes
+        run: node --test tests/pwa-cache-cleanup.cjs
       - name: Test common browser utilities
         run: node tests/test-common.js
       - name: Test versioned reference content release

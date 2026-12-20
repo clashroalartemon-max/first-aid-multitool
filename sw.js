@@ -507,7 +507,7 @@ var CORE = [
   "./js/i18n-zh.js"
 ];
 
-const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEaZLZzv6cDI6m+8E/A1NFX+YXXGS3axGGbbhw/FMI+iP3OAlmHO1LMq6Snls5aVDoAeIb1NI+gqzXGJWdQ++xEw==";
+const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEi/f2+f4pLp6lPT8UAjpet4VzocKMuuXtnl9+oEOedHButguvEkOfsdDrH/EZXhzHge72MkGXOko/7S19zrGkEA==";
 const official = "https://clashroalartemon-max.github.io/first-aid-multitool/";
 const base = new URL("./", self.location.href);
 const manifestURL = new URL("release.json",base).href;
@@ -552,7 +552,9 @@ self.addEventListener("activate",event=>{
   event.waitUntil((async()=>{
     for(const name of await caches.keys()) {
       if(name===storeName) continue;
-      if(name.startsWith(cachePrefix)) await caches.delete(name);
+      // The version prefix can change; compare the exact scope and key-tag format.
+      const oldSigned = /^pp-v\d+\.\d+-first-aid-(.*)-([A-Za-z0-9+/]{23}==)$/.exec(name);
+      if(oldSigned && oldSigned[1]===base.pathname) await caches.delete(name);
       else if(/^pp-v\d+\.\d+$/.test(name)){
         const old=await caches.open(name);
         if(await old.match(new URL("index.html",base))) await caches.delete(name);
