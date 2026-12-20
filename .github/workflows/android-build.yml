@@ -1,88 +1,218 @@
-name: Android APK build
+name: Android 4.9 Release
+
 on:
   workflow_dispatch:
+    inputs:
+      website_sha:
+        description: "Full SHA of the accepted unified website and Android revision on main"
+        required: true
+        type: string
   pull_request:
-    branches: [main]
-    paths: ["android/**", ".github/workflows/android-build.yml", "*.html", "css/**", "js/**", "data/**", "scenarios/**", "tests/**", "en/**", "zh/**", "sw.js", "manifest.webmanifest", "icons/**"]
-  push:
-    branches: ["main", "android/mobile-redesign-4.8"]
+    branches: ["main", "android/release-4.9-signing", "integration/unified-acceptance-20261220", "feature/teacher-authored-assessments-20261220", "fix/android-authored-assessments-20261220", "fix/pwa-release-acceptance-20261220"]
     paths:
       - "android/**"
+      - "release.json"
       - ".github/workflows/android-build.yml"
-      - "*.html"
-      - "css/**"
-      - "js/**"
-      - "data/**"
-      - "scenarios/**"
-      - "tests/**"
-      - "en/**"
-      - "zh/**"
-      - "icons/**"
-      - "images/**"
-      - "manifest.webmanifest"
-      - "sw.js"
-      - "assets/**"
+
 permissions:
   contents: read
+
 jobs:
   build:
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     env:
-      HAS_SIGNING_KEY: ${{ github.event_name != 'pull_request' && secrets.FIRSTAID_KEYSTORE_BASE64 != '' }}
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
     steps:
-      - name: Checkout Android project
-        uses: actions/checkout@v4
-      - name: Checkout current website
+      - name: Checkout Android release source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Reject a floating website ref for a release
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          WEBSITE_SHA: ${{ inputs.website_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$WEBSITE_SHA" =~ ^[0-9a-f]{40}$ ]] || {
+            echo '::error::Use the full 40-character accepted website commit SHA.'
+            exit 1
+          }
+
+      - name: Checkout selected website source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.website_sha || github.sha }}
           path: website-source
-      - name: Sync current site and Android-only mobile layout
+          persist-credentials: false
+
+      - name: Verify both source trees match the same accepted main revision before signing
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: website-source
+        shell: bash
+        env:
+          WEBSITE_SHA: ${{ inputs.website_sha }}
+        run: |
+          set -euo pipefail
+          actual_sha=$(git rev-parse HEAD)
+          android_sha=$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)
+          main_sha=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          if [[ "$actual_sha" != "$WEBSITE_SHA" || "$android_sha" != "$WEBSITE_SHA" || "$main_sha" != "$WEBSITE_SHA" ]]; then
+            echo '::error::The accepted SHA must match Android, website and current main.'
+            exit 1
+          fi
+          node tools/release.cjs --verify
+
+      - name: Verify that PR debug tests the website from the same commit
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$(git rev-parse HEAD)" != "$(git -C website-source rev-parse HEAD)" ]]; then
+            echo '::error::Pull request APK must use the website from the same commit.'
+            exit 1
+          fi
+
+      - name: Record Android and website commits
+        run: |
+          {
+            printf 'Android commit: `%s`\n\n' "$(git rev-parse HEAD)"
+            printf 'Website commit: `%s`\n' "$(git -C website-source rev-parse HEAD)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Sync the selected website into Android WebView
         run: python3 android/scripts/sync_web_assets.py "$GITHUB_WORKSPACE/website-source" "$GITHUB_WORKSPACE/android"
+
       - name: Check JavaScript syntax
         run: find android/app/src/main/assets/www -name '*.js' -print0 | xargs -0 -n1 node --check
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
+
       - name: Install Android SDK packages
         run: |
-          set -e
+          set -euo pipefail
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
           "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0"
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Configure signing key when available
-        if: env.HAS_SIGNING_KEY == 'true'
-        env:
-          KEYSTORE_B64: ${{ secrets.FIRSTAID_KEYSTORE_BASE64 }}
-        run: |
-          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/firstaid-release.jks"
-          echo "FIRSTAID_KEYSTORE_PATH=$RUNNER_TEMP/firstaid-release.jks" >> "$GITHUB_ENV"
-      - name: Build PR debug APK
+
+      # Pull requests never receive signing secrets and can only build a debug APK.
+      - name: Build PR debug APK and instrumentation tests
         if: github.event_name == 'pull_request'
         working-directory: android
-        run: gradle --no-daemon assembleDebug
-      - name: Build APK
+        run: gradle --no-daemon assembleDebug assembleDebugAndroidTest
+
+      - name: Enable KVM for the Android emulator
+        if: github.event_name == 'pull_request'
+        run: |
+          if [[ -c /dev/kvm ]]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+          else
+            echo 'KVM is unavailable. The emulator will fall back to software emulation.'
+          fi
+
+      - name: Run Android WebView instrumentation test
+        if: github.event_name == 'pull_request'
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-linux-hw-accel: auto
+          emulator-boot-timeout: 1200
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: gradle -p android --no-daemon connectedDebugAndroidTest
+
+      - name: Upload Android instrumentation results
+        if: "${{ !cancelled() && github.event_name == 'pull_request' }}"
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-webview-test-results
+          path: android/app/build/outputs/androidTest-results/connected/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # Release builds fail closed: all secrets and the expected alias are mandatory.
+      - name: Validate release signing secrets and keystore
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_B64: ${{ secrets.FIRSTAID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.FIRSTAID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.FIRSTAID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.FIRSTAID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64" || { echo "::error::FIRSTAID_KEYSTORE_BASE64 is missing"; exit 1; }
+          test -n "$KEYSTORE_PASSWORD" || { echo "::error::FIRSTAID_KEYSTORE_PASSWORD is missing"; exit 1; }
+          test "$KEY_ALIAS" = "firstaid-release" || { echo "::error::FIRSTAID_KEY_ALIAS must be firstaid-release"; exit 1; }
+          test -n "$KEY_PASSWORD" || { echo "::error::FIRSTAID_KEY_PASSWORD is missing"; exit 1; }
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/firstaid-release.jks"
+          chmod 600 "$RUNNER_TEMP/firstaid-release.jks"
+          keytool -list -keystore "$RUNNER_TEMP/firstaid-release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          keytool -list -v -keystore "$RUNNER_TEMP/firstaid-release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" | grep -E "SHA256:"
+          echo "FIRSTAID_KEYSTORE_PATH=$RUNNER_TEMP/firstaid-release.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed Release APK
         if: github.event_name != 'pull_request'
         working-directory: android
         env:
           FIRSTAID_KEYSTORE_PASSWORD: ${{ secrets.FIRSTAID_KEYSTORE_PASSWORD }}
           FIRSTAID_KEY_ALIAS: ${{ secrets.FIRSTAID_KEY_ALIAS }}
           FIRSTAID_KEY_PASSWORD: ${{ secrets.FIRSTAID_KEY_PASSWORD }}
+        run: gradle --no-daemon clean assembleRelease
+
+      - name: Verify Release APK signature and checksum
+        if: github.event_name != 'pull_request'
         run: |
-          if [ -n "$FIRSTAID_KEYSTORE_PATH" ]; then gradle --no-daemon assembleRelease; else gradle --no-daemon assembleDebug; fi
-      - name: Upload APK artifact
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort | tail -n 1)"
+          test -x "$APKSIGNER"
+          # Public certificate pin independently verified from the published v4.7 APK.
+          # Do not replace it merely to make a build pass; a key change requires a migration decision.
+          report="$(LC_ALL=C "$APKSIGNER" verify --verbose --print-certs "$APK")"
+          printf '%s\n' "$report"
+          mapfile -t signer_digests < <(printf '%s\n' "$report" | awk '/^Signer #[0-9]+ certificate SHA-256 digest:/{print tolower($NF)}')
+          expected='9fe847a3e22685791634400a499e7b8b12575e3cf3bd888d1e29d98af1669b97'
+          if [[ ${#signer_digests[@]} -ne 1 || ${signer_digests[0]:-} != "$expected" ]]; then
+            echo '::error::Release APK does not have the one verified v4.7 signer. Do not publish it.'
+            exit 1
+          fi
+          sha256sum "$APK"
+
+      - name: Upload signed Release APK only
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: firstaid-android-4.8.5
-          path: |
-            android/app/build/outputs/apk/debug/*.apk
-            android/app/build/outputs/apk/release/*.apk
+          name: firstaid-android-4.9-release
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Upload PR debug APK
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: firstaid-android-debug-pr-${{ github.event.pull_request.number }}
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7

@@ -82,7 +82,11 @@
       if (lang !== "en" && lang !== "zh") lang = "ru";
     } catch (e) {}
     if (lang !== "ru" && path.indexOf(lang + "/") !== 0) {
-      return loadJsonRaw(lang + "/" + path).catch(function () {
+      var localized = loadJsonRaw(lang + "/" + path);
+      if (path === "data/special-conditions.json" || path === "data/international-sources.json") {
+        return localized;
+      }
+      return localized.catch(function () {
         return loadJsonRaw(path);
       });
     }
@@ -291,4 +295,11 @@
       });
     }
   });
+
+  // Reuse the verified locale request in the public scenarios page only;
+  // Android WebView retains its existing bundled-resource load path.
+  if (document.body && document.body.dataset && document.body.dataset.page === "scenarios" && !window.PP_EMBEDDED &&
+      !location.pathname.startsWith("/assets/www/")) {
+    loadJson("scenarios/bank.json").catch(function () {});
+  }
 })();

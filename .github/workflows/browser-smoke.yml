@@ -14,12 +14,18 @@ on:
       - "sw.js"
       - "manifest.webmanifest"
       - "tests/browser-smoke.cjs"
+      - "tests/test-custom-assessment-browser.cjs"
       - "tests/demo-screen.cjs"
       - "tests/static-integrity.cjs"
       - "tests/pwa-offline-smoke.cjs"
+      - "tests/pwa-signed-upgrade.cjs"
+      - "tests/knowledge-browser.cjs"
+      - "tests/knowledge-quick-search.cjs"
+      - "tests/feedback-browser.cjs"
+      - "tests/scenario-keyboard-browser.cjs"
       - ".github/workflows/browser-smoke.yml"
   pull_request:
-    branches: [main, "contest/**", "feature/**", "design/**"]
+    branches: [main, "contest/**", "feature/**", "design/**", "fix/android-authored-assessments-20261220", "fix/pwa-release-acceptance-20261220"]
     paths:
       - "**.html"
       - "tests/static-integrity.cjs"
@@ -32,8 +38,14 @@ on:
       - "sw.js"
       - "manifest.webmanifest"
       - "tests/browser-smoke.cjs"
+      - "tests/test-custom-assessment-browser.cjs"
       - "tests/demo-screen.cjs"
       - "tests/pwa-offline-smoke.cjs"
+      - "tests/pwa-signed-upgrade.cjs"
+      - "tests/knowledge-browser.cjs"
+      - "tests/knowledge-quick-search.cjs"
+      - "tests/feedback-browser.cjs"
+      - "tests/scenario-keyboard-browser.cjs"
       - ".github/workflows/browser-smoke.yml"
   workflow_dispatch:
 
@@ -43,7 +55,7 @@ permissions:
 
 jobs:
   browser-smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Checkout repository
@@ -64,10 +76,11 @@ jobs:
           mkdir -p /tmp/pp-browser
           cd /tmp/pp-browser
           npm init -y
-          npm install --no-audit --no-fund playwright
-          npx playwright install --with-deps chromium
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install chromium
 
       - name: Start local static server
+        id: local_server
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/pp-http.log 2>&1 &
           echo $! > /tmp/pp-http.pid
@@ -89,13 +102,55 @@ jobs:
           PWA_BASE_URL: http://127.0.0.1:4173
         run: node tests/pwa-offline-smoke.cjs
 
+      - name: Verify the signed cross-version cache upgrade in Chromium
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+        run: |
+          set -euo pipefail
+          prior="$(mktemp -d)"
+          trap 'rm -rf "$prior"' EXIT
+          git archive HEAD | tar -xf - -C "$prior"
+          sed -i -E 's/var CACHE = "pp-v[0-9]+\.[0-9]+";/var CACHE = "pp-v0.1";/' "$prior/sw.js"
+          node "$prior/tools/release.cjs" --sign 2000.01.01.1
+          node tests/pwa-signed-upgrade.cjs "$prior" "$GITHUB_WORKSPACE"
+
+      - name: Check both knowledge routes and localized load recovery
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/knowledge-browser.cjs
+
+      - name: Find both catalogs through the Atlas search palette
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/knowledge-quick-search.cjs
+
+      - name: Test that feedback previews and exports do not disclose diagnostics
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/feedback-browser.cjs
+
+      - name: Test keyboard scenario entry and accessible illustration dialog
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/scenario-keyboard-browser.cjs
+
       - name: Run desktop/mobile browser smoke tests
-        if: success() || failure()
+        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
           SMOKE_ARTIFACT_DIR: artifacts/browser-smoke
         run: node tests/browser-smoke.cjs
+
+      - name: Test authoring, timer and gradebook in separate browser profiles
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/test-custom-assessment-browser.cjs
 
       - name: Upload screenshots and demo export
         if: always()
