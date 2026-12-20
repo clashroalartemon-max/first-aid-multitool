@@ -17,6 +17,7 @@ on:
       - "tests/teacher-journal-quota-browser.cjs"
       - "tests/teacher-journal-stale-tab-browser.cjs"
       - "tests/teacher-lesson-print-browser.cjs"
+      - "tests/teacher-deferred-journal-startup-browser.cjs"
       - "tests/classroom-workflow.cjs"
       - "tests/teacher-journal-consent-retry-browser.cjs"
       - "tests/teacher-journal-read-denial-browser.cjs"
@@ -59,6 +60,7 @@ on:
       - "tests/teacher-journal-quota-browser.cjs"
       - "tests/teacher-journal-stale-tab-browser.cjs"
       - "tests/teacher-lesson-print-browser.cjs"
+      - "tests/teacher-deferred-journal-startup-browser.cjs"
       - "tests/classroom-workflow.cjs"
       - "tests/teacher-journal-consent-retry-browser.cjs"
       - "tests/teacher-journal-read-denial-browser.cjs"
@@ -280,6 +282,13 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/teacher-lesson-print-browser.cjs
+
+      - name: Verify deferred teacher startup preserves consented journal and board
+        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/teacher-deferred-journal-startup-browser.cjs
 
       - name: Verify teacher journal durability warnings in Chromium
         env:

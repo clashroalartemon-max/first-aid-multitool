@@ -120,8 +120,8 @@
   if (search) search.addEventListener("input", function () { query = search.value; render(); });
   if (typeSelect) typeSelect.addEventListener("change", function () { type = typeSelect.value; render(); });
 
-  var reviewLoad = PP.loadJson("data/medical-review.json").catch(function () { return null; });
-  var versionLoad = PP.loadJson("data/reference-release.json").catch(function () { return null; });
+  var reviewLoad = PP.loadReferenceJson("data/medical-review.json").catch(function () { return null; });
+  var versionLoad = PP.loadReferenceReleaseJson().catch(function () { return null; });
   versionLoad.then(function (release) {
     renderVersion(release);
     return reviewLoad.then(function (registry) {
@@ -132,9 +132,9 @@
     });
   });
   Promise.all([
-    PP.loadJson("data/method-index.json"),
-    PP.loadJson("data/glossary.json"),
-    PP.loadJson("scenarios/bank.json"),
+    PP.loadReferenceJson("data/method-index.json"),
+    PP.loadReferenceJson("data/glossary.json"),
+    PP.loadReferenceJson("scenarios/bank.json"),
     reviewLoad
   ]).then(function (data) {
     var methods = data[0].articles || [];

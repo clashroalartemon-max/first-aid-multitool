@@ -13,7 +13,7 @@ function runtime(options = {}) {
     removeItem(key) { values.delete(key); }
   };
   const document = { baseURI: "https://example.test/app/", addEventListener() {}, querySelector() { return null; }, getElementById() { return null; } };
-  const location = { protocol: "https:", get search() { return search; }, hash: "" };
+  const location = { protocol: "https:", pathname: options.pathname || "/app/reference.html", get search() { return search; }, hash: "" };
   const window = { PP_EMBEDDED: options.embedded || null, scrollTo() {}, addEventListener() {} };
   const fetch = options.fetch || (async () => ({ ok: true, status: 200, text: async () => '{"source":"network"}' }));
   window.PP_TRUST = { data: fetch };
@@ -49,6 +49,22 @@ function runtime(options = {}) {
   }});
   assert.equal((await fallback.PP.loadJson("data/missing.json")).language, "ru-fallback");
   assert.equal(fallbackCalls, 2);
+  const strictPaths = [];
+  const reference = runtime({ storage: { "pp-lang": "zh" }, fetch: async url => {
+    strictPaths.push(new URL(url).pathname);
+    if (url.endsWith("/zh/data/glossary.json")) return {ok:false,status:503,text:async()=>""};
+    return {ok:true,status:200,text:async()=> '{"fixture":"shared"}'};
+  }});
+  await assert.rejects(reference.PP.loadReferenceJson("data/glossary.json"), /503/);
+  assert.equal((await reference.PP.loadReferenceReleaseJson()).fixture, "shared");
+  assert.deepEqual(strictPaths, ["/app/zh/data/glossary.json","/app/data/reference-release.json"]);
+  await assert.rejects(reference.PP.loadReferenceJson("data/unrelated.json"), /Unsupported reference asset/);
+  const bundledReference = runtime({
+    storage: {"pp-lang":"en"},
+    embedded: {"data/glossary.json": {fixture:"bundled"} },
+    fetch: async()=>{ throw new Error("missing localized bundled asset"); }
+  });
+  assert.equal((await bundledReference.PP.loadReferenceJson("data/glossary.json")).fixture, "bundled");
   let attempts = 0;
   const retry = runtime({ fetch: async () => {
     attempts++;

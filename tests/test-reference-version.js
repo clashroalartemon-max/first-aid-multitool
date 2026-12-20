@@ -5,6 +5,7 @@ const release = JSON.parse(fs.readFileSync("data/reference-release.json", "utf8"
 const review = JSON.parse(fs.readFileSync("data/medical-review.json", "utf8"));
 const html = fs.readFileSync("reference.html", "utf8");
 const js = fs.readFileSync("js/reference.js", "utf8");
+const common = fs.readFileSync("js/common.js", "utf8");
 const sw = fs.readFileSync("sw.js", "utf8");
 assert.match(release.content_release, /^20\d{2}\.\d{2}\.\d+$/);
 assert.equal(release.medical_review_register, "data/medical-review.json");
@@ -28,6 +29,7 @@ for (const prefix of ["", "en/", "zh/"]) {
 assert.match(html, /id="reference-version"/);
 assert.match(js, /function renderVersion\(release\)/);
 assert.match(js, /Версия справочника недоступна/);
-assert.match(js, /data\/reference-release\.json/);
+assert.match(js, /PP\.loadReferenceReleaseJson\(\)/);
+assert.match(common, /function loadReferenceReleaseJson\(\)\s*\{\s*var path = "data\/reference-release\.json";\s*return isBundledPage\(\) \? loadJson\(path\) : loadJsonRaw\(path\);/);
 assert.match(sw, /"\.\/data\/reference-release\.json"/);
 console.log("Reference versioning tests passed.");

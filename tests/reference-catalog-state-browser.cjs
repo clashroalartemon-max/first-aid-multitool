@@ -165,8 +165,13 @@ async function verifyHealthyCatalogue(browser, lang) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
   page.setDefaultTimeout(7500);
   const local = catalogueCopy[lang];
-  const errors = [];
+  const errors = [], bankRequests = [], releaseRequests = [];
   page.on("pageerror", e => errors.push(e.message));
+  page.on("request", r => {
+    const path = new URL(r.url()).pathname;
+    if (path.endsWith("/scenarios/bank.json")) bankRequests.push(path);
+    if (path.endsWith("/data/reference-release.json")) releaseRequests.push(path);
+  });
   try {
     await page.addInitScript(locale => localStorage.setItem("pp-lang", locale), lang);
     await page.route("**/*", requestRoute => new URL(requestRoute.request().url()).origin === origin
@@ -208,7 +213,68 @@ async function verifyHealthyCatalogue(browser, lang) {
     assert.ok(await search.evaluate(el => document.activeElement === el));
     assert.equal(await hint.count(), 0);
     assert.deepEqual(errors, []);
-    console.log("Reference healthy catalogue locale:", lang, "count/filter/no-hit/keyboard clear passed.");
+    const bankPath = (lang === "ru" ? "" : lang + "/") + "scenarios/bank.json";
+    assert.deepEqual(bankRequests, [new URL(base + "/" + bankPath).pathname],
+      "healthy reference must consume one verified bank request in the active locale");
+    assert.deepEqual(releaseRequests, [new URL(base + "/data/reference-release.json").pathname],
+      "reference metadata must make one request for the shared root asset");
+    console.log("Reference healthy catalogue locale:", lang, "count/filter/no-hit/keyboard clear, single locale bank and shared release passed.");
+  } finally { await page.close(); }
+}
+
+async function verifyNoReferenceFallback(browser, lang, asset) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  page.setDefaultTimeout(7500);
+  const local = copy[lang], healthy = catalogueCopy[lang];
+  const localized = new URL(base + "/" + lang + "/" + asset).pathname;
+  const fallback = new URL(base + "/" + asset).pathname;
+  const sharedRelease = new URL(base + "/data/reference-release.json").pathname;
+  let localizedFailures = 0, russianRequests = 0, sharedRequests = 0;
+  try {
+    await page.addInitScript(locale => localStorage.setItem("pp-lang", locale), lang);
+    await page.route("**/*", requestRoute => {
+      const url = new URL(requestRoute.request().url());
+      if (url.origin !== origin) return requestRoute.abort();
+      if (url.pathname === localized) {
+        localizedFailures++;
+        return requestRoute.fulfill({ status: 503, body: "Synthetic localized reference data unavailable" });
+      }
+      if (url.pathname === fallback) russianRequests++;
+      if (url.pathname === sharedRelease) sharedRequests++;
+      return requestRoute.continue();
+    });
+
+    await page.goto(base + "/reference.html", { waitUntil: "domcontentloaded" });
+    const version = page.locator("#reference-version");
+    const catalog = page.locator("#reference-catalog");
+    const status = page.locator("#reference-status");
+    await version.getByText(local.badge, { exact: true }).waitFor();
+    assert.match(await version.textContent(), /2026\.12\.3.*2026-12-20/);
+    if (asset === "data/medical-review.json") {
+      const unavailable = page.locator("#reference-review").getByRole("note");
+      await unavailable.waitFor();
+      assert.equal((await unavailable.locator("strong").textContent()).trim(), local.reviewError);
+      await catalog.locator("article").first().waitFor();
+      const total = await catalog.locator("article").count();
+      assert.equal((await status.textContent()).trim(), healthy.count(total, total));
+    } else {
+      const error = catalog.locator(".notice.danger");
+      await error.waitFor();
+      const message = (await status.textContent()).trim();
+      assert.equal(message, lang === "en" ? "Could not load the catalogue. Check your connection or try again."
+        : "无法加载目录，请检查网络连接或重试。");
+      assert.equal(await status.getAttribute("aria-live"), "polite");
+      await page.getByRole("searchbox", { name: healthy.search, exact: true }).fill("qxvzzqf987654zz");
+      await page.getByRole("combobox", { name: healthy.type, exact: true }).selectOption("term");
+      assert.equal((await status.textContent()).trim(), message);
+      assert.equal(await catalog.locator("article").count(), 0);
+      assert.ok(await error.isVisible());
+    }
+    assert.ok(localizedFailures > 0);
+    assert.equal(russianRequests, 0, "localized reference failures must not request the Russian asset");
+    assert.equal(sharedRequests, 1, "shared reference release must be fetched and remain independently available");
+    assert.equal(await page.locator("html").getAttribute("lang"), lang);
+    console.log("Reference strict locale:", lang, asset, "localized 503, no Russian fallback, shared release passed.");
   } finally { await page.close(); }
 }
 
@@ -230,6 +296,16 @@ async function verifyHealthyCatalogue(browser, lang) {
     const failures = checks.filter(check => check.status === "rejected");
     for (const failure of failures) console.error(failure.reason.message);
     assert.equal(failures.length, 0, "localized healthy reference catalogue checks failed");
+    const strict = await Promise.allSettled([
+      verifyNoReferenceFallback(browser, "en", "data/method-index.json"),
+      verifyNoReferenceFallback(browser, "zh", "data/glossary.json"),
+      verifyNoReferenceFallback(browser, "en", "scenarios/bank.json"),
+      verifyNoReferenceFallback(browser, "en", "data/medical-review.json"),
+      verifyNoReferenceFallback(browser, "zh", "data/medical-review.json")
+    ]);
+    const unexpected = strict.filter(check => check.status === "rejected");
+    for (const result of unexpected) console.error(result.reason);
+    assert.equal(unexpected.length, 0, "localized failures must not replace Chinese or English content with Russian data");
   } finally { await browser.close(); }
 })().catch(error => {
   console.error(error);
