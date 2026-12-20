@@ -4,7 +4,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173")+"/scenarios.html";
 (async()=>{
- const browser=await chromium.launch({args:["--no-sandbox"]});
+ const browser=await chromium.launch({args:["--no-sandbox"],executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||undefined});
  try {
   const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:"block",reducedMotion:"reduce",acceptDownloads:true});
   const errors=[];
@@ -13,6 +13,39 @@ const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173")+"/scenarios.htm
   const el=s=>page.locator(s);
   const click=s=>el(s).first().click();
   const button=s=>el("#lab-"+s);
+  if (process.env.SCENARIO_BRANCH_FIXTURE==="1") {
+    // This neutral fixture stays out of the published course and exercise totals.
+    const bank=JSON.parse(fs.readFileSync("scenarios/bank.json","utf8"));
+    const sample=bank.items.find(item=>item.id==="k01");
+    const chose=(text,correct,next)=>({text,correct,next,comment:"Fixture feedback",source:"Fixture"});
+    const feedback=(correct,continues)=>({end:true,verdict:correct,continues,caption:"Fixture outcome"});
+    Object.assign(sample,{steps:["start","check"],start:"start",scenes:{
+      start:{caption:"Choose a test route",media:"icons/icon-192.png",choices:[chose("Route A",true,"start-a"),chose("Route B",false,"start-b")]},
+      "start-a":feedback(true,"check"),"start-b":feedback(false,"recover"),
+      check:{caption:"Route A: confirm inventory",stepIndex:1,media:"icons/icon-192.png",choices:[chose("Finish A",true,"done-a")]},
+      recover:{caption:"Route B: locate missing folder",stepIndex:1,media:"icons/icon-180.png",choices:[chose("Finish B",true,"done-b")]},
+      "done-a":feedback(true),"done-b":feedback(true)
+    }});
+    await page.addInitScript(fixture=>{window.PP_EMBEDDED={"scenarios/bank.json":fixture};},bank);
+    for (const [choice,caption,art,score] of [
+      [0,"Route A: confirm inventory","icons/icon-192.png",100],
+      [1,"Route B: locate missing folder","icons/icon-180.png",50]
+    ]) {
+      await page.goto(base+"?case=k01");
+      await click('[data-choice="'+choice+'"]');
+      if (choice===1) await click('[data-correct-step="0"]');
+      await click("#scn-next");
+      assert.equal(await el("#scn-caption").innerText(),caption);
+      assert.match(await el(".scn-step-label").innerText(),/2\s*(из|\/)\s*2/);
+      assert.equal(await el("#scn-stage img").getAttribute("src"),art);
+      await el("#scn-stage img").evaluate(img=>img.decode());
+      await click('[data-choice="0"]');
+      assert.match(await el(".pp-quality").innerText(),new RegExp(score+"%"));
+    }
+    assert.deepEqual(errors,[]);
+    console.log("Scenario branch fixture: distinct captions and images, stable step count, first choice retained in score.");
+    return;
+  }
   async function download(id) {
     const [file]=await Promise.all([page.waitForEvent("download"),button(id).click()]);
     assert.equal(await file.failure(),null);
