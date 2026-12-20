@@ -1,12 +1,70 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const http = require("node:http");
+const path = require("node:path");
+const { readFile } = require("node:fs/promises");
 const { chromium } = require("playwright");
 
 const base = (process.env.SMOKE_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/, "");
 const slug = "/glossary.html#g-obzornyy-osmotr";
 const title = "Обзорный осмотр";
 const testOffline = process.env.GLOSSARY_ANCHOR_OFFLINE !== "0";
+
+const staticRoot = path.resolve(process.env.GLOSSARY_STATIC_ROOT || path.join(__dirname, ".."));
+const mime = {
+  ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8", ".cjs": "text/plain; charset=utf-8",
+  ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml",
+  ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp",
+  ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff"
+};
+
+async function disposableOrigin() {
+  const manifest = JSON.parse(await readFile(path.join(staticRoot, "release.json"), "utf8"));
+  const fileNames = new Set(["release.json", "tests/glossary-anchor-browser.cjs",
+    ...Object.keys(manifest.payload.files), ...Object.keys(manifest.payload.images || {})]);
+  const sockets = new Set();
+  const server = http.createServer(async (req, res) => {
+    try {
+      const file = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname.slice(1)) || "index.html";
+      const full = path.resolve(staticRoot, file);
+      if (req.method !== "GET" || !fileNames.has(file) || !full.startsWith(staticRoot + path.sep)) {
+        res.writeHead(404).end();
+        return;
+      }
+      const body = await readFile(full);
+      res.writeHead(200, {
+        "Content-Type": mime[path.extname(file)] || "application/octet-stream",
+        "Content-Length": body.length,
+        "Cache-Control": "no-store"
+      });
+      res.end(body);
+    } catch {
+      res.writeHead(404).end();
+    }
+  });
+  server.on("connection", socket => {
+    sockets.add(socket);
+    socket.once("close", () => sockets.delete(socket));
+  });
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  let stopped;
+  return {
+    url: "http://127.0.0.1:" + server.address().port,
+    stop() {
+      if (!stopped) stopped = new Promise((resolve, reject) => {
+        server.close(error => error ? reject(error) : resolve());
+        // End existing keep-alive connections as well as preventing new ones.
+        for (const socket of sockets) socket.destroy();
+      });
+      return stopped;
+    }
+  };
+}
 
 const cases = [
   ["mobile normal", 390, "no-preference", "search"],
@@ -26,9 +84,12 @@ async function run(browser, [label, width, reducedMotion, route], offline) {
   const errors = [];
   const page = await context.newPage();
   page.on("pageerror", e => errors.push(e.message));
+  let origin;
+  let navigatorOnline;
   try {
     if (offline) {
-      await page.goto(base + "/index.html");
+      origin = await disposableOrigin();
+      assert.ok((await page.goto(origin.url + "/index.html"))?.ok(), "precache entry must load online");
       await page.waitForFunction(() => navigator.serviceWorker.controller?.state === "activated");
       // This repository-local path is intentionally outside the PWA cache.
       const probeAvailable = await page.evaluate(async () => {
@@ -37,21 +98,14 @@ async function run(browser, [label, width, reducedMotion, route], offline) {
         return response.ok;
       });
       assert.ok(probeAvailable, "the uncached same-origin network probe must be reachable online");
-      await context.setOffline(true);
-      // The pinned Chromium's new document can still report online after the
-      // context toggle. Emulate offline on the same page CDP session, too.
-      const offlineSession = await context.newCDPSession(page);
-      await offlineSession.send("Network.enable");
-      await offlineSession.send("Network.emulateNetworkConditions", {
-        offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0
-      });
+      await origin.stop();
     }
-    const response = await page.goto(base + (route === "search" ? "/search.html" : slug));
+    const response = await page.goto((origin?.url || base) + (route === "search" ? "/search.html" : slug));
     assert.ok(response?.ok(), "entry document must load");
     if (offline) {
       assert.ok(response.fromServiceWorker(), "entry document must load from the service worker");
-      assert.equal(await page.evaluate(() => navigator.onLine), false,
-        "offline Chromium document must report navigator.onLine=false");
+      // navigator.onLine describes the connection, not reachability of this origin.
+      navigatorOnline = await page.evaluate(() => navigator.onLine);
       const probeBlocked = await page.evaluate(async () => {
         try {
           await fetch("tests/glossary-anchor-browser.cjs?offline-proof=offline", { cache: "no-store" });
@@ -101,9 +155,15 @@ async function run(browser, [label, width, reducedMotion, route], offline) {
       throw new Error("target loaded but was not positioned visibly: " + JSON.stringify(geometry), { cause: error });
     }
     assert.deepEqual(errors, [], "no page error on the journey");
-    console.log("PASS " + label + " " + route + " " + (offline ? "offline" : "online"));
+    console.log("PASS " + label + " " + route + " " + (offline
+      ? "offline (origin stopped and uncached network request rejected; navigator.onLine=" + navigatorOnline + ")"
+      : "online"));
   } finally {
-    await context.close();
+    try {
+      await origin?.stop();
+    } finally {
+      await context.close();
+    }
   }
 }
 

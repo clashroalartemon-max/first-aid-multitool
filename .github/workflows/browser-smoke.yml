@@ -16,6 +16,7 @@ on:
       - "tests/browser-smoke.cjs"
       - "tests/teacher-journal-quota-browser.cjs"
       - "tests/teacher-journal-stale-tab-browser.cjs"
+      - "tests/classroom-workflow.cjs"
       - "tests/teacher-journal-consent-retry-browser.cjs"
       - "tests/teacher-journal-read-denial-browser.cjs"
       - "tests/teacher-pult-durability-browser.cjs"
@@ -55,6 +56,7 @@ on:
       - "tests/browser-smoke.cjs"
       - "tests/teacher-journal-quota-browser.cjs"
       - "tests/teacher-journal-stale-tab-browser.cjs"
+      - "tests/classroom-workflow.cjs"
       - "tests/teacher-journal-consent-retry-browser.cjs"
       - "tests/teacher-journal-read-denial-browser.cjs"
       - "tests/teacher-pult-durability-browser.cjs"
@@ -240,6 +242,13 @@ jobs:
           SMOKE_BASE_URL: http://127.0.0.1:4173
           SMOKE_ARTIFACT_DIR: artifacts/browser-smoke
         run: node tests/browser-smoke.cjs
+
+      - name: Verify the assigned exam discards earlier answers after browser visibility changes
+        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/classroom-workflow.cjs
 
       - name: Test authoring, timer and gradebook in separate browser profiles
         env:
