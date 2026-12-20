@@ -291,4 +291,10 @@
       });
     }
   });
+
+  // Reuse the locale-specific, verified in-flight request when scenarios initializes.
+  // Leave native embedded data and other routes on their existing load paths.
+  if (document.body.dataset.page === "scenarios" && !window.PP_EMBEDDED) {
+    loadJson("scenarios/bank.json").catch(function () {});
+  }
 })();
