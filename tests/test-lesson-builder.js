@@ -54,4 +54,15 @@ assert.deepEqual(checked(),["s003"],"an explicit non-default saved selection is 
 env.applyPlan({...fixture,scenarios:[]});
 assert.deepEqual(checked(),[],"restoring explicit empty selection must not add default scenarios");
 
+env.testSelect.value = "current-default.json";
+env.applyPlan({...fixture,test:""});
+assert.equal(env.testSelect.value,"","restoring a saved plan without a test must clear the default test");
+env.applyPlan(fixture);
+assert.equal(env.testSelect.value,"fixture.json","a known saved test is restored");
+for (const test of [undefined, "removed.json"]) {
+  env.testSelect.value = "current-default.json";
+  env.applyPlan({...fixture,test});
+  assert.equal(env.testSelect.value,"current-default.json","legacy or unavailable test values retain the current fallback");
+}
+
 console.log("Lesson builder regression tests passed: source data, 45/90 templates, editing, exact duration, local save/load, JSON export, print-only view and offline cache.");

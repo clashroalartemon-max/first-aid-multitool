@@ -70,3 +70,34 @@ const {createHash, webcrypto} = require("node:crypto");
   assert.equal(attempts, 4);
   console.log("Offline/mismatch fail closed; correct online response survives quota; later offline recovery passes.");
 })().catch(error => { console.error(error); process.exitCode = 1; });
+
+require("node:test")("worker registration recovers from rejected background updates", async () => {
+  const script = fs.readFileSync(path.join(__dirname, "../js/pwa.js"), "utf8");
+  for (const mode of ["success", "offline-update", "failed-registration", "no-update", "file-protocol"]) {
+    let load, registrations = 0, updates = 0;
+    vm.runInNewContext(script, {
+      location: { protocol: mode === "file-protocol" ? "file:" : "https:" },
+      window: { addEventListener(name, callback) {
+        assert.equal(name, "load");
+        load = callback;
+      } },
+      navigator: { serviceWorker: { register(url, options) {
+        assert.equal(url, "sw.js");
+        assert.equal(options.updateViaCache, "none");
+        registrations++;
+        if (mode === "failed-registration") return Promise.reject(new TypeError("Registration failed"));
+        if (mode === "no-update") return Promise.resolve({});
+        return Promise.resolve({ update() {
+          updates++;
+          return mode === "offline-update" ? Promise.reject(new TypeError("Network unavailable")) : Promise.resolve();
+        } });
+      } } }
+    });
+    if (mode === "file-protocol") assert.equal(load, undefined);
+    else load();
+    // Node's test runner fails this test on a rejected promise that escapes the app.
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(registrations, mode === "file-protocol" ? 0 : 1, mode);
+    assert.equal(updates, ["success", "offline-update"].includes(mode) ? 1 : 0, mode);
+  }
+});

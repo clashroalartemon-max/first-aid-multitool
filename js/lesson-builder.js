@@ -112,7 +112,7 @@
     if (topics.some(function (x) { return x.id === plan.topic; })) topic.value = plan.topic;
     level.value = String([1, 2, 3].indexOf(Number(plan.level)) >= 0 ? Number(plan.level) : 2);
     group.value = String(plan.group || ""); title.value = String(plan.title || "");
-    if (tests.some(function (x) { return x.file === plan.test; })) testSelect.value = plan.test;
+    if (plan.test === "" || tests.some(function (x) { return x.file === plan.test; })) testSelect.value = plan.test;
     renderScenarios(Array.isArray(plan.scenarios) ? plan.scenarios : undefined);
     currentStages = plan.stages.map(function (s) { return { title: String(s.title || ""), description: String(s.description || ""),
       minutes: Math.max(1, Math.min(180, Number(s.minutes) || 1)), href: typeof s.href==="string" && /^(?:(?:teachers|alg|scenarios|npa|glossary)\.html|tests\.html(?:\?set=\d{1,3})?)$/.test(s.href) ? s.href : "teachers.html" }; });
