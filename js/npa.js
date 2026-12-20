@@ -41,12 +41,14 @@
     navEl.addEventListener("click", function (e) {
       var a = e.target.closest("a[data-target]");
       if (!a) return;
+      var focusArticle = e.isTrusted && e.detail === 0 && document.activeElement === a;
       e.preventDefault();
       var id = a.getAttribute("data-target").replace("/", "-").replace(".", "-");
       var target = document.getElementById("art-" + id);
       if (target) {
         target.scrollIntoView({ block: "start" });
         history.replaceState(null, "", "#" + a.getAttribute("data-target"));
+        if (focusArticle) target.querySelector("h3").focus({ preventScroll: true });
       }
     });
   }
@@ -141,7 +143,7 @@
       arts.forEach(function (art) {
         var id = "art-" + artAnchor(doc, art).replace("/", "-").replace(".", "-");
         html += '<article class="article" id="' + PP.escapeHtml(id) + '">';
-        html += "<h3>" + PP.escapeHtml(art.label) + ". " + highlight(art.title, q) + "</h3>";
+        html += '<h3 tabindex="-1">' + PP.escapeHtml(art.label) + ". " + highlight(art.title, q) + "</h3>";
         (art.blocks || []).forEach(function (b) {
           html += blockHtml(b, q);
         });
