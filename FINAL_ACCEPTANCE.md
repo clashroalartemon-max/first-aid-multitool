@@ -54,7 +54,9 @@
 
 ## Контрольная точка кандидата, 20.12.2026 UTC
 
-**Выпуск не принят.** Кандидат 2026.12.20.34 на базе `main` содержит только изменения сайта, его тестов и документации. Сохранены байты сайта из [#173](https://github.com/clashroalartemon-max/first-aid-multitool/pull/173); Android, его сборка и эксперимент #170 не перенесены. Пять зелёных проверок #169 относятся только к историческому совмещённому кандидату .31. Полный CI и публикация .34 ещё не подтверждены.
+**Выпуск не принят.** Текущий проверяемый веб-кандидат 2026.12.20.52, черновик [#174](https://github.com/clashroalartemon-max/first-aid-multitool/pull/174) на базе `main`. Изменения Android не включены. На точном веб-SHA `813658995b53082dfa0807fb5e42c5735e11f59a` прошли [контент](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50687402247), [Chromium](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50687402237), [выбранные маршруты Firefox/WebKit/Edge](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50687402231), [аудит качества](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50687402280) и [штатный Android debug](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50687402249). Последующие уточнения отчётов не меняют веб-байты. Внешние заключения, пилоты, приёмка на физическом устройстве и публикация не выполнены. Ниже сохранены исторические точки CI с привязкой к их SHA, а новые проверки в [TEST_RESULTS.md](TEST_RESULTS.md).
+
+**Исторические контрольные точки.** Ссылки ниже относятся к указанным старым SHA и не засчитываются за текущую ревизию.
 
 | Кандидат | Доказательства | Решение |
 |---|---|---|
