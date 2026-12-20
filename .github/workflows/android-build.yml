@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       website_sha:
-        description: "Full SHA of the accepted website revision on main"
+        description: "Full SHA of the accepted unified website and Android revision on main"
         required: true
         type: string
   pull_request:
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   build:
-    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/android/release-4.9-signing'
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
@@ -28,6 +28,8 @@ jobs:
     steps:
       - name: Checkout Android release source
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Reject a floating website ref for a release
         if: github.event_name == 'workflow_dispatch'
@@ -48,7 +50,7 @@ jobs:
           path: website-source
           persist-credentials: false
 
-      - name: Verify the exact website before signing
+      - name: Verify both source trees match the same accepted main revision before signing
         if: github.event_name == 'workflow_dispatch'
         working-directory: website-source
         shell: bash
@@ -57,9 +59,10 @@ jobs:
         run: |
           set -euo pipefail
           actual_sha=$(git rev-parse HEAD)
+          android_sha=$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)
           main_sha=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
-          if [[ "$actual_sha" != "$WEBSITE_SHA" || "$main_sha" != "$WEBSITE_SHA" ]]; then
-            echo '::error::Pinned website must match the checkout and current accepted main.'
+          if [[ "$actual_sha" != "$WEBSITE_SHA" || "$android_sha" != "$WEBSITE_SHA" || "$main_sha" != "$WEBSITE_SHA" ]]; then
+            echo '::error::The accepted SHA must match Android, website and current main.'
             exit 1
           fi
           node tools/release.cjs --verify
