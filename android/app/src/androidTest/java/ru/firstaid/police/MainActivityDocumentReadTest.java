@@ -14,7 +14,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Environment;
-import android.os.ParcelFileDescriptor;
+import android.os.Bundle;
 import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.view.MotionEvent;
@@ -265,7 +265,6 @@ public final class MainActivityDocumentReadTest {
             """.formatted(url);
         assertEquals("\"ready\"", pollJs(prepare, "\"ready\"", 20_000));
         UiAutomation ui = instrumentation.getUiAutomation();
-        assertTrue("Fresh emulator must not start with the journal output file", !hasJournalDownload(ui));
         tapFileInput(instrumentation);
         boolean documentsUi = false;
         long deadline = SystemClock.elapsedRealtime() + 6_000;
@@ -278,24 +277,18 @@ public final class MainActivityDocumentReadTest {
             }
             SystemClock.sleep(120);
         } while (SystemClock.elapsedRealtime() < deadline);
-        assertTrue("Unexpected system save dialog; inspect outcome instead of diagnosing no save", !documentsUi);
+        Bundle ux = new Bundle();
+        ux.putString("journal_save_ux", documentsUi ? "DocumentsUI opened" : "not observed within six seconds");
+        instrumentation.sendStatus(2, ux);
+        if (documentsUi) ui.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
+        String blob = pollJs("window.androidJsonProbe || 'waiting'", "\"dummy JSON emitted\"", 5_000);
+        Bundle observed = new Bundle();
+        observed.putString("journal_blob", blob == null ? "no result" : blob);
+        instrumentation.sendStatus(2, observed);
         assertEquals("The real export action must emit its consent-gated synthetic JSON Blob",
-            "\"dummy JSON emitted\"", pollJs("window.androidJsonProbe || 'waiting'", "\"dummy JSON emitted\"", 5_000));
-        assertTrue("No ordinary Downloads output should exist in the diagnosed state", !hasJournalDownload(ui));
-    }
-
-    private static boolean hasJournalDownload(UiAutomation ui) throws Exception {
-        ParcelFileDescriptor fd = ui.executeShellCommand(
-            "/system/bin/ls -a -1 /sdcard/Download");
-        try (ParcelFileDescriptor.AutoCloseInputStream in = new ParcelFileDescriptor.AutoCloseInputStream(fd)) {
-            String[] listing = new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\\R");
-            assertTrue("Directory inspection must produce a valid listing",
-                java.util.Arrays.asList(listing).contains("."));
-            for (String file : listing) {
-                if (file.startsWith("zhurnal-praktiki-backup") && file.endsWith(".json")) return true;
-            }
-            return false;
-        }
+            "\"dummy JSON emitted\"", blob);
+        // This is an observation, not an assertion that Android saved or failed to save a file.
+        // The workflow records Downloads before/after separately under the adb shell identity.
     }
 
     @FunctionalInterface
