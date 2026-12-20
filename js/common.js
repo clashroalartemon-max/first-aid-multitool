@@ -298,7 +298,7 @@
 
   // Reuse the verified locale request in the public scenarios page only;
   // Android WebView retains its existing bundled-resource load path.
-  if (document.body.dataset.page === "scenarios" && !window.PP_EMBEDDED &&
+  if (document.body && document.body.dataset && document.body.dataset.page === "scenarios" && !window.PP_EMBEDDED &&
       !location.pathname.startsWith("/assets/www/")) {
     loadJson("scenarios/bank.json").catch(function () {});
   }
