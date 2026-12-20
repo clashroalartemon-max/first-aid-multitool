@@ -103,8 +103,10 @@ public final class MainActivityDocumentReadTest {
 
     @Test
     public void pickerResultCanBeReadByBundledWebView() throws Exception {
-        assertEquals("Bundled page must prepare the HTML file input", "\"ready\"",
-            pollJs(INSTALL_TEST_INPUT, "\"ready\"", 20_000));
+        // A cold emulator can take longer than one JS callback slice to start
+        // WebView. Keep the existing overall readiness deadline and exact DOM check.
+        assertEquals("Bundled page must prepare the HTML file input within 20 seconds", "\"ready\"",
+            pollJs(INSTALL_TEST_INPUT, "\"ready\"", 20_000, true));
         withPickedDocument("txt", "text/plain", FILE_CONTENT, () ->
             assertEquals("The selected document bytes must reach the WebView input", "\"" + FILE_CONTENT + "\"",
                 pollJs("window.androidDocumentTestResult || 'waiting'", "\"" + FILE_CONTENT + "\"", 20_000)));
