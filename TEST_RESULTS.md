@@ -1,5 +1,7 @@
 # Результаты испытаний
 
+Актуальный статус кандидата и ссылки на точные прогоны: [контрольная точка](FINAL_ACCEPTANCE.md#rc-status). Ниже сохранены исторические результаты; они не означают, что новая ревизия прошла приёмку.
+
 Срез: 20.12.2026 UTC. Результаты относятся к указанным версиям, не к единому опубликованному выпуску.
 
 - Веб [#137](https://github.com/clashroalartemon-max/first-aid-multitool/pull/137), `ccc5089c`, 2026.12.20.2: 17 публичных страниц desktop/mobile, RU/EN/ZH, восемь длинных цепочек, тесты, работа преподавателя и курсанта с двумя профилями, обновление PWA с предыдущей версии и холодный офлайн-запуск. Проверены 487 основных файлов и 1 872 изображения. GitHub: [контент](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50598260356), [браузер](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50598260370), [доступность/производительность](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50598260381), [Android debug](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50598260350).

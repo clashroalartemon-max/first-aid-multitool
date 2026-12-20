@@ -1,5 +1,7 @@
 # Отчёт о выпуске Android
 
+Актуальный статус кандидата и ссылки на точные прогоны: [контрольная точка](FINAL_ACCEPTANCE.md#rc-status). Ниже сохранены исторические результаты; они не означают, что новая ревизия прошла приёмку.
+
 Публично подтверждён только [APK v4.7](https://github.com/clashroalartemon-max/first-aid-multitool/releases/download/v4.7/pervaya-pomoshch-4.7.apk): пакет `ru.firstaid.police`, versionCode 24, 44 175 415 байт, скачивание без входа. У файла один подписант; apksigner подтвердил v2/v3. SHA-256: `fa619d0aa9dcf6f107dee6ae817d33afaa3e28851998c3842208ad4bf6347f04`.
 
 | Сценарий кандидата | Среда, привязка версий и подтверждение |

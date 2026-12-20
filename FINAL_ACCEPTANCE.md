@@ -1,5 +1,25 @@
 # Итоговая приёмка First Aid Multitool
 
+<a name="rc-status"></a>
+
+## Контрольная точка кандидата, 20.12.2026 UTC
+
+**Выпуск не принят.** Ниже раздельно приведены публичные версии, лабораторные испытания черновиков и внешние условия. Результаты относятся только к указанным SHA и попыткам GitHub Actions.
+
+| Кандидат | Доказательства | Решение |
+|---|---|---|
+| [#155](https://github.com/clashroalartemon-max/first-aid-multitool/pull/155) `8149d141`, веб 2026.12.20.19 | 5/5 процессов CI успешны, включая [Android debug](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50632631396) | Только этот кандидат; публикации нет |
+| [#156](https://github.com/clashroalartemon-max/first-aid-multitool/pull/156) `dfc8ac17`, веб 2026.12.20.20 | 5/5, в том числе [переключение языка](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50639990765) на двух страницах справочника и [11 тестов Android 15](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50639990936/job/156257785911) | Только эмулятор; этапы подписи пропущены |
+| [#157](https://github.com/clashroalartemon-max/first-aid-multitool/pull/157) `153f799f`, веб 2026.12.20.21 | [Chromium](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50647077354), [кроссбраузерная проверка](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50647077446), [лабораторная доступность и производительность](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50647077441), [контент](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50647077325) прошли. [Android: попытка 1](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50647077453/job/156280007776): debug собрался, `learnerImportsPlainAssignmentAndStartsCourse` не прошёл, прогон аварийно завершился после 5 из 11 тестов. В диагностике зафиксирован нативный сбой Trichrome WebView (`SIGTRAP`); причина на уровне исходного кода не установлена. [Попытка 2 на том же SHA](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50647077453/job/156286610505) прошла 11/11 тестов на эмуляторе Android 15 (debug); сборка подписанного Release APK пропущена | Повторный debug-прогон #157 успешен; причина первого сбоя не установлена. Итоговая приёмка и физическая проверка открыты |
+
+**Что доступно пользователю.** Ранее подтверждённое развёртывание сайта: `c373b490`, веб 2026.12.19.3. [Последний публичный релиз Android](https://github.com/clashroalartemon-max/first-aid-multitool/releases/tag/v4.7) — v4.7; SHA-256 его APK приведён в [отчёте Android](ANDROID_RELEASE_REPORT.md). Код кандидата задаёт Android 4.9, versionCode 31, minSdk 24, но это не ссылка на подписанный APK. Ни одно из испытаний в таблице не заменяет проверку физического телефона.
+
+**Незакрытые условия.** Владелец проверяет совместимый ключ подписи и установку и обновление на устройстве. После технической приёмки нужны точный опубликованный веб-SHA, прямая ссылка на подписанный APK и проверка его SHA-256 без авторизации. Полевые LCP/CLS/INP, полный ручной аудит WCAG и TalkBack, смысловой паритет RU/EN/ZH, независимые медицинское и юридическое заключения, два пилота с реальными обезличенными результатами и допуск заявок не подтверждены результатами CI. Наличие 17 обязательных Markdown-файлов подтверждено на `153f799f`; оно не подтверждает полноту заключений или оценку жюри.
+
+---
+
+## Исторический срез до версии 2026.12.20.12
+
 **Статус на 20.12.2026: итоговая приёмка не завершена.** Точечные веб- и Android-правки проверены; единого подписанного выпуска и физической проверки нет.
 
 | Контур | Подтверждено | Что должно быть выполнено до закрытия |
