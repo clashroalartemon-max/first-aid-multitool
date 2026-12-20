@@ -15,6 +15,7 @@ on:
       - "manifest.webmanifest"
       - "tests/browser-smoke.cjs"
       - "tests/teacher-journal-quota-browser.cjs"
+      - "tests/teacher-journal-stale-tab-browser.cjs"
       - "tests/teacher-journal-consent-retry-browser.cjs"
       - "tests/teacher-journal-read-denial-browser.cjs"
       - "tests/teacher-pult-durability-browser.cjs"
@@ -35,6 +36,7 @@ on:
       - "tests/scenario-catalog-recovery.cjs"
       - "tests/teacher-criteria-tab-browser.cjs"
       - "tests/glossary-anchor-browser.cjs"
+      - "tests/search-empty-states-browser.cjs"
       - "tests/teacher-quiz-import-browser.cjs"
       - ".github/workflows/browser-smoke.yml"
   pull_request:
@@ -52,6 +54,7 @@ on:
       - "manifest.webmanifest"
       - "tests/browser-smoke.cjs"
       - "tests/teacher-journal-quota-browser.cjs"
+      - "tests/teacher-journal-stale-tab-browser.cjs"
       - "tests/teacher-journal-consent-retry-browser.cjs"
       - "tests/teacher-journal-read-denial-browser.cjs"
       - "tests/teacher-pult-durability-browser.cjs"
@@ -71,6 +74,7 @@ on:
       - "tests/scenario-catalog-recovery.cjs"
       - "tests/teacher-criteria-tab-browser.cjs"
       - "tests/glossary-anchor-browser.cjs"
+      - "tests/search-empty-states-browser.cjs"
       - "tests/teacher-quiz-import-browser.cjs"
       - ".github/workflows/browser-smoke.yml"
   workflow_dispatch:
@@ -208,6 +212,13 @@ jobs:
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/teacher-criteria-tab-browser.cjs
 
+      - name: Verify localized search results, empty states and filters
+        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/search-empty-states-browser.cjs
+
       - name: Follow glossary search links and bookmarks on narrow screens, online and offline
         if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
         env:
@@ -235,6 +246,13 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/test-custom-assessment-browser.cjs
+
+      - name: Prevent an older teacher tab from overwriting journal or linked board
+        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/teacher-journal-stale-tab-browser.cjs
 
       - name: Verify teacher journal durability warnings in Chromium
         env:

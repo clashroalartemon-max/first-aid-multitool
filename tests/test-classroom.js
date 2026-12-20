@@ -118,7 +118,7 @@ function exportJournal(state, lang, enabled = true) {
   } };
   const before = JSON.stringify(state);
   vm.runInNewContext(classroomSource.slice(exportStart, exportEnd),
-    { root, enabled, state, Blob, document: { documentElement: { lang } },
+    { root, journalCanExport: () => enabled, state, Blob, document: { documentElement: { lang } },
       download: (...args) => downloads.push(args), say: (message, error) => notices.push({ message, error: !!error }) });
   click();
   assert.equal(JSON.stringify(state), before, "export cannot mutate the journal");

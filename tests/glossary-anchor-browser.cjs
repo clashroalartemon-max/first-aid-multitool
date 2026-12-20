@@ -30,13 +30,37 @@ async function run(browser, [label, width, reducedMotion, route], offline) {
     if (offline) {
       await page.goto(base + "/index.html");
       await page.waitForFunction(() => navigator.serviceWorker.controller?.state === "activated");
+      // This repository-local path is intentionally outside the PWA cache.
+      const probeAvailable = await page.evaluate(async () => {
+        const response = await fetch("tests/glossary-anchor-browser.cjs?offline-proof=online", { cache: "no-store" });
+        await response.body?.cancel();
+        return response.ok;
+      });
+      assert.ok(probeAvailable, "the uncached same-origin network probe must be reachable online");
       await context.setOffline(true);
+      // The pinned Chromium's new document can still report online after the
+      // context toggle. Emulate offline on the same page CDP session, too.
+      const offlineSession = await context.newCDPSession(page);
+      await offlineSession.send("Network.enable");
+      await offlineSession.send("Network.emulateNetworkConditions", {
+        offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0
+      });
     }
     const response = await page.goto(base + (route === "search" ? "/search.html" : slug));
     assert.ok(response?.ok(), "entry document must load");
     if (offline) {
       assert.ok(response.fromServiceWorker(), "entry document must load from the service worker");
-      assert.equal(await page.evaluate(() => navigator.onLine), false);
+      assert.equal(await page.evaluate(() => navigator.onLine), false,
+        "offline Chromium document must report navigator.onLine=false");
+      const probeBlocked = await page.evaluate(async () => {
+        try {
+          await fetch("tests/glossary-anchor-browser.cjs?offline-proof=offline", { cache: "no-store" });
+        } catch (error) {
+          return error instanceof TypeError;
+        }
+        return false;
+      });
+      assert.ok(probeBlocked, "the uncached same-origin request must fail at the network layer");
     }
     if (route === "search") {
       for (const id of ["npa", "method", "alg", "faq", "pages"]) {
@@ -45,7 +69,13 @@ async function run(browser, [label, width, reducedMotion, route], offline) {
       await page.locator("#site-q").fill("первичный осмотр");
       const link = page.getByRole("link", { name: title, exact: true })
         .and(page.locator('#site-results a[href="glossary.html#g-obzornyy-osmotr"]'));
-      await Promise.all([page.waitForURL("**" + slug), link.press("Enter")]);
+      const navigation = [page.waitForURL("**" + slug)];
+      if (offline) {
+        navigation.push(page.waitForResponse(r =>
+          r.request().isNavigationRequest() && new URL(r.url()).pathname.endsWith("/glossary.html")
+        ).then(r => assert.ok(r.ok() && r.fromServiceWorker(), "the linked offline document must also come from the service worker")));
+      }
+      await Promise.all([...navigation, link.press("Enter")]);
     }
     assert.equal(new URL(page.url()).hash, "#g-obzornyy-osmotr");
     const heading = page.locator("#g-obzornyy-osmotr").getByRole("heading", { name: title, exact: true });

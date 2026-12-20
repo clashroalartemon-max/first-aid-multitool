@@ -14,8 +14,9 @@
   var fFaq = document.getElementById("f-faq");
   var fPages = document.getElementById("f-pages");
 
-  function T(ru, en) {
-    return (window.PP_SETTINGS && window.PP_SETTINGS.getLang && window.PP_SETTINGS.getLang() === "en") ? en : ru;
+  function T(ru, en, zh) {
+    var lang = window.PP_SETTINGS && window.PP_SETTINGS.getLang && window.PP_SETTINGS.getLang();
+    return lang === "en" ? en : (lang === "zh" && zh ? zh : ru);
   }
 
   // Method ID → paragraph, scenario and quiz set. Only curated destinations.
@@ -354,11 +355,13 @@
 
     if (!scored.length) {
       var hint = fGloss && fGloss.checked ? suggest(q) : null;
-      resEl.innerHTML = '<div class="notice"><p>' + T("По запросу «", "Nothing found for “") + esc(q) +
-        T("» ничего не найдено. Попробуйте изменить формулировку или проверьте написание.</p>", "”. Try different wording or check the spelling.</p>") +
-        (hint ? '<p>' + T("Возможно, вы искали: ", "Did you mean: ") + '<a href="' + esc(hint.href) + '">' + esc(hint.title) + "</a>.</p>" : "") +
+      resEl.innerHTML = '<div class="notice"><p>' + T("По запросу «", "Nothing found for “", "未找到与“") + esc(q) +
+        T("» ничего не найдено. Попробуйте изменить формулировку или проверьте написание.</p>", "”. Try different wording or check the spelling.</p>",
+          "”匹配的结果。请更换搜索词或检查拼写。</p>") +
+        (hint ? '<p>' + T("Возможно, вы искали: ", "Did you mean: ", "您是不是要找：") + '<a href="' +
+          esc(hint.href) + '">' + esc(hint.title) + T("</a>.</p>", "</a>.</p>", "</a>。</p>") : "") +
         "</div>";
-      statusEl.textContent = T("Найдено: 0.", "Found: 0.");
+      statusEl.textContent = T("Найдено: 0.", "Found: 0.", "发现：0。");
       return;
     }
 
