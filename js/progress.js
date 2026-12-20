@@ -44,6 +44,7 @@
   var state = blank();
   var toastShown = false;
   var storageErrorShown = false;
+  var lastSaved = null, damaged = false;
 
   function blank() {
     return {
@@ -76,10 +77,12 @@
   }
 
   function load() {
+    damaged = false;
+    lastSaved = null;
     enabled = safeGet(CONSENT) === "1";
     if (!enabled) { state = blank(); return; }
-    var raw = safeGet(KEY);
-    if (!raw) { state = blank(); return; }
+    var raw = lastSaved = safeGet(KEY);
+    if (raw === null) { state = blank(); return; }
     try {
       var d = JSON.parse(raw);
       if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("Invalid progress data");
@@ -142,16 +145,31 @@
         }
       };
     } catch (e) {
+      damaged = true;
       state = blank();
     }
   }
 
+  // Read only when the persisted snapshot changed. A suspended tab may have
+  // missed both a storage event and a consent change.
+  function refresh() {
+    var consent = safeGet(CONSENT) === "1";
+    if (consent === enabled && (!enabled || safeGet(KEY) === lastSaved)) return false;
+    load();
+    return true;
+  }
+
   function save() {
-    if (!enabled) return false;
-    var ok = safeSet(KEY, JSON.stringify(state));
+    if (!enabled || safeGet(CONSENT) !== "1") return false;
+    var next = JSON.stringify(state);
+    var ok = !damaged && safeGet(KEY) === lastSaved && safeSet(KEY, next);
+    if (ok) lastSaved = next;
     if (!ok && !storageErrorShown) {
       storageErrorShown = true;
-      toast("Не удалось сохранить прогресс на устройстве. Проверьте свободное место и настройки хранения браузера.");
+      var lang = window.PP ? window.PP.getLang() : "ru";
+      toast(lang === "en" ? "Progress could not be saved. Check browser storage and existing data." :
+        lang === "zh" ? "无法保存进度。请检查浏览器存储空间和已有数据。" :
+        "Не удалось сохранить прогресс. Проверьте хранилище браузера и сохранённые данные.");
     }
     if (ok) storageErrorShown = false;
     return ok;
@@ -225,25 +243,18 @@
     toast("+" + xp + " XP");
   }
 
-  function addXp(xp, title, type) {
-    xp = Math.max(0, Math.round(xp));
-    if (!xp) return;
-    state.xp += xp;
-    state.history.unshift({ t: Date.now(), type: type || "action", title: title || "", xp: xp });
-    state.history = state.history.slice(0, MAX_HISTORY);
-    var unlocked = [];
-    if (state.xp >= 300) { var a = unlock("xp_300"); if (a) unlocked.push(a); }
-    save();
-    announce(xp, unlocked);
-    document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() }));
+  function validScore(value, total) {
+    return Number.isSafeInteger(total) && total > 0 && total <= 1000 &&
+      Number.isSafeInteger(value) && value >= 0 && value <= total;
   }
 
   function onTest(d) {
     if (!d || typeof d !== "object") return;
-    var total = safeCount(d.total, 1000);
-    var score = safeCount(d.score, total);
+    if (!validScore(d.score, d.total)) return;
+    refresh();
+    var total = d.total, score = d.score;
     var file = typeof d.file === "string" ? d.file.trim().slice(0, 100) : "";
-    if (!total || TEST_FILES.indexOf(file) === -1 || score > total) return;
+    if (TEST_FILES.indexOf(file) === -1) return;
     var pct = Math.round((score / total) * 100);
     var firstAttempt = !Object.prototype.hasOwnProperty.call(state.tests, file);
     var prev = state.tests[file] || 0;
@@ -269,11 +280,12 @@
 
   function onScenario(d) {
     if (!d || typeof d !== "object") return;
-    var total = safeCount(d.total, 1000);
-    var correct = safeCount(d.correct, total);
+    if (!validScore(d.correct, d.total)) return;
+    refresh();
+    var total = d.total, correct = d.correct;
     var chain = d.chain === true;
     var id = typeof d.id === "string" ? d.id.trim().slice(0, 120) : "";
-    if (!total || correct > total || !/^(?:s(?:00[1-9]|0[1-9][0-9]|100)|k0[1-8]|r(?:00[1-9]|0[1-9]\d|[12]\d{2}|3[0-8]\d|39[0-2]))$/.test(id)) return;
+    if (!/^(?:s(?:00[1-9]|0[1-9][0-9]|100)|k0[1-8]|r(?:00[1-9]|0[1-9]\d|[12]\d{2}|3[0-8]\d|39[0-2]))$/.test(id)) return;
     if (Object.prototype.hasOwnProperty.call(state.scn.completed, id)) return;
     state.scn.completed[id] = Date.now();
     state.scn.done += 1;
@@ -302,12 +314,14 @@
       next: nextLevel(state.xp),
       ach: Object.assign({}, state.ach),
       tests: Object.assign({}, state.tests),
-      scn: Object.assign({}, state.scn),
-      history: state.history.slice(0, 10)
+      scn: Object.assign({}, state.scn, { completed: Object.assign({}, state.scn.completed) }),
+      history: state.history.slice(0, 10).map(function (row) { return Object.assign({}, row); })
     };
   }
 
   function setEnabled(on) {
+    refresh();
+    if (on && enabled) return;
     enabled = !!on;
     if (enabled) {
       if (!safeSet(CONSENT, "1")) {
@@ -318,17 +332,22 @@
         }
       } else {
         storageErrorShown = false;
+        lastSaved = safeGet(KEY);
         save();
       }
     } else {
       safeRemove(CONSENT);
       safeRemove(KEY);
+      damaged = false;
+      lastSaved = null;
       state = blank();
     }
     document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() }));
   }
 
   function reset() {
+    refresh();
+    damaged = false;
     state = blank();
     save();
     document.dispatchEvent(new CustomEvent("pp:progress-reset", { detail: snapshot() }));
@@ -461,6 +480,15 @@
   document.addEventListener("pp:scenario-complete", function (e) { onScenario(e.detail); });
 
   load();
+  if (window.addEventListener) {
+    function refreshPage() {
+      if (refresh()) document.dispatchEvent(new CustomEvent("pp:progress-update", {detail:snapshot()}));
+    }
+    window.addEventListener("storage", function (event) {
+      if (event.key === KEY || event.key === CONSENT || event.key === null) refreshPage();
+    });
+    window.addEventListener("pageshow", refreshPage);
+  }
 
   window.PP_PROGRESS = {
     get: snapshot,

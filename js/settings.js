@@ -1402,10 +1402,62 @@
     return null;
   }
 
+
+  // Keep the numeric and user-provided parts of live classroom messages intact.
+  function classroomMessage(text, zh) {
+    var m;
+    function label(value) { return (zh ? lookupZh(value) : lookup(value)) || value; }
+    if ((m = /^(Открыть карточку|Удалить код) ([\p{L}\p{N}_.-]+)$/u.exec(text)))
+      return (m[1] === "Открыть карточку" ? (zh ? "打开记录 " : "Open record ") : (zh ? "删除编号 " : "Remove code ")) + m[2];
+    if ((m = /^([\p{L}\p{N}_.-]+): (.+)$/u.exec(text)) && label(m[2]) !== m[2]) return m[1] + ": " + label(m[2]);
+    if ((m = /^(Начат этап|Завершён этап|Назначена роль): (.+)$/.exec(text))) {
+      var prefixes = {"Начат этап":["Stage started", "开始阶段"],"Завершён этап":["Stage completed", "完成阶段"],"Назначена роль":["Role assigned", "已分配角色"]};
+      return prefixes[m[1]][zh ? 1 : 0] + " · " + label(m[2]);
+    }
+    if ((m = /^Отметки выполнения команды (\d+)$/.exec(text))) return (zh ? "队伍任务完成记录 " : "Task completion for team ") + m[1];
+    if ((m = /^(\d+)% отметок «Выполнено» · посещаемость (\d+)%$/.exec(text)))
+      return (zh ? "完成率 " : "Completed ") + m[1] + (zh ? "% · 出勤率 " : "% · Attendance ") + m[2] + "%";
+    if (/^.+: \d+$/.test(text) && /^(Командир группы|Контроль безопасности|Связь и вызов 112|Оказание первой помощи|Наблюдатель|Участник группы)/.test(text)) return text.split(" · ").map(function (part) {
+      var fields = part.split(": ");
+      return label(fields[0]) + ": " + fields[1];
+    }).join(" · ");
+    if ((m = /^(\d+) участников$/.exec(text))) return m[1] + (zh ? " 名学员" : " learners");
+    if ((m = /^Курсанты распределены по (\d+) командам с назначением ролей$/.exec(text)))
+      return (zh ? "已完成角色分配，队伍数 " : "Assigned roles and distributed learners across teams · ") + m[1];
+    if ((m = /^В журнале уже есть (\d+) совпадающих результатов на этом этапе\. Заменить их новыми\?$/.exec(text)))
+      return zh ? "替换本阶段已有的 " + m[1] + " 条成绩？" : "Replace " + m[1] + " existing results for this stage?";
+    if ((m = /^(\d{2}\.\d{2}\.\d{4}) · Участников (\d+) · Сдали общий отчёт (\d+) из (\d+)$/.exec(text)))
+      return m[1] + (zh ? " · 学员 " : " · Learners ") + m[2] + (zh ? " · 已交报告 " : " · Reports ") + m[3] + "/" + m[4];
+    if ((m = /^Добавлено кодов: (\d+)\. Повторы и уже существующие коды пропущены\.$/.exec(text)))
+      return zh ? "已添加 " + m[1] + " 个编号，跳过重复或已有的编号。" : "Added " + m[1] + " codes. Skipped duplicates and existing codes.";
+    if ((m = /^(\d+) участников · оценено (\d+) из (\d+) критериев(?: · средний результат по оценённым критериям: (\d+%))?$/.exec(text)))
+      return m[1] + (zh ? " 名学员 · 已评分 " : " learners · Criteria assessed ") + m[2] + "/" + m[3] +
+        (m[4] ? (zh ? " · 平均 " : " · Average ") + m[4] : "");
+    if ((m = /^Участников: (\d+)$/.exec(text))) return (zh ? "学员人数 " : "Learners ") + m[1];
+    if ((m = /^(\d+) из (\d+) заполнено$/.exec(text))) return (zh ? "已填写 " : "Completed ") + m[1] + "/" + m[2];
+    if ((m = /^(\d+ \/ \d+) · оценено: (\d+)$/.exec(text))) return m[1] + (zh ? " · 已评分 " : " · Assessed ") + m[2];
+    if ((m = /^(\d+) минут$/.exec(text))) return m[1] + (zh ? " 分钟" : " minutes");
+    if ((m = /^(.+) · ситуаций (\d+)$/.exec(text))) return m[1] + (zh ? " · 情景 " : " · Cases ") + m[2];
+    if ((m = /^Прогресс по темам: (\d+%)$/.exec(text))) return (zh ? "主题进度 " : "Topic progress ") + m[1];
+    if ((m = /^История обучения · (\d+) занятий$/.exec(text))) return (zh ? "学习记录 · 课程 " : "Learning history · Lessons ") + m[1];
+    if ((m = /^(.+ · [a-z0-9]+ · )(Подготовлено|Идёт|Завершено|Пауза)$/.exec(text)))
+      return m[1] + label(m[2]);
+    if ((m = /^(.+) · с ролью и поручениями$/.exec(text))) return m[1] + (zh ? " · 含角色与分工" : " · Including role and tasks");
+    if ((m = /^Команда (\d+)$/.exec(text))) return (zh ? "队伍 " : "Team ") + m[1];
+    if ((m = /^Индивидуальные поручения \((\d+)\)$/.exec(text))) return (zh ? "个人分工 (" : "Individual tasks (") + m[1] + ")";
+    if ((m = /^(\d+) записей$/.exec(text))) return (zh ? "记录数 " : "Entries ") + m[1];
+    return null;
+  }
+
   function translateString(raw) {
     var t = normalize(raw);
     if (!t) return raw;
-    if (getLang() === "zh") return translateStringZh(raw);
+    var chinese = getLang() === "zh";
+    if (t.length < 400 && /[а-яё]/i.test(t) && /\d|: |с ролью и поручениями|^Открыть карточку|^Удалить код/.test(t)) {
+      var classroom = classroomMessage(t, chinese);
+      if (classroom !== null) return classroom;
+    }
+    if (chinese) return translateStringZh(raw);
     if (/·\s*ключевая норма$/.test(t)) {
       return t.replace(/·\s*ключевая норма$/, "· key rule");
     }
@@ -1709,6 +1761,10 @@
         origAttr.set(el, st);
       }
     }
+    if (lang !== "ru" && el.title && /[а-яё]/i.test(el.title)) {
+      var text = translateString(el.title);
+      if (text) el.title = text;
+    }
     var aria = el.getAttribute && el.getAttribute("aria-label");
     if (aria && lang !== "ru") {
       var ah = translateString(aria);
@@ -1724,7 +1780,8 @@
         translateNode(child);
       } else if (child.nodeType === 1) {
         var tag = child.tagName;
-        if (tag !== "SCRIPT" && tag !== "STYLE" && tag !== "CODE" && tag !== "PRE" && tag !== "TEXTAREA") {
+        if (tag === "TEXTAREA") translateAttrs(child);
+        else if (tag !== "SCRIPT" && tag !== "STYLE" && tag !== "CODE" && tag !== "PRE") {
           translateAttrs(child);
           walk(child);
         }
@@ -1768,17 +1825,28 @@
   function applyLang() {
     var lang = getLang();
     document.documentElement.setAttribute("lang", lang);
-    translating = true;
-    try {
-      walk(document.body);
-      rewriteMedia();
-      applyTitle();
-    } finally {
-      translating = false;
+    var knowledge = window.PP_KNOWLEDGE_LOCALE;
+    if (knowledge && knowledge.request) {
+      knowledge.localize(lang);
+      var styleButton = document.querySelector("[data-style-btn]");
+      if (styleButton) {
+        styleButton.setAttribute("aria-label", T("Оформление", "Appearance", "外观"));
+        styleButton.title = T("Тема", "Theme", "主题");
+      }
+    } else {
+      translating = true;
+      try {
+        walk(document.body);
+        rewriteMedia();
+        applyTitle();
+      } finally {
+        translating = false;
+      }
     }
     var langBtns = document.querySelectorAll("[data-lang-select]");
     for (var j = 0; j < langBtns.length; j++) {
       langBtns[j].value = lang;
+      langBtns[j].title = T("Язык", "Language", "语言");
       langBtns[j].setAttribute("aria-label", (lang === "zh" ? "语言：" : lang === "en" ? "Language: " : "Язык: ") + (lang === "ru" ? "Русский" : lang === "en" ? "English" : "中文"));
     }
   }
@@ -1823,6 +1891,16 @@
       grid.appendChild(btn);
     }
 
+    styleModal.addEventListener("keydown", function (e) {
+      if (e.key !== "Tab") return;
+      var controls = Array.from(styleModal.querySelectorAll("button:enabled,input:enabled"))
+        .filter(function (node) { return node.getClientRects().length; });
+      var first = controls[0], last = controls[controls.length - 1];
+      if (first && e.target === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    });
     styleModal.addEventListener("click", function (e) {
       var mode = e.target.closest("[data-style-mode]");
       if (mode) { setTheme(mode.getAttribute("data-style-mode")); return; }
@@ -1890,7 +1968,7 @@
     styleBtn.className = "pp-icon-btn";
     styleBtn.setAttribute("data-style-btn", "1");
     styleBtn.setAttribute("aria-label", T("Оформление", "Appearance", "外观"));
-    styleBtn.title = "Theme / Тема / 主题";
+    styleBtn.title = T("Тема", "Theme", "主题");
     styleBtn.innerHTML =
       '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.3a2.7 2.7 0 0 0 0-5.4H12a2.2 2.2 0 0 1 0-4.4h4.7A4.3 4.3 0 0 0 21 7.3 4.3 4.3 0 0 0 16.7 3H12z"/><circle cx="7.2" cy="8.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="10" cy="5.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.4" cy="5.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="17.2" cy="8.2" r="1.1" fill="currentColor" stroke="none"/></svg>';
     styleBtn.addEventListener("click", openStylePanel);
@@ -1900,7 +1978,7 @@
     langBtn.className = "pp-icon-btn pp-lang pp-lang-select";
     langBtn.setAttribute("data-lang-select", "1");
     langBtn.setAttribute("aria-label", "Язык");
-    langBtn.title = "Language / Язык / 语言";
+    langBtn.title = T("Язык", "Language", "语言");
     [["ru", "РУ"], ["en", "EN"], ["zh", "中文"]].forEach(function (pair) {
       var opt = document.createElement("option");
       opt.value = pair[0];
@@ -1910,7 +1988,16 @@
     langBtn.value = getLang();
     langBtn.addEventListener("change", function () {
       var next = langBtn.value;
-      try { localStorage.setItem(LANG_KEY, next); } catch (e) {}
+      if (window.PP_KNOWLEDGE_LOCALE && window.PP_KNOWLEDGE_LOCALE.request) {
+        window.PP_KNOWLEDGE_LOCALE.request(next);
+        return;
+      }
+      try { localStorage.setItem(LANG_KEY, next); }
+      catch (e) {
+        langBtn.value = getLang();
+        languageNotice(T("Не удалось сохранить язык. Проверьте настройки браузера.", "Could not save your language. Check your browser settings.", "无法保存语言，请检查浏览器设置。"));
+        return;
+      }
       location.reload();
     });
     wrap.appendChild(langBtn);
@@ -2002,6 +2089,49 @@
     zhDictionaryLoad.then(done);
   }
 
+  function languageNotice(text) {
+    var notice = document.getElementById("pp-language-error");
+    if (!notice) {
+      notice = document.createElement("div");
+      notice.id = "pp-language-error";
+      notice.className = "notice danger";
+      notice.setAttribute("role", "alert");
+      (document.querySelector("main") || document.body).prepend(notice);
+    }
+    notice.textContent = text;
+    return notice;
+  }
+
+  function loadInterface(lang) {
+    var load = lang === "en" ? ensureEn : ensureZh;
+    load(function () {
+      var dictionary = lang === "en" ? AUTO : AUTO_ZH;
+      if (!dictionary || !Object.hasOwn(dictionary, "Главная")) {
+        var notice = languageNotice(lang === "en" ?
+          "Some translations are unavailable. Check your connection. " : "部分翻译无法加载，请检查网络连接。");
+        var retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "btn secondary";
+        retry.textContent = lang === "en" ? "Retry" : "重试";
+        retry.onclick = function () {
+          retry.disabled = true;
+          // A failed SRI script locks sensitive actions for this document.
+          if (document.getElementById("trust-alert")) location.reload();
+          else loadInterface(lang);
+        };
+        notice.appendChild(retry);
+        return;
+      }
+      var old = document.getElementById("pp-language-error");
+      if (old) {
+        if (old.contains(document.activeElement)) document.querySelector("[data-lang-select]")?.focus();
+        old.remove();
+      }
+      applyLang();
+      applyTheme();
+    });
+  }
+
   function ensureEn(done) {
     if (window.PP_I18N && typeof window.PP_I18N === "object") {
       AUTO = window.PP_I18N;
@@ -2022,7 +2152,7 @@
           el.src = "js/i18n.js" + (location.protocol === "file:" ? "" : "?v=9.26");
     el.setAttribute("data-i18n-en", "1");
     el.onload = function () { AUTO = window.PP_I18N || {}; done(); };
-    el.onerror = done;
+    el.onerror = function () { el.remove(); done(); };
     document.head.appendChild(el);
   }
 
@@ -2031,21 +2161,26 @@
     applyStyle();
     ensureControls();
     var lang = getLang();
-    if (lang === "en") {
-      ensureEn(function () {
-        applyLang();
+    if (window.PP_KNOWLEDGE_LOCALE && window.PP_KNOWLEDGE_LOCALE.request) {
+      applyLang();
+      applyTheme();
+      document.addEventListener("pp:knowledge-locale", function () {
+        closeStylePanel();
+        if (styleModal) styleModal.remove();
+        styleModal = null;
+        styleLastFocus = null;
+        buildStylePanel();
         applyTheme();
+        applyStyle();
       });
-    } else if (lang === "zh") {
-      ensureZh(function () {
-        applyLang();
-        applyTheme();
-      });
+    } else if (lang === "en" || lang === "zh") {
+      loadInterface(lang);
     } else {
       applyLang();
       applyTheme();
     }
-    if (typeof MutationObserver !== "undefined") {
+    if (typeof MutationObserver !== "undefined" &&
+        !(window.PP_KNOWLEDGE_LOCALE && window.PP_KNOWLEDGE_LOCALE.request)) {
       var mo = new MutationObserver(function (mutations) {
         if (translating) return;
         for (var i = 0; i < mutations.length; i++) {
@@ -2077,5 +2212,5 @@
     init();
   }
 
-  window.PP_SETTINGS = { getLang: getLang, getTheme: getTheme, applyLang: applyLang, translate: function (t) { return translateString(t); } };
+  window.PP_SETTINGS = { getLang: getLang, getTheme: getTheme, applyLang: applyLang, translate: function (t) { return getLang() === "ru" ? t : translateString(t); } };
 })();

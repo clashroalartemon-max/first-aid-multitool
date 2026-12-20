@@ -93,3 +93,66 @@ assert.match(core.exportCSV(normalized), /К-01/);
 assert.match(core.csvCell("=HYPERLINK(1)"), /^"'=HYPERLINK/);
 assert.match(core.csvCell("normal;value"), /^"normal;value"$/);
 console.log("Classroom register core tests passed: schema validation, privacy-safe identifiers, scoring, import limits, CSV formula-injection protection and idempotent journal round-trip with legacy scenario results.");
+
+// Exercise the actual export click handler, with the same core parser used by import.
+const classroomSource = fs.readFileSync("js/classroom.js", "utf8");
+const exportStart = classroomSource.indexOf('  root.querySelector("#pc-export-json")');
+const exportEnd = classroomSource.indexOf('  root.querySelector("#pc-import-json")', exportStart);
+assert.ok(exportStart >= 0 && exportEnd > exportStart);
+function syntheticBackup(count, quiz) {
+  return core.normalizeState({ version: 1, sessions: Array.from({ length: count }, (_, i) => ({
+    id: "lesson-" + i, date: "2026-12-20", group: "SYNTH", title: quiz ? "Учебный пример" : "Test", createdAt: 1,
+    students: Array.from({ length: 60 }, (_, j) => ({
+      code: "S-" + j, scores: [2, 1, null, 0, 2],
+      quizResults: quiz ? [{ file: "test-03-slr-and.json", title: "Синтетический тест", stage: "pre",
+        score: 5, total: 10, percent: 50, completedAt: 1 }] : []
+    }))
+  })) });
+}
+function exportJournal(state, lang, enabled = true) {
+  const downloads = [], notices = [];
+  let click;
+  const root = { querySelector(selector) {
+    assert.equal(selector, "#pc-export-json");
+    return { addEventListener(event, handler) { assert.equal(event, "click"); click = handler; } };
+  } };
+  const before = JSON.stringify(state);
+  vm.runInNewContext(classroomSource.slice(exportStart, exportEnd),
+    { root, enabled, state, Blob, document: { documentElement: { lang } },
+      download: (...args) => downloads.push(args), say: (message, error) => notices.push({ message, error: !!error }) });
+  click();
+  assert.equal(JSON.stringify(state), before, "export cannot mutate the journal");
+  return { downloads, notices };
+}
+const smallBackup = syntheticBackup(1, false);
+assert.deepEqual(exportJournal(smallBackup, "ru").downloads,
+  [["zhurnal-praktiki-backup.json", "application/json;charset=utf-8", JSON.stringify(smallBackup, null, 2)]]);
+assert.deepEqual(exportJournal(smallBackup, "ru", false), { downloads: [], notices: [] });
+const largeBackup = syntheticBackup(60, false);
+assert.ok(new Blob([JSON.stringify(largeBackup, null, 2)]).size > 1000000);
+const largeDownload = exportJournal(largeBackup, "ru").downloads;
+assert.equal(largeDownload.length, 1);
+assert.ok(new Blob([largeDownload[0][2]]).size <= 1000000);
+assert.equal(JSON.stringify(core.parseImport(largeDownload[0][2])), JSON.stringify(largeBackup));
+const oversizedBackup = syntheticBackup(64, true), oversizedCompact = JSON.stringify(oversizedBackup);
+assert.ok(oversizedCompact.length <= 1000000 && new Blob([oversizedCompact]).size > 1000000,
+  "fixture must breach the byte cap without breaching the character count");
+for (const [lang, text] of [["ru", /копия не создана/], ["en", /No restorable backup was created/], ["zh", /未创建可恢复的备份/]]) {
+  const blocked = exportJournal(oversizedBackup, lang);
+  assert.deepEqual(blocked.downloads, [], "oversized export must not reach browser or Android download");
+  assert.equal(blocked.notices.length, 1);
+  assert.equal(blocked.notices[0].error, true);
+  assert.match(blocked.notices[0].message, text);
+}
+console.log("Journal export round-trip verified: small format preserved, large backup compact, oversized UTF-8 blocked.");
+
+for (const changes of [{elapsedSeconds:-1},{elapsedSeconds:86401},{elapsedSeconds:"0"},
+    {level:0},{chain:"false"},{timed:1},{correct:0,percent:0},{assignmentId:"a".repeat(65)}]) {
+  const damaged = structuredClone(timedJournal);
+  Object.assign(damaged.sessions[0].students[0].scenarioResults[0],changes);
+  assert.throws(()=>core.parseImport(JSON.stringify(damaged)), JSON.stringify(changes));
+}
+const oversizedCode = structuredClone(sample);
+oversizedCode.sessions[0].students[0].code = "x".repeat(25);
+assert.throws(()=>core.parseImport(JSON.stringify(oversizedCode)));
+console.log("Journal backup rejects truncated identifiers, inconsistent scores and malformed timing.");

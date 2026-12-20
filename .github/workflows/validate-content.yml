@@ -78,6 +78,14 @@ jobs:
         run: python tools/audit_scenario_coverage.py
       - name: Check JavaScript syntax
         run: find js -type f -name "*.js" -print0 | xargs -0 -n1 node --check
+      - name: Test offline cache cleanup across releases and scopes
+        run: node --test tests/pwa-cache-cleanup.cjs
+      - name: Test offline recovery when the cache quota is exhausted
+        run: node --test tests/pwa-cache-write-recovery.cjs
+      - name: Test atomic locale switching and failed local persistence
+        run: node --test tests/knowledge-live-locale.test.cjs
+      - name: Check knowledge catalogue provenance and locale parity
+        run: node tests/test-knowledge-localization.js
       - name: Test common browser utilities
         run: node tests/test-common.js
       - name: Test versioned reference content release
@@ -100,10 +108,14 @@ jobs:
         run: node tests/test-teacher-page.js
       - name: Test teacher question bank and safe assignment packs
         run: node tests/test-question-bank.js
+      - name: Test authored assessment formats and grading
+        run: node --test tests/test-custom-assessment-core.js
       - name: Test lesson builder
         run: node tests/test-lesson-builder.js
       - name: Test teacher incident builder
         run: node tests/test-incident-builder.js
+      - name: Check expanded scenario routes in all three languages
+        run: node tests/test-scenario-routes.js
       - name: Test scenario missions
         run: node tests/test-scenario-missions.js
       - name: Test progress persistence and event validation

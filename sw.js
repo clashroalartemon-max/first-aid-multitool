@@ -1,5 +1,5 @@
 ﻿/* Офлайн-кэш сайта. Работает только по http(s), в APK не регистрируется. */
-var CACHE = "pp-v11.0";
+var CACHE = "pp-v11.1";
 
 var CORE = [
   "./",
@@ -16,6 +16,17 @@ var CORE = [
   "./guide.html",
   "./glossary.html",
   "./reference.html",
+  "./special-conditions.html",
+  "./international.html",
+  "./js/special-conditions.js",
+  "./js/international.js",
+  "./js/knowledge-locale.js",
+  "./data/special-conditions.json",
+  "./data/international-sources.json",
+  "./en/data/special-conditions.json",
+  "./en/data/international-sources.json",
+  "./zh/data/special-conditions.json",
+  "./zh/data/international-sources.json",
   "./faq.html",
   "./teachers.html",
   "./learner.html",
@@ -76,6 +87,9 @@ var CORE = [
   "./scenarios/atlas/real9-small.webp",
   "./scenarios/atlas/real9.webp",
 
+  "./js/custom-assessment-core.js",
+  "./js/custom-assessment-learner.js",
+  "./js/custom-assessment-teacher.js",
   "./js/learner.js",
   "./js/search.js",
   "./js/teachers.js",
@@ -494,7 +508,7 @@ var CORE = [
   "./js/i18n-zh.js"
 ];
 
-const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEoKY9IzanbasnAbh3uGHR8S42e9aOw9YzOuYqruQkFy1GWpbfjL71Snm83yJdxjSzYgyfNHITS9cXNqpvidA4Qg==";
+const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEHchZNMvgkqWwsTYKbiFFzKcyqvJg4rprCgJyXC5Eg/yfdN79Z0OoLks7y0NomRDGjtFPywfo9ihG8iEunhP3kg==";
 const official = "https://clashroalartemon-max.github.io/first-aid-multitool/";
 const base = new URL("./", self.location.href);
 const manifestURL = new URL("release.json",base).href;
@@ -539,7 +553,9 @@ self.addEventListener("activate",event=>{
   event.waitUntil((async()=>{
     for(const name of await caches.keys()) {
       if(name===storeName) continue;
-      if(name.startsWith(cachePrefix)) await caches.delete(name);
+      // The version prefix can change; compare the exact scope and key-tag format.
+      const oldSigned = /^pp-v\d+\.\d+-first-aid-(.*)-([A-Za-z0-9+/]{23}==)$/.exec(name);
+      if(oldSigned && oldSigned[1]===base.pathname) await caches.delete(name);
       else if(/^pp-v\d+\.\d+$/.test(name)){
         const old=await caches.open(name);
         if(await old.match(new URL("index.html",base))) await caches.delete(name);
@@ -548,35 +564,30 @@ self.addEventListener("activate",event=>{
     await self.clients.claim();
   })());
 });
+// Cache quota may prevent a repair. Keep serving the verified network response,
+// but installation above still requires the entire signed set to fit.
+async function repair(cache,url,response) {
+  try { await cache.put(url,response.clone()); }
+  catch (error) { if (error.name !== "QuotaExceededError") throw error; }
+}
 let manifest;
-async function loadManifest(cache){
+async function loadManifest(cache) {
   const cached=await cache.match(manifestURL);
-  try{
-    return await verifiedManifest(cached);
+  try {
+    return {files:await verifiedManifest(cached.clone()),response:cached};
   } catch {
     const fresh=await fetch(manifestURL,{cache:"no-store",mode:"same-origin",credentials:"omit",redirect:"error"});
-    const verified=await verifiedManifest(fresh.clone());
-    await cache.put(manifestURL,fresh);
-    return verified;
+    const files=await verifiedManifest(fresh.clone());
+    await repair(cache,manifestURL,fresh);
+    return {files,response:fresh};
   }
 }
 async function serve(path) {
   const cache=await caches.open(storeName);
-  if(!manifest) manifest=loadManifest(cache).catch(e=>{manifest=null;throw e;});
+  // Recheck the stored bytes on explicit manifest requests, including after a repair.
+  if(path==="release.json") return (await loadManifest(cache)).response;
+  if(!manifest) manifest=loadManifest(cache).then(result=>result.files).catch(e=>{manifest=null;throw e;});
   const files=await manifest;
-  if(path==="release.json"){
-    const response=await cache.match(manifestURL);
-    try{
-      await verifiedManifest(response.clone());
-      return response;
-    } catch {
-      manifest=null;
-      await loadManifest(cache);
-      const restored=await cache.match(manifestURL);
-      await verifiedManifest(restored.clone());
-      return restored;
-    }
-  }
   if(!Object.prototype.hasOwnProperty.call(files,path)) throw Error("Unlisted resource");
   const url=new URL(path,base);
   const hit=await cache.match(url);
@@ -587,7 +598,7 @@ async function serve(path) {
   // Recover a missing or changed cache entry only from the same signed release.
   const verified=await fetch(fileRequest(path,files));
   if(!verified.ok) throw Error("No verified replacement");
-  await cache.put(url,verified.clone());
+  await repair(cache,url,verified);
   return verified;
 }
 self.addEventListener("fetch",event=>{

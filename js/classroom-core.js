@@ -20,6 +20,11 @@
     { id: "handover", label: "Вызов и передача", task: "Отработать сообщение диспетчеру и передачу пострадавшего бригаде по контрольному списку." }
   ];
   function text(value, max) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
+  function identifier(value, max) {
+    if (typeof value !== "string" || value.length > max || value.trim() !== value)
+      throw new Error("Неверный идентификатор или код участника.");
+    return value;
+  }
   function validDate(value) {
     if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
     var d = new Date(value + "T00:00:00Z");
@@ -62,9 +67,9 @@
       return normalized;
     });
     if (decisions.filter(function (item) { return item.correct; }).length !== data.correct) throw new Error("Баллы не совпадают с последовательностью решений.");
-    var assignmentId = data.assignmentId == null ? "" : text(data.assignmentId, 64);
+    var assignmentId = data.assignmentId == null ? "" : identifier(data.assignmentId, 64);
     var assignmentTitle = data.assignmentTitle == null ? "" : text(data.assignmentTitle, 120);
-    var studentCode = data.studentCode == null ? "" : text(data.studentCode, 24);
+    var studentCode = data.studentCode == null ? "" : identifier(data.studentCode, 24);
     if ((data.assignmentId != null && !/^[a-z0-9_-]{1,64}$/i.test(assignmentId)) ||
         (data.assignmentTitle != null && (!assignmentTitle || data.assignmentTitle.length > 120)) ||
         (data.studentCode != null && !/^[\p{L}\p{N}._-]{1,24}$/u.test(studentCode)) ||
@@ -103,14 +108,14 @@
     var seenSessions = Object.create(null);
     var sessions = input.sessions.map(function (s) {
       if (!s || typeof s !== "object" || Array.isArray(s)) throw new Error("Повреждена запись занятия.");
-      var id = text(s.id, 48), date = s.date;
+      var id = identifier(s.id, 48), date = s.date;
       if (!/^[a-z0-9-]{1,48}$/i.test(id) || seenSessions[id] || !validDate(date)) throw new Error("У занятия неверный идентификатор или дата.");
       seenSessions[id] = true;
       if (!Array.isArray(s.students) || s.students.length > MAX_STUDENTS) throw new Error("В занятии превышен лимит обучающихся.");
       var seenStudents = Object.create(null);
       var students = s.students.map(function (student) {
         if (!student || typeof student !== "object" || Array.isArray(student)) throw new Error("Повреждена запись обучающегося.");
-        var code = text(student.code, 24);
+        var code = identifier(student.code, 24);
         if (!/^[\p{L}\p{N}._-]{1,24}$/u.test(code)) throw new Error("Используйте код обучающегося: до 24 букв, цифр, точки, дефиса или подчёркивания.");
         var key = code.toLocaleLowerCase();
         if (seenStudents[key]) throw new Error("Коды обучающихся в занятии должны быть уникальными.");
@@ -154,7 +159,13 @@
           if (seenScenarios[key]) throw new Error("Повтор результата одной ситуации на одном этапе.");
           seenScenarios[key] = true;
           var title = text(item.title, 180), correct = item.correct, total = item.total, percent = item.percent, completedAt = item.completedAt;
-          if (!title || !Number.isInteger(correct) || !Number.isInteger(total) || total < 1 || total > 20 || correct < 0 || correct > total ||
+          // Older v1 journals could omit the timing, chain and difficulty metadata.
+          if ((item.level !== undefined && (!Number.isInteger(item.level) || item.level < 1 || item.level > 3)) ||
+              (item.chain !== undefined && typeof item.chain !== "boolean") ||
+              (item.timed !== undefined && typeof item.timed !== "boolean") ||
+              (item.elapsedSeconds !== undefined && (!Number.isInteger(item.elapsedSeconds) ||
+                item.elapsedSeconds < 0 || item.elapsedSeconds > 86400)) ||
+              !title || !Number.isInteger(correct) || !Number.isInteger(total) || total < 1 || total > 20 || correct < 0 || correct > total ||
               percent !== Math.round(correct / total * 100) || !Number.isSafeInteger(completedAt) || completedAt < 1 ||
               !Array.isArray(item.decisions) || item.decisions.length !== total || item.decisions.length > 20) throw new Error("Некорректные баллы или дата результата ситуации.");
           var decisions = item.decisions.map(function (decision) {
@@ -167,12 +178,14 @@
             if (decision.elapsedSeconds != null) normalizedDecision.elapsedSeconds = decision.elapsedSeconds;
             return normalizedDecision;
           });
-          var reportId = item.reportId == null ? "" : text(item.reportId, 32);
+          if (decisions.filter(function (decision) { return decision.correct; }).length !== correct)
+            throw new Error("Баллы не совпадают с последовательностью решений.");
+          var reportId = item.reportId == null ? "" : identifier(item.reportId, 32);
           if (reportId && !/^r-[a-z0-9]{1,16}$/i.test(reportId)) throw new Error("Неверный идентификатор отчёта.");
-          var assignmentId = item.assignmentId == null ? "" : text(item.assignmentId, 64);
+          var assignmentId = item.assignmentId == null ? "" : identifier(item.assignmentId, 64);
           var assignmentTitle = item.assignmentTitle == null ? "" : text(item.assignmentTitle, 120);
           if ((item.assignmentId != null && item.assignmentId !== "" && !/^[a-z0-9_-]{1,64}$/i.test(assignmentId)) || (item.assignmentTitle != null && item.assignmentTitle !== "" && (!assignmentTitle || item.assignmentTitle.length > 120))) throw new Error("Неверная ссылка на учебное задание.");
-          scenarioResults.push({ scenarioId: item.scenarioId, title: title, stage: item.stage, level: item.level, chain: !!item.chain, correct: correct, total: total, percent: percent, timed: !!item.timed, elapsedSeconds: Number.isInteger(item.elapsedSeconds) ? Math.max(0, Math.min(86400, item.elapsedSeconds)) : 0, completedAt: completedAt, decisions: decisions, reportId: reportId, assignmentId: assignmentId, assignmentTitle: assignmentTitle });
+          scenarioResults.push({ scenarioId: item.scenarioId, title: title, stage: item.stage, level: item.level, chain: !!item.chain, correct: correct, total: total, percent: percent, timed: !!item.timed, elapsedSeconds: item.elapsedSeconds || 0, completedAt: completedAt, decisions: decisions, reportId: reportId, assignmentId: assignmentId, assignmentTitle: assignmentTitle });
         });
         return { code: code, scores: scores, preTest: preTest, postTest: postTest, topicScores: topicScores, quizResults: quizResults, scenarioResults: scenarioResults };
       });

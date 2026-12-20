@@ -136,8 +136,10 @@
       if (!file || !app.isEnabled()) return;
       if (!importContext) { setStatus("Контекст импорта устарел. Повторите выбор файла.", true); quizFileInput.value = ""; return; }
       if (file.size > 20000) { setStatus("Файл результата превышает 20 КБ.", true); quizFileInput.value = ""; return; }
-      var reader = new FileReader();
+      var reader = new FileReader(), valid = app.beginImport();
+      quizFileInput.value = "";
       reader.onload = function () {
+        if (!valid()) return;
         try {
           var result = core.parseQuizResult(String(reader.result || ""));
           var activeSession = current();
@@ -147,7 +149,7 @@
           student.quizResults = student.quizResults || [];
           var existing = student.quizResults.findIndex(function (item) { return item.file === result.file && item.stage === stage; });
           if (existing < 0 && student.quizResults.length >= 100) throw new Error("В журнале участника уже 100 результатов тестов.");
-          if (existing >= 0 && !window.confirm("Результат этого теста на выбранном этапе уже есть. Заменить его новым?")) return;
+          if (existing >= 0 && !window.confirm(window.PP_SETTINGS.translate("Результат этого теста на выбранном этапе уже есть. Заменить его новым?"))) return;
           var entry = { file: result.file, title: result.title, score: result.score, total: result.total, percent: result.percent, completedAt: result.completedAt, stage: stage };
           if (existing >= 0) student.quizResults[existing] = entry; else student.quizResults.push(entry);
           selectedStudent = code;
@@ -155,7 +157,7 @@
         } catch (error) { setStatus(error.message || "Не удалось импортировать результат.", true); }
         finally { quizFileInput.value = ""; }
       };
-      reader.onerror = function () { setStatus("Не удалось прочитать файл результата.", true); quizFileInput.value = ""; };
+      reader.onerror = function () { if (!valid()) return; setStatus("Не удалось прочитать файл результата.", true); quizFileInput.value = ""; };
       reader.readAsText(file, "utf-8");
     });
   }

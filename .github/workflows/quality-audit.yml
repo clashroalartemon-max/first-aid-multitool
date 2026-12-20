@@ -7,8 +7,13 @@ on:
       - "**.html"
       - "css/**"
       - "js/**"
+      - "data/**"
+      - "en/data/**"
+      - "zh/data/**"
       - "tests/accessibility-performance.cjs"
       - "tests/mobile-acceptance.cjs"
+      - "tests/layout-palette-matrix.cjs"
+      - "tests/interaction-lab.cjs"
       - ".github/workflows/quality-audit.yml"
   pull_request:
     branches: [main]
@@ -16,8 +21,13 @@ on:
       - "**.html"
       - "css/**"
       - "js/**"
+      - "data/**"
+      - "en/data/**"
+      - "zh/data/**"
       - "tests/accessibility-performance.cjs"
       - "tests/mobile-acceptance.cjs"
+      - "tests/layout-palette-matrix.cjs"
+      - "tests/interaction-lab.cjs"
       - ".github/workflows/quality-audit.yml"
   workflow_dispatch:
 
@@ -41,7 +51,7 @@ jobs:
           mkdir -p /tmp/pp-quality
           cd /tmp/pp-quality
           npm init -y
-          npm install --no-audit --no-fund playwright axe-core
+          npm install --no-audit --no-fund playwright@1.62.1 axe-core@4.14.1 web-vitals@6.2.3
           npx playwright install --with-deps chromium
       - name: Expose axe-core to the same-origin test server
         run: |
@@ -68,6 +78,14 @@ jobs:
         env:
           NODE_PATH: /tmp/pp-quality/node_modules
         run: node tests/mobile-acceptance.cjs
+      - name: Check palettes and measure lab interactions
+        env:
+          NODE_PATH: /tmp/pp-quality/node_modules
+          PALETTE_REPORT: artifacts/quality/palettes.json
+        run: |
+          set -o pipefail
+          node tests/layout-palette-matrix.cjs
+          node tests/interaction-lab.cjs | tee artifacts/quality/interactions.log
       - name: Upload accessibility and performance report
         if: always()
         uses: actions/upload-artifact@v4
