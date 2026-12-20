@@ -205,9 +205,15 @@ public final class MainActivityDocumentReadTest {
 
     private static boolean hasJournalDownload(UiAutomation ui) throws Exception {
         ParcelFileDescriptor fd = ui.executeShellCommand(
-            "if [ -f /sdcard/Download/zhurnal-praktiki-backup.json ]; then echo present; else echo absent; fi");
+            "/system/bin/ls -a -1 /sdcard/Download");
         try (ParcelFileDescriptor.AutoCloseInputStream in = new ParcelFileDescriptor.AutoCloseInputStream(fd)) {
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8).trim().equals("present");
+            String[] listing = new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\\R");
+            assertTrue("Directory inspection must produce a valid listing",
+                java.util.Arrays.asList(listing).contains("."));
+            for (String file : listing) {
+                if (file.startsWith("zhurnal-praktiki-backup") && file.endsWith(".json")) return true;
+            }
+            return false;
         }
     }
 
