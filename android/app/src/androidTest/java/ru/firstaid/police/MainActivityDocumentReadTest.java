@@ -38,6 +38,33 @@ import org.junit.runner.RunWith;
 public final class MainActivityDocumentReadTest {
     private static final String FILE_CONTENT = "FirstAid-SAF-Read";
     private static final String PAGE_URL = "https://clashroalartemon-max.github.io/assets/www/index.html";
+    private static final String LEARNER_URL = "https://clashroalartemon-max.github.io/assets/www/learner.html";
+    private static final String ASSIGNMENT = """
+        {"kind":"pp-learner-assignment","version":1,"assignmentId":"android-smoke-dummy",
+         "title":"Android dummy assignment","briefing":"Test-only course fixture",
+         "scenarioIds":["s001","s002"],"mode":"practice","createdAt":1}
+        """;
+    private static final String PIN_CONTROL = """
+        (() => {
+          if (location.href !== '%s' || document.readyState !== 'complete') return 'wait';
+          const control = document.querySelector('%s');
+          if (!control || control.hidden || control.disabled) return 'wait';
+          Object.assign(control.style, {position:'fixed', top:'25%%', left:'25%%',
+            width:'50%%', height:'25%%', zIndex:'2147483647'});
+          return 'ready';
+        })()
+        """;
+    private static final String CHECK_PREVIEW = """
+        (() => {
+          const preview = document.querySelector('#learner-assignment-preview');
+          const status = document.querySelector('#learner-status');
+          if (!preview || preview.hidden || !status) return 'awaiting assignment';
+          if (status.dataset.state === 'error') return status.textContent;
+          return preview.querySelector('strong')?.textContent === 'Android dummy assignment'
+            && preview.textContent.includes('Test-only course fixture')
+            && preview.querySelectorAll('li').length === 2 ? 'preview verified' : 'unexpected preview';
+        })()
+        """;
     private static final String INSTALL_TEST_INPUT = """
         (() => {
           if (location.href !== '%s' || document.readyState !== 'complete') return 'wait';
@@ -70,13 +97,59 @@ public final class MainActivityDocumentReadTest {
 
     @Test
     public void pickerResultCanBeReadByBundledWebView() throws Exception {
+        assertEquals("Bundled page must prepare the HTML file input", "\"ready\"",
+            pollJs(INSTALL_TEST_INPUT, "\"ready\"", 20_000));
+        withPickedDocument("txt", "text/plain", FILE_CONTENT, () ->
+            assertEquals("The selected document bytes must reach the WebView input", "\"" + FILE_CONTENT + "\"",
+                pollJs("window.androidDocumentTestResult || 'waiting'", "\"" + FILE_CONTENT + "\"", 20_000)));
+    }
+
+    @Test
+    public void learnerImportsPlainAssignmentAndStartsCourse() throws Exception {
+        activityRule.getScenario().onActivity(activity -> webView(activity).loadUrl(LEARNER_URL));
+        assertEquals("The bundled learner page must offer its actual assignment label", "\"ready\"",
+            pollJs(PIN_CONTROL.formatted(LEARNER_URL, "#learner-drop"), "\"ready\"", 20_000));
+        withPickedDocument("json", "application/json", ASSIGNMENT, () -> {
+            assertEquals("The production learner parser must render the preview", "\"preview verified\"",
+                pollJs(CHECK_PREVIEW, "\"preview verified\"", 20_000));
+            String enterCode = """
+                (() => {
+                  const input = document.querySelector('#learner-code');
+                  input.value = 'ANDROID-SMOKE';
+                  input.dispatchEvent(new Event('input', {bubbles:true}));
+                  return 'code entered';
+                })()
+                """;
+            assertEquals("\"code entered\"", pollJs(enterCode, "\"code entered\"", 3_000));
+            assertEquals("A valid assignment and test code must unlock the real start button", "\"ready\"",
+                pollJs(PIN_CONTROL.formatted(LEARNER_URL, "#learner-start"), "\"ready\"", 20_000));
+            tapFileInput(InstrumentationRegistry.getInstrumentation());
+            String verifyStart = """
+                (() => {
+                  if (!location.href.endsWith('/scenarios.html?learnerAssignment=1')) return location.href;
+                  const saved = JSON.parse(sessionStorage.getItem('pp-learner-assignment-v1') || 'null');
+                  return saved?.assignmentId === 'android-smoke-dummy'
+                    && sessionStorage.getItem('pp-learner-code-v1') === 'ANDROID-SMOKE'
+                    ? 'course opened' : 'assignment missing in destination';
+                })()
+                """;
+            assertEquals("Start must open scenarios and transfer the learner assignment", "\"course opened\"",
+                pollJs(verifyStart, "\"course opened\"", 20_000));
+        });
+    }
+
+    @FunctionalInterface
+    private interface PickerAssertion { void run() throws Exception; }
+
+    private void withPickedDocument(String extension, String mime, String contents, PickerAssertion check)
+            throws Exception {
         Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
         Context context = instrumentation.getTargetContext();
         ContentResolver resolver = context.getContentResolver();
-        String name = "firstaid-dummy-" + UUID.randomUUID() + ".txt";
+        String name = "firstaid-dummy-" + UUID.randomUUID() + "." + extension;
         ContentValues info = new ContentValues();
         info.put(MediaStore.Downloads.DISPLAY_NAME, name);
-        info.put(MediaStore.Downloads.MIME_TYPE, "text/plain");
+        info.put(MediaStore.Downloads.MIME_TYPE, mime);
         info.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
         info.put(MediaStore.Downloads.IS_PENDING, 1);
         Uri fixture = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, info);
@@ -84,14 +157,12 @@ public final class MainActivityDocumentReadTest {
         try {
             try (OutputStream out = resolver.openOutputStream(fixture)) {
                 assertNotNull(out);
-                out.write(FILE_CONTENT.getBytes(StandardCharsets.UTF_8));
+                out.write(contents.getBytes(StandardCharsets.UTF_8));
             }
             ContentValues complete = new ContentValues();
             complete.put(MediaStore.Downloads.IS_PENDING, 0);
             assertEquals(1, resolver.update(fixture, complete, null, null));
 
-            assertEquals("Bundled page must prepare the HTML file input", "\"ready\"",
-                pollJs(INSTALL_TEST_INPUT, "\"ready\"", 20_000));
             // A real content URI and an explicit temporary read grant isolate the return path
             // from DocumentsUI's locale, directory state, and presentation.
             context.grantUriPermission(context.getPackageName(), fixture, Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -111,9 +182,7 @@ public final class MainActivityDocumentReadTest {
             instrumentation.addMonitor(monitor);
             try {
                 tapFileInput(instrumentation);
-                assertEquals("The selected document bytes must reach the WebView input (picker opened: "
-                    + opened.get() + ")", "\"" + FILE_CONTENT + "\"",
-                    pollJs("window.androidDocumentTestResult || 'waiting'", "\"" + FILE_CONTENT + "\"", 20_000));
+                check.run();
                 assertTrue("A real HTML input must request the native document picker", opened.get());
             } finally {
                 instrumentation.removeMonitor(monitor);
