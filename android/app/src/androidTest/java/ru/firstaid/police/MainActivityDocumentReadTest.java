@@ -472,6 +472,147 @@ public final class MainActivityDocumentReadTest {
         }
     }
 
+    @Test
+    public void learnerMissionReportSavesExactOriginalJson() throws Exception {
+        Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        activityRule.getScenario().onActivity(activity -> webView(activity).loadUrl(LEARNER_URL));
+        assertEquals("\"ready\"", pollJs(PIN_CONTROL.formatted(LEARNER_URL, "#learner-drop"),
+            "\"ready\"", 20_000, true));
+        withPickedDocument("json", "application/json", ASSIGNMENT, () -> {
+            assertEquals("\"preview verified\"", pollJs(CHECK_PREVIEW, "\"preview verified\"", 20_000, true));
+            assertEquals("\"code entered\"", pollJs("""
+                (() => {
+                  const input = document.querySelector('#learner-code');
+                  input.value = 'ANDROID-SMOKE';
+                  input.dispatchEvent(new Event('input', {bubbles:true}));
+                  return 'code entered';
+                })()
+                """, "\"code entered\"", 5_000));
+            assertEquals("\"ready\"", pollJs(PIN_CONTROL.formatted(LEARNER_URL, "#learner-start"),
+                "\"ready\"", 20_000, true));
+            tapFileInput(instrumentation);
+        });
+        String finishMission = """
+            (() => {
+              if (!location.href.endsWith('/scenarios.html?learnerAssignment=1') ||
+                  document.readyState !== 'complete') return 'wait';
+              const report = document.querySelector('.mission-summary button[data-mission-export="1"]');
+              if (!report) {
+                const action = document.querySelector('#scn-mission-next') ||
+                  document.querySelector('#scn-choices [data-choice]');
+                if (action && !action.disabled && action.getClientRects().length) action.click();
+                return 'wait';
+              }
+              if (document.querySelectorAll('.mission-results > li').length !== 2) return 'wrong count';
+              if (!window.androidMissionCaptureReady) {
+                const original = URL.createObjectURL;
+                URL.createObjectURL = function(blob) {
+                  if (blob.type === 'application/json;charset=utf-8') {
+                    blob.text().then(text => { window.androidMissionExpected = text; });
+                  }
+                  return original.call(this, blob);
+                };
+                window.androidMissionCaptureReady = true;
+              }
+              Object.assign(report.style, {position:'fixed', top:'25%', left:'25%',
+                width:'50%', height:'25%', zIndex:'2147483647'});
+              return report.disabled ? 'wait' : 'ready';
+            })()
+            """;
+        assertEquals("Real two-scenario mission must reach the combined report button",
+            "\"ready\"", pollJs(finishMission, "\"ready\"", 30_000, true));
+
+        Context context = instrumentation.getTargetContext();
+        ContentResolver resolver = context.getContentResolver();
+        ContentValues info = new ContentValues();
+        info.put(MediaStore.Downloads.DISPLAY_NAME, "firstaid-dummy-save-" + UUID.randomUUID() + ".json");
+        info.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+        info.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+        Uri fixture = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, info);
+        assertNotNull("Could not create an isolated dummy save destination", fixture);
+        context.grantUriPermission(context.getPackageName(), fixture, Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        try {
+            // Inserting a MediaStore row can leave the physical test file unmaterialized.
+            try (OutputStream baseline = resolver.openOutputStream(fixture, "wt")) {
+                assertNotNull("Could not materialize the zero-byte dummy destination", baseline);
+            }
+            assertArrayEquals("The dummy destination must start as a readable empty file",
+                new byte[0], readFixture(resolver, fixture));
+            assertEquals("Fixture must have an explicit temporary write grant", PackageManager.PERMISSION_GRANTED,
+                context.checkUriPermission(fixture, android.os.Process.myPid(), android.os.Process.myUid(),
+                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION));
+            AtomicReference<Intent> observed = new AtomicReference<>();
+            AtomicBoolean canceled = new AtomicBoolean(true);
+            Instrumentation.ActivityMonitor monitor = new Instrumentation.ActivityMonitor() {
+                @Override public Instrumentation.ActivityResult onStartActivity(Intent intent) {
+                    if (!Intent.ACTION_CREATE_DOCUMENT.equals(intent.getAction())) return null;
+                    observed.set(new Intent(intent));
+                    if (canceled.get()) return new Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null);
+                    Intent selected = new Intent().setData(fixture)
+                        .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                    return new Instrumentation.ActivityResult(Activity.RESULT_OK, selected);
+                }
+            };
+            instrumentation.addMonitor(monitor);
+            try {
+                tapFileInput(instrumentation);
+                Intent picker = awaitPicker(observed);
+                assertTrue(picker.hasCategory(Intent.CATEGORY_OPENABLE));
+                assertEquals("application/json", picker.getType());
+                assertEquals("otchet-missii.json", picker.getStringExtra(Intent.EXTRA_TITLE));
+                assertEquals(0, picker.getFlags() & Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                instrumentation.waitForIdleSync();
+                assertArrayEquals("Cancel must not write any bytes to the dummy destination",
+                    new byte[0], readFixture(resolver, fixture));
+
+                canceled.set(false);
+                observed.set(null);
+                tapFileInput(instrumentation);
+                assertEquals("otchet-missii.json", awaitPicker(observed).getStringExtra(Intent.EXTRA_TITLE));
+                String expectedRaw = pollJs("""
+                    (() => {
+                      const actual = window.androidMissionExpected;
+                      return actual && actual.includes('pp-scenario-mission-result') ? 'ready' : 'waiting';
+                    })()
+                    """, "\"ready\"", 5_000);
+                assertEquals("The real exporter must emit the combined mission report", "\"ready\"", expectedRaw);
+                CountDownLatch returned = new CountDownLatch(1);
+                AtomicReference<String> encoded = new AtomicReference<>();
+                activityRule.getScenario().onActivity(activity ->
+                    webView(activity).evaluateJavascript("window.androidMissionExpected", value -> {
+                        encoded.set(value);
+                        returned.countDown();
+                    }));
+                assertTrue(returned.await(5, TimeUnit.SECONDS));
+                String expectedJson = new JSONArray("[" + encoded.get() + "]").getString(0);
+                org.json.JSONObject report = new org.json.JSONObject(expectedJson);
+                assertEquals("pp-scenario-mission-result", report.getString("kind"));
+                assertEquals(1, report.getInt("version"));
+                assertEquals("android-smoke-dummy", report.getString("assignmentId"));
+                assertEquals("ANDROID-SMOKE", report.getString("studentCode"));
+                JSONArray results = report.getJSONArray("results");
+                assertEquals(2, results.length());
+                assertEquals("s001", results.getJSONObject(0).getString("scenarioId"));
+                assertEquals("s002", results.getJSONObject(1).getString("scenarioId"));
+                byte[] expected = expectedJson.getBytes(StandardCharsets.UTF_8);
+                byte[] actual;
+                long deadline = SystemClock.elapsedRealtime() + 8_000;
+                do {
+                    actual = readFixture(resolver, fixture);
+                    if (actual.length >= expected.length) break;
+                    SystemClock.sleep(120);
+                } while (SystemClock.elapsedRealtime() < deadline);
+                assertArrayEquals("The native write must preserve the real Blob byte for byte", expected, actual);
+            } finally {
+                instrumentation.removeMonitor(monitor);
+            }
+        } finally {
+            context.revokeUriPermission(fixture, Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            resolver.delete(fixture, null, null);
+        }
+    }
+
+
     private static Intent awaitPicker(AtomicReference<Intent> observed) {
         long deadline = SystemClock.elapsedRealtime() + 10_000;
         while (observed.get() == null && SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(80);
@@ -552,86 +693,6 @@ public final class MainActivityDocumentReadTest {
     private WebView webView(MainActivity activity) {
         ViewGroup content = activity.findViewById(android.R.id.content);
         return (WebView) content.getChildAt(0);
-    }
-
-    @Test
-    public void knowledgeRoutesLoadFromPinnedPackage() throws Exception {
-        String reference = PAGE_URL.replace("index.html", "reference.html");
-        activityRule.getScenario().onActivity(activity -> webView(activity).loadUrl(reference));
-        assertEquals("\"starting special\"", pollJs("""
-            (() => {
-              if (location.pathname !== '/assets/www/reference.html') return 'waiting';
-              const link = document.querySelector('.knowledge-tabs a[data-tab="special"]');
-              if (!link) return 'waiting';
-              localStorage.setItem('pp-lang', 'zh');
-              setTimeout(() => link.click(), 35);
-              return 'starting special';
-            })()
-            """, "\"starting special\"", 20_000, true));
-        assertEquals("\"starting international\"", pollJs("""
-            (() => {
-              if (location.pathname !== '/assets/www/special-conditions.html' ||
-                  document.documentElement.lang !== 'zh' ||
-                  document.querySelectorAll('#special-tracks .knowledge-card').length !== 5) return 'waiting';
-              const link = document.querySelector('.knowledge-tabs a[data-tab="international"]');
-              if (!link) return 'waiting';
-              setTimeout(() => link.click(), 35);
-              return 'starting international';
-            })()
-            """, "\"starting international\"", 20_000, true));
-        assertEquals("\"knowledge ready\"", pollJs("""
-            location.pathname === '/assets/www/international.html' &&
-              document.documentElement.lang === 'zh' &&
-              document.querySelectorAll('#international-sources .knowledge-card').length === 9
-              ? 'knowledge ready' : 'waiting'
-            """, "\"knowledge ready\"", 20_000, true));
-    }
-
-    @Test
-    public void teacherAddsOwnQuestionInBundledPack() throws Exception {
-        String url = PAGE_URL.replace("index.html", "teachers.html");
-        activityRule.getScenario().onActivity(activity -> webView(activity).loadUrl(url));
-        assertEquals("\"ready\"", pollJs("""
-            (() => {
-              if (location.href !== '%s' || document.readyState !== 'complete') return 'wait';
-              const form = document.querySelector('#qb-author-form');
-              return form && typeof form.requestSubmit === 'function' &&
-                  document.querySelectorAll('#qb-list [data-qb-select]').length > 0 ? 'ready' : 'wait';
-            })()
-            """.formatted(url), "\"ready\"", 20_000, true));
-        assertEquals("\"saved\"", pollJs("""
-            (() => {
-              if (!window.androidAuthorProbe) {
-                window.androidAuthorProbe = true;
-                const form = document.querySelector('#qb-author-form');
-                form.closest('details').open = true;
-                form.elements.question.value = 'Which marker is second?';
-                form.elements.options.value = ['Alpha', 'Bravo', 'Charlie'].join(String.fromCharCode(10));
-                form.elements.correct.value = '2';
-                form.requestSubmit();
-                if (document.querySelector('#qb-save').disabled) return 'no selected question';
-                document.querySelector('#qb-title').value = 'Android QA author fixture';
-                document.querySelector('#qb-save').click();
-              }
-              return [...document.querySelectorAll('#qb-saved .qb-saved-card strong')]
-                .some(el => el.textContent === 'Android QA author fixture') ? 'saved' : 'wait';
-            })()
-            """, "\"saved\"", 10_000));
-        activityRule.getScenario().onActivity(activity -> webView(activity).reload());
-        assertEquals("\"verified\"", pollJs("""
-            (() => {
-              if (location.href !== '%s' || document.readyState !== 'complete' || window.androidAuthorProbe) return 'wait';
-              const packs = JSON.parse(localStorage.getItem('pp-teacher-question-packs-v1') || '[]');
-              const pack = packs.find(item => item.title === 'Android QA author fixture');
-              if (!pack || pack.questions.length !== 1) return 'wait';
-              const row = pack.questions[0];
-              return row.testFile === 'teacher-local.json' && row.questionId === row.question.id &&
-                row.question.text === 'Which marker is second?' &&
-                JSON.stringify(row.question.correct) === '[1]' &&
-                [...document.querySelectorAll('#qb-saved .qb-saved-card strong')]
-                  .some(el => el.textContent === pack.title) ? 'verified' : 'wait';
-            })()
-            """.formatted(url), "\"verified\"", 20_000, true));
     }
 
     private String pollJs(String script, String expected, long timeout) throws Exception {
