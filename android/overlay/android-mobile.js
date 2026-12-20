@@ -6,6 +6,103 @@
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cleanPath = value => (value || '').split('#')[0].split('?')[0].split('/').pop().toLowerCase();
   const current = cleanPath(location.pathname) || 'index.html';
+  // The teacher's existing handler builds the worksheet before this bubbling listener.
+  // Android handles only this one main-frame navigation; browser assets stay unchanged.
+  if (current === 'teachers.html') {
+    document.addEventListener('click', event => {
+      if (!(event.target instanceof Element) || !event.target.closest('#pc-print')) return;
+      const worksheet = document.getElementById('pc-print-area');
+      if (!worksheet || !worksheet.querySelector('tr')) return;
+      location.assign(new URL('__print_classroom_worksheet', location.href));
+    });
+  }
+
+  // Keep exact bytes from the three explicitly selected downloads, not a local storage reconstruction.
+  // The accessor only reads that short-lived Blob and does not invoke native capabilities.
+  if (current === 'teachers.html' || current === 'scenarios.html') {
+    const journalName = 'zhurnal-praktiki-backup.json';
+    const max = 1000000;
+    let pending = null;
+    window.__firstAidJournalRead = (operation, offset) => {
+      const job = pending;
+      if (operation === 'clear') {
+        pending = null;
+        return null;
+      }
+      if (!job) return null;
+      if (operation === 'metadata') return job.error ? -1 : job.bytes ? job.bytes.length : 'waiting';
+      if (operation !== 'chunk' || !job.bytes || !Number.isInteger(offset) || offset < 0 ||
+          offset >= job.bytes.length || offset % 16384 !== 0) return null;
+      const slice = job.bytes.subarray(offset, Math.min(job.bytes.length, offset + 16384));
+      let binary = '';
+      for (const byte of slice) binary += String.fromCharCode(byte);
+      return btoa(binary);
+    };
+    document.addEventListener('click', event => {
+      const mission = current === 'scenarios.html';
+      const selector = mission ? '.learner-result-export button[data-mission-export="1"]'
+        : '#pc-export-json, #pc-live-run button[data-report="assignment"]';
+      const button = event.target instanceof Element && event.target.closest(selector);
+      if (!event.isTrusted || !button || button.disabled || pending) return;
+      const assignment = !mission && button.matches('#pc-live-run button[data-report="assignment"]');
+      const original = URL.createObjectURL;
+      let candidate = null;
+      let objectUrl = null;
+      let captured = null;
+      const wrapCreate = function (blob) {
+        const url = original.call(this, blob);
+        if (!candidate && blob instanceof Blob &&
+            blob.type === 'application/json;charset=utf-8') {
+          candidate = blob;
+          objectUrl = url;
+        }
+        return url;
+      };
+      URL.createObjectURL = wrapCreate;
+      const download = nested => {
+        const link = nested.target instanceof HTMLAnchorElement && nested.target;
+        const correctFile = link && (mission
+          ? /^otchet-missii-[^/\\]{1,36}\.json$/.test(link.download)
+          : assignment ? /^zadanie-kursantu-[^/\\]{1,120}\.json$/.test(link.download)
+            : link.download === journalName);
+        if (!captured && link && candidate && correctFile && link.href === objectUrl) {
+          nested.preventDefault();
+          captured = candidate;
+        }
+      };
+      const restore = () => {
+        if (URL.createObjectURL === wrapCreate) URL.createObjectURL = original;
+        document.removeEventListener('click', download, true);
+        document.removeEventListener('click', complete);
+      };
+      const complete = outer => {
+        if (outer !== event) return;
+        restore();
+        if (!captured) return;
+        const blob = captured;
+        const job = pending = { bytes: null, error: false };
+        setTimeout(() => { if (pending === job) pending = null; }, 15000);
+        if (blob.size < 1 || blob.size > max) {
+          job.error = true;
+        } else {
+          blob.arrayBuffer().then(buffer => {
+            if (pending !== job) return;
+            if (buffer.byteLength !== blob.size) job.error = true;
+            else job.bytes = new Uint8Array(buffer);
+          }, () => { if (pending === job) job.error = true; });
+        }
+        const action = mission ? '__save_learner_mission_report'
+          : assignment ? '__save_classroom_assignment' : '__save_classroom_journal';
+        location.assign(new URL(action, location.href));
+      };
+      document.addEventListener('click', download, true);
+      // The assignment handler delegates to the classroom container. Wait for
+      // the original trusted click to reach document after that handler ran.
+      document.addEventListener('click', complete);
+      setTimeout(restore, 0);
+    }, true);
+  }
+
   const primary = [
     { href:'index.html', label:'Главная', icon:'⌂' },
     { href:'alg.html', label:'Алгоритм', icon:'＋' },
