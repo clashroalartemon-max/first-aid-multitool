@@ -80,6 +80,8 @@ jobs:
         run: find js -type f -name "*.js" -print0 | xargs -0 -n1 node --check
       - name: Test offline cache cleanup across releases and scopes
         run: node --test tests/pwa-cache-cleanup.cjs
+      - name: Preserve temporary teaching records on automatic cache recovery
+        run: node --test tests/site-trust-auto-reload.cjs
       - name: Test offline recovery when the cache quota is exhausted
         run: node --test tests/pwa-cache-write-recovery.cjs
       - name: Test atomic locale switching and failed local persistence

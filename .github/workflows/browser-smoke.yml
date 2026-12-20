@@ -41,6 +41,7 @@ on:
       - "tests/scenario-localized-bank-browser.cjs"
       - "tests/scenario-retry-focus-browser.cjs"
       - "tests/scenario-search-focus-browser.cjs"
+      - "tests/teacher-journal-reload-guard-browser.cjs"
       - "tests/guide-learner-mode-localization-browser.cjs"
       - "tests/learner-practice-checkpoint-browser.cjs"
       - "tests/teacher-criteria-tab-browser.cjs"
@@ -90,6 +91,7 @@ on:
       - "tests/scenario-localized-bank-browser.cjs"
       - "tests/scenario-retry-focus-browser.cjs"
       - "tests/scenario-search-focus-browser.cjs"
+      - "tests/teacher-journal-reload-guard-browser.cjs"
       - "tests/guide-learner-mode-localization-browser.cjs"
       - "tests/learner-practice-checkpoint-browser.cjs"
       - "tests/teacher-criteria-tab-browser.cjs"
@@ -342,6 +344,12 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/teacher-journal-language-guard-browser.cjs
+
+      - name: Keep a temporary journal through the automatic cache recovery callback
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/teacher-journal-reload-guard-browser.cjs
 
       - name: Verify teacher journal durability warnings in Chromium
         env:
