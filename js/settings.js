@@ -1768,13 +1768,23 @@
   function applyLang() {
     var lang = getLang();
     document.documentElement.setAttribute("lang", lang);
-    translating = true;
-    try {
-      walk(document.body);
-      rewriteMedia();
-      applyTitle();
-    } finally {
-      translating = false;
+    var knowledge = window.PP_KNOWLEDGE_LOCALE;
+    if (knowledge && knowledge.request) {
+      knowledge.localize(lang);
+      var styleButton = document.querySelector("[data-style-btn]");
+      if (styleButton) {
+        styleButton.setAttribute("aria-label", T("Оформление", "Appearance", "外观"));
+        styleButton.title = T("Тема", "Theme", "主题");
+      }
+    } else {
+      translating = true;
+      try {
+        walk(document.body);
+        rewriteMedia();
+        applyTitle();
+      } finally {
+        translating = false;
+      }
     }
     var langBtns = document.querySelectorAll("[data-lang-select]");
     for (var j = 0; j < langBtns.length; j++) {
@@ -1910,6 +1920,10 @@
     langBtn.value = getLang();
     langBtn.addEventListener("change", function () {
       var next = langBtn.value;
+      if (window.PP_KNOWLEDGE_LOCALE && window.PP_KNOWLEDGE_LOCALE.request) {
+        window.PP_KNOWLEDGE_LOCALE.request(next);
+        return;
+      }
       try { localStorage.setItem(LANG_KEY, next); } catch (e) {}
       location.reload();
     });
@@ -2031,7 +2045,19 @@
     applyStyle();
     ensureControls();
     var lang = getLang();
-    if (lang === "en") {
+    if (window.PP_KNOWLEDGE_LOCALE && window.PP_KNOWLEDGE_LOCALE.request) {
+      applyLang();
+      applyTheme();
+      document.addEventListener("pp:knowledge-locale", function () {
+        closeStylePanel();
+        if (styleModal) styleModal.remove();
+        styleModal = null;
+        styleLastFocus = null;
+        buildStylePanel();
+        applyTheme();
+        applyStyle();
+      });
+    } else if (lang === "en") {
       ensureEn(function () {
         applyLang();
         applyTheme();
@@ -2045,7 +2071,8 @@
       applyLang();
       applyTheme();
     }
-    if (typeof MutationObserver !== "undefined") {
+    if (typeof MutationObserver !== "undefined" &&
+        !(window.PP_KNOWLEDGE_LOCALE && window.PP_KNOWLEDGE_LOCALE.request)) {
       var mo = new MutationObserver(function (mutations) {
         if (translating) return;
         for (var i = 0; i < mutations.length; i++) {

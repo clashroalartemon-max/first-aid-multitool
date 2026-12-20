@@ -8,7 +8,7 @@ on:
         required: true
         type: string
   pull_request:
-    branches: ["main", "android/release-4.9-signing", "integration/unified-acceptance-20261220", "feature/teacher-authored-assessments-20261220", "fix/android-authored-assessments-20261220", "fix/pwa-release-acceptance-20261220"]
+    branches: ["main", "android/release-4.9-signing", "integration/unified-acceptance-20261220", "feature/teacher-authored-assessments-20261220", "fix/android-authored-assessments-20261220", "fix/pwa-release-acceptance-20261220", "integration/release-candidate-20261220"]
     paths:
       - "android/**"
       - "release.json"

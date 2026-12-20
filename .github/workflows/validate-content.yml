@@ -82,6 +82,8 @@ jobs:
         run: node --test tests/pwa-cache-cleanup.cjs
       - name: Test offline recovery when the cache quota is exhausted
         run: node --test tests/pwa-cache-write-recovery.cjs
+      - name: Test atomic locale switching and failed local persistence
+        run: node --test tests/knowledge-live-locale.test.cjs
       - name: Check knowledge catalogue provenance and locale parity
         run: node tests/test-knowledge-localization.js
       - name: Test common browser utilities
