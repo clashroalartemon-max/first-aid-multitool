@@ -205,6 +205,14 @@
     });
   }
 
+  api.copyCurrentAssessmentQuestions = function () {
+    return selectedItems().map(function (item) {
+      var q = item.question;
+      if (q.type !== "single" || !validAnswers(q)) return null;
+      return {text: q.text.replace(/[\t\r\n]+/g, " "), options: q.options.slice(), correct: q.correct[0]};
+    });
+  };
+
   function updateCount() {
     var count = selectedItems().length;
     selectedCount.textContent = t("Выбрано вопросов: ", "Selected questions: ") + count;
