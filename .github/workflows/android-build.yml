@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 4d95f2658c8250cd841930de679de5f49d53d195
+          ref: d5e50c4ed72efae3923757b7302b0e459ab0d897
           path: website-source
           persist-credentials: false
       - name: Record diagnostic inputs
@@ -32,7 +32,7 @@ jobs:
           echo "Android merge input: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
           echo "Android diagnostic head: ${{ github.event.pull_request.head.sha }}" >> "$GITHUB_STEP_SUMMARY"
           echo "Website: $(git -C website-source rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-          echo "Two exact methods: new localized knowledge routes and journal save/cancel" >> "$GITHUB_STEP_SUMMARY"
+          echo "Three exact methods: localized knowledge, authored question pack, journal save/cancel" >> "$GITHUB_STEP_SUMMARY"
       - name: Sync the pinned website into debug assets
         run: python3 android/scripts/sync_web_assets.py "$GITHUB_WORKSPACE/website-source" "$GITHUB_WORKSPACE/android"
       - uses: actions/setup-java@v4
@@ -89,7 +89,7 @@ jobs:
           grep -F "$runner" "$out/runner.txt"
           failed=0
           : > "$out/status.txt"
-          for method in knowledgeRoutesLoadFromPinnedPackage journalBackupPreservesActualBlobBytesAndCancelDoesNotWrite; do
+          for method in knowledgeRoutesLoadFromPinnedPackage journalBackupPreservesActualBlobBytesAndCancelDoesNotWrite teacherAddsOwnQuestionInBundledPack; do
             file="$out/$method.txt"
             if timeout --kill-after=5s 90s adb shell am instrument -w \
                 -e class "ru.firstaid.police.MainActivityDocumentReadTest#$method" \
@@ -105,7 +105,7 @@ jobs:
           test "$failed" -eq 0
           cat "$out/status.txt" >> "$GITHUB_STEP_SUMMARY"
           SCRIPT
-      - name: Run pinned knowledge routes and journal save via ADB
+      - name: Run pinned knowledge, question bank and journal tests via ADB
         timeout-minutes: 8
         uses: reactivecircus/android-emulator-runner@v2
         env:
