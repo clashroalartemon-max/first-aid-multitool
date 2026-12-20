@@ -81,6 +81,9 @@ public final class MainActivityWebViewTest {
             assertTrue(settings.getDomStorageEnabled());
             assertFalse(settings.getAllowFileAccess());
             assertFalse(settings.getAllowContentAccess());
+            assertTrue("Pinch zoom must stay enabled", settings.supportZoom());
+            assertTrue("WebView zoom gestures need built-in zoom", settings.getBuiltInZoomControls());
+            assertFalse("Deprecated on-screen zoom controls must stay hidden", settings.getDisplayZoomControls());
             assertEquals(WebSettings.MIXED_CONTENT_NEVER_ALLOW, settings.getMixedContentMode());
 
             Runnable poll = new Runnable() {
