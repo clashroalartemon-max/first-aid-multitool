@@ -72,53 +72,95 @@ const routes = [
           name + ": skip link must advance keyboard navigation into main");
         if (lang !== "ru") {
           await page.waitForFunction(title => document.title.includes(title), route.titles[lang]);
-          const russian = "/data/" + route.file + ".json";
+          const label = name + " " + lang + " " + route.page;
+          const russian = new Set(["/data/international-sources.json", "/data/special-conditions.json"]);
           const leaks = [];
-          const watch = request => { if (new URL(request.url()).pathname === russian) leaks.push(request.url()); };
-          page.on("request", watch);
-          const fixture = { errors: [], url: null };
-          const handle = resource => {
-            fixture.url = new URL(resource.request().url());
-            return resource.fulfill({status:503, body:"fixture unavailable"});
+          const watch = request => { if (russian.has(new URL(request.url()).pathname)) leaks.push(request.url()); };
+          const fixture = { errors: [], url: null, recover: false, hits: [], responses: [], failed: [] };
+          const wanted = url => new URL(url).pathname === data;
+          const onResponse = response => {
+            if (wanted(response.url())) fixture.responses.push([response.request().method(), response.status()]);
           };
+          const onFailed = request => {
+            if (wanted(request.url())) fixture.failed.push([request.method(), request.failure()?.errorText]);
+          };
+          const handle = resource => {
+            const request = resource.request();
+            fixture.url = new URL(request.url());
+            fixture.hits.push([fixture.recover ? "retry" : "initial", request.method(), fixture.url.pathname]);
+            return fixture.recover ? resource.continue() :
+              resource.fulfill({status:503, headers:{"cache-control":"no-store"}, body:"fixture unavailable"});
+          };
+          let retryState = null;
+          page.on("request", watch);
+          page.on("response", onResponse);
+          page.on("requestfailed", onFailed);
           controlledFailure = fixture;
           await page.route("**" + data, handle);
-          await page.reload();
-          const notice = page.locator(route.output + " .notice.danger > strong");
-          await notice.waitFor();
-          assert.equal(await notice.innerText(), lang === "en" ? "Failed to load data." : "无法加载数据。");
-          assert.equal(await page.locator(route.cards).count(), 0);
-          assert.deepEqual(leaks, [], "Localized failures must not fall back to Russian");
-          await page.unroute("**" + data, handle);
-          page.off("request", watch);
-          controlledFailure = null;
-          assert.equal(fixture.url?.pathname, data, "The fixture must exercise the intended local 503");
-          // Some WebKit builds report exactly the intentionally failed request
-          // as a resource diagnostic. Do not ignore other page exceptions.
-          const diagnostic = "/" + fixture.url.host + fixture.url.pathname + " due to access control checks.";
-          const diagnosticWithScheme = fixture.url.href + " due to access control checks.";
-          for (const error of fixture.errors) {
-            if (error !== diagnostic && error !== diagnosticWithScheme) unexpected.push(error);
+          try {
+            await Promise.all([
+              page.waitForResponse(response => wanted(response.url()) && response.status() === 503),
+              page.reload()
+            ]);
+            const notice = page.locator(route.output + " .notice.danger > strong");
+            await notice.waitFor();
+            assert.equal(await notice.innerText(), lang === "en" ? "Failed to load data." : "无法加载数据。");
+            assert.equal(await page.locator(route.cards).count(), 0);
+            assert.deepEqual(leaks, [], "Localized failures must not fall back to Russian");
+            assert.equal(fixture.url?.pathname, data, "The fixture must exercise the intended local 503");
+            controlledFailure = null;
+            // Some WebKit builds report exactly the intentionally failed request
+            // as a resource diagnostic. Do not ignore other page exceptions.
+            const diagnostic = "/" + fixture.url.host + fixture.url.pathname + " due to access control checks.";
+            const diagnosticWithScheme = fixture.url.href + " due to access control checks.";
+            for (const error of fixture.errors) {
+              if (error !== diagnostic && error !== diagnosticWithScheme) unexpected.push(error);
+            }
+            const beforeRetry = await page.evaluate(() => {
+              window.__knowledgeRetrySameDocument = true;
+              window.__knowledgeRetryClicks = 0;
+              return {url: location.href, lang: document.documentElement.lang, stored: localStorage.getItem("pp-lang")};
+            });
+            const retry = page.getByRole("button", {name: lang === "en" ? "Retry loading" : "重试加载", exact:true});
+            await retry.waitFor({state:"visible", timeout:5000});
+            await retry.evaluate(button => button.addEventListener("click", () => { window.__knowledgeRetryClicks++; }));
+            fixture.recover = true;
+            await Promise.all([
+              page.waitForResponse(response => wanted(response.url()) && response.ok()),
+              retry.press("Enter")
+            ]);
+            await page.locator(route.cards).last().waitFor();
+            assert.ok(fixture.hits.some(([phase, method, path]) => phase === "retry" && method === "GET" && path === data),
+              "Keyboard Retry must issue a new request for the selected catalogue");
+            assert.deepEqual(leaks, [], "Localized retry must not fall back to Russian");
+            assert.equal(await page.locator(route.cards).count(), route.count);
+            assert.equal(await retry.count(), 0, "Retry must disappear after recovery");
+            assert.ok(await page.locator(route.cards).first().locator("h2").evaluate(el => el === document.activeElement),
+              "Keyboard retry should move focus to recovered content");
+            assert.deepEqual(await page.evaluate(() => ({
+              url: location.href, lang: document.documentElement.lang, stored: localStorage.getItem("pp-lang"),
+              sameDocument: window.__knowledgeRetrySameDocument === true
+            })), {...beforeRetry, sameDocument:true}, "Retry must not reload or change the locale");
+            if (process.env.KNOWLEDGE_RETRY_DIAGNOSTICS === "1") {
+              console.log(label + " Retry: " + JSON.stringify({hits:fixture.hits, responses:fixture.responses, failed:fixture.failed}));
+            }
+          } catch (error) {
+            retryState = await page.evaluate(() => ({
+              clicks: window.__knowledgeRetryClicks ?? null,
+              ready: document.readyState,
+              active: document.activeElement?.tagName ?? null,
+              sameDocument: window.__knowledgeRetrySameDocument === true
+            })).catch(() => null);
+            throw new Error(label + " Retry: " + JSON.stringify({
+              hits:fixture.hits, responses:fixture.responses, failed:fixture.failed, leaks, state:retryState
+            }), {cause:error});
+          } finally {
+            controlledFailure = null;
+            await page.unroute("**" + data, handle);
+            page.off("request", watch);
+            page.off("response", onResponse);
+            page.off("requestfailed", onFailed);
           }
-          const beforeRetry = await page.evaluate(() => {
-            window.__knowledgeRetrySameDocument = true;
-            return {url: location.href, lang: document.documentElement.lang, stored: localStorage.getItem("pp-lang")};
-          });
-          const retry = page.getByRole("button", {name: lang === "en" ? "Retry loading" : "重试加载", exact:true});
-          await retry.waitFor({state:"visible", timeout:5000});
-          const recovered = page.waitForResponse(response => new URL(response.url()).pathname === data && response.ok());
-          await retry.focus();
-          await retry.press("Enter");
-          await recovered;
-          await page.locator(route.cards).last().waitFor();
-          assert.equal(await page.locator(route.cards).count(), route.count);
-          assert.equal(await retry.count(), 0, "Retry must disappear after recovery");
-          assert.ok(await page.locator(route.cards).first().locator("h2").evaluate(el => el === document.activeElement),
-            "Keyboard retry should move focus to recovered content");
-          assert.deepEqual(await page.evaluate(() => ({
-            url: location.href, lang: document.documentElement.lang, stored: localStorage.getItem("pp-lang"),
-            sameDocument: window.__knowledgeRetrySameDocument === true
-          })), {...beforeRetry, sameDocument:true}, "Retry must not reload or change the locale");
         }
       }
       assert.deepEqual(unexpected, []);

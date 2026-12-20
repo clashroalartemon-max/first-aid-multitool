@@ -1,5 +1,9 @@
 # Итоговая приёмка First Aid Multitool
 
+На веб-кандидате .35, коммит `8b96caaf6968a7dee7509804bd4e2bc8b2564f17`, локально проверены целостность 501 основного файла и 1 872 изображений, восстановление и экспорт плана на 90 минут с тестом и без него, порядок Tab в критериях преподавателя и офлайн-поиск по глоссарию без необработанной ошибки фонового обновления. Оба каталога выдержали четыре контролируемых повтора 503 → 200 на EN/ZH в Chromium с сохранением языка, документа и фокуса. Это проверки точных файлов .35 в лабораторном браузере, не полный CI и не публикация.
+
+На [точном черновике #174 .34](https://github.com/clashroalartemon-max/first-aid-multitool/pull/174/commits/a0ccde7db4a91134ad65f025ed27973b82a991c8) прошли [контент](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50676990676), [лабораторная проверка качества](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50676990633) и [действующая сборка Android debug без подписи](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50676990642). [Chromium](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50676990637) на отдельном тесте не дождался пригодного URL иллюстрации; [Firefox](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50676990638/job/156373743291) не дождался успешного ответа после Retry, тогда как Edge и WebKit прошли. Причина Firefox ещё не установлена. Для .35 усилены ожидание загрузки точной иллюстрации и диагностика Retry без снятия проверок.
+
 <a name="rc-status"></a>
 
 ## Контрольная точка кандидата, 20.12.2026 UTC

@@ -32,6 +32,8 @@ on:
       - "tests/scenario-keyboard-browser.cjs"
       - "tests/zh-first-aid-card-copy-browser.cjs"
       - "tests/scenario-choice-keyboard.cjs"
+      - "tests/scenario-catalog-recovery.cjs"
+      - "tests/teacher-criteria-tab-browser.cjs"
       - ".github/workflows/browser-smoke.yml"
   pull_request:
     branches: [main, "contest/**", "feature/**", "design/**", "fix/android-authored-assessments-20261220", "fix/pwa-release-acceptance-20261220", "integration/release-candidate-20261220", "docs/exact-acceptance-checkpoint-20261220", "integration/technical-acceptance-20261220"]
@@ -64,6 +66,8 @@ on:
       - "tests/scenario-keyboard-browser.cjs"
       - "tests/zh-first-aid-card-copy-browser.cjs"
       - "tests/scenario-choice-keyboard.cjs"
+      - "tests/scenario-catalog-recovery.cjs"
+      - "tests/teacher-criteria-tab-browser.cjs"
       - ".github/workflows/browser-smoke.yml"
   workflow_dispatch:
 
@@ -185,6 +189,20 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/scenario-choice-keyboard.cjs
+
+      - name: Recover the scenario catalogue after a transient load failure
+        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/scenario-catalog-recovery.cjs
+
+      - name: Verify keyboard tab order for teacher protocol criteria
+        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/teacher-criteria-tab-browser.cjs
 
       - name: Run desktop/mobile browser smoke tests
         if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}

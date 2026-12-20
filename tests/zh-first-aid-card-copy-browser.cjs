@@ -25,8 +25,16 @@ const base=(process.env.SMOKE_BASE_URL || 'http://127.0.0.1:4173').replace(/\/$/
    a.equal(await d.getAttribute('aria-describedby'),'scn-art-dialog-caption');
    a.match(await d.locator('#scn-art-dialog-caption').innerText(),expected);
    if(svg){
-    await d.locator('img').evaluate(i=>i.decode());
-    const src=await d.locator('img').evaluate(i=>i.currentSrc);
+    // The locale observer can swap the request after the dialog is inserted.
+    const expectedUrl=new URL('zh/scenarios/media/s086-intro.svg',base+'/');
+    const src=await (await p.waitForFunction(({origin,pathname})=>{
+     const image=document.querySelector('dialog.art-lightbox[open] img');
+     if(!image?.currentSrc||!image.complete||image.naturalWidth<=0) return false;
+     const url=new URL(image.currentSrc);
+     return url.origin===location.origin&&url.origin===origin&&url.pathname===pathname&&
+       !url.search&&!url.hash ? url.href : false;
+    },{origin:expectedUrl.origin,pathname:expectedUrl.pathname})).jsonValue();
+    a.equal(src,expectedUrl.href);
     const response=await p.request.get(src);
     a.equal(response.ok(),true); a.match(new URL(src).pathname,/\/zh\/scenarios\/media\//);
     const image=await response.text(); a.match(image,svg); a.doesNotMatch(image,/吸力/);
