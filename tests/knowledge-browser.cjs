@@ -100,9 +100,25 @@ const routes = [
           for (const error of fixture.errors) {
             if (error !== diagnostic && error !== diagnosticWithScheme) unexpected.push(error);
           }
-          await page.reload();
+          const beforeRetry = await page.evaluate(() => {
+            window.__knowledgeRetrySameDocument = true;
+            return {url: location.href, lang: document.documentElement.lang, stored: localStorage.getItem("pp-lang")};
+          });
+          const retry = page.getByRole("button", {name: lang === "en" ? "Retry loading" : "重试加载", exact:true});
+          await retry.waitFor({state:"visible", timeout:5000});
+          const recovered = page.waitForResponse(response => new URL(response.url()).pathname === data && response.ok());
+          await retry.focus();
+          await retry.press("Enter");
+          await recovered;
           await page.locator(route.cards).last().waitFor();
           assert.equal(await page.locator(route.cards).count(), route.count);
+          assert.equal(await retry.count(), 0, "Retry must disappear after recovery");
+          assert.ok(await page.locator(route.cards).first().locator("h2").evaluate(el => el === document.activeElement),
+            "Keyboard retry should move focus to recovered content");
+          assert.deepEqual(await page.evaluate(() => ({
+            url: location.href, lang: document.documentElement.lang, stored: localStorage.getItem("pp-lang"),
+            sameDocument: window.__knowledgeRetrySameDocument === true
+          })), {...beforeRetry, sameDocument:true}, "Retry must not reload or change the locale");
         }
       }
       assert.deepEqual(unexpected, []);
