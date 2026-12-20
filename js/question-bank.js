@@ -101,7 +101,21 @@
     return checked;
   }
 
-  var api = { filterQuestions: filterQuestions, makePack: makePack, parsePack: parsePack, escapeHtml: escapeHtml };
+  function questionsForSelection(catalogue, loadedPack) {
+    var byKey = new Map();
+    (Array.isArray(catalogue) ? catalogue : []).forEach(function (item) {
+      byKey.set(item.testFile + "::" + item.question.id, item);
+    });
+    // The local pack is a snapshot. Keep its questions if the public bank has
+    // removed them or has since changed the contents under the same ID.
+    (loadedPack || []).forEach(function (item) {
+      byKey.set(item.testFile + "::" + item.question.id, item);
+    });
+    return Array.from(byKey.values());
+  }
+
+  var api = { filterQuestions: filterQuestions, makePack: makePack, parsePack: parsePack,
+    escapeHtml: escapeHtml, questionsForSelection: questionsForSelection };
   root.PP_QUESTION_BANK = api;
 
   if (!root.document) return;
@@ -123,6 +137,7 @@
   var importFile = doc.getElementById("qb-import-file");
   var selected = Object.create(null);
   var questions = [];
+  var loadedPackQuestions = [];
   var saved = [];
   var PP = root.PP || {};
 
@@ -155,7 +170,9 @@
   }
 
   function selectedItems() {
-    return questions.filter(function (item) { return !!selected[item.testFile + "::" + item.question.id]; });
+    return api.questionsForSelection(questions, loadedPackQuestions).filter(function (item) {
+      return !!selected[item.testFile + "::" + item.question.id];
+    });
   }
 
   function updateCount() {
@@ -166,7 +183,8 @@
   }
 
   function renderQuestions() {
-    var visible = api.filterQuestions(questions, search.value, testSelect.value, levelSelect.value);
+    var visible = api.filterQuestions(api.questionsForSelection(questions, loadedPackQuestions),
+      search.value, testSelect.value, levelSelect.value);
     if (!visible.length) {
       list.innerHTML = '<p class="qb-empty">' + escapeHtml(t("По заданным условиям вопросы не найдены.", "No questions match these filters.")) + "</p>";
       updateCount();
@@ -221,11 +239,6 @@
     root.URL.revokeObjectURL(url);
   }
 
-  function clearSelection() {
-    selected = Object.create(null);
-    renderQuestions();
-  }
-
   search.addEventListener("input", renderQuestions);
   testSelect.addEventListener("change", renderQuestions);
   levelSelect.addEventListener("change", renderQuestions);
@@ -261,8 +274,10 @@
     if (target.dataset.qbLoad != null) {
       index = Number(target.dataset.qbLoad);
       if (!Number.isInteger(index) || !saved[index]) return;
-      clearSelection();
-      saved[index].questions.forEach(function (item) {
+      selected = Object.create(null);
+      loadedPackQuestions = saved[index].questions;
+      search.value = testSelect.value = levelSelect.value = "";
+      loadedPackQuestions.forEach(function (item) {
         selected[item.testFile + "::" + item.question.id] = true;
       });
       titleInput.value = saved[index].title;
