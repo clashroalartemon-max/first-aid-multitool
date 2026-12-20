@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: ccc5089c638b40dc0a7cf3dee25a57aaeee86ed9
+          ref: 4d95f2658c8250cd841930de679de5f49d53d195
           path: website-source
           persist-credentials: false
       - name: Record diagnostic inputs
@@ -32,7 +32,7 @@ jobs:
           echo "Android merge input: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
           echo "Android diagnostic head: ${{ github.event.pull_request.head.sha }}" >> "$GITHUB_STEP_SUMMARY"
           echo "Website: $(git -C website-source rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-          echo "Exactly one method: actual consent-gated journal save, exact bytes and cancel" >> "$GITHUB_STEP_SUMMARY"
+          echo "Two exact methods: new localized knowledge routes and journal save/cancel" >> "$GITHUB_STEP_SUMMARY"
       - name: Sync the pinned website into debug assets
         run: python3 android/scripts/sync_web_assets.py "$GITHUB_WORKSPACE/website-source" "$GITHUB_WORKSPACE/android"
       - uses: actions/setup-java@v4
@@ -87,17 +87,25 @@ jobs:
           timeout 10s adb shell pm list instrumentation | tee "$out/runner.txt"
           runner='ru.firstaid.police.test/androidx.test.runner.AndroidJUnitRunner'
           grep -F "$runner" "$out/runner.txt"
-          method=journalBackupPreservesActualBlobBytesAndCancelDoesNotWrite
-          file="$out/$method.txt"
-          timeout --kill-after=5s 90s adb shell am instrument -w \
-              -e class "ru.firstaid.police.MainActivityDocumentReadTest#$method" \
-              "$runner" 2>&1 | tee "$file"
-          grep -Fq 'OK (1 test)' "$file"
-          ! grep -Eqi 'FAILURES!!!|INSTRUMENTATION_FAILED|INSTRUMENTATION_ABORTED|Process crashed|shortMsg=' "$file"
-          echo "$method: PASS (one test; exact write/readback and cancel)" | tee "$out/status.txt"
+          failed=0
+          : > "$out/status.txt"
+          for method in knowledgeRoutesLoadFromPinnedPackage journalBackupPreservesActualBlobBytesAndCancelDoesNotWrite; do
+            file="$out/$method.txt"
+            if timeout --kill-after=5s 90s adb shell am instrument -w \
+                -e class "ru.firstaid.police.MainActivityDocumentReadTest#$method" \
+                "$runner" 2>&1 | tee "$file" \
+                && grep -Fq 'OK (1 test)' "$file" \
+                && ! grep -Eqi 'FAILURES!!!|INSTRUMENTATION_FAILED|INSTRUMENTATION_ABORTED|Process crashed|shortMsg=' "$file"; then
+              echo "$method: PASS (one test)" | tee -a "$out/status.txt"
+            else
+              echo "$method: FAIL or infrastructure timeout" | tee -a "$out/status.txt"
+              failed=1
+            fi
+          done
+          test "$failed" -eq 0
           cat "$out/status.txt" >> "$GITHUB_STEP_SUMMARY"
           SCRIPT
-      - name: Run only the native journal save and cancel regression via ADB
+      - name: Run pinned knowledge routes and journal save via ADB
         timeout-minutes: 8
         uses: reactivecircus/android-emulator-runner@v2
         env:
