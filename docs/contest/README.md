@@ -14,7 +14,7 @@
 - [Индекс самостоятельных комплектов и чек-лист](stage-8-submission-index.md).
 - [Защита № 2 — «Практикум решений»](defense-2-practicum.md) и [защита № 5 — «Справочник курсанта»](defense-5-reference.md).
 - [Исходный аудит от 18.12.2026](baseline-audit-2026-12-18.md) и [аудит справочника от 18.12.2026](reference-stage-audit-2026-12-18.md).
-- [Экспертный пакет](medical-legal-review-pack-2026-12-18.md) и [проект сопровождения](stage-5-support-feedback.md) и [протокол репетиции обратной связи](feedback-rehearsal.md).
+- [Текущая карта экспертной проверки](rc-reviewer-crosswalk.md). [Пакет от 18.12.2026](medical-legal-review-pack-2026-12-18.md) — архив, не текущая очередь. См. также [проект сопровождения](stage-5-support-feedback.md) и [протокол репетиции обратной связи](feedback-rehearsal.md).
 
 - [Состав RC1, порядок слияния и границы приёмки](integration-rc1.md).
 - [Сценарий демонстрации на 7 минут и вопросы на 5 минут](demo-runbook.md).
