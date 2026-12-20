@@ -17,6 +17,79 @@
     });
   }
 
+  // Keep the backup bytes from the genuine signed webpage handler (including volatile state).
+  // This accessor only reads that short-lived local Blob; it cannot invoke native capabilities.
+  if (current === 'teachers.html') {
+    const name = 'zhurnal-praktiki-backup.json';
+    const max = 1000000;
+    let pending = null;
+    window.__firstAidJournalRead = (operation, offset) => {
+      const job = pending;
+      if (operation === 'clear') {
+        pending = null;
+        return null;
+      }
+      if (!job) return null;
+      if (operation === 'metadata') return job.error ? -1 : job.bytes ? job.bytes.length : 'waiting';
+      if (operation !== 'chunk' || !job.bytes || !Number.isInteger(offset) || offset < 0 ||
+          offset >= job.bytes.length || offset % 16384 !== 0) return null;
+      const slice = job.bytes.subarray(offset, Math.min(job.bytes.length, offset + 16384));
+      let binary = '';
+      for (const byte of slice) binary += String.fromCharCode(byte);
+      return btoa(binary);
+    };
+    document.addEventListener('click', event => {
+      const button = event.target instanceof Element && event.target.closest('#pc-export-json');
+      if (!event.isTrusted || !button || button.disabled || pending) return;
+      const original = URL.createObjectURL;
+      let candidate = null;
+      let objectUrl = null;
+      let captured = null;
+      URL.createObjectURL = function (blob) {
+        const url = original.call(this, blob);
+        if (!candidate && blob instanceof Blob &&
+            blob.type === 'application/json;charset=utf-8') {
+          candidate = blob;
+          objectUrl = url;
+        }
+        return url;
+      };
+      const download = nested => {
+        const link = nested.target instanceof HTMLAnchorElement && nested.target;
+        if (!captured && link && candidate && link.download === name && link.href === objectUrl) {
+          nested.preventDefault();
+          captured = candidate;
+        }
+      };
+      const restore = () => {
+        URL.createObjectURL = original;
+        document.removeEventListener('click', download, true);
+        button.removeEventListener('click', complete);
+      };
+      const complete = () => {
+        restore();
+        if (!captured) return;
+        const blob = captured;
+        const job = pending = { bytes: null, error: false };
+        setTimeout(() => { if (pending === job) pending = null; }, 15000);
+        if (blob.size < 1 || blob.size > max) {
+          job.error = true;
+        } else {
+          blob.arrayBuffer().then(buffer => {
+            if (pending !== job) return;
+            if (buffer.byteLength !== blob.size) job.error = true;
+            else job.bytes = new Uint8Array(buffer);
+          }, () => { if (pending === job) job.error = true; });
+        }
+        location.assign(new URL('__save_classroom_journal', location.href));
+      };
+      document.addEventListener('click', download, true);
+      // The site's existing handler was registered earlier; its Blob is available here.
+      button.addEventListener('click', complete);
+      queueMicrotask(() => { if (URL.createObjectURL !== original) restore(); });
+    }, true);
+  }
+
   const primary = [
     { href:'index.html', label:'Главная', icon:'⌂' },
     { href:'alg.html', label:'Алгоритм', icon:'＋' },
