@@ -7,6 +7,7 @@
 
   var state = {
     bank: null,
+    catalogStatus: "loading",
     topics: {},
     items: [],
     scenario: null,
@@ -519,6 +520,20 @@
   }
 
   function renderList() {
+    listEl.dataset.catalogState = state.catalogStatus;
+    if (state.catalogStatus === "loading") {
+      listEl.innerHTML = '<p class="empty" role="status">' +
+        missionText("Загрузка ситуаций…", "Loading scenarios…", "正在加载情景…") + "</p>";
+      return;
+    }
+    if (state.catalogStatus === "error") {
+      listEl.innerHTML = '<div class="notice"><p role="alert">' +
+        missionText("Не удалось загрузить ситуации.", "Could not load scenarios.", "无法加载情景。") +
+        '</p><button class="btn secondary" type="button" id="scn-retry">' +
+        missionText("Повторить загрузку", "Try loading again", "重新加载") + "</button></div>";
+      document.getElementById("scn-retry").addEventListener("click", loadCatalog);
+      return;
+    }
     var levels = ["all", 1, 2, 3];
     var chips = '<div class="chips" role="group" aria-label="'+missionText("Фильтр по уровню","Difficulty","难度筛选")+'">';
     levels.forEach(function (l) {
@@ -597,7 +612,7 @@
 
     listEl.innerHTML =
       head + chips + topicChips + body + more +
-      (items.length ? "" : '<div class="notice"><p>' + t("По этому запросу ситуаций нет. Измените фильтр или запрос.", "No scenarios match this query. Change the filter or the search text.") + '</p></div>');
+      (items.length ? "" : '<div class="notice"><p>' + missionText("По этому запросу ситуаций нет. Измените фильтр или запрос.", "No scenarios match this query. Change the filter or the search text.", "没有符合条件的情景。请更改筛选条件或搜索内容。") + '</p></div>');
 
     var q = document.getElementById("scn-q");
     if (q) {
@@ -712,15 +727,23 @@
       '<select data-picture><option value="simple">'+missionText("Схема","Diagram","示意图")+
       '</option><option value="real">'+missionText("Реалистично","Realistic","写实")+'</option></select></label>';
   }
+  // Only legacy linear steps have preassigned atlas cells.
+  // An authored branch uses its own illustration rather than a neighboring crop.
   function artSource(s,step) {
     const id=s.baseId||s.id;
     if(id.startsWith("s")) return +id.slice(1)-1;
-    return [100,105,109,112,116,120,125,128][+id.slice(1)-1]+s.steps.indexOf(step);
+    const slot=[100,105,109,112,116,120,125,128][+id.slice(1)-1];
+    const index=s.steps?.indexOf(step);
+    return Number.isInteger(slot) && index>=0 ? slot+index : null;
   }
   function picture(s,step,small) {
     const slot=artSource(s,step);
-    const src="scenarios/atlas/real"+(Math.floor(slot/12)+1)+(small?"-small":"")+".webp";
     const fallback=s.scenes[step].media;
+    if (slot===null) {
+      return '<span class="art-crop lab-symbol"><img src="'+PP.escapeHtml(fallback)+
+        '" alt="" decoding="async" loading="'+(small?"lazy":"eager")+'"></span>';
+    }
+    const src="scenarios/atlas/real"+(Math.floor(slot/12)+1)+(small?"-small":"")+".webp";
     return '<span class="art-crop'+(style==="simple"?" lab-symbol":"")+'" style="--art-x:'+slot%3+';--art-y:'+Math.floor(slot%12/3)+'">'+
       '<img data-simple="'+PP.escapeHtml(fallback)+'" data-real="'+src+'" src="'+PP.escapeHtml(style==="real"?src:fallback)+'" alt="" decoding="async" loading="'+(small?"lazy":"eager")+'"></span>';
   }
@@ -805,14 +828,21 @@
     return null;
   }
 
+  function scenarioStepIndex(scn, id) {
+    var direct = scn.steps.indexOf(id);
+    if (direct !== -1) return direct;
+    // Alternative scenes can occupy the same progress position as a canonical step.
+    var authored = scn.scenes[id]?.stepIndex;
+    return Number.isInteger(authored) && authored >= 0 && authored < scn.steps.length ? authored : -1;
+  }
+
   function currentStepNumber() {
     var scn = state.scenario;
     if (!scn || !scn.steps) return 0;
-    var id = state.sceneId;
-    var direct = scn.steps.indexOf(id);
+    var direct = scenarioStepIndex(scn, state.sceneId);
     if (direct !== -1) return direct;
     var last = state.path[state.path.length - 1];
-    return last ? scn.steps.indexOf(last.sceneId) : 0;
+    return last ? Math.max(0, scenarioStepIndex(scn, last.sceneId)) : 0;
   }
 
   function renderSteps() {
@@ -1075,7 +1105,7 @@
       html += choicesReview(last);
       if (exam) html = "";
       if (scene.continues) {
-        var nIdx = state.scenario.steps.indexOf(scene.continues);
+        var nIdx = scenarioStepIndex(scn, scene.continues);
         html += '<div class="btn-row"><button class="btn" type="button" id="scn-next">' + t("Дальше", "Next") + " · " + stepPhrase(nIdx + 1, state.scenario.steps.length, false) + "</button>";
         html += '<button class="btn secondary" type="button" id="scn-back">' + missionText("К списку ситуаций", "Back to scenarios", "返回情景列表") + '</button></div>';
         choicesEl.innerHTML = html;
@@ -1448,10 +1478,15 @@
     });
   }
 
-  PP.loadJson("scenarios/bank.json")
+  function loadCatalog() {
+    state.catalogStatus = "loading";
+    renderList();
+    return PP.loadJson("scenarios/bank.json")
     .then(function (bank) {
       bank=PP_ROUTES.expand(bank,PP.getLang());
       state.bank = bank;
+      state.catalogStatus = "ready";
+      listEl.dataset.catalogState = "ready";
       state.items = bank.items || [];
       (bank.topics || []).forEach(function (t) {
         state.topics[t.id] = t.title;
@@ -1502,7 +1537,10 @@
         }
       }
     })
-    .catch(function (err) {
-      PP.renderError(listEl, err);
+    .catch(function () {
+      state.catalogStatus = "error";
+      renderList();
     });
+  }
+  loadCatalog();
 })();
