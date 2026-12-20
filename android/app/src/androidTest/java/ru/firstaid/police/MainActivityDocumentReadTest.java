@@ -179,6 +179,115 @@ public final class MainActivityDocumentReadTest {
             })()
             """.formatted(url);
         assertEquals("\"ready\"", pollJs(prepare, "\"ready\"", 20_000));
+        assertNativePrintDocument(current.get(), """
+            document.querySelector('h1')?.textContent === 'Лист оценивания практических навыков'
+            && document.body.textContent.includes('Print-only fake worksheet')
+            && document.querySelectorAll('table').length === 1
+            && !document.querySelector('button, input, nav, script') ? 'worksheet only' : 'wrong output'
+            """, "\"worksheet only\"");
+    }
+
+    @Test
+    public void teacherLessonPlanPrintsOnlyItsTitleAndStages() throws Exception {
+        String url = "https://clashroalartemon-max.github.io/assets/www/teachers.html";
+        Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        AtomicReference<MainActivity> current = new AtomicReference<>();
+        activityRule.getScenario().onActivity(activity -> { current.set(activity); webView(activity).loadUrl(url); });
+        assertEquals("\"ready\"", pollJs("""
+            (() => {
+              if (location.href !== '%s' || document.readyState !== 'complete'
+                  || !document.querySelector('#tl-topic option[value="bleed"]')
+                  || !document.querySelector('#tl-test option[value="test-04-krovotecheniya.json"]')) return 'wait';
+              const jump = document.getElementById('pc-jump');
+              jump.value = 'tp-lesson-builder';
+              jump.dispatchEvent(new Event('change', {bubbles:true}));
+              if (document.getElementById('tp-lesson-builder').classList.contains('tool-folded')) return 'wait';
+              document.getElementById('tl-duration').value = '45';
+              document.getElementById('tl-title').value = 'Android <b>45-minute plan</b>';
+              document.getElementById('tl-group').value = 'ANDROID-PRIVATE-GROUP';
+              document.querySelector('#pp-classroom .pc-intro').append(' ANDROID-PRIVATE-JOURNAL');
+              return 'ready';
+            })()
+            """.formatted(url), "\"ready\"", 20_000, true));
+        assertEquals("\"ready\"", pollJs(PIN_CONTROL.formatted(url, "#tl-generate"), "\"ready\"", 10_000, true));
+        tapFileInput(instrumentation);
+        assertEquals("\"ready\"", pollJs("""
+            (() => {
+              if (document.querySelectorAll('#tl-plan article[data-stage]').length !== 6
+                  || !document.getElementById('tl-total')?.textContent.startsWith('45 / 45')) return 'wait';
+              const field = document.querySelector('#tl-plan textarea[data-field="description"]');
+              field.value = 'Synthetic stage <b>description</b>';
+              field.dispatchEvent(new Event('input',{bubbles:true}));
+              document.getElementById('tl-generate').removeAttribute('style');
+              return 'ready';
+            })()
+            """, "\"ready\"", 10_000, true));
+        assertEquals("\"ready\"", pollJs(PIN_CONTROL.formatted(url, "#tl-print"), "\"ready\"", 10_000, true));
+        assertNativePrintDocument(current.get(), """
+            (() => {
+              const rows = [...document.querySelectorAll('tbody tr')];
+              return document.querySelector('h1')?.textContent === 'Android <b>45-minute plan</b>'
+                && document.querySelector('p')?.textContent === 'Продолжительность: 45 мин.'
+                && rows.length === 6 && rows.every(row => row.cells.length === 3)
+                && rows.map(row => row.cells[1].textContent).join(',') === '3,7,8,17,7,3'
+                && rows[0].cells[2].textContent === 'Synthetic stage <b>description</b>'
+                && !document.body.textContent.includes('ANDROID-PRIVATE-')
+                && !document.querySelector('b, a, button, input, textarea, nav, script, #pp-classroom')
+                ? 'plan only' : 'wrong output';
+            })()
+            """, "\"plan only\"");
+    }
+
+    @Test
+    public void reloadingSameTeacherPageRejectsDelayedLessonPrintSnapshot() throws Exception {
+        String url = "https://clashroalartemon-max.github.io/assets/www/teachers.html";
+        activityRule.getScenario().onActivity(activity -> webView(activity).loadUrl(url));
+        assertEquals("\"ready\"", pollJs("""
+            (() => {
+              if (location.href !== '%s' || document.readyState !== 'complete'
+                  || !document.getElementById('tl-print')) return 'wait';
+              window.androidPrintPageBeforeReload = true;
+              return 'ready';
+            })()
+            """.formatted(url), "\"ready\"", 20_000, true));
+
+        java.lang.reflect.Method capture = MainActivity.class.getDeclaredMethod("captureTeacherPrintRequest");
+        capture.setAccessible(true);
+        AtomicReference<Object> oldRequest = new AtomicReference<>();
+        activityRule.getScenario().onActivity(activity -> {
+            try {
+                oldRequest.set(capture.invoke(activity));
+                assertNotNull("The original teacher page must be eligible to request print", oldRequest.get());
+                webView(activity).reload();
+            } catch (ReflectiveOperationException error) { throw new AssertionError(error); }
+        });
+        assertEquals("\"ready\"", pollJs("""
+            (() => location.href === '%s' && document.readyState === 'complete'
+              && !window.androidPrintPageBeforeReload && document.getElementById('tl-print')
+              ? 'ready' : 'wait')()
+            """.formatted(url), "\"ready\"", 20_000, true));
+
+        java.lang.reflect.Method complete = MainActivity.class.getDeclaredMethod(
+            "completeTeacherPrintSnapshot", oldRequest.get().getClass(), boolean.class, String.class);
+        java.lang.reflect.Field printView = MainActivity.class.getDeclaredField("worksheetView");
+        complete.setAccessible(true);
+        printView.setAccessible(true);
+        // Deliver a valid synthetic snapshot late at the real callback seam, not through a WebView bridge.
+        String snapshot = """
+            {"title":"Synthetic delayed plan","duration":45,"rows":[["Synthetic stage",45,"Test-only content"]]}
+            """;
+        activityRule.getScenario().onActivity(activity -> {
+            try {
+                assertNotNull("The reloaded page has the same eligible URL", capture.invoke(activity));
+                complete.invoke(activity, oldRequest.get(), true, snapshot);
+                assertTrue("A delayed snapshot from the original page must not create even an inert print view",
+                    printView.get(activity) == null);
+            } catch (ReflectiveOperationException error) { throw new AssertionError(error); }
+        });
+    }
+
+    private void assertNativePrintDocument(MainActivity activity, String predicate, String expected) throws Exception {
+        Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
         UiAutomation ui = instrumentation.getUiAutomation();
         tapFileInput(instrumentation);
         boolean spooler = false;
@@ -199,21 +308,16 @@ public final class MainActivityDocumentReadTest {
             CountDownLatch returned = new CountDownLatch(1);
             instrumentation.runOnMainSync(() -> {
                 try {
-                    WebView output = (WebView) field.get(current.get());
-                    assertNotNull("A separate worksheet WebView must be used", output);
-                    assertTrue("The live classroom view must not be sent to PrintManager",
-                        output != webView(current.get()));
+                    WebView output = (WebView) field.get(activity);
+                    assertNotNull("A separate inert print WebView must be used", output);
+                    assertTrue("The live teacher view must not be sent to PrintManager",
+                        output != webView(activity));
                     assertTrue("The print view must not load network content", output.getSettings().getBlockNetworkLoads());
                     assertTrue("The print view must have scripting disabled", !output.getSettings().getJavaScriptEnabled());
                     // Chromium only permits evaluateJavascript while JavaScript is enabled. Enable it
                     // in the test after recording the production settings to inspect the inert DOM.
                     output.getSettings().setJavaScriptEnabled(true);
-                    output.evaluateJavascript("""
-                        document.querySelector('h1')?.textContent === 'Лист оценивания практических навыков'
-                        && document.body.textContent.includes('Print-only fake worksheet')
-                        && document.querySelectorAll('table').length === 1
-                        && !document.querySelector('button, input, nav, script') ? 'worksheet only' : 'wrong output'
-                        """, value -> {
+                    output.evaluateJavascript(predicate, value -> {
                             output.getSettings().setJavaScriptEnabled(false);
                             content.set(value);
                             returned.countDown();
@@ -221,7 +325,7 @@ public final class MainActivityDocumentReadTest {
                 } catch (IllegalAccessException error) { throw new AssertionError(error); }
             });
             assertTrue("Inspection of the print document finished", returned.await(5, TimeUnit.SECONDS));
-            assertEquals("\"worksheet only\"", content.get());
+            assertEquals(expected, content.get());
         } finally {
             if (spooler) ui.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
         }

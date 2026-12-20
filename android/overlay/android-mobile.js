@@ -17,6 +17,18 @@
     });
   }
 
+  // Only the APK uses this native action. Ordinary web printing keeps window.print().
+  if (current === 'teachers.html') {
+    document.addEventListener('click', event => {
+      if (!event.isTrusted || !(event.target instanceof Element)) return;
+      const button = event.target.closest('#tl-print');
+      if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      location.assign(new URL('__print_lesson_plan', location.href));
+    }, true);
+  }
+
   // Scope each Save As to an existing trusted button, filename and bundled page.
   // The accessor only reads the short-lived captured Blob; it grants no native capability.
   const assessmentLimit = 256 * 1024;
