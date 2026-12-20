@@ -343,6 +343,130 @@ public final class MainActivityDocumentReadTest {
         }
     }
 
+    @Test
+    public void teacherAssignmentSavesExactOriginalJson() throws Exception {
+        String url = PAGE_URL.replace("index.html", "teachers.html");
+        activityRule.getScenario().onActivity(activity -> webView(activity).loadUrl(url));
+        String prepare = """
+            (() => {
+              if (location.href !== '%s' || document.readyState !== 'complete') return 'wait';
+              const el = selector => document.querySelector(selector);
+              const change = (control, value) => {
+                control.value = value;
+                control.dispatchEvent(new Event('input', {bubbles:true}));
+                control.dispatchEvent(new Event('change', {bubbles:true}));
+              };
+              let step = window.androidAssignmentFixtureStep || 0;
+              if (step === 0) {
+                const consent = el('#pc-consent'), session = el('#pc-session-form button');
+                if (!consent || !session) return 'wait';
+                if (!consent.checked) consent.click();
+                if (session.disabled) return 'wait';
+                change(el('#pc-group'), 'DEMO');
+                change(el('#pc-title'), 'DEMO Android assignment');
+                session.click();
+                window.androidAssignmentFixtureStep = step = 1;
+              }
+              if (step === 1) {
+                const create = el('#pc-live-create');
+                if (!create || create.disabled) return 'wait';
+                change(el('#pc-student-codes-bulk'), 'DEMO-01,DEMO-02');
+                el('#pc-student-bulk-add').click();
+                create.click();
+                window.androidAssignmentFixtureStep = step = 2;
+              }
+              if (step === 2 || step === 3) {
+                let add = el('#pcl-add-case');
+                const id = step === 2 ? 's001' : 's002';
+                if (!add || add.disabled || ![...add.options].some(o => o.value === id)) return 'wait';
+                if (step === 2) { change(el('#pcl-mode'), 'exam'); add = el('#pcl-add-case'); }
+                add.value = id;
+                add.dispatchEvent(new Event('change', {bubbles:true}));
+                window.androidAssignmentFixtureStep = step + 1;
+                return 'wait';
+              }
+              const brief = el('#pcl-brief');
+              if (!brief) return 'wait';
+              if (step === 4) {
+                change(brief, 'DEMO two-scenario briefing');
+                window.androidAssignmentFixtureStep = 5;
+                const createUrl = URL.createObjectURL;
+                URL.createObjectURL = function(blob) {
+                  if (blob.type === 'application/json;charset=utf-8') {
+                    blob.text().then(text => { window.androidAssignmentExpected = text; });
+                  }
+                  return createUrl.call(this, blob);
+                };
+              }
+              const issue = el('#pc-live-run button[data-report="assignment"]');
+              if (!issue || issue.disabled) return 'wait';
+              Object.assign(issue.style, {position:'fixed', top:'25%%', left:'25%%',
+                width:'50%%', height:'25%%', zIndex:'2147483647'});
+              return 'ready';
+            })()
+            """.formatted(url);
+        assertEquals("\"ready\"", pollJs(prepare, "\"ready\"", 25_000, true));
+        Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        Context context = instrumentation.getTargetContext();
+        ContentResolver resolver = context.getContentResolver();
+        ContentValues info = new ContentValues();
+        info.put(MediaStore.Downloads.DISPLAY_NAME, "firstaid-dummy-assignment-" + UUID.randomUUID() + ".json");
+        info.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+        info.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+        Uri fixture = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, info);
+        assertNotNull(fixture);
+        context.grantUriPermission(context.getPackageName(), fixture, Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        try {
+            try (OutputStream baseline = resolver.openOutputStream(fixture, "wt")) { assertNotNull(baseline); }
+            assertArrayEquals(new byte[0], readFixture(resolver, fixture));
+            AtomicReference<Intent> observed = new AtomicReference<>();
+            Instrumentation.ActivityMonitor monitor = new Instrumentation.ActivityMonitor() {
+                @Override public Instrumentation.ActivityResult onStartActivity(Intent intent) {
+                    if (!Intent.ACTION_CREATE_DOCUMENT.equals(intent.getAction())) return null;
+                    observed.set(new Intent(intent));
+                    return new Instrumentation.ActivityResult(Activity.RESULT_OK,
+                        new Intent().setData(fixture).addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION));
+                }
+            };
+            instrumentation.addMonitor(monitor);
+            try {
+                tapFileInput(instrumentation);
+                Intent picker = awaitPicker(observed);
+                assertTrue(picker.hasCategory(Intent.CATEGORY_OPENABLE));
+                assertEquals("application/json", picker.getType());
+                assertEquals("zadanie-kursantu.json", picker.getStringExtra(Intent.EXTRA_TITLE));
+                assertEquals(0, picker.getFlags() & Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                assertEquals("\"ready\"", pollJs("window.androidAssignmentExpected ? 'ready' : 'wait'",
+                    "\"ready\"", 6_000, true));
+                CountDownLatch returned = new CountDownLatch(1);
+                AtomicReference<String> encoded = new AtomicReference<>();
+                activityRule.getScenario().onActivity(activity ->
+                    webView(activity).evaluateJavascript("window.androidAssignmentExpected", value -> {
+                        encoded.set(value);
+                        returned.countDown();
+                    }));
+                assertTrue(returned.await(5, TimeUnit.SECONDS));
+                String json = new JSONArray("[" + encoded.get() + "]").getString(0);
+                org.json.JSONObject assignment = new org.json.JSONObject(json);
+                assertEquals("pp-learner-assignment", assignment.getString("kind"));
+                assertEquals("exam", assignment.getString("mode"));
+                assertEquals("[\"s001\",\"s002\"]", assignment.getJSONArray("scenarioIds").toString());
+                byte[] expected = json.getBytes(StandardCharsets.UTF_8);
+                byte[] actual;
+                long deadline = SystemClock.elapsedRealtime() + 8_000;
+                do {
+                    actual = readFixture(resolver, fixture);
+                    if (actual.length >= expected.length) break;
+                    SystemClock.sleep(120);
+                } while (SystemClock.elapsedRealtime() < deadline);
+                assertArrayEquals("Native assignment save must preserve the real bytes", expected, actual);
+            } finally { instrumentation.removeMonitor(monitor); }
+        } finally {
+            context.revokeUriPermission(fixture, Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            resolver.delete(fixture, null, null);
+        }
+    }
+
     private static Intent awaitPicker(AtomicReference<Intent> observed) {
         long deadline = SystemClock.elapsedRealtime() + 10_000;
         while (observed.get() == null && SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(80);
