@@ -6,6 +6,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.app.Instrumentation;
+import android.app.UiAutomation;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
@@ -13,10 +14,12 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Environment;
+import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.view.MotionEvent;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.webkit.WebView;
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -136,6 +139,76 @@ public final class MainActivityDocumentReadTest {
             assertEquals("Start must open scenarios and transfer the learner assignment", "\"course opened\"",
                 pollJs(verifyStart, "\"course opened\"", 20_000));
         });
+    }
+
+    // Isolated diagnostic only. This observation is not the desired regression behavior.
+    @Test
+    public void observeTeacherJsonSaveHandoff() throws Exception {
+        String url = "https://clashroalartemon-max.github.io/assets/www/teachers.html";
+        Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        activityRule.getScenario().onActivity(activity -> webView(activity).loadUrl(url));
+        String prepare = """
+            (() => {
+              if (location.href !== '%s' || document.readyState !== 'complete') return 'wait';
+              if (document.getElementById('android-export-probe')) return 'ready';
+              const consent = document.querySelector('#pc-consent');
+              if (!consent.checked) consent.click();
+              document.querySelector('#pc-date').value = '2026-01-01';
+              document.querySelector('#pc-group').value = 'ANDROID-FIXTURE';
+              document.querySelector('#pc-title').value = 'Dummy Android backup';
+              document.querySelector('#pc-session-form').requestSubmit();
+              const exportButton = document.querySelector('#pc-export-json');
+              if (exportButton.disabled) return 'export disabled';
+              const trigger = document.createElement('button');
+              trigger.id = 'android-export-probe';
+              trigger.textContent = 'Invoke actual journal JSON export';
+              Object.assign(trigger.style, {position:'fixed', top:'25%%', left:'25%%',
+                width:'50%%', height:'25%%', zIndex:'2147483647'});
+              trigger.addEventListener('click', () => {
+                const original = URL.createObjectURL;
+                URL.createObjectURL = blob => {
+                  blob.text().then(text => {
+                    const value = JSON.parse(text);
+                    window.androidJsonProbe = value.sessions.some(session =>
+                      session.title === 'Dummy Android backup' && session.group === 'ANDROID-FIXTURE')
+                      && blob.type.includes('application/json') ? 'dummy JSON emitted' : 'unexpected JSON';
+                  }).catch(e => { window.androidJsonProbe = String(e); });
+                  return original.call(URL, blob);
+                };
+                try { exportButton.click(); }
+                finally { URL.createObjectURL = original; }
+              });
+              document.body.append(trigger);
+              return 'ready';
+            })()
+            """.formatted(url);
+        assertEquals("\"ready\"", pollJs(prepare, "\"ready\"", 20_000));
+        UiAutomation ui = instrumentation.getUiAutomation();
+        assertTrue("Fresh emulator must not start with the journal output file", !hasJournalDownload(ui));
+        tapFileInput(instrumentation);
+        boolean documentsUi = false;
+        long deadline = SystemClock.elapsedRealtime() + 6_000;
+        do {
+            AccessibilityNodeInfo visible = ui.getRootInActiveWindow();
+            if (visible != null && visible.getPackageName() != null
+                    && visible.getPackageName().toString().contains("documentsui")) {
+                documentsUi = true;
+                break;
+            }
+            SystemClock.sleep(120);
+        } while (SystemClock.elapsedRealtime() < deadline);
+        assertTrue("Unexpected system save dialog; inspect outcome instead of diagnosing no save", !documentsUi);
+        assertEquals("The real export action must emit its consent-gated synthetic JSON Blob",
+            "\"dummy JSON emitted\"", pollJs("window.androidJsonProbe || 'waiting'", "\"dummy JSON emitted\"", 5_000));
+        assertTrue("No ordinary Downloads output should exist in the diagnosed state", !hasJournalDownload(ui));
+    }
+
+    private static boolean hasJournalDownload(UiAutomation ui) throws Exception {
+        ParcelFileDescriptor fd = ui.executeShellCommand(
+            "if [ -f /sdcard/Download/zhurnal-praktiki-backup.json ]; then echo present; else echo absent; fi");
+        try (ParcelFileDescriptor.AutoCloseInputStream in = new ParcelFileDescriptor.AutoCloseInputStream(fd)) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8).trim().equals("present");
+        }
     }
 
     @FunctionalInterface
