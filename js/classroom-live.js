@@ -547,23 +547,46 @@
     var focus = $("#pcl-add-case");
     (focus.disabled ? $("#pcl-brief") : focus).focus({preventScroll:true});
   }
+  function personalBriefing(run, briefing, person, includeTasks) {
+    return [briefing, person.team ? "Команда " + person.team + " · " + roleLabel(person.role) : "",
+      includeTasks && person.team && run.teamTasks[person.team] ? "Команде — " + run.teamTasks[person.team] : "",
+      includeTasks && run.individualTasks[person.code] ? "Лично вам — " + run.individualTasks[person.code] : ""].filter(Boolean).join("\n");
+  }
   function exportAssignment() {
     var run = currentRun();
     if (!run) return;
     var recipient = $("#pcl-recipient").value;
     var person = run.participants.find(function (item) { return item.code === recipient; });
-    var briefing = (run.issued || run.draft).briefing.trim();
-    if (person) {
-      briefing = [briefing, person.team ? "Команда " + person.team + " · " + roleLabel(person.role) : "",
-        person.team && run.teamTasks[person.team] ? "Команде — " + run.teamTasks[person.team] : "",
-        run.individualTasks[recipient] ? "Лично вам — " + run.individualTasks[recipient] : ""].filter(Boolean).join("\n");
-      if (briefing.length > 600) { say("Сократите текст поручений на " + (briefing.length - 600) + " зн. Общий лимит инструкции — 600 знаков.", true); return; }
-    }
-    if (!run.issued) {
+    var shared = (run.issued || run.draft).briefing.trim();
+    var briefing = person ? personalBriefing(run, shared, person, true) : shared;
+    if (run.issued) {
+      if (person && briefing.length > 600) {
+        var canShortenTasks = run.status !== "completed" && personalBriefing(run, shared, person, false).length <= 600;
+        say(canShortenTasks
+          ? "Общая инструкция уже закреплена. Сократите поручение команды или личное поручение минимум на " +
+            (briefing.length - 600) + " зн. Лимит личного файла — 600 знаков."
+          : "Общая инструкция уже закреплена. Чтобы выдать это личное задание с ролью, создайте новый пульт и сократите общую инструкцию. Лимит личного файла — 600 знаков.", true);
+        return;
+      }
+    } else {
       var ids = run.draft.scenarioIds;
       if (ids.length < 2 || ids.length > 5 || new Set(ids).size !== ids.length ||
           ids.some(function (id) { return !catalog.some(function (item) { return item.id === id; }); })) {
         say("Выберите от двух до пяти разных ситуаций из каталога.", true); return;
+      }
+      // Check every current recipient before the first export freezes the shared instructions.
+      var excess = run.participants.reduce(function (max, item) {
+        return Math.max(max, personalBriefing(run, shared, item, false).length - 600);
+      }, 0);
+      if (excess > 0) {
+        say("До первого скачивания сократите общую инструкцию минимум на " + excess +
+          " зн. С учётом текущих команд и ролей личная инструкция ограничена 600 знаками.", true);
+        return;
+      }
+      if (person && briefing.length > 600) {
+        say("До первого скачивания сократите общую инструкцию или поручения минимум на " +
+          (briefing.length - 600) + " зн. Лимит личного файла — 600 знаков.", true);
+        return;
       }
       run.issued = {
         kind: "pp-learner-assignment", version: 1, assignmentId: run.id,
