@@ -32,6 +32,8 @@ const label = "Synthetic contest rehearsal only";
       assert.match(error, /Synthetic contest rehearsal only: error/);
       assert.match(error, /example@example\.invalid/);
       assert.doesNotMatch(error, suppress);
+      const errorReady = {ru:"Черновик готов.",en:"The draft is ready.",zh:"草稿已生成。"}[locale];
+      assert.ok((await page.locator("#fb-error-status").textContent()).includes(errorReady));
       await page.locator("#fb-error-copy").click();
       await page.waitForFunction(async error => (await navigator.clipboard.readText()) === error, error);
       assert.equal(await page.evaluate(() => navigator.clipboard.readText()), error);
@@ -52,6 +54,19 @@ const label = "Synthetic contest rehearsal only";
       assert.equal(fs.readFileSync(await download.path(),"utf8"), report);
       assert.equal(new URL(page.url()).pathname,"/feedback.html");
       assert.deepEqual(unexpected,[]);
+      const expected = {
+        ru: ["Открыть в почте", "Черновик готов.", "Черновик опроса готов.", "Сайт не отправляет письма."],
+        en: ["Open in email app", "The draft is ready.", "Your survey draft is ready.", "The site does not send emails."],
+        zh: ["在邮件应用中打开", "草稿已生成。", "问卷草稿已生成。", "网站不会发送邮件。"],
+      }[locale];
+      for (const id of ["fb-error-open", "fb-suggest-open", "fb-survey-mail"]) {
+        await page.waitForFunction(([id,want])=>document.getElementById(id).textContent.trim()===want,[id,expected[0]]);
+        assert.equal(await page.locator("#"+id).isVisible(),true);
+      }
+      // Error status was intentionally replaced by the existing clipboard check.
+      assert.ok((await page.locator("#fb-suggest-status").textContent()).includes(expected[1]));
+      assert.ok((await page.locator("#fb-survey-status").textContent()).includes(expected[2]));
+      assert.ok((await page.locator(".pp-lead").textContent()).includes(expected[3]));
       assert.equal(outgoing,0,"Preparing feedback must not send a request");
       await c.close();
     }

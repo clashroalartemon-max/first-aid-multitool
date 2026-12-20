@@ -7,7 +7,8 @@
   function isEn() {
     return document.documentElement.getAttribute("lang") === "en";
   }
-  function t(ru, en) {
+  function t(ru, en, zh) {
+    if (zh && document.documentElement.lang === "zh") return zh;
     return window.PP && PP.t ? PP.t(ru, en) : ru;
   }
 
@@ -87,11 +88,9 @@
       copy.onclick = function () { copyText(body, statusId); };
     }
     show(statusId,
-      t("Письмо сформировано. Нажмите «Отправить на почту» — откроется почтовая программа с адресом",
-        "Email prepared. Press Send by email — your mail program opens with the address") +
-      " " + EMAIL +
-      t(". Если она не настроена, скопируйте текст и отправьте его вручную.",
-        ". If it is not configured, copy the text and send it manually.")
+      t("Черновик готов. Откройте его в почтовом приложении и отправьте вручную или скопируйте текст.",
+        "The draft is ready. Open it in your email app and send it yourself, or copy the text.",
+        "草稿已生成。请在邮件应用中打开草稿并自行发送，或复制文本。")
     );
   }
 
@@ -185,10 +184,9 @@
       }
 
       show("fb-survey-status",
-        t("Отчёт сформирован. Отправьте его на", "Report prepared. Send it to") +
-        " " + EMAIL +
-        t(" кнопкой «Отправить на почту» или сохраните в файл.",
-          " with Send by email or save it to a file.")
+        t("Черновик опроса готов. Откройте его в почтовом приложении и отправьте вручную или сохраните как TXT.",
+          "Your survey draft is ready. Open it in your email app and send it yourself, or save it as a TXT file.",
+          "问卷草稿已生成。可在邮件应用中打开并自行发送，也可保存为 TXT 文件。")
       );
     });
   }
