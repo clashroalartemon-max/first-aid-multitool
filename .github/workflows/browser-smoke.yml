@@ -43,6 +43,8 @@ on:
       - "tests/scenario-search-focus-browser.cjs"
       - "tests/teacher-journal-reload-guard-browser.cjs"
       - "tests/teacher-assignment-briefing-limit-browser.cjs"
+      - "tests/teacher-pult-runtime-read-denial-browser.cjs"
+      - "tests/quiz-navigation-cancel.cjs"
       - "tests/guide-learner-mode-localization-browser.cjs"
       - "tests/learner-practice-checkpoint-browser.cjs"
       - "tests/teacher-criteria-tab-browser.cjs"
@@ -94,6 +96,8 @@ on:
       - "tests/scenario-search-focus-browser.cjs"
       - "tests/teacher-journal-reload-guard-browser.cjs"
       - "tests/teacher-assignment-briefing-limit-browser.cjs"
+      - "tests/teacher-pult-runtime-read-denial-browser.cjs"
+      - "tests/quiz-navigation-cancel.cjs"
       - "tests/guide-learner-mode-localization-browser.cjs"
       - "tests/learner-practice-checkpoint-browser.cjs"
       - "tests/teacher-criteria-tab-browser.cjs"
@@ -358,6 +362,23 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/teacher-assignment-briefing-limit-browser.cjs
+
+      - name: Stop board actions when journal access disappears after startup
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: |
+          set -e
+          PULT_RUNTIME_CASE=journal-submit node tests/teacher-pult-runtime-read-denial-browser.cjs
+          PULT_RUNTIME_CASE=consent-submit node tests/teacher-pult-runtime-read-denial-browser.cjs
+          PULT_RUNTIME_CASE=journal-click node tests/teacher-pult-runtime-read-denial-browser.cjs
+          PULT_RUNTIME_CASE=consent-change node tests/teacher-pult-runtime-read-denial-browser.cjs
+
+      - name: Recover quiz catalogue after abandoning an in-flight language load
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/quiz-navigation-cancel.cjs
 
       - name: Verify teacher journal durability warnings in Chromium
         env:

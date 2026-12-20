@@ -93,6 +93,13 @@
   function journalPaused() {
     return journalReadBlocked() || journalTemporary();
   }
+  function userActionAllowed() {
+    // Check durable journal access before a board action mutates its own state.
+    // Rendering, timers and draft keystrokes use the existing cached pause only.
+    if (!journalPaused() && (!app || !app.canEdit || app.canEdit(true))) return true;
+    render();
+    return false;
+  }
   var readBlockedNotices = {
     ru: "Пульт заблокирован: журнал недоступен для чтения. Сохранённые данные пульта не изменены. Проверьте сообщение в журнале.",
     en: "The control board is locked because the journal cannot be read. Saved control board data has not changed. Check the message in the journal.",
@@ -651,6 +658,8 @@
   root.addEventListener("click", function (event) {
     if (journalPaused()) { render(); return; }
     var button = event.target.closest("button"); if (!button) return;
+    if (button.matches("[data-drop-case],[data-create-run],[data-team-distribute],[data-run-action],[data-stage],[data-open-run],[data-report]") &&
+        !userActionAllowed()) return;
     if (button.hasAttribute("data-reload-catalog")) loadCatalog();
     if (button.hasAttribute("data-drop-case")) {
       var run = currentRun();
@@ -669,6 +678,8 @@
   root.addEventListener("change", function (event) {
     if (journalPaused()) { render(); return; }
     var target = event.target;
+    if (target.matches("#pcl-add-case,#pcl-mode,#pcl-brief,#pc-live-journal,#pcl-team-count,[data-person]") &&
+        !userActionAllowed()) return;
     var draftRun = currentRun();
     if (draftRun && !draftRun.issued && target.id === "pcl-add-case" && target.value && draftRun.draft.scenarioIds.length < 5) {
       updateIssue(draftRun, draftRun.draft.scenarioIds.concat(target.value));
@@ -690,6 +701,10 @@
   root.addEventListener("submit", function (event) {
     if (journalPaused()) { event.preventDefault(); render(); return; }
     var form = event.target;
+    if (form.matches(".pcl-assignment-form,.pcl-task-assignments-form,.pcl-event-form") && !userActionAllowed()) {
+      event.preventDefault();
+      return;
+    }
     if (form.matches(".pcl-assignment-form")) {
       event.preventDefault(); var run = currentRun(); if (!run || run.status === "completed") return;
       var field = form.querySelector('[name="assignment"]'); run.assignment = String(field.value || "").trim().slice(0, 240);
