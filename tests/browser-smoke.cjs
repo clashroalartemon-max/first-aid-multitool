@@ -591,6 +591,15 @@ const pageTimings = [];
     ];
     for (const route of localeRoutes) {
       await page.goto(base + "/" + route, { waitUntil: "networkidle" });
+      // Each selection below navigates. Translated quiz chrome appears before
+      // the integrity-checked exercise bank finishes loading.
+      const quizReady = async () => {
+        if (route !== "tests.html") return;
+        const sets = page.locator("#test-list [data-test]");
+        await sets.first().waitFor({ timeout: 15000 });
+        assert.equal(await sets.count(), 21, "quiz bank must be usable in the selected language");
+      };
+      await quizReady();
       const selector = page.locator("[data-lang-select]").first();
       if (!(await selector.count())) {
         console.log("Locale selector absent; route skipped: " + route);
@@ -602,6 +611,7 @@ const pageTimings = [];
         && window.PP_I18N && Object.keys(window.PP_I18N).length > 0
         && document.querySelector(".topbar .nav")?.innerText.includes("Home"),
       null, { timeout: 15000 });
+      await quizReady();
       const englishPageChrome = await page.locator(".topbar .brand-text, .topbar .nav").allInnerTexts();
       assert.ok(englishPageChrome.length > 0, "английская шапка должна быть доступна на " + route);
       assert.doesNotMatch(englishPageChrome.join(" "), /[А-Яа-яЁё]{3,}/,
@@ -616,6 +626,7 @@ const pageTimings = [];
         && window.PP_I18N_ZH && Object.keys(window.PP_I18N_ZH).length > 0
         && document.querySelector(".topbar .nav")?.innerText.includes("首页"),
       null, { timeout: 15000 });
+      await quizReady();
       const chinesePageChrome = await page.locator(".topbar .brand-text, .topbar .nav").allInnerTexts();
       assert.ok(chinesePageChrome.length > 0, "китайская шапка должна быть доступна на " + route);
       assert.doesNotMatch(chinesePageChrome.join(" "), /[А-Яа-яЁё]{3,}/,
@@ -629,6 +640,7 @@ const pageTimings = [];
       await page.waitForFunction(() => document.documentElement.lang === "ru"
         && document.querySelector(".topbar .nav")?.innerText.includes("Главная"),
       null, { timeout: 15000 });
+      await quizReady();
       const russianPageChrome = await page.locator(".topbar .brand-text, .topbar .nav").allInnerTexts();
       assert.match(russianPageChrome.join(" "), /Задание курсанту|Главная/,
         "возврат на русский должен восстановить исходную навигацию на " + route);
@@ -671,6 +683,7 @@ const pageTimings = [];
     assert.deepEqual(failedRequests, [], "ресурсы не должны завершаться сетевой ошибкой");
     assert.deepEqual(failedResponses, [], "страницы не должны запрашивать отсутствующие локальные ресурсы");
     assert.deepEqual(errors, [], "страницы не должны выдавать ошибки JavaScript/console");
+    await require("./quiz-navigation-cancel.cjs")(browser, base);
     await require("./classroom-workflow.cjs")(browser, base);
     console.log("Browser smoke passed: all 17 public pages desktop/mobile plus algorithm, quiz, scenario, first-aid tools, manual/NPA search, language switching with mixed-language chrome assertions, service-worker offline navigation, teacher journal, live classroom, teams, attendance, tasks, lesson builder, CSV, print scope and persistence.");
     console.log("Browser timing summary: " + JSON.stringify(pageTimings));
