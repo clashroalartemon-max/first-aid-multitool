@@ -11,6 +11,9 @@ const widths=[320,390,768,1024,1440],styles=['classic','ocean','forest','sunset'
  for(const route of routes){
   const res=await page.goto(base+'/'+route);assert.ok(res.ok());
   await page.waitForSelector('[data-style-btn]',{state:'attached'});
+  if (route === 'special-conditions.html' || route === 'international.html') {
+   await page.waitForSelector('article.knowledge-card[id]');
+  }
   await page.keyboard.press('Tab');
   report.keyboard.push([route,await page.evaluate(()=>document.activeElement?.getAttribute('href')||document.activeElement?.tagName)]);
   await page.evaluate(()=>document.querySelector('[data-style-btn]').click());
@@ -21,6 +24,8 @@ const widths=[320,390,768,1024,1440],styles=['classic','ocean','forest','sunset'
     await page.setViewportSize({width,height:900});
     const rows=await page.evaluate(async ({styles,modes})=>{
      const root=document.documentElement;
+     // Resolve the new viewport's media queries and fonts before changing palettes.
+     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
      await document.fonts.ready;
      const out=[];
      for(const mode of modes){
@@ -30,7 +35,11 @@ const widths=[320,390,768,1024,1440],styles=['classic','ocean','forest','sunset'
        const picker=document.querySelector('[data-style-option="'+style+'"]');
        if(!picker)throw new Error('No choice '+style);
        picker.click();
-       out.push({style,mode,actualTheme:root.dataset.theme,actualStyle:root.dataset.style,overflow:root.scrollWidth-innerWidth,selection:modeButton.getAttribute('aria-pressed')==='true'&&picker.getAttribute('aria-pressed')==='true'});
+       const overflow=root.scrollWidth-innerWidth;
+       const elements=overflow>1 ? Array.from(document.querySelectorAll('body *')).filter(el=>
+        el.getBoundingClientRect().right>innerWidth+1).slice(0,5).map(el=>
+        [el.tagName,el.id,el.getAttribute("class"),el.getBoundingClientRect().right]) : [];
+       out.push({style,mode,actualTheme:root.dataset.theme,actualStyle:root.dataset.style,overflow,elements,selection:modeButton.getAttribute('aria-pressed')==='true'&&picker.getAttribute('aria-pressed')==='true'});
       }
      }
      return out;

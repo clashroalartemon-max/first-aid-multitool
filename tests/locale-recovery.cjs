@@ -41,6 +41,37 @@ const base = process.env.SMOKE_BASE_URL || "http://127.0.0.1:4173";
       }
       await page.keyboard.press("Escape");
       assert.ok(await page.locator("[data-style-btn]:focus").count());
+      await page.goto(base + "/teachers.html");
+      await page.locator("#pc-consent").check();
+      await page.locator("#pc-group").fill("QA");
+      await page.locator("#pc-title").fill("Control");
+      await page.locator("#pc-session-form button").click();
+      await page.locator("#pc-student-codes-bulk").fill("QA-01, QA-02");
+      await page.locator("#pc-student-bulk-add").click();
+      async function checkJournal() {
+        await page.waitForFunction(() => {
+          const attrs = Array.from(document.querySelectorAll("[placeholder],[aria-label],[title]"))
+            .filter(el => el.getClientRects().length)
+            .flatMap(el => ["placeholder","aria-label","title"].map(name => el.getAttribute(name)));
+          return !/[а-яё]{3}/i.test(document.body.innerText + attrs.join(" "));
+        });
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1));
+      }
+      await checkJournal();
+      await page.locator("#pc-live-create").click();
+      await page.locator("[data-team-distribute]").click();
+      await checkJournal();
+      await page.locator('[data-run-action="start"]').click();
+      await page.locator("[data-stage]").first().click();
+      await checkJournal();
+      await page.locator('[data-run-action="pause"]').click();
+      await checkJournal();
+      let prompt;
+      page.once("dialog", dialog => { prompt = dialog.message(); return dialog.accept(); });
+      await page.locator('[data-run-action="finish"]').click();
+      await checkJournal();
+      assert.doesNotMatch(prompt, /[а-яё]{3}/i);
+      assert.equal(await page.locator("[data-stage]").count(), 0);
       assert.deepEqual(errors, []);
       await page.close();
     }

@@ -145,7 +145,7 @@
       var state = stage.status || "pending";
       return '<li class="pcl-stage ' + esc(state) + '"><div><span class="pcl-stage-number">' + (index + 1) + '</span><strong>' + esc(stage.title) + '</strong><small>' +
         (state === "done" ? "Завершён" : state === "active" ? "В работе" : "Ожидает") + '</small></div><div class="pcl-stage-actions">' +
-        (state !== "done" ? '<button type="button" class="btn secondary" data-stage="' + esc(stage.id) + '" data-stage-action="' + (state === "active" ? "done" : "start") + '">' + (state === "active" ? "Завершить этап" : "Начать этап") + '</button>' : '<span class="pcl-done-mark">✓</span>') + '</div></li>';
+        (state !== "done" && run.status !== "completed" ? '<button type="button" class="btn secondary" data-stage="' + esc(stage.id) + '" data-stage-action="' + (state === "active" ? "done" : "start") + '">' + (state === "active" ? "Завершить этап" : "Начать этап") + '</button>' : state === "done" ? '<span class="pcl-done-mark">✓</span>' : "") + '</div></li>';
     }).join("") + '</ol>';
   }
   function roleLabel(role) {
@@ -338,11 +338,11 @@
     } else if (action === "pause" && run.status === "running") {
       run.elapsedMs = elapsed(run); run.segmentStartedAt = 0; run.status = "paused"; log(run, "Пауза занятия");
     } else if (action === "finish" && run.status !== "completed") {
-      if (!window.confirm("Завершить занятие? Проверьте, что поручения сохранены. После завершения нельзя будет менять этапы и роли.")) return;
+      if (!window.confirm(window.PP_SETTINGS.translate("Завершить занятие? Проверьте, что поручения сохранены. После завершения нельзя будет менять этапы и роли."))) return;
       if (run.status === "running") run.elapsedMs = elapsed(run);
       run.segmentStartedAt = 0; run.status = "completed"; run.endedAt = Date.now(); log(run, "Занятие завершено");
     }
-    persist(); render(); updateClock();
+    if (persist()) { render(); updateClock(); }
   }
   function updateClock() {
     var run = currentRun(), clockNode = $("#pc-live-clock");

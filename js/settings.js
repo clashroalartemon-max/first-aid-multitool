@@ -1391,460 +1391,73 @@
     return String(s || "").replace(/\s+/g, " ").trim();
   }
 
-  const workspaceLabels = {
-    "Пульт изменён в другой вкладке. Обновите страницу перед записью.": ["Another tab changed the board. Reload before saving.", "另一标签页已更改控制台，请刷新后再保存。"],
-    "Неверный идентификатор или код участника.": ["Invalid ID or learner code.", "标识符或学员编号无效。"],
-    "Баллы не совпадают с последовательностью решений.": ["The score does not match the recorded decisions.", "分数与决策记录不一致。"],
-    "Некорректные баллы или дата результата ситуации.": ["Invalid scenario result, timing or date.", "情景成绩、用时或日期无效。"],
-    "Совместное заключение российского специалиста по первой помощи/токсиколога и юриста: определить безопасную и законно корректную учебную формулировку, противопоказания, роль диспетчера/токсикологического центра и допустимый объем жидкости.": ["A Russian first aid or toxicology specialist and a lawyer should jointly review the training wording, contraindications, the role of the dispatcher or poison centre and the permitted volume of fluid.", "需由俄罗斯急救或毒理专家与法律专家共同审核教学表述的安全性与合法性、禁忌证、调度员或中毒咨询中心的职责及允许的液体量。"],
-    "Клинический эксперт должен уточнить, какое действие подразумевается под охлаждением, и оценить необходимость/безопасность обильного питья. Не заменять эту проверку произвольной международной формулировкой.": ["A clinical reviewer should clarify what cooling means here and assess the need for and safety of drinking large amounts. Do not substitute wording from another country for this review.", "临床专家需明确此处降温所指的操作，并评估大量饮水的必要性与安全性。不得以其他国家的表述代替该审核。"],
-    "Клинический эксперт должен сверить точную формулировку с учебным пособием Минздрава 2025 и исключить трактовку, будто нужно задерживать СЛР поиском пульса.": ["A clinical reviewer should check the precise wording against the 2025 Ministry of Health training manual and rule out any interpretation that a pulse check should delay CPR.", "临床专家需对照卫生部2025年培训手册核对准确措辞，避免误解为应因查找脉搏而推迟心肺复苏。"],
-
-    "Все материалы": ["All materials", "全部资料"],
-    "Состояния и учебные темы": ["Conditions and study topics", "病情与学习主题"],
-    "По запросу ничего не найдено. Попробуйте другое название или выберите «Все материалы».": ["No matches. Try a different name or select All materials.", "没有找到匹配结果。请更换搜索词或选择全部资料。"],
-    "Статус экспертной проверки не удалось загрузить.": ["Expert review status unavailable.", "无法加载专家审核状态。"],
-    "Не удалось загрузить каталог. Проверьте подключение или повторите попытку.": ["Catalogue unavailable. Check your connection or try again.", "无法加载目录，请检查网络或重试。"],
-    "Поиск по сайту (Ctrl+K)": [
-      "Search the site (Ctrl+K)",
-      "站内搜索 (Ctrl+K)"
-    ],
-    "Почта или способ связи": [
-      "Email or contact method",
-      "电子邮件或联系方式"
-    ],
-    "Например: в пункте 6.1 перепутана последовательность — сначала жгут, потом давление": [
-      "Example: steps are out of order in section 6.1",
-      "例如：第6.1项的步骤顺序有误"
-    ],
-    "Ожидаемое поведение или верная формулировка": [
-      "Expected behaviour or corrected wording",
-      "预期行为或正确表述"
-    ],
-    "Сценарий, тема занятия, термин, источник": [
-      "Scenario, lesson topic, term or source",
-      "情景、课程主题、术语或来源"
-    ],
-    "Что было самым полезным и чего не хватило": [
-      "What was most useful and what was missing?",
-      "哪些内容最有用？还缺少什么？"
-    ],
-    "Фильтр по алфавиту": [
-      "Filter alphabetically",
-      "按字母筛选"
-    ],
-    "Разделы базы знаний": [
-      "Knowledge sections",
-      "知识库栏目"
-    ],
-    "Информационный материал. Не заменяет обучение. Медицинские формулировки и ограничения экспертной проверки сохраняются в соответствующих материалах.": [
-      "For information only. Training is essential. See each topic for medical caveats and review status.",
-      "仅供参考，不能替代培训。医学说明与审核限制请参阅各主题。"
-    ],
-    "Мои результаты ↓": [
-      "My results ↓",
-      "我的成绩 ↓"
-    ],
-    "Выберите файл .json от преподавателя или перетащите его сюда.": [
-      "Select the instructor's .json file or drop it here.",
-      "选择教师提供的 .json 文件或将其拖到此处。"
-    ],
-    "Открыть задание": [
-      "Open assignment",
-      "打开作业"
-    ],
-    "Введите код из журнала группы. Не указывайте ФИО и личные данные.": [
-      "Enter your class register code. Do not enter your name or personal details.",
-      "输入班级登记代码。请勿填写姓名或个人信息。"
-    ],
-    "Например, Г-03": [
-      "For example, G-03",
-      "例如 G-03"
-    ],
-    "Сохранять баллы в истории этого браузера": [
-      "Save scores in this browser",
-      "在此浏览器中保存分数"
-    ],
-    "Сбросить задание и код": [
-      "Clear assignment and code",
-      "清除作业和代码"
-    ],
-    "В этой вкладке можно вернуться к заданию после каждой пройденной ситуации. Скачайте общий отчёт до закрытия вкладки и передайте его преподавателю самостоятельно.": [
-      "Return to this tab after each scenario. Download the combined report before closing the tab and give it to the instructor.",
-      "每完成一个情景后可返回此标签页。关闭前请下载汇总报告并交给教师。"
-    ],
-    "Здесь видны сохранённые баллы для введённого кода. На общем устройстве их сможет увидеть любой, кто знает код.": [
-      "Saved scores for this code appear here. On a shared device anyone with the code can view them.",
-      "此处显示该代码的历史分数。在共享设备上，知道代码的人都可以查看。"
-    ],
-    "Удалить историю этого кода": [
-      "Delete history for this code",
-      "删除此代码的历史记录"
-    ],
-    "Самостоятельная работа": [
-      "Independent study",
-      "自主学习"
-    ],
-    "Ситуации для тренировки": [
-      "Practice cases",
-      "练习情景"
-    ],
-    "Прогресс опыта": [
-      "Experience progress",
-      "经验进度"
-    ],
-    "Пройдены первые пять тестов": [
-      "First five quizzes completed",
-      "已完成前五次测试"
-    ],
-    "Адаптивное обучение": [
-      "Adaptive learning",
-      "自适应学习"
-    ],
-    "Чтобы анализировать повторные попытки, слабые темы и время решений, включите сохранение в разделе «Мой прогресс». Данные останутся в этом браузере.": [
-      "Enable saving in My progress to analyse retries, weak topics and decision times. Data stays in this browser.",
-      "在“我的进度”中启用保存，以分析重试、薄弱环节和决策时间。数据仅保存在此浏览器中。"
-    ],
-    "Настроить сохранение прогресса": [
-      "Progress storage settings",
-      "进度保存设置"
-    ],
-    "Как рассчитываются рекомендации и ограничения аналитики": [
-      "How recommendations work and the limits of analytics",
-      "推荐依据与分析局限"
-    ],
-    "Единая база знаний": [
-      "Knowledge base",
-      "知识库"
-    ],
-    "Справочник первой помощи": [
-      "First aid handbook",
-      "急救手册"
-    ],
-    "Единый каталог состояний, терминов и практических ситуаций. Материалы берутся из действующих методички, глоссария и банка из 500 сценариев — без копирования медицинских инструкций.": [
-      "Browse conditions, terms and practical cases drawn from the manual, glossary and bank of 500 exercises.",
-      "按病情、术语和情景查阅教学材料、术语表及500道情景练习。"
-    ],
-    "Справочник предназначен для обучения и не заменяет практическую подготовку, вызов экстренных служб и указания диспетчера. При расхождении краткого описания с нормативным документом сверяйтесь с первоисточником.": [
-      "For study only. Practical training, emergency calls and dispatcher instructions remain essential. Check the original legal text if a summary differs.",
-      "仅供学习，不能替代实操培训、紧急呼救或调度员指示。如摘要与法规有出入，请查阅原文。"
-    ],
-    "Найти состояние, термин или ситуацию": [
-      "Find a condition, term or case",
-      "搜索病情、术语或情景"
-    ],
-    "Например: кровотечение, СЛР, ожог, потеря сознания": [
-      "For example, bleeding, CPR, burns or loss of consciousness",
-      "例如出血、心肺复苏、烧伤、意识丧失"
-    ],
-    "Тип материала": [
-      "Material type",
-      "资料类型"
-    ],
-    "Выпуск справочника": [
-      "Handbook release",
-      "手册版本"
-    ],
-    "Требуется экспертная проверка": [
-      "Expert review required",
-      "需要专家审核"
-    ],
-    "Правила версионирования": [
-      "Version policy",
-      "版本规则"
-    ],
-    "Экспертная проверка материалов": [
-      "Expert review of materials",
-      "资料专家审核"
-    ],
-    "Редакционный и источниковедческий аудит. Реестр не является клинической валидацией или юридическим заключением. Медицинские вопросы высокого риска остаются открытыми до проверки квалифицированными российскими специалистами.": [
-      "Editorial and source review only. Clinical and legal approval by qualified Russian specialists is pending.",
-      "仅完成编辑和来源审查。临床与法律结论仍待俄罗斯专业人员确认。"
-    ],
-    "Критический приоритет · Ожидает экспертной проверки": [
-      "Critical priority · Expert review pending",
-      "关键优先级 · 待专家审核"
-    ],
-    "Вызывание рвоты при отравлении через рот": [
-      "Inducing vomiting after ingestion of a poison",
-      "经口中毒后催吐"
-    ],
-    "Практическая редакция утверждена как редакционное решение на основе IFRC 2025 и Charité Poison Control. Открытым остаётся только вопрос официальной правовой интерпретации и соответствия российского нормативного учебного контекста; до неё нельзя маркировать весь курс как официально клинически/юридически сертифицированный.": [
-      "The wording draws on IFRC and Charité. A clinician and a lawyer must assess its use under Russian rules. Certification is pending.",
-      "措辞参考红十字会与红新月会国际联合会和夏里特医院资料。需由临床及法律专家核对其在俄罗斯的适用性。尚未认证。"
-    ],
-    "Что требуется:": [
-      "Review needed",
-      "待审核事项"
-    ],
-    "Связанные материалы:": [
-      "Related material",
-      "相关资料"
-    ],
-    "Источники для сверки:": [
-      "Sources for review",
-      "核对来源"
-    ],
-    "Высокий приоритет · Ожидает экспертной проверки": [
-      "High priority · Expert review pending",
-      "高优先级 · 待专家审核"
-    ],
-    "Укус змеи: охлаждение и обильное питье": [
-      "Snakebite, cooling and fluid intake",
-      "蛇咬伤、降温和饮水"
-    ],
-    "Практическая редакция принята на основе ERC/IFRC 2025 с оговоркой о региональной специфике и следовании диспетчеру. Открытым остаётся официальное правовое согласование расхождения с российским пособием Минздрава 2025; это не блокирует исправление практического текста, но не позволяет заявлять официальную сертификацию.": [
-      "Assess regional differences and discrepancies between ERC/IFRC 2025 and the Russian Ministry of Health manual. Formal review is pending.",
-      "需核对地区差异及ERC、IFRC 2025指南与俄罗斯卫生部教材的不同之处。尚待正式审核。"
-    ],
-    "Открытая рана грудной клетки: клапанная повязка согласует приказ и современные рекомендации": [
-      "Open chest wounds and dressing selection",
-      "开放性胸部伤口与敷料选择"
-    ],
-    "Пользовательская инструкция предупреждает против полностью герметичного закрытия и различает российский трёхсторонний способ и AHA/Red Cross 2024. Не закрывать замечание без отдельного юридического толкования и клинической оценки; внешняя подпись отсутствует.": [
-      "Compare the Russian manual with AHA/Red Cross guidance and assess the risk of a complete seal. Clinical and legal sign-off is pending.",
-      "需对照俄罗斯教材与美国心脏协会、红十字会指南，评估完全密封的风险。尚待临床及法律审核。"
-    ],
-    "Учебное пособие Минздрава России «Первая помощь» (2025)": [
-      "First Aid, Russian Ministry of Health manual (2025)",
-      "俄罗斯卫生部《急救》教材（2025年）"
-    ],
-    "Сверка юридических ссылок в пояснениях к передаче бригаде и СЛР": [
-      "Check legal references for handover and CPR",
-      "核对伤员交接和心肺复苏的法规出处"
-    ],
-    "Открыто: продолжить постатейную сверку ссылок и отделить формулировку приказа от рекомендаций учебного пособия. Не выдавать методическую технику за буквальный текст нормы.": [
-      "Check each clause and distinguish the order from the techniques described in the manual.",
-      "逐项核对法规，区分法令原文与教材操作方法。"
-    ],
-    "Учебная тема": [
-      "Study topic",
-      "学习主题"
-    ],
-    "Открыть материал →": [
-      "Open material →",
-      "打开资料 →"
-    ],
-    "Терминология": [
-      "Terminology",
-      "术语"
-    ],
-    "Практические ситуации": [
-      "Practical cases",
-      "实操情景"
-    ],
-    "Открыть ситуации →": [
-      "Open cases →",
-      "打开情景 →"
-    ],
-    "Глоссарий терминов": [
-      "Glossary",
-      "术语表"
-    ],
-    "Общий алгоритм": [
-      "General algorithm",
-      "通用流程"
-    ],
-    "Поиск по всему сайту": [
-      "Search the whole site",
-      "全站搜索"
-    ],
-    "Учебная группа": [
-      "Class group",
-      "教学班"
-    ],
-    "Открыть раздел курсанта →": [
-      "Open learner workspace →",
-      "进入学员区 →"
-    ],
-    "Быстрый доступ": [
-      "Quick links",
-      "快捷入口"
-    ],
-    "Перейти к инструменту": [
-      "Go to tool",
-      "转到工具"
-    ],
-    "Начало работы": [
-      "Getting started",
-      "开始使用"
-    ],
-    "Включите журнал или откройте пример занятия.": [
-      "Enable the register or open a sample class.",
-      "启用登记册或打开示例课程。"
-    ],
-    "К журналу": [
-      "Open register",
-      "打开登记册"
-    ],
-    "Журнал хранится в этом браузере. Для переноса на другое устройство скачайте резервную копию.": [
-      "The register is stored in this browser. Download a backup to move it to another device.",
-      "登记册保存在此浏览器中。若需转移至其他设备，请下载备份。"
-    ],
-    "При отключении удаляются журнал и пульты занятий. Используйте только псевдонимные коды: не вводите ФИО, телефоны, табельные номера или сведения о здоровье.": [
-      "Disabling deletes the register and class controls. Use aliases only. Never enter names, phone numbers, staff numbers or health information.",
-      "关闭后将删除登记册和课堂控制数据。仅使用代号，切勿输入姓名、电话、工号或健康信息。"
-    ],
-    "Откройте пробное занятие с четырьмя участниками. Ваши занятия сохранятся.": [
-      "Open a sample class with four participants. Your existing classes are preserved.",
-      "打开四人示例课程。已有课程将保留。"
-    ],
-    "Работа с группой": [
-      "Group activities",
-      "小组活动"
-    ],
-    "Создайте пульт и выберите от двух до пяти ситуаций или подключите готовый шаблон.": [
-      "Create a control panel and choose two to five cases or use a template.",
-      "创建控制面板，选择二至五个情景或套用模板。"
-    ],
-    "Передайте курсантам файл задания и их условные коды. Для передачи роли и поручений выберите отдельный файл для нужного кода.": [
-      "Give learners the assignment file and their codes. For roles and tasks choose a separate file for each code.",
-      "向学员分发作业文件和各自的代码。分配角色和任务时，请为每个代码选择单独的文件。"
-    ],
-    "Сначала включите локальный журнал практических занятий и": [
-      "First enable the local practice register and",
-      "请先启用本地实训登记册并"
-    ],
-    "добавьте участников": [
-      "add participants",
-      "添加学员"
-    ],
-    "Подготовка и материалы": [
-      "Preparation and materials",
-      "备课与资料"
-    ],
-    "Банк вопросов и учебные подборки": [
-      "Question bank and study sets",
-      "题库与学习题集"
-    ],
-    "Готовые планы, критерии и печать тестов": [
-      "Lesson plans, criteria and printable quizzes",
-      "教案、标准与试卷打印"
-    ],
-    "Ресурс подготовлен к апробации в образовательном процессе. Предусмотрены входной и итоговый тест, фиксация времени решения и числа ошибок, анкета удовлетворённости и протокол занятия. Итоги оформляются отдельным документом и публикуются только после проведения — вымышленных результатов на сайте нет. Форма протокола апробации доступна на странице «Преподавателю». APK-сборка обновляется отдельно и может отставать от веб-версии; актуальные материалы — на сайте.": [
-      "The planned pilot uses pre- and post-tests, timing, error counts, a survey and a class record. Results will be published only after the pilot. The instructor page has the form. The separately updated APK may lag behind the website.",
-      "本资源拟开展教学试用，包括前后测、用时、错误次数、满意度问卷和课堂记录。完成试用后才会发布结果。教师页面提供记录表。APK单独更新，可能晚于网页版本。"
-    ],
-    "Аудит 12 декабря: исправлены ответы в десяти ситуациях, мобильная шапка без переполнения, контраст текста и ссылок, китайская локализация, адаптивный следующий шаг в тренажёре": [
-      "December 12 review of ten scenarios, mobile header, contrast, Chinese translation and adaptive practice",
-      "12月12日审核了十个情景、移动端页眉、对比度、中文翻译及自适应练习。"
-    ],
-    "Замечания, вопросы и предложения можно оставить в открытом трекере проекта:": [
-      "Post comments, questions and suggestions in the public project tracker",
-      "可在项目公开问题跟踪器中提交意见、问题和建议"
-    ],
-    ". Так участники видят историю обращений и могут обсуждать формулировки.": [
-      ". Participants can view past feedback and discuss wording.",
-      "。参与者可查看反馈记录并讨论措辞。"
-    ],
-    "Публичное обсуждение.": [
-      "Public discussion.",
-      "公开讨论。"
-    ],
-    "Все инструменты": [
-      "All tools",
-      "所有工具"
-    ],
-    "Журнал": [
-      "Register",
-      "登记册"
-    ],
-    "Задания и пульт": [
-      "Assignments and controls",
-      "作业与控制面板"
-    ],
-    "Приём работ": [
-      "Collect work",
-      "接收作业"
-    ],
-    "Аналитика": [
-      "Analytics",
-      "分析"
-    ],
-    "Карточка курсанта": [
-      "Learner record",
-      "学员档案"
-    ],
-    "Новое занятие": [
-      "New class",
-      "新建课程"
-    ],
-    "Список группы": [
-      "Roster",
-      "班级名单"
-    ],
-    "Оценки": [
-      "Grades",
-      "成绩"
-    ],
-    "Экспорт и копии": [
-      "Export and backups",
-      "导出与备份"
-    ],
-    "Конструктор занятия": [
-      "Lesson builder",
-      "课程设计器"
-    ],
-    "Банк вопросов": [
-      "Question bank",
-      "题库"
-    ],
-    "Конструктор происшествия": [
-      "Incident builder",
-      "事件设计器"
-    ],
-    "Планы и критерии": [
-      "Plans and criteria",
-      "教案与标准"
-    ],
-    "Печать теста": [
-      "Print quiz",
-      "打印试卷"
-    ],
-    "Инструкция": [
-      "Instructions",
-      "使用说明"
-    ],
-    "Для этого кода пока нет сохранённых результатов.": [
-      "No saved results for this code yet.",
-      "此代码尚无保存的成绩。"
-    ],
-    "Выбрать другой файл": [
-      "Choose a different file",
-      "另选文件"
-    ],
-    "Файл задания превышает 20 КБ.": [
-      "The assignment exceeds 20 KB.",
-      "作业文件超过20 KB。"
-    ],
-    "Не удалось прочитать JSON. Проверьте файл задания.": [
-      "Cannot read JSON. Check the assignment file.",
-      "无法读取JSON。请检查作业文件。"
-    ],
-    "Открытая рана грудной клетки и выбор повязки": [
-      "Open chest wounds and dressing selection",
-      "开放性胸部伤口与敷料选择"
-    ]
-  };
-
   function lookup(key) {
-    if (Object.prototype.hasOwnProperty.call(workspaceLabels, key)) return workspaceLabels[key][0];
     if (Object.prototype.hasOwnProperty.call(DICT, key)) return DICT[key];
     if (Object.prototype.hasOwnProperty.call(AUTO, key)) return AUTO[key];
     return null;
   }
 
   function lookupZh(key) {
-    if (Object.prototype.hasOwnProperty.call(workspaceLabels, key)) return workspaceLabels[key][1];
     if (Object.prototype.hasOwnProperty.call(AUTO_ZH, key)) return AUTO_ZH[key];
     return null;
   }
 
 
+  // Keep the numeric and user-provided parts of live classroom messages intact.
+  function classroomMessage(text, zh) {
+    var m;
+    function label(value) { return (zh ? lookupZh(value) : lookup(value)) || value; }
+    if ((m = /^(Открыть карточку|Удалить код) ([\p{L}\p{N}_.-]+)$/u.exec(text)))
+      return (m[1] === "Открыть карточку" ? (zh ? "打开记录 " : "Open record ") : (zh ? "删除编号 " : "Remove code ")) + m[2];
+    if ((m = /^([\p{L}\p{N}_.-]+): (.+)$/u.exec(text)) && label(m[2]) !== m[2]) return m[1] + ": " + label(m[2]);
+    if ((m = /^(Начат этап|Завершён этап|Назначена роль): (.+)$/.exec(text))) {
+      var prefixes = {"Начат этап":["Stage started", "开始阶段"],"Завершён этап":["Stage completed", "完成阶段"],"Назначена роль":["Role assigned", "已分配角色"]};
+      return prefixes[m[1]][zh ? 1 : 0] + " · " + label(m[2]);
+    }
+    if ((m = /^Отметки выполнения команды (\d+)$/.exec(text))) return (zh ? "队伍任务完成记录 " : "Task completion for team ") + m[1];
+    if ((m = /^(\d+)% отметок «Выполнено» · посещаемость (\d+)%$/.exec(text)))
+      return (zh ? "完成率 " : "Completed ") + m[1] + (zh ? "% · 出勤率 " : "% · Attendance ") + m[2] + "%";
+    if (/^.+: \d+$/.test(text) && /^(Командир группы|Контроль безопасности|Связь и вызов 112|Оказание первой помощи|Наблюдатель|Участник группы)/.test(text)) return text.split(" · ").map(function (part) {
+      var fields = part.split(": ");
+      return label(fields[0]) + ": " + fields[1];
+    }).join(" · ");
+    if ((m = /^(\d+) участников$/.exec(text))) return m[1] + (zh ? " 名学员" : " learners");
+    if ((m = /^Курсанты распределены по (\d+) командам с назначением ролей$/.exec(text)))
+      return (zh ? "已完成角色分配，队伍数 " : "Assigned roles and distributed learners across teams · ") + m[1];
+    if ((m = /^В журнале уже есть (\d+) совпадающих результатов на этом этапе\. Заменить их новыми\?$/.exec(text)))
+      return zh ? "替换本阶段已有的 " + m[1] + " 条成绩？" : "Replace " + m[1] + " existing results for this stage?";
+    if ((m = /^(\d{2}\.\d{2}\.\d{4}) · Участников (\d+) · Сдали общий отчёт (\d+) из (\d+)$/.exec(text)))
+      return m[1] + (zh ? " · 学员 " : " · Learners ") + m[2] + (zh ? " · 已交报告 " : " · Reports ") + m[3] + "/" + m[4];
+    if ((m = /^Добавлено кодов: (\d+)\. Повторы и уже существующие коды пропущены\.$/.exec(text)))
+      return zh ? "已添加 " + m[1] + " 个编号，跳过重复或已有的编号。" : "Added " + m[1] + " codes. Skipped duplicates and existing codes.";
+    if ((m = /^(\d+) участников · оценено (\d+) из (\d+) критериев(?: · средний результат по оценённым критериям: (\d+%))?$/.exec(text)))
+      return m[1] + (zh ? " 名学员 · 已评分 " : " learners · Criteria assessed ") + m[2] + "/" + m[3] +
+        (m[4] ? (zh ? " · 平均 " : " · Average ") + m[4] : "");
+    if ((m = /^Участников: (\d+)$/.exec(text))) return (zh ? "学员人数 " : "Learners ") + m[1];
+    if ((m = /^(\d+) из (\d+) заполнено$/.exec(text))) return (zh ? "已填写 " : "Completed ") + m[1] + "/" + m[2];
+    if ((m = /^(\d+ \/ \d+) · оценено: (\d+)$/.exec(text))) return m[1] + (zh ? " · 已评分 " : " · Assessed ") + m[2];
+    if ((m = /^(\d+) минут$/.exec(text))) return m[1] + (zh ? " 分钟" : " minutes");
+    if ((m = /^(.+) · ситуаций (\d+)$/.exec(text))) return m[1] + (zh ? " · 情景 " : " · Cases ") + m[2];
+    if ((m = /^Прогресс по темам: (\d+%)$/.exec(text))) return (zh ? "主题进度 " : "Topic progress ") + m[1];
+    if ((m = /^История обучения · (\d+) занятий$/.exec(text))) return (zh ? "学习记录 · 课程 " : "Learning history · Lessons ") + m[1];
+    if ((m = /^(.+ · [a-z0-9]+ · )(Подготовлено|Идёт|Завершено|Пауза)$/.exec(text)))
+      return m[1] + label(m[2]);
+    if ((m = /^(.+) · с ролью и поручениями$/.exec(text))) return m[1] + (zh ? " · 含角色与分工" : " · Including role and tasks");
+    if ((m = /^Команда (\d+)$/.exec(text))) return (zh ? "队伍 " : "Team ") + m[1];
+    if ((m = /^Индивидуальные поручения \((\d+)\)$/.exec(text))) return (zh ? "个人分工 (" : "Individual tasks (") + m[1] + ")";
+    if ((m = /^(\d+) записей$/.exec(text))) return (zh ? "记录数 " : "Entries ") + m[1];
+    return null;
+  }
+
   function translateString(raw) {
     var t = normalize(raw);
     if (!t) return raw;
-    if (getLang() === "zh") return translateStringZh(raw);
+    var chinese = getLang() === "zh";
+    if (t.length < 400 && /[а-яё]/i.test(t) && /\d|: |с ролью и поручениями|^Открыть карточку|^Удалить код/.test(t)) {
+      var classroom = classroomMessage(t, chinese);
+      if (classroom !== null) return classroom;
+    }
+    if (chinese) return translateStringZh(raw);
     if (/·\s*ключевая норма$/.test(t)) {
       return t.replace(/·\s*ключевая норма$/, "· key rule");
     }
@@ -2599,5 +2212,5 @@
     init();
   }
 
-  window.PP_SETTINGS = { getLang: getLang, getTheme: getTheme, applyLang: applyLang, translate: function (t) { return translateString(t); } };
+  window.PP_SETTINGS = { getLang: getLang, getTheme: getTheme, applyLang: applyLang, translate: function (t) { return getLang() === "ru" ? t : translateString(t); } };
 })();

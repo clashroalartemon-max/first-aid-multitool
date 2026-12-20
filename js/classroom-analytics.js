@@ -149,7 +149,7 @@
           student.quizResults = student.quizResults || [];
           var existing = student.quizResults.findIndex(function (item) { return item.file === result.file && item.stage === stage; });
           if (existing < 0 && student.quizResults.length >= 100) throw new Error("В журнале участника уже 100 результатов тестов.");
-          if (existing >= 0 && !window.confirm("Результат этого теста на выбранном этапе уже есть. Заменить его новым?")) return;
+          if (existing >= 0 && !window.confirm(window.PP_SETTINGS.translate("Результат этого теста на выбранном этапе уже есть. Заменить его новым?"))) return;
           var entry = { file: result.file, title: result.title, score: result.score, total: result.total, percent: result.percent, completedAt: result.completedAt, stage: stage };
           if (existing >= 0) student.quizResults[existing] = entry; else student.quizResults.push(entry);
           selectedStudent = code;

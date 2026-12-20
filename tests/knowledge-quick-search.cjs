@@ -40,6 +40,15 @@ const source = "European Resuscitation Council Guidelines 2025";
         });
         await search(page, source, source, "international.html#source-ERC-2025","source-ERC-2025");
         await search(page, "First aid in special conditions","First aid in special conditions","special-conditions.html");
+        await page.goto(base + "/index.html");
+        await page.keyboard.press("Control+k");
+        await page.locator("#cmdk-input").fill(source);
+        await page.getByRole("option").filter({hasText:source}).first().waitFor();
+        await page.locator(".cmdk-close").click();
+        await page.unroute("**/en/data/special-conditions.json");
+        await page.keyboard.press("Control+k");
+        await page.locator("#cmdk-input").fill(titles.en);
+        await page.getByRole("option").filter({hasText:titles.en}).first().waitFor();
         assert.ok(failures > 0,"Test must exercise the independent catalogue load failure");
       }
       await context.close();

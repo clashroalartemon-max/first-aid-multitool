@@ -210,7 +210,7 @@
       save(); render();
       say(volatileStorage ? "Журнал включён во временном режиме: браузер запретил постоянное сохранение. Скачивайте резервную копию перед закрытием вкладки." : "Локальный журнал включён. Данные остаются в этом браузере.");
     } else {
-      if (state.sessions.length && !window.confirm("Отключение удалит журнал со всеми занятиями. Скачайте резервную копию перед удалением. Удалить журнал?")) {
+      if (state.sessions.length && !window.confirm(window.PP_SETTINGS.translate("Отключение удалит журнал со всеми занятиями. Скачайте резервную копию перед удалением. Удалить журнал?"))) {
         consent.checked = true;
         return;
       }
@@ -282,7 +282,7 @@
     }
     var button = event.target.closest("button[data-remove]"), session = active(); if (!enabled || !button || !session) return;
     var index = Number(button.dataset.remove); if (!Number.isInteger(index) || !session.students[index]) return;
-    if (!window.confirm("Удалить код участника и все его результаты из занятия?")) return;
+    if (!window.confirm(window.PP_SETTINGS.translate("Удалить код участника и все его результаты из занятия?"))) return;
     session.students.splice(index, 1); save(); render(); say("Код участника удалён.");
   });
   function isDemo(session) { return session.id === "demo-training-90" && session.group === "DEMO-TRAINING"; }
@@ -424,7 +424,7 @@
           var duplicates = results.filter(function (result) {
             return (student.scenarioResults || []).some(function (item) { return item.stage === stage && item.scenarioId === result.scenarioId; });
           });
-          if (duplicates.length && !window.confirm("В журнале уже есть " + duplicates.length + " совпадающих результатов на этом этапе. Заменить их новыми?")) return;
+          if (duplicates.length && !window.confirm(window.PP_SETTINGS.translate("В журнале уже есть " + duplicates.length + " совпадающих результатов на этом этапе. Заменить их новыми?"))) return;
           var nextResults = (student.scenarioResults || []).slice();
           results.forEach(function (result) {
             nextResults = nextResults.filter(function (item) { return !(item.stage === stage && item.scenarioId === result.scenarioId); });
@@ -457,11 +457,11 @@
   }
   root.querySelector("#pc-print").addEventListener("click", printCurrent);
   root.querySelector("#pc-delete-session").addEventListener("click", function () {
-    if (!enabled || !active() || !window.confirm("Удалить выбранное занятие, его пульты и все оценки?")) return;
+    if (!enabled || !active() || !window.confirm(window.PP_SETTINGS.translate("Удалить выбранное занятие, его пульты и все оценки?"))) return;
     state.sessions = state.sessions.filter(function (s) { return s.id !== activeId; }); activeId = ""; save(); render(); say("Занятие удалено.");
   });
   root.querySelector("#pc-delete-all").addEventListener("click", function () {
-    if (!enabled || !window.confirm("Удалить весь локальный журнал и все пульты на этом устройстве?")) return;
+    if (!enabled || !window.confirm(window.PP_SETTINGS.translate("Удалить весь локальный журнал и все пульты на этом устройстве?"))) return;
     state = core.blank(); activeId = ""; save(); render(); say("Локальный журнал очищен.");
   });
   window.addEventListener("afterprint", function () { document.body.classList.remove("print-classroom"); printArea.innerHTML = ""; });
