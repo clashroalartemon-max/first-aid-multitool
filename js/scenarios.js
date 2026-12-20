@@ -526,15 +526,26 @@
   function renderList() {
     listEl.dataset.catalogState = state.catalogStatus;
     if (state.catalogStatus === "loading") {
+      // A retry already in focus must remain a real, reachable element.
+      if (listEl.querySelector('#scn-retry[aria-disabled="true"]')) return;
       listEl.innerHTML = '<p class="empty" role="status">' +
         missionText("Загрузка ситуаций…", "Loading scenarios…", "正在加载情景…") + "</p>";
       return;
     }
     if (state.catalogStatus === "error") {
-      listEl.innerHTML = '<div class="notice"><p role="alert">' +
-        missionText("Не удалось загрузить ситуации.", "Could not load scenarios.", "无法加载情景。") +
-        '</p><button class="btn secondary" type="button" id="scn-retry">' +
-        missionText("Повторить загрузку", "Try loading again", "重新加载") + "</button></div>";
+      var failure = missionText("Не удалось загрузить ситуации.", "Could not load scenarios.", "无法加载情景。");
+      var retryLabel = missionText("Повторить загрузку", "Try loading again", "重新加载");
+      var sameRetry = listEl.querySelector("#scn-retry");
+      if (sameRetry) {
+        var notice = sameRetry.previousElementSibling;
+        sameRetry.removeAttribute("aria-disabled");
+        if (sameRetry.textContent !== retryLabel) sameRetry.textContent = retryLabel;
+        notice.setAttribute("role", "alert");
+        if (notice.textContent !== failure) notice.textContent = failure;
+        return;
+      }
+      listEl.innerHTML = '<div class="notice"><p role="alert">' + failure +
+        '</p><button class="btn secondary" type="button" id="scn-retry">' + retryLabel + "</button></div>";
       document.getElementById("scn-retry").addEventListener("click", loadCatalog);
       return;
     }
@@ -1522,11 +1533,26 @@
     });
   }
 
-  function loadCatalog() {
+  var catalogInFlight = false;
+  function loadCatalog(event) {
+    if (catalogInFlight) return;
+    catalogInFlight = true;
+    var retry = event && event.currentTarget;
+    if (retry) {
+      retry.setAttribute("aria-disabled", "true");
+      var notice = retry.previousElementSibling;
+      notice.setAttribute("role", "status");
+      notice.textContent = missionText("Повторная загрузка ситуаций…", "Retrying scenario load…", "正在重新加载情景…");
+    }
     state.catalogStatus = "loading";
     renderList();
     return PP.loadScenarioBankJson()
     .then(function (bank) {
+      var restoreSearch = retry && document.activeElement === retry;
+      function focusRecoveredSearch() {
+        var search = document.getElementById("scn-q");
+        if (restoreSearch && !listPane.hidden && search) search.focus();
+      }
       bank=PP_ROUTES.expand(bank,PP.getLang());
       state.bank = bank;
       state.catalogStatus = "ready";
@@ -1561,6 +1587,7 @@
           learnerNotice.textContent = missionText("Не удалось открыть задание. Вернитесь на страницу «Задание курсанту», импортируйте файл задания и проверьте свой условный код.", "Could not open the assignment. Return to the learner assignment page, import the assignment file and check your learner code.", "无法打开任务。请返回学员任务页面，重新导入任务文件并检查学员代码。");
           learnerNotice.insertAdjacentHTML("beforeend", ' <a href="learner.html">' + missionText("Открыть задание", "Open assignment", "打开任务") + '</a>');
           listEl.insertBefore(learnerNotice, listEl.firstChild);
+          focusRecoveredSearch();
         }
         return;
       }
@@ -1579,11 +1606,14 @@
           missing.innerHTML = '<p>' + missionText("Шаблон не найден в локальном хранилище этого браузера. Откройте раздел преподавателя на том же устройстве или импортируйте JSON-копию.", "The template is not available in this browser storage. Open the teacher section on the same device or import its JSON copy.", "此浏览器中找不到该模板。请在同一设备上打开教师页面或导入 JSON 备份。") + '</p>';
           listEl.insertBefore(missing, listEl.firstChild);
         }
+        focusRecoveredSearch();
       }
     })
     .catch(function () {
       state.catalogStatus = "error";
       renderList();
+    }).then(function () {
+      catalogInFlight = false;
     });
   }
   loadCatalog();
