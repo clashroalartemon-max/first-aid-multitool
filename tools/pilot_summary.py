@@ -1,28 +1,39 @@
 """Aggregate contest pilot forms locally. No row identifiers in output."""
 import csv
 import re
-import sys
+import argparse
 import json
 from statistics import mean, median
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+RECORD_KINDS = ('SYNTHETIC', 'REAL')
+FIELDS = {
+    '2': 'code,pre_correct,pre_total,post_correct,post_total,repeat_correct,repeat_total'.split(','),
+    '5': 'code,pre_found,pre_seconds,post_found,post_seconds'.split(','),
+}
 
 
 def summary(track, stream):
-    if track not in ('2','5'):
+    """Numeric API for the original schema; it does not assert provenance."""
+    return _summary(track, stream)
+
+
+def _summary(track, stream, record_kind=None):
+    if track not in FIELDS:
         raise ValueError('Ожидается номер 2 или 5')
-    template = ROOT / 'docs' / 'contest' / ('pilot-' + track + '.csv')
-    header = template.read_text().strip().split(',')
+    header = FIELDS[track]
+    expected_header = header + ['record_kind'] if record_kind is not None else header
     rows = csv.DictReader(stream)
-    if rows.fieldnames != header:
-        raise ValueError('Неверные столбцы')
+    if rows.fieldnames != expected_header:
+        raise ValueError('Неверные столбцы; для CLI используйте шаблон с record_kind')
     seen, pairs, repeat, times = set(), [], [], []
     for i, row in enumerate(rows, 2):
         def require(condition):
             if not condition:
                 raise ValueError(f'Проверьте строку {i}')
         require(None not in row and None not in row.values())
+        if record_kind is not None and row['record_kind'] != record_kind:
+            raise ValueError(f'Строка {i}: record_kind не совпадает с --record-kind')
         code = row['code'].strip().upper()
         require(re.fullmatch(r'[A-Z0-9_-]{2,16}',code) and code not in seen)
         seen.add(code)
@@ -60,8 +71,25 @@ def summary(track, stream):
     return out
 
 
+def main():
+    parser = argparse.ArgumentParser(description='Локальный расчёт. Маркировка не подтверждает происхождение данных.')
+    parser.add_argument('track', choices=tuple(FIELDS))
+    parser.add_argument('csv_path', type=Path)
+    parser.add_argument('--record-kind', choices=RECORD_KINDS, required=True)
+    args = parser.parse_args()
+    try:
+        with args.csv_path.open(encoding='utf-8-sig', newline='') as stream:
+            result = _summary(args.track, stream, args.record_kind)
+    except (OSError, UnicodeError, csv.Error):
+        parser.error('Не удалось прочитать CSV')
+    except ValueError as error:
+        parser.error(str(error))
+    if args.record_kind == 'REAL' and not result['enrolled']:
+        parser.error('Пустой шаблон нельзя представить как реальную апробацию')
+    report = dict(nomination=args.track, record_kind=args.record_kind, provenance_verified=False)
+    report.update(result)
+    print(json.dumps(report, ensure_ascii=False))
+
+
 if __name__ == '__main__':
-    if len(sys.argv) != 3:
-        sys.exit('python tools/pilot_summary.py 2|5 path.csv')
-    with open(sys.argv[2], encoding='utf-8-sig', newline='') as stream:
-        print(json.dumps(summary(sys.argv[1], stream), ensure_ascii=False))
+    main()

@@ -7,15 +7,21 @@ on:
       - "**.html"
       - "css/**"
       - "js/**"
+      - "data/**"
+      - "en/data/**"
+      - "zh/data/**"
       - "tests/accessibility-performance.cjs"
       - "tests/mobile-acceptance.cjs"
       - ".github/workflows/quality-audit.yml"
   pull_request:
-    branches: [main]
+    branches: [main, "integration/release-candidate-20261220", "feature/knowledge-live-locale-20261220", "docs/exact-acceptance-checkpoint-20261220", "integration/technical-acceptance-20261220"]
     paths:
       - "**.html"
       - "css/**"
       - "js/**"
+      - "data/**"
+      - "en/data/**"
+      - "zh/data/**"
       - "tests/accessibility-performance.cjs"
       - "tests/mobile-acceptance.cjs"
       - ".github/workflows/quality-audit.yml"

@@ -3173,13 +3173,13 @@
    "level": 1,
    "title": "Breath test",
    "place": "Apartment · day",
-   "description": "The man lies unconscious and does not respond to calls.",
+   "description": "The man is lying unconscious and does not respond when spoken to.",
    "thumb": "scenarios/media/s043-cover.svg",
    "start": "start",
    "scenes": {
     "start": {
      "media": "scenarios/media/s043-intro.svg",
-     "caption": "The man lies unconscious and does not respond to calls.",
+     "caption": "The man is lying unconscious and does not respond when spoken to.",
      "choices": [
       {
        "text": "Start compressions immediately without wasting time checking your breathing",
@@ -7819,7 +7819,7 @@
     },
     "e1": {
      "media": "scenarios/media/k02-e1.svg",
-     "caption": "The man fell on the treadmill, did not answer the call, there were two visitors around.",
+     "caption": "The man fell on the treadmill and did not respond when spoken to. Two visitors were nearby.",
      "choices": [
       {
        "text": "Tilt your head back and check your breathing",

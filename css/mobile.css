@@ -140,6 +140,8 @@ main {
     content-visibility: auto;
     contain-intrinsic-size: 210px;
   }
+  /* Catalogue actions must retain their true geometry beyond the fold. */
+  #reference-catalog .pp-term { content-visibility: visible; }
   .card,
   .quick-tile,
   .test-card {

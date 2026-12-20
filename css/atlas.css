@@ -214,6 +214,11 @@ body #reference-catalog{display:block!important;min-width:0}
 body #reference-catalog>.pp-card{margin:0 0 24px!important;padding:18px 0!important;border-inline:none!important}
 body #reference-catalog .pp-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 body #reference-catalog h2{margin-top:0}
+/* These are stand-alone card actions, not inline prose links. */
+body #reference-catalog .pp-grid-terms>article>a,
+body #reference-catalog .pp-grid-terms>article>h3>a{
+  display:inline-block;min-block-size:28px;min-inline-size:24px;max-inline-size:100%
+}
 body .atlas-finder{display:grid;grid-template-columns:1.8fr 1fr;gap:8px 18px;align-items:end}
 body .atlas-finder .pp-field{margin:0}
 body .atlas-finder #reference-status{grid-column:1/-1;margin:0}
@@ -300,6 +305,9 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
 }
 @media(max-width:370px){
   :root{--atlas-pad:12px}
+  html body[data-page] .topbar .brand { flex: 0 1 auto; min-width: 0; }
+  html body[data-page] .topbar .brand-text { min-width: 0; }
+  html body[data-page] .topbar .brand-title { white-space: normal; overflow: visible; text-overflow: clip; }
   html body[data-page] .topbar .brand-mark{display:none!important}
   html body[data-page] .topbar :is(.pp-icon-btn,.nav-toggle){width:44px!important;padding:0 4px!important}
   html body[data-page] .topbar .pp-lang-select{width:58px!important}
@@ -321,4 +329,27 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
 .atlas-tiles a>span:not(.atlas-symbol),.atlas-cover .btn>span{min-width:0;overflow-wrap:anywhere}
 @media(max-width:420px){
   .atlas-tiles a>svg,.atlas-cover .btn>svg{display:none}
+}
+
+/* Reference, special conditions and international sources */
+.knowledge-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 24px;padding:6px;border:1px solid var(--v2-line-2,#cbd5e1);border-radius:14px;background:var(--v2-panel,#fff)}
+.knowledge-tabs a{display:inline-flex;align-items:center;padding:11px 15px;border:1px solid transparent;border-radius:10px;text-decoration:none;font-weight:650;color:var(--v2-accent,#174a83)}
+.knowledge-tabs a[aria-current="page"]{background:var(--v2-panel-2,#f1f5f9);color:var(--v2-ink,#111827);border-color:var(--v2-accent-fill,#174a83);box-shadow:inset 0 -2px 0 var(--v2-accent-fill,#174a83)}
+.knowledge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:18px 0}
+.knowledge-card{min-width:0;overflow-wrap:anywhere;padding:18px;border:1px solid var(--line,#ddd);border-radius:14px;background:var(--v2-panel)}
+.knowledge-card h2,.knowledge-card h3{margin-top:0}
+.knowledge-meta{font-size:.92em;color:var(--v2-ink-2)}
+.knowledge-card ul{padding-left:20px}
+.knowledge-warning{padding:16px;border-left:4px solid #b7791f;background:var(--v2-panel);border-radius:8px;margin:16px 0}
+/* Keep the same tab row geometry while a delayed locale catalogue loads. */
+@media(max-width:550px){
+  body:is([data-page="international"],[data-page="special-conditions"]) .knowledge-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  body:is([data-page="international"],[data-page="special-conditions"]) .knowledge-tabs a{min-inline-size:0;min-block-size:3.25rem;padding-inline:.5rem;overflow-wrap:anywhere;justify-content:center;text-align:center}
+  body:is([data-page="international"],[data-page="special-conditions"]) .knowledge-tabs [data-tab="international"]{grid-column:1/-1}
+}
+/* Reserve the initial rows while signed catalogues are being read. */
+@media screen {
+  #international-categories:empty, #international-categories:has(> :only-child),
+  #special-tracks:empty, #special-tracks:has(> :only-child) { min-block-size: 32rem }
+  .knowledge-card:focus, .knowledge-card:target { scroll-margin-block-start: 7rem; outline: 2px solid var(--v2-accent) }
 }
