@@ -9,15 +9,16 @@ const vm = require("node:vm");
   const scope = "/first-aid-multitool/";
   const origin = "https://example.test";
   const oldKey = "A".repeat(23) + "==";
-  const same = "pp-v11.0-first-aid-" + scope + "-" + oldKey;
+  const code = fs.readFileSync(process.env.TEST_WORKER || path.join(__dirname, "../sw.js"), "utf8");
+  const prefix = code.match(/var CACHE = "([^"]+)"/)[1];
+  const same = prefix + "-first-aid-" + scope + "-" + oldKey;
   const previous = "pp-v10.9-first-aid-" + scope + "-" + oldKey;
   const sibling = "pp-v10.9-first-aid-/sibling/-" + oldKey;
-  const child = "pp-v11.0-first-aid-" + scope + "-other/-" + oldKey;
-  const unrelated = "pp-v11.0-first-aid-" + scope + "-photos";
+  const child = prefix + "-first-aid-" + scope + "-other/-" + oldKey;
+  const unrelated = prefix + "-first-aid-" + scope + "-photos";
   const legacy = "pp-v10.05";
   const legacyOther = "pp-v9.0";
-  const code = fs.readFileSync(process.env.TEST_WORKER || path.join(__dirname, "../sw.js"), "utf8");
-  const current = "pp-v11.0-first-aid-" + scope + "-" +
+  const current = prefix + "-first-aid-" + scope + "-" +
     code.match(/const publicKey = "([^"]+)"/)[1].slice(-25);
   const names = new Set([same, previous, sibling, child, unrelated, legacy, legacyOther, current, "application-cache"]);
   let claimed = false;

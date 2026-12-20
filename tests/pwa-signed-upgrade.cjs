@@ -25,11 +25,15 @@ const { chromium } = require("playwright");
     prefix(prior) + "-first-aid-/other/-" + before.key.slice(-25), "fixtures-unrelated"];
   const types = {html:"text/html",js:"text/javascript",css:"text/css",json:"application/json",
     svg:"image/svg+xml",webmanifest:"application/manifest+json",woff2:"font/woff2",png:"image/png",webp:"image/webp"};
-  let root = prior;
+  let root = prior, partial = false, missing = 0;
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, "http://localhost");
     if (!url.pathname.startsWith(scope)) return res.writeHead(404).end();
     const relative = url.pathname.slice(scope.length) || "index.html";
+    if (partial && relative === "js/settings.js") {
+      missing++;
+      return res.writeHead(503, {"Cache-Control":"no-store"}).end();
+    }
     const manifest = root === prior ? before : after;
     if (relative !== "release.json" && !Object.hasOwn(manifest.payload.files, relative)
       && !Object.hasOwn(manifest.payload.images, relative)) return res.writeHead(404).end();
@@ -62,7 +66,27 @@ const { chromium } = require("playwright");
     }, [oldKey, base + "release.json"]), "Prior fixture never installed and cached its signed manifest");
     await page.evaluate(async keys => { for (const key of keys) await caches.open(key); localStorage.setItem("pp-lang", "en"); }, keep);
     root = current;
-    console.log("Switching to signed candidate", after.payload.version);
+    partial = true;
+    await page.evaluate(async () => {
+      const reg = await navigator.serviceWorker.ready;
+      await new Promise((resolve,reject) => {
+        const timer = setTimeout(()=>reject(Error("Incomplete release did not fail installation")),60000);
+        reg.addEventListener("updatefound", () => {
+          const worker = reg.installing;
+          worker.addEventListener("statechange", () => {
+            if (worker.state === "redundant") { clearTimeout(timer); resolve(); }
+            if (worker.state === "activated") reject(Error("Incomplete cache became active"));
+          });
+        },{once:true});
+        reg.update().catch(reject);
+      });
+    });
+    assert.ok(missing > 0);
+    assert.deepEqual((await page.evaluate(() => caches.keys())).sort(), [oldKey, ...keep].sort());
+    assert.equal(await page.evaluate(async () => (await (await fetch("release.json")).json()).payload.version),
+      before.payload.version, "A failed install must keep the previous signed set");
+    partial = false;
+    console.log("Incomplete update rejected. Switching to signed candidate", after.payload.version);
     await page.evaluate(async () => {
       const reg = await navigator.serviceWorker.ready;
       await new Promise((resolve, reject) => {

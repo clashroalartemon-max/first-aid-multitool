@@ -40,6 +40,10 @@ const {createHash, webcrypto} = require("node:crypto");
       }
     }; }},
     async fetch(request) {
+      if (String(request) === manifestUrl) {
+        if (network === "offline") throw new TypeError("Network unavailable");
+        return response(network === "invalid" ? "{}" : manifest,manifestUrl);
+      }
       attempts++;
       assert.equal(request.integrity, expected);
       assert.equal(request.mode, "same-origin");
@@ -49,9 +53,9 @@ const {createHash, webcrypto} = require("node:crypto");
       return response(bytes, request.url);
     }
   });
-  const request = async () => {
+  const request = async (target=file) => {
     let result;
-    handlers.fetch({request: new Request(new URL(file, base)), respondWith(task) { result = task; }});
+    handlers.fetch({request: new Request(new URL(target, base)), respondWith(task) { result = task; }});
     return result;
   };
   assert.equal((await request()).type, "error", "missing resource fails while offline");
@@ -68,5 +72,20 @@ const {createHash, webcrypto} = require("node:crypto");
   network = "offline";
   assert.deepEqual(Buffer.from(await (await request()).arrayBuffer()), bytes, "offline works after successfully restoring the cache");
   assert.equal(attempts, 4);
+  stored.delete(manifestUrl);
+  writable = false;
+  assert.equal((await request("release.json")).type, "error");
+  network = "invalid";
+  assert.equal((await request("release.json")).type, "error", "do not trust a malformed release");
+  network = "valid";
+  const fresh = await request("release.json");
+  assert.equal(fresh.status, 200, "a verified manifest survives a refused repair write");
+  assert.equal((await fresh.json()).key, JSON.parse(manifest).key);
+  assert.equal(stored.has(manifestUrl), false);
+  writable = true;
+  await request("release.json");
+  network = "offline";
+  assert.equal((await request("release.json")).status, 200, "manifest usable offline after repair");
+
   console.log("Offline/mismatch fail closed; correct online response survives quota; later offline recovery passes.");
 })().catch(error => { console.error(error); process.exitCode = 1; });
