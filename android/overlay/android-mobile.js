@@ -17,10 +17,10 @@
     });
   }
 
-  // Keep the backup bytes from the genuine signed webpage handler (including volatile state).
+  // Keep exact bytes from the two existing teacher downloads, not a reconstruction from storage.
   // This accessor only reads that short-lived local Blob; it cannot invoke native capabilities.
   if (current === 'teachers.html') {
-    const name = 'zhurnal-praktiki-backup.json';
+    const journalName = 'zhurnal-praktiki-backup.json';
     const max = 1000000;
     let pending = null;
     window.__firstAidJournalRead = (operation, offset) => {
@@ -39,8 +39,10 @@
       return btoa(binary);
     };
     document.addEventListener('click', event => {
-      const button = event.target instanceof Element && event.target.closest('#pc-export-json');
+      const button = event.target instanceof Element &&
+        event.target.closest('#pc-export-json, #pc-live-run button[data-report="assignment"]');
       if (!event.isTrusted || !button || button.disabled || pending) return;
+      const assignment = button.matches('#pc-live-run button[data-report="assignment"]');
       const original = URL.createObjectURL;
       let candidate = null;
       let objectUrl = null;
@@ -57,7 +59,10 @@
       URL.createObjectURL = wrapCreate;
       const download = nested => {
         const link = nested.target instanceof HTMLAnchorElement && nested.target;
-        if (!captured && link && candidate && link.download === name && link.href === objectUrl) {
+        const correctFile = link && (assignment
+          ? /^zadanie-kursantu-[^/\\]{1,120}\.json$/.test(link.download)
+          : link.download === journalName);
+        if (!captured && link && candidate && correctFile && link.href === objectUrl) {
           nested.preventDefault();
           captured = candidate;
         }
@@ -65,9 +70,10 @@
       const restore = () => {
         if (URL.createObjectURL === wrapCreate) URL.createObjectURL = original;
         document.removeEventListener('click', download, true);
-        button.removeEventListener('click', complete);
+        document.removeEventListener('click', complete);
       };
-      const complete = () => {
+      const complete = outer => {
+        if (outer !== event) return;
         restore();
         if (!captured) return;
         const blob = captured;
@@ -82,11 +88,12 @@
             else job.bytes = new Uint8Array(buffer);
           }, () => { if (pending === job) job.error = true; });
         }
-        location.assign(new URL('__save_classroom_journal', location.href));
+        location.assign(new URL(assignment ? '__save_classroom_assignment' : '__save_classroom_journal', location.href));
       };
       document.addEventListener('click', download, true);
-      // The site's existing handler was registered earlier; its Blob is available here.
-      button.addEventListener('click', complete);
+      // The assignment handler delegates to the classroom container. Wait for
+      // the original trusted click to reach document after that handler ran.
+      document.addEventListener('click', complete);
       setTimeout(restore, 0);
     }, true);
   }
