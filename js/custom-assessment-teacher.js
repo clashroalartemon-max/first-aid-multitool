@@ -12,7 +12,7 @@
   var keyFile = el("ca-key-file"), reportFile = el("ca-report-file"), activeCaption = el("ca-key-caption");
   var persist = el("ca-persist"), clear = el("ca-clear-journal"), downloadJournal = el("ca-download-journal");
   var storeKey = "pp-custom-assessment-journal-v1", recordLimit = 250, fileLimit = 256 * 1024;
-  var key = null, assignment = null, entries = [], keyRead = 0, reportRead = 0, storageLocked = false;
+  var key = null, assignment = null, entries = [], keyRead = 0, reportRead = 0, storageLocked = false, storedSnapshot = undefined;
 
   function message(node, text, failed) {
     node.textContent = text;
@@ -21,12 +21,20 @@
   function storedNotice() {
     return t("Не удалось сохранить журнал. Скачайте таблицу перед закрытием.", "Could not save this journal. Download a copy before closing.", "无法保存成绩册。关闭页面前请下载一份。");
   }
-  function save() {
-    if (!persist.checked) return true;
-    try {
-      root.localStorage.setItem(storeKey, JSON.stringify(entries));
-      return true;
-    } catch (e) { return false; }
+  function changedElsewhere() {
+    return t("Журнал изменён в другой вкладке. Перезагрузите страницу перед записью.",
+      "Another tab changed the journal. Reload this page before writing again.", "另一标签页已更改成绩册，请刷新本页后再写入。");
+  }
+  function serialized(action) {
+    return root.navigator.locks ? root.navigator.locks.request(storeKey, action) : Promise.resolve().then(action);
+  }
+  function updateStorage(next) {
+    if (root.localStorage.getItem(storeKey) !== storedSnapshot) return false;
+    const value = next === null ? null : JSON.stringify(next);
+    if (value === null) root.localStorage.removeItem(storeKey);
+    else root.localStorage.setItem(storeKey,value);
+    storedSnapshot = value;
+    return true;
   }
   function saneRow(row) {
     return row && typeof row === "object" &&
@@ -57,7 +65,7 @@
   }
   function load() {
     try {
-      var raw = root.localStorage.getItem(storeKey);
+      var raw = storedSnapshot = root.localStorage.getItem(storeKey);
       if (raw === null) return;
       var read = JSON.parse(raw);
       if (!Array.isArray(read) || read.length > recordLimit || !read.every(saneRow)) throw new Error("journal");
@@ -159,32 +167,63 @@
       }
       var row = {assignmentId:report.assignmentId,title:active.assignment.title,code:report.code,status:report.status,
         score:score.score,total:score.total,percent:score.percent,grade:score.grade};
-      entries.unshift(row);
-      var stored = save();
-      render();
-      message(status,stored ? t("Результат занесён в журнал.", "Result added to the journal.", "成绩已记入成绩册。") : storedNotice(),!stored);
+      await serialized(function () {
+        if (ticket !== reportRead || key !== active) return;
+        const next = [row].concat(entries);
+        if (persist.checked && !updateStorage(next)) {
+          message(status,changedElsewhere(),true);
+          return;
+        }
+        entries = next;
+        render();
+        message(status,t("Результат занесён в журнал.", "Result added to the journal.", "成绩已记入成绩册。"),false);
+      });
     } catch (e) {
       if (ticket === reportRead) message(status,t("Отчёт не соответствует активному ключу или повреждён. Журнал не изменён.",
         "The report is malformed or does not match the selected key. The journal was not changed.", "报告不符合当前评分密钥或格式有误，成绩册未更改。"),true);
     }
   });
-  persist.addEventListener("change",function () {
+  persist.addEventListener("change",async function () {
+    const enabled = persist.checked;
+    persist.disabled = true;
     try {
-      if (!persist.checked) root.localStorage.removeItem(storeKey);
-      else if (!save()) throw new Error("storage");
-      message(status,persist.checked ? t("Журнал сохраняется в этом браузере.","The journal stays in this browser.","成绩册保存在当前浏览器。") :
-        t("Хранение отключено. Записи открытой вкладки пока доступны.","Local storage is off. Entries remain in this open tab.","已关闭本地存储，当前页面仍可查看记录。"),false);
-    } catch (e) { persist.checked = !persist.checked; message(status,storedNotice(),true); }
+      await serialized(function () {
+        if (!updateStorage(enabled ? entries : null)) {
+          persist.checked = !enabled;
+          message(status,changedElsewhere(),true);
+          return;
+        }
+        message(status,enabled ? t("Журнал сохраняется в этом браузере.","The journal stays in this browser.","成绩册保存在当前浏览器。") :
+          t("Хранение отключено. Записи открытой вкладки пока доступны.","Local storage is off. Entries remain in this open tab.","已关闭本地存储，当前页面仍可查看记录。"),false);
+      });
+    } catch (e) { persist.checked = !enabled; message(status,storedNotice(),true); }
+    finally { persist.disabled = storageLocked; }
   });
-  clear.addEventListener("click",function () {
+  clear.addEventListener("click",async function () {
     if (!root.confirm(t("Удалить все результаты этого журнала с устройства?", "Clear all results for this journal from this device?", "要删除本设备上此成绩册的所有结果吗？"))) return;
-    try { root.localStorage.removeItem(storeKey); }
-    catch (e) { message(status,storedNotice(),true); return; }
-    entries = [];
-    storageLocked = false;
-    persist.checked = persist.disabled = false;
-    render();
-    message(status,t("Журнал очищен.","The journal was cleared.","成绩册已清空。"),false);
+    reportRead++;
+    try {
+      await serialized(function () {
+        if (storedSnapshot !== undefined && !updateStorage(null)) {
+          message(status,changedElsewhere(),true);
+          return;
+        }
+        if (storedSnapshot === undefined && root.localStorage.getItem(storeKey) !== null) {
+          message(status,changedElsewhere(),true);
+          return;
+        }
+        entries = [];
+        storageLocked = false;
+        persist.checked = persist.disabled = false;
+        render();
+        message(status,t("Журнал очищен.","The journal was cleared.","成绩册已清空。"),false);
+      });
+    } catch (e) { message(status,storedNotice(),true); }
+  });
+  root.addEventListener("storage",function (event) {
+    if ((event.key === storeKey || event.key === null) && event.newValue !== storedSnapshot && persist.checked) {
+      message(status,changedElsewhere(),true);
+    }
   });
   downloadJournal.addEventListener("click",function () {
     download("assessment-gradebook.json",{kind:"pp-custom-assessment-journal",version:1,entries:entries});

@@ -71,6 +71,13 @@ async function run() {
     await teacher.locator('#ca-key-file').setInputFiles(key);
     await teacher.waitForFunction(()=>!document.querySelector('#ca-report-file').disabled);
 
+
+    const stale = await teacher.context().newPage();
+    await stale.goto(base+'/teachers.html#tp-graded-assessment');
+    await stale.locator('#ca-gradebook tbody tr').filter({hasText:'QA-01'}).waitFor();
+    await stale.locator('#ca-key-file').setInputFiles(key);
+    await stale.waitForFunction(()=>!document.querySelector('#ca-report-file').disabled);
+
     const otherContext = await browser.newContext({serviceWorkers:'block'});
     const expiredPage = await otherContext.newPage();
     await expiredPage.clock.install({time:new Date('2026-04-04T15:00:00Z')});
@@ -93,7 +100,13 @@ async function run() {
     const expiredRow = rows.filter({hasText:'QA-02'});
     await expiredRow.waitFor();
     assert.deepEqual((await expiredRow.locator('td').allTextContents()).slice(2,5),['0/2','0%','2']);
-    console.log('PASS custom assessment: authoring, separate files, inclusive score, expiry once, gradebook reload and key restore, duplicate/wrong file rejection');
+    const anotherLegitimateFixture={...data,code:'QA-03'};
+    await stale.locator('#ca-report-file').setInputFiles(payload('fixture-03.json',anotherLegitimateFixture));
+    await stale.waitForFunction(()=>document.querySelector('#ca-journal-status').textContent.includes('изменён в другой'));
+    await stale.reload();
+    await stale.locator('#ca-gradebook tbody tr').filter({hasText:'QA-02'}).waitFor();
+    assert.equal(await stale.locator('#ca-gradebook tbody tr').count(),2);
+    console.log('PASS custom assessment: authoring, recovery, inclusive score, expiry once, gradebook and key reload, stale-tab/dedup/invalid input');
   } finally {await browser.close();}
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});
