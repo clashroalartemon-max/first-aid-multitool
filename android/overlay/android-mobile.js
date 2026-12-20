@@ -17,11 +17,26 @@
     });
   }
 
-  // Keep exact bytes from the three explicitly selected downloads, not a local storage reconstruction.
-  // The accessor only reads that short-lived Blob and does not invoke native capabilities.
-  if (current === 'teachers.html' || current === 'scenarios.html') {
-    const journalName = 'zhurnal-praktiki-backup.json';
-    const max = 1000000;
+  // Scope each Save As to an existing trusted button, filename and bundled page.
+  // The accessor only reads the short-lived captured Blob; it grants no native capability.
+  const assessmentLimit = 256 * 1024;
+  const exportsByPage = {
+    'teachers.html': [
+      ['#pc-export-json', /^zhurnal-praktiki-backup\.json$/, '__save_classroom_journal', 1000000],
+      ['#pc-live-run button[data-report="assignment"]', /^zadanie-kursantu-[^/\\]{1,120}\.json$/, '__save_classroom_assignment', 1000000],
+      ['#ca-download-assignment', /^assessment-a-[a-f0-9]{32}\.json$/, '__save_custom_assessment', assessmentLimit],
+      ['#ca-download-key', /^teacher-key-a-[a-f0-9]{32}\.json$/, '__save_custom_assessment_key', assessmentLimit],
+      ['#ca-download-journal', /^assessment-gradebook\.json$/, '__save_custom_assessment_gradebook', assessmentLimit]
+    ],
+    'scenarios.html': [
+      ['.learner-result-export button[data-mission-export="1"]', /^otchet-missii-[^/\\]{1,36}\.json$/, '__save_learner_mission_report', 1000000]
+    ],
+    'learner.html': [
+      ['#cal-download', /^assessment-report\.json$/, '__save_custom_assessment_report', assessmentLimit]
+    ]
+  };
+  const pageExports = Object.prototype.hasOwnProperty.call(exportsByPage, current) ? exportsByPage[current] : null;
+  if (pageExports) {
     let pending = null;
     window.__firstAidJournalRead = (operation, offset) => {
       const job = pending;
@@ -39,12 +54,13 @@
       return btoa(binary);
     };
     document.addEventListener('click', event => {
-      const mission = current === 'scenarios.html';
-      const selector = mission ? '.learner-result-export button[data-mission-export="1"]'
-        : '#pc-export-json, #pc-live-run button[data-report="assignment"]';
-      const button = event.target instanceof Element && event.target.closest(selector);
-      if (!event.isTrusted || !button || button.disabled || pending) return;
-      const assignment = !mission && button.matches('#pc-live-run button[data-report="assignment"]');
+      if (!event.isTrusted || !(event.target instanceof Element) || pending) return;
+      const selected = pageExports.find(([selector]) => {
+        const button = event.target.closest(selector);
+        return button && !button.disabled && !button.hidden;
+      });
+      if (!selected) return;
+      const [, filename, action, max] = selected;
       const original = URL.createObjectURL;
       let candidate = null;
       let objectUrl = null;
@@ -61,10 +77,7 @@
       URL.createObjectURL = wrapCreate;
       const download = nested => {
         const link = nested.target instanceof HTMLAnchorElement && nested.target;
-        const correctFile = link && (mission
-          ? /^otchet-missii-[^/\\]{1,36}\.json$/.test(link.download)
-          : assignment ? /^zadanie-kursantu-[^/\\]{1,120}\.json$/.test(link.download)
-            : link.download === journalName);
+        const correctFile = link && filename.test(link.download);
         if (!captured && link && candidate && correctFile && link.href === objectUrl) {
           nested.preventDefault();
           captured = candidate;
@@ -91,8 +104,6 @@
             else job.bytes = new Uint8Array(buffer);
           }, () => { if (pending === job) job.error = true; });
         }
-        const action = mission ? '__save_learner_mission_report'
-          : assignment ? '__save_classroom_assignment' : '__save_classroom_journal';
         location.assign(new URL(action, location.href));
       };
       document.addEventListener('click', download, true);

@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: e0812cd581cd3f34439e6dbdbd2ed01d47d7f496
+          ref: 981b37a28fad267ae7a136e40559f7852ae9a4f2
           path: website-source
           persist-credentials: false
       - name: Record diagnostic inputs
@@ -32,7 +32,7 @@ jobs:
           echo "Android merge input: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
           echo "Android diagnostic head: ${{ github.event.pull_request.head.sha }}" >> "$GITHUB_STEP_SUMMARY"
           echo "Website: $(git -C website-source rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-          echo "Paired debug evidence on exact website 2026.12.20.12; no signing or publication" >> "$GITHUB_STEP_SUMMARY"
+          echo "Authored assessment docs on exact website 2026.12.20.14; no signing or publication" >> "$GITHUB_STEP_SUMMARY"
       - name: Sync the pinned website into debug assets
         run: python3 android/scripts/sync_web_assets.py "$GITHUB_WORKSPACE/website-source" "$GITHUB_WORKSPACE/android"
       - uses: actions/setup-java@v4
@@ -89,7 +89,7 @@ jobs:
           grep -F "$runner" "$out/runner.txt"
           failed=0
           : > "$out/status.txt"
-          for method in learnerMissionReportSavesExactOriginalJson teacherAssignmentSavesExactOriginalJson journalBackupPreservesActualBlobBytesAndCancelDoesNotWrite learnerImportsPlainAssignmentAndStartsCourse teacherWorksheetOpensNativePrintWithoutPrintingClassroomUi; do
+          for method in learnerCustomAssessmentReportSavesExactOriginalJson teacherCustomAssessmentFilesSaveExactOriginalJson journalBackupPreservesActualBlobBytesAndCancelDoesNotWrite learnerMissionReportSavesExactOriginalJson; do
             # Do not let a previous case create real app records for the next fixture.
             timeout 15s adb shell pm clear ru.firstaid.police | grep -Fx Success
             file="$out/$method.txt"
@@ -107,7 +107,7 @@ jobs:
           test "$failed" -eq 0
           cat "$out/status.txt" >> "$GITHUB_STEP_SUMMARY"
           SCRIPT
-      - name: Run native import, print and three saves for the paired website via ADB
+      - name: Run scoped custom-assessment saves and two legacy regressions
         timeout-minutes: 10
         uses: reactivecircus/android-emulator-runner@v2
         env:

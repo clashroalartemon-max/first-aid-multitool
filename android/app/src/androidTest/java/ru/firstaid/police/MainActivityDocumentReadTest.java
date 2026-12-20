@@ -2,6 +2,7 @@ package ru.firstaid.police;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -621,6 +622,293 @@ public final class MainActivityDocumentReadTest {
         }
     }
 
+
+    @Test
+    public void learnerCustomAssessmentReportSavesExactOriginalJson() throws Exception {
+        String assignment = """
+            {"kind":"pp-custom-assessment","version":1,"id":"android-assessment-demo",
+             "title":"DEMO Android assessment","minutes":5,"questions":[
+               {"id":"q1","text":"DEMO first marker","options":[{"id":"a","text":"Alpha"},{"id":"b","text":"Bravo"}]},
+               {"id":"q2","text":"DEMO second marker","options":[{"id":"a","text":"Circle"},{"id":"b","text":"Square"}]}
+             ]}
+            """;
+        Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        activityRule.getScenario().onActivity(activity -> webView(activity).loadUrl(LEARNER_URL));
+        assertEquals("Custom assessment file input must be available", "\"ready\"",
+            pollJs(PIN_CONTROL.formatted(LEARNER_URL, "#cal-file"), "\"ready\"", 20_000, true));
+        withPickedDocument("json", "application/json", assignment, () -> {
+            assertEquals("The real parser must render the assignment preview", "\"preview\"",
+                pollJs("""
+                    (() => {
+                      const preview = document.querySelector('#cal-preview');
+                      const start = document.querySelector('#cal-start');
+                      return preview?.textContent.includes('DEMO Android assessment') &&
+                        start && !start.disabled ? 'preview' : 'wait';
+                    })()
+                    """, "\"preview\"", 20_000, true));
+        });
+        String finishAssessment = """
+            (() => {
+              const get = selector => document.querySelector(selector);
+              const visible = el => el && !el.disabled && el.getClientRects().length;
+              const start = get('#cal-start'), code = get('#cal-code');
+              if (!window.androidCalStarted && visible(start)) {
+                window.androidCalStarted = true;
+                code.value = 'ANDROID-DEMO';
+                code.dispatchEvent(new Event('input', {bubbles:true}));
+                start.click();
+                return 'wait';
+              }
+              const question = get('#cal-question')?.textContent || '';
+              const findRadio = text => [...document.querySelectorAll('#cal-choices label')]
+                .find(label => label.textContent.trim() === text)?.querySelector('input');
+              if (!window.androidCalQ1 && question.includes('DEMO first marker')) {
+                const radio = findRadio('Alpha'), next = get('#cal-next');
+                if (!visible(radio) || !visible(next)) return 'wait';
+                radio.click();
+                window.androidCalQ1 = true;
+                next.click();
+                return 'wait';
+              }
+              if (window.androidCalQ1 && !window.androidCalQ2 && question.includes('DEMO second marker')) {
+                const radio = findRadio('Square'), finish = get('#cal-finish');
+                if (!visible(radio) || !visible(finish)) return 'wait';
+                radio.click();
+                window.androidCalQ2 = true;
+                const confirm = window.confirm;
+                try {
+                  window.confirm = () => { window.androidCalConfirm = true; return true; };
+                  finish.click();
+                } finally {
+                  window.confirm = confirm;
+                }
+              }
+              const report = get('#cal-download');
+              if (!window.androidCalConfirm || !visible(report)) return 'wait';
+              if (!window.androidCalCapture) {
+                window.androidCalCapture = true;
+                const original = URL.createObjectURL;
+                URL.createObjectURL = function(blob) {
+                  if (blob.type === 'application/json;charset=utf-8') {
+                    blob.text().then(text => { window.androidCalExpected = text; });
+                  }
+                  return original.call(this, blob);
+                };
+                Object.assign(report.style, {position:'fixed', top:'25%', left:'25%',
+                  width:'50%', height:'25%', zIndex:'2147483647'});
+              }
+              return 'ready';
+            })()
+            """;
+        assertEquals("Both questions must be completed via the assessment form", "\"ready\"",
+            pollJs(finishAssessment, "\"ready\"", 20_000, true));
+
+        Context context = instrumentation.getTargetContext();
+        ContentResolver resolver = context.getContentResolver();
+        ContentValues info = new ContentValues();
+        info.put(MediaStore.Downloads.DISPLAY_NAME, "firstaid-assessment-demo-" + UUID.randomUUID() + ".json");
+        info.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+        info.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+        Uri fixture = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, info);
+        assertNotNull(fixture);
+        try {
+            context.grantUriPermission(context.getPackageName(), fixture, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            try (OutputStream out = resolver.openOutputStream(fixture, "wt")) {
+                assertNotNull(out);
+            }
+            assertArrayEquals(new byte[0], readFixture(resolver, fixture));
+            assertEquals(PackageManager.PERMISSION_GRANTED,
+                context.checkUriPermission(fixture, android.os.Process.myPid(), android.os.Process.myUid(),
+                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION));
+            AtomicReference<Intent> observed = new AtomicReference<>();
+            Instrumentation.ActivityMonitor monitor = new Instrumentation.ActivityMonitor() {
+                @Override public Instrumentation.ActivityResult onStartActivity(Intent intent) {
+                    if (!Intent.ACTION_CREATE_DOCUMENT.equals(intent.getAction())) return null;
+                    observed.set(new Intent(intent));
+                    return new Instrumentation.ActivityResult(Activity.RESULT_OK,
+                        new Intent().setData(fixture).addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION));
+                }
+            };
+            instrumentation.addMonitor(monitor);
+            try {
+                tapFileInput(instrumentation);
+                Intent picker = awaitPicker(observed);
+                assertTrue(picker.hasCategory(Intent.CATEGORY_OPENABLE));
+                assertEquals("application/json", picker.getType());
+                assertEquals("assessment-report.json", picker.getStringExtra(Intent.EXTRA_TITLE));
+                assertEquals(0, picker.getFlags() & Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                assertEquals("\"ready\"", pollJs("window.androidCalExpected ? 'ready' : 'wait'",
+                    "\"ready\"", 5_000, true));
+                CountDownLatch returned = new CountDownLatch(1);
+                AtomicReference<String> encoded = new AtomicReference<>();
+                activityRule.getScenario().onActivity(activity ->
+                    webView(activity).evaluateJavascript("window.androidCalExpected", value -> {
+                        encoded.set(value);
+                        returned.countDown();
+                    }));
+                assertTrue(returned.await(5, TimeUnit.SECONDS));
+                String expectedJson = new JSONArray("[" + encoded.get() + "]").getString(0);
+                org.json.JSONObject report = new org.json.JSONObject(expectedJson);
+                assertEquals("pp-custom-assessment-report", report.getString("kind"));
+                assertEquals(1, report.getInt("version"));
+                assertEquals("android-assessment-demo", report.getString("assignmentId"));
+                assertEquals("ANDROID-DEMO", report.getString("code"));
+                assertEquals("completed", report.getString("status"));
+                org.json.JSONObject answers = report.getJSONObject("answers");
+                assertEquals(2, answers.length());
+                assertEquals("a", answers.getString("q1"));
+                assertEquals("b", answers.getString("q2"));
+                byte[] expected = expectedJson.getBytes(StandardCharsets.UTF_8);
+                byte[] actual;
+                long deadline = SystemClock.elapsedRealtime() + 8_000;
+                do {
+                    actual = readFixture(resolver, fixture);
+                    if (actual.length >= expected.length) break;
+                    SystemClock.sleep(120);
+                } while (SystemClock.elapsedRealtime() < deadline);
+                assertArrayEquals("Native assessment save must preserve the original Blob bytes", expected, actual);
+            } finally {
+                instrumentation.removeMonitor(monitor);
+            }
+        } finally {
+            context.revokeUriPermission(fixture, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            resolver.delete(fixture, null, null);
+        }
+    }
+
+    @Test
+    public void teacherCustomAssessmentFilesSaveExactOriginalJson() throws Exception {
+        Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        String teacherUrl = "https://clashroalartemon-max.github.io/assets/www/teachers.html";
+        activityRule.getScenario().onActivity(activity -> webView(activity).loadUrl(teacherUrl));
+        assertEquals("\"ready\"", pollJs("""
+            (() => {
+              if (!location.href.endsWith('/teachers.html') || document.readyState !== 'complete') return 'wait';
+              const el = id => document.getElementById(id);
+              if (!window.androidAuthorCreated) {
+                if (!el('qb-author-form') || !el('ca-teacher-form') || !window.PP_CUSTOM_ASSESSMENT) return 'wait';
+                el('qb-author-question').value = 'DEMO independent assessment';
+                el('qb-author-options').value = 'Alpha\\nBravo';
+                el('qb-author-correct').value = '1';
+                el('qb-author-form').requestSubmit();
+                el('ca-teacher-title').value = 'DEMO Android teacher fixture';
+                el('ca-teacher-form').requestSubmit();
+                window.androidAuthorCreated = true;
+              }
+              return el('ca-download-assignment').disabled || el('ca-download-key').disabled ? 'wait' : 'ready';
+            })()
+            """, "\"ready\"", 30_000, true));
+        androidSaveAssessmentFixture("ca-download-assignment", "assessment.json", "pp-custom-assessment");
+        androidSaveAssessmentFixture("ca-download-key", "teacher-key.json", "pp-custom-assessment-key");
+
+        assertEquals("\"ready\"", pollJs("""
+            (() => {
+              if (window.androidAssessmentJournalReady) {
+                return !document.getElementById('ca-download-journal').disabled ? 'ready' : 'wait';
+              }
+              const paper = JSON.parse(window.androidTeacherPaper);
+              const tick = Date.now();
+              const report = {kind:'pp-custom-assessment-report',version:1,assignmentId:paper.id,
+                code:'ANDROID-DEMO',startedAt:tick,finishedAt:tick,status:'completed',answers:{}};
+              const data = new DataTransfer();
+              data.items.add(new File([JSON.stringify(report)],'synthetic-report.json',{type:'application/json'}));
+              const input = document.getElementById('ca-report-file');
+              input.files = data.files;
+              input.dispatchEvent(new Event('change'));
+              window.androidAssessmentJournalReady = true;
+              return 'wait';
+            })()
+            """, "\"ready\"", 10_000, true));
+        androidSaveAssessmentFixture("ca-download-journal", "assessment-gradebook.json", "pp-custom-assessment-journal");
+    }
+
+    private void androidSaveAssessmentFixture(String buttonId, String name, String kind) throws Exception {
+        Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        assertEquals("\"ready\"", pollJs("""
+            (() => {
+              const action = document.getElementById('%s');
+              if (!action || action.disabled || !action.getClientRects().length) return 'wait';
+              if (window.androidTeacherPinned) window.androidTeacherPinned.removeAttribute('style');
+              window.androidTeacherPinned = action;
+              Object.assign(action.style,{position:'fixed',top:'25%%',left:'25%%',width:'50%%',height:'25%%',
+                zIndex:'2147483647'});
+              window.androidAssessmentOriginal = null;
+              if (!window.androidAssessmentTapInstalled) {
+                const original = URL.createObjectURL;
+                URL.createObjectURL = function(blob) {
+                  if (blob.type === 'application/json;charset=utf-8') blob.text().then(text => {
+                    window.androidAssessmentOriginal = text;
+                    if (JSON.parse(text).kind === 'pp-custom-assessment') window.androidTeacherPaper = text;
+                  });
+                  return original.call(this,blob);
+                };
+                window.androidAssessmentTapInstalled = true;
+              }
+              return 'ready';
+            })()
+            """.formatted(buttonId), "\"ready\"", 10_000, true));
+        Context context = instrumentation.getTargetContext();
+        ContentResolver resolver = context.getContentResolver();
+        ContentValues info = new ContentValues();
+        info.put(MediaStore.Downloads.DISPLAY_NAME, "firstaid-assessment-demo-" + UUID.randomUUID() + ".json");
+        info.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+        info.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+        Uri fixture = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, info);
+        assertNotNull(fixture);
+        int fixtureFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
+        try {
+            context.grantUriPermission(context.getPackageName(), fixture, fixtureFlags);
+            try (OutputStream out = resolver.openOutputStream(fixture, "wt")) { assertNotNull(out); }
+            assertArrayEquals(new byte[0], readFixture(resolver, fixture));
+            AtomicReference<Intent> observed = new AtomicReference<>();
+            Instrumentation.ActivityMonitor monitor = new Instrumentation.ActivityMonitor() {
+                @Override public Instrumentation.ActivityResult onStartActivity(Intent intent) {
+                    if (!Intent.ACTION_CREATE_DOCUMENT.equals(intent.getAction())) return null;
+                    observed.set(new Intent(intent));
+                    return new Instrumentation.ActivityResult(Activity.RESULT_OK,
+                        new Intent().setData(fixture).addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION));
+                }
+            };
+            instrumentation.addMonitor(monitor);
+            try {
+                tapFileInput(instrumentation);
+                Intent picker = awaitPicker(observed);
+                assertEquals(name, picker.getStringExtra(Intent.EXTRA_TITLE));
+                assertEquals("application/json", picker.getType());
+                assertEquals("\"ready\"", pollJs("window.androidAssessmentOriginal ? 'ready' : 'wait'", "\"ready\"", 5_000, true));
+                CountDownLatch returned = new CountDownLatch(1);
+                AtomicReference<String> encoded = new AtomicReference<>();
+                activityRule.getScenario().onActivity(activity ->
+                    webView(activity).evaluateJavascript("window.androidAssessmentOriginal", value -> {
+                        encoded.set(value);
+                        returned.countDown();
+                    }));
+                assertTrue(returned.await(5, TimeUnit.SECONDS));
+                String json = new JSONArray("[" + encoded.get() + "]").getString(0);
+                org.json.JSONObject model = new org.json.JSONObject(json);
+                assertEquals(kind, model.getString("kind"));
+                if (kind.equals("pp-custom-assessment")) assertFalse(model.has("correct") || model.has("thresholds"));
+                if (kind.equals("pp-custom-assessment-key")) assertEquals(1, model.getJSONObject("correct").length());
+                if (kind.equals("pp-custom-assessment-journal")) assertEquals(1, model.getJSONArray("entries").length());
+                byte[] expected = json.getBytes(StandardCharsets.UTF_8);
+                byte[] actual;
+                long deadline = SystemClock.elapsedRealtime() + 8_000;
+                do {
+                    actual = readFixture(resolver, fixture);
+                    if (actual.length >= expected.length) break;
+                    SystemClock.sleep(120);
+                } while (SystemClock.elapsedRealtime() < deadline);
+                assertArrayEquals(expected, actual);
+                // Leave the native operation with no pending bytes before the next trusted tap.
+                instrumentation.waitForIdleSync();
+            } finally {
+                instrumentation.removeMonitor(monitor);
+            }
+        } finally {
+            context.revokeUriPermission(fixture, fixtureFlags);
+            resolver.delete(fixture, null, null);
+        }
+    }
 
     private static Intent awaitPicker(AtomicReference<Intent> observed) {
         long deadline = SystemClock.elapsedRealtime() + 10_000;
