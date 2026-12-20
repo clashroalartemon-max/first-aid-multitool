@@ -47,6 +47,11 @@ public final class MainActivity extends Activity {
     private static final String JOURNAL_ACTION = BUNDLED_ROOT + "__save_classroom_journal";
     private static final String ASSIGNMENT_ACTION = BUNDLED_ROOT + "__save_classroom_assignment";
     private static final String MISSION_REPORT_ACTION = BUNDLED_ROOT + "__save_learner_mission_report";
+    private static final String ASSESSMENT_ACTION = BUNDLED_ROOT + "__save_custom_assessment";
+    private static final String ASSESSMENT_KEY_ACTION = BUNDLED_ROOT + "__save_custom_assessment_key";
+    private static final String ASSESSMENT_GRADEBOOK_ACTION = BUNDLED_ROOT + "__save_custom_assessment_gradebook";
+    private static final String ASSESSMENT_REPORT_ACTION = BUNDLED_ROOT + "__save_custom_assessment_report";
+    private static final int ASSESSMENT_MAX = 256 * 1024;
     private static final int SAVE_JOURNAL_REQUEST = 42;
     private static final int JOURNAL_MAX = 1_000_000;
     private static final int JOURNAL_CHUNK = 16_384;
@@ -160,18 +165,28 @@ public final class MainActivity extends Activity {
     private enum JsonExport {
         JOURNAL(JOURNAL_ACTION, "teachers.html", "zhurnal-praktiki-backup.json", null),
         ASSIGNMENT(ASSIGNMENT_ACTION, "teachers.html", "zadanie-kursantu.json", "pp-learner-assignment"),
-        MISSION(MISSION_REPORT_ACTION, "scenarios.html", "otchet-missii.json", "pp-scenario-mission-result");
+        MISSION(MISSION_REPORT_ACTION, "scenarios.html", "otchet-missii.json", "pp-scenario-mission-result"),
+        CONTROL(ASSESSMENT_ACTION, "teachers.html", "assessment.json", "pp-custom-assessment", ASSESSMENT_MAX),
+        CONTROL_KEY(ASSESSMENT_KEY_ACTION, "teachers.html", "teacher-key.json", "pp-custom-assessment-key", ASSESSMENT_MAX),
+        CONTROL_GRADEBOOK(ASSESSMENT_GRADEBOOK_ACTION, "teachers.html", "assessment-gradebook.json", "pp-custom-assessment-journal", ASSESSMENT_MAX),
+        CONTROL_REPORT(ASSESSMENT_REPORT_ACTION, "learner.html", "assessment-report.json", "pp-custom-assessment-report", ASSESSMENT_MAX);
 
         final String action;
         final String page;
         final String file;
         final String kind;
+        final int maxBytes;
 
         JsonExport(String action, String page, String file, String kind) {
+            this(action, page, file, kind, JOURNAL_MAX);
+        }
+
+        JsonExport(String action, String page, String file, String kind, int maxBytes) {
             this.action = action;
             this.page = page;
             this.file = file;
             this.kind = kind;
+            this.maxBytes = maxBytes;
         }
 
         static JsonExport fromAction(String url) {
@@ -221,7 +236,7 @@ public final class MainActivity extends Activity {
             }
             try {
                 int size = Integer.parseInt(result);
-                if (size < 1 || size > JOURNAL_MAX) { failJournal(save); return; }
+                if (size < 1 || size > save.export.maxBytes) { failJournal(save); return; }
                 save.bytes = new byte[size];
                 readJournalChunk(save);
             } catch (NumberFormatException invalid) { failJournal(save); }
@@ -335,6 +350,10 @@ public final class MainActivity extends Activity {
             case ASSIGNMENT -> saved ? "Файл задания сохранён." : "Не удалось сохранить файл задания.";
             case MISSION -> saved ? "Отчёт курсанта сохранён." : "Не удалось сохранить отчёт курсанта.";
             case JOURNAL -> saved ? "Резервная копия JSON сохранена." : "Не удалось сохранить резервную копию JSON.";
+            case CONTROL -> saved ? "Контрольная сохранена." : "Не удалось сохранить контрольную.";
+            case CONTROL_KEY -> saved ? "Ключ преподавателя сохранён." : "Не удалось сохранить ключ преподавателя.";
+            case CONTROL_GRADEBOOK -> saved ? "Журнал контрольных сохранён." : "Не удалось сохранить журнал контрольных.";
+            case CONTROL_REPORT -> saved ? "Отчёт о контрольной сохранён." : "Не удалось сохранить отчёт о контрольной.";
         };
         Toast.makeText(this, label, Toast.LENGTH_SHORT).show();
     }
