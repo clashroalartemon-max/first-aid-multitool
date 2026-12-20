@@ -17,9 +17,9 @@
     });
   }
 
-  // Keep exact bytes from the two existing teacher downloads, not a reconstruction from storage.
-  // This accessor only reads that short-lived local Blob; it cannot invoke native capabilities.
-  if (current === 'teachers.html') {
+  // Keep exact bytes from the three explicitly selected downloads, not a local storage reconstruction.
+  // The accessor only reads that short-lived Blob and does not invoke native capabilities.
+  if (current === 'teachers.html' || current === 'scenarios.html') {
     const journalName = 'zhurnal-praktiki-backup.json';
     const max = 1000000;
     let pending = null;
@@ -39,10 +39,12 @@
       return btoa(binary);
     };
     document.addEventListener('click', event => {
-      const button = event.target instanceof Element &&
-        event.target.closest('#pc-export-json, #pc-live-run button[data-report="assignment"]');
+      const mission = current === 'scenarios.html';
+      const selector = mission ? '.learner-result-export button[data-mission-export="1"]'
+        : '#pc-export-json, #pc-live-run button[data-report="assignment"]';
+      const button = event.target instanceof Element && event.target.closest(selector);
       if (!event.isTrusted || !button || button.disabled || pending) return;
-      const assignment = button.matches('#pc-live-run button[data-report="assignment"]');
+      const assignment = !mission && button.matches('#pc-live-run button[data-report="assignment"]');
       const original = URL.createObjectURL;
       let candidate = null;
       let objectUrl = null;
@@ -59,9 +61,10 @@
       URL.createObjectURL = wrapCreate;
       const download = nested => {
         const link = nested.target instanceof HTMLAnchorElement && nested.target;
-        const correctFile = link && (assignment
-          ? /^zadanie-kursantu-[^/\\]{1,120}\.json$/.test(link.download)
-          : link.download === journalName);
+        const correctFile = link && (mission
+          ? /^otchet-missii-[^/\\]{1,36}\.json$/.test(link.download)
+          : assignment ? /^zadanie-kursantu-[^/\\]{1,120}\.json$/.test(link.download)
+            : link.download === journalName);
         if (!captured && link && candidate && correctFile && link.href === objectUrl) {
           nested.preventDefault();
           captured = candidate;
@@ -88,7 +91,9 @@
             else job.bytes = new Uint8Array(buffer);
           }, () => { if (pending === job) job.error = true; });
         }
-        location.assign(new URL(assignment ? '__save_classroom_assignment' : '__save_classroom_journal', location.href));
+        const action = mission ? '__save_learner_mission_report'
+          : assignment ? '__save_classroom_assignment' : '__save_classroom_journal';
+        location.assign(new URL(action, location.href));
       };
       document.addEventListener('click', download, true);
       // The assignment handler delegates to the classroom container. Wait for
