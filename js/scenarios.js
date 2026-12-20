@@ -7,6 +7,7 @@
 
   var state = {
     bank: null,
+    catalogStatus: "loading",
     topics: {},
     items: [],
     scenario: null,
@@ -519,6 +520,20 @@
   }
 
   function renderList() {
+    listEl.dataset.catalogState = state.catalogStatus;
+    if (state.catalogStatus === "loading") {
+      listEl.innerHTML = '<p class="empty" role="status">' +
+        missionText("Загрузка ситуаций…", "Loading scenarios…", "正在加载情景…") + "</p>";
+      return;
+    }
+    if (state.catalogStatus === "error") {
+      listEl.innerHTML = '<div class="notice"><p role="alert">' +
+        missionText("Не удалось загрузить ситуации.", "Could not load scenarios.", "无法加载情景。") +
+        '</p><button class="btn secondary" type="button" id="scn-retry">' +
+        missionText("Повторить загрузку", "Try loading again", "重新加载") + "</button></div>";
+      document.getElementById("scn-retry").addEventListener("click", loadCatalog);
+      return;
+    }
     var levels = ["all", 1, 2, 3];
     var chips = '<div class="chips" role="group" aria-label="'+missionText("Фильтр по уровню","Difficulty","难度筛选")+'">';
     levels.forEach(function (l) {
@@ -597,7 +612,7 @@
 
     listEl.innerHTML =
       head + chips + topicChips + body + more +
-      (items.length ? "" : '<div class="notice"><p>' + t("По этому запросу ситуаций нет. Измените фильтр или запрос.", "No scenarios match this query. Change the filter or the search text.") + '</p></div>');
+      (items.length ? "" : '<div class="notice"><p>' + missionText("По этому запросу ситуаций нет. Измените фильтр или запрос.", "No scenarios match this query. Change the filter or the search text.", "没有符合条件的情景。请更改筛选条件或搜索内容。") + '</p></div>');
 
     var q = document.getElementById("scn-q");
     if (q) {
@@ -1459,10 +1474,15 @@
     });
   }
 
-  PP.loadJson("scenarios/bank.json")
+  function loadCatalog() {
+    state.catalogStatus = "loading";
+    renderList();
+    return PP.loadJson("scenarios/bank.json")
     .then(function (bank) {
       bank=PP_ROUTES.expand(bank,PP.getLang());
       state.bank = bank;
+      state.catalogStatus = "ready";
+      listEl.dataset.catalogState = "ready";
       state.items = bank.items || [];
       (bank.topics || []).forEach(function (t) {
         state.topics[t.id] = t.title;
@@ -1513,7 +1533,10 @@
         }
       }
     })
-    .catch(function (err) {
-      PP.renderError(listEl, err);
+    .catch(function () {
+      state.catalogStatus = "error";
+      renderList();
     });
+  }
+  loadCatalog();
 })();

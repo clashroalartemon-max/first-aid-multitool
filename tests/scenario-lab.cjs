@@ -13,6 +13,44 @@ const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173")+"/scenarios.htm
   const el=s=>page.locator(s);
   const click=s=>el(s).first().click();
   const button=s=>el("#lab-"+s);
+  if (process.env.SCENARIO_CATALOG_FIXTURE==="1") {
+    const catalog=/\/scenarios\/bank\.json(?:\?.*)?$/;
+    let release;
+    const pending=new Promise(resolve=>{release=resolve;});
+    let tries=0;
+    await page.route(catalog,async route=>{
+      if (++tries===1) {
+        await pending;
+        await route.fulfill({status:503,body:"Fixture: temporarily unavailable"});
+      } else {
+        await route.continue();
+      }
+    });
+    try {
+      await page.goto(base,{waitUntil:"domcontentloaded"});
+      await el('[data-catalog-state="loading"]').waitFor();
+      // Language initialization rerenders before the bank resolves.
+      await page.evaluate(()=>{
+        document.documentElement.lang="en";
+        document.documentElement.lang="ru";
+      });
+      assert.match(await el("#scn-list [role=status]").innerText(),/Загрузка ситуаций/);
+      assert.equal(await el("#scn-count").count(),0);
+    } finally { release(); }
+    await el('[data-catalog-state="error"]').waitFor();
+    assert.match(await el("#scn-list [role=alert]").innerText(),/Не удалось загрузить/);
+    assert.equal(await el("#scn-count").count(),0);
+    await click("#scn-retry");
+    await el('[data-catalog-state="ready"] [data-open]').first().waitFor();
+    assert.equal(tries,2);
+    assert.match(await el("#scn-count").innerText(),/24.*500/);
+    await el("#scn-q").fill("no scenario matches this dummy query");
+    await el("#scn-list .notice").waitFor();
+    assert.match(await el("#scn-list .notice").innerText(),/По этому запросу ситуаций нет/);
+    assert.deepEqual(errors,[]);
+    console.log("Scenario catalog fixture: delayed, failed, retried, and genuinely empty states are distinct.");
+    return;
+  }
   if (process.env.SCENARIO_BRANCH_FIXTURE==="1") {
     // This neutral fixture stays out of the published course and exercise totals.
     const bank=JSON.parse(fs.readFileSync("scenarios/bank.json","utf8"));
