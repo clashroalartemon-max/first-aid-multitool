@@ -3,7 +3,7 @@
   var doc = root.document, api = root.PP_CUSTOM_ASSESSMENT;
   var box = doc && doc.getElementById("tp-graded-assessment");
   if (!box || !api) return;
-  var lang = doc.documentElement.lang;
+  var lang = root.PP ? root.PP.getLang() : doc.documentElement.lang;
   function t(ru,en,zh) { return lang === "en" ? en : lang === "zh" ? zh : ru; }
   function el(id) { return doc.getElementById(id); }
   var form = el("ca-teacher-form"), setupStatus = el("ca-setup-status");
@@ -11,7 +11,8 @@
   var publicButton = el("ca-download-assignment"), privateButton = el("ca-download-key");
   var keyFile = el("ca-key-file"), reportFile = el("ca-report-file"), activeCaption = el("ca-key-caption");
   var persist = el("ca-persist"), clear = el("ca-clear-journal"), downloadJournal = el("ca-download-journal");
-  var storeKey = "pp-custom-assessment-journal-v1", recordLimit = 250, fileLimit = 256 * 1024;
+  var storeKey = "pp-custom-assessment-journal-v1", recordLimit = api.journalLimit, fileLimit = 256 * 1024;
+  var restore = el("ca-restore"), restoreRead = 0;
   var key = null, assignment = null, entries = [], keyRead = 0, reportRead = 0, storageLocked = false, storedSnapshot = undefined;
 
   function message(node, text, failed) {
@@ -34,6 +35,23 @@
     if (value === null) root.localStorage.removeItem(storeKey);
     else root.localStorage.setItem(storeKey,value);
     storedSnapshot = value;
+    return true;
+  }
+  function saveEntries(next) {
+    if (persist.checked) {
+      try {
+        if (!updateStorage(next)) {
+          message(status,changedElsewhere(),true);
+          return false;
+        }
+      } catch (e) {
+        message(status,t("Запись не сохранена. Проверьте свободное место и повторите импорт.",
+          "Nothing was saved. Check available storage and retry the import.", "未保存。请检查可用空间后重新导入。"),true);
+        return false;
+      }
+    }
+    entries = next;
+    render();
     return true;
   }
   function saneRow(row) {
@@ -60,8 +78,15 @@
       table.appendChild(row);
     });
     downloadJournal.disabled = !entries.length;
+    restore.disabled = storageLocked;
     clear.disabled = !entries.length && !storageLocked;
-    el("ca-gradebook-count").textContent = t("Записей: ","Entries: ","记录数：") + entries.length;
+    var summary = t("Записей: ","Entries: ","记录数：") + entries.length;
+    if (entries.length) {
+      var sum = entries.reduce(function (total, row) { return total + row.grade; }, 0);
+      var mean = (sum / entries.length).toLocaleString(lang, {maximumFractionDigits:2});
+      summary += t(" · Средняя оценка: ", " · Mean grade: ", " · 平均成绩：") + mean;
+    }
+    el("ca-gradebook-count").textContent = summary;
   }
   function load() {
     try {
@@ -85,7 +110,9 @@
     return "a-" + Array.from(bytes,function (n) { return n.toString(16).padStart(2,"0"); }).join("");
   }
   function download(name, value) {
-    var blob = new Blob([JSON.stringify(value,null,2)],{type:"application/json;charset=utf-8"});
+    var options = {type:"application/json;charset=utf-8"};
+    var blob = new Blob([JSON.stringify(value,null,2)], options);
+    if (blob.size > fileLimit) blob = new Blob([JSON.stringify(value)], options);
     if (blob.size > fileLimit) throw new Error("file exceeds local limit");
     var url = URL.createObjectURL(blob), link = doc.createElement("a");
     link.href = url; link.download = name;
@@ -183,6 +210,30 @@
         "The report is malformed or does not match the selected key. The journal was not changed.", "报告不符合当前评分密钥或格式有误，成绩册未更改。"),true);
     }
   });
+  restore.addEventListener("change",async function () {
+    var file = restore.files[0], ticket = ++restoreRead;
+    restore.value = "";
+    if (!file || storageLocked) return;
+    try {
+      var backup = await getFile(file);
+      await serialized(function () {
+        if (ticket !== restoreRead) return;
+        var next = api.mergeJournal(entries,backup);
+        var count = next.length - entries.length;
+        if (!count) {
+          message(status,t("Новых записей нет.", "No new entries.", "没有新记录。"),false);
+          return;
+        }
+        if (!saveEntries(next)) return;
+        message(status,t("Восстановлено записей: ","Entries restored: ","已恢复记录：") + count,false);
+      });
+    } catch (e) {
+      if (ticket === restoreRead) message(status,t(
+        "Проверьте формат копии, дубли и лимит 250 записей. Журнал не изменён.",
+        "Check the backup format, conflicting entries and the 250-entry limit. No changes were made.",
+        "请检查备份格式、冲突记录和 250 条记录上限。成绩册未更改。"),true);
+    }
+  });
   persist.addEventListener("change",async function () {
     const enabled = persist.checked;
     persist.disabled = true;
@@ -202,6 +253,7 @@
   clear.addEventListener("click",async function () {
     if (!root.confirm(t("Удалить все результаты этого журнала с устройства?", "Clear all results for this journal from this device?", "要删除本设备上此成绩册的所有结果吗？"))) return;
     reportRead++;
+    restoreRead++;
     try {
       await serialized(function () {
         if (storedSnapshot !== undefined && !updateStorage(null)) {
@@ -226,7 +278,8 @@
     }
   });
   downloadJournal.addEventListener("click",function () {
-    download("assessment-gradebook.json",{kind:"pp-custom-assessment-journal",version:1,entries:entries});
+    try { download("assessment-gradebook.json",{kind:"pp-custom-assessment-journal",version:1,entries:entries}); }
+    catch (e) { message(status,t("Не удалось скачать журнал.", "Could not download the gradebook.", "无法下载成绩册。"),true); }
   });
   load();
   render();

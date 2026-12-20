@@ -25,6 +25,7 @@ on:
       - "tests/pwa-signed-upgrade.cjs"
       - "tests/knowledge-browser.cjs"
       - "tests/glossary-npa-deeplinks.cjs"
+      - "tests/npa-provenance-browser.cjs"
       - "tests/knowledge-live-locale-browser.cjs"
       - "tests/knowledge-quick-search.cjs"
       - "tests/feedback-browser.cjs"
@@ -55,6 +56,7 @@ on:
       - "tests/pwa-signed-upgrade.cjs"
       - "tests/knowledge-browser.cjs"
       - "tests/glossary-npa-deeplinks.cjs"
+      - "tests/npa-provenance-browser.cjs"
       - "tests/knowledge-live-locale-browser.cjs"
       - "tests/knowledge-quick-search.cjs"
       - "tests/feedback-browser.cjs"
@@ -139,6 +141,12 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/glossary-npa-deeplinks.cjs
+
+      - name: Check legal-source provenance labels without opening external links
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/npa-provenance-browser.cjs
 
       - name: Test reload-free language switching and late catalog responses
         env:

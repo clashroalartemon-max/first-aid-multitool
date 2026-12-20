@@ -106,6 +106,91 @@ async function run() {
     await stale.reload();
     await stale.locator('#ca-gradebook tbody tr').filter({hasText:'QA-02'}).waitFor();
     assert.equal(await stale.locator('#ca-gradebook tbody tr').count(),2);
+    const backup = await download(teacher, '#ca-download-journal');
+    const original = JSON.parse(backup.buffer);
+    assert.equal(original.entries.length, 2);
+    assert.match(await teacher.locator('#ca-gradebook-count').innerText(), /2,5/);
+    const copy = await (await browser.newContext({serviceWorkers:'block', viewport:{width:320,height:740}})).newPage();
+    copy.setDefaultTimeout(7500);
+    await copy.addInitScript(() => localStorage.setItem('pp-lang', 'en'));
+    await copy.goto(base+'/teachers.html#tp-graded-assessment');
+    const restored = copy.locator('#ca-gradebook tbody tr');
+    const upload = copy.locator('#ca-restore');
+    const notice = copy.locator('#ca-journal-status');
+    assert.equal(await restored.count(),0);
+    await copy.locator('#ca-persist').check();
+    await upload.setInputFiles(backup);
+    await restored.nth(1).waitFor();
+    await copy.reload();
+    await restored.nth(1).waitFor();
+    assert.deepEqual(JSON.parse((await download(copy,'#ca-download-journal')).buffer),original);
+    assert.match(await copy.locator('#ca-gradebook-count').innerText(), /Mean grade: 2.5/);
+    await upload.setInputFiles(backup);
+    await notice.filter({hasText:'No new entries'}).waitFor();
+    const conflict = payload('conflict.json',{...original,entries:[
+      {...original.entries[0],code:'QA-44'},
+      {...original.entries[0],grade:original.entries[0].grade === 5 ? 2 : 5}
+    ]});
+    await upload.setInputFiles(conflict);
+    await notice.filter({hasText:'No changes'}).waitFor();
+    assert.deepEqual(JSON.parse((await download(copy,'#ca-download-journal')).buffer),original);
+    const staleRestore = await copy.context().newPage();
+    await staleRestore.goto(base+'/teachers.html#tp-graded-assessment');
+    await staleRestore.locator('#ca-gradebook tbody tr').nth(1).waitFor();
+    const damaged = {...original,entries:[...original.entries,{...original.entries[0],code:"QA-03",percent:101}]};
+    for (const bad of [payload('new.json',{...original,version:2}),payload('bad.json',damaged),
+      {...backup,buffer:Buffer.from('{"entries":')},{...backup,buffer:Buffer.alloc(262145)}]) {
+      await notice.evaluate(n=>n.textContent='');
+      await upload.setInputFiles(bad);
+      await notice.filter({hasText:'No changes'}).waitFor();
+      assert.equal(await restored.count(),2);
+    }
+    const literal = '<b data-demo>Title</b>';
+    await upload.setInputFiles(payload('literal.json',{...original, entries:[
+      {...original.entries[0],assignmentId:"a-2",title:literal}
+    ]}));
+    await restored.filter({hasText:literal}).waitFor();
+    assert.equal(await restored.locator('b').count(),0);
+    assert.ok(await copy.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1));
+    await staleRestore.locator('#ca-restore').setInputFiles(payload('stale.json',{...original,entries:[{...original.entries[0],code:'QA-88'}]}));
+    await staleRestore.locator('#ca-journal-status').filter({hasText:'Another tab changed'}).waitFor();
+    assert.equal(await staleRestore.locator('#ca-gradebook tbody tr').count(),2);
+    assert.equal(JSON.parse((await download(copy,'#ca-download-journal')).buffer).entries.length,3);
+    await copy.evaluate(()=>{
+      const write = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(k,v) {
+        if (k === 'pp-custom-assessment-journal-v1') throw new DOMException('Full','QuotaExceededError');
+        return write.call(this,k,v);
+      };
+    });
+    await upload.setInputFiles(payload('quota.json',{...original, entries:[{...original.entries[0],code:"QA-99"}]}));
+    await notice.filter({hasText:'Nothing was saved'}).waitFor();
+    assert.equal(await restored.count(),3);
+    await copy.reload();
+    await restored.nth(2).waitFor();
+    assert.equal(await restored.count(),3);
+    await copy.evaluate(() => {
+      const fileText = File.prototype.text;
+      File.prototype.text = function() {
+        if (this.name !== 'slow.json') return fileText.call(this);
+        return new Promise(resolve => {
+          window.finishLateGradebookRead = async () => resolve(await fileText.call(this));
+        });
+      };
+    });
+    await upload.setInputFiles({...backup,name:'slow.json'});
+    await copy.waitForFunction(()=>typeof window.finishLateGradebookRead === 'function');
+    copy.once('dialog', d=>d.accept());
+    await copy.locator('#ca-clear-journal').click();
+    await notice.filter({hasText:'was cleared'}).waitFor();
+    await copy.evaluate(async () => {
+      await window.finishLateGradebookRead();
+      if (navigator.locks) await navigator.locks.request('pp-custom-assessment-journal-v1',()=>{});
+    });
+    assert.equal(await restored.count(),0,'a late backup must not undo the clear');
+    await copy.reload();
+    assert.equal(await restored.count(),0);
+    console.log('PASS gradebook backup, merge, duplicate, malformed and oversized files, inert text, and storage rollback');
     console.log('PASS custom assessment: authoring, recovery, inclusive score, expiry once, gradebook and key reload, stale-tab/dedup/invalid input');
   } finally {await browser.close();}
 }

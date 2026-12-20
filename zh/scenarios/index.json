@@ -382,7 +382,7 @@
    "id": "s043",
    "file": "bank.json#s043",
    "title": "呼气测试",
-   "description": "该男子昏迷不醒，不回应电话。",
+   "description": "该男子躺着，失去意识，对呼唤没有反应。",
    "level": 1,
    "topic": "cpr",
    "thumb": "scenarios/media/s043-cover.svg"

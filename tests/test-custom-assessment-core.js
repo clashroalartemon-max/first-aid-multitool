@@ -31,3 +31,27 @@ t("rejects malformed schemas, unsafe IDs, extra fields and time mismatches",()=>
   assert.throws(()=>c.parseAssignment(Object.create(a)));
   assert.throws(()=>c.parseAssignment({...a,get title(){throw Error("getter executed");}}),/Invalid assessment data/);
 });
+
+const row={assignmentId:a.id,title:a.title,code:"QA-01",status:"completed",score:1,total:3,percent:33,grade:3};
+const backup=entries=>({kind:"pp-custom-assessment-journal",version:1,entries});
+t("restores gradebook v1, merges independent rows and leaves repeats unchanged",()=>{
+  const existing=[row];
+  const next={...row,code:"QA-02",score:3,percent:100,grade:5};
+  assert.deepEqual(c.mergeJournal(existing,backup([next,row])),[next,row]);
+  assert.deepEqual(c.mergeJournal(existing,backup([row])),existing);
+  assert.deepEqual(c.mergeJournal(existing,backup([])),existing);
+  assert.deepEqual(existing,[row]);
+  assert.deepEqual(c.parseJournal(JSON.parse(JSON.stringify(backup([row])))),existing);
+});
+t("rejects a whole inconsistent journal, including collisions, without overwriting grades",()=>{
+  const existing=[row];
+  for(const copy of [
+    {}, {...backup([row]),version:2}, {...backup([row]),key:k},
+    backup([row,{...row,code:"qa-01"}]), backup([{...row,grade:2}]),
+    backup([{...row,assignmentId:"constructor"}]), backup([{...row,percent:34}]),
+    backup([{...row,score:4}]), backup([{...row,total:0}]), backup([{...row,title:" "}]),
+    backup([{...row,code:"<b>"}]), backup([{...row,status:"other"}]), backup([{...row,score:"1"}]),
+    backup(Array.from({length:250},(_,i)=>({...row,code:"extra-"+i})))
+  ]) assert.throws(()=>c.mergeJournal(existing,copy));
+  assert.deepEqual(existing,[row]);
+});

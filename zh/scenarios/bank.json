@@ -3173,13 +3173,13 @@
    "level": 1,
    "title": "呼气测试",
    "place": "公寓·白天",
-   "description": "该男子昏迷不醒，不回应电话。",
+   "description": "该男子躺着，失去意识，对呼唤没有反应。",
    "thumb": "scenarios/media/s043-cover.svg",
    "start": "start",
    "scenes": {
     "start": {
      "media": "scenarios/media/s043-intro.svg",
-     "caption": "该男子昏迷不醒，不回应电话。",
+     "caption": "该男子躺着，失去意识，对呼唤没有反应。",
      "choices": [
       {
        "text": "立即开始按压，无需浪费时间检查呼吸",
@@ -7819,7 +7819,7 @@
     },
     "e1": {
      "media": "scenarios/media/k02-e1.svg",
-     "caption": "该男子倒在跑步机上，没有接听电话，周围有两名访客。",
+     "caption": "该男子倒在跑步机上，对呼唤没有反应，周围有两名访客。",
      "choices": [
       {
        "text": "将头向后倾斜并检查呼吸",

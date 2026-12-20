@@ -821,10 +821,87 @@ public final class MainActivityDocumentReadTest {
               return 'wait';
             })()
             """, "\"ready\"", 10_000, true));
-        androidSaveAssessmentFixture("ca-download-journal", "assessment-gradebook.json", "pp-custom-assessment-journal");
+        byte[] gradebookBytes = androidSaveAssessmentFixture(
+            "ca-download-journal", "assessment-gradebook.json", "pp-custom-assessment-journal");
+        String backup = new String(gradebookBytes, StandardCharsets.UTF_8);
+        assertArrayEquals(gradebookBytes, backup.getBytes(StandardCharsets.UTF_8));
+        restoreGradebookThroughPicker(teacherUrl, backup);
     }
 
-    private void androidSaveAssessmentFixture(String buttonId, String name, String kind) throws Exception {
+    private void restoreGradebookThroughPicker(String teacherUrl, String backup) throws Exception {
+        Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        activityRule.getScenario().onActivity(activity -> webView(activity).reload());
+        assertEquals("The exported fixture must not have been persisted yet", "\"ready\"", pollJs("""
+            (() => {
+              const persist = document.getElementById('ca-persist');
+              const table = document.querySelector('#ca-gradebook tbody');
+              return document.readyState === 'complete' && !window.androidAssessmentJournalReady
+                && !!document.getElementById('ca-restore') && persist && !persist.checked
+                && table && table.rows.length === 0
+                && localStorage.getItem('pp-custom-assessment-journal-v1') === null
+                ? 'ready' : 'wait';
+            })()
+            """, "\"ready\"", 20_000, true));
+
+        assertEquals("\"ready\"", pollJs(PIN_CONTROL.formatted(teacherUrl, "#ca-persist"),
+            "\"ready\"", 10_000, true));
+        tapFileInput(instrumentation);
+
+        String restored = """
+            (() => {
+              const expected = JSON.parse(%s).entries[0];
+              const rows = JSON.parse(localStorage.getItem('pp-custom-assessment-journal-v1') || '[]');
+              const table = document.querySelector('#ca-gradebook tbody');
+              const persist = document.getElementById('ca-persist');
+              if (!persist?.checked || rows.length !== 1 || table?.rows.length !== 1) return 'wait';
+              const row = rows[0], cells = table.rows[0].cells;
+              const same = Object.keys(row).length === Object.keys(expected).length
+                && Object.keys(expected).every(key => row[key] === expected[key]);
+              return same && cells[1].textContent === expected.code
+                && cells[2].textContent === expected.score + '/' + expected.total
+                && cells[4].textContent === String(expected.grade) ? 'ready' : 'wait';
+            })()
+            """.formatted(org.json.JSONObject.quote(backup));
+        try {
+            assertEquals("\"ready\"", pollJs("""
+                (() => {
+                  const persist = document.getElementById('ca-persist');
+                  if (!persist?.checked || persist.disabled
+                      || localStorage.getItem('pp-custom-assessment-journal-v1') !== '[]') return 'wait';
+                  persist.removeAttribute('style');
+                  return 'ready';
+                })()
+                """, "\"ready\"", 10_000, true));
+            assertEquals("\"ready\"", pollJs(PIN_CONTROL.formatted(teacherUrl, "#ca-restore"),
+                "\"ready\"", 10_000, true));
+            withPickedDocument("json", "application/json", backup, () ->
+                assertEquals("Restoring the actual SAF save must store and render one grade",
+                    "\"ready\"", pollJs(restored, "\"ready\"", 10_000, true)));
+
+            withPickedDocument("json", "application/json", backup, () ->
+                assertEquals("Importing the same backup twice must finish without adding another row",
+                    "\"ready\"", pollJs("""
+                        (() => {
+                          const status = document.getElementById('ca-journal-status');
+                          if (status?.dataset.state !== 'ok' ||
+                              !/^(Новых записей нет[.]|No new entries[.]|没有新记录。)$/.test(status.textContent)) return 'wait';
+                          window.androidGradebookDuplicateSeen = true;
+                          return (%s);
+                        })()
+                        """.formatted(restored), "\"ready\"", 10_000, true)));
+
+            activityRule.getScenario().onActivity(activity -> webView(activity).reload());
+            assertEquals("The restored grade must persist across reload once, not twice",
+                "\"ready\"", pollJs("window.androidGradebookDuplicateSeen ? 'wait' : (" + restored + ")",
+                    "\"ready\"", 20_000, true));
+        } finally {
+            // The precondition above proved the isolated gradebook key was empty before this fixture.
+            activityRule.getScenario().onActivity(activity -> webView(activity).evaluateJavascript(
+                "localStorage.removeItem('pp-custom-assessment-journal-v1')", null));
+        }
+    }
+
+    private byte[] androidSaveAssessmentFixture(String buttonId, String name, String kind) throws Exception {
         Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
         assertEquals("\"ready\"", pollJs("""
             (() => {
@@ -903,6 +980,7 @@ public final class MainActivityDocumentReadTest {
                 assertArrayEquals(expected, actual);
                 // Leave the native operation with no pending bytes before the next trusted tap.
                 instrumentation.waitForIdleSync();
+                return actual;
             } finally {
                 instrumentation.removeMonitor(monitor);
             }
