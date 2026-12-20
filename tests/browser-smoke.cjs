@@ -597,11 +597,18 @@ const pageTimings = [];
         continue;
       }
 
+      // Knowledge routes localize the current document without the global dictionaries.
+      const knowledgeTitles = {
+        "international.html": ["International sources", "国际资料来源", "Международные источники"],
+        "special-conditions.html": ["First aid in special conditions", "特殊环境下的急救", "Первая помощь в особых условиях"]
+      }[route];
+      const timeOrigin = knowledgeTitles ? await page.evaluate(() => performance.timeOrigin) : null;
+
       await selector.selectOption("en");
-      await page.waitForFunction(() => document.documentElement.lang === "en"
-        && window.PP_I18N && Object.keys(window.PP_I18N).length > 0
+      await page.waitForFunction(title => document.documentElement.lang === "en"
+        && (title ? document.title === title : Object.keys(window.PP_I18N || {}).length > 0)
         && document.querySelector(".topbar .nav")?.innerText.includes("Home"),
-      null, { timeout: 15000 });
+      knowledgeTitles?.[0] ?? null, { timeout: 15000 });
       const englishPageChrome = await page.locator(".topbar .brand-text, .topbar .nav").allInnerTexts();
       assert.ok(englishPageChrome.length > 0, "английская шапка должна быть доступна на " + route);
       assert.doesNotMatch(englishPageChrome.join(" "), /[А-Яа-яЁё]{3,}/,
@@ -612,10 +619,10 @@ const pageTimings = [];
       }
 
       await selector.selectOption("zh");
-      await page.waitForFunction(() => document.documentElement.lang === "zh"
-        && window.PP_I18N_ZH && Object.keys(window.PP_I18N_ZH).length > 0
+      await page.waitForFunction(title => document.documentElement.lang === "zh"
+        && (title ? document.title === title : Object.keys(window.PP_I18N_ZH || {}).length > 0)
         && document.querySelector(".topbar .nav")?.innerText.includes("首页"),
-      null, { timeout: 15000 });
+      knowledgeTitles?.[1] ?? null, { timeout: 15000 });
       const chinesePageChrome = await page.locator(".topbar .brand-text, .topbar .nav").allInnerTexts();
       assert.ok(chinesePageChrome.length > 0, "китайская шапка должна быть доступна на " + route);
       assert.doesNotMatch(chinesePageChrome.join(" "), /[А-Яа-яЁё]{3,}/,
@@ -626,9 +633,14 @@ const pageTimings = [];
       }
 
       await selector.selectOption("ru");
-      await page.waitForFunction(() => document.documentElement.lang === "ru"
+      await page.waitForFunction(title => document.documentElement.lang === "ru"
+        && (!title || document.title === title)
         && document.querySelector(".topbar .nav")?.innerText.includes("Главная"),
-      null, { timeout: 15000 });
+      knowledgeTitles?.[2] ?? null, { timeout: 15000 });
+      if (knowledgeTitles) {
+        assert.equal(await page.evaluate(() => performance.timeOrigin), timeOrigin,
+          route + " must switch languages without navigating");
+      }
       const russianPageChrome = await page.locator(".topbar .brand-text, .topbar .nav").allInnerTexts();
       assert.match(russianPageChrome.join(" "), /Задание курсанту|Главная/,
         "возврат на русский должен восстановить исходную навигацию на " + route);

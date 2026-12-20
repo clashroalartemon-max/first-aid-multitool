@@ -81,9 +81,12 @@ for (const page of [...newRoutes, "reference.html"]) {
     assert(/data-atlas-en="[^"]+"/.test(tag) && /data-atlas-zh="[^"]+"/.test(tag), page + ": unlocalized label");
   }
 }
-for (const script of ["js/international.js", "js/special-conditions.js"]) {
+for (const section of ["international", "special-conditions"]) {
+  const script = "js/" + section + ".js";
   const source = fs.readFileSync(script, "utf8");
-  assert(source.includes("PP.loadJson("), script + " must use language-aware PP.loadJson");
+  const catalogue = section === "international" ? "international-sources" : section;
+  assert(source.includes('PP.loadKnowledgeJson("data/' + catalogue + '.json",lang)'),
+    script + " must request the expected catalogue for the pending language");
   assert(!/fetch\(["']data\//.test(source), script + " contains a language-bypassing fetch");
 }
 console.log("Knowledge-section EN/ZH localization parity and completeness: PASS");
