@@ -6,9 +6,13 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.os.CancellationSignal;
 import android.os.ParcelFileDescriptor;
 import android.print.PageRange;
@@ -16,6 +20,7 @@ import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
 import android.text.TextUtils;
+import android.util.Base64;
 import android.view.View;
 import android.view.Window;
 import android.webkit.ValueCallback;
@@ -29,6 +34,9 @@ import androidx.webkit.WebViewAssetLoader;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.util.Arrays;
 
 public final class MainActivity extends Activity {
     private static final String APP_HOST = "clashroalartemon-max.github.io";
@@ -36,6 +44,12 @@ public final class MainActivity extends Activity {
     private static final int OPEN_DOCUMENT_REQUEST = 41;
     private static final String BUNDLED_ROOT = "https://" + APP_HOST + "/assets/www/";
     private static final String PRINT_ACTION = BUNDLED_ROOT + "__print_classroom_worksheet";
+    private static final String JOURNAL_ACTION = BUNDLED_ROOT + "__save_classroom_journal";
+    private static final int SAVE_JOURNAL_REQUEST = 42;
+    private static final int JOURNAL_MAX = 1_000_000;
+    private static final int JOURNAL_CHUNK = 16_384;
+    private final Handler journalHandler = new Handler(Looper.getMainLooper());
+    private JournalSave journalSave;
     private WebView webView;
     private WebView worksheetView;
     private boolean worksheetRequested;
@@ -99,6 +113,9 @@ public final class MainActivity extends Activity {
             }
         });
         webView.setWebViewClient(new WebViewClient() {
+            @Override public void onPageStarted(WebView view, String url, Bitmap icon) {
+                discardJournal(journalSave);
+            }
             @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 return assetLoader.shouldInterceptRequest(request.getUrl());
             }
@@ -107,6 +124,10 @@ public final class MainActivity extends Activity {
                 return assetLoader.shouldInterceptRequest(Uri.parse(url));
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                if (JOURNAL_ACTION.equals(request.getUrl().toString())) {
+                    if (request.isForMainFrame() && request.hasGesture()) requestJournalSave();
+                    return true;
+                }
                 if (PRINT_ACTION.equals(request.getUrl().toString())) {
                     if (request.isForMainFrame() && request.hasGesture()) requestWorksheetPrint();
                     return true;
@@ -117,7 +138,7 @@ public final class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) { return handleUrl(url); }
             private boolean handleUrl(String url) {
                 if (url == null) return true;
-                if (PRINT_ACTION.equals(url)) return true;
+                if (PRINT_ACTION.equals(url) || JOURNAL_ACTION.equals(url)) return true;
                 if (isBundledPage(url)) return false;
                 if (url.startsWith("https://") || url.startsWith("mailto:") || url.startsWith("tel:")) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
@@ -129,6 +150,143 @@ public final class MainActivity extends Activity {
         setContentView(webView);
         if (state != null && webView.restoreState(state) != null) return;
         webView.loadUrl(START_URL);
+    }
+
+    private static final class JournalSave {
+        final String page;
+        final long deadline = SystemClock.elapsedRealtime() + 8_000;
+        byte[] bytes;
+        int offset;
+        boolean waitingForDestination;
+
+        JournalSave(String page) { this.page = page; }
+    }
+
+    private void requestJournalSave() {
+        if (journalSave != null || webView == null || isFinishing() || isDestroyed()) return;
+        String page = webView.getUrl();
+        if (page == null || !(BUNDLED_ROOT + "teachers.html").equals(page.split("[?#]", 2)[0])) return;
+        JournalSave save = new JournalSave(page);
+        journalSave = save;
+        journalHandler.postDelayed(() -> {
+            if (journalSave == save && !save.waitingForDestination) failJournal(save);
+        }, 8_000);
+        readJournalMetadata(save);
+    }
+
+    private boolean journalOnSamePage(JournalSave save) {
+        return journalSave == save && webView != null && save.page.equals(webView.getUrl());
+    }
+
+    private void readJournalMetadata(JournalSave save) {
+        if (!journalOnSamePage(save)) return;
+        if (SystemClock.elapsedRealtime() >= save.deadline) { failJournal(save); return; }
+        webView.evaluateJavascript("window.__firstAidJournalRead?.('metadata')", result -> {
+            if (!journalOnSamePage(save)) return;
+            if ("\"waiting\"".equals(result)) {
+                journalHandler.postDelayed(() -> readJournalMetadata(save), 60);
+                return;
+            }
+            try {
+                int size = Integer.parseInt(result);
+                if (size < 1 || size > JOURNAL_MAX) { failJournal(save); return; }
+                save.bytes = new byte[size];
+                readJournalChunk(save);
+            } catch (NumberFormatException invalid) { failJournal(save); }
+        });
+    }
+
+    private void readJournalChunk(JournalSave save) {
+        if (!journalOnSamePage(save)) return;
+        if (SystemClock.elapsedRealtime() >= save.deadline) { failJournal(save); return; }
+        if (save.offset == save.bytes.length) {
+            clearJournalScript(save);
+            Intent picker = new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/json")
+                .putExtra(Intent.EXTRA_TITLE, "zhurnal-praktiki-backup.json")
+                .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            save.waitingForDestination = true;
+            try { startActivityForResult(picker, SAVE_JOURNAL_REQUEST); }
+            catch (ActivityNotFoundException | SecurityException unavailable) { failJournal(save); }
+            return;
+        }
+        webView.evaluateJavascript("window.__firstAidJournalRead?.('chunk'," + save.offset + ")", result -> {
+            if (!journalOnSamePage(save)) return;
+            byte[] chunk = null;
+            try {
+                String encoded = new JSONArray("[" + result + "]").getString(0);
+                if (encoded.length() > 22_000) throw new IllegalArgumentException();
+                chunk = Base64.decode(encoded, Base64.NO_WRAP);
+                if (chunk.length != Math.min(JOURNAL_CHUNK, save.bytes.length - save.offset)) {
+                    throw new IllegalArgumentException();
+                }
+                System.arraycopy(chunk, 0, save.bytes, save.offset, chunk.length);
+                save.offset += chunk.length;
+                readJournalChunk(save);
+            } catch (JSONException | IllegalArgumentException invalid) {
+                failJournal(save);
+            } finally {
+                if (chunk != null) Arrays.fill(chunk, (byte) 0);
+            }
+        });
+    }
+
+    private void clearJournalScript(JournalSave save) {
+        if (journalOnSamePage(save)) webView.evaluateJavascript("window.__firstAidJournalRead?.('clear')", null);
+    }
+
+    private void discardJournal(JournalSave save) {
+        if (save == null || journalSave != save) return;
+        clearJournalScript(save);
+        journalSave = null;
+        if (save.bytes != null) Arrays.fill(save.bytes, (byte) 0);
+    }
+
+    private void failJournal(JournalSave save) {
+        discardJournal(save);
+        Toast.makeText(this, "Не удалось сохранить резервную копию JSON.", Toast.LENGTH_SHORT).show();
+    }
+
+    private void recordJournalDestination(int resultCode, Intent data) {
+        JournalSave save = journalSave;
+        if (save == null || !save.waitingForDestination) return;
+        if (resultCode != RESULT_OK || data == null || !journalOnSamePage(save)) {
+            discardJournal(save);
+            return;
+        }
+        Uri destination = data.getData();
+        if (destination == null || !"content".equals(destination.getScheme())
+                || checkUriPermission(destination, android.os.Process.myPid(), android.os.Process.myUid(),
+                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION) != PackageManager.PERMISSION_GRANTED) {
+            failJournal(save);
+            return;
+        }
+        byte[] snapshot = save.bytes;
+        save.bytes = null;
+        discardJournal(save);
+        new Thread(() -> {
+            boolean success = false;
+            try (OutputStream output = getContentResolver().openOutputStream(destination, "wt")) {
+                if (output == null) throw new IOException("No document stream");
+                output.write(snapshot);
+                output.flush();
+            } catch (IOException | SecurityException | IllegalArgumentException unavailable) {
+                Arrays.fill(snapshot, (byte) 0);
+                runOnUiThread(() -> showJournalResult(false));
+                return;
+            }
+            success = true;
+            Arrays.fill(snapshot, (byte) 0);
+            final boolean saved = success;
+            runOnUiThread(() -> showJournalResult(saved));
+        }, "firstaid-journal-save").start();
+    }
+
+    private void showJournalResult(boolean saved) {
+        if (isFinishing() || isDestroyed()) return;
+        Toast.makeText(this, saved ? "Резервная копия JSON сохранена."
+            : "Не удалось сохранить резервную копию JSON.", Toast.LENGTH_SHORT).show();
     }
 
     private void requestWorksheetPrint() {
@@ -248,6 +406,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == SAVE_JOURNAL_REQUEST) { recordJournalDestination(resultCode, data); return; }
         if (requestCode != OPEN_DOCUMENT_REQUEST || pendingDocument == null) return;
 
         Uri result = resultCode == RESULT_OK && data != null ? data.getData() : null;
@@ -275,6 +434,8 @@ public final class MainActivity extends Activity {
     @Override public void onConfigurationChanged(Configuration config) { super.onConfigurationChanged(config); configureSystemBars(); }
     @Override protected void onDestroy() {
         finishDocumentRequest(null);
+        discardJournal(journalSave);
+        journalHandler.removeCallbacksAndMessages(null);
         if (worksheetView != null) releaseWorksheetView(worksheetView);
         if (webView != null) { webView.stopLoading(); webView.setWebChromeClient(null); webView.setWebViewClient(null); webView.destroy(); webView = null; }
         super.onDestroy();
