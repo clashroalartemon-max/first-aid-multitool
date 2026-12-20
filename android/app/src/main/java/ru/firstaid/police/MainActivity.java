@@ -50,6 +50,7 @@ public final class MainActivity extends Activity {
     private static final int JOURNAL_CHUNK = 16_384;
     private final Handler journalHandler = new Handler(Looper.getMainLooper());
     private JournalSave journalSave;
+    private boolean journalWriting;
     private WebView webView;
     private WebView worksheetView;
     private boolean worksheetRequested;
@@ -163,7 +164,7 @@ public final class MainActivity extends Activity {
     }
 
     private void requestJournalSave() {
-        if (journalSave != null || webView == null || isFinishing() || isDestroyed()) return;
+        if (journalSave != null || journalWriting || webView == null || isFinishing() || isDestroyed()) return;
         String page = webView.getUrl();
         if (page == null || !(BUNDLED_ROOT + "teachers.html").equals(page.split("[?#]", 2)[0])) return;
         JournalSave save = new JournalSave(page);
@@ -256,7 +257,7 @@ public final class MainActivity extends Activity {
             return;
         }
         Uri destination = data.getData();
-        if (destination == null || !"content".equals(destination.getScheme())
+        if (destination == null || !"content".equals(destination.getScheme()) || destination.getAuthority() == null
                 || checkUriPermission(destination, android.os.Process.myPid(), android.os.Process.myUid(),
                     Intent.FLAG_GRANT_WRITE_URI_PERMISSION) != PackageManager.PERMISSION_GRANTED) {
             failJournal(save);
@@ -265,21 +266,25 @@ public final class MainActivity extends Activity {
         byte[] snapshot = save.bytes;
         save.bytes = null;
         discardJournal(save);
+        journalWriting = true;
         new Thread(() -> {
             boolean success = false;
-            try (OutputStream output = getContentResolver().openOutputStream(destination, "wt")) {
-                if (output == null) throw new IOException("No document stream");
-                output.write(snapshot);
-                output.flush();
+            try {
+                try (OutputStream output = getContentResolver().openOutputStream(destination, "wt")) {
+                    if (output == null) throw new IOException("No document stream");
+                    output.write(snapshot);
+                }
+                success = true;
             } catch (IOException | SecurityException | IllegalArgumentException unavailable) {
+                // A failed provider write is not a successful save; nothing is sent elsewhere.
+            } finally {
                 Arrays.fill(snapshot, (byte) 0);
-                runOnUiThread(() -> showJournalResult(false));
-                return;
+                boolean saved = success;
+                runOnUiThread(() -> {
+                    journalWriting = false;
+                    showJournalResult(saved);
+                });
             }
-            success = true;
-            Arrays.fill(snapshot, (byte) 0);
-            final boolean saved = success;
-            runOnUiThread(() -> showJournalResult(saved));
         }, "firstaid-journal-save").start();
     }
 
