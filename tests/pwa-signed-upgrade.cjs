@@ -39,6 +39,14 @@ const { chromium } = require("playwright");
   });
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pp-signed-upgrade-"));
   const launch = offline => chromium.launchPersistentContext(dir, {headless:true, offline, args:["--no-sandbox"]});
+  const until = async (probe, label) => {
+    const end = Date.now() + 60000;
+    while (Date.now() < end) {
+      if (await probe()) return;
+      await new Promise(resolve => setTimeout(resolve, 125));
+    }
+    throw new Error(label);
+  };
   let context;
   try {
     await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
@@ -47,8 +55,11 @@ const { chromium } = require("playwright");
     const page = await context.newPage();
     console.log("Installing prior signed fixture", before.payload.version);
     await page.goto(base);
-    await page.waitForFunction(async key => !!navigator.serviceWorker.controller && await caches.has(key), oldKey,
-      {timeout:60000});
+    await until(() => page.evaluate(async ([key, url]) => {
+      const registration = await navigator.serviceWorker.getRegistration();
+      if (!navigator.serviceWorker.controller || registration?.active?.state !== "activated" || !await caches.has(key)) return false;
+      return !!await (await caches.open(key)).match(url);
+    }, [oldKey, base + "release.json"]), "Prior fixture never installed and cached its signed manifest");
     await page.evaluate(async keys => { for (const key of keys) await caches.open(key); localStorage.setItem("pp-lang", "en"); }, keep);
     root = current;
     console.log("Switching to signed candidate", after.payload.version);
@@ -60,8 +71,8 @@ const { chromium } = require("playwright");
         reg.update().catch(reject);
       });
     });
-    await page.waitForFunction(async ([oldKey, newKey]) => !await caches.has(oldKey) && await caches.has(newKey),
-      [oldKey, newKey], {timeout:30000});
+    await until(() => page.evaluate(async ([oldKey, newKey]) => !await caches.has(oldKey) && await caches.has(newKey),
+      [oldKey, newKey]), "The old cache was not replaced by the updated cache");
     assert.deepEqual((await page.evaluate(() => caches.keys())).sort(), [newKey, ...keep].sort());
     assert.equal(await page.evaluate(async ([key, url]) => (await (await (await caches.open(key)).match(url)).json()).payload.version,
       [newKey, base + "release.json"]), after.payload.version);

@@ -47,3 +47,18 @@ that the public Pages deployment has changed.
 
 Independent medical and legal review and real contest pilots are separate
 gates. Passing automated release checks does not close them.
+
+## Local evidence for website candidate 2026.12.20.15
+
+- Chromium: all 19 public routes at desktop and mobile widths; RU/EN/ZH
+  navigation checks, existing classroom/scenario routes, and offline smoke.
+- Targeted catalogue tests: 4 category cards, 9 source cards, 5 special
+  condition cards per language; controlled 503 in EN/ZH showed the local
+  error, never made a Russian fallback request, and recovered on reload.
+- Signed cache upgrade: separate .20.14 fixture rebuilt with the prior
+  cache-prefix version and a new test-only release signature. Updated at
+  the same local origin to .20.15; the prior cache disappeared, other
+  scopes remained, and a cold offline training launch retained English.
+  This was a laboratory check, not a production CDN or field performance
+  measurement.
+- Firefox/WebKit acceptance not verified in this environment.
