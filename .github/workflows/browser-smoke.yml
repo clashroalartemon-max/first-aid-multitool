@@ -20,9 +20,10 @@ on:
       - "tests/pwa-offline-smoke.cjs"
       - "tests/pwa-signed-upgrade.cjs"
       - "tests/knowledge-browser.cjs"
+      - "tests/knowledge-quick-search.cjs"
       - ".github/workflows/browser-smoke.yml"
   pull_request:
-    branches: [main, "contest/**", "feature/**", "design/**", "fix/android-authored-assessments-20261220"]
+    branches: [main, "contest/**", "feature/**", "design/**", "fix/android-authored-assessments-20261220", "fix/pwa-release-acceptance-20261220"]
     paths:
       - "**.html"
       - "tests/static-integrity.cjs"
@@ -40,6 +41,7 @@ on:
       - "tests/pwa-offline-smoke.cjs"
       - "tests/pwa-signed-upgrade.cjs"
       - "tests/knowledge-browser.cjs"
+      - "tests/knowledge-quick-search.cjs"
       - ".github/workflows/browser-smoke.yml"
   workflow_dispatch:
 
@@ -113,6 +115,12 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/knowledge-browser.cjs
+
+      - name: Find both catalogs through the Atlas search palette
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/knowledge-quick-search.cjs
 
       - name: Run desktop/mobile browser smoke tests
         if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}

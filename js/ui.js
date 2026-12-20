@@ -79,6 +79,8 @@
 
   var PAGES = [
     pg("Справочник|указатель каталог","Reference|index catalogue","参考资料|索引","reference.html"),
+    pg("Особые условия оказания помощи|отдельный раздел базы знаний","First aid in special conditions|separate knowledge base section","特殊环境下的急救|独立知识库栏目","special-conditions.html"),
+    pg("Международные источники|сравнительные рекомендации","International sources|comparison of guidelines","国际资料来源|比较指南","international.html"),
     pg("Задание курсанту|миссия файл","Assignment|mission file","学员任务|任务 文件","learner.html"),
     pg("Главная|справочник обязанности сотрудника", "Home|officer duties reference", "首页|参考资料 警察职责", "index.html"),
     pg("Нормативные правовые акты|статьи законы приказ 220н", "Legal acts|articles laws order 220n", "规范性法律文件|条款 法律 第220n号命令", "npa.html"),
@@ -109,6 +111,17 @@
     return l === "zh" ? zh : l === "en" ? en : ru;
   }
 
+  function loadKnowledgeItems(file, field, href, keywords) {
+    return PP.loadJson(file).then(function (data) {
+      var rows = data && data[field];
+      return (Array.isArray(rows) ? rows : []).filter(function (row) {
+        return row && typeof row.title === "string" && typeof row.id === "string" && row.id;
+      }).map(function (row) {
+        return { title: row.title, text: keywords(row), href: href + encodeURIComponent(row.id) };
+      });
+    }).catch(function () { return []; });
+  }
+
   function buildIndex() {
     if (index) return Promise.resolve(index);
     if (loading) return loading;
@@ -118,7 +131,7 @@
       return { title: pair[0], text: pair[1], href: p.href };
     });
 
-    loading = Promise.all([
+    var established = Promise.all([
       PP.loadJson("data/npa-list.json"),
       PP.loadJson("data/method-index.json"),
       PP.loadJson("tests/index.json"),
@@ -149,13 +162,22 @@
             href: "alg.html#node-" + n.id
           });
         });
-        index = items;
         return items;
       })
-      .catch(function () {
-        index = items;
-        return items;
-      });
+      .catch(function () { return items; });
+
+    loading = Promise.all([
+      established,
+      loadKnowledgeItems("data/special-conditions.json", "tracks", "special-conditions.html#track-", function (track) {
+        return [track.description, track.audience].concat(track.topics || []).join(" ");
+      }),
+      loadKnowledgeItems("data/international-sources.json", "sources", "international.html#source-", function (source) {
+        return [source.organization, source.scope, source.region].join(" ");
+      })
+    ]).then(function (groups) {
+      index = groups[0].concat(groups[1], groups[2]);
+      return index;
+    });
 
     return loading;
   }
