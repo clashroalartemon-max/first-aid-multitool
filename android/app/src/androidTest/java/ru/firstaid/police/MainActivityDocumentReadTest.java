@@ -272,7 +272,9 @@ public final class MainActivityDocumentReadTest {
         info.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
         Uri fixture = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, info);
         assertNotNull("Could not create an isolated dummy save destination", fixture);
-        context.grantUriPermission(context.getPackageName(), fixture, Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        // The test reads the fixture after cancellation; its grant is separate from the app's returned write grant.
+        context.grantUriPermission(context.getPackageName(), fixture,
+            Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
         try {
             // Inserting a MediaStore row can leave the physical test file unmaterialized.
             try (OutputStream baseline = resolver.openOutputStream(fixture, "wt")) {
@@ -338,7 +340,8 @@ public final class MainActivityDocumentReadTest {
                 instrumentation.removeMonitor(monitor);
             }
         } finally {
-            context.revokeUriPermission(fixture, Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            context.revokeUriPermission(fixture,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             resolver.delete(fixture, null, null);
         }
     }
@@ -420,7 +423,9 @@ public final class MainActivityDocumentReadTest {
         info.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
         Uri fixture = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, info);
         assertNotNull(fixture);
-        context.grantUriPermission(context.getPackageName(), fixture, Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        // The test reads the fixture after cancellation; its grant is separate from the app's returned write grant.
+        context.grantUriPermission(context.getPackageName(), fixture,
+            Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
         try {
             try (OutputStream baseline = resolver.openOutputStream(fixture, "wt")) { assertNotNull(baseline); }
             assertArrayEquals(new byte[0], readFixture(resolver, fixture));
@@ -467,7 +472,8 @@ public final class MainActivityDocumentReadTest {
                 assertArrayEquals("Native assignment save must preserve the real bytes", expected, actual);
             } finally { instrumentation.removeMonitor(monitor); }
         } finally {
-            context.revokeUriPermission(fixture, Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            context.revokeUriPermission(fixture,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             resolver.delete(fixture, null, null);
         }
     }
@@ -530,7 +536,9 @@ public final class MainActivityDocumentReadTest {
         info.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
         Uri fixture = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, info);
         assertNotNull("Could not create an isolated dummy save destination", fixture);
-        context.grantUriPermission(context.getPackageName(), fixture, Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        // The test reads the fixture after cancellation; its grant is separate from the app's returned write grant.
+        context.grantUriPermission(context.getPackageName(), fixture,
+            Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
         try {
             // Inserting a MediaStore row can leave the physical test file unmaterialized.
             try (OutputStream baseline = resolver.openOutputStream(fixture, "wt")) {
@@ -607,7 +615,8 @@ public final class MainActivityDocumentReadTest {
                 instrumentation.removeMonitor(monitor);
             }
         } finally {
-            context.revokeUriPermission(fixture, Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            context.revokeUriPermission(fixture,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             resolver.delete(fixture, null, null);
         }
     }
