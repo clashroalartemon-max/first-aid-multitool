@@ -14,6 +14,7 @@ on:
       - "sw.js"
       - "manifest.webmanifest"
       - "tests/browser-smoke.cjs"
+      - "tests/zh-s086-s088-public-browser.cjs"
       - "tests/demo-screen.cjs"
       - "tests/static-integrity.cjs"
       - "tests/pwa-offline-smoke.cjs"
@@ -32,6 +33,7 @@ on:
       - "sw.js"
       - "manifest.webmanifest"
       - "tests/browser-smoke.cjs"
+      - "tests/zh-s086-s088-public-browser.cjs"
       - "tests/demo-screen.cjs"
       - "tests/pwa-offline-smoke.cjs"
       - ".github/workflows/browser-smoke.yml"
@@ -88,6 +90,12 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           PWA_BASE_URL: http://127.0.0.1:4173
         run: node tests/pwa-offline-smoke.cjs
+
+      - name: Test Chinese scenario feedback and illustrations
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/zh-s086-s088-public-browser.cjs
 
       - name: Run desktop/mobile browser smoke tests
         if: success() || failure()
