@@ -21,6 +21,11 @@ check() {
 
 check debug 0 debug 'ru.firstaid.police 31 4.9-debug' 24
 check release 0 release 'ru.firstaid.police 31 4.9' 24
+check debug-tab 0 debug "$(printf 'ru.firstaid.police\t31\t4.9-debug')" 24
+check release-tab 0 release "$(printf 'ru.firstaid.police\t31\t4.9')" 24
+check mixed-separators 1 debug "$(printf 'ru.firstaid.police\t31 4.9-debug')" 24
+check embedded-newline 1 debug "$(printf 'ru.firstaid.police\t31\n4.9-debug')" 24
+check extra-field 1 debug "$(printf 'ru.firstaid.police\t31\t4.9-debug\tunexpected')" 24
 check wrong-id 1 release 'ru.other 31 4.9' 24
 check wrong-code 1 release 'ru.firstaid.police 24 4.9' 24
 check wrong-suffix 1 release 'ru.firstaid.police 31 4.9-debug' 24

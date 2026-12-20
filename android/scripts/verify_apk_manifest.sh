@@ -18,5 +18,7 @@ esac
 summary=$("$analyzer" apk summary "$apk") || fail 'could not read APK application ID, version code and version name'
 min_sdk=$("$analyzer" manifest min-sdk "$apk") || fail 'could not read APK minimum SDK'
 printf 'APK manifest: %s (minimum API %s)\n' "$summary" "$min_sdk"
-[[ "$summary" == "ru.firstaid.police 31 $version" && "$min_sdk" == 24 ]] ||
+# Command-line tools currently print tabs; the documentation shows spaces.
+tab_summary=$(printf 'ru.firstaid.police\t31\t%s' "$version")
+[[ ( "$summary" == "ru.firstaid.police 31 $version" || "$summary" == "$tab_summary" ) && "$min_sdk" == 24 ]] ||
   fail "expected application ID ru.firstaid.police, versionCode 31, versionName $version, minSdk 24"
