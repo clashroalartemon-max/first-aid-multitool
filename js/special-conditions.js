@@ -4,6 +4,9 @@
   var pageTitles={ru:"Первая помощь в особых условиях",en:"First aid in special conditions",zh:"特殊环境下的急救"};
   document.documentElement.lang=lang;
   document.title=pageTitles[lang]||pageTitles.ru;
+  var tabs=document.querySelector(".knowledge-tabs");
+  var tabLabels={ru:"Разделы базы знаний",en:"Knowledge base sections",zh:"知识库分区"};
+  if(tabs) tabs.setAttribute("aria-label",tabLabels[lang]||tabLabels.ru);
   var labels={
     ru:{track:"Отдельное направление",audience:"Аудитория",topics:"Темы библиотеки",sources:"Источники и первоисточники",missing:"Источник не найден"},
     en:{track:"Separate knowledge track",audience:"Intended audience",topics:"Library topics",sources:"Sources and primary references",missing:"Source not found"},
