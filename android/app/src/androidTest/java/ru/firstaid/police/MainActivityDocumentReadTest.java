@@ -300,16 +300,19 @@ public final class MainActivityDocumentReadTest {
             }
             SystemClock.sleep(120);
         } while (SystemClock.elapsedRealtime() < deadline);
+        java.lang.reflect.Field field = MainActivity.class.getDeclaredField("worksheetView");
+        field.setAccessible(true);
+        AtomicReference<WebView> printed = new AtomicReference<>();
+        Throwable primary = null;
         try {
             assertTrue("The system print preview must open", spooler);
-            java.lang.reflect.Field field = MainActivity.class.getDeclaredField("worksheetView");
-            field.setAccessible(true);
             AtomicReference<String> content = new AtomicReference<>();
             CountDownLatch returned = new CountDownLatch(1);
             instrumentation.runOnMainSync(() -> {
                 try {
                     WebView output = (WebView) field.get(activity);
                     assertNotNull("A separate inert print WebView must be used", output);
+                    printed.set(output);
                     assertTrue("The live teacher view must not be sent to PrintManager",
                         output != webView(activity));
                     assertTrue("The print view must not load network content", output.getSettings().getBlockNetworkLoads());
@@ -326,9 +329,64 @@ public final class MainActivityDocumentReadTest {
             });
             assertTrue("Inspection of the print document finished", returned.await(5, TimeUnit.SECONDS));
             assertEquals(expected, content.get());
+        } catch (Exception | AssertionError failure) {
+            primary = failure;
+            throw failure;
         } finally {
-            if (spooler) ui.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
+            if (spooler) {
+                try {
+                    assertTrue("Android must accept Back from the system print preview",
+                        ui.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK));
+                    if (printed.get() != null) awaitPrintTeardown(ui, activity, field, printed.get());
+                } catch (Exception | AssertionError teardown) {
+                    if (primary == null) throw teardown;
+                    primary.addSuppressed(teardown);
+                }
+            }
         }
+    }
+
+    private void awaitPrintTeardown(UiAutomation ui, MainActivity activity,
+            java.lang.reflect.Field field, WebView printed) throws Exception {
+        android.os.Handler main = new android.os.Handler(activity.getMainLooper());
+        long deadline = SystemClock.elapsedRealtime() + 10_000;
+        boolean appForeground = false;
+        boolean outputReleased = false;
+        do {
+            AccessibilityNodeInfo visible = ui.getRootInActiveWindow();
+            CharSequence visiblePackage = visible == null ? null : visible.getPackageName();
+            appForeground = visiblePackage != null && activity.getPackageName().contentEquals(visiblePackage);
+            long remaining = deadline - SystemClock.elapsedRealtime();
+            if (remaining <= 0) break;
+            java.util.concurrent.FutureTask<Object> readOutput = new java.util.concurrent.FutureTask<>(() -> {
+                assertFalse("The original teacher Activity must not be finishing during print teardown",
+                    activity.isFinishing());
+                assertFalse("The original teacher Activity must not be destroyed during print teardown",
+                    activity.isDestroyed());
+                return field.get(activity);
+            });
+            assertTrue("Print teardown ownership check must reach the main thread", main.post(readOutput));
+            Object activeOutput;
+            try {
+                activeOutput = readOutput.get(remaining, TimeUnit.MILLISECONDS);
+            } catch (java.util.concurrent.ExecutionException observationFailure) {
+                if (observationFailure.getCause() instanceof AssertionError) {
+                    throw (AssertionError) observationFailure.getCause();
+                }
+                throw observationFailure;
+            } catch (java.util.concurrent.TimeoutException timeout) {
+                readOutput.cancel(false);
+                throw new AssertionError("Main thread did not report print teardown before the deadline", timeout);
+            }
+            assertTrue("The exact print output must not be replaced during teardown",
+                activeOutput == null || activeOutput == printed);
+            outputReleased = activeOutput == null;
+            if (appForeground && outputReleased) return;
+            long next = Math.min(120, deadline - SystemClock.elapsedRealtime());
+            if (next > 0) SystemClock.sleep(next);
+        } while (SystemClock.elapsedRealtime() < deadline);
+        throw new AssertionError("Print teardown incomplete after Back: app foreground=" + appForeground
+            + ", original print output released=" + outputReleased);
     }
 
     @Test
