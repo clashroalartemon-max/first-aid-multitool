@@ -86,6 +86,69 @@ async function route(browser, fault) {
   } finally { await page.close(); }
 }
 
+const copy = {
+  ru: { release: "Выпуск справочника", badge: "Требуется экспертная проверка", review: "Экспертная проверка материалов", open: "Открытых вопросов:", source: "Источники для сверки:",
+    versionError: "Версия справочника недоступна.", reviewError: "Статус экспертной проверки не удалось загрузить." },
+  en: { release: "Reference release", badge: "Expert review required", review: "Expert review of materials", open: "Open issues:", source: "Sources for verification:",
+    versionError: "Reference version unavailable.", reviewError: "Could not load the expert review status." },
+  zh: { release: "参考资料版本", badge: "需要专家审核", review: "材料专家审核", open: "待审事项：", source: "核查来源：",
+    versionError: "无法获取参考资料版本。", reviewError: "无法加载专家审核状态。" }
+};
+async function verifyReferenceBox(browser, lang, metadataFault) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  page.setDefaultTimeout(7500);
+  const local = copy[lang], failures = new Set();
+  try {
+    await page.addInitScript(locale => localStorage.setItem("pp-lang", locale), lang);
+    await page.route("**/*", requestRoute => {
+      const url = new URL(requestRoute.request().url());
+      if (url.origin !== origin) return requestRoute.abort();
+      const relevant = url.pathname.match(/\/(reference-release|medical-review)\.json$/);
+      if (metadataFault && relevant) {
+        failures.add(relevant[1]);
+        return requestRoute.fulfill({ status: 503, body: "Synthetic reference metadata unavailable" });
+      }
+      return requestRoute.continue();
+    });
+    await page.goto(base + "/reference.html", { waitUntil: "domcontentloaded" });
+    const version = page.locator("#reference-version");
+    const review = page.locator("#reference-review");
+    if (metadataFault) {
+      const unavailable = version.getByRole("status");
+      const warning = review.getByRole("note");
+      await unavailable.waitFor();
+      await warning.waitFor();
+      assert.equal((await unavailable.locator("strong").textContent()).trim(), local.versionError);
+      assert.equal((await warning.locator("strong").textContent()).trim(), local.reviewError);
+      if (lang !== "ru") {
+        assert.doesNotMatch(await unavailable.textContent(), /[А-Яа-яЁё]/u);
+        assert.doesNotMatch(await warning.textContent(), /[А-Яа-яЁё]/u);
+      }
+      assert.equal((await version.getByRole("link").count()), 0);
+      assert.equal((await review.locator("article").count()), 0);
+      assert.deepEqual([...failures].sort(), ["medical-review", "reference-release"]);
+      await page.locator("#reference-catalog article").first().waitFor();
+    } else {
+      await review.locator("#reference-review-title").waitFor();
+      assert.equal((await version.locator(".pp-kicker").textContent()).trim(), local.release);
+      assert.equal((await version.locator("p").nth(2).textContent()).trim(), local.badge);
+      assert.equal((await review.locator("h2").textContent()).trim(), local.review);
+      assert.ok((await review.locator(".pp-level").textContent()).includes(local.open + " 5"));
+      assert.match(await review.locator(".pp-level").textContent(), /2026-12-14/);
+      assert.match(await version.textContent(), /2026\.12\.3.*2026-12-20/);
+      assert.equal(await version.getByRole("link").getAttribute("href"), "docs/medical-content-versioning.md");
+      const cards = review.locator("article");
+      const expected = ["MED-CLIN-001","MED-CLIN-002","MED-CLIN-003","MED-CLIN-008","MED-REF-002"];
+      assert.equal(await cards.count(), expected.length);
+      for (const [i, id] of expected.entries()) assert.ok((await cards.nth(i).textContent()).includes(id));
+      assert.ok((await cards.first().locator("strong").allTextContents()).includes(local.source));
+      assert.equal(await cards.first().locator('a[href="https://publication.pravo.gov.ru/document/0001202405310015"]').count(), 1);
+    }
+    assert.equal(await page.locator("html").getAttribute("lang"), lang);
+    console.log("Reference metadata locale:", lang, metadataFault ? "503 warnings" : "healthy status and links", "passed.");
+  } finally { await page.close(); }
+}
+
 (async () => {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined,
@@ -95,6 +158,10 @@ async function route(browser, fault) {
     for (const fault of [null, "core", "core+version"]) {
       await route(browser, fault);
       console.log("Reference catalog state: " + (fault || "healthy keyboard controls") + " passed.");
+    }
+    for (const lang of ["ru", "en", "zh"]) {
+      await verifyReferenceBox(browser, lang, false);
+      await verifyReferenceBox(browser, lang, true);
     }
   } finally { await browser.close(); }
 })().catch(error => {
