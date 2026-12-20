@@ -273,6 +273,12 @@ public final class MainActivityDocumentReadTest {
         assertNotNull("Could not create an isolated dummy save destination", fixture);
         context.grantUriPermission(context.getPackageName(), fixture, Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
         try {
+            // Inserting a MediaStore row can leave the physical test file unmaterialized.
+            try (OutputStream baseline = resolver.openOutputStream(fixture, "wt")) {
+                assertNotNull("Could not materialize the zero-byte dummy destination", baseline);
+            }
+            assertArrayEquals("The dummy destination must start as a readable empty file",
+                new byte[0], readFixture(resolver, fixture));
             assertEquals("Fixture must have an explicit temporary write grant", PackageManager.PERMISSION_GRANTED,
                 context.checkUriPermission(fixture, android.os.Process.myPid(), android.os.Process.myUid(),
                     Intent.FLAG_GRANT_WRITE_URI_PERMISSION));
