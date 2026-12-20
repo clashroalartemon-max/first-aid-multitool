@@ -300,6 +300,9 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
 }
 @media(max-width:370px){
   :root{--atlas-pad:12px}
+  html body[data-page] .topbar .brand { flex: 0 1 auto; min-width: 0; }
+  html body[data-page] .topbar .brand-text { min-width: 0; }
+  html body[data-page] .topbar .brand-title { white-space: normal; overflow: visible; text-overflow: clip; }
   html body[data-page] .topbar .brand-mark{display:none!important}
   html body[data-page] .topbar :is(.pp-icon-btn,.nav-toggle){width:44px!important;padding:0 4px!important}
   html body[data-page] .topbar .pp-lang-select{width:58px!important}

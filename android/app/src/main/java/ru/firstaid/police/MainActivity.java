@@ -46,6 +46,7 @@ public final class MainActivity extends Activity {
     private static final String PRINT_ACTION = BUNDLED_ROOT + "__print_classroom_worksheet";
     private static final String JOURNAL_ACTION = BUNDLED_ROOT + "__save_classroom_journal";
     private static final String ASSIGNMENT_ACTION = BUNDLED_ROOT + "__save_classroom_assignment";
+    private static final String MISSION_REPORT_ACTION = BUNDLED_ROOT + "__save_learner_mission_report";
     private static final int SAVE_JOURNAL_REQUEST = 42;
     private static final int JOURNAL_MAX = 1_000_000;
     private static final int JOURNAL_CHUNK = 16_384;
@@ -127,10 +128,9 @@ public final class MainActivity extends Activity {
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String requestedUrl = request.getUrl().toString();
-                if (JOURNAL_ACTION.equals(requestedUrl) || ASSIGNMENT_ACTION.equals(requestedUrl)) {
-                    if (request.isForMainFrame() && request.hasGesture()) {
-                        requestJournalSave(ASSIGNMENT_ACTION.equals(requestedUrl));
-                    }
+                JsonExport export = JsonExport.fromAction(requestedUrl);
+                if (export != null) {
+                    if (request.isForMainFrame() && request.hasGesture()) requestJournalSave(export);
                     return true;
                 }
                 if (PRINT_ACTION.equals(request.getUrl().toString())) {
@@ -143,7 +143,7 @@ public final class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) { return handleUrl(url); }
             private boolean handleUrl(String url) {
                 if (url == null) return true;
-                if (PRINT_ACTION.equals(url) || JOURNAL_ACTION.equals(url) || ASSIGNMENT_ACTION.equals(url)) return true;
+                if (PRINT_ACTION.equals(url) || JsonExport.fromAction(url) != null) return true;
                 if (isBundledPage(url)) return false;
                 if (url.startsWith("https://") || url.startsWith("mailto:") || url.startsWith("tel:")) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
@@ -157,25 +157,48 @@ public final class MainActivity extends Activity {
         webView.loadUrl(START_URL);
     }
 
+    private enum JsonExport {
+        JOURNAL(JOURNAL_ACTION, "teachers.html", "zhurnal-praktiki-backup.json", null),
+        ASSIGNMENT(ASSIGNMENT_ACTION, "teachers.html", "zadanie-kursantu.json", "pp-learner-assignment"),
+        MISSION(MISSION_REPORT_ACTION, "scenarios.html", "otchet-missii.json", "pp-scenario-mission-result");
+
+        final String action;
+        final String page;
+        final String file;
+        final String kind;
+
+        JsonExport(String action, String page, String file, String kind) {
+            this.action = action;
+            this.page = page;
+            this.file = file;
+            this.kind = kind;
+        }
+
+        static JsonExport fromAction(String url) {
+            for (JsonExport export : values()) if (export.action.equals(url)) return export;
+            return null;
+        }
+    }
+
     private static final class JournalSave {
         final String page;
-        final boolean assignment;
+        final JsonExport export;
         final long deadline = SystemClock.elapsedRealtime() + 8_000;
         byte[] bytes;
         int offset;
         boolean waitingForDestination;
 
-        JournalSave(String page, boolean assignment) {
+        JournalSave(String page, JsonExport export) {
             this.page = page;
-            this.assignment = assignment;
+            this.export = export;
         }
     }
 
-    private void requestJournalSave(boolean assignment) {
+    private void requestJournalSave(JsonExport export) {
         if (journalSave != null || journalWriting || webView == null || isFinishing() || isDestroyed()) return;
         String page = webView.getUrl();
-        if (page == null || !(BUNDLED_ROOT + "teachers.html").equals(page.split("[?#]", 2)[0])) return;
-        JournalSave save = new JournalSave(page, assignment);
+        if (page == null || !(BUNDLED_ROOT + export.page).equals(page.split("[?#]", 2)[0])) return;
+        JournalSave save = new JournalSave(page, export);
         journalSave = save;
         journalHandler.postDelayed(() -> {
             if (journalSave == save && !save.waitingForDestination) failJournal(save);
@@ -209,12 +232,12 @@ public final class MainActivity extends Activity {
         if (!journalOnSamePage(save)) return;
         if (SystemClock.elapsedRealtime() >= save.deadline) { failJournal(save); return; }
         if (save.offset == save.bytes.length) {
-            if (save.assignment && !isAssignmentDocument(save.bytes)) { failJournal(save); return; }
+            if (save.export.kind != null && !isTypedDocument(save.bytes, save.export.kind)) { failJournal(save); return; }
             clearJournalScript(save);
             Intent picker = new Intent(Intent.ACTION_CREATE_DOCUMENT)
                 .addCategory(Intent.CATEGORY_OPENABLE)
                 .setType("application/json")
-                .putExtra(Intent.EXTRA_TITLE, save.assignment ? "zadanie-kursantu.json" : "zhurnal-praktiki-backup.json")
+                .putExtra(Intent.EXTRA_TITLE, save.export.file)
                 .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             save.waitingForDestination = true;
             try { startActivityForResult(picker, SAVE_JOURNAL_REQUEST); }
@@ -242,10 +265,10 @@ public final class MainActivity extends Activity {
         });
     }
 
-    private static boolean isAssignmentDocument(byte[] bytes) {
+    private static boolean isTypedDocument(byte[] bytes, String kind) {
         try {
             JSONObject data = new JSONObject(new String(bytes, java.nio.charset.StandardCharsets.UTF_8));
-            return "pp-learner-assignment".equals(data.optString("kind")) && data.optInt("version", -1) == 1;
+            return kind.equals(data.optString("kind")) && data.optInt("version", -1) == 1;
         } catch (JSONException invalid) {
             return false;
         }
@@ -264,7 +287,7 @@ public final class MainActivity extends Activity {
 
     private void failJournal(JournalSave save) {
         discardJournal(save);
-        showJournalResult(false, save.assignment);
+        showJournalResult(false, save.export);
     }
 
     private void recordJournalDestination(int resultCode, Intent data) {
@@ -300,17 +323,19 @@ public final class MainActivity extends Activity {
                 boolean saved = success;
                 runOnUiThread(() -> {
                     journalWriting = false;
-                    showJournalResult(saved, save.assignment);
+                    showJournalResult(saved, save.export);
                 });
             }
         }, "firstaid-journal-save").start();
     }
 
-    private void showJournalResult(boolean saved, boolean assignment) {
+    private void showJournalResult(boolean saved, JsonExport export) {
         if (isFinishing() || isDestroyed()) return;
-        String label = assignment
-            ? (saved ? "Файл задания сохранён." : "Не удалось сохранить файл задания.")
-            : (saved ? "Резервная копия JSON сохранена." : "Не удалось сохранить резервную копию JSON.");
+        String label = switch (export) {
+            case ASSIGNMENT -> saved ? "Файл задания сохранён." : "Не удалось сохранить файл задания.";
+            case MISSION -> saved ? "Отчёт курсанта сохранён." : "Не удалось сохранить отчёт курсанта.";
+            case JOURNAL -> saved ? "Резервная копия JSON сохранена." : "Не удалось сохранить резервную копию JSON.";
+        };
         Toast.makeText(this, label, Toast.LENGTH_SHORT).show();
     }
 

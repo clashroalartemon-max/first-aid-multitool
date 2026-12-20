@@ -2,10 +2,12 @@
 
 Публично подтверждён только [APK v4.7](https://github.com/clashroalartemon-max/first-aid-multitool/releases/download/v4.7/pervaya-pomoshch-4.7.apk): пакет `ru.firstaid.police`, versionCode 24, 44 175 415 байт, скачивание без входа. У файла один подписант; apksigner подтвердил v2/v3. SHA-256: `fa619d0aa9dcf6f107dee6ae817d33afaa3e28851998c3842208ad4bf6347f04`.
 
-| Сценарий кандидата | Android 15, debug, веб `ccc5089c` |
+| Сценарий кандидата | Среда, привязка версий и подтверждение |
 |---|---|
 | Учебное задание и печать | [50607884151](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50607884151): на Android `ec841bc` импорт, запуск и системная печать только листа прошли отдельными тестами. |
 | Резервная копия журнала | [50609592076](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50609592076): на `c4da18d` подтверждены точные исходные байты, чтение из записанного URI и отмена без записи при контролируемом выборе назначения. Чистый перенос — [#143](https://github.com/clashroalartemon-max/first-aid-multitool/pull/143), три файла идентичны; временный workflow из #142 не перенесён. |
+
+| Запись задания и отчёта, повторная проверка журнала | [50614266944](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50614266944): на Android 15 (debug, веб `d5e50c4`, три продуктовых файла [#149](https://github.com/clashroalartemon-max/first-aid-multitool/pull/149)) каждый из трёх раздельных тестов сохранил точные исходные байты. Отмена журнала и отчёта не записала файл. Состояние приложения очищалось между отдельными синтетическими сценариями. Ручной выбор на телефоне не проверялся. |
 
 [#145](https://github.com/clashroalartemon-max/first-aid-multitool/pull/145) — изолированный черновик workflow: до подписи проверяет точный SHA сайта и его целостность; перед выгрузкой APK требует совпадение единственного подписанта с опубликованным v4.7. Проверены YAML и ветвление с подставными командами; реальный выпуск не запускался.
 
