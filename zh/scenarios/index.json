@@ -768,8 +768,8 @@
   {
    "id": "s086",
    "file": "bank.json#s086",
-   "title": "儿童平板电脑",
-   "description": "一名四岁的孩子吃了一包药片，嘴里有残留物，昏昏欲睡。",
+   "title": "孩子吃了药片",
+   "description": "一名四岁的孩子吃下了一包药片中的一部分，口中仍有药片残留，精神萎靡。",
    "level": 2,
    "topic": "poison",
    "thumb": "scenarios/media/s086-cover.svg"

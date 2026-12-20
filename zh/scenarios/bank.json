@@ -6321,15 +6321,15 @@
    "id": "s086",
    "topic": "poison",
    "level": 2,
-   "title": "儿童平板电脑",
+   "title": "孩子吃了药片",
    "place": "公寓·白天",
-   "description": "一名四岁的孩子吃了一包药片，嘴里有残留物，昏昏欲睡。",
+   "description": "一名四岁的孩子吃下了一包药片中的一部分，口中仍有药片残留，精神萎靡。",
    "thumb": "scenarios/media/s086-cover.svg",
    "start": "start",
    "scenes": {
     "start": {
      "media": "scenarios/media/s086-intro.svg",
-     "caption": "一名四岁的孩子吃了一包药片，嘴里有残留物，昏昏欲睡。",
+     "caption": "一名四岁的孩子吃下了一包药片中的一部分，口中仍有药片残留，精神萎靡。",
      "choices": [
       {
        "text": "喝水并催吐",
@@ -6385,7 +6385,7 @@
     },
     "o3": {
      "media": "scenarios/media/s086-o3.svg",
-     "caption": "吸力已加速",
+     "caption": "吸收加快了",
      "end": true,
      "verdict": false,
      "statuses": {
@@ -6396,7 +6396,7 @@
     },
     "o4": {
      "media": "scenarios/media/s086-o4.svg",
-     "caption": "吸力继续",
+     "caption": "吸收仍在继续",
      "end": true,
      "verdict": false,
      "statuses": {
@@ -6497,7 +6497,7 @@
        "text": "如果您感到虚弱和口干，请少量饮用并呼叫救护车。",
        "next": "o1",
        "correct": true,
-       "comment": "少量饮酒可以补充身体因呕吐和腹泻而造成的损失。当出现虚弱、干燥和尿频等脱水迹象时，您需要叫救护车。",
+       "comment": "少量多次饮用液体可补充呕吐和腹泻造成的流失。若出现乏力、口干、排尿次数减少等脱水迹象，需要呼叫救护车。",
        "source": "第 220n 号命令附录 2（中毒）"
       },
       {
