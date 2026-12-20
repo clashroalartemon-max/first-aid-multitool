@@ -7437,9 +7437,9 @@
    "id": "k01",
    "topic": "safety",
    "level": 3,
-   "title": "车祸造成两名遇难者",
+   "title": "交通事故中有两名伤者",
    "place": "路线·晚上",
-   "description": "五个阶段​​：指定地点、呼叫、支援命令、放血、归队。",
+   "description": "五个阶段：标示事故现场、呼叫急救、确定救助顺序、出血和向急救人员交接伤者。",
    "thumb": "scenarios/media/k01-cover.svg",
    "start": "e1",
    "steps": [
