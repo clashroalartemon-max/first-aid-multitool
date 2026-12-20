@@ -1525,7 +1525,7 @@
   function loadCatalog() {
     state.catalogStatus = "loading";
     renderList();
-    return PP.loadJson("scenarios/bank.json")
+    return PP.loadScenarioBankJson()
     .then(function (bank) {
       bank=PP_ROUTES.expand(bank,PP.getLang());
       state.bank = bank;

@@ -38,6 +38,7 @@ on:
       - "tests/zh-first-aid-card-copy-browser.cjs"
       - "tests/scenario-choice-keyboard.cjs"
       - "tests/scenario-catalog-recovery.cjs"
+      - "tests/scenario-localized-bank-browser.cjs"
       - "tests/learner-practice-checkpoint-browser.cjs"
       - "tests/teacher-criteria-tab-browser.cjs"
       - "tests/glossary-anchor-browser.cjs"
@@ -83,6 +84,7 @@ on:
       - "tests/zh-first-aid-card-copy-browser.cjs"
       - "tests/scenario-choice-keyboard.cjs"
       - "tests/scenario-catalog-recovery.cjs"
+      - "tests/scenario-localized-bank-browser.cjs"
       - "tests/learner-practice-checkpoint-browser.cjs"
       - "tests/teacher-criteria-tab-browser.cjs"
       - "tests/glossary-anchor-browser.cjs"
@@ -218,6 +220,12 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/scenario-catalog-recovery.cjs
+
+      - name: Keep the selected scenario language during localized bank errors and retry
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/scenario-localized-bank-browser.cjs
 
       - name: Verify keyboard tab order for teacher protocol criteria
         if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}

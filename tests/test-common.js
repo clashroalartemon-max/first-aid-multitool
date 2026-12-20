@@ -65,6 +65,26 @@ function runtime(options = {}) {
     fetch: async()=>{ throw new Error("missing localized bundled asset"); }
   });
   assert.equal((await bundledReference.PP.loadReferenceJson("data/glossary.json")).fixture, "bundled");
+  for (const lang of ["en", "zh"]) {
+    const paths = [];
+    const app = runtime({ storage: { "pp-lang": lang }, fetch: async url => {
+      paths.push(new URL(url).pathname);
+      if (paths.length === 1) return { ok:false, status:503 };
+      return { ok:true, status:200, text:async () => JSON.stringify({ lang }) };
+    }}).PP;
+    const initial = app.loadScenarioBankJson();
+    assert.equal(app.loadScenarioBankJson(), initial, "warm-up and visible catalogue reuse one promise");
+    await assert.rejects(initial, /503/);
+    assert.deepEqual(paths, ["/app/" + lang + "/scenarios/bank.json"], "no silent RU request");
+    assert.equal((await app.loadScenarioBankJson()).lang, lang);
+    assert.deepEqual(paths, Array(2).fill("/app/" + lang + "/scenarios/bank.json"));
+  }
+  const embeddedScenarios = runtime({
+    storage: { "pp-lang":"en" },
+    embedded: { "scenarios/bank.json": { fixture:"bundled" } },
+    fetch: async () => { throw new Error("missing localized bundled asset"); }
+  });
+  assert.equal((await embeddedScenarios.PP.loadScenarioBankJson()).fixture, "bundled");
   let attempts = 0;
   const retry = runtime({ fetch: async () => {
     attempts++;

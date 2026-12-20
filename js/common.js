@@ -92,9 +92,17 @@
         path !== "scenarios/bank.json" && path !== "data/medical-review.json") {
       return Promise.reject(new Error("Unsupported reference asset"));
     }
+    return loadWebLocalizedJson(path);
+  }
+
+  function loadWebLocalizedJson(path) {
     if (isBundledPage()) return loadJson(path);
     var lang = currentLang();
     return loadJsonRaw(lang === "ru" ? path : lang + "/" + path);
+  }
+
+  function loadScenarioBankJson() {
+    return loadWebLocalizedJson("scenarios/bank.json");
   }
 
   function loadReferenceReleaseJson() {
@@ -259,6 +267,7 @@
     loadJson: loadJson,
     loadKnowledgeJson: loadKnowledgeJson,
     loadReferenceJson: loadReferenceJson,
+    loadScenarioBankJson: loadScenarioBankJson,
     loadReferenceReleaseJson: loadReferenceReleaseJson,
     fetchText: fetchText,
     escapeHtml: escapeHtml,
@@ -329,7 +338,7 @@
   // The page consumes the same verified promise; keep bundled loading unchanged.
   if (document.body && document.body.dataset && !isBundledPage()) {
     if (document.body.dataset.page === "scenarios") {
-      loadJson("scenarios/bank.json").catch(function () {});
+      loadScenarioBankJson().catch(function () {});
     } else if (document.body.dataset.page === "reference") {
       loadReferenceJson("scenarios/bank.json").catch(function () {});
     }
