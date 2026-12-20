@@ -243,7 +243,7 @@ public final class MainActivityDocumentReadTest {
               for (let i = 0; i < 80; i++) {
                 document.querySelector('#pc-date').value = '2026-01-01';
                 document.querySelector('#pc-group').value = 'ANDROID-FIXTURE';
-                document.querySelector('#pc-title').value = 'Тест без личных данных 測試 ' + i;
+                document.querySelector('#pc-title').value = 'Тест без личных данных 測試 ' + 'синтетическое содержимое '.repeat(2) + i;
                 document.querySelector('#pc-session-form').requestSubmit();
               }
               const button = document.querySelector('#pc-export-json');
