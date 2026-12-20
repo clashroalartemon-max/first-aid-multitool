@@ -111,6 +111,33 @@ module.exports = async function checkClassroom(browser, base) {
     assert.equal(await teacher.inputValue("#pc-card-code"),"А-02");
     assert.equal(await teacher.locator(".pc-scenario-results ul>li").count(),2);
     assert.match(await teacher.innerText("#pc-live-run"),/Отчёты получены\s*1 \/ 2/);
+    // Seed 199 synthetic events and verify boundary behavior through the teacher form.
+    await teacher.evaluate(() => {
+      const key = "pp-live-classroom-v1", state = JSON.parse(localStorage.getItem(key));
+      const id = document.querySelector("#pc-live-run").dataset.runId;
+      state.runs.find(run => run.id === id).events = Array.from({length:199}, (_, i) =>
+        ({at:0, elapsedSeconds:0, text:"Учебная запись " + i, code:""}));
+      localStorage.setItem(key, JSON.stringify(state));
+    });
+    await teacher.reload();
+    const eventInput = teacher.locator('.pcl-event-form [name="event"]');
+    const eventButton = teacher.locator(".pcl-event-form button");
+    await eventInput.fill("Последняя сохранённая заметка");
+    await eventButton.click();
+    assert.match(await teacher.innerText("#pc-live-status"), /Запись добавлена/);
+    assert.equal(await eventInput.inputValue(), "");
+    await eventInput.fill("Черновик сверх лимита");
+    await eventButton.click();
+    assert.match(await teacher.innerText("#pc-live-status"), /Запись не добавлена/);
+    assert.equal(await teacher.locator("#pc-live-status").getAttribute("data-state"), "error");
+    assert.equal(await eventInput.inputValue(), "Черновик сверх лимита");
+    await teacher.reload();
+    assert.match(await teacher.innerText("#pc-live-run"), /Достигнут предел в 200 записей/);
+    const timeline = await download(teacher, '[data-report="json"]');
+    assert.equal(timeline.summary.historyLimitReached, true);
+    assert.equal(timeline.timeline.length, 200);
+    assert.equal(timeline.timeline[0].text, "Учебная запись 0");
+    assert.equal(timeline.timeline[199].text, "Последняя сохранённая заметка");
     await learner.goto(base + "/learner.html");
     await learner.evaluate(() => {
       const key = "pp-learner-history-v1", rows = JSON.parse(localStorage.getItem(key));
