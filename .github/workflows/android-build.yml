@@ -14,7 +14,7 @@ jobs:
   build:
     if: github.event_name == 'pull_request' && github.head_ref == 'fix/android-journal-native-save'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: d5e50c4ed72efae3923757b7302b0e459ab0d897
+          ref: a76771a49374ac7a170fc411742b042f83d8ed3b
           path: website-source
           persist-credentials: false
       - name: Record diagnostic inputs
@@ -32,7 +32,7 @@ jobs:
           echo "Android merge input: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
           echo "Android diagnostic head: ${{ github.event.pull_request.head.sha }}" >> "$GITHUB_STEP_SUMMARY"
           echo "Website: $(git -C website-source rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-          echo "Learner report and two regression routes; debug only, no publication" >> "$GITHUB_STEP_SUMMARY"
+          echo "Paired debug evidence on the keyboard-fixed website; no signing or publication" >> "$GITHUB_STEP_SUMMARY"
       - name: Sync the pinned website into debug assets
         run: python3 android/scripts/sync_web_assets.py "$GITHUB_WORKSPACE/website-source" "$GITHUB_WORKSPACE/android"
       - uses: actions/setup-java@v4
@@ -89,7 +89,7 @@ jobs:
           grep -F "$runner" "$out/runner.txt"
           failed=0
           : > "$out/status.txt"
-          for method in learnerMissionReportSavesExactOriginalJson teacherAssignmentSavesExactOriginalJson journalBackupPreservesActualBlobBytesAndCancelDoesNotWrite; do
+          for method in learnerMissionReportSavesExactOriginalJson teacherAssignmentSavesExactOriginalJson journalBackupPreservesActualBlobBytesAndCancelDoesNotWrite learnerImportsPlainAssignmentAndStartsCourse teacherWorksheetOpensNativePrintWithoutPrintingClassroomUi; do
             # Do not let a previous case create real app records for the next fixture.
             timeout 15s adb shell pm clear ru.firstaid.police | grep -Fx Success
             file="$out/$method.txt"
@@ -107,8 +107,8 @@ jobs:
           test "$failed" -eq 0
           cat "$out/status.txt" >> "$GITHUB_STEP_SUMMARY"
           SCRIPT
-      - name: Run native learner report and both teacher saves via ADB
-        timeout-minutes: 8
+      - name: Run native import, print and three saves for the paired website via ADB
+        timeout-minutes: 10
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
