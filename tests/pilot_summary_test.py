@@ -35,6 +35,11 @@ class Pilot(unittest.TestCase):
         self.assertEqual((r['paired'], r['delta_pp'], r['repeat_pct']), (2,0,25))
         self.assertNotIn('X1',str(r))
 
+    def test_repeat_without_complete_pair(self):
+        r = calculate('2', 'X1,0,4,1,2,1,4\nX2,1,1,,,3,4\nX3,,,1,2,,\n')
+        self.assertEqual((r['enrolled'], r['paired'], r['incomplete']), (3,1,2))
+        self.assertEqual((r['repeated'], r['repeat_pct']), (2,50))
+
     def test_search(self):
         r = calculate('5','X1,1,40,1,29\nX2,0,90,1,48\n')
         self.assertEqual((r['delta_pp'],r['median_seconds_saved']), (50,11))

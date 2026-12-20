@@ -52,11 +52,11 @@ def _summary(track, stream, record_kind=None):
             if track == '5':
                 require(b <= 90)
             scores.append(100*a/b if track == '2' else 100*a)
+        if track == '2' and scores[2] is not None:
+            repeat.append(scores[2])
         if None in scores[:2]:
             continue
         pairs.append(scores[:2])
-        if track == '2' and scores[2] is not None:
-            repeat.append(scores[2])
         if track == '5' and scores[:2] == [100,100]:
             times.append(values[1]-values[3])
     out = dict(enrolled=len(seen), paired=len(pairs), incomplete=len(seen)-len(pairs))
