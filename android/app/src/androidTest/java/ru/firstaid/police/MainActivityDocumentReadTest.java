@@ -116,7 +116,7 @@ public final class MainActivityDocumentReadTest {
     public void learnerImportsPlainAssignmentAndStartsCourse() throws Exception {
         activityRule.getScenario().onActivity(activity -> webView(activity).loadUrl(LEARNER_URL));
         assertEquals("The bundled learner page must offer its actual assignment label", "\"ready\"",
-            pollJs(PIN_CONTROL.formatted(LEARNER_URL, "#learner-drop"), "\"ready\"", 20_000));
+            pollJs(PIN_CONTROL.formatted(LEARNER_URL, "#learner-drop"), "\"ready\"", 20_000, true));
         withPickedDocument("json", "application/json", ASSIGNMENT, () -> {
             assertEquals("The production learner parser must render the preview", "\"preview verified\"",
                 pollJs(CHECK_PREVIEW, "\"preview verified\"", 20_000));
