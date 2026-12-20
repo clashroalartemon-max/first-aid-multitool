@@ -45,7 +45,7 @@
       let candidate = null;
       let objectUrl = null;
       let captured = null;
-      URL.createObjectURL = function (blob) {
+      const wrapCreate = function (blob) {
         const url = original.call(this, blob);
         if (!candidate && blob instanceof Blob &&
             blob.type === 'application/json;charset=utf-8') {
@@ -54,6 +54,7 @@
         }
         return url;
       };
+      URL.createObjectURL = wrapCreate;
       const download = nested => {
         const link = nested.target instanceof HTMLAnchorElement && nested.target;
         if (!captured && link && candidate && link.download === name && link.href === objectUrl) {
@@ -62,7 +63,7 @@
         }
       };
       const restore = () => {
-        URL.createObjectURL = original;
+        if (URL.createObjectURL === wrapCreate) URL.createObjectURL = original;
         document.removeEventListener('click', download, true);
         button.removeEventListener('click', complete);
       };
@@ -86,7 +87,7 @@
       document.addEventListener('click', download, true);
       // The site's existing handler was registered earlier; its Blob is available here.
       button.addEventListener('click', complete);
-      queueMicrotask(() => { if (URL.createObjectURL !== original) restore(); });
+      setTimeout(restore, 0);
     }, true);
   }
 
