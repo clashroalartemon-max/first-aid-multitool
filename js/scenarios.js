@@ -966,11 +966,15 @@
   }
   function terminate(status) {
     const m=state.mission, session=m?.session;
+    // A practice checkpoint contains completed cases only. Exam interruption
+    // and expiry keep their existing full-discard behavior.
+    const keepPracticeCheckpoint=status==="void" && m?.assigned && m.mode==="practice" && m.results.length>0;
+    const resumePractice=keepPracticeCheckpoint && !m.unsaved;
     const elapsed=session ? Math.floor((session.work.minutes*60000-remaining())/1000) : 0;
     stopClock();
     document.querySelectorAll("dialog.art-lightbox").forEach(d=>d.close());
     document.body.classList.remove("mission-exam");
-    if(m?.assigned) {
+    if(m?.assigned && !keepPracticeCheckpoint) {
       try { sessionStorage.removeItem("pp-learner-checkpoint-v1"); } catch {}
     }
     titleEl.textContent=session?session.work.title:PP_LAB.statusText(status);
@@ -983,7 +987,9 @@
     debriefEl.textContent="";
     choicesEl.textContent="";
     capEl.textContent=status==="void"?
-      missionText("Страница была скрыта или задание прервано. Ответы сброшены.","The page was hidden or the attempt was interrupted. Answers cleared.","页面已隐藏或任务中断，答案已清空。"):
+      (resumePractice ?
+        missionText("Тренировка прервана. Завершённые ситуации сохранены в этой вкладке. Откройте «Задание курсанту», чтобы продолжить.","Practice was interrupted. Completed cases are still saved in this tab. Open Learner assignment to continue.","练习已中断。已完成的情景仍保存在当前标签页。请打开「学员任务」继续。"):
+        missionText("Страница была скрыта или задание прервано. Ответы сброшены.","The page was hidden or the attempt was interrupted. Answers cleared.","页面已隐藏或任务中断，答案已清空。")):
       missionText("Приём ответов закрыт.","Answers are now locked.","作答已结束。");
     if (session) {
       PP_LAB.report(choicesEl,session,status==="void"?null:m.answers,status,
@@ -995,6 +1001,9 @@
       const partial=Object.values(m?.partial||{}).flatMap(saved=>saved.path);
       const points=completed.reduce((n,r)=>n+r.correct,0)+current.concat(partial).filter(p=>p.correct).length;
       capEl.textContent+=" "+qualityCount(points,total);
+    }
+    if (resumePractice) {
+      choicesEl.insertAdjacentHTML("beforeend",'<a class="btn" id="scn-practice-resume" href="learner.html">'+missionText("Продолжить задание","Continue assignment","继续任务")+'</a>');
     }
     choicesEl.insertAdjacentHTML("beforeend",'<button type="button" class="btn secondary" data-mission-back="1">'+missionText("К списку ситуаций","Back to scenarios","返回情景列表")+'</button>');
     state.mission=null;
