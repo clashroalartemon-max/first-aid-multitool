@@ -1,0 +1,68 @@
+"use strict";
+const assert=require("node:assert/strict");const {chromium}=require("playwright");
+const base=(process.env.SMOKE_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/, "");
+const title="QA: печать плана занятия (90 минут)",studentMarker="QA-PRINT-PRIVATE",groupMarker="QA-JOURNAL-ONLY",courseMarker="QA-COURSE-ONLY";
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined});
+ try{
+  const c=await browser.newContext({locale:"ru-RU",serviceWorkers:"block"});
+  try{
+   const origin=new URL(base).origin;
+   await c.route(/^https?:\/\//,route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+   const page=await c.newPage();const errors=[];page.on("pageerror",error=>errors.push(error.message));page.setDefaultTimeout(10000);
+   await page.goto(base+"/teachers.html",{waitUntil:"domcontentloaded"});
+   await page.check("#pc-consent");
+   await page.fill("#pc-group",groupMarker);await page.fill("#pc-title",courseMarker);await page.click("#pc-session-form button");
+   await page.fill("#pc-student-code",studentMarker);await page.click("#pc-student-form button");
+   assert.match(await page.locator("#pc-roster").innerText(),new RegExp(studentMarker));
+   assert.match(await page.locator("#pc-current").innerText(),new RegExp(courseMarker));
+   await page.selectOption("#pc-jump","tp-lesson-builder");
+   await page.waitForFunction(()=>document.querySelector("#tl-test").options.length>1);
+   await page.selectOption("#tl-duration","90");
+   await page.fill("#tl-title",title);
+   await page.click("#tl-generate");
+   assert.match(await page.locator("#tl-total").innerText(),/90 \/ 90/);
+   // Observe the browser print trigger without opening a native print/PDF dialog.
+   await page.evaluate(()=>{
+    window.__printCalls=[];
+    window.print=()=>window.__printCalls.push({
+      lesson:document.body.classList.contains("print-lesson"),
+      classroom:document.body.classList.contains("print-classroom"),
+      protocol:document.body.classList.contains("print-protocol")
+    });
+   });
+   await page.click("#tl-print");
+   assert.deepEqual(await page.evaluate(()=>window.__printCalls),[{lesson:true,classroom:false,protocol:false}]);
+   await page.emulateMedia({media:"print"});
+   const proof=await page.evaluate(()=>{
+    const visible=element=>Boolean(element&&getComputedStyle(element).visibility==="visible"&&element.getClientRects().length);
+    const plan=document.getElementById("tp-lesson-builder");
+    const scoped=Array.from(document.querySelectorAll("main .container > *")).filter(visible).map(x=>x.id);
+    const suppressed=["#pp-classroom","#pc-live-workspace","#pc-print-area","#tp-print-wrap",".topbar",".site-footer",".tp-builder-toolbar",".tp-builder-controls",".tp-builder-materials","#tl-status"];
+    const leaked=suppressed.filter(selector=>Array.from(document.querySelectorAll(selector)).some(visible));
+    const visibleStageRows=Array.from(plan.querySelectorAll(".tp-stage-card")).filter(visible).map(row=>({
+      minutes:Number(row.querySelector('[data-field="minutes"]').value),
+      titleVisible:visible(row.querySelector('[data-field="title"]')),
+      descriptionVisible:visible(row.querySelector('[data-field="description"]')),
+      controlsVisible:visible(row.querySelector(".tp-stage-actions"))
+    }));
+    return {scoped,leaked,printText:document.body.innerText,plan:visible(plan),rows:visibleStageRows};
+   });
+   assert.deepEqual(proof.scoped,["tp-lesson-builder"]);
+   assert.deepEqual(proof.leaked,[]);
+   assert.equal(proof.plan,true);
+   assert.equal(proof.rows.length,6);
+   assert.equal(proof.rows.reduce((n,r)=>n+r.minutes,0),90);
+   assert.ok(proof.rows.every(r=>r.titleVisible&&r.descriptionVisible&&!r.controlsVisible));
+   assert.ok(proof.printText.includes(title));
+   for(const marker of [studentMarker,groupMarker,courseMarker])assert.ok(!proof.printText.includes(marker),"journal field leaked into print");
+   await page.evaluate(()=>window.dispatchEvent(new Event("afterprint")));
+   await page.emulateMedia({media:"screen"});
+   assert.equal(await page.evaluate(()=>document.body.classList.contains("print-lesson")),false);
+   assert.equal(await page.locator("#tl-print").isVisible(),true);
+   assert.match(await page.locator("#pc-roster").innerText(),new RegExp(studentMarker));
+   assert.deepEqual(errors,[]);
+   console.log("90-minute lesson print: only 6 plan stages and title are visible; journal and editor are excluded; afterprint restores screen.");
+  }finally{await c.close();}
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

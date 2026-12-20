@@ -12,6 +12,8 @@ on:
       - "zh/data/international-sources.json"
       - "tests/knowledge-browser.cjs"
       - "tests/knowledge-live-locale-browser.cjs"
+      - "tests/scenario-startup-cross-browser.cjs"
+      - "scenarios.html"
       - ".github/workflows/knowledge-cross-browser.yml"
   workflow_dispatch:
 
@@ -63,3 +65,4 @@ jobs:
           done
           node tests/knowledge-browser.cjs
           node tests/knowledge-live-locale-browser.cjs
+          node tests/scenario-startup-cross-browser.cjs

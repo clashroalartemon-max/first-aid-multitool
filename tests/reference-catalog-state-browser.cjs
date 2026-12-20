@@ -149,6 +149,69 @@ async function verifyReferenceBox(browser, lang, metadataFault) {
   } finally { await page.close(); }
 }
 
+const catalogueCopy = {
+  ru: { search: "Найти состояние, термин или ситуацию", type: "Тип материала", all: "Все материалы", term: "Термины",
+    count: (shown, total) => "Найдено материалов: " + shown + " из " + total,
+    empty: "По запросу ничего не найдено. Попробуйте другое название или выберите «Все материалы»." },
+  en: { search: "Find a condition, term or scenario", type: "Material type", all: "All materials", term: "Terms",
+    count: (shown, total) => "Materials found: " + shown + " of " + total,
+    empty: "No materials match your search. Try another name or select “All materials”." },
+  zh: { search: "查找状况、术语或情景", type: "资料类型", all: "全部资料", term: "术语",
+    count: (shown, total) => "找到 " + shown + " 项资料（共 " + total + " 项）",
+    empty: "未找到匹配的资料。请尝试其他名称，或选择“全部资料”。" }
+};
+
+async function verifyHealthyCatalogue(browser, lang) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  page.setDefaultTimeout(7500);
+  const local = catalogueCopy[lang];
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  try {
+    await page.addInitScript(locale => localStorage.setItem("pp-lang", locale), lang);
+    await page.route("**/*", requestRoute => new URL(requestRoute.request().url()).origin === origin
+      ? requestRoute.continue() : requestRoute.abort());
+    await page.goto(base + "/reference.html", { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(value => document.documentElement.lang === value, lang);
+    const status = page.locator("#reference-status");
+    const cards = page.locator("#reference-catalog article");
+    const hint = page.locator("#reference-catalog .notice p");
+    const search = page.getByRole("searchbox", { name: local.search, exact: true });
+    const type = page.getByRole("combobox", { name: local.type, exact: true });
+    await cards.first().waitFor();
+    const total = await cards.count();
+    assert.equal((await status.textContent()).trim(), local.count(total, total), "localized healthy count (" + lang + ")");
+    assert.equal(await status.getAttribute("aria-live"), "polite");
+    await search.waitFor();
+    await type.waitFor();
+    assert.equal(await type.inputValue(), "all");
+    assert.equal((await type.locator("option:checked").textContent()).trim(), local.all);
+
+    await type.selectOption("term");
+    assert.equal((await type.locator("option:checked").textContent()).trim(), local.term);
+    const selected = await cards.count();
+    assert.ok(selected > 0 && selected < total);
+    assert.equal((await status.textContent()).trim(), local.count(selected, total));
+
+    await search.fill("qxvzzqf987654zz");
+    await hint.waitFor();
+    assert.equal(await cards.count(), 0);
+    assert.equal((await status.textContent()).trim(), local.count(0, total));
+    assert.equal((await hint.textContent()).trim(), local.empty);
+    assert.equal(await type.inputValue(), "term");
+
+    await search.press("Control+a");
+    await search.press("Backspace");
+    assert.equal(await search.inputValue(), "");
+    assert.equal(await cards.count(), selected);
+    assert.equal((await status.textContent()).trim(), local.count(selected, total));
+    assert.ok(await search.evaluate(el => document.activeElement === el));
+    assert.equal(await hint.count(), 0);
+    assert.deepEqual(errors, []);
+    console.log("Reference healthy catalogue locale:", lang, "count/filter/no-hit/keyboard clear passed.");
+  } finally { await page.close(); }
+}
+
 (async () => {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined,
@@ -163,6 +226,10 @@ async function verifyReferenceBox(browser, lang, metadataFault) {
       await verifyReferenceBox(browser, lang, false);
       await verifyReferenceBox(browser, lang, true);
     }
+    const checks = await Promise.allSettled(["ru", "en", "zh"].map(lang => verifyHealthyCatalogue(browser, lang)));
+    const failures = checks.filter(check => check.status === "rejected");
+    for (const failure of failures) console.error(failure.reason.message);
+    assert.equal(failures.length, 0, "localized healthy reference catalogue checks failed");
   } finally { await browser.close(); }
 })().catch(error => {
   console.error(error);

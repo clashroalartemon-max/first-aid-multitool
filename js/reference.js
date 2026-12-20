@@ -107,8 +107,14 @@
     root.innerHTML = groups.length ? groups.map(function (group) {
       return '<section class="pp-card" style="margin:14px 0;padding:18px"><h2>' + esc(group.name) + '</h2><div class="pp-grid pp-grid-terms">' +
         group.items.map(makeCard).join("") + '</div></section>';
-    }).join("") : '<div class="notice"><p>По запросу ничего не найдено. Попробуйте другое название или выберите «Все материалы».</p></div>';
-    status.textContent = "Найдено материалов: " + filtered.length + " из " + records.length;
+    }).join("") : '<div class="notice"><p>' + esc(label(
+      "По запросу ничего не найдено. Попробуйте другое название или выберите «Все материалы».",
+      "No materials match your search. Try another name or select “All materials”.",
+      "未找到匹配的资料。请尝试其他名称，或选择“全部资料”。")) + '</p></div>';
+    status.textContent = label(
+      "Найдено материалов: " + filtered.length + " из " + records.length,
+      "Materials found: " + filtered.length + " of " + records.length,
+      "找到 " + filtered.length + " 项资料（共 " + records.length + " 项）");
   }
 
   if (search) search.addEventListener("input", function () { query = search.value; render(); });
