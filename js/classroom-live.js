@@ -604,7 +604,17 @@
     if (form.matches(".pcl-event-form")) {
       event.preventDefault(); var active = currentRun(), input = form.querySelector('[name="event"]');
       if (!active || active.status === "completed" || !String(input.value || "").trim()) return;
-      log(active, String(input.value).trim()); input.value = ""; persist(); render(); say("Запись добавлена в хронологию.");
+      if (!log(active, String(input.value).trim())) {
+        var limitSaved = persist();
+        render();
+        if (limitSaved) say("Запись не добавлена: достигнут предел в 200 записей. Скопируйте заметку и экспортируйте хронологию.", true);
+        return;
+      }
+      if (!persist()) {
+        active.events.pop();
+        return;
+      }
+      input.value = ""; render(); say("Запись добавлена в хронологию.");
     }
   });
   var journalRoot = document.getElementById("pp-classroom");
