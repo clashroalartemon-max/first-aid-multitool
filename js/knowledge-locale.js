@@ -5,15 +5,18 @@
   function createSwitch(options) {
     var generation = 0;
     var active = options.initial;
-    return function request(next) {
+    var switching = false;
+    function request(next) {
       if (["ru", "en", "zh"].indexOf(next) === -1) return Promise.resolve(false);
       var id = ++generation;
+      switching = next !== active;
       options.pending(next, active);
-      if (next === active) return Promise.resolve(true);
+      if (!switching) return Promise.resolve(true);
       return Promise.resolve().then(function () {
         return options.prepare(next);
       }).then(function (snapshot) {
         if (id !== generation) return false;
+        switching = false;
         // A failed storage write leaves the old locale and DOM intact.
         try { options.persist(next); }
         catch (error) {
@@ -24,10 +27,28 @@
         options.commit(next, snapshot);
         return true;
       }, function () {
-        if (id === generation) options.failed(active);
+        if (id === generation) {
+          switching = false;
+          options.failed(active);
+        }
         return false;
       });
+    }
+
+    request.retryActive = function (render) {
+      // Retrying the current catalogue must neither cancel nor race a locale change.
+      if (switching) return Promise.resolve();
+      var id = generation;
+      var lang = active;
+      return Promise.resolve().then(function () {
+        return options.prepare(lang);
+      }).then(function (snapshot) {
+        if (id === generation) render(snapshot);
+      }, function () {
+        // Keep the existing inline error and allow another explicit attempt.
+      });
     };
+    return request;
   }
 
   if (typeof module !== "undefined" && module.exports) {
@@ -171,6 +192,36 @@
       if (changed) return;
       if (config.categories) config.categories.replaceChildren();
       PP.renderError(config.output, error);
+      var messages = {
+        ru: ["Повторить загрузку", "Загружаю каталог…", "Проверьте подключение и повторите загрузку."],
+        en: ["Retry loading", "Loading the catalogue…", "Check your connection and try loading again."],
+        zh: ["重试加载", "正在加载目录…", "请检查网络连接，然后重试加载。"]
+      }[initial];
+      var notice = config.output.querySelector(".notice.danger");
+      var hint = document.createElement("p");
+      hint.textContent = messages[2];
+      var retry = document.createElement("button");
+      retry.type = "button";
+      retry.textContent = messages[0];
+      notice.append(hint, retry);
+      retry.addEventListener("click", function () {
+        if (retry.getAttribute("aria-disabled") === "true") return;
+        retry.setAttribute("aria-disabled", "true");
+        hint.textContent = messages[1];
+        request.retryActive(function (snapshot) {
+          var restoreFocus = document.activeElement === retry;
+          config.render(snapshot, false);
+          if (restoreFocus) {
+            var target = config.output.querySelector(".knowledge-card h2") || config.output;
+            target.tabIndex = -1;
+            target.focus();
+          }
+        }).finally(function () {
+          if (!retry.isConnected) return;
+          hint.textContent = messages[2];
+          retry.removeAttribute("aria-disabled");
+        });
+      });
     });
 
     window.PP_KNOWLEDGE_LOCALE.request = request;
