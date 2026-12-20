@@ -70,6 +70,19 @@ for (const prefix of ["", "en/", "zh/"]) {
   assert.equal(JSON.stringify(catalog), before);
 }
 
+// Local packs may contain archived or authored questions absent from the live bank.
+const newerQ1 = {...q1, question: {...q1.question, text:"Updated live copy"}};
+const archived = {...q2, testFile:"teacher-local.json", testTitle:"Synthetic authored pack",
+  question: {...q2.question, id:"draft01", text:"Synthetic archived question"}};
+const snapshot = bank.parsePack(JSON.stringify(bank.makePack("Snapshot", [q1, archived])));
+const sourceBefore = JSON.stringify([newerQ1, q2]);
+const union = bank.questionsForSelection([newerQ1, q2], snapshot.questions);
+assert.equal(union.length, 3);
+assert.equal(union[0].question.text, q1.question.text);
+assert.equal(union[2].question.text, archived.question.text);
+assert.equal(JSON.stringify([newerQ1, q2]), sourceBefore);
+assert.equal(bank.questionsForSelection([newerQ1], [])[0].question.text, "Updated live copy");
+
 const html = fs.readFileSync("teachers.html", "utf8");
 const sw = fs.readFileSync("sw.js", "utf8");
 const workflow = fs.readFileSync(".github/workflows/validate-content.yml", "utf8");
