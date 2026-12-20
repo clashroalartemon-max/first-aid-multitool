@@ -4,17 +4,19 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import android.app.Activity;
 import android.app.Instrumentation;
-import android.app.UiAutomation;
 import android.content.ContentResolver;
 import android.content.ContentValues;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Environment;
 import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.view.MotionEvent;
 import android.view.ViewGroup;
-import android.view.accessibility.AccessibilityNodeInfo;
 import android.webkit.WebView;
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -25,6 +27,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.Rule;
 import org.junit.Test;
@@ -42,17 +45,21 @@ public final class MainActivityDocumentReadTest {
           const input = document.createElement('input');
           input.id = 'android-document-test';
           input.type = 'file';
-          input.style.position = 'fixed';
-          input.style.top = '25%%';
-          input.style.left = '25%%';
-          input.style.width = '50%%';
-          input.style.height = '25%%';
-          input.style.zIndex = '2147483647';
+          input.hidden = true;
+          const button = document.createElement('button');
+          button.textContent = 'Select fixture';
+          button.style.position = 'fixed';
+          button.style.top = '25%%';
+          button.style.left = '25%%';
+          button.style.width = '50%%';
+          button.style.height = '25%%';
+          button.style.zIndex = '2147483647';
+          button.addEventListener('click', () => input.click());
           input.addEventListener('change', async () => {
             try { window.androidDocumentTestResult = await input.files[0].text(); }
             catch (e) { window.androidDocumentTestResult = 'read failed: ' + e; }
           });
-          document.body.append(input);
+          document.body.append(input, button);
           return 'ready';
         })()
         """.formatted(PAGE_URL);
@@ -62,9 +69,10 @@ public final class MainActivityDocumentReadTest {
         new ActivityScenarioRule<>(MainActivity.class);
 
     @Test
-    public void selectedDownloadCanBeReadByBundledWebView() throws Exception {
+    public void pickerResultCanBeReadByBundledWebView() throws Exception {
         Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
-        ContentResolver resolver = instrumentation.getTargetContext().getContentResolver();
+        Context context = instrumentation.getTargetContext();
+        ContentResolver resolver = context.getContentResolver();
         String name = "firstaid-dummy-" + UUID.randomUUID() + ".txt";
         ContentValues info = new ContentValues();
         info.put(MediaStore.Downloads.DISPLAY_NAME, name);
@@ -84,12 +92,34 @@ public final class MainActivityDocumentReadTest {
 
             assertEquals("Bundled page must prepare the HTML file input", "\"ready\"",
                 pollJs(INSTALL_TEST_INPUT, "\"ready\"", 20_000));
-            UiAutomation ui = instrumentation.getUiAutomation();
-            tapFileInput(instrumentation);
-            assertTrue("The system picker did not show the dummy download", selectDownload(ui, name));
-            assertEquals("The selected document bytes must reach the WebView input", "\"" + FILE_CONTENT + "\"",
-                pollJs("window.androidDocumentTestResult || 'waiting'", "\"" + FILE_CONTENT + "\"", 20_000));
+            // A real content URI and an explicit temporary read grant isolate the return path
+            // from DocumentsUI's locale, directory state, and presentation.
+            context.grantUriPermission(context.getPackageName(), fixture, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            assertEquals("The fixture must exercise the explicit read-grant path", PackageManager.PERMISSION_GRANTED,
+                context.checkUriPermission(fixture, android.os.Process.myPid(), android.os.Process.myUid(),
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION));
+            AtomicBoolean opened = new AtomicBoolean();
+            Instrumentation.ActivityMonitor monitor = new Instrumentation.ActivityMonitor() {
+                @Override public Instrumentation.ActivityResult onStartActivity(Intent intent) {
+                    if (!Intent.ACTION_OPEN_DOCUMENT.equals(intent.getAction())) return null;
+                    opened.set(true);
+                    Intent selected = new Intent().setData(fixture)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    return new Instrumentation.ActivityResult(Activity.RESULT_OK, selected);
+                }
+            };
+            instrumentation.addMonitor(monitor);
+            try {
+                tapFileInput(instrumentation);
+                assertEquals("The selected document bytes must reach the WebView input (picker opened: "
+                    + opened.get() + ")", "\"" + FILE_CONTENT + "\"",
+                    pollJs("window.androidDocumentTestResult || 'waiting'", "\"" + FILE_CONTENT + "\"", 20_000));
+                assertTrue("A real HTML input must request the native document picker", opened.get());
+            } finally {
+                instrumentation.removeMonitor(monitor);
+            }
         } finally {
+            context.revokeUriPermission(fixture, Intent.FLAG_GRANT_READ_URI_PERMISSION);
             resolver.delete(fixture, null, null);
         }
     }
@@ -133,34 +163,4 @@ public final class MainActivityDocumentReadTest {
         }
     }
 
-    private static boolean selectDownload(UiAutomation ui, String name) {
-        long start = SystemClock.elapsedRealtime();
-        boolean openedDrawer = false;
-        long deadline = start + 25_000;
-        do {
-            AccessibilityNodeInfo root = ui.getRootInActiveWindow();
-            if (root != null) {
-                if (clickLabel(root, name)) return true;
-                if (openedDrawer && clickLabel(root, "Downloads")) openedDrawer = false;
-                else if (!openedDrawer && SystemClock.elapsedRealtime() > start + 3_000
-                        && clickLabel(root, "Show roots")) openedDrawer = true;
-            }
-            SystemClock.sleep(250);
-        } while (SystemClock.elapsedRealtime() < deadline);
-        return false;
-    }
-
-    private static boolean clickLabel(AccessibilityNodeInfo node, String label) {
-        if (label.contentEquals(node.getText() == null ? "" : node.getText())
-                || label.contentEquals(node.getContentDescription() == null ? "" : node.getContentDescription())) {
-            for (AccessibilityNodeInfo target = node; target != null; target = target.getParent()) {
-                if (target.isClickable() && target.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true;
-            }
-        }
-        for (int i = 0; i < node.getChildCount(); i++) {
-            AccessibilityNodeInfo child = node.getChild(i);
-            if (child != null && clickLabel(child, label)) return true;
-        }
-        return false;
-    }
 }
