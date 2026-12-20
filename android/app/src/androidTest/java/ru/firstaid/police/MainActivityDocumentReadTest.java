@@ -1,0 +1,314 @@
+package ru.firstaid.police;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Activity;
+import android.app.Instrumentation;
+import android.app.UiAutomation;
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Environment;
+import android.os.ParcelFileDescriptor;
+import android.os.SystemClock;
+import android.provider.MediaStore;
+import android.view.MotionEvent;
+import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.webkit.WebView;
+import androidx.test.ext.junit.rules.ActivityScenarioRule;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.filters.SdkSuppress;
+import androidx.test.platform.app.InstrumentationRegistry;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+@RunWith(AndroidJUnit4.class)
+@SdkSuppress(minSdkVersion = 29) // MediaStore Downloads is used to create an isolated dummy fixture.
+public final class MainActivityDocumentReadTest {
+    private static final String FILE_CONTENT = "FirstAid-SAF-Read";
+    private static final String PAGE_URL = "https://clashroalartemon-max.github.io/assets/www/index.html";
+    private static final String LEARNER_URL = "https://clashroalartemon-max.github.io/assets/www/learner.html";
+    private static final String ASSIGNMENT = """
+        {"kind":"pp-learner-assignment","version":1,"assignmentId":"android-smoke-dummy",
+         "title":"Android dummy assignment","briefing":"Test-only course fixture",
+         "scenarioIds":["s001","s002"],"mode":"practice","createdAt":1}
+        """;
+    private static final String PIN_CONTROL = """
+        (() => {
+          if (location.href !== '%s' || document.readyState !== 'complete') return 'wait';
+          const control = document.querySelector('%s');
+          if (!control || control.hidden || control.disabled) return 'wait';
+          Object.assign(control.style, {position:'fixed', top:'25%%', left:'25%%',
+            width:'50%%', height:'25%%', zIndex:'2147483647'});
+          return 'ready';
+        })()
+        """;
+    private static final String CHECK_PREVIEW = """
+        (() => {
+          const preview = document.querySelector('#learner-assignment-preview');
+          const status = document.querySelector('#learner-status');
+          if (!preview || preview.hidden || !status) return 'awaiting assignment';
+          if (status.dataset.state === 'error') return status.textContent;
+          return preview.querySelector('strong')?.textContent === 'Android dummy assignment'
+            && preview.textContent.includes('Test-only course fixture')
+            && preview.querySelectorAll('li').length === 2 ? 'preview verified' : 'unexpected preview';
+        })()
+        """;
+    private static final String INSTALL_TEST_INPUT = """
+        (() => {
+          if (location.href !== '%s' || document.readyState !== 'complete') return 'wait';
+          if (document.getElementById('android-document-test')) return 'ready';
+          const input = document.createElement('input');
+          input.id = 'android-document-test';
+          input.type = 'file';
+          input.hidden = true;
+          const button = document.createElement('button');
+          button.textContent = 'Select fixture';
+          button.style.position = 'fixed';
+          button.style.top = '25%%';
+          button.style.left = '25%%';
+          button.style.width = '50%%';
+          button.style.height = '25%%';
+          button.style.zIndex = '2147483647';
+          button.addEventListener('click', () => input.click());
+          input.addEventListener('change', async () => {
+            try { window.androidDocumentTestResult = await input.files[0].text(); }
+            catch (e) { window.androidDocumentTestResult = 'read failed: ' + e; }
+          });
+          document.body.append(input, button);
+          return 'ready';
+        })()
+        """.formatted(PAGE_URL);
+
+    @Rule
+    public final ActivityScenarioRule<MainActivity> activityRule =
+        new ActivityScenarioRule<>(MainActivity.class);
+
+    @Test
+    public void pickerResultCanBeReadByBundledWebView() throws Exception {
+        assertEquals("Bundled page must prepare the HTML file input", "\"ready\"",
+            pollJs(INSTALL_TEST_INPUT, "\"ready\"", 20_000));
+        withPickedDocument("txt", "text/plain", FILE_CONTENT, () ->
+            assertEquals("The selected document bytes must reach the WebView input", "\"" + FILE_CONTENT + "\"",
+                pollJs("window.androidDocumentTestResult || 'waiting'", "\"" + FILE_CONTENT + "\"", 20_000)));
+    }
+
+    @Test
+    public void learnerImportsPlainAssignmentAndStartsCourse() throws Exception {
+        activityRule.getScenario().onActivity(activity -> webView(activity).loadUrl(LEARNER_URL));
+        assertEquals("The bundled learner page must offer its actual assignment label", "\"ready\"",
+            pollJs(PIN_CONTROL.formatted(LEARNER_URL, "#learner-drop"), "\"ready\"", 20_000));
+        withPickedDocument("json", "application/json", ASSIGNMENT, () -> {
+            assertEquals("The production learner parser must render the preview", "\"preview verified\"",
+                pollJs(CHECK_PREVIEW, "\"preview verified\"", 20_000));
+            String enterCode = """
+                (() => {
+                  const input = document.querySelector('#learner-code');
+                  input.value = 'ANDROID-SMOKE';
+                  input.dispatchEvent(new Event('input', {bubbles:true}));
+                  return 'code entered';
+                })()
+                """;
+            assertEquals("\"code entered\"", pollJs(enterCode, "\"code entered\"", 3_000));
+            assertEquals("A valid assignment and test code must unlock the real start button", "\"ready\"",
+                pollJs(PIN_CONTROL.formatted(LEARNER_URL, "#learner-start"), "\"ready\"", 20_000));
+            tapFileInput(InstrumentationRegistry.getInstrumentation());
+            String verifyStart = """
+                (() => {
+                  if (!location.href.endsWith('/scenarios.html?learnerAssignment=1')) return location.href;
+                  const saved = JSON.parse(sessionStorage.getItem('pp-learner-assignment-v1') || 'null');
+                  return saved?.assignmentId === 'android-smoke-dummy'
+                    && sessionStorage.getItem('pp-learner-code-v1') === 'ANDROID-SMOKE'
+                    ? 'course opened' : 'assignment missing in destination';
+                })()
+                """;
+            assertEquals("Start must open scenarios and transfer the learner assignment", "\"course opened\"",
+                pollJs(verifyStart, "\"course opened\"", 20_000));
+        });
+    }
+
+    // Isolated diagnostic only. This observation is not the desired regression behavior.
+    @Test
+    public void observeTeacherJsonSaveHandoff() throws Exception {
+        String url = "https://clashroalartemon-max.github.io/assets/www/teachers.html";
+        Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        activityRule.getScenario().onActivity(activity -> webView(activity).loadUrl(url));
+        String prepare = """
+            (() => {
+              if (location.href !== '%s' || document.readyState !== 'complete') return 'wait';
+              if (document.getElementById('android-export-probe')) return 'ready';
+              const consent = document.querySelector('#pc-consent');
+              if (!consent.checked) consent.click();
+              document.querySelector('#pc-date').value = '2026-01-01';
+              document.querySelector('#pc-group').value = 'ANDROID-FIXTURE';
+              document.querySelector('#pc-title').value = 'Dummy Android backup';
+              document.querySelector('#pc-session-form').requestSubmit();
+              const exportButton = document.querySelector('#pc-export-json');
+              if (exportButton.disabled) return 'export disabled';
+              const trigger = document.createElement('button');
+              trigger.id = 'android-export-probe';
+              trigger.textContent = 'Invoke actual journal JSON export';
+              Object.assign(trigger.style, {position:'fixed', top:'25%%', left:'25%%',
+                width:'50%%', height:'25%%', zIndex:'2147483647'});
+              trigger.addEventListener('click', () => {
+                const original = URL.createObjectURL;
+                URL.createObjectURL = blob => {
+                  blob.text().then(text => {
+                    const value = JSON.parse(text);
+                    window.androidJsonProbe = value.sessions.some(session =>
+                      session.title === 'Dummy Android backup' && session.group === 'ANDROID-FIXTURE')
+                      && blob.type.includes('application/json') ? 'dummy JSON emitted' : 'unexpected JSON';
+                  }).catch(e => { window.androidJsonProbe = String(e); });
+                  return original.call(URL, blob);
+                };
+                try { exportButton.click(); }
+                finally { URL.createObjectURL = original; }
+              });
+              document.body.append(trigger);
+              return 'ready';
+            })()
+            """.formatted(url);
+        assertEquals("\"ready\"", pollJs(prepare, "\"ready\"", 20_000));
+        UiAutomation ui = instrumentation.getUiAutomation();
+        assertTrue("Fresh emulator must not start with the journal output file", !hasJournalDownload(ui));
+        tapFileInput(instrumentation);
+        boolean documentsUi = false;
+        long deadline = SystemClock.elapsedRealtime() + 6_000;
+        do {
+            AccessibilityNodeInfo visible = ui.getRootInActiveWindow();
+            if (visible != null && visible.getPackageName() != null
+                    && visible.getPackageName().toString().contains("documentsui")) {
+                documentsUi = true;
+                break;
+            }
+            SystemClock.sleep(120);
+        } while (SystemClock.elapsedRealtime() < deadline);
+        assertTrue("Unexpected system save dialog; inspect outcome instead of diagnosing no save", !documentsUi);
+        assertEquals("The real export action must emit its consent-gated synthetic JSON Blob",
+            "\"dummy JSON emitted\"", pollJs("window.androidJsonProbe || 'waiting'", "\"dummy JSON emitted\"", 5_000));
+        assertTrue("No ordinary Downloads output should exist in the diagnosed state", !hasJournalDownload(ui));
+    }
+
+    private static boolean hasJournalDownload(UiAutomation ui) throws Exception {
+        ParcelFileDescriptor fd = ui.executeShellCommand(
+            "/system/bin/ls -a -1 /sdcard/Download");
+        try (ParcelFileDescriptor.AutoCloseInputStream in = new ParcelFileDescriptor.AutoCloseInputStream(fd)) {
+            String[] listing = new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\\R");
+            assertTrue("Directory inspection must produce a valid listing",
+                java.util.Arrays.asList(listing).contains("."));
+            for (String file : listing) {
+                if (file.startsWith("zhurnal-praktiki-backup") && file.endsWith(".json")) return true;
+            }
+            return false;
+        }
+    }
+
+    @FunctionalInterface
+    private interface PickerAssertion { void run() throws Exception; }
+
+    private void withPickedDocument(String extension, String mime, String contents, PickerAssertion check)
+            throws Exception {
+        Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        Context context = instrumentation.getTargetContext();
+        ContentResolver resolver = context.getContentResolver();
+        String name = "firstaid-dummy-" + UUID.randomUUID() + "." + extension;
+        ContentValues info = new ContentValues();
+        info.put(MediaStore.Downloads.DISPLAY_NAME, name);
+        info.put(MediaStore.Downloads.MIME_TYPE, mime);
+        info.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+        info.put(MediaStore.Downloads.IS_PENDING, 1);
+        Uri fixture = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, info);
+        assertNotNull("Could not create dummy download", fixture);
+        try {
+            try (OutputStream out = resolver.openOutputStream(fixture)) {
+                assertNotNull(out);
+                out.write(contents.getBytes(StandardCharsets.UTF_8));
+            }
+            ContentValues complete = new ContentValues();
+            complete.put(MediaStore.Downloads.IS_PENDING, 0);
+            assertEquals(1, resolver.update(fixture, complete, null, null));
+
+            // A real content URI and an explicit temporary read grant isolate the return path
+            // from DocumentsUI's locale, directory state, and presentation.
+            context.grantUriPermission(context.getPackageName(), fixture, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            assertEquals("The fixture must exercise the explicit read-grant path", PackageManager.PERMISSION_GRANTED,
+                context.checkUriPermission(fixture, android.os.Process.myPid(), android.os.Process.myUid(),
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION));
+            AtomicBoolean opened = new AtomicBoolean();
+            Instrumentation.ActivityMonitor monitor = new Instrumentation.ActivityMonitor() {
+                @Override public Instrumentation.ActivityResult onStartActivity(Intent intent) {
+                    if (!Intent.ACTION_OPEN_DOCUMENT.equals(intent.getAction())) return null;
+                    opened.set(true);
+                    Intent selected = new Intent().setData(fixture)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    return new Instrumentation.ActivityResult(Activity.RESULT_OK, selected);
+                }
+            };
+            instrumentation.addMonitor(monitor);
+            try {
+                tapFileInput(instrumentation);
+                check.run();
+                assertTrue("A real HTML input must request the native document picker", opened.get());
+            } finally {
+                instrumentation.removeMonitor(monitor);
+            }
+        } finally {
+            context.revokeUriPermission(fixture, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            resolver.delete(fixture, null, null);
+        }
+    }
+
+    private WebView webView(MainActivity activity) {
+        ViewGroup content = activity.findViewById(android.R.id.content);
+        return (WebView) content.getChildAt(0);
+    }
+
+    private String pollJs(String script, String expected, long timeout) throws Exception {
+        long deadline = SystemClock.elapsedRealtime() + timeout;
+        AtomicReference<String> result = new AtomicReference<>();
+        do {
+            CountDownLatch returned = new CountDownLatch(1);
+            activityRule.getScenario().onActivity(activity ->
+                webView(activity).evaluateJavascript(script, value -> {
+                    result.set(value);
+                    returned.countDown();
+                }));
+            assertTrue("WebView did not return script result", returned.await(3, TimeUnit.SECONDS));
+            if (expected.equals(result.get())) break;
+            SystemClock.sleep(150);
+        } while (SystemClock.elapsedRealtime() < deadline);
+        return result.get();
+    }
+
+    private void tapFileInput(Instrumentation instrumentation) {
+        int[] point = new int[2];
+        activityRule.getScenario().onActivity(activity -> {
+            WebView webView = webView(activity);
+            webView.getLocationOnScreen(point);
+            point[0] += webView.getWidth() / 2;
+            point[1] += webView.getHeight() * 35 / 100;
+        });
+        long now = SystemClock.uptimeMillis();
+        for (int action : new int[] { MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP }) {
+            MotionEvent event = MotionEvent.obtain(now, SystemClock.uptimeMillis(),
+                action, point[0], point[1], 0);
+            try { instrumentation.sendPointerSync(event); }
+            finally { event.recycle(); }
+        }
+    }
+
+}
