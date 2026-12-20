@@ -1,6 +1,6 @@
 # Примечания к выпуску
 
-Актуальный статус кандидата и ссылки на точные прогоны: [контрольная точка](FINAL_ACCEPTANCE.md#rc-status). Ниже сохранены исторические результаты; они не означают, что новая ревизия прошла приёмку.
+**Не опубликовано:** объединённый кандидат [#165](https://github.com/clashroalartemon-max/first-aid-multitool/pull/165) `40cbff13`, веб 2026.12.20.29, прошёл пять проверок GitHub. Кандидатные исправления китайского текста и отдельный черновик [#166](https://github.com/clashroalartemon-max/first-aid-multitool/pull/166) не меняют указанные ниже публичные версии. См. [контрольную точку](FINAL_ACCEPTANCE.md#rc-status). Далее — история кандидатов.
 
 **Публично:** [сайт 2026.12.19.3](https://clashroalartemon-max.github.io/first-aid-multitool/) на `c373b490`; [подписанный APK v4.7](https://github.com/clashroalartemon-max/first-aid-multitool/releases/download/v4.7/pervaya-pomoshch-4.7.apk), SHA-256 `fa619d0aa9dcf6f107dee6ae817d33afaa3e28851998c3842208ad4bf6347f04`.
 

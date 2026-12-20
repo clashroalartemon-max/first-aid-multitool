@@ -1,6 +1,6 @@
 # Отчёт о выпуске Android
 
-Актуальный статус кандидата и ссылки на точные прогоны: [контрольная точка](FINAL_ACCEPTANCE.md#rc-status). Ниже сохранены исторические результаты; они не означают, что новая ревизия прошла приёмку.
+На точном черновике [#165](https://github.com/clashroalartemon-max/first-aid-multitool/pull/165) `40cbff13` прошли проверка бинарного манифеста debug APK и [11 тестов эмулятора Android 15](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50662440046/artifacts/17381016182), без ошибок и пропусков. Подпись Release, установка или обновление на телефоне и публичный APK 4.9 не подтверждены. См. [контрольную точку](FINAL_ACCEPTANCE.md#rc-status). Ниже — история испытаний.
 
 Публично подтверждён только [APK v4.7](https://github.com/clashroalartemon-max/first-aid-multitool/releases/download/v4.7/pervaya-pomoshch-4.7.apk): пакет `ru.firstaid.police`, versionCode 24, 44 175 415 байт, скачивание без входа. У файла один подписант; apksigner подтвердил v2/v3. SHA-256: `fa619d0aa9dcf6f107dee6ae817d33afaa3e28851998c3842208ad4bf6347f04`.
 
