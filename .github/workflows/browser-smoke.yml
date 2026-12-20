@@ -49,7 +49,7 @@ permissions:
 
 jobs:
   browser-smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Checkout repository
@@ -70,10 +70,11 @@ jobs:
           mkdir -p /tmp/pp-browser
           cd /tmp/pp-browser
           npm init -y
-          npm install --no-audit --no-fund playwright
-          npx playwright install --with-deps chromium
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install chromium
 
       - name: Start local static server
+        id: local_server
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/pp-http.log 2>&1 &
           echo $! > /tmp/pp-http.pid
@@ -114,7 +115,7 @@ jobs:
         run: node tests/knowledge-browser.cjs
 
       - name: Run desktop/mobile browser smoke tests
-        if: success() || failure()
+        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
