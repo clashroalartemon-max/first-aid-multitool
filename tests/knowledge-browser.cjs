@@ -3,6 +3,25 @@
 const assert = require("node:assert/strict");
 const browsers = require("playwright");
 const base = (process.env.SMOKE_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/, "");
+const bibliography = {
+  ru: ["Дата выпуска по данным издателя:", "Дата PDF в карточке издателя:", "Дата сверки сведений об источнике:"],
+  en: ["Publisher release date:", "PDF date in the publisher’s listing:", "Source details checked on:"],
+  zh: ["出版机构标注的发布日期:", "出版机构页面标注的 PDF 日期:", "来源信息核对日期:"]
+};
+async function assertBibliography(page, lang) {
+  const selector="#international-sources [data-source-date]";
+  assert.equal(await page.locator(selector).count(), 4, "Only two sources carry row-level evidence");
+  for (const [id,date,labelIndex] of [["ERC-2025","2025-10-22",0],["IFRC-FA-2025","2026-03-18",1]]) {
+    for (const [kind,value,label] of [["publication",date,bibliography[lang][labelIndex]],["verified","2026-12-20",bibliography[lang][2]]]) {
+      const row=page.locator('#source-'+id+' [data-source-date="'+kind+'"]');
+      assert.equal(await row.locator("strong").innerText(), label);
+      assert.equal(await row.locator("time").innerText(), value);
+      assert.equal(await row.locator("time").getAttribute("datetime"), value);
+    }
+  }
+  assert.equal(await page.locator("#source-ILCOR-CoSTR [data-source-date]").count(), 0, "Never apply catalogue checked_on to a source");
+  assert.match(await page.locator("#source-IFRC-FA-2025 .knowledge-meta").nth(2).innerText(), /2025/);
+}
 const routes = [
   {page:"international", file:"international-sources", cards:"#international-sources > article.knowledge-card[id^='source-']",
     output:"#international-sources", count:9, titles:{en:"International sources",zh:"国际资料来源"}},
@@ -38,7 +57,10 @@ const routes = [
         assert.ok((await request).ok(), lang + " should retrieve its own catalogue");
         await page.locator(route.cards).last().waitFor();
         assert.equal(await page.locator(route.cards).count(), route.count);
-        if (route.page === "international") assert.equal(await page.locator("#international-categories > article.knowledge-card").count(), 4);
+        if (route.page === "international") {
+          assert.equal(await page.locator("#international-categories > article.knowledge-card").count(), 4);
+          await assertBibliography(page, lang);
+        }
         await page.waitForFunction(lang => document.documentElement.lang === lang, lang);
         await page.keyboard.press("Tab");
         assert.ok(await page.locator(".skip-link").evaluate(el => el === document.activeElement),

@@ -440,11 +440,17 @@ const pageTimings = [];
     assert.equal(chains.length, 8);
     const responseTimes = [];
     for (const chain of chains) {
+      const expectedDecisions = [];
       await visit("scenarios.html?case=" + chain.id, 390, 844);
       for (const [i, id] of chain.steps.entries()) {
         const choices = chain.scenes[id].choices;
         const right = choices.findIndex(c => c.correct);
         const first = i === 0 ? choices.findIndex(c => !c.correct) : right;
+        const firstChoice = choices[first];
+        expectedDecisions.push({
+          text: firstChoice.text, correct: firstChoice.correct,
+          comment: firstChoice.comment, source: firstChoice.source
+        });
         const button = page.locator('[data-choice="' + first + '"]');
         await button.waitFor();
         await page.locator("#scn-stage img").evaluate(img => img.decode());
@@ -463,7 +469,21 @@ const pageTimings = [];
       }
       assert.ok((await page.locator(".pp-quality").innerText()).includes(Math.round(100*(chain.steps.length-1)/chain.steps.length) + "%"));
       if (chain.id === "k06") await capture("first-attempt", ".pp-quality");
+      const [chainDownload] = await Promise.all([
+        page.waitForEvent("download"), page.locator("#scn-export").click()
+      ]);
+      assert.equal(chainDownload.suggestedFilename(), "rezultat-situatsii-" + chain.id + ".json");
+      const saved = JSON.parse(fs.readFileSync(await chainDownload.path(), "utf8"));
+      assert.equal(saved.kind, "pp-scenario-result");
+      assert.equal(saved.version, 1);
+      assert.equal(saved.scenarioId, chain.id);
+      assert.equal(saved.chain, true);
+      assert.equal(saved.total, chain.steps.length);
+      assert.equal(saved.correct, chain.steps.length - 1);
+      assert.deepEqual(saved.decisions, expectedDecisions,
+        chain.id + ": report retains exactly the original choice per step, including the first error after correction");
     }
+    console.log("Eight long-scenario JSON exports preserve first-choice data after correction");
     console.log("Decision handler ms (synthetic click, excludes paint)", JSON.stringify(responseTimes));
     await visit("scenarios.html?topic=bleed&level=2", 390, 844);
     assert.ok(await page.locator('.chip[data-lvl="2"].is-on').count(), "рекомендованный уровень сложности должен применяться к списку ситуаций");
