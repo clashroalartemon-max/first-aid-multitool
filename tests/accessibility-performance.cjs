@@ -17,7 +17,7 @@ fs.mkdirSync(outputDir, { recursive: true });
   const report = { generatedAt: new Date().toISOString(), base, routes: [], summary: { violations: {}, critical: 0, serious: 0, moderate: 0, minor: 0, performanceBudgetViolations: 0 } };
   try {
     for (const width of [1365, 390]) {
-      const page = await browser.newPage({ viewport: { width, height: width < 500 ? 844 : 900 }, reducedMotion: "reduce" });
+      const page = await browser.newPage({ viewport: { width, height: width < 500 ? 844 : 900 }, reducedMotion: "reduce", serviceWorkers: "block" });
       await page.addInitScript(() => {
         window.__qualityVitals = { lcp: 0, cls: 0, shifts: [] };
         try {

@@ -22,6 +22,7 @@ on:
       - "tests/knowledge-browser.cjs"
       - "tests/knowledge-quick-search.cjs"
       - "tests/feedback-browser.cjs"
+      - "tests/scenario-keyboard-browser.cjs"
       - ".github/workflows/browser-smoke.yml"
   pull_request:
     branches: [main, "contest/**", "feature/**", "design/**", "fix/android-authored-assessments-20261220", "fix/pwa-release-acceptance-20261220"]
@@ -44,6 +45,7 @@ on:
       - "tests/knowledge-browser.cjs"
       - "tests/knowledge-quick-search.cjs"
       - "tests/feedback-browser.cjs"
+      - "tests/scenario-keyboard-browser.cjs"
       - ".github/workflows/browser-smoke.yml"
   workflow_dispatch:
 
@@ -129,6 +131,12 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/feedback-browser.cjs
+
+      - name: Test keyboard scenario entry and accessible illustration dialog
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/scenario-keyboard-browser.cjs
 
       - name: Run desktop/mobile browser smoke tests
         if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}

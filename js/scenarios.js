@@ -668,7 +668,7 @@
     window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
   }
 
-  function openScenario(id) {
+  function openScenario(id, focusPlayer) {
     if (state.mission && expire()) return;
     if (state.timed && !state.mission?.minutes) {
       const field=document.getElementById("lab-minutes");
@@ -717,6 +717,10 @@
       metaEl.insertAdjacentHTML("afterbegin", '<a href="learner.html">' + missionText("К заданию", "Back to assignment", "返回任务") + '</a><strong>' + label + '</strong>');
     }
     renderScene();
+    if (focusPlayer && titleEl) {
+      titleEl.tabIndex = -1;
+      titleEl.focus({preventScroll:true});
+    }
     scrollToPlayerHead();
   }
 
@@ -774,8 +778,10 @@
     stageEl.querySelector("button").onclick=function(){
       const d=document.createElement("dialog");
       d.className="art-lightbox";
-      d.innerHTML='<header><strong>'+PP.escapeHtml(state.scenario.title)+'</strong><button type="button">'+missionText("Закрыть","Close","关闭")+' ×</button></header>'+
-        picture(state.scenario,stepId,false)+'<p>'+PP.escapeHtml(step.caption)+'</p>';
+      d.setAttribute("aria-labelledby","scn-art-dialog-title");
+      d.setAttribute("aria-describedby","scn-art-dialog-caption");
+      d.innerHTML='<header><strong id="scn-art-dialog-title">'+PP.escapeHtml(state.scenario.title)+'</strong><button type="button">'+missionText("Закрыть","Close","关闭")+' ×</button></header>'+
+        picture(state.scenario,stepId,false)+'<p id="scn-art-dialog-caption">'+PP.escapeHtml(step.caption)+'</p>';
       d.querySelector("button").onclick=()=>d.close();
       d.onclose=()=>d.remove();
       document.body.append(d);
@@ -1428,7 +1434,7 @@
       var pool = state.items.filter(matches);
       if (!pool.length) return;
       var pick = pool[Math.floor(Math.random() * pool.length)];
-      openScenario(pick.id);
+      openScenario(pick.id, true);
       return;
     }
     var srt = e.target.closest("[data-sort]");
@@ -1441,13 +1447,13 @@
     var opn = e.target.closest("[data-open]");
     if (opn) {
       e.preventDefault();
-      openScenario(opn.getAttribute("data-open"));
+      openScenario(opn.getAttribute("data-open"), true);
       return;
     }
     var nxt = e.target.closest("[data-next]");
     if (nxt) {
       e.preventDefault();
-      openScenario(nxt.getAttribute("data-next"));
+      openScenario(nxt.getAttribute("data-next"), true);
       return;
     }
     var c = e.target.closest("[data-choice]");
