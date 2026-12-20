@@ -458,6 +458,53 @@ public final class MainActivityDocumentReadTest {
             """, "\"knowledge ready\"", 20_000, true));
     }
 
+    @Test
+    public void teacherAddsOwnQuestionInBundledPack() throws Exception {
+        String url = PAGE_URL.replace("index.html", "teachers.html");
+        activityRule.getScenario().onActivity(activity -> webView(activity).loadUrl(url));
+        assertEquals("\"ready\"", pollJs("""
+            (() => {
+              if (location.href !== '%s' || document.readyState !== 'complete') return 'wait';
+              const form = document.querySelector('#qb-author-form');
+              return form && typeof form.requestSubmit === 'function' &&
+                  document.querySelectorAll('#qb-list [data-qb-select]').length > 0 ? 'ready' : 'wait';
+            })()
+            """.formatted(url), "\"ready\"", 20_000, true));
+        assertEquals("\"saved\"", pollJs("""
+            (() => {
+              if (!window.androidAuthorProbe) {
+                window.androidAuthorProbe = true;
+                const form = document.querySelector('#qb-author-form');
+                form.closest('details').open = true;
+                form.elements.question.value = 'Which marker is second?';
+                form.elements.options.value = ['Alpha', 'Bravo', 'Charlie'].join(String.fromCharCode(10));
+                form.elements.correct.value = '2';
+                form.requestSubmit();
+                if (document.querySelector('#qb-save').disabled) return 'no selected question';
+                document.querySelector('#qb-title').value = 'Android QA author fixture';
+                document.querySelector('#qb-save').click();
+              }
+              return [...document.querySelectorAll('#qb-saved .qb-saved-card strong')]
+                .some(el => el.textContent === 'Android QA author fixture') ? 'saved' : 'wait';
+            })()
+            """, "\"saved\"", 10_000));
+        activityRule.getScenario().onActivity(activity -> webView(activity).reload());
+        assertEquals("\"verified\"", pollJs("""
+            (() => {
+              if (location.href !== '%s' || document.readyState !== 'complete' || window.androidAuthorProbe) return 'wait';
+              const packs = JSON.parse(localStorage.getItem('pp-teacher-question-packs-v1') || '[]');
+              const pack = packs.find(item => item.title === 'Android QA author fixture');
+              if (!pack || pack.questions.length !== 1) return 'wait';
+              const row = pack.questions[0];
+              return row.testFile === 'teacher-local.json' && row.questionId === row.question.id &&
+                row.question.text === 'Which marker is second?' &&
+                JSON.stringify(row.question.correct) === '[1]' &&
+                [...document.querySelectorAll('#qb-saved .qb-saved-card strong')]
+                  .some(el => el.textContent === pack.title) ? 'verified' : 'wait';
+            })()
+            """.formatted(url), "\"verified\"", 20_000, true));
+    }
+
     private String pollJs(String script, String expected, long timeout) throws Exception {
         return pollJs(script, expected, timeout, false);
     }
