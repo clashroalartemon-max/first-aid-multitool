@@ -75,6 +75,14 @@
     return p;
   }
 
+  function loadKnowledgeJson(path, lang) {
+    if ((path !== "data/international-sources.json" && path !== "data/special-conditions.json") ||
+        (lang !== "ru" && lang !== "en" && lang !== "zh")) {
+      return Promise.reject(new Error("Unsupported catalogue or language"));
+    }
+    return loadJsonRaw(lang === "ru" ? path : lang + "/" + path);
+  }
+
   function loadJson(path) {
     var lang = "ru";
     try {
@@ -82,7 +90,11 @@
       if (lang !== "en" && lang !== "zh") lang = "ru";
     } catch (e) {}
     if (lang !== "ru" && path.indexOf(lang + "/") !== 0) {
-      return loadJsonRaw(lang + "/" + path).catch(function () {
+      var localized = loadJsonRaw(lang + "/" + path);
+      if (path === "data/special-conditions.json" || path === "data/international-sources.json") {
+        return localized;
+      }
+      return localized.catch(function () {
         return loadJsonRaw(path);
       });
     }
@@ -226,6 +238,7 @@
   window.PP = {
     DATA_BASE: DATA_BASE,
     loadJson: loadJson,
+    loadKnowledgeJson: loadKnowledgeJson,
     fetchText: fetchText,
     escapeHtml: escapeHtml,
     normalizeText: normalizeText,
@@ -291,4 +304,11 @@
       });
     }
   });
+
+  // Reuse the verified locale request in the public scenarios page only;
+  // Android WebView retains its existing bundled-resource load path.
+  if (document.body && document.body.dataset && document.body.dataset.page === "scenarios" && !window.PP_EMBEDDED &&
+      !location.pathname.startsWith("/assets/www/")) {
+    loadJson("scenarios/bank.json").catch(function () {});
+  }
 })();

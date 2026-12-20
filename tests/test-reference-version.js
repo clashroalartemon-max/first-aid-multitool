@@ -11,12 +11,16 @@ assert.equal(release.medical_review_register, "data/medical-review.json");
 assert.equal(release.medical_review_checked_on, review.checked_on);
 assert.equal(release.review_status, "expert_review_required");
 assert.ok(Array.isArray(release.changelog) && release.changelog.length > 0);
-assert.ok(release.sources.some(source => source.id === "RU-220N"));
+const source220 = "https://publication.pravo.gov.ru/document/0001202405310015";
+const source323 = "https://publication.pravo.gov.ru/Document/View/0001201111220007";
+assert.equal(release.sources.find(source => source.id === "RU-220N")?.url, source220);
 assert.equal(release.changelog[0].release, release.content_release);
 assert.equal(release.changelog[0].date, release.published_on);
 for (const prefix of ["", "en/", "zh/"]) {
   const register = JSON.parse(fs.readFileSync(prefix + release.medical_review_register, "utf8"));
   assert.equal(register.checked_on, release.medical_review_checked_on);
+  assert.equal(JSON.parse(fs.readFileSync(prefix + "data/npa-220n.json","utf8")).source.url, source220);
+  assert.equal(JSON.parse(fs.readFileSync(prefix + "data/npa-323.json","utf8")).source.url, source323);
   for (const source of release.sources.filter(s => s.id.startsWith("RU-"))) {
     assert.equal(register.sources.find(s => s.id === source.id)?.url, source.url);
   }
