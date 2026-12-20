@@ -42,6 +42,8 @@ module.exports = async function checkClassroom(browser, base) {
     await teacher.click("#pc-student-bulk-add");
     assert.equal(await teacher.locator("#pc-quiz-student option").count(), 2);
     const lesson = await teacher.inputValue("#pc-session");
+    assert.equal(await teacher.locator("#pc-live-recover").count(), 0);
+    assert.ok(await teacher.locator("#pc-live-create").isEnabled());
     await teacher.click("#pc-live-create");
     await teacher.selectOption("#pcl-mode","exam");
     await teacher.fill("#pcl-filter","Отказ");
@@ -138,6 +140,27 @@ module.exports = async function checkClassroom(browser, base) {
     assert.equal(timeline.timeline.length, 200);
     assert.equal(timeline.timeline[0].text, "Учебная запись 0");
     assert.equal(timeline.timeline[199].text, "Последняя сохранённая заметка");
+    // A corrupted live-board value must survive reload, journal edits, and attempts to create a board.
+    const damaged = await teacher.evaluate(() => {
+      const key = "pp-live-classroom-v1", raw = localStorage.getItem(key).slice(0, -1);
+      localStorage.setItem(key, raw);
+      return raw;
+    });
+    await teacher.reload();
+    assert.match(await teacher.innerText("#pc-live-status"), /Создание заблокировано/);
+    const createBoard = teacher.locator("#pc-live-create");
+    assert.ok(await createBoard.isDisabled());
+    await createBoard.dispatchEvent("click");
+    await teacher.fill("#pc-student-codes-bulk", "А-03");
+    await teacher.click("#pc-student-bulk-add");
+    assert.ok(await createBoard.isDisabled());
+    assert.match(await teacher.innerText("#pc-live-status"), /исходные данные не изменены/);
+    assert.equal(await teacher.evaluate(() => localStorage.getItem("pp-live-classroom-v1")), damaged);
+    const recoveryDownload = teacher.waitForEvent("download");
+    await teacher.click("#pc-live-recover");
+    const recovery = await recoveryDownload;
+    assert.equal(recovery.suggestedFilename(), "pult-recovery.txt");
+    assert.equal(fs.readFileSync(await recovery.path(), "utf8"), damaged);
     await learner.goto(base + "/learner.html");
     await learner.evaluate(() => {
       const key = "pp-learner-history-v1", rows = JSON.parse(localStorage.getItem(key));
