@@ -158,12 +158,30 @@
     download("plan-pervaya-pomoshch.json", JSON.stringify(plan, null, 2), "application/json;charset=utf-8");
     say("JSON-файл плана подготовлен для скачивания.");
   });
+  function clearPrintFields() {
+    planBox.querySelectorAll(".tp-print-field").forEach(function (field) { field.remove(); });
+  }
+  function preparePrintFields() {
+    clearPrintFields();
+    planBox.querySelectorAll(".tp-stage-card [data-field]").forEach(function (field) {
+      var kind = field.getAttribute("data-field");
+      var copy = document.createElement(kind === "description" ? "p" : "span");
+      copy.className = "tp-print-field";
+      copy.setAttribute("data-print-field", kind);
+      copy.textContent = field.value;
+      field.insertAdjacentElement("afterend", copy);
+    });
+  }
   $("tl-print").addEventListener("click", function () {
     if (!currentStages.length) { say("Сначала соберите план."); return; }
     if (!updateTotal()) { say("Перед печатью сумма минут должна точно совпадать с продолжительностью."); return; }
+    preparePrintFields();
     document.body.classList.add("print-lesson"); window.print();
   });
-  window.addEventListener("afterprint", function () { document.body.classList.remove("print-lesson"); });
+  window.addEventListener("afterprint", function () {
+    document.body.classList.remove("print-lesson");
+    clearPrintFields();
+  });
   Promise.all([
     window.PP_TRUST.data("scenarios/index.json").then(function (r) { if (!r.ok) throw new Error("Не удалось загрузить банк ситуаций."); return r.json(); }),
     window.PP_TRUST.data("scenarios/bank.json").then(function (r) { if (!r.ok) throw new Error("Не удалось загрузить список тематических блоков."); return r.json(); }),

@@ -22,6 +22,10 @@ const title="QA: печать плана занятия (90 минут)",student
    await page.fill("#tl-title",title);
    await page.click("#tl-generate");
    assert.match(await page.locator("#tl-total").innerText(),/90 \/ 90/);
+   const screenDescription=page.locator(".tp-stage-card").first().getByRole("textbox",{name:"Описание этапа",exact:true});
+   const before="QA plain text preview\nSecond line: <not markup>";
+   await screenDescription.fill(before);
+   assert.equal(await page.locator(".tp-print-field").count(),0);
    // Observe the browser print trigger without opening a native print/PDF dialog.
    await page.evaluate(()=>{
     window.__printCalls=[];
@@ -41,10 +45,12 @@ const title="QA: печать плана занятия (90 минут)",student
     const suppressed=["#pp-classroom","#pc-live-workspace","#pc-print-area","#tp-print-wrap",".topbar",".site-footer",".tp-builder-toolbar",".tp-builder-controls",".tp-builder-materials","#tl-status"];
     const leaked=suppressed.filter(selector=>Array.from(document.querySelectorAll(selector)).some(visible));
     const visibleStageRows=Array.from(plan.querySelectorAll(".tp-stage-card")).filter(visible).map(row=>({
-      minutes:Number(row.querySelector('[data-field="minutes"]').value),
-      titleVisible:visible(row.querySelector('[data-field="title"]')),
-      descriptionVisible:visible(row.querySelector('[data-field="description"]')),
-      controlsVisible:visible(row.querySelector(".tp-stage-actions"))
+      minutes:Number(row.querySelector('[data-print-field="minutes"]').textContent),
+      titleVisible:visible(row.querySelector('[data-print-field="title"]')),
+      descriptionVisible:visible(row.querySelector('[data-print-field="description"]')),
+      description:row.querySelector('[data-print-field="description"]').textContent,
+      controlsVisible:visible(row.querySelector(".tp-stage-actions")) ||
+        Array.from(row.querySelectorAll("[data-field]")).some(visible)
     }));
     return {scoped,leaked,printText:document.body.innerText,plan:visible(plan),rows:visibleStageRows};
    });
@@ -54,12 +60,17 @@ const title="QA: печать плана занятия (90 минут)",student
    assert.equal(proof.rows.length,6);
    assert.equal(proof.rows.reduce((n,r)=>n+r.minutes,0),90);
    assert.ok(proof.rows.every(r=>r.titleVisible&&r.descriptionVisible&&!r.controlsVisible));
+   assert.equal(proof.rows[0].description,before);
    assert.ok(proof.printText.includes(title));
    for(const marker of [studentMarker,groupMarker,courseMarker])assert.ok(!proof.printText.includes(marker),"journal field leaked into print");
    await page.evaluate(()=>window.dispatchEvent(new Event("afterprint")));
    await page.emulateMedia({media:"screen"});
    assert.equal(await page.evaluate(()=>document.body.classList.contains("print-lesson")),false);
    assert.equal(await page.locator("#tl-print").isVisible(),true);
+   assert.equal(await page.locator(".tp-print-field").count(),0);
+   assert.equal(await screenDescription.inputValue(),before);
+   await screenDescription.focus();
+   assert.ok(await screenDescription.evaluate(field=>field===document.activeElement));
    assert.match(await page.locator("#pc-roster").innerText(),new RegExp(studentMarker));
    assert.deepEqual(errors,[]);
    console.log("90-minute lesson print: only 6 plan stages and title are visible; journal and editor are excluded; afterprint restores screen.");
