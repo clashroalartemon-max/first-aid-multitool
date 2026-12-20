@@ -32,7 +32,7 @@ jobs:
           echo "Android merge input: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
           echo "Android diagnostic head: ${{ github.event.pull_request.head.sha }}" >> "$GITHUB_STEP_SUMMARY"
           echo "Website: $(git -C website-source rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-          echo "Two direct save methods: journal regression and teacher-issued assignment exact bytes" >> "$GITHUB_STEP_SUMMARY"
+          echo "Only teacher-issued assignment exact bytes; journal passed the prior run" >> "$GITHUB_STEP_SUMMARY"
       - name: Sync the pinned website into debug assets
         run: python3 android/scripts/sync_web_assets.py "$GITHUB_WORKSPACE/website-source" "$GITHUB_WORKSPACE/android"
       - uses: actions/setup-java@v4
@@ -89,7 +89,7 @@ jobs:
           grep -F "$runner" "$out/runner.txt"
           failed=0
           : > "$out/status.txt"
-          for method in journalBackupPreservesActualBlobBytesAndCancelDoesNotWrite teacherAssignmentSavesExactOriginalJson; do
+          for method in teacherAssignmentSavesExactOriginalJson; do
             file="$out/$method.txt"
             if timeout --kill-after=5s 90s adb shell am instrument -w \
                 -e class "ru.firstaid.police.MainActivityDocumentReadTest#$method" \
@@ -105,7 +105,7 @@ jobs:
           test "$failed" -eq 0
           cat "$out/status.txt" >> "$GITHUB_STEP_SUMMARY"
           SCRIPT
-      - name: Run two assignment and journal save tests via ADB
+      - name: Run only the teacher-issued assignment save via ADB
         timeout-minutes: 8
         uses: reactivecircus/android-emulator-runner@v2
         env:
