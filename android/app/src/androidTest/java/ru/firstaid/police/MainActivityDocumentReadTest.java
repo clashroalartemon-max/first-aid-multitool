@@ -425,6 +425,39 @@ public final class MainActivityDocumentReadTest {
         return (WebView) content.getChildAt(0);
     }
 
+    @Test
+    public void knowledgeRoutesLoadFromPinnedPackage() throws Exception {
+        String reference = PAGE_URL.replace("index.html", "reference.html");
+        activityRule.getScenario().onActivity(activity -> webView(activity).loadUrl(reference));
+        assertEquals("\"starting special\"", pollJs("""
+            (() => {
+              if (location.pathname !== '/assets/www/reference.html') return 'waiting';
+              const link = document.querySelector('.knowledge-tabs a[data-tab="special"]');
+              if (!link) return 'waiting';
+              localStorage.setItem('pp-lang', 'zh');
+              setTimeout(() => link.click(), 35);
+              return 'starting special';
+            })()
+            """, "\"starting special\"", 20_000, true));
+        assertEquals("\"starting international\"", pollJs("""
+            (() => {
+              if (location.pathname !== '/assets/www/special-conditions.html' ||
+                  document.documentElement.lang !== 'zh' ||
+                  document.querySelectorAll('#special-tracks .knowledge-card').length !== 5) return 'waiting';
+              const link = document.querySelector('.knowledge-tabs a[data-tab="international"]');
+              if (!link) return 'waiting';
+              setTimeout(() => link.click(), 35);
+              return 'starting international';
+            })()
+            """, "\"starting international\"", 20_000, true));
+        assertEquals("\"knowledge ready\"", pollJs("""
+            location.pathname === '/assets/www/international.html' &&
+              document.documentElement.lang === 'zh' &&
+              document.querySelectorAll('#international-sources .knowledge-card').length === 9
+              ? 'knowledge ready' : 'waiting'
+            """, "\"knowledge ready\"", 20_000, true));
+    }
+
     private String pollJs(String script, String expected, long timeout) throws Exception {
         return pollJs(script, expected, timeout, false);
     }
