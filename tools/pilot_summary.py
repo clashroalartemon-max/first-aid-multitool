@@ -50,7 +50,7 @@ def _summary(track, stream, record_kind=None):
             require(a is not None and b is not None and b > 0)
             require(a <= (b if track == '2' else 1))
             if track == '5':
-                require(b <= 90)
+                require(b <= 90 and (a == 1 or b == 90))
             scores.append(100*a/b if track == '2' else 100*a)
         if track == '2' and scores[2] is not None:
             repeat.append(scores[2])
