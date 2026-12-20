@@ -37,6 +37,7 @@ on:
       - "tests/scenario-catalog-recovery.cjs"
       - "tests/teacher-criteria-tab-browser.cjs"
       - "tests/glossary-anchor-browser.cjs"
+      - "tests/reference-catalog-state-browser.cjs"
       - "tests/search-empty-states-browser.cjs"
       - "tests/teacher-quiz-import-browser.cjs"
       - ".github/workflows/browser-smoke.yml"
@@ -76,6 +77,7 @@ on:
       - "tests/scenario-catalog-recovery.cjs"
       - "tests/teacher-criteria-tab-browser.cjs"
       - "tests/glossary-anchor-browser.cjs"
+      - "tests/reference-catalog-state-browser.cjs"
       - "tests/search-empty-states-browser.cjs"
       - "tests/teacher-quiz-import-browser.cjs"
       - ".github/workflows/browser-smoke.yml"
@@ -220,6 +222,13 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/search-empty-states-browser.cjs
+
+      - name: Keep reference catalogue errors visible across keyboard filters
+        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/reference-catalog-state-browser.cjs
 
       - name: Follow glossary search links and bookmarks on narrow screens, online and offline
         if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}

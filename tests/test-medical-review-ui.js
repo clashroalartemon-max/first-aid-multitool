@@ -12,18 +12,24 @@ const handbookPage = fs.readFileSync(path.join(root, "method.html"), "utf8");
 const englishRegistry = JSON.parse(fs.readFileSync(path.join(root, "en/data/medical-review.json"), "utf8"));
 const chineseRegistry = JSON.parse(fs.readFileSync(path.join(root, "zh/data/medical-review.json"), "utf8"));
 const pending = registry.findings.filter(item => item.status === "review_required");
+const expectedLocalizedScope = {
+  "en/": "Editorial and source audit. This register does not constitute clinical validation or a legal opinion. High-risk medical questions remain open until reviewed by qualified Russian specialists.",
+  "zh/": "编辑与来源核查。本登记表不构成临床验证或法律意见。在有资质的俄罗斯专业人员完成审核之前，高风险医学问题仍处于待审状态。"
+};
 
 assert.ok(pending.length > 0, "the review register should expose pending expert-review findings");
 const newRows = new Set(["MED-CLIN-008", "MED-REF-002"]);
 function metadata(register) {
-  return {...register, findings: register.findings.map(row => {
+  const {scope, ...catalogueMetadata} = register;
+  return {...catalogueMetadata, findings: register.findings.map(row => {
     if (!newRows.has(row.id)) return row;
     const {title, summary, required_action, ...trace} = row;
     return trace;
   })};
 }
 for (const [prefix, register] of [["", registry], ["en/", englishRegistry], ["zh/", chineseRegistry]]) {
-  assert.deepEqual(metadata(register), metadata(registry), "only new editorial display copy may differ between mirrors");
+  assert.deepEqual(metadata(register), metadata(registry), "only localised display copy may differ between mirrors");
+  if (prefix) assert.equal(register.scope, expectedLocalizedScope[prefix], prefix + " reference review disclaimer must be localised");
   for (const id of newRows) {
     const row = register.findings.find(f => f.id === id);
     assert.equal(row?.status, "review_required", id + ": pending independent sign-off");
@@ -86,6 +92,7 @@ assert.match(serviceWorker, /"\.\/reference\.html"/, "the reference page must be
 assert.match(serviceWorker, /"\.\/js\/reference\.js"/, "the reference script must be available offline");
 assert.match(referencePage, /id="reference-review"/, "the reference page must expose the review-status section");
 assert.match(referenceScript, /function renderReview\(registry, methods\)/, "the reference catalog must display review-register findings");
+assert.match(referenceScript, /esc\(registry\.scope \|\|/, "the reference catalog must render the localised disclaimer as text");
 assert.match(referenceScript, /review register could not be loaded|Статус экспертной проверки не удалось загрузить/i, "the reference page must disclose an unavailable review register");
 
 console.log("Medical review UI tests passed: unresolved findings are surfaced in article and search views, unavailable status is disclosed, and the register is precached.");

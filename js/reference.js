@@ -8,6 +8,7 @@
   var reviewRoot = document.getElementById("reference-review");
   var versionRoot = document.getElementById("reference-version");
   var records = [];
+  var catalogReady = false;
   var query = "";
   var type = "all";
 
@@ -70,6 +71,8 @@
   }
 
   function render() {
+    // Search input and type changes must not replace the loading or load-error state.
+    if (!catalogReady) return;
     var filtered = records.filter(function (item) {
       if (type !== "all" && item.type !== type) return false;
       return !query || norm([item.title, item.description, item.searchText, item.group].join(" ")).indexOf(norm(query)) !== -1;
@@ -91,22 +94,26 @@
   if (search) search.addEventListener("input", function () { query = search.value; render(); });
   if (typeSelect) typeSelect.addEventListener("change", function () { type = typeSelect.value; render(); });
 
+  var reviewLoad = PP.loadJson("data/medical-review.json").catch(function () { return null; });
+  var versionLoad = PP.loadJson("data/reference-release.json").catch(function () { return null; });
+  versionLoad.then(function (release) {
+    renderVersion(release);
+    return reviewLoad.then(function (registry) {
+      if (release && registry && versionRoot && release.medical_review_checked_on !== registry.checked_on) {
+        versionRoot.innerHTML = '<p role="alert">Даты выпуска и реестра не согласованы. Статус экспертной проверки не подтверждён.</p>';
+      }
+    });
+  });
   Promise.all([
     PP.loadJson("data/method-index.json"),
     PP.loadJson("data/glossary.json"),
     PP.loadJson("scenarios/bank.json"),
-    PP.loadJson("data/medical-review.json").catch(function () { return null; }),
-    PP.loadJson("data/reference-release.json").catch(function () { return null; })
+    reviewLoad
   ]).then(function (data) {
     var methods = data[0].articles || [];
     var glossary = data[1].items || [];
     var bank = PP_ROUTES.expand(data[2],PP.getLang());
     renderReview(data[3], methods);
-    var release = data[4], registry = data[3];
-    renderVersion(release);
-    if (release && registry && versionRoot && release.medical_review_checked_on !== registry.checked_on) {
-      versionRoot.innerHTML = '<p role="alert">Даты выпуска и реестра не согласованы. Статус экспертной проверки не подтверждён.</p>';
-    }
     methods.forEach(function (item) {
       records.push({
         type: "condition", group: item.group || "Учебные темы",
@@ -138,8 +145,10 @@
         href: "scenarios.html?topic=" + encodeURIComponent(topic.id)
       });
     });
+    catalogReady = true;
     render();
   }).catch(function (error) {
+    catalogReady = false;
     if (reviewRoot) reviewRoot.innerHTML = '<div class="notice" role="note"><p><strong>Не удалось загрузить данные справочника и реестр экспертной проверки.</strong></p><p>Не считайте материалы полностью проверенными до восстановления загрузки.</p></div>';
     PP.renderError(root, error);
     status.textContent = "Не удалось загрузить каталог. Проверьте подключение или повторите попытку.";
