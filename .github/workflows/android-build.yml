@@ -46,7 +46,7 @@ jobs:
       - name: Checkout selected website source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.website_sha || 'main' }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.website_sha || github.sha }}
           path: website-source
           persist-credentials: false
 
@@ -67,6 +67,16 @@ jobs:
           fi
           node tools/release.cjs --verify
 
+      - name: Verify that PR debug tests the website from the same commit
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$(git rev-parse HEAD)" != "$(git -C website-source rev-parse HEAD)" ]]; then
+            echo '::error::Pull request APK must use the website from the same commit.'
+            exit 1
+          fi
+
       - name: Record Android and website commits
         run: |
           {
@@ -74,7 +84,7 @@ jobs:
             printf 'Website commit: `%s`\n' "$(git -C website-source rev-parse HEAD)"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Sync stable website into Android WebView
+      - name: Sync the selected website into Android WebView
         run: python3 android/scripts/sync_web_assets.py "$GITHUB_WORKSPACE/website-source" "$GITHUB_WORKSPACE/android"
 
       - name: Check JavaScript syntax
