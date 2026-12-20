@@ -6,6 +6,17 @@
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cleanPath = value => (value || '').split('#')[0].split('?')[0].split('/').pop().toLowerCase();
   const current = cleanPath(location.pathname) || 'index.html';
+  // The teacher's existing handler builds the worksheet before this bubbling listener.
+  // Android handles only this one main-frame navigation; browser assets stay unchanged.
+  if (current === 'teachers.html') {
+    document.addEventListener('click', event => {
+      if (!(event.target instanceof Element) || !event.target.closest('#pc-print')) return;
+      const worksheet = document.getElementById('pc-print-area');
+      if (!worksheet || !worksheet.querySelector('tr')) return;
+      location.assign(new URL('__print_classroom_worksheet', location.href));
+    });
+  }
+
   const primary = [
     { href:'index.html', label:'Главная', icon:'⌂' },
     { href:'alg.html', label:'Алгоритм', icon:'＋' },
