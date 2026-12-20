@@ -2,6 +2,11 @@ name: Android 4.9 Release
 
 on:
   workflow_dispatch:
+    inputs:
+      website_sha:
+        description: "Full SHA of the accepted website revision on main"
+        required: true
+        type: string
   pull_request:
     branches: ["main", "android/release-4.9-signing"]
     paths:
@@ -24,11 +29,40 @@ jobs:
       - name: Checkout Android release source
         uses: actions/checkout@v4
 
-      - name: Checkout stable published website from main
+      - name: Reject a floating website ref for a release
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          WEBSITE_SHA: ${{ inputs.website_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$WEBSITE_SHA" =~ ^[0-9a-f]{40}$ ]] || {
+            echo '::error::Use the full 40-character accepted website commit SHA.'
+            exit 1
+          }
+
+      - name: Checkout selected website source
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.website_sha || 'main' }}
           path: website-source
+          persist-credentials: false
+
+      - name: Verify the exact website before signing
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: website-source
+        shell: bash
+        env:
+          WEBSITE_SHA: ${{ inputs.website_sha }}
+        run: |
+          set -euo pipefail
+          actual_sha=$(git rev-parse HEAD)
+          main_sha=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          if [[ "$actual_sha" != "$WEBSITE_SHA" || "$main_sha" != "$WEBSITE_SHA" ]]; then
+            echo '::error::Pinned website must match the checkout and current accepted main.'
+            exit 1
+          fi
+          node tools/release.cjs --verify
 
       - name: Record Android and website commits
         run: |
