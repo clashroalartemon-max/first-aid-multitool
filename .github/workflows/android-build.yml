@@ -14,7 +14,7 @@ jobs:
   build:
     if: github.event_name == 'pull_request' && github.head_ref == 'diagnostic/android-web137-pair'
     runs-on: ubuntu-latest
-    timeout-minutes: 9
+    timeout-minutes: 12
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
@@ -33,7 +33,7 @@ jobs:
           echo "Android source baseline: ec841bcd18d0d01b2de8983e4b9f2730bfa8f4bc (diagnostic changes workflow and instrumentation only)" >> "$GITHUB_STEP_SUMMARY"
           echo "Android diagnostic head: ${{ github.event.pull_request.head.sha }}" >> "$GITHUB_STEP_SUMMARY"
           echo "Website: $(git -C website-source rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-          echo "Only three tests: learner JSON import/start; native worksheet-only print; teacher journal JSON save diagnostic" >> "$GITHUB_STEP_SUMMARY"
+          echo "Direct ADB, separate bounded results: learner import/start; worksheet-only print; journal JSON diagnostic" >> "$GITHUB_STEP_SUMMARY"
       - name: Sync the pinned website into debug assets
         run: python3 android/scripts/sync_web_assets.py "$GITHUB_WORKSPACE/website-source" "$GITHUB_WORKSPACE/android"
       - uses: actions/setup-java@v4
@@ -75,8 +75,42 @@ jobs:
             sudo udevadm control --reload-rules
             sudo udevadm trigger --name-match=kvm
           fi
-      - name: Run only the three selected diagnostics
-        timeout-minutes: 5
+      - name: Prepare bounded direct ADB commands
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/paired-adb.sh" <<'SCRIPT'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/paired-adb-results"
+          out="$RUNNER_TEMP/paired-adb-results"
+          timeout 25s adb install -r -t android/app/build/outputs/apk/debug/app-debug.apk | tee "$out/install-app.txt"
+          timeout 25s adb install -r -t android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk | tee "$out/install-test.txt"
+          timeout 10s adb shell pm list instrumentation | tee "$out/runner.txt"
+          runner='ru.firstaid.police.test/androidx.test.runner.AndroidJUnitRunner'
+          grep -F "$runner" "$out/runner.txt"
+          failed=0
+          for method in learnerImportsPlainAssignmentAndStartsCourse teacherWorksheetOpensNativePrintWithoutPrintingClassroomUi observeTeacherJsonSaveHandoff; do
+            printf '\n::group::%s\n' "$method"
+            file="$out/$method.txt"
+            if timeout --kill-after=5s 60s adb shell am instrument -w \
+                -e class "ru.firstaid.police.MainActivityDocumentReadTest#$method" \
+                "$runner" | tee "$file" \
+                && grep -Fq 'OK (1 test)' "$file" \
+                && ! grep -Eqi 'FAILURES!!!|INSTRUMENTATION_FAILED|INSTRUMENTATION_ABORTED|Process crashed|shortMsg=' "$file"; then
+              echo "$method: PASS (one test)" | tee -a "$out/status.txt"
+            else
+              failed=1
+              echo "$method: FAIL or infrastructure timeout" | tee -a "$out/status.txt"
+            fi
+            timeout 8s adb shell am force-stop ru.firstaid.police.test || true
+            timeout 8s adb shell am force-stop ru.firstaid.police || true
+            echo '::endgroup::'
+          done
+          cat "$out/status.txt" >> "$GITHUB_STEP_SUMMARY"
+          exit "$failed"
+          SCRIPT
+      - name: Run each selected instrumentation method directly via ADB
+        timeout-minutes: 8
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
@@ -89,12 +123,12 @@ jobs:
           emulator-boot-timeout: 180
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: timeout 150s gradle -p android --offline --no-daemon connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.class=ru.firstaid.police.MainActivityDocumentReadTest#learnerImportsPlainAssignmentAndStartsCourse,ru.firstaid.police.MainActivityDocumentReadTest#teacherWorksheetOpensNativePrintWithoutPrintingClassroomUi,ru.firstaid.police.MainActivityDocumentReadTest#observeTeacherJsonSaveHandoff'
+          script: bash "$RUNNER_TEMP/paired-adb.sh"
       - name: Upload this probe's instrumentation result
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: android-paired-import-print-results
-          path: android/app/build/outputs/androidTest-results/connected/
+          path: ${{ runner.temp }}/paired-adb-results/
           if-no-files-found: ignore
           retention-days: 7
