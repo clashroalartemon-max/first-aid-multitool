@@ -1,6 +1,6 @@
 # Установка «Первая помощь» на Android
 
-Сейчас доступен проверенный публичный **v4.7**; подписанный публичный APK v4.9 не подтверждён.
+Публичная версия — **v4.7** (`ru.firstaid.police`, код 24), для Android 7.0 и новее. [Релиз и список изменений](https://github.com/clashroalartemon-max/first-aid-multitool/releases/tag/v4.7): публикация на GitHub — **11 декабря 2026 г., 23:28:49 UTC** (не дата сборки APK). Подписанный **v4.9 пока не опубликован**.
 
 1. [Скачайте v4.7 из GitHub Releases](https://github.com/clashroalartemon-max/first-aid-multitool/releases/download/v4.7/pervaya-pomoshch-4.7.apk). Вход не требуется.
 2. Сравните SHA-256 файла: `fa619d0aa9dcf6f107dee6ae817d33afaa3e28851998c3842208ad4bf6347f04`. При несовпадении не устанавливайте.
