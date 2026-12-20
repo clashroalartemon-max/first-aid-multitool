@@ -6,6 +6,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.app.Instrumentation;
+import android.app.UiAutomation;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
@@ -17,6 +18,7 @@ import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.view.MotionEvent;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.webkit.WebView;
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -136,6 +138,59 @@ public final class MainActivityDocumentReadTest {
             assertEquals("Start must open scenarios and transfer the learner assignment", "\"course opened\"",
                 pollJs(verifyStart, "\"course opened\"", 20_000));
         });
+    }
+
+    // Diagnostic only. Do not merge this negative observation as a permanent regression.
+    @Test
+    public void observeTeacherWorksheetPrintHandoff() throws Exception {
+        String url = "https://clashroalartemon-max.github.io/assets/www/teachers.html";
+        Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        activityRule.getScenario().onActivity(activity -> webView(activity).loadUrl(url));
+        String prepare = """
+            (() => {
+              if (location.href !== '%s' || document.readyState !== 'complete') return 'wait';
+              if (document.getElementById('android-print-probe')) return 'ready';
+              const consent = document.querySelector('#pc-consent');
+              if (!consent.checked) consent.click();
+              document.querySelector('#pc-date').value = '2026-01-01';
+              document.querySelector('#pc-group').value = 'ANDROID-FIXTURE';
+              document.querySelector('#pc-title').value = 'Print-only fake worksheet';
+              document.querySelector('#pc-session-form').requestSubmit();
+              const print = document.querySelector('#pc-print');
+              if (print.disabled) return 'print disabled';
+              const trigger = document.createElement('button');
+              trigger.id = 'android-print-probe';
+              trigger.textContent = 'Invoke actual worksheet print button';
+              Object.assign(trigger.style, {position:'fixed', top:'25%%', left:'25%%',
+                width:'50%%', height:'25%%', zIndex:'2147483647'});
+              trigger.addEventListener('click', () => {
+                print.click();
+                window.androidPrintProbe = String(document.querySelector('#pc-print-area').textContent
+                    .includes('Print-only fake worksheet'));
+              });
+              document.body.append(trigger);
+              return 'ready';
+            })()
+            """.formatted(url);
+        assertEquals("\"ready\"", pollJs(prepare, "\"ready\"", 20_000));
+        UiAutomation ui = instrumentation.getUiAutomation();
+        tapFileInput(instrumentation);
+        boolean spooler = false;
+        long deadline = SystemClock.elapsedRealtime() + 6_000;
+        do {
+            AccessibilityNodeInfo visible = ui.getRootInActiveWindow();
+            if (visible != null && "com.android.printspooler".contentEquals(visible.getPackageName())) {
+                spooler = true;
+                break;
+            }
+            SystemClock.sleep(120);
+        } while (SystemClock.elapsedRealtime() < deadline);
+        assertTrue("Unexpected platform print UI; inspect the output instead of treating this as reproduced",
+            !spooler);
+        assertEquals("The real worksheet click must prepare the dummy worksheet",
+            "\"true\"", pollJs("window.androidPrintProbe || 'waiting'", "\"true\"", 5_000));
+        android.util.Log.i("FirstAidPrintProbe",
+            "Actual teacher worksheet prepared; Android print spooler did not open within six seconds");
     }
 
     @FunctionalInterface
