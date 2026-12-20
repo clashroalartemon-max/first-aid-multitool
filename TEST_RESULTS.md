@@ -1,6 +1,6 @@
 # Результаты испытаний
 
-Текущий точный черновик [#165](https://github.com/clashroalartemon-max/first-aid-multitool/pull/165) `40cbff13`, веб 2026.12.20.29: пять проверок GitHub, [Android 15 debug — 11/11](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50662440046/artifacts/17381016182). Ранний отдельный прогон .20.28 остался 10/11, хотя тест журнала оценок в нём прошёл. Подробные ссылки и оставшиеся условия: [контрольная точка](FINAL_ACCEPTANCE.md#rc-status). Ниже — исторические результаты на других SHA.
+Для веб .34: [#173](https://github.com/clashroalartemon-max/first-aid-multitool/pull/173) `a38a92f153a7e00fe509d988ade4e6b2f3380132` прошёл [проверку контента](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/50670704518) и только её в GitHub Actions. В локальном срезе `cdf799fab80084c5cba127407bc3c7dcf456542d` на базе `main` с неизменённым Android подтверждены целостность 501 основного файла и 1 872 изображений и два сквозных набора Chromium для каталогов RU/EN/ZH, ошибок загрузки и сохранения состояния. Полный CI этого среза и выпуск не подтверждены. [Контрольная точка](FINAL_ACCEPTANCE.md#rc-status). Ниже — исторические результаты на других SHA, в том числе Android debug.
 
 Срез: 20.12.2026 UTC. Результаты относятся к указанным версиям, не к единому опубликованному выпуску.
 
