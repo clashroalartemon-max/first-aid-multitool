@@ -6,7 +6,7 @@
   var app = window.PP_CLASSROOM_APP, core = window.PP_CLASSROOM_CORE, teams = window.PP_CLASSROOM_TEAMS;
   var KEY = "pp-live-classroom-v1", TEMPLATE_KEY = "pp-teacher-incidents-v1";
   var store = { version: 1, runs: [] }, activeRunId = "";
-  var storeReadBlocked = false, journalWasEnabled = !!(app && app.isEnabled());
+  var storedBoard = null, storeReadBlocked = false, journalWasEnabled = !!(app && app.isEnabled());
   var timerHandle = 0;
   var stagesDefault = [
     { id: "briefing", title: "Вводная и правила занятия" },
@@ -45,7 +45,7 @@
     storeReadBlocked = false;
     showRecovery(null);
     try {
-      raw = localStorage.getItem(KEY);
+      raw = storedBoard = localStorage.getItem(KEY);
       if (raw === null) return { version: 1, runs: [] };
       var parsed = JSON.parse(raw);
       if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.runs) || parsed.runs.length > 100) throw new Error("format");
@@ -86,7 +86,16 @@
   }
   function persist() {
     if (storeReadBlocked) return false;
-    try { localStorage.setItem(KEY, JSON.stringify(store)); return true; }
+    try {
+      if (localStorage.getItem(KEY) !== storedBoard) {
+        say("Пульт изменён в другой вкладке. Обновите страницу перед записью.", true);
+        return false;
+      }
+      var next = JSON.stringify(store);
+      localStorage.setItem(KEY, next);
+      storedBoard = next;
+      return true;
+    }
     catch (error) { say("Браузер не смог сохранить пульт. Освободите место и экспортируйте отчёт.", true); return false; }
   }
   function currentRun() { return store.runs.find(function (run) { return run.id === activeRunId; }) || null; }

@@ -145,3 +145,14 @@ for (const [lang, text] of [["ru", /копия не создана/], ["en", /No
   assert.match(blocked.notices[0].message, text);
 }
 console.log("Journal export round-trip verified: small format preserved, large backup compact, oversized UTF-8 blocked.");
+
+for (const changes of [{elapsedSeconds:-1},{elapsedSeconds:86401},{elapsedSeconds:"0"},
+    {level:0},{chain:"false"},{timed:1},{correct:0,percent:0},{assignmentId:"a".repeat(65)}]) {
+  const damaged = structuredClone(timedJournal);
+  Object.assign(damaged.sessions[0].students[0].scenarioResults[0],changes);
+  assert.throws(()=>core.parseImport(JSON.stringify(damaged)), JSON.stringify(changes));
+}
+const oversizedCode = structuredClone(sample);
+oversizedCode.sessions[0].students[0].code = "x".repeat(25);
+assert.throws(()=>core.parseImport(JSON.stringify(oversizedCode)));
+console.log("Journal backup rejects truncated identifiers, inconsistent scores and malformed timing.");

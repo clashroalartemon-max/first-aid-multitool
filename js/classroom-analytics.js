@@ -136,8 +136,10 @@
       if (!file || !app.isEnabled()) return;
       if (!importContext) { setStatus("Контекст импорта устарел. Повторите выбор файла.", true); quizFileInput.value = ""; return; }
       if (file.size > 20000) { setStatus("Файл результата превышает 20 КБ.", true); quizFileInput.value = ""; return; }
-      var reader = new FileReader();
+      var reader = new FileReader(), valid = app.beginImport();
+      quizFileInput.value = "";
       reader.onload = function () {
+        if (!valid()) return;
         try {
           var result = core.parseQuizResult(String(reader.result || ""));
           var activeSession = current();
@@ -155,7 +157,7 @@
         } catch (error) { setStatus(error.message || "Не удалось импортировать результат.", true); }
         finally { quizFileInput.value = ""; }
       };
-      reader.onerror = function () { setStatus("Не удалось прочитать файл результата.", true); quizFileInput.value = ""; };
+      reader.onerror = function () { if (!valid()) return; setStatus("Не удалось прочитать файл результата.", true); quizFileInput.value = ""; };
       reader.readAsText(file, "utf-8");
     });
   }

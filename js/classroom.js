@@ -9,6 +9,7 @@
     return;
   }
   var KEY = "pp-classroom-v1", CONSENT = "pp-classroom-consent", state = core.blank(), activeId = "", enabled = false;
+  var lastSaved = null, importTicket = 0;
   var volatileStorage = false, memoryStore = Object.create(null), pendingScenarioImport = null;
   var status = root.querySelector("#pc-status"), consent = root.querySelector("#pc-consent"), sessionForm = root.querySelector("#pc-session-form"), studentForm = root.querySelector("#pc-student-form"), sessionSelect = root.querySelector("#pc-session"), roster = root.querySelector("#pc-roster"), rosterSearch = root.querySelector("#pc-roster-search"), rosterCount = root.querySelector("#pc-roster-count"), printArea = root.querySelector("#pc-print-area"), fileInput = root.querySelector("#pc-import-file"), scenarioStudentSelect = root.querySelector("#pc-scenario-student"), scenarioStageSelect = root.querySelector("#pc-scenario-stage"), scenarioImportButton = root.querySelector("#pc-scenario-import"), scenarioFileInput = root.querySelector("#pc-scenario-file");
   var lastSession = "", noticeTimer;
@@ -46,7 +47,43 @@
     catch (e) { volatileStorage = true; }
     delete memoryStore[key];
   }
-  function save() { if (!enabled) return false; if (!safeSet(KEY, JSON.stringify(state))) { say("Браузер не разрешил сохранение. Экспортируйте резервную копию или освободите место.", true); return false; } return true; }
+  function unchanged() {
+    return enabled && safeGet(CONSENT) === "1" && safeGet(KEY) === lastSaved;
+  }
+  function warnChanged() {
+    var lang = window.PP ? window.PP.getLang() : "ru";
+    say(lang === "en" ? "The journal changed. Reload this tab before editing or importing again." :
+      lang === "zh" ? "日志已更改。请刷新本页后再编辑或导入。" :
+      "Журнал изменён. Обновите вкладку перед повторным редактированием или импортом.", true);
+  }
+  function beginImport() {
+    var ticket = ++importTicket;
+    return function () {
+      if (!enabled || ticket !== importTicket) return false;
+      if (unchanged()) return true;
+      warnChanged();
+      return false;
+    };
+  }
+  function save() {
+    if (!enabled) return false;
+    if (!unchanged()) { warnChanged(); return false; }
+    var next = JSON.stringify(state);
+    safeSet(KEY, next);
+    lastSaved = next;
+    importTicket++;
+    return true;
+  }
+  // An old editor must not overwrite a newer journal or delete a newer roster.
+  ["click", "submit", "change"].forEach(function (name) {
+    root.addEventListener(name, function (event) {
+      if (!enabled || event.target.closest("#pc-export-json,#pc-export-csv") || unchanged()) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      consent.checked = true;
+      warnChanged();
+    }, true);
+  });
   function active() { return state.sessions.find(function (s) { return s.id === activeId; }) || null; }
   function createId() { return "lesson-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8); }
   function renderSessions() {
@@ -177,7 +214,8 @@
         consent.checked = true;
         return;
       }
-      enabled = false; safeRemove(CONSENT); safeRemove(KEY);
+      importTicket++; pendingScenarioImport = null;
+      enabled = false; safeRemove(CONSENT); safeRemove(KEY); lastSaved = null;
       state = core.blank(); activeId = ""; render(); say("Сохранение выключено; локальный журнал удалён с этого устройства.");
     }
   });
@@ -311,14 +349,27 @@
   fileInput.addEventListener("change", function () {
     var file = fileInput.files && fileInput.files[0]; if (!enabled || !file) return;
     if (file.size > 1000000) { say("Файл превышает 1 МБ.", true); fileInput.value = ""; return; }
-    var reader = new FileReader();
+    var reader = new FileReader(), valid = beginImport();
+    fileInput.value = "";
     reader.onload = function () {
-      if (!enabled) return;
-      try { var imported = core.parseImport(String(reader.result || "")); if (!window.confirm("Заменить локальный журнал резервной копией? Пульты занятий, которых нет в копии, будут удалены.")) return; state = imported; activeId = ""; save(); render(); say("Резервная копия импортирована."); }
+      if (!valid()) return;
+      try {
+        var imported = core.parseImport(String(reader.result || ""));
+        var lang = window.PP ? window.PP.getLang() : "ru";
+        var confirmText = lang === "en" ? "Replace the local journal? Boards for lessons missing from the backup will be deleted." :
+          lang === "zh" ? "替换本地日志？备份中没有的课程控制台将被删除。" :
+          "Заменить локальный журнал резервной копией? Пульты занятий, которых нет в копии, будут удалены.";
+        if (!window.confirm(confirmText) || !valid()) return;
+        state = imported;
+        activeId = "";
+        if (!save()) return;
+        render();
+        say("Резервная копия импортирована.");
+      }
       catch (e) { say(e.message || "Не удалось импортировать файл.", true); }
       finally { fileInput.value = ""; }
     };
-    reader.onerror = function () { say("Не удалось прочитать файл.", true); fileInput.value = ""; }; reader.readAsText(file, "utf-8");
+    reader.onerror = function () { if (!valid()) return; say("Не удалось прочитать файл.", true); fileInput.value = ""; }; reader.readAsText(file, "utf-8");
   });
   if (scenarioImportButton && scenarioFileInput) {
     scenarioImportButton.addEventListener("click", function () {
@@ -333,8 +384,10 @@
       if (!enabled || !file) return;
       if (!importContext) { say("Контекст импорта устарел. Повторите выбор файла.", true); scenarioFileInput.value = ""; return; }
       if (file.size > 150000) { say("Файл результата превышает 150 КБ.", true); scenarioFileInput.value = ""; return; }
-      var reader = new FileReader();
+      var reader = new FileReader(), valid = beginImport();
+      scenarioFileInput.value = "";
       reader.onload = function () {
+        if (!valid()) return;
         try {
           var raw = String(reader.result || ""), parsed, results, code, assignmentTitle = "";
           var probe;
@@ -398,7 +451,7 @@
         } catch (error) { say(error.message || "Не удалось импортировать результат ситуации.", true); }
         finally { scenarioFileInput.value = ""; }
       };
-      reader.onerror = function () { say("Не удалось прочитать файл результата.", true); scenarioFileInput.value = ""; };
+      reader.onerror = function () { if (!valid()) return; say("Не удалось прочитать файл результата.", true); scenarioFileInput.value = ""; };
       reader.readAsText(file, "utf-8");
     });
   }
@@ -413,7 +466,7 @@
   });
   window.addEventListener("afterprint", function () { document.body.classList.remove("print-classroom"); printArea.innerHTML = ""; });
   function readJournal() {
-    var raw = safeGet(KEY);
+    var raw = lastSaved = safeGet(KEY);
     try {
       state = raw === null ? core.blank() : core.normalizeState(JSON.parse(raw));
       enabled = true;
@@ -443,6 +496,7 @@
     getActive: function () { return active(); },
     isEnabled: function () { return enabled; },
     save: save,
+    beginImport: beginImport,
     render: function () { render(); },
     renderRoster: renderRoster,
     say: say,

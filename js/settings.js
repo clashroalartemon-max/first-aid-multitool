@@ -1392,6 +1392,10 @@
   }
 
   const workspaceLabels = {
+    "Пульт изменён в другой вкладке. Обновите страницу перед записью.": ["Another tab changed the board. Reload before saving.", "另一标签页已更改控制台，请刷新后再保存。"],
+    "Неверный идентификатор или код участника.": ["Invalid ID or learner code.", "标识符或学员编号无效。"],
+    "Баллы не совпадают с последовательностью решений.": ["The score does not match the recorded decisions.", "分数与决策记录不一致。"],
+    "Некорректные баллы или дата результата ситуации.": ["Invalid scenario result, timing or date.", "情景成绩、用时或日期无效。"],
     "Совместное заключение российского специалиста по первой помощи/токсиколога и юриста: определить безопасную и законно корректную учебную формулировку, противопоказания, роль диспетчера/токсикологического центра и допустимый объем жидкости.": ["A Russian first aid or toxicology specialist and a lawyer should jointly review the training wording, contraindications, the role of the dispatcher or poison centre and the permitted volume of fluid.", "需由俄罗斯急救或毒理专家与法律专家共同审核教学表述的安全性与合法性、禁忌证、调度员或中毒咨询中心的职责及允许的液体量。"],
     "Клинический эксперт должен уточнить, какое действие подразумевается под охлаждением, и оценить необходимость/безопасность обильного питья. Не заменять эту проверку произвольной международной формулировкой.": ["A clinical reviewer should clarify what cooling means here and assess the need for and safety of drinking large amounts. Do not substitute wording from another country for this review.", "临床专家需明确此处降温所指的操作，并评估大量饮水的必要性与安全性。不得以其他国家的表述代替该审核。"],
     "Клинический эксперт должен сверить точную формулировку с учебным пособием Минздрава 2025 и исключить трактовку, будто нужно задерживать СЛР поиском пульса.": ["A clinical reviewer should check the precise wording against the 2025 Ministry of Health training manual and rule out any interpretation that a pulse check should delay CPR.", "临床专家需对照卫生部2025年培训手册核对准确措辞，避免误解为应因查找脉搏而推迟心肺复苏。"],

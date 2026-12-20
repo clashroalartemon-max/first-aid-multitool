@@ -17,6 +17,7 @@ on:
       - "tests/test-custom-assessment-browser.cjs"
       - "tests/settings-functional.cjs"
       - "tests/locale-recovery.cjs"
+      - "tests/storage-recovery.cjs"
       - "tests/quiz-navigation-cancel.cjs"
       - "tests/narrow-header.cjs"
       - "tests/demo-screen.cjs"
@@ -48,6 +49,7 @@ on:
       - "tests/test-custom-assessment-browser.cjs"
       - "tests/settings-functional.cjs"
       - "tests/locale-recovery.cjs"
+      - "tests/storage-recovery.cjs"
       - "tests/quiz-navigation-cancel.cjs"
       - "tests/narrow-header.cjs"
       - "tests/demo-screen.cjs"
@@ -175,6 +177,7 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
         run: |
           node tests/locale-recovery.cjs
+          node tests/storage-recovery.cjs
           node tests/quiz-navigation-cancel.cjs
           node tests/settings-functional.cjs
           node tests/narrow-header.cjs

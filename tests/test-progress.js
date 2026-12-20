@@ -208,3 +208,35 @@ console.log("Progress runtime tests passed: consent, persistence, validation, de
   assert.match(root.innerHTML,/tests\.html\?mix=810-3-2-0/);
   assert.match(root.innerHTML,/tests\.html\?set=21/);
 })();
+
+(function protectFreshProgressAndRevocation() {
+  const consent = "pp-progress-consent", key = "pp-progress-v1";
+  const runtime = createRuntime({[consent]:"1"});
+  const emit = (score=8) => event(runtime, "pp:test-complete", {file:"topic-01.json",score,total:10});
+  runtime.values.set(key, JSON.stringify({xp:100,tests:{"topic-02.json":60}}));
+  emit();
+  assert.equal(runtime.api.get().xp,126);
+  assert.equal(runtime.api.get().tests["topic-02.json"],60);
+  const external = JSON.parse(runtime.values.get(key));
+  external.scn.completed.s001 = 12;
+  external.scn.done = 1;
+  runtime.values.set(key, JSON.stringify(external));
+  event(runtime,"pp:scenario-complete",{id:"s001",total:3,correct:3});
+  assert.equal(runtime.api.get().xp,126);
+  runtime.values.delete(consent);
+  runtime.values.delete(key);
+  emit(9);
+  assert.equal(runtime.api.enabled(),false);
+  assert.equal(runtime.values.has(key),false);
+  runtime.api.setEnabled(true);
+  const saved = runtime.values.get(key);
+  emit(11);
+  emit(-1);
+  event(runtime,"pp:scenario-complete",{id:"s002",total:1,correct:2});
+  assert.equal(runtime.values.get(key),saved);
+  runtime.values.set(key,"{broken");
+  emit();
+  assert.equal(runtime.values.get(key),"{broken");
+  runtime.api.reset();
+  assert.equal(JSON.parse(runtime.values.get(key)).xp,0);
+})();
