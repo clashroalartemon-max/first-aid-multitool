@@ -110,11 +110,11 @@ assert.match(sw, /"\.\/js\/classroom-live\.js"/);
 const markStart = live.indexOf("function markAssignmentReport(");
 const markEnd = live.indexOf("function distributeTeams()", markStart);
 assert.ok(markStart >= 0 && markEnd > markStart, "assignment report handler must be present");
-let persistCalls = 0, renderCalls = 0, journalInMemory = false;
+let persistCalls = 0, renderCalls = 0, journalInMemory = false, journalReadDenied = false;
 const markContext = {
   store: { runs: [{ id: "live-1", sessionId: "lesson-1", participants: [{ code: "K-01", taskStatus: "working" }], events: [] }] },
   activeRunId: "live-1",
-  journalTemporary() { return journalInMemory; },
+  journalPaused() { return journalInMemory || journalReadDenied; },
   log(run, message, code) { run.events.push({ message, code }); },
   persist() { persistCalls += 1; return true; },
   render() { renderCalls += 1; }
@@ -129,6 +129,12 @@ assert.equal(markContext.store.runs[0].participants[0].taskStatus, "working");
 assert.equal(markContext.store.runs[0].events.length, 0);
 assert.equal(persistCalls, 0);
 journalInMemory = false;
+journalReadDenied = true;
+assert.equal(markAssignmentReport("lesson-1", "live-1", "k-01", "r-fixture"), false);
+assert.equal(markContext.store.runs[0].participants[0].taskStatus, "working");
+assert.equal(markContext.store.runs[0].events.length, 0);
+assert.equal(persistCalls, 0);
+journalReadDenied = false;
 assert.equal(markAssignmentReport("lesson-1", "live-1", "k-01", "r-abc123"), true);
 assert.equal(markContext.store.runs[0].participants[0].taskStatus, "done");
 assert.equal(markContext.store.runs[0].participants[0].assignmentReportId, "r-abc123");
