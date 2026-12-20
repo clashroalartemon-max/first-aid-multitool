@@ -3,7 +3,6 @@
   "use strict";
 
   var EMAIL = "chem.artemon@yandex.ru";
-  var VERSION = "4.7";
 
   function isEn() {
     return document.documentElement.getAttribute("lang") === "en";
@@ -34,12 +33,6 @@
     window.location.href = mailto(subject, body);
   }
 
-  function environment() {
-    return t("Версия сайта: ", "Site version: ") + VERSION +
-      "\n" + t("Страница: ", "Page: ") + location.href +
-      "\n" + t("Браузер: ", "Browser: ") + navigator.userAgent;
-  }
-
   function copied(statusId) {
     show(statusId, t("Текст скопирован. Вставьте его в письмо на ", "Text copied. Paste it into an email to ") + EMAIL + ".");
   }
@@ -62,7 +55,7 @@
     document.body.appendChild(ta);
     ta.select();
     try {
-      document.execCommand("copy");
+      if (!document.execCommand("copy")) throw new Error("Copy not available");
       copied(statusId);
     } catch (e) {
       show(statusId, t("Не удалось скопировать автоматически — выделите текст вручную.",
@@ -120,8 +113,7 @@
       var body = t("Раздел: ", "Section: ") + page +
         "\n\n" + t("Что произошло:", "What happened:") + "\n" + what +
         "\n\n" + t("Ожидаемое поведение:", "Expected behaviour:") + "\n" + (expected || t("не указано", "not specified")) +
-        "\n\n" + t("Контакт для ответа: ", "Contact for reply: ") + (contact || t("не указан", "not specified")) +
-        "\n\n" + environment();
+        "\n\n" + t("Контакт для ответа: ", "Contact for reply: ") + (contact || t("не указан", "not specified"));
       show("fb-error-preview", body);
       readyMail("fb-error-open", "fb-error-copy",
         t("[Первая помощь] Ошибка: ", "[First aid] Error: ") + page, body, "fb-error-status");
@@ -142,8 +134,7 @@
         return;
       }
       var body = t("Предложение:", "Suggestion:") + "\n" + text +
-        "\n\n" + t("Контакт: ", "Contact: ") + (contact || t("не указан", "not specified")) +
-        "\n\n" + environment();
+        "\n\n" + t("Контакт: ", "Contact: ") + (contact || t("не указан", "not specified"));
       show("fb-suggest-preview", body);
       readyMail("fb-suggest-open", "fb-suggest-copy",
         t("[Первая помощь] Предложение", "[First aid] Suggestion"), body, "fb-suggest-status");
@@ -172,7 +163,7 @@
         t("1. Насколько ресурс полезен: ", "1. How useful is the resource: ") + use.value + t(" из 5", " of 5") + "\n" +
         t("2. Насколько понятны материалы: ", "2. How clear are the materials: ") + clear.value + t(" из 5", " of 5") + "\n" +
         t("3. Помог ли ресурс разобраться в порядке действий: ", "3. Did the resource help you understand the sequence of actions: ") + help.value + t(" из 5", " of 5") + "\n" +
-        t("Комментарий: ", "Comment: ") + (val("fb-survey-comment") || t("нет", "none")) + "\n\n" + environment();
+        t("Комментарий: ", "Comment: ") + (val("fb-survey-comment") || t("нет", "none"));
 
       var out = document.getElementById("fb-survey-out");
       if (out) { out.hidden = false; out.value = text; }

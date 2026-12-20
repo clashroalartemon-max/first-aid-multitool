@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-12-18",
+  "notice": "This is a separate section. It does not replace civilian first aid or merge different agency or military protocols. Tactical medicine materials require separate expert review, an explicit training level and legal context.",
+  "tracks": [
+    {
+      "id": "field",
+      "title": "Field and remote settings",
+      "audience": "Trained first aiders and response-service professionals",
+      "description": "Organizing assistance when far from medical facilities, with limited communications, scarce resources, weather constraints or infrastructure disruption.",
+      "topics": [
+        "Environmental safety and risk assessment",
+        "Communications and emergency-call planning",
+        "Preparation for delayed evacuation",
+        "Resource allocation and documentation",
+        "Handover to healthcare professionals"
+      ],
+      "sources": [
+        "ICRC-FA-2020",
+        "WHO-ICRC-BEC-2018"
+      ]
+    },
+    {
+      "id": "mass",
+      "title": "Mass-casualty incidents and emergencies",
+      "audience": "The public, trained first aiders, emergency and agency personnel — separated by training level",
+      "description": "Coordination, scene safety, communication and routing of affected people.",
+      "topics": [
+        "Scene safety",
+        "Calling and coordinating with emergency services",
+        "Communication and information handover",
+        "Psychological support",
+        "Accounting for and accompanying affected people"
+      ],
+      "sources": [
+        "WHO-ICRC-BEC-2018",
+        "ICRC-FA-2020"
+      ]
+    },
+    {
+      "id": "violence",
+      "title": "Situations of violence and armed conflict",
+      "audience": "Humanitarian organizations and trained first aid providers",
+      "description": "Humanitarian principles, respect for protective emblems, safety, rights and duties, and limits of action depending on the situation.",
+      "topics": [
+        "Humanitarian principles and neutrality",
+        "Safety and protection of first aid providers",
+        "Working under threat",
+        "International humanitarian law",
+        "Limitations and local context"
+      ],
+      "sources": [
+        "ICRC-FA-2020"
+      ]
+    },
+    {
+      "id": "tactical",
+      "title": "Tactical medicine and TCCC",
+      "audience": "Only personnel with the relevant specialist training; some materials are for medical professionals",
+      "description": "A separate professional library on international tactical guidance. It is not an extension of the civilian algorithm and is not intended for self-teaching clinical interventions.",
+      "topics": [
+        "TCCC structure and training levels",
+        "Comparison of professional guideline editions",
+        "Qualification and equipment requirements",
+        "Limits on transferring foreign protocols",
+        "Expert review and localization"
+      ],
+      "sources": [
+        "JTS-TCCC-2026"
+      ]
+    },
+    {
+      "id": "environment",
+      "title": "Special environmental factors",
+      "audience": "The public and trained first aiders within the relevant training programmes",
+      "description": "Weather, infrastructure and technological factors affecting safety, access to care and evacuation arrangements.",
+      "topics": [
+        "Cold and heat",
+        "Smoke and hazardous atmospheres — prioritize moving to safety",
+        "Loss of communications and power",
+        "Prolonged wait for assistance",
+        "Psychological consequences of emergencies"
+      ],
+      "sources": [
+        "WHO-ICRC-BEC-2018",
+        "ICRC-FA-2020"
+      ]
+    }
+  ]
+}

@@ -70,10 +70,29 @@ for (const prefix of ["", "en/", "zh/"]) {
   assert.equal(JSON.stringify(catalog), before);
 }
 
+// Local packs may contain archived or authored questions absent from the live bank.
+const newerQ1 = {...q1, question: {...q1.question, text:"Updated live copy"}};
+const archived = {...q2, testFile:"teacher-local.json", testTitle:"Synthetic authored pack",
+  question: {...q2.question, id:"draft01", text:"Synthetic archived question"}};
+const snapshot = bank.parsePack(JSON.stringify(bank.makePack("Snapshot", [q1, archived])));
+const sourceBefore = JSON.stringify([newerQ1, q2]);
+const union = bank.questionsForSelection([newerQ1, q2], snapshot.questions);
+assert.equal(union.length, 3);
+assert.equal(union[0].question.text, q1.question.text);
+assert.equal(union[2].question.text, archived.question.text);
+assert.equal(JSON.stringify([newerQ1, q2]), sourceBefore);
+assert.equal(bank.questionsForSelection([newerQ1], [])[0].question.text, "Updated live copy");
+
+const authored = bank.makeAuthoredQuestion({text:"Authored question",options:"One\nTwo",correct:"2",level:"1"},
+  "local-test", "Test authors");
+assert.equal(authored.question.correct[0], 1);
+assert.equal(bank.parsePack(JSON.stringify(bank.makePack("Authored pack", [authored]))).questions[0].question.text, "Authored question");
+assert.throws(() => bank.makeAuthoredQuestion({text:"Example", options:"One\none",correct:1,level:1},"local-test","Test"),/invalid/);
+assert.throws(() => bank.makeAuthoredQuestion({text:"Example", options:"One\nTwo",correct:3,level:1},"local-test","Test"),/invalid/);
 const html = fs.readFileSync("teachers.html", "utf8");
 const sw = fs.readFileSync("sw.js", "utf8");
 const workflow = fs.readFileSync(".github/workflows/validate-content.yml", "utf8");
-for (const id of ["tp-question-bank", "qb-search", "qb-test", "qb-level", "qb-title", "qb-list", "qb-save", "qb-export", "qb-saved", "qb-import", "qb-import-file"]) {
+for (const id of ["tp-question-bank", "qb-search", "qb-test", "qb-level", "qb-title", "qb-list", "qb-save", "qb-export", "qb-saved", "qb-import", "qb-import-file", "qb-author-form", "qb-author-question", "qb-author-status"]) {
   assert.match(html, new RegExp('id="' + id + '"'), "missing question bank control " + id);
 }
 assert.match(html, /js\/question-bank\.js\?v=1\.0/);

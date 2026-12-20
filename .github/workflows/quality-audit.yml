@@ -7,6 +7,9 @@ on:
       - "**.html"
       - "css/**"
       - "js/**"
+      - "data/**"
+      - "en/data/**"
+      - "zh/data/**"
       - "tests/accessibility-performance.cjs"
       - "tests/mobile-acceptance.cjs"
       - ".github/workflows/quality-audit.yml"
@@ -16,6 +19,9 @@ on:
       - "**.html"
       - "css/**"
       - "js/**"
+      - "data/**"
+      - "en/data/**"
+      - "zh/data/**"
       - "tests/accessibility-performance.cjs"
       - "tests/mobile-acceptance.cjs"
       - ".github/workflows/quality-audit.yml"
@@ -41,7 +47,7 @@ jobs:
           mkdir -p /tmp/pp-quality
           cd /tmp/pp-quality
           npm init -y
-          npm install --no-audit --no-fund playwright axe-core
+          npm install --no-audit --no-fund playwright@1.62.1 axe-core@4.14.1
           npx playwright install --with-deps chromium
       - name: Expose axe-core to the same-origin test server
         run: |
