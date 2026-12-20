@@ -523,6 +523,18 @@
     state.scenario = null;
   }
 
+  function findEquivalentCatalogueControl(previous) {
+    var keys = ["data-chains", "data-timed", "data-random", "data-mission", "data-incident",
+      "data-mission-mode", "data-sort", "data-lvl", "data-topic", "data-more", "data-open", "data-pick"];
+    var key = keys.find(function (name) { return previous.hasAttribute(name); });
+    if (!key) return null;
+    return Array.from(listEl.querySelectorAll("[" + key + "]")).find(function (candidate) {
+      return candidate.tagName === previous.tagName &&
+        candidate.getAttribute(key) === previous.getAttribute(key) &&
+        !candidate.disabled && candidate.getClientRects().length;
+    }) || null;
+  }
+
   function renderList() {
     listEl.dataset.catalogState = state.catalogStatus;
     if (state.catalogStatus === "loading") {
@@ -635,16 +647,24 @@
       q.maxLength = 120;
       var searchTimer = null;
       q.addEventListener("input", function () {
-        var value = q.value.slice(0, 120);
+        // Keep the latest query if another catalogue control renders before the timer.
+        state.query = q.value.slice(0, 120);
+        state.limit = 24;
         clearTimeout(searchTimer);
         searchTimer = setTimeout(function () {
-          state.query = value;
-          state.limit = 24;
+          if (!q.isConnected || listPane.hidden) return;
+          var previous = document.activeElement;
+          var withinList = listEl.contains(previous);
+          var selection = previous === q ? [q.selectionStart, q.selectionEnd, q.selectionDirection] : null;
           renderList();
+          if (!withinList) return;
           var again = document.getElementById("scn-q");
-          if (again) {
-            again.focus();
-            again.setSelectionRange(again.value.length, again.value.length);
+          var equivalent = previous === q ? again : findEquivalentCatalogueControl(previous);
+          var target = equivalent || again;
+          if (!target) return;
+          target.focus();
+          if (target === again && selection) {
+            again.setSelectionRange(selection[0], selection[1], selection[2]);
           }
         }, 140);
       });
