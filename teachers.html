@@ -7,7 +7,7 @@
 <title>Преподавателю — Первая помощь</title>
 <meta name="description" content="Планы занятий на 45 и 90 минут, контрольные точки, критерии оценивания и печать теста с ключом по первой помощи.">
 <meta name="referrer" content="no-referrer">
-<script src="js/site-trust.js?v=N9lhI8x7W9D7h1" integrity="sha384-h8/09DI1OYMVAM4iCgxaJyRTDIO5MJlvgVIE4337/T7dAui3pF5jGYWqq+kClhTw"></script>
+<script src="js/site-trust.js?v=lCvUsoJwXlTZ4I" integrity="sha384-p1KhW9ZU4LyPKS4oYfdLl1hZECVHom6mkaaW16tp9CclCS0WjPZs1/TP3s5o0m8Z"></script>
 <link rel="stylesheet" href="css/site-trust.css?v=Kgyxw3FRtQ4XOp" integrity="sha384-+ji4QnSsU9eZlcCBHLzfbdxOokwNEHpTE/nyYnVnRqIY0zzPE0Z6raUPgZQEYCjF">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="favicon.svg">
@@ -226,6 +226,17 @@
         </div>
         <p id="qb-status" class="pp-hint" role="status" aria-live="polite">Загрузка банка вопросов…</p>
       </div>
+      <details class="pp-card">
+        <summary data-atlas-en="Add your own question" data-atlas-zh="添加自编问题">Добавить свой вопрос</summary>
+        <form id="qb-author-form" class="pp-grid pp-grid-2">
+          <div class="pp-field"><label for="qb-author-question" data-atlas-en="Question" data-atlas-zh="问题">Вопрос</label><textarea id="qb-author-question" name="question" maxlength="360" rows="2" required></textarea></div>
+          <div class="pp-field"><label for="qb-author-options" data-atlas-en="2–6 options, one per line" data-atlas-zh="2–6 个选项，每行一项">2–6 вариантов, по одному на строку</label><textarea id="qb-author-options" name="options" maxlength="970" rows="4" required></textarea></div>
+          <div class="pp-field"><label for="qb-author-correct" data-atlas-en="Correct option number" data-atlas-zh="正确选项编号">Номер правильного варианта</label><input id="qb-author-correct" name="correct" type="number" min="1" max="6" required></div>
+          <div class="pp-field"><label for="qb-author-level" data-atlas-en="Difficulty" data-atlas-zh="难度">Сложность</label><select id="qb-author-level" name="level"><option value="1" data-atlas-en="Basic" data-atlas-zh="基础">Базовый</option><option value="2" data-atlas-en="Intermediate" data-atlas-zh="中级">Средний</option><option value="3" data-atlas-en="Advanced" data-atlas-zh="高级">Повышенный</option></select></div>
+          <div class="pp-field"><label for="qb-author-explanation" data-atlas-en="Explanation (optional)" data-atlas-zh="解释（可选）">Пояснение (необязательно)</label><textarea id="qb-author-explanation" name="explanation" maxlength="500" rows="2"></textarea></div>
+          <div><button class="btn" type="submit" data-atlas-en="Add to draft pack" data-atlas-zh="加入题集草稿">Добавить в черновик подборки</button><p id="qb-author-status" role="status" aria-live="polite"></p></div>
+        </form>
+      </details>
       <div id="qb-list" class="qb-list" aria-live="polite"><p class="qb-empty">Загрузка вопросов…</p></div>
       <div class="pp-card qb-saved">
         <h3>Сохранённые подборки на этом устройстве</h3>
@@ -494,13 +505,13 @@
 <button class="to-top" id="to-top" type="button" aria-label="Наверх">↑</button>
 <script src="js/settings.js?v=Ct7UaudqOcXyIF" integrity="sha384-ZwB2e7HnTxbPzyU8a8d/fnJEXCdkPMvhobBWEWdA0tvHLKj21XEwyLkNs13E+f4C"></script>
 <script src="js/effects.js?v=9.23" integrity="sha384-Vd+07/RvF5GJeqD5WMaMb+1YtgZQhZHpE8W9U2KQKivQTbu+nkLEVGMOmVNEOEtT"></script>
-<script src="js/common.js?v=FWMNajH2jT4wYw" integrity="sha384-K8oUdxEKBzdljbVdmttUgHlqoNbJHMb90H1ytW9K6P3GWdB7xPxZ8ZnwhYbz2PBw"></script>
+<script src="js/common.js?v=8i7VuXNycr8rrW" integrity="sha384-8LQfiGzwV3M0Lwk4s4l1f4BK5nuQvqx8UJcO0QjO58iaDlwLd8hUUB+o/MV1jAEb"></script>
 <script src="js/ui.js?v=10.10" integrity="sha384-f3htHcqQWHrLqFlhFJT1n9ZIOAlH8Xia9XcEpvhKf97YWZB/coNmG4rTSSciI6kp"></script>
 <script src="js/extras.js?v=10.10" integrity="sha384-DAF54O6N6FNn2MFBKOGvxYA7Nczn65ffWUiMNjrwYNb21hhoiLbAIzba75y89Y0x"></script>
 <script src="js/progress.js?v=9.91" integrity="sha384-0E5wgc2DHVu6frpqcrX5NB3FSMp+jVNeIEoMQrMcgV3DLe6fHzFBqJsOr26Z/C6P"></script>
 <script src="js/pwa.js?v=9.23" integrity="sha384-/2wf5lNLDzQ0qJFSX9hRzeAsQWpxxtaYklH+SKF5QyJxML53dTVcBmKwyHsZtCks"></script>
 <script src="js/lesson-builder.js?v=ezDto9kBuQfqdO" integrity="sha384-nmZBZ7FABmAptyynLwI0ZjK7MNdlTSkA3Njv5tuLMxsoQSEuxKTwm1WcjhP/6s2s"></script>
-<script src="js/question-bank.js?v=1.0" integrity="sha384-lYyBAbyrKqfx6eZ9wI9d1yOiOgOWSiuJQVCas25mmGQJ4kjFwXwlxw/Jff/GaiIV"></script>
+<script src="js/question-bank.js?v=1.0" integrity="sha384-C3bp9AQdrLe4HNohyQOnjp+VACtZthH5bqRqFs/2mnRc0PdTzfiCga2MNrgBZXkc"></script>
 <script src="js/incident-builder.js?v=U8OA0vsDMNZUTz" integrity="sha384-gc1M8W5krJidBQzbA1A3gXqPJvEFqncYjeqPH1kVhP1TNB9xWzT3iPCcrWn3GnxI"></script>
 <script src="js/teachers.js?v=9.25" integrity="sha384-EK0oYccxS0FR9hS2kCWJK5Gtq5lPqLUTXkVK9GFdntIfvofcecAsq5lmB/tX2+pv"></script>
 <script src="js/classroom-core.js?v=1.8" integrity="sha384-96YZJqfmieXwXotzAlhKq9Sh2jPWSYZVkVfrgYLwR0XOOqrybZEYlc7eaadkEHdq"></script>

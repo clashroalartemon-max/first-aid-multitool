@@ -5,6 +5,9 @@
   var pageTitles={ru:"Международные источники",en:"International sources",zh:"国际资料来源"};
   document.documentElement.lang=lang;
   document.title=pageTitles[lang]||pageTitles.ru;
+  var tabs=document.querySelector(".knowledge-tabs");
+  var tabLabels={ru:"Разделы базы знаний",en:"Knowledge base sections",zh:"知识库分区"};
+  if(tabs) tabs.setAttribute("aria-label",tabLabels[lang]||tabLabels.ru);
   var labels={
     ru:{organization:"Организация",region:"Регион",audience:"Целевая аудитория",edition:"Редакция/статус",open:"Открыть первоисточник"},
     en:{organization:"Organization",region:"Region",audience:"Intended audience",edition:"Edition/status",open:"Open primary source"},
