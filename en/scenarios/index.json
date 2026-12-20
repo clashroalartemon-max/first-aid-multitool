@@ -382,7 +382,7 @@
       "id": "s043",
       "file": "bank.json#s043",
       "title": "Breath test",
-      "description": "The man lies unconscious and does not respond to calls.",
+      "description": "The man is lying unconscious and does not respond when spoken to.",
       "level": 1,
       "topic": "cpr",
       "thumb": "scenarios/media/s043-cover.svg"

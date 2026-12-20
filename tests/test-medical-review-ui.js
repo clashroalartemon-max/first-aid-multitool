@@ -14,8 +14,47 @@ const chineseRegistry = JSON.parse(fs.readFileSync(path.join(root, "zh/data/medi
 const pending = registry.findings.filter(item => item.status === "review_required");
 
 assert.ok(pending.length > 0, "the review register should expose pending expert-review findings");
-assert.deepEqual(englishRegistry, registry, "English fallback path must use the canonical medical review register");
-assert.deepEqual(chineseRegistry, registry, "Chinese fallback path must use the canonical medical review register");
+const newRows = new Set(["MED-CLIN-008", "MED-REF-002"]);
+function metadata(register) {
+  return {...register, findings: register.findings.map(row => {
+    if (!newRows.has(row.id)) return row;
+    const {title, summary, required_action, ...trace} = row;
+    return trace;
+  })};
+}
+for (const [prefix, register] of [["", registry], ["en/", englishRegistry], ["zh/", chineseRegistry]]) {
+  assert.deepEqual(metadata(register), metadata(registry), "only new editorial display copy may differ between mirrors");
+  for (const id of newRows) {
+    const row = register.findings.find(f => f.id === id);
+    assert.equal(row?.status, "review_required", id + ": pending independent sign-off");
+    for (const key of ["title", "summary", "required_action"]) {
+      assert.ok(row[key]?.trim());
+      if (prefix) assert.ok(!/[А-Яа-яЁё]/u.test(row[key]), prefix + id + ": untranslated " + key);
+    }
+  }
+  function load(file) { return JSON.parse(fs.readFileSync(path.join(root, prefix + file), "utf8")); }
+  const chest = register.findings.find(f => f.id === "MED-CLIN-008");
+  const article = load("data/method-index.json").articles.find(a => a.id === "m11");
+  assert.ok(chest.paths.includes(article.file) && chest.paths.includes(prefix + article.file));
+  assert.equal(load(article.file).id, "m11");
+  const bankFile = "scenarios/bank.json";
+  const bank = load(bankFile).items;
+  assert.ok(chest.paths.includes(prefix + bankFile) && bank.some(s => s.id === "s068"));
+  assert.ok(chest.paths.includes(prefix + "data/algorithm.json") && load("data/algorithm.json").nodes.some(n => n.id === "6.1"));
+  assert.ok(chest.paths.includes(prefix + "data/glossary.json") && load("data/glossary.json").items.some(n => n.id === "okklyuzionnaya-povyazka"));
+  for (const [file, ids] of [["tests/topic-11.json", ["s068","g35"]], ["tests/test-02-algoritm.json", ["q6"]], ["tests/test-04-krovotecheniya.json", ["q7","q13"]]]) {
+    assert.ok(chest.paths.includes(prefix + file) && ids.every(id => load(file).questions.some(q => q.id === id)));
+  }
+  assert.ok(register.findings.find(f => f.id === "MED-REF-002").paths.includes(prefix + bankFile));
+  for (let i=1; i<=8; i++) {
+    const chain = bank.find(s => s.id === "k0" + i);
+    assert.ok(chain?.steps.length);
+    for (const step of chain.steps) {
+      const choices = chain.scenes[step].choices;
+      assert.ok(choices.length && choices.every(c => c.source?.trim()), chain.id + "/" + step + ": missing citation");
+    }
+  }
+}
 assert.match(method, /function reviewNotice\(article\)/, "the handbook should render review notices");
 assert.match(method, /finding\.status === "review_required"/, "only unresolved findings should trigger notices");
 assert.match(method, /medical-review-notice/, "the notice should have a dedicated semantic class");
