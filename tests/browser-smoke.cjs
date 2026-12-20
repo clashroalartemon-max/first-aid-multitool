@@ -333,7 +333,7 @@ const pageTimings = [];
     // Full public-site route sweep: every remaining page at desktop and mobile widths.
     const remainingPages = [
       "about.html", "alg.html", "faq.html", "feedback.html",
-      "glossary.html", "guide.html", "method.html", "npa.html",
+      "glossary.html", "guide.html", "international.html", "method.html", "npa.html", "special-conditions.html",
       "progress.html", "reference.html", "scenarios.html", "search.html", "tests.html", "tools.html"
     ];
     for (const route of remainingPages) {
@@ -586,7 +586,7 @@ const pageTimings = [];
     // Verify EN → ZH → RU switching on every public page with the shared selector.
     const localeRoutes = [
       "about.html", "alg.html", "faq.html", "feedback.html", "glossary.html",
-      "guide.html", "learner.html", "method.html", "npa.html", "progress.html",
+      "guide.html", "international.html", "learner.html", "method.html", "npa.html", "progress.html", "special-conditions.html",
       "scenarios.html", "search.html", "teachers.html", "tests.html", "tools.html"
     ];
     for (const route of localeRoutes) {
