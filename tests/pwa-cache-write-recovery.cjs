@@ -8,6 +8,21 @@ const {createHash, webcrypto} = require("node:crypto");
 (async () => {
   const handlers = {};
   const root = path.join(__dirname, "..");
+  // A background update can fail after registration has succeeded.
+  for (const installing of [true, false]) {
+    let load, updates = 0;
+    vm.runInNewContext(fs.readFileSync(path.join(root, "js/pwa.js"), "utf8"), {
+      location: {protocol: "https:"},
+      window: {addEventListener(event, callback) { assert.equal(event, "load"); load = callback; }},
+      navigator: {serviceWorker: {async register() {
+        return {active: true, installing, async update() { updates++; throw new Error("offline"); }};
+      }}}
+    });
+    load();
+    // node --test treats an unhandled rejection here as a test failure.
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(updates, installing ? 0 : 1);
+  }
   const base = new URL("https://example.test/first-aid-multitool/");
   const file = "index.html";
   const bytes = fs.readFileSync(path.join(root, file));

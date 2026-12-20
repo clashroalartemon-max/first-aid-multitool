@@ -46,6 +46,25 @@ const key = "pp-classroom-v1";
     assert.deepEqual(await read(),backup);
     assert.equal(await page.locator("#pc-roster tbody tr").count(),4);
 
+    // A denied delete must not be reported as a successful wipe.
+    for (const denied of ["pp-classroom-consent", key]) {
+      await page.evaluate(denied => {
+        const remove = Storage.prototype.removeItem;
+        Storage.prototype.removeItem = function(name) {
+          if (this === localStorage && name === denied) throw new DOMException("Denied","SecurityError");
+          return remove.call(this,name);
+        };
+      },denied);
+      page.once("dialog", dialog=>dialog.accept());
+      await page.locator("#pc-consent").click();
+      await page.locator('#pc-status[data-state="error"]').waitFor();
+      assert.deepEqual(await read(),backup);
+      assert.equal(await page.locator("#pc-consent").isChecked(),denied !== key);
+      await page.reload();
+      if (denied === key) await page.locator("#pc-consent").check();
+      assert.equal(await page.locator("#pc-roster tbody tr").count(),4);
+    }
+
     // Hold a real FileReader callback until consent has been withdrawn and re-enabled.
     await page.evaluate(()=>{
       const read = FileReader.prototype.readAsText;

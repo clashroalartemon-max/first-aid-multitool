@@ -14,6 +14,8 @@ on:
       - "sw.js"
       - "manifest.webmanifest"
       - "tests/browser-smoke.cjs"
+      - "tests/teacher-*.cjs"
+      - "tests/scenario-lab.cjs"
       - "tests/test-custom-assessment-browser.cjs"
       - "tests/settings-functional.cjs"
       - "tests/locale-recovery.cjs"
@@ -46,6 +48,8 @@ on:
       - "sw.js"
       - "manifest.webmanifest"
       - "tests/browser-smoke.cjs"
+      - "tests/teacher-*.cjs"
+      - "tests/scenario-lab.cjs"
       - "tests/test-custom-assessment-browser.cjs"
       - "tests/settings-functional.cjs"
       - "tests/locale-recovery.cjs"
@@ -176,6 +180,9 @@ jobs:
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
         run: |
+          SCENARIO_CATALOG_FIXTURE=1 node tests/scenario-lab.cjs
+          SCENARIO_BRANCH_FIXTURE=1 node tests/scenario-lab.cjs
+          node tests/scenario-lab.cjs
           node tests/locale-recovery.cjs
           node tests/storage-recovery.cjs
           node tests/quiz-navigation-cancel.cjs
@@ -195,6 +202,24 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/test-custom-assessment-browser.cjs
+
+      - name: Verify the journal, consent and live board after storage failures
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: |
+          set -euo pipefail
+          node tests/teacher-journal-quota-browser.cjs
+          node tests/teacher-journal-consent-retry-browser.cjs
+          for lang in ru en zh; do
+            for source in journal consent; do
+              JOURNAL_READ_DENIAL_LANG="$lang" JOURNAL_READ_DENIAL_SOURCE="$source" node tests/teacher-journal-read-denial-browser.cjs
+            done
+          done
+          JOURNAL_READ_DENIAL_MODE=corrupt node tests/teacher-journal-read-denial-browser.cjs
+          for mode in red healthy recovered stale; do
+            PULT_TEST_MODE="$mode" node tests/teacher-pult-durability-browser.cjs
+          done
 
       - name: Upload screenshots and demo export
         if: always()
