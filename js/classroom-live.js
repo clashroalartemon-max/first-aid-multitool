@@ -103,6 +103,28 @@
     en: "The control board is paused because journal changes were not saved. Download a journal backup. The saved control board data has not changed.",
     zh: "管理台已暂停，因为日志更改尚未保存。请下载日志备份。已保存的管理台数据未更改。"
   };
+  var assignmentLimitNotices = {
+    issuedTasks: {
+      ru: "Общая инструкция уже закреплена. Сократите поручение команды или личное поручение минимум на %d знаков. Лимит личного файла — 600 знаков.",
+      en: "The shared instructions are already locked. Shorten the team task or the individual task by at least %d characters. The personal file is limited to 600 characters.",
+      zh: "通用说明已锁定。请将团队任务或个人任务至少缩短 %d 个字符。个人任务文件最多允许 600 个字符。"
+    },
+    issuedShared: {
+      ru: "Общая инструкция уже закреплена. Чтобы выдать это личное задание с ролью, создайте новый пульт и сократите общую инструкцию. Лимит личного файла — 600 знаков.",
+      en: "The shared instructions are already locked. To issue this personal assignment with a role, create a new control board and shorten the shared instructions. The personal file is limited to 600 characters.",
+      zh: "通用说明已锁定。要发放这份含角色的个人任务，请新建管理台并缩短通用说明。个人任务文件最多允许 600 个字符。"
+    },
+    draftShared: {
+      ru: "До первого скачивания сократите общую инструкцию минимум на %d знаков. С учётом текущих команд и ролей личная инструкция ограничена 600 знаками.",
+      en: "Before the first download, shorten the shared instructions by at least %d characters. With the current teams and roles, the personal instructions are limited to 600 characters.",
+      zh: "首次下载前，请将通用说明至少缩短 %d 个字符。计入当前团队和角色信息后，个人说明最多允许 600 个字符。"
+    },
+    draftTasks: {
+      ru: "До первого скачивания сократите общую инструкцию или поручения минимум на %d знаков. Лимит личного файла — 600 знаков.",
+      en: "Before the first download, shorten the shared instructions or the tasks by at least %d characters. The personal file is limited to 600 characters.",
+      zh: "首次下载前，请将通用说明或任务内容至少缩短 %d 个字符。个人任务文件最多允许 600 个字符。"
+    }
+  };
   function localizedNotice(notices) {
     var lang = window.PP && typeof window.PP.getLang === "function" ? window.PP.getLang() : document.documentElement.lang;
     return notices[lang] || notices.ru;
@@ -562,10 +584,8 @@
     if (run.issued) {
       if (person && briefing.length > 600) {
         var canShortenTasks = run.status !== "completed" && personalBriefing(run, shared, person, false).length <= 600;
-        say(canShortenTasks
-          ? "Общая инструкция уже закреплена. Сократите поручение команды или личное поручение минимум на " +
-            (briefing.length - 600) + " зн. Лимит личного файла — 600 знаков."
-          : "Общая инструкция уже закреплена. Чтобы выдать это личное задание с ролью, создайте новый пульт и сократите общую инструкцию. Лимит личного файла — 600 знаков.", true);
+        say(localizedNotice(canShortenTasks ? assignmentLimitNotices.issuedTasks : assignmentLimitNotices.issuedShared)
+          .replace("%d", briefing.length - 600), true);
         return;
       }
     } else {
@@ -579,13 +599,11 @@
         return Math.max(max, personalBriefing(run, shared, item, false).length - 600);
       }, 0);
       if (excess > 0) {
-        say("До первого скачивания сократите общую инструкцию минимум на " + excess +
-          " зн. С учётом текущих команд и ролей личная инструкция ограничена 600 знаками.", true);
+        say(localizedNotice(assignmentLimitNotices.draftShared).replace("%d", excess), true);
         return;
       }
       if (person && briefing.length > 600) {
-        say("До первого скачивания сократите общую инструкцию или поручения минимум на " +
-          (briefing.length - 600) + " зн. Лимит личного файла — 600 знаков.", true);
+        say(localizedNotice(assignmentLimitNotices.draftTasks).replace("%d", briefing.length - 600), true);
         return;
       }
       run.issued = {

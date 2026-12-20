@@ -7,11 +7,26 @@ const assignment = '[data-report="assignment"]';
 const long = "А".repeat(600);
 const role = "\nКоманда 1 · Командир группы";
 const student = "QA-A";
+const notices = {
+  ru: [/До первого скачивания сократите общую инструкцию минимум на/, /инструкция уже закреплена.*создайте новый пульт/,
+    /сократите общую инструкцию или поручения/, /инструкция уже закреплена.*Сократите поручение/],
+  en: [/Before the first download, shorten the shared instructions by at least/, /already locked.*create a new control board/,
+    /shorten the shared instructions or the tasks/, /already locked.*Shorten the team task or the individual task/],
+  zh: [/首次下载前，请将通用说明至少缩短/, /通用说明已锁定。.*请新建管理台/, /请将通用说明或任务内容至少缩短/,
+    /通用说明已锁定。.*请将团队任务或个人任务至少缩短/]
+};
 
 (async () => {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined});
   try {
-    const context = await browser.newContext({locale:"ru-RU",serviceWorkers:"block"});
+    for (const [lang, expected] of Object.entries(notices)) await checkLanguage(browser, lang, expected);
+  } finally { await browser.close(); }
+})().catch(err => {console.error(err);process.exitCode=1;});
+
+async function checkLanguage(browser, lang, expected) {
+  const context = await browser.newContext({locale:lang,serviceWorkers:"block"});
+  try {
+    await context.addInitScript(language => localStorage.setItem("pp-lang",language),lang);
     await context.route(/^https?:\/\//, route =>
       new URL(route.request().url()).origin === new URL(base).origin ? route.continue() : route.abort());
     const teacher = await context.newPage();
@@ -28,7 +43,20 @@ const student = "QA-A";
       return {raw, task:JSON.parse(raw)};
     }
     const pultBytes = () => teacher.evaluate(() => localStorage.getItem("pp-live-classroom-v1"));
-    const status = () => teacher.locator("#pc-live-status").innerText();
+    async function expectWarning(index, excess) {
+      const button = teacher.locator(assignment);
+      await button.focus();
+      await teacher.keyboard.press("Enter");
+      const status = teacher.locator("#pc-live-status");
+      const text = await status.innerText();
+      assert.match(text,expected[index],lang + " warning " + (index + 1));
+      assert.match(text,/600/);
+      if (excess !== undefined) assert.match(text,new RegExp("(?:^|\\D)" + excess + "(?:\\D|$)"));
+      assert.equal(await status.getAttribute("role"),"status");
+      assert.equal(await status.getAttribute("aria-live"),"polite");
+      assert.equal(await status.getAttribute("data-state"),"error");
+      assert.equal(await button.evaluate(el => document.activeElement === el),true,"Keyboard remains at the export button");
+    }
     async function newRun() {
       await teacher.click("#pc-live-create");
       await teacher.selectOption("#pcl-add-case","s001");
@@ -48,8 +76,7 @@ const student = "QA-A";
     await teacher.locator("#pcl-brief").blur();
     const draft = await pultBytes();
     assert.equal(await teacher.inputValue("#pcl-recipient"), "", "Group is selected for first download");
-    await teacher.click(assignment);
-    assert.match(await status(),new RegExp("До первого скачивания сократите общую инструкцию минимум на " + role.length));
+    await expectWarning(0,role.length);
     assert.equal(await teacher.inputValue("#pcl-brief"),long);
     assert.equal(await pultBytes(),draft,"Rejection must not freeze, mutate, or replace the draft");
     assert.equal(downloads,0);
@@ -79,8 +106,7 @@ const student = "QA-A";
     await teacher.click("[data-team-distribute]");
     await teacher.selectOption("#pcl-recipient",student);
     const prior = await pultBytes();
-    await teacher.click(assignment);
-    assert.match(await status(),/инструкция уже закреплена.*создайте новый пульт/);
+    await expectWarning(1);
     assert.equal(await pultBytes(),prior,"Legacy frozen record and participant assignments must remain untouched");
     assert.equal(downloads,3);
     await teacher.selectOption("#pcl-recipient","");
@@ -95,16 +121,14 @@ const student = "QA-A";
     await teacher.click(".pcl-task-assignments-form button");
     await teacher.fill("#pcl-brief",long.slice(0,560));
     await teacher.selectOption("#pcl-recipient",student);
-    await teacher.click(assignment);
-    assert.match(await status(),/сократите общую инструкцию или поручения/);
+    await expectWarning(2,560 + role.length + "\nЛично вам — ".length + 80 - 600);
     assert.equal(await teacher.locator("#pcl-brief").count(),1);
     assert.equal(downloads,4);
     await teacher.selectOption("#pcl-recipient","");
     const withOptionalOverflow = await download();
     assert.equal(withOptionalOverflow.task.briefing.length,560);
     await teacher.selectOption("#pcl-recipient",student);
-    await teacher.click(assignment);
-    assert.match(await status(),/инструкция уже закреплена.*Сократите поручение/);
+    await expectWarning(3,560 + role.length + "\nЛично вам — ".length + 80 - 600);
     assert.equal(downloads,5);
     if (!(await teacher.locator(individual).isVisible())) await teacher.click(".pcl-individual-task-details summary");
     await teacher.fill(individual,"");
@@ -112,6 +136,6 @@ const student = "QA-A";
     await teacher.selectOption("#pcl-recipient",student);
     assert.equal((await download()).task.briefing,withOptionalOverflow.task.briefing + role);
     assert.deepEqual(errors,[]);
-    console.log("PASS assignment preflight: draft retained, recovered exact 600 accepted by learner, frozen group bytes unchanged");
-  } finally { await browser.close(); }
-})().catch(err => {console.error(err);process.exitCode=1;});
+    console.log("PASS " + lang + " assignment preflight: four localized keyboard warnings, draft retained, exact 600 accepted, frozen bytes unchanged");
+  } finally { await context.close(); }
+}
