@@ -9,6 +9,8 @@
   var versionRoot = document.getElementById("reference-version");
   var records = [];
   var catalogReady = false;
+  var catalogLoading = false;
+  var retryButton = null;
   var query = "";
   var type = "all";
 
@@ -120,6 +122,21 @@
   if (search) search.addEventListener("input", function () { query = search.value; render(); });
   if (typeSelect) typeSelect.addEventListener("change", function () { type = typeSelect.value; render(); });
 
+  // Keep the bundled Android view on its existing load-and-reload path.
+  if (!window.PP_EMBEDDED && !location.pathname.startsWith("/assets/www/")) {
+    retryButton = document.createElement("button");
+    retryButton.id = "reference-retry";
+    retryButton.type = "button";
+    retryButton.className = "btn secondary";
+    retryButton.textContent = label("Повторить загрузку", "Retry catalogue load", "重试加载目录");
+    retryButton.setAttribute("aria-controls", root.id);
+    retryButton.hidden = true;
+    status.insertAdjacentElement("afterend", retryButton);
+    retryButton.addEventListener("click", function () {
+      if (!catalogLoading && !catalogReady) loadCatalog();
+    });
+  }
+
   var reviewLoad = PP.loadReferenceJson("data/medical-review.json").catch(function () { return null; });
   var versionLoad = PP.loadReferenceReleaseJson().catch(function () { return null; });
   versionLoad.then(function (release) {
@@ -131,18 +148,23 @@
       }
     });
   });
-  Promise.all([
-    PP.loadReferenceJson("data/method-index.json"),
-    PP.loadReferenceJson("data/glossary.json"),
-    PP.loadReferenceJson("scenarios/bank.json"),
-    reviewLoad
-  ]).then(function (data) {
+  var initialMethodLoad = PP.loadReferenceJson("data/method-index.json");
+  if (retryButton) {
+    // Render the register independently once. Retrying unrelated catalogue files
+    // must not replace its links, focus or unavailable status.
+    Promise.all([reviewLoad, initialMethodLoad.catch(function () { return null; })]).then(function (data) {
+      renderReview(data[0], data[1] && data[1].articles || []);
+    });
+  }
+
+  function buildCatalog(data) {
     var methods = data[0].articles || [];
     var glossary = data[1].items || [];
     var bank = PP_ROUTES.expand(data[2],PP.getLang());
-    renderReview(data[3], methods);
+    if (!retryButton) renderReview(data[3], methods);
+    var nextRecords = [];
     methods.forEach(function (item) {
-      records.push({
+      nextRecords.push({
         type: "condition", group: item.group || "Учебные темы",
         title: item.title, description: item.lead || "",
         searchText: item.id + " " + item.file,
@@ -150,7 +172,7 @@
       });
     });
     glossary.forEach(function (item) {
-      records.push({
+      nextRecords.push({
         type: "term", group: "Терминология",
         title: item.term, description: item.definition || "",
         searchText: (item.aliases || []).join(" ") + " " + (item.source || ""),
@@ -164,7 +186,7 @@
     (bank.topics || []).forEach(function (topic) {
       var count = topicCounts[topic.id] || 0;
       if (!count) return;
-      records.push({
+      nextRecords.push({
         type: "scenario", group: "Практические ситуации",
         title: topic.title,
         description: topic.short + ". Учебных ситуаций: " + count + ".",
@@ -172,16 +194,47 @@
         href: "scenarios.html?topic=" + encodeURIComponent(topic.id)
       });
     });
-    catalogReady = true;
-    render();
-  }).catch(function (error) {
-    catalogReady = false;
-    if (reviewRoot) reviewRoot.innerHTML = '<div class="notice" role="note"><p><strong>' +
+    return nextRecords;
+  }
+
+  function loadCatalog(methods) {
+    catalogLoading = true;
+    if (retryButton) root.setAttribute("aria-busy", "true");
+    if (retryButton && !retryButton.hidden) {
+      retryButton.setAttribute("aria-disabled", "true");
+      status.textContent = label("Повторная загрузка каталога…", "Retrying catalogue load…", "正在重试加载目录…");
+    }
+    Promise.all([
+      methods || PP.loadReferenceJson("data/method-index.json"),
+      PP.loadReferenceJson("data/glossary.json"),
+      PP.loadReferenceJson("scenarios/bank.json"),
+      retryButton ? null : reviewLoad
+    ]).then(function (data) {
+      records = buildCatalog(data);
+      catalogReady = true;
+      render();
+      if (retryButton) {
+        if (document.activeElement === retryButton && search) search.focus();
+        retryButton.hidden = true;
+      }
+    }).catch(function (error) {
+      catalogReady = false;
+      if (!retryButton && reviewRoot) reviewRoot.innerHTML = '<div class="notice" role="note"><p><strong>' +
       esc(label("Не удалось загрузить данные справочника и реестр экспертной проверки.", "Could not load the reference catalogue and expert review register.", "无法加载参考目录和专家审核登记表。")) +
       '</strong></p><p>' + esc(label("Не считайте материалы полностью проверенными до восстановления загрузки.",
         "Do not treat the materials as fully reviewed until they can be loaded again.", "在恢复加载之前，请勿将材料视为已完成审核。")) + '</p></div>';
-    PP.renderError(root, error);
-    status.textContent = label("Не удалось загрузить каталог. Проверьте подключение или повторите попытку.",
-      "Could not load the catalogue. Check your connection or try again.", "无法加载目录，请检查网络连接或重试。");
-  });
+      PP.renderError(root, error);
+      if (retryButton) retryButton.hidden = false;
+      status.textContent = label("Не удалось загрузить каталог. Проверьте подключение или повторите попытку.",
+        "Could not load the catalogue. Check your connection or try again.", "无法加载目录，请检查网络连接或重试。");
+    }).then(function () {
+      catalogLoading = false;
+      if (retryButton) {
+        root.removeAttribute("aria-busy");
+        retryButton.removeAttribute("aria-disabled");
+      }
+    });
+  }
+
+  loadCatalog(initialMethodLoad);
 })();

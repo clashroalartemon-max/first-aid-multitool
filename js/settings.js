@@ -1918,13 +1918,54 @@
       langBtn.appendChild(opt);
     });
     langBtn.value = getLang();
+    var languageNotice, languageNoticeTimer;
+    function cancelLanguageReload(current, messages, journal) {
+      langBtn.value = current;
+      var message = messages[current] || messages.ru;
+      var journalStatus = journal && document.getElementById("pc-status");
+      if (journalStatus && typeof journal.showNotice === "function") {
+        journalStatus.textContent = message;
+        journalStatus.setAttribute("data-state", "warning");
+        journal.showNotice(message, true);
+        return;
+      }
+      if (!languageNotice) {
+        languageNotice = document.createElement("div");
+        languageNotice.className = "pp-toast is-on";
+        languageNotice.setAttribute("role", "status");
+        document.body.appendChild(languageNotice);
+      }
+      languageNotice.hidden = false;
+      languageNotice.textContent = message;
+      clearTimeout(languageNoticeTimer);
+      languageNoticeTimer = setTimeout(function () { languageNotice.hidden = true; }, 8000);
+    }
     langBtn.addEventListener("change", function () {
       var next = langBtn.value;
       if (window.PP_KNOWLEDGE_LOCALE && window.PP_KNOWLEDGE_LOCALE.request) {
         window.PP_KNOWLEDGE_LOCALE.request(next);
         return;
       }
-      try { localStorage.setItem(LANG_KEY, next); } catch (e) {}
+      var pageLanguage = document.documentElement.lang;
+      var current = /^(ru|en|zh)$/.test(pageLanguage) ? pageLanguage : getLang();
+      var journal = window.PP_CLASSROOM_APP;
+      if (journal && journal.isTemporary() && journal.getState().sessions.length) {
+        cancelLanguageReload(current, {
+          ru: "Язык не изменён: записи журнала пока только в этой вкладке. В разделе «Экспорт и резервные копии» нажмите «Резервная копия JSON» и проверьте скачанный файл до перезагрузки.",
+          en: "Language unchanged: some journal records are stored only in this tab. Under Export and backups, choose JSON backup and check the downloaded file before reloading.",
+          zh: "语言未切换：日志记录仍只保存在此标签页。请在“导出与备份”中选择“JSON 备份”，确认下载的文件后再重新加载。"
+        }, journal);
+        return;
+      }
+      try { localStorage.setItem(LANG_KEY, next); }
+      catch (error) {
+        cancelLanguageReload(current, {
+          ru: "Браузер не разрешил сохранить настройку. Язык страницы не изменён.",
+          en: "The browser would not save the setting. The page language has not changed.",
+          zh: "浏览器未允许保存此设置，页面语言未更改。"
+        }, journal);
+        return;
+      }
       location.reload();
     });
     wrap.appendChild(langBtn);

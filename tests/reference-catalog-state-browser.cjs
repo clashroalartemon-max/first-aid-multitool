@@ -72,7 +72,7 @@ async function route(browser, fault) {
     assert.notEqual(await type.inputValue(), "all", "type selection actually changes");
     assert.equal(await status.textContent(), original, "type change must not replace the load error");
     assert.ok(await error.isVisible());
-    assert.match(await review.textContent(), /Не удалось загрузить данные справочника/);
+    await review.getByRole("heading", { name: "Экспертная проверка материалов" }).waitFor();
     if (fault === "core") {
       await version.getByRole("link").waitFor();
       assert.match(await version.textContent(), /Выпуск справочника/);

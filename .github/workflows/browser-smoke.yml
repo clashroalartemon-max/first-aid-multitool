@@ -18,6 +18,7 @@ on:
       - "tests/teacher-journal-stale-tab-browser.cjs"
       - "tests/teacher-lesson-print-browser.cjs"
       - "tests/teacher-deferred-journal-startup-browser.cjs"
+      - "tests/teacher-journal-language-guard-browser.cjs"
       - "tests/classroom-workflow.cjs"
       - "tests/teacher-journal-consent-retry-browser.cjs"
       - "tests/teacher-journal-read-denial-browser.cjs"
@@ -40,6 +41,7 @@ on:
       - "tests/teacher-criteria-tab-browser.cjs"
       - "tests/glossary-anchor-browser.cjs"
       - "tests/reference-catalog-state-browser.cjs"
+      - "tests/reference-retry-browser.cjs"
       - "tests/search-empty-states-browser.cjs"
       - "tests/teacher-quiz-import-browser.cjs"
       - ".github/workflows/browser-smoke.yml"
@@ -61,6 +63,7 @@ on:
       - "tests/teacher-journal-stale-tab-browser.cjs"
       - "tests/teacher-lesson-print-browser.cjs"
       - "tests/teacher-deferred-journal-startup-browser.cjs"
+      - "tests/teacher-journal-language-guard-browser.cjs"
       - "tests/classroom-workflow.cjs"
       - "tests/teacher-journal-consent-retry-browser.cjs"
       - "tests/teacher-journal-read-denial-browser.cjs"
@@ -82,6 +85,7 @@ on:
       - "tests/teacher-criteria-tab-browser.cjs"
       - "tests/glossary-anchor-browser.cjs"
       - "tests/reference-catalog-state-browser.cjs"
+      - "tests/reference-retry-browser.cjs"
       - "tests/search-empty-states-browser.cjs"
       - "tests/teacher-quiz-import-browser.cjs"
       - ".github/workflows/browser-smoke.yml"
@@ -234,6 +238,13 @@ jobs:
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/reference-catalog-state-browser.cjs
 
+      - name: Retry a localized reference catalogue without reloading or replacing filters
+        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/reference-retry-browser.cjs
+
       - name: Follow glossary search links and bookmarks on narrow screens, online and offline
         if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
         env:
@@ -289,6 +300,13 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/teacher-deferred-journal-startup-browser.cjs
+
+      - name: Preserve temporary teacher records during rejected language changes
+        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/teacher-journal-language-guard-browser.cjs
 
       - name: Verify teacher journal durability warnings in Chromium
         env:
