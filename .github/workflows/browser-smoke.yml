@@ -15,6 +15,10 @@ on:
       - "manifest.webmanifest"
       - "tests/browser-smoke.cjs"
       - "tests/test-custom-assessment-browser.cjs"
+      - "tests/settings-functional.cjs"
+      - "tests/locale-recovery.cjs"
+      - "tests/quiz-navigation-cancel.cjs"
+      - "tests/narrow-header.cjs"
       - "tests/demo-screen.cjs"
       - "tests/static-integrity.cjs"
       - "tests/pwa-offline-smoke.cjs"
@@ -42,6 +46,10 @@ on:
       - "manifest.webmanifest"
       - "tests/browser-smoke.cjs"
       - "tests/test-custom-assessment-browser.cjs"
+      - "tests/settings-functional.cjs"
+      - "tests/locale-recovery.cjs"
+      - "tests/quiz-navigation-cancel.cjs"
+      - "tests/narrow-header.cjs"
       - "tests/demo-screen.cjs"
       - "tests/pwa-offline-smoke.cjs"
       - "tests/pwa-signed-upgrade.cjs"
@@ -161,6 +169,15 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/scenario-choice-keyboard.cjs
+
+      - name: Check locale recovery, quiz cancellation, search, settings and narrow navigation
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+        run: |
+          node tests/locale-recovery.cjs
+          node tests/quiz-navigation-cancel.cjs
+          node tests/settings-functional.cjs
+          node tests/narrow-header.cjs
 
       - name: Run desktop/mobile browser smoke tests
         if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}

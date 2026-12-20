@@ -353,3 +353,17 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
   #special-tracks:empty, #special-tracks:has(> :only-child) { min-block-size: 32rem }
   .knowledge-card:focus, .knowledge-card:target { scroll-margin-block-start: 7rem; outline: 2px solid var(--v2-accent) }
 }
+
+.cmdk-header { display: flex; align-items: center; padding-inline-end: .5rem; }
+.cmdk-header #cmdk-input { flex: 1; min-width: 0; }
+.cmdk-header .cmdk-close {
+  width: 44px;
+  min-height: 44px;
+  color: var(--v2-ink);
+  background: var(--v2-panel-2);
+  border: 1px solid currentColor;
+  font: inherit;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.cmdk-header :focus-visible { outline-offset: -3px !important; }

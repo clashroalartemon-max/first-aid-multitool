@@ -9,7 +9,7 @@
       ['Teacher assessment','Choose a JSON file (up to 256 KB)','Instructor-issued code (not a name)','Start','Previous','Next','Finish','Download report','A reload in the same tab can usually resume the attempt. Download the report before closing. The code does not verify identity. No anti-cheat protection or automatic grade.','Could not open the assignment. Check the file format and size.','Minutes: ','Time left: ','Finish and lock your responses?','Attempt complete. Download the report before leaving.','Time expired. Download the report before leaving.','Could not prepare the report.','Enter up to 24 letters, numbers, periods, hyphens or underscores.','Open another assessment','This browser did not allow recovery. Do not reload the tab.','Clear this assessment and report? Download the report first.'],
       ['教师测验','选择 JSON 文件（不超过 256 KB）','教师提供的代码（不要填写姓名）','开始','上一题','下一题','交卷','下载报告','通常可在同一标签页刷新后继续。关闭前请下载报告。代码不验证身份，本测验不提供防作弊保护或自动评分。','无法打开任务，请检查文件格式和大小。','时限（分钟）：','剩余时间：','确认交卷并锁定答案？','已交卷，请在离开前下载报告。','时间已到，请在离开前下载报告。','无法生成报告。','请使用至多 24 个字母、数字、点、连字符或下划线。','打开另一份测验','当前浏览器不支持恢复，请不要刷新标签页。','清除本次测验及报告吗？请先下载报告。']
     ];
-    const t = () => /^zh/i.test(document.documentElement.lang) ? words[2] : /^en/i.test(document.documentElement.lang) ? words[1] : words[0];
+    const t = () => /^zh/i.test(window.PP.getLang()) ? words[2] : /^en/i.test(window.PP.getLang()) ? words[1] : words[0];
     const by = id => document.getElementById('cal-' + id);
     const file = by('file'), code = by('code'), setup = by('setup'), start = by('start');
     const panel = by('attempt'), choices = by('choices'), legend = by('question');

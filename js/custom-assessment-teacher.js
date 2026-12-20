@@ -3,7 +3,7 @@
   var doc = root.document, api = root.PP_CUSTOM_ASSESSMENT;
   var box = doc && doc.getElementById("tp-graded-assessment");
   if (!box || !api) return;
-  var lang = doc.documentElement.lang;
+  var lang = root.PP.getLang();
   function t(ru,en,zh) { return lang === "en" ? en : lang === "zh" ? zh : ru; }
   function el(id) { return doc.getElementById(id); }
   var form = el("ca-teacher-form"), setupStatus = el("ca-setup-status");

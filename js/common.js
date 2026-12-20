@@ -13,7 +13,7 @@
     var resource = resolveUrl(path);
     var request = window.PP_TRUST.data(resource);
     return request.then(function (r) {
-      if (!r.ok) throw new Error("Не удалось загрузить " + path + " (код " + r.status + ")");
+      if (!r.ok) throw new Error(({ru:"Не удалось загрузить ", en:"Failed to load ", zh:"无法加载 "})[currentLang()] + path + " (HTTP " + r.status + ")");
       return r.text();
     });
   }
@@ -89,9 +89,10 @@
       lang = localStorage.getItem("pp-lang") || "ru";
       if (lang !== "en" && lang !== "zh") lang = "ru";
     } catch (e) {}
+    if (path === "data/reference-release.json") return loadJsonRaw(path);
     if (lang !== "ru" && path.indexOf(lang + "/") !== 0) {
       var localized = loadJsonRaw(lang + "/" + path);
-      if (path === "data/special-conditions.json" || path === "data/international-sources.json") {
+      if (/^(?:scenarios|tests)\/|^data\/(?:method|algorithm|npa-|glossary|faq|medical-review|international-sources|special-conditions)/.test(path)) {
         return localized;
       }
       return localized.catch(function () {
