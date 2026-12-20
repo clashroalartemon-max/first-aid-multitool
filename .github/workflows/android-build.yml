@@ -90,6 +90,8 @@ jobs:
           failed=0
           : > "$out/status.txt"
           for method in learnerMissionReportSavesExactOriginalJson teacherAssignmentSavesExactOriginalJson journalBackupPreservesActualBlobBytesAndCancelDoesNotWrite; do
+            # Do not let a previous case create real app records for the next fixture.
+            timeout 15s adb shell pm clear ru.firstaid.police | grep -Fx Success
             file="$out/$method.txt"
             if timeout --kill-after=5s 90s adb shell am instrument -w \
                 -e class "ru.firstaid.police.MainActivityDocumentReadTest#$method" \
