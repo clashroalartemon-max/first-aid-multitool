@@ -1,5 +1,6 @@
 package ru.firstaid.police;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -24,7 +25,9 @@ import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
+import java.io.InputStream;
 import java.io.OutputStream;
+import org.json.JSONArray;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
@@ -218,6 +221,140 @@ public final class MainActivityDocumentReadTest {
             assertEquals("\"worksheet only\"", content.get());
         } finally {
             if (spooler) ui.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
+        }
+    }
+
+    @Test
+    public void journalBackupPreservesActualBlobBytesAndCancelDoesNotWrite() throws Exception {
+        String url = "https://clashroalartemon-max.github.io/assets/www/teachers.html";
+        Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        activityRule.getScenario().onActivity(activity -> webView(activity).loadUrl(url));
+        String prepare = """
+            (() => {
+              if (location.href !== '%s' || document.readyState !== 'complete') return 'wait';
+              if (window.androidJournalTestPrepared) return 'ready';
+              const originalSet = Storage.prototype.setItem;
+              Storage.prototype.setItem = function(key, value) {
+                if (key === 'pp-classroom-v1' || key === 'pp-classroom-consent') throw new Error('test volatile mode');
+                return originalSet.call(this, key, value);
+              };
+              const consent = document.querySelector('#pc-consent');
+              if (!consent.checked) consent.click();
+              for (let i = 0; i < 80; i++) {
+                document.querySelector('#pc-date').value = '2026-01-01';
+                document.querySelector('#pc-group').value = 'ANDROID-FIXTURE';
+                document.querySelector('#pc-title').value = 'Тест без личных данных 測試 ' + i;
+                document.querySelector('#pc-session-form').requestSubmit();
+              }
+              const button = document.querySelector('#pc-export-json');
+              if (button.disabled) return 'export disabled';
+              Object.assign(button.style, {position:'fixed', top:'25%%', left:'25%%',
+                width:'50%%', height:'25%%', zIndex:'2147483647'});
+              const originalBlob = URL.createObjectURL;
+              URL.createObjectURL = function(blob) {
+                if (blob.type === 'application/json;charset=utf-8') {
+                  blob.text().then(text => { window.androidJournalExpected = text; });
+                }
+                return originalBlob.call(this, blob);
+              };
+              window.androidJournalTestPrepared = true;
+              return 'ready';
+            })()
+            """.formatted(url);
+        assertEquals("\"ready\"", pollJs(prepare, "\"ready\"", 20_000));
+
+        Context context = instrumentation.getTargetContext();
+        ContentResolver resolver = context.getContentResolver();
+        ContentValues info = new ContentValues();
+        info.put(MediaStore.Downloads.DISPLAY_NAME, "firstaid-dummy-save-" + UUID.randomUUID() + ".json");
+        info.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+        info.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+        Uri fixture = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, info);
+        assertNotNull("Could not create an isolated dummy save destination", fixture);
+        context.grantUriPermission(context.getPackageName(), fixture, Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        try {
+            assertEquals("Fixture must have an explicit temporary write grant", PackageManager.PERMISSION_GRANTED,
+                context.checkUriPermission(fixture, android.os.Process.myPid(), android.os.Process.myUid(),
+                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION));
+            AtomicReference<Intent> observed = new AtomicReference<>();
+            AtomicBoolean canceled = new AtomicBoolean(true);
+            Instrumentation.ActivityMonitor monitor = new Instrumentation.ActivityMonitor() {
+                @Override public Instrumentation.ActivityResult onStartActivity(Intent intent) {
+                    if (!Intent.ACTION_CREATE_DOCUMENT.equals(intent.getAction())) return null;
+                    observed.set(new Intent(intent));
+                    if (canceled.get()) return new Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null);
+                    Intent selected = new Intent().setData(fixture)
+                        .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                    return new Instrumentation.ActivityResult(Activity.RESULT_OK, selected);
+                }
+            };
+            instrumentation.addMonitor(monitor);
+            try {
+                tapFileInput(instrumentation);
+                assertJournalPicker(awaitPicker(observed));
+                instrumentation.waitForIdleSync();
+                assertArrayEquals("Cancel must not write any bytes to the dummy destination",
+                    new byte[0], readFixture(resolver, fixture));
+
+                canceled.set(false);
+                observed.set(null);
+                tapFileInput(instrumentation);
+                assertJournalPicker(awaitPicker(observed));
+                String expectedRaw = pollJs("""
+                    (() => {
+                      const actual = window.androidJournalExpected;
+                      return actual && actual.length > 16384 && actual.includes('測試') ? 'ready' : 'waiting';
+                    })()
+                    """, "\"ready\"", 5_000);
+                assertEquals("The real exporter must emit multi-chunk non-ASCII volatile state", "\"ready\"", expectedRaw);
+                CountDownLatch returned = new CountDownLatch(1);
+                AtomicReference<String> encoded = new AtomicReference<>();
+                activityRule.getScenario().onActivity(activity ->
+                    webView(activity).evaluateJavascript("window.androidJournalExpected", value -> {
+                        encoded.set(value);
+                        returned.countDown();
+                    }));
+                assertTrue(returned.await(5, TimeUnit.SECONDS));
+                String expectedJson = new JSONArray("[" + encoded.get() + "]").getString(0);
+                assertEquals("All 80 legitimate sessions are in the captured backup",
+                    80, new org.json.JSONObject(expectedJson).getJSONArray("sessions").length());
+                byte[] expected = expectedJson.getBytes(StandardCharsets.UTF_8);
+                byte[] actual;
+                long deadline = SystemClock.elapsedRealtime() + 8_000;
+                do {
+                    actual = readFixture(resolver, fixture);
+                    if (actual.length >= expected.length) break;
+                    SystemClock.sleep(120);
+                } while (SystemClock.elapsedRealtime() < deadline);
+                assertArrayEquals("The native write must preserve the real Blob byte for byte", expected, actual);
+            } finally {
+                instrumentation.removeMonitor(monitor);
+            }
+        } finally {
+            context.revokeUriPermission(fixture, Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            resolver.delete(fixture, null, null);
+        }
+    }
+
+    private static Intent awaitPicker(AtomicReference<Intent> observed) {
+        long deadline = SystemClock.elapsedRealtime() + 10_000;
+        while (observed.get() == null && SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(80);
+        Intent picker = observed.get();
+        assertNotNull("A trusted click must open the native save document action", picker);
+        return picker;
+    }
+
+    private static void assertJournalPicker(Intent picker) {
+        assertTrue(picker.hasCategory(Intent.CATEGORY_OPENABLE));
+        assertEquals("application/json", picker.getType());
+        assertEquals("zhurnal-praktiki-backup.json", picker.getStringExtra(Intent.EXTRA_TITLE));
+        assertEquals(0, picker.getFlags() & Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+    }
+
+    private static byte[] readFixture(ContentResolver resolver, Uri fixture) throws Exception {
+        try (InputStream input = resolver.openInputStream(fixture)) {
+            assertNotNull(input);
+            return input.readAllBytes();
         }
     }
 
