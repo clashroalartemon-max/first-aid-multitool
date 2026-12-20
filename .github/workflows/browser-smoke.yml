@@ -15,6 +15,7 @@ on:
       - "manifest.webmanifest"
       - "tests/browser-smoke.cjs"
       - "tests/teacher-journal-quota-browser.cjs"
+      - "tests/teacher-journal-consent-retry-browser.cjs"
       - "tests/teacher-pult-durability-browser.cjs"
       - "tests/test-custom-assessment-browser.cjs"
       - "tests/demo-screen.cjs"
@@ -44,6 +45,7 @@ on:
       - "manifest.webmanifest"
       - "tests/browser-smoke.cjs"
       - "tests/teacher-journal-quota-browser.cjs"
+      - "tests/teacher-journal-consent-retry-browser.cjs"
       - "tests/teacher-pult-durability-browser.cjs"
       - "tests/test-custom-assessment-browser.cjs"
       - "tests/demo-screen.cjs"
@@ -186,6 +188,12 @@ jobs:
           SMOKE_BASE_URL: http://127.0.0.1:4173
           EXPECT_QUOTA_BEHAVIOR: candidate
         run: node tests/teacher-journal-quota-browser.cjs
+
+      - name: Verify consent-gated journal storage recovers in write order
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/teacher-journal-consent-retry-browser.cjs
 
       - name: Verify volatile-import pult preservation in Chromium
         env:

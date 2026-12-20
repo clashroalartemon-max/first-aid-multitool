@@ -52,7 +52,11 @@
   function save() {
     if (!enabled) return false;
     var wasTemporary = journalIsTemporary();
-    if (!safeSet(KEY, JSON.stringify(state))) { say("Браузер не разрешил сохранение. Экспортируйте резервную копию или освободите место.", true); return false; }
+    var raw = JSON.stringify(state);
+    // Retry an explicitly enabled but unsaved consent before writing the journal.
+    if (Object.hasOwn(memoryStore, CONSENT)) safeSet(CONSENT, memoryStore[CONSENT]);
+    if (Object.hasOwn(memoryStore, CONSENT)) memoryStore[KEY] = raw;
+    else safeSet(KEY, raw);
     // Some journal saves only render the scores/analytics, not the live board.
     if (wasTemporary !== journalIsTemporary()) {
       Promise.resolve().then(function () { root.dispatchEvent(new CustomEvent("pp:journal-change")); });
