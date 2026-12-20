@@ -368,10 +368,15 @@ public final class MainActivityDocumentReadTest {
                 window.androidAssignmentFixtureStep = step = 1;
               }
               if (step === 1) {
+                const codes = el('#pc-student-codes-bulk'), addStudents = el('#pc-student-bulk-add');
+                if (!codes || !addStudents) return 'wait';
+                if (!window.androidAssignmentRosterAdded) {
+                  change(codes, 'DEMO-01,DEMO-02');
+                  addStudents.click();
+                  window.androidAssignmentRosterAdded = true;
+                }
                 const create = el('#pc-live-create');
                 if (!create || create.disabled) return 'wait';
-                change(el('#pc-student-codes-bulk'), 'DEMO-01,DEMO-02');
-                el('#pc-student-bulk-add').click();
                 create.click();
                 window.androidAssignmentFixtureStep = step = 2;
               }
