@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: a76771a49374ac7a170fc411742b042f83d8ed3b
+          ref: e0812cd581cd3f34439e6dbdbd2ed01d47d7f496
           path: website-source
           persist-credentials: false
       - name: Record diagnostic inputs
@@ -32,7 +32,7 @@ jobs:
           echo "Android merge input: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
           echo "Android diagnostic head: ${{ github.event.pull_request.head.sha }}" >> "$GITHUB_STEP_SUMMARY"
           echo "Website: $(git -C website-source rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-          echo "Paired debug evidence on the keyboard-fixed website; no signing or publication" >> "$GITHUB_STEP_SUMMARY"
+          echo "Paired debug evidence on exact website 2026.12.20.12; no signing or publication" >> "$GITHUB_STEP_SUMMARY"
       - name: Sync the pinned website into debug assets
         run: python3 android/scripts/sync_web_assets.py "$GITHUB_WORKSPACE/website-source" "$GITHUB_WORKSPACE/android"
       - uses: actions/setup-java@v4
