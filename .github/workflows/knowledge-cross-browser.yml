@@ -2,7 +2,7 @@ name: Knowledge cross-browser acceptance
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, "integration/release-candidate-20261220"]
     paths:
       - "international.html"
       - "special-conditions.html"
@@ -11,6 +11,7 @@ on:
       - "en/data/international-sources.json"
       - "zh/data/international-sources.json"
       - "tests/knowledge-browser.cjs"
+      - "tests/knowledge-live-locale-browser.cjs"
       - ".github/workflows/knowledge-cross-browser.yml"
   workflow_dispatch:
 
@@ -61,3 +62,4 @@ jobs:
             sleep 1
           done
           node tests/knowledge-browser.cjs
+          node tests/knowledge-live-locale-browser.cjs

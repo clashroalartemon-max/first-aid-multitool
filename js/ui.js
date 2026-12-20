@@ -42,6 +42,7 @@
 
   // Static navigation is usable even before the language dictionary loads.
   function localizeAtlas() {
+    if (window.PP_KNOWLEDGE_LOCALE) return;
     var lang = window.PP ? PP.getLang() : document.documentElement.lang;
     if (lang !== "en" && lang !== "zh") return;
     document.querySelectorAll("[data-atlas-" + lang + "]").forEach(function (el) {
@@ -105,6 +106,7 @@
 
   var index = null;
   var loading = null;
+  var indexGeneration = 0;
 
   function uiLabel(ru, en, zh) {
     var l = window.PP && PP.getLang ? PP.getLang() : "ru";
@@ -126,6 +128,7 @@
     if (index) return Promise.resolve(index);
     if (loading) return loading;
     var lang = window.PP && PP.getLang ? PP.getLang() : "ru";
+    var generation = indexGeneration;
     var items = PAGES.map(function (p) {
       var pair = p[lang] || p.ru;
       return { title: pair[0], text: pair[1], href: p.href };
@@ -175,8 +178,9 @@
         return [source.organization, source.scope, source.region].join(" ");
       })
     ]).then(function (groups) {
+      if (generation !== indexGeneration) return false;
       index = groups[0].concat(groups[1], groups[2]);
-      return index;
+      return true;
     });
 
     return loading;
@@ -206,7 +210,9 @@
     var query = norm(q);
     if (query.length < 2) {
       results = [];
-      list.innerHTML = '<li class="cmdk-empty">Введите минимум два символа</li>';
+      list.innerHTML = '<li class="cmdk-empty">' +
+        (window.PP_KNOWLEDGE_LOCALE ? uiLabel("Введите минимум два символа", "Enter at least two characters", "请输入至少两个字符") : "Введите минимум два символа") + '</li>';
+      input.removeAttribute("aria-activedescendant");
       current = -1;
       return;
     }
@@ -227,7 +233,9 @@
       return s.item;
     });
     if (!results.length) {
-      list.innerHTML = '<li class="cmdk-empty">Ничего не найдено</li>';
+      list.innerHTML = '<li class="cmdk-empty">' +
+        (window.PP_KNOWLEDGE_LOCALE ? uiLabel("Ничего не найдено", "No matches found", "未找到匹配结果") : "Ничего не найдено") + '</li>';
+      input.removeAttribute("aria-activedescendant");
       current = -1;
       return;
     }
@@ -267,8 +275,8 @@
     document.body.classList.add("cmdk-open");
     input.value = "";
     renderResults("");
-    buildIndex().then(function () {
-      if (input.value.trim().length >= 2) renderResults(input.value);
+    buildIndex().then(function (ready) {
+      if (ready && !overlay.hidden && input.value.trim().length >= 2) renderResults(input.value);
     });
     input.focus();
   }
@@ -296,8 +304,8 @@
   input.addEventListener("input", function () {
     var v = input.value.slice(0, 120);
     if (!index) {
-      buildIndex().then(function () {
-        renderResults(v);
+      buildIndex().then(function (ready) {
+        if (ready && !overlay.hidden && input.value.slice(0, 120) === v) renderResults(v);
       });
       return;
     }
@@ -369,6 +377,40 @@
         })
         .join("");
     document.body.appendChild(bar2);
+  }
+
+  if (window.PP_KNOWLEDGE_LOCALE) {
+    function translatePalette() {
+      overlay.firstElementChild.setAttribute("aria-label", uiLabel("Быстрый переход", "Quick navigation", "快速导航"));
+      input.placeholder = uiLabel("Раздел, пункт, тема: жгут, судороги, СЛР",
+        "Section, item, topic: tourniquet, seizures, CPR", "栏目、条目、主题：止血带、抽搐、心肺复苏");
+      list.setAttribute("aria-label", uiLabel("Результаты", "Results", "结果"));
+      var hints = overlay.querySelectorAll(".cmdk-foot span");
+      hints[0].textContent = uiLabel("↑ ↓ — выбор", "↑ ↓ — select", "↑ ↓ — 选择");
+      hints[1].textContent = uiLabel("Enter — открыть", "Enter — open", "Enter — 打开");
+      hints[2].textContent = uiLabel("Esc — закрыть", "Esc — close", "Esc — 关闭");
+      bar2.setAttribute("aria-label", uiLabel("Разделы сайта", "Site sections", "网站栏目"));
+      var links = bar2.querySelectorAll("a > span");
+      links[0].textContent = uiLabel("Главная", "Home", "首页");
+      links[1].textContent = uiLabel("Практика", "Practice", "练习");
+      links[2].textContent = uiLabel("Поиск", "Search", "搜索");
+      links[3].textContent = uiLabel("Профиль", "Profile", "个人");
+    }
+    translatePalette();
+    document.addEventListener("pp:knowledge-locale", function () {
+      indexGeneration++;
+      index = loading = null;
+      translatePalette();
+      list.replaceChildren();
+      input.removeAttribute("aria-activedescendant");
+      current = -1;
+      results = [];
+      if (overlay.hidden) return;
+      renderResults("");
+      buildIndex().then(function (ready) {
+        if (ready && !overlay.hidden) renderResults(input.value);
+      });
+    });
   }
 
   /* Кнопка «Поиск» в шапке открывает палитру вместо перехода на страницу поиска */

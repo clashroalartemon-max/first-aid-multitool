@@ -22,9 +22,13 @@
     var here = currentFile();
     var row = document.createElement("div");
     row.className = "footer-extra";
-    row.innerHTML = LINKS.map(function (l) {
+    var knowledge = window.PP_KNOWLEDGE_LOCALE;
+    var en = ["How to use", "Glossary", "FAQ", "For teachers", "My progress", "Feedback", "About"];
+    var zh = ["使用说明", "术语表", "问答", "教师专区", "我的进度", "反馈", "关于本站"];
+    row.innerHTML = LINKS.map(function (l, i) {
       var on = l.href === here ? ' style="color:#fff;font-weight:700"' : "";
-      return '<a href="' + l.href + '"' + on + ">" + l.title + "</a>";
+      var locale = knowledge ? ' data-atlas-en="' + en[i] + '" data-atlas-zh="' + zh[i] + '"' : "";
+      return '<a href="' + l.href + '"' + on + locale + ">" + l.title + "</a>";
     }).join("");
     footer.appendChild(row);
 
@@ -33,6 +37,11 @@
       var v = document.createElement("p");
       v.className = "footer-note footer-version";
       v.style.opacity = ".8";
+      if (knowledge) {
+        v.innerHTML = '<a href="about.html#versions" data-atlas-en="Version information" data-atlas-zh="版本信息">Сведения о версии</a>';
+        footer.appendChild(v);
+        return;
+      }
       v.innerHTML = "Версия RC1 · сборка 4.8.5-debug · 18 декабря 2026 · <a href=\"about.html#versions\" style=\"color:inherit;text-decoration:underline\">что нового</a>";
       footer.appendChild(v);
     }

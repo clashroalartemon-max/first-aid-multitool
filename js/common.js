@@ -75,6 +75,14 @@
     return p;
   }
 
+  function loadKnowledgeJson(path, lang) {
+    if ((path !== "data/international-sources.json" && path !== "data/special-conditions.json") ||
+        (lang !== "ru" && lang !== "en" && lang !== "zh")) {
+      return Promise.reject(new Error("Unsupported catalogue or language"));
+    }
+    return loadJsonRaw(lang === "ru" ? path : lang + "/" + path);
+  }
+
   function loadJson(path) {
     var lang = "ru";
     try {
@@ -230,6 +238,7 @@
   window.PP = {
     DATA_BASE: DATA_BASE,
     loadJson: loadJson,
+    loadKnowledgeJson: loadKnowledgeJson,
     fetchText: fetchText,
     escapeHtml: escapeHtml,
     normalizeText: normalizeText,
