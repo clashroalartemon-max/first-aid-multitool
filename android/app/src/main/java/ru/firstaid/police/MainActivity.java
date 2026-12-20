@@ -9,6 +9,13 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.os.ParcelFileDescriptor;
+import android.print.PageRange;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
+import android.text.TextUtils;
 import android.view.View;
 import android.view.Window;
 import android.webkit.ValueCallback;
@@ -17,13 +24,21 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
 import androidx.webkit.WebViewAssetLoader;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 public final class MainActivity extends Activity {
     private static final String APP_HOST = "clashroalartemon-max.github.io";
     private static final String START_URL = "https://" + APP_HOST + "/assets/www/index.html";
     private static final int OPEN_DOCUMENT_REQUEST = 41;
+    private static final String BUNDLED_ROOT = "https://" + APP_HOST + "/assets/www/";
+    private static final String PRINT_ACTION = BUNDLED_ROOT + "__print_classroom_worksheet";
     private WebView webView;
+    private WebView worksheetView;
+    private boolean worksheetRequested;
     private ValueCallback<Uri[]> pendingDocument;
     private String pendingDocumentPage;
     private WebViewAssetLoader assetLoader;
@@ -92,12 +107,17 @@ public final class MainActivity extends Activity {
                 return assetLoader.shouldInterceptRequest(Uri.parse(url));
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                if (PRINT_ACTION.equals(request.getUrl().toString())) {
+                    if (request.isForMainFrame() && request.hasGesture()) requestWorksheetPrint();
+                    return true;
+                }
                 return handleUrl(request.getUrl().toString());
             }
             @SuppressWarnings("deprecation")
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) { return handleUrl(url); }
             private boolean handleUrl(String url) {
                 if (url == null) return true;
+                if (PRINT_ACTION.equals(url)) return true;
                 if (isBundledPage(url)) return false;
                 if (url.startsWith("https://") || url.startsWith("mailto:") || url.startsWith("tel:")) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
@@ -109,6 +129,110 @@ public final class MainActivity extends Activity {
         setContentView(webView);
         if (state != null && webView.restoreState(state) != null) return;
         webView.loadUrl(START_URL);
+    }
+
+    private void requestWorksheetPrint() {
+        if (worksheetRequested || worksheetView != null || webView == null) return;
+        String page = webView.getUrl();
+        if (page == null || !(BUNDLED_ROOT + "teachers.html").equals(page.split("[?#]", 2)[0])) return;
+        worksheetRequested = true;
+        webView.evaluateJavascript("""
+            (() => {
+              const area = document.getElementById('pc-print-area');
+              const rows = area?.querySelectorAll('tr');
+              if (!rows || !rows.length || rows.length > 61) return null;
+              const worksheet = [];
+              for (const row of rows) {
+                if (!row.cells.length || row.cells.length > 20) return null;
+                worksheet.push(Array.from(row.cells, cell => cell.textContent.trim().slice(0, 160)));
+              }
+              return { details: (area.querySelector('p')?.textContent || '').slice(0, 240), rows: worksheet };
+            })()
+            """, result -> {
+                worksheetRequested = false;
+                if (webView == null || !page.equals(webView.getUrl())) return;
+                try {
+                    renderWorksheet(new JSONObject(result));
+                } catch (JSONException | IllegalArgumentException badData) {
+                    Toast.makeText(this, "Не удалось подготовить лист для печати.", Toast.LENGTH_SHORT).show();
+                }
+            });
+    }
+
+    private void renderWorksheet(JSONObject worksheet) throws JSONException {
+        JSONArray rows = worksheet.getJSONArray("rows");
+        if (rows.length() < 1 || rows.length() > 61) throw new IllegalArgumentException();
+        StringBuilder html = new StringBuilder("<!doctype html><meta charset='utf-8'>"
+            + "<style>body{font:12pt sans-serif;color:#111}table{border-collapse:collapse;width:100%}"
+            + "td,th{border:1px solid #444;padding:5px;overflow-wrap:anywhere}</style>"
+            + "<h1>Лист оценивания практических навыков</h1><p>");
+        appendPrintText(html, worksheet.getString("details"), 240);
+        html.append("</p><table>");
+        for (int i = 0; i < rows.length(); i++) {
+            JSONArray cells = rows.getJSONArray(i);
+            if (cells.length() < 1 || cells.length() > 20) throw new IllegalArgumentException();
+            String tag = i == 0 ? "th" : "td";
+            html.append("<tr>");
+            for (int j = 0; j < cells.length(); j++) {
+                html.append('<').append(tag).append('>');
+                appendPrintText(html, cells.getString(j), 160);
+                html.append("</").append(tag).append('>');
+            }
+            html.append("</tr>");
+        }
+        html.append("</table><p>Учебная форма. Не является документом о квалификации или медицинской аттестации.</p>");
+        WebView output = new WebView(this);
+        worksheetView = output;
+        WebSettings settings = output.getSettings();
+        settings.setJavaScriptEnabled(false);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setBlockNetworkLoads(true);
+        output.setWebViewClient(new WebViewClient() {
+            private boolean submitted;
+            @Override public void onPageFinished(WebView view, String url) {
+                if (submitted || worksheetView != output || isFinishing() || isDestroyed()) return;
+                submitted = true;
+                PrintManager manager = getSystemService(PrintManager.class);
+                if (manager == null) {
+                    releaseWorksheetView(output);
+                    Toast.makeText(MainActivity.this, "Служба печати Android недоступна.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                String name = "Лист оценивания";
+                PrintDocumentAdapter adapter = output.createPrintDocumentAdapter(name);
+                try {
+                    manager.print(name, new PrintDocumentAdapter() {
+                        @Override public void onStart() { adapter.onStart(); }
+                        @Override public void onLayout(PrintAttributes oldAttrs, PrintAttributes newAttrs,
+                                CancellationSignal cancel, LayoutResultCallback callback, Bundle extras) {
+                            adapter.onLayout(oldAttrs, newAttrs, cancel, callback, extras);
+                        }
+                        @Override public void onWrite(PageRange[] pages, ParcelFileDescriptor fd,
+                                CancellationSignal cancel, WriteResultCallback callback) {
+                            adapter.onWrite(pages, fd, cancel, callback);
+                        }
+                        @Override public void onFinish() {
+                            try { adapter.onFinish(); } finally { releaseWorksheetView(output); }
+                        }
+                    }, null);
+                } catch (IllegalStateException unavailable) {
+                    releaseWorksheetView(output);
+                    Toast.makeText(MainActivity.this, "Служба печати Android недоступна.", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+        output.loadDataWithBaseURL(null, html.toString(), "text/html", "UTF-8", null);
+    }
+
+    private static void appendPrintText(StringBuilder out, String text, int limit) {
+        out.append(TextUtils.htmlEncode(text.substring(0, Math.min(text.length(), limit))));
+    }
+
+    private void releaseWorksheetView(WebView output) {
+        if (worksheetView != output) return;
+        worksheetView = null;
+        output.destroy();
     }
 
     private static boolean isBundledPage(String url) {
@@ -151,6 +275,7 @@ public final class MainActivity extends Activity {
     @Override public void onConfigurationChanged(Configuration config) { super.onConfigurationChanged(config); configureSystemBars(); }
     @Override protected void onDestroy() {
         finishDocumentRequest(null);
+        if (worksheetView != null) releaseWorksheetView(worksheetView);
         if (webView != null) { webView.stopLoading(); webView.setWebChromeClient(null); webView.setWebViewClient(null); webView.destroy(); webView = null; }
         super.onDestroy();
     }
