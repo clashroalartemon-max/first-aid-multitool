@@ -13,7 +13,7 @@
   var fileName = document.getElementById("learner-file-name");
   var drop = document.getElementById("learner-drop");
   var readNumber = 0, pending = false;
-  var codeKey = "pp-learner-code-v1", progressKey = "pp-learner-checkpoint-v1", historyKey = "pp-learner-history-v1";
+  var codeKey = "pp-learner-code-v1", progressKey = "pp-learner-checkpoint-v1";
   function say(message, error) { status.textContent = message; status.setAttribute("data-state", error ? "error" : "ok"); }
   function localized(ru, en) { return window.PP && typeof PP.t === "function" ? PP.t(ru, en) : ru; }
   function escapeHtml(value) { return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
@@ -80,27 +80,20 @@
       return !Object.prototype.hasOwnProperty.call(scenarioCatalog, id);
     });
   }
-  function readHistory() {
-    try {
-      var items = JSON.parse(localStorage.getItem("pp-learner-history-v1") || "[]");
-      if (!Array.isArray(items)) return [];
-      return items.filter(function (item) {
-        return item && typeof item.assignmentId === "string" && typeof item.studentCode === "string" &&
-          /^[\p{L}\p{N}._-]{1,24}$/u.test(item.studentCode) && typeof item.title === "string" &&
-          Number.isSafeInteger(item.completedAt) && item.completedAt > 0 && Array.isArray(item.results) &&
-          item.results.length >= 1 && item.results.length <= 5 && item.results.every(function (result) {
-            return result && typeof result.title === "string" && Number.isFinite(result.percent) &&
-              result.percent >= 0 && result.percent <= 100 && Number.isSafeInteger(result.correct) && Number.isSafeInteger(result.total) && result.correct >= 0 && result.total >= result.correct;
-          });
-      }).slice(-30);
-    } catch (error) { return []; }
+  function historyWarning() {
+    return window.PP && PP.getLang && PP.getLang() === "zh" ? "无法读取历史记录。已停用保存和删除功能。完成任务后请下载报告。"
+      : localized("Не удалось прочитать историю. Сохранение и удаление заблокированы. После задания скачайте отчёт.",
+          "Cannot read history. Saving and deletion are disabled. Download the report after completing the assignment.");
   }
   function renderHistory() {
     if (!historyList) return;
     historyClear.disabled = true;
     var code = String(codeInput.value || "").trim().toLocaleLowerCase();
     if (!code) { historyList.innerHTML = '<p class="pc-note">Введите условный код выше, чтобы посмотреть сохранённые результаты.</p>'; return; }
-    var items = readHistory().filter(function (item) { return item.studentCode.toLocaleLowerCase() === code; })
+    var history;
+    try { history = window.PP_LEARNER_HISTORY.read(); }
+    catch (error) { historyList.textContent = historyWarning(); return; }
+    var items = history.filter(function (item) { return item.studentCode.toLocaleLowerCase() === code; })
       .sort(function (a, b) { return b.completedAt - a.completedAt; });
     if (!items.length) { historyList.innerHTML = '<p class="pc-note">Для этого кода пока нет сохранённых завершённых заданий на этом устройстве.</p>'; return; }
     historyClear.disabled = false;
@@ -217,12 +210,13 @@
     var code = codeInput.value.trim().toLocaleLowerCase();
     if (!code || !window.confirm("Удалить сохранённые баллы для кода " + code + "?")) return;
     try {
-      var remaining = JSON.parse(localStorage.getItem(historyKey) || "[]").filter(function (item) {
-        return !item || typeof item.studentCode !== "string" || item.studentCode.toLocaleLowerCase() !== code;
-      });
-      localStorage.setItem(historyKey, JSON.stringify(remaining));
+      window.PP_LEARNER_HISTORY.clearCode(code);
       renderHistory(); say("История этого кода удалена.");
-    } catch (error) { say("Не удалось очистить историю в этом браузере.", true); }
+    } catch (error) {
+      renderHistory();
+      say(window.PP && PP.getLang && PP.getLang() === "zh" ? "无法清空此浏览器中的历史记录。" :
+        localized("Не удалось очистить историю в этом браузере.", "Cannot clear history in this browser."), true);
+    }
   });
   function restore() {
     try {

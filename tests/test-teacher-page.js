@@ -58,7 +58,7 @@ assert.match(html, /data-protocol="org"/);
 assert.match(js, /print-protocol/);
 assert.match(js, /afterprint/);
 assert.ok(/teacher-page\.css\?v=1\.[45]/.test(html), "teacher page stylesheet version must be refreshed when styles change");
-assert.match(html, /teachers\.js\?v=9\.25/);
+assert.match(html, /teachers\.js\?v=9\.26/);
 assert.match(css, /@page\s*\{\s*size:\s*A4 portrait/);
 assert.match(css, /body\.print-protocol main \.container>\*:not\(#tp-protocol\)/);
 assert.match(css, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);

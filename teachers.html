@@ -7,7 +7,7 @@
 <title>Преподавателю — Первая помощь</title>
 <meta name="description" content="Планы занятий на 45 и 90 минут, контрольные точки, критерии оценивания и печать теста с ключом по первой помощи.">
 <meta name="referrer" content="no-referrer">
-<script src="js/site-trust.js?v=cqwtg1cjTqa1sa" integrity="sha384-9L6GpLRK/BWPyALur8lRaANpD020as+SlYtUJun4S7O59GBkHcy8ywnT3UAXbs9y"></script>
+<script src="js/site-trust.js?v=V8Bsdge6RZNvfu" integrity="sha384-pJ5JXqYZjmKp+YVlQ0zxVu3BEeXZx3Q+Q2FA87tjrIOojwJM20soY2Ejl7TAdanz"></script>
 <link rel="stylesheet" href="css/site-trust.css?v=Kgyxw3FRtQ4XOp" integrity="sha384-+ji4QnSsU9eZlcCBHLzfbdxOokwNEHpTE/nyYnVnRqIY0zzPE0Z6raUPgZQEYCjF">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="favicon.svg">
@@ -486,6 +486,7 @@
     <section class="pp-section tp-protocol" id="tp-protocol">
       <h2>Протокол апробации</h2>
       <p class="pp-hint">Заполните поля после занятия. Данные сохраняются только в этом браузере. Для печати будет выведен только этот протокол.</p>
+      <p class="pp-hint no-print" id="tp-protocol-status" role="alert"></p>
       <div class="tp-protocol-sheet">
         <div class="tp-protocol-heading"><strong>ПРОТОКОЛ АПРОБАЦИИ УЧЕБНОГО ЗАНЯТИЯ</strong><span>Первая помощь</span></div>
         <div class="tp-protocol-fields">
@@ -503,6 +504,7 @@
       </div>
       <div class="pp-actions no-print" style="margin-top:12px">
         <button class="btn ghost" type="button" id="tp-print-protocol">Печать протокола</button>
+        <button class="btn secondary" type="button" id="tp-recover-protocol" hidden><span data-atlas-en="Download original record (TXT)" data-atlas-zh="下载原始记录 (TXT)">Скачать исходную запись (TXT)</span></button>
         <button class="btn secondary" type="button" id="tp-clear-protocol">Очистить поля</button>
         <a class="btn ghost" href="feedback.html">Передать результаты</a>
       </div>
@@ -565,7 +567,7 @@
 <script defer src="js/lesson-builder.js?v=u2HddF8k4XxmuZ" integrity="sha384-souG1n8hf8lvv14pUGyVKyDD9vHSVAhrehBWcixfeXtGKNv9OjEkLV02bVM5Ty1m"></script>
 <script defer src="js/question-bank.js?v=1.0" integrity="sha384-rPezQFPUhEobL6bGCmADXmp1Xx9ThXrJ92hkzcDXcXBOPhSTnyVPQuYVn4HvsO5h"></script>
 <script defer src="js/incident-builder.js?v=U8OA0vsDMNZUTz" integrity="sha384-gc1M8W5krJidBQzbA1A3gXqPJvEFqncYjeqPH1kVhP1TNB9xWzT3iPCcrWn3GnxI"></script>
-<script defer src="js/teachers.js?v=9.25" integrity="sha384-EK0oYccxS0FR9hS2kCWJK5Gtq5lPqLUTXkVK9GFdntIfvofcecAsq5lmB/tX2+pv"></script>
+<script defer src="js/teachers.js?v=9.26" integrity="sha384-eBLjLchJMkfiGc5+bu5iYLFsj74cuMesxJofRyvFxsmDs4I5iJ49umaZ6lOnXuUT"></script>
 <script defer src="js/classroom-core.js?v=1.8" integrity="sha384-96YZJqfmieXwXotzAlhKq9Sh2jPWSYZVkVfrgYLwR0XOOqrybZEYlc7eaadkEHdq"></script>
 <script defer src="js/classroom.js?v=2.5" integrity="sha384-eLKUanrl4FviUBuMUn/jh+Snf+nVGEYS6SRLGsS2GPr4x+5UJW+RrE/HppZLQBWf"></script>
 <script defer src="js/classroom-analytics.js?v=1.7" integrity="sha384-jLWovfWimacI8ugssVObjo0RfjXLQ6QUQF5IwgfWO1A2RwyDhaqVunxQaipot8RB"></script>

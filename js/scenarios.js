@@ -436,7 +436,7 @@
     if (!mission || !mission.assigned || !mission.results || !mission.results.length) return;
     if (mission.historySaved) return;
     try { if (sessionStorage.getItem("pp-learner-save") !== "1") return; }
-    catch (error) { return; }
+    catch (error) { mission.historyError = true; return; }
     var total = 0, correct = 0;
     var results = mission.results.map(function (item) {
       var itemTotal = Math.max(0, Number(item.total) || 0), itemCorrect = Math.max(0, Number(item.correct) || 0);
@@ -449,12 +449,7 @@
       studentCode: mission.studentCode, completedAt: summary.completedAt, elapsedSeconds: summary.elapsedSeconds,
       percent: total ? Math.round(correct / total * 100) : 0, results: results };
     try {
-      var history = JSON.parse(localStorage.getItem("pp-learner-history-v1") || "[]");
-      if (!Array.isArray(history)) history = [];
-      history = history.filter(function (item) { return item && !(item.assignmentId === record.assignmentId &&
-        item.studentCode === record.studentCode && item.completedAt === record.completedAt); });
-      history.push(record);
-      localStorage.setItem("pp-learner-history-v1", JSON.stringify(history.slice(-30)));
+      window.PP_LEARNER_HISTORY.append(record);
       mission.historySaved = true;
       saveCheckpoint(mission);
     } catch (error) {
@@ -513,7 +508,11 @@
       var info = document.createElement("strong");
       info.textContent = [mission.groupLabel, mission.studentCode, mission.mode === "exam" ? missionText("Экзамен","Exam","考试") : missionText("Тренировка","Practice","练习")].filter(Boolean).join(" · ");
       panel.prepend(info);
-      if (mission.unsaved || mission.historyError) panel.insertAdjacentHTML("beforeend", '<p role="alert">' + missionText("Браузер не смог сохранить все данные. Скачайте отчёт сейчас.", "The browser could not save everything. Download the report now.", "浏览器无法保存全部数据，请立即下载报告。") + '</p>');
+      if (mission.historyError && !mission.unsaved) panel.insertAdjacentHTML("beforeend", '<p role="alert">' + missionText(
+        "Результат не добавлен в историю. Скачайте отчёт сейчас. После восстановления хранилища откройте итог заново в этой вкладке.",
+        "The result was not added to history. Download the report now. When storage is restored, reopen the result in this tab.",
+        "结果未添加到历史记录。请立即下载报告。存储恢复后，请在此标签页重新打开结果。") + '</p>');
+      if (mission.unsaved) panel.insertAdjacentHTML("beforeend", '<p role="alert">' + missionText("Браузер не смог сохранить все данные. Скачайте отчёт сейчас.", "The browser could not save everything. Download the report now.", "浏览器无法保存全部数据，请立即下载报告。") + '</p>');
       document.getElementById("scn-steps").hidden = true;
       if (noteEl) noteEl.hidden = true;
       scrollToPlayerHead();
