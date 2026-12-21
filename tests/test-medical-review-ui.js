@@ -12,10 +12,55 @@ const handbookPage = fs.readFileSync(path.join(root, "method.html"), "utf8");
 const englishRegistry = JSON.parse(fs.readFileSync(path.join(root, "en/data/medical-review.json"), "utf8"));
 const chineseRegistry = JSON.parse(fs.readFileSync(path.join(root, "zh/data/medical-review.json"), "utf8"));
 const pending = registry.findings.filter(item => item.status === "review_required");
+const expectedLocalizedScope = {
+  "en/": "Editorial and source audit. This register does not constitute clinical validation or a legal opinion. High-risk medical questions remain open until reviewed by qualified Russian specialists.",
+  "zh/": "编辑与来源核查。本登记表不构成临床验证或法律意见。在有资质的俄罗斯专业人员完成审核之前，高风险医学问题仍处于待审状态。"
+};
 
 assert.ok(pending.length > 0, "the review register should expose pending expert-review findings");
-assert.deepEqual(englishRegistry, registry, "English fallback path must use the canonical medical review register");
-assert.deepEqual(chineseRegistry, registry, "Chinese fallback path must use the canonical medical review register");
+const newRows = new Set(["MED-CLIN-008", "MED-REF-002"]);
+function metadata(register) {
+  const {scope, ...catalogueMetadata} = register;
+  return {...catalogueMetadata, findings: register.findings.map(row => {
+    if (!newRows.has(row.id)) return row;
+    const {title, summary, required_action, ...trace} = row;
+    return trace;
+  })};
+}
+for (const [prefix, register] of [["", registry], ["en/", englishRegistry], ["zh/", chineseRegistry]]) {
+  assert.deepEqual(metadata(register), metadata(registry), "only localised display copy may differ between mirrors");
+  if (prefix) assert.equal(register.scope, expectedLocalizedScope[prefix], prefix + " reference review disclaimer must be localised");
+  for (const id of newRows) {
+    const row = register.findings.find(f => f.id === id);
+    assert.equal(row?.status, "review_required", id + ": pending independent sign-off");
+    for (const key of ["title", "summary", "required_action"]) {
+      assert.ok(row[key]?.trim());
+      if (prefix) assert.ok(!/[А-Яа-яЁё]/u.test(row[key]), prefix + id + ": untranslated " + key);
+    }
+  }
+  function load(file) { return JSON.parse(fs.readFileSync(path.join(root, prefix + file), "utf8")); }
+  const chest = register.findings.find(f => f.id === "MED-CLIN-008");
+  const article = load("data/method-index.json").articles.find(a => a.id === "m11");
+  assert.ok(chest.paths.includes(article.file) && chest.paths.includes(prefix + article.file));
+  assert.equal(load(article.file).id, "m11");
+  const bankFile = "scenarios/bank.json";
+  const bank = load(bankFile).items;
+  assert.ok(chest.paths.includes(prefix + bankFile) && bank.some(s => s.id === "s068"));
+  assert.ok(chest.paths.includes(prefix + "data/algorithm.json") && load("data/algorithm.json").nodes.some(n => n.id === "6.1"));
+  assert.ok(chest.paths.includes(prefix + "data/glossary.json") && load("data/glossary.json").items.some(n => n.id === "okklyuzionnaya-povyazka"));
+  for (const [file, ids] of [["tests/topic-11.json", ["s068","g35"]], ["tests/test-02-algoritm.json", ["q6"]], ["tests/test-04-krovotecheniya.json", ["q7","q13"]]]) {
+    assert.ok(chest.paths.includes(prefix + file) && ids.every(id => load(file).questions.some(q => q.id === id)));
+  }
+  assert.ok(register.findings.find(f => f.id === "MED-REF-002").paths.includes(prefix + bankFile));
+  for (let i=1; i<=8; i++) {
+    const chain = bank.find(s => s.id === "k0" + i);
+    assert.ok(chain?.steps.length);
+    for (const step of chain.steps) {
+      const choices = chain.scenes[step].choices;
+      assert.ok(choices.length && choices.every(c => c.source?.trim()), chain.id + "/" + step + ": missing citation");
+    }
+  }
+}
 assert.match(method, /function reviewNotice\(article\)/, "the handbook should render review notices");
 assert.match(method, /finding\.status === "review_required"/, "only unresolved findings should trigger notices");
 assert.match(method, /medical-review-notice/, "the notice should have a dedicated semantic class");
@@ -47,6 +92,7 @@ assert.match(serviceWorker, /"\.\/reference\.html"/, "the reference page must be
 assert.match(serviceWorker, /"\.\/js\/reference\.js"/, "the reference script must be available offline");
 assert.match(referencePage, /id="reference-review"/, "the reference page must expose the review-status section");
 assert.match(referenceScript, /function renderReview\(registry, methods\)/, "the reference catalog must display review-register findings");
+assert.match(referenceScript, /esc\(registry\.scope \|\|/, "the reference catalog must render the localised disclaimer as text");
 assert.match(referenceScript, /review register could not be loaded|Статус экспертной проверки не удалось загрузить/i, "the reference page must disclose an unavailable review register");
 
 console.log("Medical review UI tests passed: unresolved findings are surfaced in article and search views, unavailable status is disclosed, and the register is precached.");

@@ -3,12 +3,12 @@
   "use strict";
 
   var EMAIL = "chem.artemon@yandex.ru";
-  var VERSION = "4.7";
 
   function isEn() {
     return document.documentElement.getAttribute("lang") === "en";
   }
-  function t(ru, en) {
+  function t(ru, en, zh) {
+    if (zh && document.documentElement.lang === "zh") return zh;
     return window.PP && PP.t ? PP.t(ru, en) : ru;
   }
 
@@ -34,12 +34,6 @@
     window.location.href = mailto(subject, body);
   }
 
-  function environment() {
-    return t("Версия сайта: ", "Site version: ") + VERSION +
-      "\n" + t("Страница: ", "Page: ") + location.href +
-      "\n" + t("Браузер: ", "Browser: ") + navigator.userAgent;
-  }
-
   function copied(statusId) {
     show(statusId, t("Текст скопирован. Вставьте его в письмо на ", "Text copied. Paste it into an email to ") + EMAIL + ".");
   }
@@ -62,7 +56,7 @@
     document.body.appendChild(ta);
     ta.select();
     try {
-      document.execCommand("copy");
+      if (!document.execCommand("copy")) throw new Error("Copy not available");
       copied(statusId);
     } catch (e) {
       show(statusId, t("Не удалось скопировать автоматически — выделите текст вручную.",
@@ -94,11 +88,9 @@
       copy.onclick = function () { copyText(body, statusId); };
     }
     show(statusId,
-      t("Письмо сформировано. Нажмите «Отправить на почту» — откроется почтовая программа с адресом",
-        "Email prepared. Press Send by email — your mail program opens with the address") +
-      " " + EMAIL +
-      t(". Если она не настроена, скопируйте текст и отправьте его вручную.",
-        ". If it is not configured, copy the text and send it manually.")
+      t("Черновик готов. Откройте его в почтовом приложении и отправьте вручную или скопируйте текст.",
+        "The draft is ready. Open it in your email app and send it yourself, or copy the text.",
+        "草稿已生成。请在邮件应用中打开草稿并自行发送，或复制文本。")
     );
   }
 
@@ -120,8 +112,7 @@
       var body = t("Раздел: ", "Section: ") + page +
         "\n\n" + t("Что произошло:", "What happened:") + "\n" + what +
         "\n\n" + t("Ожидаемое поведение:", "Expected behaviour:") + "\n" + (expected || t("не указано", "not specified")) +
-        "\n\n" + t("Контакт для ответа: ", "Contact for reply: ") + (contact || t("не указан", "not specified")) +
-        "\n\n" + environment();
+        "\n\n" + t("Контакт для ответа: ", "Contact for reply: ") + (contact || t("не указан", "not specified"));
       show("fb-error-preview", body);
       readyMail("fb-error-open", "fb-error-copy",
         t("[Первая помощь] Ошибка: ", "[First aid] Error: ") + page, body, "fb-error-status");
@@ -142,8 +133,7 @@
         return;
       }
       var body = t("Предложение:", "Suggestion:") + "\n" + text +
-        "\n\n" + t("Контакт: ", "Contact: ") + (contact || t("не указан", "not specified")) +
-        "\n\n" + environment();
+        "\n\n" + t("Контакт: ", "Contact: ") + (contact || t("не указан", "not specified"));
       show("fb-suggest-preview", body);
       readyMail("fb-suggest-open", "fb-suggest-copy",
         t("[Первая помощь] Предложение", "[First aid] Suggestion"), body, "fb-suggest-status");
@@ -172,10 +162,11 @@
         t("1. Насколько ресурс полезен: ", "1. How useful is the resource: ") + use.value + t(" из 5", " of 5") + "\n" +
         t("2. Насколько понятны материалы: ", "2. How clear are the materials: ") + clear.value + t(" из 5", " of 5") + "\n" +
         t("3. Помог ли ресурс разобраться в порядке действий: ", "3. Did the resource help you understand the sequence of actions: ") + help.value + t(" из 5", " of 5") + "\n" +
-        t("Комментарий: ", "Comment: ") + (val("fb-survey-comment") || t("нет", "none")) + "\n\n" + environment();
+        t("Комментарий: ", "Comment: ") + (val("fb-survey-comment") || t("нет", "none"));
 
+      var preview = document.getElementById("fb-survey-preview");
       var out = document.getElementById("fb-survey-out");
-      if (out) { out.hidden = false; out.value = text; }
+      if (preview && out) { out.value = text; preview.hidden = false; }
 
       var mail = document.getElementById("fb-survey-mail");
       if (mail) {
@@ -194,10 +185,9 @@
       }
 
       show("fb-survey-status",
-        t("Отчёт сформирован. Отправьте его на", "Report prepared. Send it to") +
-        " " + EMAIL +
-        t(" кнопкой «Отправить на почту» или сохраните в файл.",
-          " with Send by email or save it to a file.")
+        t("Черновик опроса готов. Откройте его в почтовом приложении и отправьте вручную или сохраните как TXT.",
+          "Your survey draft is ready. Open it in your email app and send it yourself, or save it as a TXT file.",
+          "问卷草稿已生成。可在邮件应用中打开并自行发送，也可保存为 TXT 文件。")
       );
     });
   }

@@ -3173,13 +3173,13 @@
    "level": 1,
    "title": "呼气测试",
    "place": "公寓·白天",
-   "description": "该男子昏迷不醒，不回应电话。",
+   "description": "该男子躺着，失去意识，对呼唤没有反应。",
    "thumb": "scenarios/media/s043-cover.svg",
    "start": "start",
    "scenes": {
     "start": {
      "media": "scenarios/media/s043-intro.svg",
-     "caption": "该男子昏迷不醒，不回应电话。",
+     "caption": "该男子躺着，失去意识，对呼唤没有反应。",
      "choices": [
       {
        "text": "立即开始按压，无需浪费时间检查呼吸",
@@ -6321,15 +6321,15 @@
    "id": "s086",
    "topic": "poison",
    "level": 2,
-   "title": "儿童平板电脑",
+   "title": "孩子吃了药片",
    "place": "公寓·白天",
-   "description": "一名四岁的孩子吃了一包药片，嘴里有残留物，昏昏欲睡。",
+   "description": "一名四岁的孩子吃下了一包药片中的一部分，口中仍有药片残留，精神萎靡。",
    "thumb": "scenarios/media/s086-cover.svg",
    "start": "start",
    "scenes": {
     "start": {
      "media": "scenarios/media/s086-intro.svg",
-     "caption": "一名四岁的孩子吃了一包药片，嘴里有残留物，昏昏欲睡。",
+     "caption": "一名四岁的孩子吃下了一包药片中的一部分，口中仍有药片残留，精神萎靡。",
      "choices": [
       {
        "text": "喝水并催吐",
@@ -6385,7 +6385,7 @@
     },
     "o3": {
      "media": "scenarios/media/s086-o3.svg",
-     "caption": "吸力已加速",
+     "caption": "吸收加快了",
      "end": true,
      "verdict": false,
      "statuses": {
@@ -6396,7 +6396,7 @@
     },
     "o4": {
      "media": "scenarios/media/s086-o4.svg",
-     "caption": "吸力继续",
+     "caption": "吸收仍在继续",
      "end": true,
      "verdict": false,
      "statuses": {
@@ -6497,7 +6497,7 @@
        "text": "如果您感到虚弱和口干，请少量饮用并呼叫救护车。",
        "next": "o1",
        "correct": true,
-       "comment": "少量饮酒可以补充身体因呕吐和腹泻而造成的损失。当出现虚弱、干燥和尿频等脱水迹象时，您需要叫救护车。",
+       "comment": "少量多次饮用液体可补充呕吐和腹泻造成的流失。若出现乏力、口干、排尿次数减少等脱水迹象，需要呼叫救护车。",
        "source": "第 220n 号命令附录 2（中毒）"
       },
       {
@@ -7437,9 +7437,9 @@
    "id": "k01",
    "topic": "safety",
    "level": 3,
-   "title": "车祸造成两名遇难者",
+   "title": "交通事故中有两名伤者",
    "place": "路线·晚上",
-   "description": "五个阶段​​：指定地点、呼叫、支援命令、放血、归队。",
+   "description": "五个阶段：标示事故现场、呼叫急救、确定救助顺序、出血和向急救人员交接伤者。",
    "thumb": "scenarios/media/k01-cover.svg",
    "start": "e1",
    "steps": [
@@ -7819,7 +7819,7 @@
     },
     "e1": {
      "media": "scenarios/media/k02-e1.svg",
-     "caption": "该男子倒在跑步机上，没有接听电话，周围有两名访客。",
+     "caption": "该男子倒在跑步机上，对呼唤没有反应，周围有两名访客。",
      "choices": [
       {
        "text": "将头向后倾斜并检查呼吸",

@@ -57,6 +57,42 @@ function loadClassroomCore() {
   assert.throws(() => core.parseScenarioResult(JSON.stringify({ ...valid, decisions: "not-an-array" })), /неверные поля|решени|формат/);
 })();
 
+// Two consistent synthetic payloads can describe different outcomes or authors.
+// This documents the trust boundary of the current unsigned formats.
+(function localReportsAreSelfReported() {
+  const core = loadClassroomCore();
+  const quiz = { kind: "pp-quiz-result", version: 1, title: "QA", file: "test-03-slr-and.json",
+    score: 6, total: 12, completedAt: 100 };
+  const parseQuiz = score => core.parseQuizResult(JSON.stringify({ ...quiz, score }));
+  assert.equal(parseQuiz(6).percent, 50);
+  assert.equal(parseQuiz(12).percent, 100);
+  assert.throws(() => parseQuiz(13));
+
+  const attempt = { kind: "pp-scenario-mission-result", version: 1, reportId: "r-qa",
+    assignmentId: "qa", assignmentTitle: "QA", studentCode: "QA-01", startedAt: 1,
+    completedAt: 1001, elapsedSeconds: 1, results: [{ scenarioId: "s001", title: "QA",
+      level: 1, chain: false, timed: false, elapsedSeconds: 1, completedAt: 1001, total: 1,
+      correct: 0, decisions: [{ text: "QA", correct: false, comment: "", source: "" }] }] };
+  const parse = data => core.parseScenarioMissionResult(JSON.stringify(data));
+  assert.equal(parse(attempt).results[0].percent, 0);
+  assert.equal(parse({ ...attempt, studentCode: "QA-02" }).studentCode, "QA-02");
+  attempt.results[0].correct = 1;
+  assert.throws(() => parse(attempt), /Баллы не совпадают/);
+  attempt.results[0].decisions[0].correct = true;
+  assert.equal(parse(attempt).results[0].percent, 100);
+
+  const custom = require("../js/custom-assessment-core.js");
+  const { assignment, key } = custom.create({ id: "qa", title: "QA", minutes: 1,
+    thresholds: { pass: 50, good: 75, excellent: 100 },
+    questions: [{ text: "QA", options: ["A", "B"], correct: 0 }] });
+  const report = custom.makeReport(assignment, { code: "QA-01", startedAt: 0, finishedAt: 1000,
+    status: "completed", answers: key.correct });
+  assert.equal(custom.grade(key, report).percent, 100);
+  assert.deepEqual(custom.grade(key, { ...report, code: "QA-02" }), custom.grade(key, report));
+  assert.throws(() => custom.grade(key, { ...report, score: 1 }));
+  console.log("Unsigned JSON tests: rejected inconsistent scores, accepted distinct self-reported scores and codes.");
+})();
+
 (function journalAndCsvBoundaries() {
   const core = loadClassroomCore();
   assert.throws(() => core.parseImport("x".repeat(1000001)), /1 МБ/);

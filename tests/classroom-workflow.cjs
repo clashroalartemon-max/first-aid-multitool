@@ -42,6 +42,8 @@ module.exports = async function checkClassroom(browser, base) {
     await teacher.click("#pc-student-bulk-add");
     assert.equal(await teacher.locator("#pc-quiz-student option").count(), 2);
     const lesson = await teacher.inputValue("#pc-session");
+    assert.equal(await teacher.locator("#pc-live-recover").count(), 0);
+    assert.ok(await teacher.locator("#pc-live-create").isEnabled());
     await teacher.click("#pc-live-create");
     await teacher.selectOption("#pcl-mode","exam");
     await teacher.fill("#pcl-filter","Отказ");
@@ -92,12 +94,52 @@ module.exports = async function checkClassroom(browser, base) {
     await learner.waitForSelector("[data-choice]");
     // Leaving an unfinished exam clears its checkpoint, even between cases.
     assert.match(await learner.innerText("#scn-title"),/Отказ от помощи/);
-    await learner.locator("[data-choice]").first().click();
+
+    // Exercise the visibility event without unloading the page after the first case is stored.
+    const firstCase = require("../scenarios/bank.json").items.find(item => item.id === task.scenarioIds[0]);
+    assert.ok(firstCase && !firstCase.steps, "The fixture must start with a single-decision case");
+    const options = firstCase.scenes[firstCase.start].choices;
+    const [wrong, right] = [options.findIndex(option => !option.correct), options.findIndex(option => option.correct)];
+    assert.ok(wrong >= 0 && right >= 0);
+    const selectOption = index => learner.locator(`#scn-choices [data-choice="${index}"]`).click();
+    await selectOption(wrong);
+    await learner.waitForSelector("#scn-mission-next");
+    const discarded = await learner.evaluate(() =>
+      JSON.parse(sessionStorage.getItem("pp-learner-checkpoint-v1"))?.results?.[0]);
+    assert.equal(discarded?.id, task.scenarioIds[0]);
+    assert.equal(discarded.correct, 0);
+    assert.equal(discarded.decisions.length, 1);
+
+    await learner.evaluate(() => {
+      Object.defineProperty(document, "hidden", {configurable:true, value:true});
+      try { document.dispatchEvent(new Event("visibilitychange")); }
+      finally { Reflect.deleteProperty(document, "hidden"); }
+    });
+    assert.match(await learner.innerText("#scn-caption"),/ответы сброшены/i);
+    assert.equal(await learner.locator("[data-choice],#scn-export,[data-mission-export]").count(), 0);
+    assert.deepEqual(await learner.evaluate(() => [
+      sessionStorage.getItem("pp-learner-checkpoint-v1"),
+      localStorage.getItem("pp-learner-history-v1")
+    ]), [null, null], "An interrupted exam must leave neither a checkpoint nor a history record");
+
+    await learner.goto(base + "/learner.html");
+    await learner.click("#learner-start");
+    await selectOption(right);
     await learner.click("#scn-mission-next");
     assert.match(await learner.innerText("#scn-title"),/Двое пострадавших/);
     await learner.locator("[data-choice]").first().click();
     await learner.click("#scn-mission-next");
     const report = await download(learner,"[data-mission-export]");
+    const firstResult = report.results[0];
+    assert.equal(firstResult.scenarioId, task.scenarioIds[0]);
+    assert.equal(firstResult.correct, 1);
+    assert.equal(firstResult.total, 1);
+    assert.equal(firstResult.decisions.length, 1);
+    assert.equal(firstResult.decisions[0].sceneId, firstCase.start);
+    assert.equal(firstResult.decisions[0].correct, true);
+    assert.ok(firstResult.decisions[0].text === options[right].text &&
+      firstResult.decisions[0].text !== discarded.decisions[0].text,
+    "The exported decision must come from the replacement attempt");
     await learner.click('.mission-summary a[href="learner.html"]');
     await learner.waitForSelector("#learner-start:enabled");
     assert.match(await learner.innerText("#learner-start"),/итог/);
@@ -111,6 +153,54 @@ module.exports = async function checkClassroom(browser, base) {
     assert.equal(await teacher.inputValue("#pc-card-code"),"А-02");
     assert.equal(await teacher.locator(".pc-scenario-results ul>li").count(),2);
     assert.match(await teacher.innerText("#pc-live-run"),/Отчёты получены\s*1 \/ 2/);
+    // Seed 199 synthetic events and verify boundary behavior through the teacher form.
+    await teacher.evaluate(() => {
+      const key = "pp-live-classroom-v1", state = JSON.parse(localStorage.getItem(key));
+      const id = document.querySelector("#pc-live-run").dataset.runId;
+      state.runs.find(run => run.id === id).events = Array.from({length:199}, (_, i) =>
+        ({at:0, elapsedSeconds:0, text:"Учебная запись " + i, code:""}));
+      localStorage.setItem(key, JSON.stringify(state));
+    });
+    await teacher.reload();
+    const eventInput = teacher.locator('.pcl-event-form [name="event"]');
+    const eventButton = teacher.locator(".pcl-event-form button");
+    await eventInput.fill("Последняя сохранённая заметка");
+    await eventButton.click();
+    assert.match(await teacher.innerText("#pc-live-status"), /Запись добавлена/);
+    assert.equal(await eventInput.inputValue(), "");
+    await eventInput.fill("Черновик сверх лимита");
+    await eventButton.click();
+    assert.match(await teacher.innerText("#pc-live-status"), /Запись не добавлена/);
+    assert.equal(await teacher.locator("#pc-live-status").getAttribute("data-state"), "error");
+    assert.equal(await eventInput.inputValue(), "Черновик сверх лимита");
+    await teacher.reload();
+    assert.match(await teacher.innerText("#pc-live-run"), /Достигнут предел в 200 записей/);
+    const timeline = await download(teacher, '[data-report="json"]');
+    assert.equal(timeline.summary.historyLimitReached, true);
+    assert.equal(timeline.timeline.length, 200);
+    assert.equal(timeline.timeline[0].text, "Учебная запись 0");
+    assert.equal(timeline.timeline[199].text, "Последняя сохранённая заметка");
+    // A corrupted live-board value must survive reload, journal edits, and attempts to create a board.
+    const damaged = await teacher.evaluate(() => {
+      const key = "pp-live-classroom-v1", raw = localStorage.getItem(key).slice(0, -1);
+      localStorage.setItem(key, raw);
+      return raw;
+    });
+    await teacher.reload();
+    assert.match(await teacher.innerText("#pc-live-status"), /Создание заблокировано/);
+    const createBoard = teacher.locator("#pc-live-create");
+    assert.ok(await createBoard.isDisabled());
+    await createBoard.dispatchEvent("click");
+    await teacher.fill("#pc-student-codes-bulk", "А-03");
+    await teacher.click("#pc-student-bulk-add");
+    assert.ok(await createBoard.isDisabled());
+    assert.match(await teacher.innerText("#pc-live-status"), /исходные данные не изменены/);
+    assert.equal(await teacher.evaluate(() => localStorage.getItem("pp-live-classroom-v1")), damaged);
+    const recoveryDownload = teacher.waitForEvent("download");
+    await teacher.click("#pc-live-recover");
+    const recovery = await recoveryDownload;
+    assert.equal(recovery.suggestedFilename(), "pult-recovery.txt");
+    assert.equal(fs.readFileSync(await recovery.path(), "utf8"), damaged);
     await learner.goto(base + "/learner.html");
     await learner.evaluate(() => {
       const key = "pp-learner-history-v1", rows = JSON.parse(localStorage.getItem(key));
