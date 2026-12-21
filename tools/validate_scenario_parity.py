@@ -6,6 +6,7 @@ This validates structure and decision parity only; it does not certify medical a
 import json
 import sys
 from pathlib import Path
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 LANGS = (("", "RU"), ("en/", "EN"), ("zh/", "ZH"))
@@ -101,9 +102,41 @@ def compare_scene(item, peer, language, sid, scene_id):
             fail(f"{language} {sid}/{scene_id}: terminal scene must have boolean verdict")
 
 
+def validate_zh_s089_intro(bank):
+    """Keep four copies of the same s089 description synchronized."""
+    media = "scenarios/media/s089-intro.svg"
+    try:
+        index = json.loads((ROOT / "zh" / "scenarios" / "index.json").read_text(encoding="utf-8"))
+        entries = [item for item in index["items"] if item.get("id") == "s089"]
+        if len(entries) != 1:
+            fail("ZH s089: expected one scenario index entry")
+            return
+        case = bank["s089"]
+        opening = case["scenes"][case["start"]]
+        if opening.get("media") != media:
+            fail("ZH s089: introductory illustration mapping changed")
+            return
+        illustration = ElementTree.parse(ROOT / "zh" / media).getroot()
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, ElementTree.ParseError):
+        fail("ZH s089: cannot read the introductory description")
+        return
+    expected = case.get("description")
+    if not isinstance(expected, str) or not expected.strip():
+        fail("ZH s089: bank description is empty")
+        return
+    for surface, value in (
+        ("index description", entries[0].get("description")),
+        ("opening caption", opening.get("caption")),
+        ("SVG accessible name", illustration.get("aria-label")),
+    ):
+        if value != expected:
+            fail(f"ZH s089: {surface} differs from bank description")
+
+
 def main():
     banks = [(language, load_bank(prefix)) for prefix, language in LANGS]
     maps = [(language, scenario_map(bank, language)) for language, bank in banks]
+    validate_zh_s089_intro(dict(maps)["ZH"])
     reference_language, reference_bank = banks[0]
     reference_map = maps[0][1]
     reference_ids = list(reference_map)
