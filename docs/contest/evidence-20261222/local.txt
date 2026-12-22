@@ -1,0 +1,23 @@
+Installing prior signed fixture 2026.12.19.3
+Switching to signed candidate 2026.12.22.3
+Cold-starting the retained browser profile without network
+Signed upgrade passed. Sibling caches, language and journal retained. Scenarios and gradebook opened offline.
+ru 8 rendered scenario decisions and the q10 answer/explanation pair passed
+en 8 rendered scenario decisions and the q10 answer/explanation pair passed
+zh 8 rendered scenario decisions and the q10 answer/explanation pair passed
+ru reset passed before load, after a step, from a condition and after load failure
+en reset passed before load, after a step, from a condition and after load failure
+zh reset passed before load, after a step, from a condition and after load failure
+Preserved both records and recovered a completed report in ru
+Preserved both records and recovered a completed report in en
+Preserved both records and recovered a completed report in zh
+Protocol print, edit, recovery copy, clear, stale tab, quota, denied reads and learner opt-out passed.
+PASS chromium ru: deferred startup, keyboard menu/focus and one localized bank.
+PASS chromium en: deferred startup, keyboard menu/focus and one localized bank.
+PASS chromium zh: deferred startup, keyboard menu/focus and one localized bank.
+ru 2 24 из 400
+ru 5 турникет Найдено: 17.
+en 2 24 of 400
+en 5 tourniquet Found: 14.
+zh 2 24 / 400
+zh 5 止血带 找到：14。

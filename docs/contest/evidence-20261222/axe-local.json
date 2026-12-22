@@ -1,0 +1,1112 @@
+[
+  {
+    "route": "about.html",
+    "lang": "ru",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "alg.html",
+    "lang": "ru",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "faq.html",
+    "lang": "ru",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "feedback.html",
+    "lang": "ru",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "glossary.html",
+    "lang": "ru",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "guide.html",
+    "lang": "ru",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "index.html",
+    "lang": "ru",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "international.html",
+    "lang": "ru",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "learner.html",
+    "lang": "ru",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "method.html",
+    "lang": "ru",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "npa.html",
+    "lang": "ru",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "progress.html",
+    "lang": "ru",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "reference.html",
+    "lang": "ru",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "scenarios.html",
+    "lang": "ru",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "search.html",
+    "lang": "ru",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "special-conditions.html",
+    "lang": "ru",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "teachers.html",
+    "lang": "ru",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "th-has-data-cells"
+    ]
+  },
+  {
+    "route": "tests.html",
+    "lang": "ru",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "tools.html",
+    "lang": "ru",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "about.html",
+    "lang": "ru",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "alg.html",
+    "lang": "ru",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "faq.html",
+    "lang": "ru",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "feedback.html",
+    "lang": "ru",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "glossary.html",
+    "lang": "ru",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "guide.html",
+    "lang": "ru",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "index.html",
+    "lang": "ru",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "international.html",
+    "lang": "ru",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "learner.html",
+    "lang": "ru",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "method.html",
+    "lang": "ru",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "npa.html",
+    "lang": "ru",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "progress.html",
+    "lang": "ru",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "reference.html",
+    "lang": "ru",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "scenarios.html",
+    "lang": "ru",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "search.html",
+    "lang": "ru",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "special-conditions.html",
+    "lang": "ru",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "teachers.html",
+    "lang": "ru",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "th-has-data-cells"
+    ]
+  },
+  {
+    "route": "tests.html",
+    "lang": "ru",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "tools.html",
+    "lang": "ru",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "about.html",
+    "lang": "en",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "alg.html",
+    "lang": "en",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "faq.html",
+    "lang": "en",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "feedback.html",
+    "lang": "en",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "glossary.html",
+    "lang": "en",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "guide.html",
+    "lang": "en",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "index.html",
+    "lang": "en",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "international.html",
+    "lang": "en",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "learner.html",
+    "lang": "en",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "method.html",
+    "lang": "en",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "npa.html",
+    "lang": "en",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "progress.html",
+    "lang": "en",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "reference.html",
+    "lang": "en",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "scenarios.html",
+    "lang": "en",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "search.html",
+    "lang": "en",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "special-conditions.html",
+    "lang": "en",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "teachers.html",
+    "lang": "en",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "th-has-data-cells"
+    ]
+  },
+  {
+    "route": "tests.html",
+    "lang": "en",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "tools.html",
+    "lang": "en",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "about.html",
+    "lang": "en",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "alg.html",
+    "lang": "en",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "faq.html",
+    "lang": "en",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "feedback.html",
+    "lang": "en",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "glossary.html",
+    "lang": "en",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "guide.html",
+    "lang": "en",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "index.html",
+    "lang": "en",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "international.html",
+    "lang": "en",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "learner.html",
+    "lang": "en",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "method.html",
+    "lang": "en",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "npa.html",
+    "lang": "en",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "progress.html",
+    "lang": "en",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "reference.html",
+    "lang": "en",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "scenarios.html",
+    "lang": "en",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "search.html",
+    "lang": "en",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "special-conditions.html",
+    "lang": "en",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "teachers.html",
+    "lang": "en",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "th-has-data-cells"
+    ]
+  },
+  {
+    "route": "tests.html",
+    "lang": "en",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "tools.html",
+    "lang": "en",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "about.html",
+    "lang": "zh",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "alg.html",
+    "lang": "zh",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "faq.html",
+    "lang": "zh",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "feedback.html",
+    "lang": "zh",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "glossary.html",
+    "lang": "zh",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "guide.html",
+    "lang": "zh",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "index.html",
+    "lang": "zh",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "international.html",
+    "lang": "zh",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "learner.html",
+    "lang": "zh",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "method.html",
+    "lang": "zh",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "npa.html",
+    "lang": "zh",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "progress.html",
+    "lang": "zh",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "reference.html",
+    "lang": "zh",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "scenarios.html",
+    "lang": "zh",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "search.html",
+    "lang": "zh",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "special-conditions.html",
+    "lang": "zh",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "teachers.html",
+    "lang": "zh",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "th-has-data-cells"
+    ]
+  },
+  {
+    "route": "tests.html",
+    "lang": "zh",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "tools.html",
+    "lang": "zh",
+    "width": 390,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "about.html",
+    "lang": "zh",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "alg.html",
+    "lang": "zh",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "faq.html",
+    "lang": "zh",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "feedback.html",
+    "lang": "zh",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "glossary.html",
+    "lang": "zh",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "guide.html",
+    "lang": "zh",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "index.html",
+    "lang": "zh",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "international.html",
+    "lang": "zh",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "learner.html",
+    "lang": "zh",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "method.html",
+    "lang": "zh",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "npa.html",
+    "lang": "zh",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "progress.html",
+    "lang": "zh",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "reference.html",
+    "lang": "zh",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "scenarios.html",
+    "lang": "zh",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  },
+  {
+    "route": "search.html",
+    "lang": "zh",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "special-conditions.html",
+    "lang": "zh",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "teachers.html",
+    "lang": "zh",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "th-has-data-cells"
+    ]
+  },
+  {
+    "route": "tests.html",
+    "lang": "zh",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": []
+  },
+  {
+    "route": "tools.html",
+    "lang": "zh",
+    "width": 1365,
+    "overflow": 0,
+    "axe": "4.14.1",
+    "violations": [],
+    "manual": [
+      "color-contrast"
+    ]
+  }
+]

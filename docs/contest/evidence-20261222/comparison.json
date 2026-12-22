@@ -1,0 +1,79 @@
+{
+  "baseline": "49fd1158fd1a6d35d60f65d8d5f0cc3981e67391",
+  "candidate": "f21aa854c9d01b3d0911cff9cb19bf70276aace6",
+  "unchanged_images": 1872,
+  "unchanged_core_files": 467,
+  "changed_core_files": [
+    "about.html",
+    "alg.html",
+    "css/scenario-lab.css",
+    "data/npa-police.json",
+    "data/reference-release.json",
+    "docs/medical-content-versioning.md",
+    "en/data/npa-police.json",
+    "en/scenarios/bank.json",
+    "en/tests/test-04-krovotecheniya.json",
+    "faq.html",
+    "feedback.html",
+    "glossary.html",
+    "guide.html",
+    "index.html",
+    "international.html",
+    "js/alg.js",
+    "js/scenarios.js",
+    "js/settings.js",
+    "js/site-trust.js",
+    "js/teachers.js",
+    "learner.html",
+    "method.html",
+    "npa.html",
+    "progress.html",
+    "reference.html",
+    "scenarios.html",
+    "search.html",
+    "special-conditions.html",
+    "sw.js",
+    "teachers.html",
+    "tests.html",
+    "tools.html",
+    "zh/data/npa-police.json",
+    "zh/scenarios/bank.json",
+    "zh/tests/test-04-krovotecheniya.json"
+  ],
+  "changed_data_fields_except_reference_release": {
+    "data/npa-police.json": [
+      "/meta",
+      "/source/label",
+      "/source/url"
+    ],
+    "en/data/npa-police.json": [
+      "/meta",
+      "/source/label",
+      "/source/url"
+    ],
+    "en/scenarios/bank.json": [
+      "/items/42/scenes/start/choices/0/text",
+      "/items/42/scenes/start/choices/0/comment",
+      "/items/42/scenes/start/choices/1/text",
+      "/items/42/scenes/start/choices/2/text",
+      "/items/67/scenes/start/choices/0/comment"
+    ],
+    "en/tests/test-04-krovotecheniya.json": [
+      "/questions/9/explanations/2"
+    ],
+    "zh/data/npa-police.json": [
+      "/meta",
+      "/source/label",
+      "/source/url"
+    ],
+    "zh/scenarios/bank.json": [
+      "/items/42/scenes/start/choices/0/comment",
+      "/items/42/scenes/start/choices/1/text",
+      "/items/67/scenes/start/choices/0/comment",
+      "/items/88/scenes/start/choices/0/comment"
+    ],
+    "zh/tests/test-04-krovotecheniya.json": [
+      "/questions/9/explanations/2"
+    ]
+  }
+}

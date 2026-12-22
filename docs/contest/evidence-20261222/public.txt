@@ -1,0 +1,67 @@
+2026-12-22 UTC | Chromium 156.0.8078.79, Playwright 1.62.1 | Synthetic journal only
+HTTPS comparison: path, expected SHA-256, bytes received, identical
+2026.12.19.3 https://clashroalartemon-max.github.io/first-aid-multitool/
+release.json bd631e3bb1b4a9308fe5c007dcc84109c6972125bc6fb5922fbeeab6589d1575 206497 True
+index.html 4367f9ccdbe3482b7e8e88364157098003b2bb6f01be79eaa9d6b4bf61fc7eb5 33964 True
+sw.js faee982689568121c02122432987a99c2a09ec80b43910340a368499ae9b08d7 21399 True
+teachers.html c5fda89b098a7c2ca5b6583b8f091542746b780e9badf6deb255360aa7f1d83a 64598 True
+alg.html 97a7edecab73195d8c6c459ec68d8ee3ffd574682a58630004cdd442360d0a0a 17752 True
+js/site-trust.js 917df747748c29971b9118cf2ff7c25c60ace206fd10731e49e61c436e1bb1e8 22999 True
+js/classroom.js c1e1116d49965f89c76fb02838808edceb156a312b19a9fa3f8c5b89398b53d2 39588 True
+scenarios.html 336d794b9f394aab8c593233f0f219fd87a6be028340d391e2d43e3248e7c5a3 17543 True
+data/reference-release.json d4dfcc866d55b16d2b87498a1ed41fb08394fda9391349e6d227914de0213975 1634 True
+2026.12.22.3 https://clashroalartemon-max.github.io/first-aid-multitool/
+release.json 4f9da3af446ad47e27822668e5e33f219e6cc799c6fae95f49203c0dea11f611 207773 True
+index.html 1060cfb67c529151e770e9cfa9fda5c21f4a346c3d41e42fb6e4a3b167afc16f 34367 True
+sw.js 406974c39464faf5a82891ad810ccad1ef8eb2c94f81869750cb90ca3446a1af 22275 True
+teachers.html 6dd7130c5d8e5917c9cd86ab29e16ac39980813192cb73e3406bab6ae6cb1fb6 75091 True
+js/classroom.js c912a5e8cf56ef7c1bd782f4f05a230cc327eeb424747cb5dce96a8675062c64 51957 True
+js/site-trust.js d206a7d07a4e54cd52c7b617748636ccec874ad9ff1e332859b370568ae56b4a 26154 True
+alg.html fba5f8665b03a0013ca626d709acc14cf24d09e4a6de5a4db5720c1741236b8c 18134 True
+scenarios.html 83dd8cddc41daf217c2e1c3f644ffe3aee17ad7f7692adcad78e4470deb5094e 19037 True
+data/reference-release.json a1febd8c667238e119dc32903f65fea21f29423e21f8e38c0eb16515d296cf66 2655 True
+seed3
+Landing 200 false Первая помощь — сотрудникам полиции
+    'pp-v11.0-first-aid-/first-aid-multitool/-zYgyfNHITS9cXNqpvidA4Qg==',
+    'pp-v11.0-first-aid-/first-aid-multitool/-zYgyfNHITS9cXNqpvidA4Qg=='
+  count: 488,
+  version: '2026.12.19.3',
+seed teachers from worker, EN, OK
+seed scenarios from worker, EN, OK
+upgrade-public
+Landing 200 true First aid — for police officers
+    'pp-v11.1-first-aid-/first-aid-multitool/-WGvBCV97K+/AXPqszxqowwg==',
+    'pp-v11.1-first-aid-/first-aid-multitool/-WGvBCV97K+/AXPqszxqowwg=='
+  count: 503,
+  version: '2026.12.22.3',
+upgrade teachers from worker, EN, OK
+upgrade scenarios from worker, EN, OK
+offline-public
+Landing 200 true First aid — for police officers
+    'pp-v11.1-first-aid-/first-aid-multitool/-WGvBCV97K+/AXPqszxqowwg==',
+    'pp-v11.1-first-aid-/first-aid-multitool/-WGvBCV97K+/AXPqszxqowwg=='
+  count: 505,
+  version: '2026.12.22.3',
+offline teachers from worker, EN, OK
+offline scenarios from worker, EN, OK
+Public route checks with all six search filters enabled
+ru 2 24 из 400
+ru 5 турникет Найдено: 17.
+en 2 24 of 400
+en 5 tourniquet Found: 14.
+zh 2 24 / 400
+zh 5 止血带 找到：14。
+Reopened public origin offline. Uncached request failed as expected.
+PASS ru reference.html from worker 132
+PASS ru search.html?q=%D1%82%D1%83%D1%80%D0%BD%D0%B8%D0%BA%D0%B5%D1%82 from worker 29
+PASS ru scenarios.html?track=chains from worker 48
+PASS ru alg.html from worker 1
+PASS zh reference.html from worker 132
+PASS zh search.html?q=%E6%AD%A2%E8%A1%80%E5%B8%A6 from worker 26
+PASS zh scenarios.html?track=chains from worker 48
+PASS zh alg.html from worker 1
+PASS en reference.html from worker 132
+PASS en search.html?q=tourniquet from worker 26
+PASS en scenarios.html?track=chains from worker 48
+PASS en alg.html from worker 1
+Journal bytes unchanged

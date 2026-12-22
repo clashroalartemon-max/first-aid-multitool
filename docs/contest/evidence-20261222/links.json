@@ -1,0 +1,196 @@
+[
+  {
+    "registry": [
+      "reference-release/RU-220N",
+      "medical-review/RU-220N",
+      "npa-220n/npa-220n"
+    ],
+    "url": "https://publication.pravo.gov.ru/document/0001202405310015",
+    "code": "503",
+    "destination": "https://publication.pravo.gov.ru/document/0001202405310015",
+    "title": "",
+    "exit": 0
+  },
+  {
+    "registry": [
+      "reference-release/RU-MINZDRAV-2025",
+      "medical-review/RU-MINZDRAV-2025"
+    ],
+    "url": "https://minzdrav.gov.ru/special/pervaya-pomosch",
+    "code": "503",
+    "destination": "https://minzdrav.gov.ru/special/pervaya-pomosch",
+    "title": "",
+    "exit": 0
+  },
+  {
+    "registry": [
+      "reference-release/ERC-2025",
+      "international-sources/ERC-2025"
+    ],
+    "url": "https://www.erc.edu/science-research/guidelines/guidelines-2025/guidelines-2025-English/",
+    "code": "200",
+    "destination": "https://www.erc.edu/science-research/guidelines/guidelines-2025/guidelines-2025-English/",
+    "title": "Guidelines 2025 - English",
+    "exit": 0
+  },
+  {
+    "registry": [
+      "international-sources/ILCOR-CoSTR"
+    ],
+    "url": "https://www.ilcor.org/",
+    "code": "200",
+    "destination": "https://www.ilcor.org/",
+    "title": "International Liaison Committee on Resuscitation",
+    "exit": 0
+  },
+  {
+    "registry": [
+      "international-sources/WHO-ECC"
+    ],
+    "url": "https://www.who.int/teams/integrated-health-services/clinical-services-and-systems/emergency-and-critical-care/prehospital-toolkit",
+    "code": "200",
+    "destination": "https://www.who.int/teams/integrated-health-services/clinical-services-and-systems/emergency-and-critical-care/prehospital-toolkit",
+    "title": "Prehospital Toolkit",
+    "exit": 0
+  },
+  {
+    "registry": [
+      "international-sources/ICRC-FA-2020"
+    ],
+    "url": "https://www.icrc.org/en/publication/0870-first-aid-armed-conflicts-and-other-situations-violence",
+    "code": "200",
+    "destination": "https://www.icrc.org/en/publication/0870-first-aid-armed-conflicts-and-other-situations-violence",
+    "title": "First Aid in Armed Conflicts and Other Situations of Violence | International Committee of the Red Cross",
+    "exit": 0
+  },
+  {
+    "registry": [
+      "international-sources/JTS-TCCC-2026"
+    ],
+    "url": "https://jts.health.mil/index.cfm/cpgs/cpgs",
+    "code": "200",
+    "destination": "https://jts.health.mil/index.cfm/cpgs/cpgs",
+    "title": "Clinical Practice Guidelines (CPGs) - Joint Trauma System",
+    "exit": 0
+  },
+  {
+    "registry": [
+      "international-sources/IFRC-FA-2025"
+    ],
+    "url": "https://www.ifrc.org/document/ifrc-international-first-aid-resuscitation-and-education-guidelines-2025",
+    "code": "200",
+    "destination": "https://www.ifrc.org/document/ifrc-international-first-aid-resuscitation-and-education-guidelines-2025",
+    "title": "IFRC International First Aid, Resuscitation and Education Guidelines 2025 | IFRC",
+    "exit": 0
+  },
+  {
+    "registry": [
+      "international-sources/ICRC-FIRST-AID-2025"
+    ],
+    "url": "https://www.icrc.org/en/publication/first-aid-emergency",
+    "code": "200",
+    "destination": "https://www.icrc.org/en/publication/first-aid-emergency",
+    "title": "First Aid in an Emergency | International Committee of the Red Cross",
+    "exit": 0
+  },
+  {
+    "registry": [
+      "international-sources/AHA-ARC-FA-2024"
+    ],
+    "url": "https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines",
+    "code": "403",
+    "destination": "https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines",
+    "title": "",
+    "exit": 0
+  },
+  {
+    "registry": [
+      "international-sources/WHO-ICRC-BEC-2018"
+    ],
+    "url": "https://www.who.int/publications/i/item/9789241513081",
+    "code": "200",
+    "destination": "https://www.who.int/publications/i/item/9789241513081",
+    "title": "WHO-ICRC Basic Emergency Care: approach to the acutely ill and injured",
+    "exit": 0
+  },
+  {
+    "registry": [
+      "medical-review/ERC-BLS-2025"
+    ],
+    "url": "https://www.erc.edu/media/wrhj5sye/gl2025-04-bls-e.pdf",
+    "code": "200",
+    "destination": "https://www.erc.edu/media/wrhj5sye/gl2025-04-bls-e.pdf",
+    "title": "PDF",
+    "exit": 0
+  },
+  {
+    "registry": [
+      "medical-review/ERC-FIRST-AID-2025"
+    ],
+    "url": "https://www.erc.edu/media/i2vllpae/gl2025-12-faid-e.pdf",
+    "code": "200",
+    "destination": "https://www.erc.edu/media/i2vllpae/gl2025-12-faid-e.pdf",
+    "title": "PDF",
+    "exit": 0
+  },
+  {
+    "registry": [
+      "medical-review/IFRC-FIRST-AID-2025"
+    ],
+    "url": "https://www.ifrc.org/sites/default/files/2026-03/IFRC%20International%20First%20Aid%2C%20Resuscitation%20and%20Education%20Guidelines%202025.pdf",
+    "code": "200",
+    "destination": "https://www.ifrc.org/sites/default/files/2026-03/IFRC%20International%20First%20Aid%2C%20Resuscitation%20and%20Education%20Guidelines%202025.pdf",
+    "title": "PDF",
+    "exit": 0
+  },
+  {
+    "registry": [
+      "medical-review/CHARITE-POISON"
+    ],
+    "url": "https://giftnotruf.charite.de/en/what_to_do_in_a_poisoning_emergency",
+    "code": "200",
+    "destination": "https://giftnotruf.charite.de/en/what_to_do_in_a_poisoning_emergency",
+    "title": "What to do in a poisoning emergency?: Giftnotruf der Charité - Charité – Universitätsmedizin Berlin",
+    "exit": 0
+  },
+  {
+    "registry": [
+      "medical-review/UK-CRIMINAL-39"
+    ],
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_10699/68eac2d2c39341d4a45238bffce4ea253949a106/",
+    "code": "200",
+    "destination": "https://www.consultant.ru/document/cons_doc_LAW_10699/68eac2d2c39341d4a45238bffce4ea253949a106/",
+    "title": "УК РФ Статья 39. Крайняя необходимость \\ КонсультантПлюс",
+    "exit": 0
+  },
+  {
+    "registry": [
+      "medical-review/RU-CIVIL-1067"
+    ],
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_9027/69b1a61aae63206bfa3a92ea2bdf2ca7ece582ce/",
+    "code": "200",
+    "destination": "https://www.consultant.ru/document/cons_doc_LAW_9027/69b1a61aae63206bfa3a92ea2bdf2ca7ece582ce/",
+    "title": "ГК РФ Статья 1067. Причинение вреда в состоянии крайней необходимости \\ КонсультантПлюс",
+    "exit": 0
+  },
+  {
+    "registry": [
+      "npa-323/npa-323"
+    ],
+    "url": "https://publication.pravo.gov.ru/Document/View/0001201111220007",
+    "code": "503",
+    "destination": "https://publication.pravo.gov.ru/Document/View/0001201111220007",
+    "title": "",
+    "exit": 0
+  },
+  {
+    "registry": [
+      "npa-police/npa-police"
+    ],
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_110165/",
+    "code": "200",
+    "destination": "https://www.consultant.ru/document/cons_doc_LAW_110165/",
+    "title": "Федеральный закон \"О полиции\" от 07.02.2011 N 3-ФЗ (последняя редакция) \\ КонсультантПлюс",
+    "exit": 0
+  }
+]
