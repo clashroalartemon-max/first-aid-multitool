@@ -75,6 +75,41 @@
     return p;
   }
 
+  function loadKnowledgeJson(path, lang) {
+    if ((path !== "data/international-sources.json" && path !== "data/special-conditions.json") ||
+        (lang !== "ru" && lang !== "en" && lang !== "zh")) {
+      return Promise.reject(new Error("Unsupported catalogue or language"));
+    }
+    return loadJsonRaw(lang === "ru" ? path : lang + "/" + path);
+  }
+
+  function isBundledPage() {
+    return Boolean(window.PP_EMBEDDED) || location.pathname.startsWith("/assets/www/");
+  }
+
+  function loadReferenceJson(path) {
+    if (path !== "data/method-index.json" && path !== "data/glossary.json" &&
+        path !== "scenarios/bank.json" && path !== "data/medical-review.json") {
+      return Promise.reject(new Error("Unsupported reference asset"));
+    }
+    return loadWebLocalizedJson(path);
+  }
+
+  function loadWebLocalizedJson(path) {
+    if (isBundledPage()) return loadJson(path);
+    var lang = currentLang();
+    return loadJsonRaw(lang === "ru" ? path : lang + "/" + path);
+  }
+
+  function loadScenarioBankJson() {
+    return loadWebLocalizedJson("scenarios/bank.json");
+  }
+
+  function loadReferenceReleaseJson() {
+    var path = "data/reference-release.json";
+    return isBundledPage() ? loadJson(path) : loadJsonRaw(path);
+  }
+
   function loadJson(path) {
     var lang = "ru";
     try {
@@ -82,7 +117,11 @@
       if (lang !== "en" && lang !== "zh") lang = "ru";
     } catch (e) {}
     if (lang !== "ru" && path.indexOf(lang + "/") !== 0) {
-      return loadJsonRaw(lang + "/" + path).catch(function () {
+      var localized = loadJsonRaw(lang + "/" + path);
+      if (path === "data/special-conditions.json" || path === "data/international-sources.json") {
+        return localized;
+      }
+      return localized.catch(function () {
         return loadJsonRaw(path);
       });
     }
@@ -226,6 +265,10 @@
   window.PP = {
     DATA_BASE: DATA_BASE,
     loadJson: loadJson,
+    loadKnowledgeJson: loadKnowledgeJson,
+    loadReferenceJson: loadReferenceJson,
+    loadScenarioBankJson: loadScenarioBankJson,
+    loadReferenceReleaseJson: loadReferenceReleaseJson,
     fetchText: fetchText,
     escapeHtml: escapeHtml,
     normalizeText: normalizeText,
@@ -291,4 +334,13 @@
       });
     }
   });
+
+  // The page consumes the same verified promise; keep bundled loading unchanged.
+  if (document.body && document.body.dataset && !isBundledPage()) {
+    if (document.body.dataset.page === "scenarios") {
+      loadScenarioBankJson().catch(function () {});
+    } else if (document.body.dataset.page === "reference") {
+      loadReferenceJson("scenarios/bank.json").catch(function () {});
+    }
+  }
 })();

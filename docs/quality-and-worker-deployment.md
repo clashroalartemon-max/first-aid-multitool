@@ -2,7 +2,7 @@
 
 ## Accessibility and performance
 
-The `Accessibility and performance audit` workflow scans all 16 public HTML routes at desktop and mobile widths with axe-core (WCAG 2.0/2.1 A/AA and best-practice rules). It also records navigation timing, encoded resource size, LCP and CLS where available. The JSON report is uploaded as a GitHub Actions artifact. Critical axe violations fail the workflow; serious, moderate and minor findings are reported for prioritized remediation.
+The `Accessibility and performance audit` workflow scans the initial Russian view of 19 public HTML routes at two widths (38 total) with axe-core, including WCAG 2.2 AA rules supported by the installed version. Its artifact records unresolved manual-review targets, navigation timing, encoded resource size, CLS, and measured LCP (null if not observed). Critical or serious axe violations and measured budget overruns fail the job. Moderate, minor and incomplete results require triage. This is neither a manual WCAG conformance claim nor a field performance measurement.
 
 These browser-lab metrics are regression signals, not substitutes for field Core Web Vitals measured from real users.
 

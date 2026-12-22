@@ -121,12 +121,13 @@
     }).sort(function (left, right) { return right.date.localeCompare(left.date) || right.id.localeCompare(left.id); });
   }
   function findStudent(code) { var s = current(); return s && s.students.find(function (x) { return x.code === code; }); }
-  function saveChange(message) { if (app.save()) { render(); setStatus(message || "Аналитика сохранена локально."); } }
+  function saveChange(message) { if (app.save()) { render(); setStatus(message || "Аналитика сохранена локально."); } else render(); }
   var quizImportButton = root.querySelector("#pc-quiz-import"), quizFileInput = root.querySelector("#pc-quiz-file"), pendingQuizImport = null;
   if (quizImportButton && quizFileInput) {
     quizImportButton.addEventListener("click", function () {
       var session = current(), code = root.querySelector("#pc-quiz-student").value, stage = root.querySelector("#pc-quiz-stage").value;
       if (!app.isEnabled() || !session || !session.students.some(function (student) { return student.code === code; }) || (stage !== "pre" && stage !== "post")) { setStatus("Сначала выберите занятие, код участника и этап тестирования.", true); return; }
+      if (!app.canEdit()) return;
       pendingQuizImport = { sessionId: session.id, studentCode: code, stage: stage };
       quizFileInput.click();
     });
@@ -139,19 +140,21 @@
       var reader = new FileReader();
       reader.onload = function () {
         try {
+          if (!app.canEdit()) return;
           var result = core.parseQuizResult(String(reader.result || ""));
           var activeSession = current();
           var target = core.resolveImportTarget(app.getState().sessions, activeSession && activeSession.id, importContext, importContext.studentCode);
           var stage = target.stage, code = target.student.code, student = target.student;
           if (stage !== "pre" && stage !== "post") throw new Error("Выберите участника и этап тестирования.");
-          student.quizResults = student.quizResults || [];
-          var existing = student.quizResults.findIndex(function (item) { return item.file === result.file && item.stage === stage; });
-          if (existing < 0 && student.quizResults.length >= 100) throw new Error("В журнале участника уже 100 результатов тестов.");
+          var entries = student.quizResults || [];
+          var existing = entries.findIndex(function (item) { return item.file === result.file && item.stage === stage; });
+          if (existing < 0 && entries.length >= 100) throw new Error("В журнале участника уже 100 результатов тестов.");
           if (existing >= 0 && !window.confirm("Результат этого теста на выбранном этапе уже есть. Заменить его новым?")) return;
+          if (!app.canEdit()) return;
+          student.quizResults = entries;
           var entry = { file: result.file, title: result.title, score: result.score, total: result.total, percent: result.percent, completedAt: result.completedAt, stage: stage };
           if (existing >= 0) student.quizResults[existing] = entry; else student.quizResults.push(entry);
-          selectedStudent = code;
-          if (app.save()) { render(); setStatus("Результат теста импортирован для кода " + code + ". Средний балл этапа пересчитан."); }
+          if (app.save()) { selectedStudent = code; render(); setStatus("Результат теста импортирован для кода " + code + ". Средний балл этапа пересчитан."); }
         } catch (error) { setStatus(error.message || "Не удалось импортировать результат.", true); }
         finally { quizFileInput.value = ""; }
       };
@@ -165,6 +168,11 @@
     }
     var el = event.target, student = el.dataset.code ? findStudent(el.dataset.code) : null;
     if (!student) return;
+    if (!app.canEdit()) {
+      if (el.dataset.field === "preTest" || el.dataset.field === "postTest") el.value = student[el.dataset.field] == null ? "" : student[el.dataset.field];
+      else if (el.dataset.topic) el.value = student.topicScores[el.dataset.topic]?.score ?? "";
+      return;
+    }
     if (el.dataset.field === "preTest" || el.dataset.field === "postTest") {
       var value = el.value === "" ? null : Number(el.value);
       if (el.validity.badInput || (value !== null && (!Number.isInteger(value) || value < 0 || value > 100))) { el.value = student[el.dataset.field] == null ? "" : student[el.dataset.field]; setStatus("Введите целое число от 0 до 100.", true); return; }
@@ -177,6 +185,7 @@
     }
   });
   function renderReport() {
+    if (!app.canExport()) return;
     var session = current(); if (!session) return;
     var report = core.groupAnalytics(session);
     var html = '<h1>Отчёт об учебном прогрессе</h1><p>' + esc(session.date) + " · " + esc(session.group) + " · " + esc(session.title) + "</p><p>Участников: " + report.students + ". Входной тест: " + (report.preAverage == null ? "нет данных" : report.preAverage + "%") + ". Итоговый тест: " + (report.postAverage == null ? "нет данных" : report.postAverage + "%") + ". Средняя динамика: " + (report.delta == null ? "нет данных" : report.delta + " п.п.") + ".</p>";
@@ -192,6 +201,7 @@
     var printArea = root.querySelector("#pc-print-area"); printArea.innerHTML = html; document.body.classList.add("print-classroom"); window.print();
   }
   function exportAnalytics() {
+    if (!app.canExport()) return;
     var session = current(); if (!session) return;
     var data = { version: 1, session: { date: session.date, group: session.group, title: session.title }, summary: core.groupAnalytics(session), students: session.students.map(function (s) { return { code: s.code, preTest: core.stagePercent(s, "pre"), postTest: core.stagePercent(s, "post"), quizResults: s.quizResults || [], scenarioResults: s.scenarioResults || [], analytics: core.studentAnalytics(s) }; }) };
     var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })), a = document.createElement("a");
@@ -211,7 +221,7 @@
   host.addEventListener("click", function (event) {
     var id = event.target.id;
     if (id === "pc-analytics-print") renderReport();
-    if (id === "pc-analytics-csv") { var s = app.getState(); var csv = core.exportCSV({ version: 1, sessions: [current()] }); var url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })), a = document.createElement("a"); a.href = url; a.download = "analitika-obucheniya.csv"; a.click(); URL.revokeObjectURL(url); setStatus("CSV с аналитикой экспортирован."); }
+    if (id === "pc-analytics-csv" && app.canExport()) { var csv = core.exportCSV({ version: 1, sessions: [current()] }); var url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })), a = document.createElement("a"); a.href = url; a.download = "analitika-obucheniya.csv"; a.click(); URL.revokeObjectURL(url); setStatus("CSV с аналитикой экспортирован."); }
     if (id === "pc-timer-start" && !timer.running) {
       if (!timer.remaining) timer.remaining = Number(host.querySelector("#pc-timer-preset").value) * 1000;
       timer.deadline = Date.now() + timer.remaining; timer.running = true; host.querySelector("#pc-timer-preset").disabled = true; timer.interval = window.setInterval(tick, 250);

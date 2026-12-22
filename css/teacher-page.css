@@ -81,6 +81,7 @@
 .tp-stage-card .tp-stage-fields{display:grid;gap:7px;min-width:0}
 .tp-stage-card .tp-stage-fields input{font-weight:800}
 .tp-stage-card .tp-stage-fields textarea{min-height:64px;resize:vertical;font-size:13px;line-height:1.45}
+.tp-print-field{display:none}
 .tp-stage-actions{display:grid;gap:6px}
 .tp-stage-actions button{padding:7px 5px;border:1px solid var(--pp-line);border-radius:8px;background:var(--pp-panel-2);color:var(--pp-ink);font-size:12px}
 .tp-builder-total{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 15px;border-radius:12px;background:var(--pp-panel-2);font-weight:800}
@@ -94,7 +95,9 @@
   body.print-lesson #tp-lesson-builder{display:block!important;position:static!important;border:0!important;box-shadow:none!important;padding:0!important;background:#fff!important;color:#000!important}
   body.print-lesson #tp-lesson-builder .tp-builder-head .pp-kicker,body.print-lesson #tp-lesson-builder .tp-builder-controls,body.print-lesson #tp-lesson-builder .tp-builder-materials,body.print-lesson #tp-lesson-builder .tp-builder-toolbar,body.print-lesson #tp-lesson-builder #tl-status,body.print-lesson #tp-lesson-builder .tp-stage-actions{display:none!important}
   body.print-lesson #tp-lesson-builder .tp-stage-card{break-inside:avoid;box-shadow:none!important;border-color:#aaa!important;background:#fff!important}
-  body.print-lesson #tp-lesson-builder .tp-stage-card input,body.print-lesson #tp-lesson-builder .tp-stage-card textarea{border:0!important;background:#fff!important;color:#000!important;padding:2px 0!important;resize:none!important}
+  body.print-lesson #tp-lesson-builder .tp-stage-card [data-field]{display:none!important}
+  body.print-lesson #tp-lesson-builder .tp-print-field{display:block;color:#000!important;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+  body.print-lesson #tp-lesson-builder .tp-print-field[data-print-field="title"]{font-weight:800}
   body.print-lesson #tp-lesson-builder .tp-builder-total{background:#eee!important;color:#000!important}
   body.print-lesson .teacher-page .topbar,body.print-lesson .teacher-page .site-footer{display:none!important}
 }

@@ -44,7 +44,7 @@ assert.match(js, /Журнал координации/);
 assert.match(js, /Not an assessment of medical priorities|not an assessment of medical priorities/);
 assert.match(js, /choicesEl\.querySelector\("\.incident-board"\)/);
 assert.match(js, /not a measure of real-world first-aid competence/);
-assert.match(html, /scenarios\.js\?v=10\.14/);
+assert.match(html, /scenarios\.js\?v=10\.16/);
 assert.match(html, /css\/v6\.css\?v=9\.29/);
 assert.match(css, /\.incident-coordination/);
 assert.match(css, /\.incident-report/);

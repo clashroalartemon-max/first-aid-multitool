@@ -7,6 +7,7 @@
 
   var state = {
     bank: null,
+    catalogStatus: "loading",
     topics: {},
     items: [],
     scenario: null,
@@ -372,7 +373,8 @@
     return '<section class="incident-board">' + customIntro + '<div class="incident-board-head"><strong>' + (mission.custom ? PP.escapeHtml(mission.customTitle || "") : missionText("Обзор происшествия", "Incident overview", "事件概览")) + '</strong><span>' + done + " / " + mission.ids.length + '</span></div><p>' + missionText("Выберите следующего пострадавшего. Порядок выбора не оценивается и не является медицинской сортировкой.", "Choose the next casualty to review. Selection order is not scored and is not medical triage.", "选择下一位伤者进行练习。选择顺序不计分，也不构成医疗检伤分类。") + '</p><div class="incident-coordination"><h3>' + missionText("Координация команды", "Team coordination", "团队协调") + '</h3><p>' + missionText("Распределите организационные роли и отметьте доступность ресурсов. Это учебная запись, она не оценивает медицинские приоритеты.", "Assign coordination roles and record resource availability. This is a training log, not an assessment of medical priorities.", "分配协调角色并记录资源可用性。这是训练记录，不评估医疗优先级。") + '</p><div class="incident-role-grid">' + roleRows + '</div><h4>' + missionText("Ресурсы и условия", "Resources and conditions", "资源与现场条件") + '</h4><div class="incident-resource-grid">' + resourceRows + '</div></div>' + timeline + '<div class="incident-case-list">' + buttons + '</div>' + finish + '</section>';
   }
 
-  function advanceMission() {
+  function advanceMission(event) {
+    var moveFocus = keepSceneFocus(event, event.currentTarget);
     if (!state.mission) return;
     if (state.mission.incident) {
       if (state.mission.results.length >= state.mission.ids.length) renderMissionSummary();
@@ -380,8 +382,11 @@
     }
     if (state.mission.index + 1 < state.mission.ids.length) {
       state.mission.index += 1;
-      openScenario(state.mission.ids[state.mission.index]);
-    } else renderMissionSummary();
+      openScenario(state.mission.ids[state.mission.index], moveFocus);
+    } else {
+      renderMissionSummary();
+      if (moveFocus) focusSceneContent(titleEl);
+    }
   }
 
   function saveCheckpoint(mission) {
@@ -431,7 +436,7 @@
     if (!mission || !mission.assigned || !mission.results || !mission.results.length) return;
     if (mission.historySaved) return;
     try { if (sessionStorage.getItem("pp-learner-save") !== "1") return; }
-    catch (error) { return; }
+    catch (error) { mission.historyError = true; return; }
     var total = 0, correct = 0;
     var results = mission.results.map(function (item) {
       var itemTotal = Math.max(0, Number(item.total) || 0), itemCorrect = Math.max(0, Number(item.correct) || 0);
@@ -444,12 +449,7 @@
       studentCode: mission.studentCode, completedAt: summary.completedAt, elapsedSeconds: summary.elapsedSeconds,
       percent: total ? Math.round(correct / total * 100) : 0, results: results };
     try {
-      var history = JSON.parse(localStorage.getItem("pp-learner-history-v1") || "[]");
-      if (!Array.isArray(history)) history = [];
-      history = history.filter(function (item) { return item && !(item.assignmentId === record.assignmentId &&
-        item.studentCode === record.studentCode && item.completedAt === record.completedAt); });
-      history.push(record);
-      localStorage.setItem("pp-learner-history-v1", JSON.stringify(history.slice(-30)));
+      window.PP_LEARNER_HISTORY.append(record);
       mission.historySaved = true;
       saveCheckpoint(mission);
     } catch (error) {
@@ -508,7 +508,11 @@
       var info = document.createElement("strong");
       info.textContent = [mission.groupLabel, mission.studentCode, mission.mode === "exam" ? missionText("Экзамен","Exam","考试") : missionText("Тренировка","Practice","练习")].filter(Boolean).join(" · ");
       panel.prepend(info);
-      if (mission.unsaved || mission.historyError) panel.insertAdjacentHTML("beforeend", '<p role="alert">' + missionText("Браузер не смог сохранить все данные. Скачайте отчёт сейчас.", "The browser could not save everything. Download the report now.", "浏览器无法保存全部数据，请立即下载报告。") + '</p>');
+      if (mission.historyError && !mission.unsaved) panel.insertAdjacentHTML("beforeend", '<p role="alert">' + missionText(
+        "Результат не добавлен в историю. Скачайте отчёт сейчас. После восстановления хранилища откройте итог заново в этой вкладке.",
+        "The result was not added to history. Download the report now. When storage is restored, reopen the result in this tab.",
+        "结果未添加到历史记录。请立即下载报告。存储恢复后，请在此标签页重新打开结果。") + '</p>');
+      if (mission.unsaved) panel.insertAdjacentHTML("beforeend", '<p role="alert">' + missionText("Браузер не смог сохранить все данные. Скачайте отчёт сейчас.", "The browser could not save everything. Download the report now.", "浏览器无法保存全部数据，请立即下载报告。") + '</p>');
       document.getElementById("scn-steps").hidden = true;
       if (noteEl) noteEl.hidden = true;
       scrollToPlayerHead();
@@ -518,7 +522,44 @@
     state.scenario = null;
   }
 
+  function findEquivalentCatalogueControl(previous) {
+    var keys = ["data-chains", "data-timed", "data-random", "data-mission", "data-incident",
+      "data-mission-mode", "data-sort", "data-lvl", "data-topic", "data-more", "data-open", "data-pick"];
+    var key = keys.find(function (name) { return previous.hasAttribute(name); });
+    if (!key) return null;
+    return Array.from(listEl.querySelectorAll("[" + key + "]")).find(function (candidate) {
+      return candidate.tagName === previous.tagName &&
+        candidate.getAttribute(key) === previous.getAttribute(key) &&
+        !candidate.disabled && candidate.getClientRects().length;
+    }) || null;
+  }
+
   function renderList() {
+    listEl.dataset.catalogState = state.catalogStatus;
+    if (state.catalogStatus === "loading") {
+      // A retry already in focus must remain a real, reachable element.
+      if (listEl.querySelector('#scn-retry[aria-disabled="true"]')) return;
+      listEl.innerHTML = '<p class="empty" role="status">' +
+        missionText("Загрузка ситуаций…", "Loading scenarios…", "正在加载情景…") + "</p>";
+      return;
+    }
+    if (state.catalogStatus === "error") {
+      var failure = missionText("Не удалось загрузить ситуации.", "Could not load scenarios.", "无法加载情景。");
+      var retryLabel = missionText("Повторить загрузку", "Try loading again", "重新加载");
+      var sameRetry = listEl.querySelector("#scn-retry");
+      if (sameRetry) {
+        var notice = sameRetry.previousElementSibling;
+        sameRetry.removeAttribute("aria-disabled");
+        if (sameRetry.textContent !== retryLabel) sameRetry.textContent = retryLabel;
+        notice.setAttribute("role", "alert");
+        if (notice.textContent !== failure) notice.textContent = failure;
+        return;
+      }
+      listEl.innerHTML = '<div class="notice"><p role="alert">' + failure +
+        '</p><button class="btn secondary" type="button" id="scn-retry">' + retryLabel + "</button></div>";
+      document.getElementById("scn-retry").addEventListener("click", loadCatalog);
+      return;
+    }
     var levels = ["all", 1, 2, 3];
     var chips = '<div class="chips" role="group" aria-label="'+missionText("Фильтр по уровню","Difficulty","难度筛选")+'">';
     levels.forEach(function (l) {
@@ -597,7 +638,7 @@
 
     listEl.innerHTML =
       head + chips + topicChips + body + more +
-      (items.length ? "" : '<div class="notice"><p>' + t("По этому запросу ситуаций нет. Измените фильтр или запрос.", "No scenarios match this query. Change the filter or the search text.") + '</p></div>');
+      (items.length ? "" : '<div class="notice"><p>' + missionText("По этому запросу ситуаций нет. Измените фильтр или запрос.", "No scenarios match this query. Change the filter or the search text.", "没有符合条件的情景。请更改筛选条件或搜索内容。") + '</p></div>');
 
     var q = document.getElementById("scn-q");
     if (q) {
@@ -605,16 +646,24 @@
       q.maxLength = 120;
       var searchTimer = null;
       q.addEventListener("input", function () {
-        var value = q.value.slice(0, 120);
+        // Keep the latest query if another catalogue control renders before the timer.
+        state.query = q.value.slice(0, 120);
+        state.limit = 24;
         clearTimeout(searchTimer);
         searchTimer = setTimeout(function () {
-          state.query = value;
-          state.limit = 24;
+          if (!q.isConnected || listPane.hidden) return;
+          var previous = document.activeElement;
+          var withinList = listEl.contains(previous);
+          var selection = previous === q ? [q.selectionStart, q.selectionEnd, q.selectionDirection] : null;
           renderList();
+          if (!withinList) return;
           var again = document.getElementById("scn-q");
-          if (again) {
-            again.focus();
-            again.setSelectionRange(again.value.length, again.value.length);
+          var equivalent = previous === q ? again : findEquivalentCatalogueControl(previous);
+          var target = equivalent || again;
+          if (!target) return;
+          target.focus();
+          if (target === again && selection) {
+            again.setSelectionRange(selection[0], selection[1], selection[2]);
           }
         }, 140);
       });
@@ -653,7 +702,7 @@
     window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
   }
 
-  function openScenario(id) {
+  function openScenario(id, focusPlayer) {
     if (state.mission && expire()) return;
     if (state.timed && !state.mission?.minutes) {
       const field=document.getElementById("lab-minutes");
@@ -702,25 +751,36 @@
       metaEl.insertAdjacentHTML("afterbegin", '<a href="learner.html">' + missionText("К заданию", "Back to assignment", "返回任务") + '</a><strong>' + label + '</strong>');
     }
     renderScene();
+    if (focusPlayer && titleEl) {
+      titleEl.tabIndex = -1;
+      titleEl.focus({preventScroll:true});
+    }
     scrollToPlayerHead();
   }
 
   let style="simple";
   try { style=localStorage.getItem("pp-case-picture")==="real"?"real":"simple"; } catch {}
-  function artControls(){
-    return '<label class="lab-picture">'+missionText("Иллюстрации","Illustrations","插图")+
-      '<select data-picture><option value="simple">'+missionText("Схема","Diagram","示意图")+
-      '</option><option value="real">'+missionText("Реалистично","Realistic","写实")+'</option></select></label>';
-  }
+  // This preference is independent of the verified scenario bank.
+  const pictureSelect = document.querySelector("#lab-top [data-picture]");
+  pictureSelect.value = style;
+  pictureSelect.disabled = false;
+  // Only legacy linear steps have preassigned atlas cells.
+  // An authored branch uses its own illustration rather than a neighboring crop.
   function artSource(s,step) {
     const id=s.baseId||s.id;
     if(id.startsWith("s")) return +id.slice(1)-1;
-    return [100,105,109,112,116,120,125,128][+id.slice(1)-1]+s.steps.indexOf(step);
+    const slot=[100,105,109,112,116,120,125,128][+id.slice(1)-1];
+    const index=s.steps?.indexOf(step);
+    return Number.isInteger(slot) && index>=0 ? slot+index : null;
   }
   function picture(s,step,small) {
     const slot=artSource(s,step);
-    const src="scenarios/atlas/real"+(Math.floor(slot/12)+1)+(small?"-small":"")+".webp";
     const fallback=s.scenes[step].media;
+    if (slot===null) {
+      return '<span class="art-crop lab-symbol"><img src="'+PP.escapeHtml(fallback)+
+        '" alt="" decoding="async" loading="'+(small?"lazy":"eager")+'"></span>';
+    }
+    const src="scenarios/atlas/real"+(Math.floor(slot/12)+1)+(small?"-small":"")+".webp";
     return '<span class="art-crop'+(style==="simple"?" lab-symbol":"")+'" style="--art-x:'+slot%3+';--art-y:'+Math.floor(slot%12/3)+'">'+
       '<img data-simple="'+PP.escapeHtml(fallback)+'" data-real="'+src+'" src="'+PP.escapeHtml(style==="real"?src:fallback)+'" alt="" decoding="async" loading="'+(small?"lazy":"eager")+'"></span>';
   }
@@ -751,8 +811,10 @@
     stageEl.querySelector("button").onclick=function(){
       const d=document.createElement("dialog");
       d.className="art-lightbox";
-      d.innerHTML='<header><strong>'+PP.escapeHtml(state.scenario.title)+'</strong><button type="button">'+missionText("Закрыть","Close","关闭")+' ×</button></header>'+
-        picture(state.scenario,stepId,false)+'<p>'+PP.escapeHtml(step.caption)+'</p>';
+      d.setAttribute("aria-labelledby","scn-art-dialog-title");
+      d.setAttribute("aria-describedby","scn-art-dialog-caption");
+      d.innerHTML='<header><strong id="scn-art-dialog-title">'+PP.escapeHtml(state.scenario.title)+'</strong><button type="button">'+missionText("Закрыть","Close","关闭")+' ×</button></header>'+
+        picture(state.scenario,stepId,false)+'<p id="scn-art-dialog-caption">'+PP.escapeHtml(step.caption)+'</p>';
       d.querySelector("button").onclick=()=>d.close();
       d.onclose=()=>d.remove();
       document.body.append(d);
@@ -801,14 +863,21 @@
     return null;
   }
 
+  function scenarioStepIndex(scn, id) {
+    var direct = scn.steps.indexOf(id);
+    if (direct !== -1) return direct;
+    // Alternative scenes can occupy the same progress position as a canonical step.
+    var authored = scn.scenes[id]?.stepIndex;
+    return Number.isInteger(authored) && authored >= 0 && authored < scn.steps.length ? authored : -1;
+  }
+
   function currentStepNumber() {
     var scn = state.scenario;
     if (!scn || !scn.steps) return 0;
-    var id = state.sceneId;
-    var direct = scn.steps.indexOf(id);
+    var direct = scenarioStepIndex(scn, state.sceneId);
     if (direct !== -1) return direct;
     var last = state.path[state.path.length - 1];
-    return last ? scn.steps.indexOf(last.sceneId) : 0;
+    return last ? Math.max(0, scenarioStepIndex(scn, last.sceneId)) : 0;
   }
 
   function renderSteps() {
@@ -926,11 +995,15 @@
   }
   function terminate(status) {
     const m=state.mission, session=m?.session;
+    // A practice checkpoint contains completed cases only. Exam interruption
+    // and expiry keep their existing full-discard behavior.
+    const keepPracticeCheckpoint=status==="void" && m?.assigned && m.mode==="practice" && m.results.length>0;
+    const resumePractice=keepPracticeCheckpoint && !m.unsaved;
     const elapsed=session ? Math.floor((session.work.minutes*60000-remaining())/1000) : 0;
     stopClock();
     document.querySelectorAll("dialog.art-lightbox").forEach(d=>d.close());
     document.body.classList.remove("mission-exam");
-    if(m?.assigned) {
+    if(m?.assigned && !keepPracticeCheckpoint) {
       try { sessionStorage.removeItem("pp-learner-checkpoint-v1"); } catch {}
     }
     titleEl.textContent=session?session.work.title:PP_LAB.statusText(status);
@@ -943,7 +1016,9 @@
     debriefEl.textContent="";
     choicesEl.textContent="";
     capEl.textContent=status==="void"?
-      missionText("Страница была скрыта или задание прервано. Ответы сброшены.","The page was hidden or the attempt was interrupted. Answers cleared.","页面已隐藏或任务中断，答案已清空。"):
+      (resumePractice ?
+        missionText("Тренировка прервана. Завершённые ситуации сохранены в этой вкладке. Откройте «Задание курсанту», чтобы продолжить.","Practice was interrupted. Completed cases are still saved in this tab. Open Learner assignment to continue.","练习已中断。已完成的情景仍保存在当前标签页。请打开「学员任务」继续。"):
+        missionText("Страница была скрыта или задание прервано. Ответы сброшены.","The page was hidden or the attempt was interrupted. Answers cleared.","页面已隐藏或任务中断，答案已清空。")):
       missionText("Приём ответов закрыт.","Answers are now locked.","作答已结束。");
     if (session) {
       PP_LAB.report(choicesEl,session,status==="void"?null:m.answers,status,
@@ -955,6 +1030,9 @@
       const partial=Object.values(m?.partial||{}).flatMap(saved=>saved.path);
       const points=completed.reduce((n,r)=>n+r.correct,0)+current.concat(partial).filter(p=>p.correct).length;
       capEl.textContent+=" "+qualityCount(points,total);
+    }
+    if (resumePractice) {
+      choicesEl.insertAdjacentHTML("beforeend",'<a class="btn" id="scn-practice-resume" href="learner.html">'+missionText("Продолжить задание","Continue assignment","继续任务")+'</a>');
     }
     choicesEl.insertAdjacentHTML("beforeend",'<button type="button" class="btn secondary" data-mission-back="1">'+missionText("К списку ситуаций","Back to scenarios","返回情景列表")+'</button>');
     state.mission=null;
@@ -982,6 +1060,23 @@
   var lessons = { k01:"m02", k02:"m04", k03:"m08", k04:"m07",
     k05:"m10", k06:"m03", k07:"m09", k08:"m11" };
 
+  // Target only explicit activations that are about to replace or disable a
+  // focused control. Initial loads and language-only renders never move focus.
+  function keepSceneFocus(event, trigger) {
+    return document.activeElement === trigger || (event.isTrusted && event.detail === 0);
+  }
+
+  function focusSceneContent(target) {
+    if (!target) return;
+    target.tabIndex = -1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:"nearest",behavior:"instant"});
+  }
+
+  function focusDecisionOutcome() {
+    focusSceneContent(choicesEl.querySelector(".notice[role=status],.verdict") || capEl);
+  }
+
   function correction(step, last) {
     var html = '<p class="notice" role="status">' + PP.escapeHtml(last.comment) +
       '</p><h3>' + missionText("Исправьте решение. В зачёт идёт первая попытка.",
@@ -996,19 +1091,22 @@
     choicesEl.innerHTML = html;
     debriefEl.innerHTML = "";
     choicesEl.querySelectorAll("[data-correct-step]").forEach(function (button) {
-      button.addEventListener("click", function () {
+      button.addEventListener("click", function (event) {
+        var moveFocus = keepSceneFocus(event, button);
         var option = step.choices[Number(button.dataset.correctStep)];
         if (!option.correct) {
           button.disabled = true;
-          choicesEl.querySelector("[role=status]").textContent = option.comment;
+          var notice = choicesEl.querySelector("[role=status]");
+          notice.textContent = option.comment;
+          if (moveFocus) focusSceneContent(notice);
           return;
         }
         last.repaired = true;
         renderScene();
-        scrollToPlayerHead();
+        if (moveFocus) focusDecisionOutcome();
+        else scrollToPlayerHead();
       });
     });
-    choicesEl.querySelector("button").focus({preventScroll:true});
   }
 
   function renderScene() {
@@ -1071,15 +1169,17 @@
       html += choicesReview(last);
       if (exam) html = "";
       if (scene.continues) {
-        var nIdx = state.scenario.steps.indexOf(scene.continues);
+        var nIdx = scenarioStepIndex(scn, scene.continues);
         html += '<div class="btn-row"><button class="btn" type="button" id="scn-next">' + t("Дальше", "Next") + " · " + stepPhrase(nIdx + 1, state.scenario.steps.length, false) + "</button>";
         html += '<button class="btn secondary" type="button" id="scn-back">' + missionText("К списку ситуаций", "Back to scenarios", "返回情景列表") + '</button></div>';
         choicesEl.innerHTML = html;
         debriefEl.innerHTML = exam ? "" : stepsSummary();
-        document.getElementById("scn-next").addEventListener("click", function () {
+        document.getElementById("scn-next").addEventListener("click", function (event) {
+          var moveFocus = keepSceneFocus(event, event.currentTarget);
           state.sceneId = scene.continues;
           renderScene();
-          scrollToPlayerHead();
+          if (moveFocus) focusSceneContent(capEl);
+          else scrollToPlayerHead();
         });
         if (state.mission && state.mission.assigned) document.getElementById("scn-back").textContent = missionText("К заданию", "Back to assignment", "返回任务");
         document.getElementById("scn-back").addEventListener("click", backToList);
@@ -1247,7 +1347,7 @@
     debriefEl.innerHTML = html;
   }
 
-  function choose(i) {
+  function choose(i, moveFocus) {
     if (!state.scenario || expire()) return;
     var scene = state.scenario.scenes[state.sceneId];
     var ch = (scene.choices || [])[i];
@@ -1272,15 +1372,22 @@
       if (next.continues) {
         state.sceneId=next.continues;
         renderScene();
-        scrollToPlayerHead();
-      } else if (++m.index<m.ids.length) openScenario(m.ids[m.index]);
-      else terminate("submitted");
+        if (moveFocus) focusSceneContent(capEl);
+        else scrollToPlayerHead();
+      } else if (++m.index<m.ids.length) openScenario(m.ids[m.index], moveFocus);
+      else {
+        terminate("submitted");
+        if (moveFocus) focusSceneContent(titleEl);
+      }
       return;
     }
     var keepY = window.pageYOffset;
     renderScene();
-    // Остаёмся на прежнем месте, чтобы не листать заново
-    window.scrollTo({ top: keepY, behavior: "auto" });
+    if (moveFocus) focusDecisionOutcome();
+    else {
+      // Указатель сохраняет прежнюю прокрутку, если выбор не забрал фокус.
+      window.scrollTo({ top: keepY, behavior: "auto" });
+    }
   }
 
   document.addEventListener("change", function (e) {
@@ -1398,7 +1505,7 @@
       var pool = state.items.filter(matches);
       if (!pool.length) return;
       var pick = pool[Math.floor(Math.random() * pool.length)];
-      openScenario(pick.id);
+      openScenario(pick.id, true);
       return;
     }
     var srt = e.target.closest("[data-sort]");
@@ -1411,18 +1518,18 @@
     var opn = e.target.closest("[data-open]");
     if (opn) {
       e.preventDefault();
-      openScenario(opn.getAttribute("data-open"));
+      openScenario(opn.getAttribute("data-open"), true);
       return;
     }
     var nxt = e.target.closest("[data-next]");
     if (nxt) {
       e.preventDefault();
-      openScenario(nxt.getAttribute("data-next"));
+      openScenario(nxt.getAttribute("data-next"), true);
       return;
     }
     var c = e.target.closest("[data-choice]");
     if (c) {
-      choose(Number(c.getAttribute("data-choice")));
+      choose(Number(c.getAttribute("data-choice")), keepSceneFocus(e, c));
     }
   });
 
@@ -1444,21 +1551,39 @@
     });
   }
 
-  PP.loadJson("scenarios/bank.json")
+  var catalogInFlight = false;
+  function loadCatalog(event) {
+    if (catalogInFlight) return;
+    catalogInFlight = true;
+    var retry = event && event.currentTarget;
+    if (retry) {
+      retry.setAttribute("aria-disabled", "true");
+      var notice = retry.previousElementSibling;
+      notice.setAttribute("role", "status");
+      notice.textContent = missionText("Повторная загрузка ситуаций…", "Retrying scenario load…", "正在重新加载情景…");
+    }
+    state.catalogStatus = "loading";
+    renderList();
+    return PP.loadScenarioBankJson()
     .then(function (bank) {
+      var restoreSearch = retry && document.activeElement === retry;
+      function focusRecoveredSearch() {
+        var search = document.getElementById("scn-q");
+        if (restoreSearch && !listPane.hidden && search) search.focus();
+      }
       bank=PP_ROUTES.expand(bank,PP.getLang());
       state.bank = bank;
+      state.catalogStatus = "ready";
+      listEl.dataset.catalogState = "ready";
       state.items = bank.items || [];
       (bank.topics || []).forEach(function (t) {
         state.topics[t.id] = t.title;
       });
       PP_LAB.configure({sample:sample,lookup:id=>state.items.find(s=>s.id===id),start:startSet,
         count:()=>state.items.filter(matches).length,refresh:renderList});
-      const hint=missionText("Можно выбрать несколько тем. При сворачивании или смене вкладки попытка сбросится. По истечении времени ответы закроются.",
-        "Select one or more topics. Hiding or switching tabs resets your attempt. The timer locks all answers when it expires.",
-        "可多选主题。最小化或切换标签页将重置本次作答。时间到后无法继续答题。");
-      document.getElementById("lab-top").innerHTML=artControls()+"<span>"+hint+"</span>";
-      document.getElementById("lab-player-tools").innerHTML=artControls()+'<button class="chip" type="button" id="lab-exit">'+missionText("Прервать","Exit","退出")+'</button>';
+      const playerTools = document.getElementById("lab-player-tools");
+      playerTools.replaceChildren(pictureSelect.closest("label").cloneNode(true));
+      playerTools.insertAdjacentHTML("beforeend", '<button class="chip" type="button" id="lab-exit">'+missionText("Прервать","Exit","退出")+'</button>');
       document.getElementById("lab-exit").onclick=backToList;
       document.querySelectorAll("[data-picture]").forEach(el=>el.value=style);
       var preset = PP.query("topic");
@@ -1478,6 +1603,7 @@
           learnerNotice.textContent = missionText("Не удалось открыть задание. Вернитесь на страницу «Задание курсанту», импортируйте файл задания и проверьте свой условный код.", "Could not open the assignment. Return to the learner assignment page, import the assignment file and check your learner code.", "无法打开任务。请返回学员任务页面，重新导入任务文件并检查学员代码。");
           learnerNotice.insertAdjacentHTML("beforeend", ' <a href="learner.html">' + missionText("Открыть задание", "Open assignment", "打开任务") + '</a>');
           listEl.insertBefore(learnerNotice, listEl.firstChild);
+          focusRecoveredSearch();
         }
         return;
       }
@@ -1496,9 +1622,15 @@
           missing.innerHTML = '<p>' + missionText("Шаблон не найден в локальном хранилище этого браузера. Откройте раздел преподавателя на том же устройстве или импортируйте JSON-копию.", "The template is not available in this browser storage. Open the teacher section on the same device or import its JSON copy.", "此浏览器中找不到该模板。请在同一设备上打开教师页面或导入 JSON 备份。") + '</p>';
           listEl.insertBefore(missing, listEl.firstChild);
         }
+        focusRecoveredSearch();
       }
     })
-    .catch(function (err) {
-      PP.renderError(listEl, err);
+    .catch(function () {
+      state.catalogStatus = "error";
+      renderList();
+    }).then(function () {
+      catalogInFlight = false;
     });
+  }
+  loadCatalog();
 })();

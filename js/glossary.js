@@ -162,7 +162,7 @@
         render();
         var hash = location.hash.replace("#g-", "");
         if (hash && document.getElementById("g-" + hash)) {
-          document.getElementById("g-" + hash).scrollIntoView({ block: "start" });
+          document.getElementById("g-" + hash).scrollIntoView({ behavior: "instant", block: "start" });
         }
       })
       .catch(function (err) { PP.renderError(listEl, err); });

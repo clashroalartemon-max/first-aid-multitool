@@ -92,9 +92,16 @@ assert.match(learnerJs, /Object\.prototype\.hasOwnProperty\.call\(scenarioCatalo
 assert.match(learnerJs, /scenarioCatalogState !== "ready" \|\| missing\.length > 0/);
 assert.match(learnerJs, /Выполнение заблокировано/);
 assert.doesNotMatch(learnerJs, /catch \(function \(\) \{\s*\}\)/, "catalog failures must not be silently swallowed");
-assert.match(learnerJs, /function readHistory\(\)/);
+const historyJs = fs.readFileSync("js/learner-history.js", "utf8");
+assert.match(learnerJs, /PP_LEARNER_HISTORY\.read\(\)/);
+assert.match(learnerJs, /PP_LEARNER_HISTORY\.clearCode\(code\)/);
+for (const page of ["learner", "scenarios"]) {
+  const html = fs.readFileSync(page + ".html", "utf8");
+  assert.ok(html.includes("js/learner-history.js?") && html.indexOf("js/learner-history.js?") < html.indexOf("js/" + page + ".js?"));
+}
+assert.ok(sw.includes('"./js/learner-history.js"'));
 assert.match(learnerJs, /function renderHistory\(\)/);
-assert.match(learnerJs, /pp-learner-history-v1/);
+assert.match(historyJs, /pp-learner-history-v1/);
 assert.match(learnerJs, /Стоит повторить/);
 assert.match(learnerJs, /historyClear.addEventListener\("click"/);
 assert.match(learnerHtml, /learner-history-list/);
@@ -121,7 +128,8 @@ assert.match(classroomJs, /pultUpdated/);
 assert.match(scenariosJs, /function startAssignedMission/);
 assert.match(scenariosJs, /function exportAssignedMissionResult/);
 assert.match(scenariosJs, /function saveLearnerHistory\(mission\)/);
-assert.match(scenariosJs, /localStorage\.setItem\("pp-learner-history-v1"/);
+assert.match(scenariosJs, /PP_LEARNER_HISTORY\.append\(record\)/);
+assert.match(historyJs, /localStorage\.setItem\(key,/);
 assert.match(scenariosJs, /saveLearnerHistory\(mission\)/);
 assert.match(scenariosJs, /pp-scenario-mission-result/);
 assert.match(scenariosJs, /reportId: "r-" \+ mission\.startedAt\.toString\(36\)/);
@@ -140,3 +148,48 @@ assert.match(sw, /"\.\/css\/learning-hub\.css"/);
 assert.match(sw, /"\.\/scenarios\/index\.json"/);
 assert.match(sw, /"\.\/js\/learner\.js"/);
 console.log("Learner assignment workflow tests passed: assignment package validation, learner code privacy, fixed scenario list, combined mission result validation, legacy result compatibility, roster import and offline precache.");
+
+// A missing key starts a fresh history. Re-trying the same checkpoint is idempotent.
+{
+  const key = "pp-learner-history-v1";
+  let raw = null, writes = 0, onRead;
+  const localStorage = {
+    getItem(name) {
+      assert.equal(name, key);
+      const value = raw;
+      if (onRead) onRead();
+      return value;
+    },
+    setItem(name, value) { assert.equal(name, key); raw = value; writes++; }
+  };
+  const ctx = { window: {}, localStorage };
+  vm.runInNewContext(historyJs, ctx);
+  const history = ctx.window.PP_LEARNER_HISTORY;
+  const record = completedAt => ({
+    assignmentId: "qa", studentCode: "QA-01", title: "QA", completedAt, elapsedSeconds: 1, percent: 50,
+    results: [{ scenarioId: "s001", title: "QA", correct: 1, total: 2, percent: 50 }]
+  });
+  assert.equal(history.read().length, 0);
+  assert.equal(raw, null);
+  for (let i = 1; i <= 31; i++) history.append(record(i));
+  const retained = JSON.parse(raw);
+  assert.equal(retained.length, 30);
+  assert.deepEqual(retained[0], record(2));
+  history.append(record(31));
+  assert.throws(() => history.append({ ...record(31), title: "Conflict" }));
+  assert.equal(writes, 31);
+  for (const damaged of ["", "null", "[]x", "[null]", JSON.stringify(retained.concat(record(32))),
+      JSON.stringify([{ ...record(1), results: [{ ...record(1).results[0], correct: 10 }] }])]) {
+    raw = damaged;
+    assert.throws(() => history.append(record(32)));
+    assert.throws(() => history.clearCode("qa-01"));
+    assert.equal(raw, damaged);
+  }
+  raw = "[]";
+  const concurrent = JSON.stringify([record(33)]);
+  onRead = () => { raw = concurrent; };
+  assert.throws(() => history.append(record(32)), /changed/);
+  assert.equal(raw, concurrent);
+  assert.equal(writes, 31);
+  console.log("Learner history: retention, duplicates, damaged rows and concurrent change passed.");
+}

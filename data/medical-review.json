@@ -7,7 +7,7 @@
     {
       "id": "RU-220N",
       "title": "Приказ Минздрава России от 03.05.2024 № 220н",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_477698/"
+      "url": "https://publication.pravo.gov.ru/document/0001202405310015"
     },
     {
       "id": "RU-MINZDRAV-2025",
@@ -150,6 +150,75 @@
         "RU-220N",
         "RU-MINZDRAV-2025"
       ]
+    },
+    {
+      "id": "MED-CLIN-008",
+      "priority": "high",
+      "status": "review_required",
+      "title": "Открытая рана грудной клетки: учебные материалы",
+      "summary": "Сверка темы по трём языкам остаётся открытой.",
+      "paths": [
+        "data/method/m11-travmy.json",
+        "data/algorithm.json",
+        "scenarios/bank.json",
+        "data/glossary.json",
+        "tests/topic-11.json",
+        "tests/test-02-algoritm.json",
+        "tests/test-04-krovotecheniya.json",
+        "en/data/method/m11-travmy.json",
+        "en/data/algorithm.json",
+        "en/scenarios/bank.json",
+        "en/data/glossary.json",
+        "en/tests/topic-11.json",
+        "en/tests/test-02-algoritm.json",
+        "en/tests/test-04-krovotecheniya.json",
+        "zh/data/method/m11-travmy.json",
+        "zh/data/algorithm.json",
+        "zh/scenarios/bank.json",
+        "zh/data/glossary.json",
+        "zh/tests/topic-11.json",
+        "zh/tests/test-02-algoritm.json",
+        "zh/tests/test-04-krovotecheniya.json"
+      ],
+      "evidence": [
+        "Ранение грудной клетки",
+        "Chest wound",
+        "胸部伤口",
+        "\"6.1\"",
+        "\"s068\"",
+        "\"okklyuzionnaya-povyazka\"",
+        "\"test-02\"",
+        "\"test-04\""
+      ],
+      "sources": [
+        "RU-220N",
+        "RU-MINZDRAV-2025",
+        "ERC-FIRST-AID-2025"
+      ],
+      "required_action": "Специалисту по первой помощи: сверить статью m11, узел 6.1, ситуацию s068, термин и ключи тестов с первоисточниками. Зафиксировать решение по конкретным фрагментам и переводам.",
+      "editorial_entry_on": "2026-12-20"
+    },
+    {
+      "id": "MED-REF-002",
+      "priority": "medium",
+      "status": "review_required",
+      "title": "Источники пояснений в сценариях k01–k08",
+      "summary": "Ссылки на источники в вариантах ответов требуют проверки в контексте каждого шага.",
+      "paths": [
+        "scenarios/bank.json",
+        "en/scenarios/bank.json",
+        "zh/scenarios/bank.json"
+      ],
+      "evidence": [
+        "\"k01\"",
+        "\"k08\""
+      ],
+      "sources": [
+        "RU-220N",
+        "RU-MINZDRAV-2025"
+      ],
+      "required_action": "Юристу и методисту: для каждой ссылки разграничить текст нормы и учебное пояснение, проверить точный пункт, редакцию и перевод.",
+      "editorial_entry_on": "2026-12-20"
     }
   ]
 }

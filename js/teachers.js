@@ -37,42 +37,114 @@
     return arr[n] || "";
   }
 
-  var protocol = document.getElementById("tp-protocol");
   var protocolKey = "pp-teacher-protocol-v1";
-  function loadProtocol() {
-    try {
-      var saved = JSON.parse(localStorage.getItem(protocolKey) || "{}");
-      document.querySelectorAll("[data-protocol]").forEach(function (field) {
-        if (typeof saved[field.dataset.protocol] === "string") field.value = saved[field.dataset.protocol];
-      });
-    } catch (e) {}
+  var fields = Array.from(document.querySelectorAll("#tp-protocol [data-protocol]"));
+  var protocolStatus = document.getElementById("tp-protocol-status");
+  var clearProtocol = document.getElementById("tp-clear-protocol");
+  var recoverProtocol = document.getElementById("tp-recover-protocol");
+  var protocolSnapshot, protocolBlocked = false;
+
+  function protocolText(ru, en, zh) {
+    return window.PP && PP.getLang && PP.getLang() === "zh" ? zh : t(ru, en);
   }
-  function saveProtocol() {
-    var values = {};
-    document.querySelectorAll("[data-protocol]").forEach(function (field) { values[field.dataset.protocol] = field.value; });
-    try { localStorage.setItem(protocolKey, JSON.stringify(values)); } catch (e) {
-      if (status) status.textContent = "Не удалось сохранить протокол в браузере. Заполненные поля останутся доступны до закрытия страницы.";
+  function blockProtocol(message) {
+    protocolBlocked = true;
+    clearProtocol.disabled = true;
+    recoverProtocol.hidden = true;
+    protocolStatus.textContent = message;
+  }
+  function readFailed() {
+    blockProtocol(protocolText(
+      "Не удалось прочитать протокол. Сохранение и очистка заблокированы. Распечатайте черновик и после восстановления доступа откройте страницу заново.",
+      "Cannot read the protocol. Saving and clearing are disabled. Print your draft and reopen the page when access returns.",
+      "无法读取记录，已停用保存和清空功能。请打印草稿，恢复访问后重新打开页面。"));
+  }
+  function loadProtocol() {
+    try { protocolSnapshot = localStorage.getItem(protocolKey); }
+    catch (error) { readFailed(); return; }
+    if (protocolSnapshot === null) return;
+    var saved;
+    try { saved = JSON.parse(protocolSnapshot); } catch (error) { saved = null; }
+    if (!saved || typeof saved !== "object" || Array.isArray(saved) ||
+        Object.keys(saved).length !== fields.length || !fields.every(function (field) {
+          var value = saved[field.dataset.protocol];
+          return typeof value === "string" && !value.includes("\r") &&
+            (field.tagName === "TEXTAREA" || !value.includes("\n"));
+        })) {
+      blockProtocol(protocolText(
+        "Протокол повреждён или формат неизвестен. Исходная запись сохранена. Скачайте её для восстановления и храните отдельно. Изменения в форме можно только распечатать.",
+        "Damaged or unsupported protocol. The original is unchanged. Download it for recovery and keep it private. Edits are available only for printing.",
+        "记录损坏或格式不受支持。原始记录未更改，请下载并妥善保管以便恢复。表单中的修改仅可打印。"));
+      recoverProtocol.hidden = false;
+      return;
     }
+    fields.forEach(function (field) { field.value = saved[field.dataset.protocol]; });
+  }
+  function protocolUnchanged() {
+    try {
+      if (localStorage.getItem(protocolKey) === protocolSnapshot) return true;
+      blockProtocol(protocolText(
+        "Сохранённый протокол изменился. Запись заблокирована. Распечатайте черновик и откройте страницу заново.",
+        "The stored protocol changed. Saving is disabled. Print your draft and reopen the page.",
+        "已保存的记录发生变化。已停用保存功能，请打印草稿后重新打开页面。"));
+    } catch (error) { readFailed(); }
+    return false;
+  }
+  function saveProtocol(clear) {
+    if (protocolBlocked || !protocolUnchanged()) return false;
+    var values = {};
+    fields.forEach(function (field) { values[field.dataset.protocol] = clear ? "" : field.value; });
+    var next = JSON.stringify(values);
+    try { if (next !== protocolSnapshot) localStorage.setItem(protocolKey, next); }
+    catch (error) {
+      protocolStatus.textContent = protocolText(
+        "Не удалось сохранить протокол. Поля оставлены на странице. Распечатайте их до закрытия страницы.",
+        "Cannot save the protocol. The fields remain on this page. Print them before you leave.",
+        "无法保存记录。内容仍在此页面上，请在离开前打印。");
+      return false;
+    }
+    protocolSnapshot = next;
+    savedFields = clear ? fields.map(function () { return ""; }) : protocolValues();
+    protocolStatus.textContent = "";
+    return true;
   }
   function clearProtocolPrintMode() { document.body.classList.remove("print-protocol"); }
   window.addEventListener("afterprint", clearProtocolPrintMode);
   loadProtocol();
-  document.querySelectorAll("[data-protocol]").forEach(function (field) {
-    field.addEventListener("input", saveProtocol);
-    field.addEventListener("change", saveProtocol);
+  // Compare the visible draft with the last successfully loaded/saved fields.
+  // An unreadable record starts with blank fields, never with inferred data.
+  function protocolValues() { return fields.map(function (field) { return field.value; }); }
+  var savedFields = protocolValues();
+  window.PP_PROTOCOL = Object.freeze({
+    hasUnsavedChanges: function () {
+      return fields.some(function (field, i) { return field.value !== savedFields[i]; });
+    }
   });
-  if (printProtocolBtn) {
-    printProtocolBtn.addEventListener("click", function () {
-      saveProtocol();
-      document.body.classList.add("print-protocol");
-      window.print();
-    });
-  }
-  var clearProtocol = document.getElementById("tp-clear-protocol");
-  if (clearProtocol) clearProtocol.addEventListener("click", function () {
-    if (!window.confirm("Очистить все поля протокола?")) return;
-    document.querySelectorAll("[data-protocol]").forEach(function (field) { field.value = ""; });
-    saveProtocol();
+  fields.forEach(function (field) {
+    function saveEdit() { saveProtocol(false); }
+    field.addEventListener("input", saveEdit);
+    field.addEventListener("change", saveEdit);
+  });
+  printProtocolBtn.addEventListener("click", function () {
+    // Printing is also available for an unsaved draft. It never writes storage.
+    document.body.classList.add("print-protocol");
+    window.print();
+  });
+  clearProtocol.addEventListener("click", function () {
+    if (protocolBlocked || !window.confirm(protocolText("Очистить все поля протокола?", "Clear all protocol fields?", "清空记录的所有字段？"))) return;
+    if (saveProtocol(true)) fields.forEach(function (field) { field.value = ""; });
+  });
+  recoverProtocol.addEventListener("click", function () {
+    if (recoverProtocol.hidden || !protocolUnchanged()) return;
+    var url = URL.createObjectURL(new Blob([protocolSnapshot], { type: "text/plain;charset=utf-8" }));
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = "protocol-recovery.txt";
+    link.hidden = true;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   });
 
   if (printPlanBtn) {

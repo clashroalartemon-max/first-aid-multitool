@@ -14,6 +14,7 @@
     history: []
   };
 
+  var resetButton = document.getElementById("alg-reset");
   var flowEl = document.getElementById("flow");
   var panelEl = document.getElementById("node-panel");
   var npTitle = document.getElementById("np-title");
@@ -71,7 +72,7 @@
       nodeButton("4.2", "") +
       "</div>" +
       "</div>" +
-      '<div class="recover-arrow"><span class="arr" aria-hidden="true">↳</span> При появлении у пострадавшего признаков жизни при проведении реанимации — переход к подпункту 4.2</div>' +
+      '<div class="recover-arrow"><span class="arr" aria-hidden="true">↳</span> ' + tr3("При появлении у пострадавшего признаков жизни при проведении реанимации — переход к подпункту 4.2", "If the casualty shows signs of life during resuscitation, go to item 4.2", "复苏过程中若伤员出现生命迹象，请转至第4.2项") + '</div>' +
       "</div>";
     html += arrow();
     html += nodeButton("6", "");
@@ -219,6 +220,8 @@
       hist += "</ol></div>";
       stepExtra.innerHTML = hist;
       stepProgress.innerHTML = "";
+      stepCard.tabIndex = -1;
+      stepCard.focus();
       return;
     }
 
@@ -232,6 +235,7 @@
   }
 
   function resetAll() {
+    if (!state.data || resetButton.disabled) return;
     state.step = state.data.steps[0];
     state.history = [];
     state.openNode = null;
@@ -240,12 +244,16 @@
     renderStep();
     stepExtra.innerHTML = "";
     showTab(0);
-    flowEl.scrollIntoView({ block: "start", behavior: "smooth" });
+    if (location.hash.indexOf("#node-") === 0) {
+      history.replaceState(history.state, "", location.pathname + location.search);
+    }
+    tabs[0].btn.focus();
   }
 
   function showTab(i) {
     tabs.forEach(function (t, k) {
       t.btn.setAttribute("aria-selected", k === i ? "true" : "false");
+      t.btn.tabIndex = k === i ? 0 : -1;
       t.pane.hidden = k !== i;
     });
   }
@@ -261,6 +269,7 @@
       renderStateCards();
       state.step = data.steps[0];
       renderStep();
+      resetButton.disabled = false;
 
       var target = location.hash.replace("#", "");
       if (target.indexOf("node-") === 0) {
@@ -271,6 +280,8 @@
       }
     })
     .catch(function (err) {
+      showTab(0);
+      flowEl.setAttribute("role", "alert");
       PP.renderError(flowEl, err);
     });
 
@@ -302,6 +313,20 @@
   });
 
   tabs.forEach(function (t, i) {
+    t.btn.addEventListener("keydown", function (event) {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      var next;
+      switch (event.key) {
+        case "ArrowRight": next = (i + 1) % tabs.length; break;
+        case "ArrowLeft": next = (i + tabs.length - 1) % tabs.length; break;
+        case "Home": next = 0; break;
+        case "End": next = tabs.length - 1; break;
+        default: return;
+      }
+      event.preventDefault();
+      showTab(next);
+      tabs[next].btn.focus();
+    });
     t.btn.addEventListener("click", function () {
       showTab(i);
     });
@@ -313,5 +338,6 @@
   spClose.addEventListener("click", function () {
     statePanel.hidden = true;
   });
-  document.getElementById("alg-reset").addEventListener("click", resetAll);
+  showTab(0);
+  resetButton.addEventListener("click", resetAll);
 })();

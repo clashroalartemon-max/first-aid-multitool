@@ -151,6 +151,8 @@ def validate_tests(prefix):
                     fail(f"{prefix or 'ru'} {filename} q{number}: invalid correct option indexes")
                 if not isinstance(explanations, list) or len(explanations) != len(options):
                     fail(f"{prefix or 'ru'} {filename} q{number}: explanations/options mismatch")
+                elif any(not isinstance(value, str) or not value.strip() for value in explanations):
+                    fail(f"{prefix or 'ru'} {filename} q{number}: option explanations must be nonempty text")
             elif kind == "input":
                 accepted = question.get("correct")
                 if not isinstance(accepted, list) or not accepted or any(not isinstance(value, str) for value in accepted):

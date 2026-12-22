@@ -1,13 +1,13 @@
 {
   "version": 1,
   "checked_on": "2026-12-14",
-  "scope": "Редакционный и источниковедческий аудит. Реестр не является клинической валидацией или юридическим заключением. Медицинские вопросы высокого риска остаются открытыми до проверки квалифицированными российскими специалистами.",
+  "scope": "编辑与来源核查。本登记表不构成临床验证或法律意见。在有资质的俄罗斯专业人员完成审核之前，高风险医学问题仍处于待审状态。",
   "review_policy": "Не менять спорную медицинскую инструкцию только на основании перевода международного руководства в российский контекст. Сверять приказ № 220н, учебное пособие Минздрава 2025 года и современные доказательные рекомендации; фиксировать специалиста, дату, решение и обоснование.",
   "sources": [
     {
       "id": "RU-220N",
       "title": "Приказ Минздрава России от 03.05.2024 № 220н",
-      "url": "https://www.consultant.ru/document/cons_doc_LAW_477698/"
+      "url": "https://publication.pravo.gov.ru/document/0001202405310015"
     },
     {
       "id": "RU-MINZDRAV-2025",
@@ -150,6 +150,75 @@
         "RU-220N",
         "RU-MINZDRAV-2025"
       ]
+    },
+    {
+      "id": "MED-CLIN-008",
+      "priority": "high",
+      "status": "review_required",
+      "title": "开放性胸部伤口：教学材料",
+      "summary": "该主题的三种语言版本均待审核。",
+      "paths": [
+        "data/method/m11-travmy.json",
+        "data/algorithm.json",
+        "scenarios/bank.json",
+        "data/glossary.json",
+        "tests/topic-11.json",
+        "tests/test-02-algoritm.json",
+        "tests/test-04-krovotecheniya.json",
+        "en/data/method/m11-travmy.json",
+        "en/data/algorithm.json",
+        "en/scenarios/bank.json",
+        "en/data/glossary.json",
+        "en/tests/topic-11.json",
+        "en/tests/test-02-algoritm.json",
+        "en/tests/test-04-krovotecheniya.json",
+        "zh/data/method/m11-travmy.json",
+        "zh/data/algorithm.json",
+        "zh/scenarios/bank.json",
+        "zh/data/glossary.json",
+        "zh/tests/topic-11.json",
+        "zh/tests/test-02-algoritm.json",
+        "zh/tests/test-04-krovotecheniya.json"
+      ],
+      "evidence": [
+        "Ранение грудной клетки",
+        "Chest wound",
+        "胸部伤口",
+        "\"6.1\"",
+        "\"s068\"",
+        "\"okklyuzionnaya-povyazka\"",
+        "\"test-02\"",
+        "\"test-04\""
+      ],
+      "sources": [
+        "RU-220N",
+        "RU-MINZDRAV-2025",
+        "ERC-FIRST-AID-2025"
+      ],
+      "required_action": "请急救审核人员对照原始来源核查文章 m11、节点 6.1、案例 s068、术语条目及试题答案，逐项记录对相关表述和译文的审核结论。",
+      "editorial_entry_on": "2026-12-20"
+    },
+    {
+      "id": "MED-REF-002",
+      "priority": "medium",
+      "status": "review_required",
+      "title": "情境 k01–k08 中选项解析的来源",
+      "summary": "各选项所列的来源仍须结合相应步骤审核。",
+      "paths": [
+        "scenarios/bank.json",
+        "en/scenarios/bank.json",
+        "zh/scenarios/bank.json"
+      ],
+      "evidence": [
+        "\"k01\"",
+        "\"k08\""
+      ],
+      "sources": [
+        "RU-220N",
+        "RU-MINZDRAV-2025"
+      ],
+      "required_action": "请法律和教学审核人员逐项区分法规原文与教学解释，核对引用的条款、版本和译文。",
+      "editorial_entry_on": "2026-12-20"
     }
   ]
 }

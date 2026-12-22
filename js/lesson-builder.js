@@ -36,12 +36,12 @@
       .map(function (input) { return input.value; });
   }
   function renderScenarios(preselect) {
-    var chosen = preselect || [];
+    var chosen = Array.isArray(preselect) ? preselect : null;
     var maxLevel = Number(level.value) || 2;
     var list = scenarios.filter(function (item) { return item.topic === topic.value && Number(item.level || 1) <= maxLevel; });
     if (!list.length) { scenarioBox.textContent = "Для этой темы и уровня задачи не найдены."; return; }
     scenarioBox.innerHTML = list.map(function (item, index) {
-      var checked = chosen.length ? chosen.indexOf(item.id) !== -1 : index < 2;
+      var checked = chosen !== null ? chosen.indexOf(item.id) !== -1 : index < 2;
       return '<label class="tp-scenario-pick"><input type="checkbox" value="' + esc(item.id) + '"' +
         (checked ? " checked" : "") + '><span><strong>' + esc(item.title) + '</strong><br><span>' +
         esc(item.description || "") + '</span></span></label>';
@@ -112,8 +112,8 @@
     if (topics.some(function (x) { return x.id === plan.topic; })) topic.value = plan.topic;
     level.value = String([1, 2, 3].indexOf(Number(plan.level)) >= 0 ? Number(plan.level) : 2);
     group.value = String(plan.group || ""); title.value = String(plan.title || "");
-    if (tests.some(function (x) { return x.file === plan.test; })) testSelect.value = plan.test;
-    renderScenarios(Array.isArray(plan.scenarios) ? plan.scenarios : []);
+    if (plan.test === "" || tests.some(function (x) { return x.file === plan.test; })) testSelect.value = plan.test;
+    renderScenarios(Array.isArray(plan.scenarios) ? plan.scenarios : undefined);
     currentStages = plan.stages.map(function (s) { return { title: String(s.title || ""), description: String(s.description || ""),
       minutes: Math.max(1, Math.min(180, Number(s.minutes) || 1)), href: typeof s.href==="string" && /^(?:(?:teachers|alg|scenarios|npa|glossary)\.html|tests\.html(?:\?set=\d{1,3})?)$/.test(s.href) ? s.href : "teachers.html" }; });
     renderPlan(); say("Сохранённый план загружен. Проверьте сумму времени перед печатью.");
@@ -158,12 +158,30 @@
     download("plan-pervaya-pomoshch.json", JSON.stringify(plan, null, 2), "application/json;charset=utf-8");
     say("JSON-файл плана подготовлен для скачивания.");
   });
+  function clearPrintFields() {
+    planBox.querySelectorAll(".tp-print-field").forEach(function (field) { field.remove(); });
+  }
+  function preparePrintFields() {
+    clearPrintFields();
+    planBox.querySelectorAll(".tp-stage-card [data-field]").forEach(function (field) {
+      var kind = field.getAttribute("data-field");
+      var copy = document.createElement(kind === "description" ? "p" : "span");
+      copy.className = "tp-print-field";
+      copy.setAttribute("data-print-field", kind);
+      copy.textContent = field.value;
+      field.insertAdjacentElement("afterend", copy);
+    });
+  }
   $("tl-print").addEventListener("click", function () {
     if (!currentStages.length) { say("Сначала соберите план."); return; }
     if (!updateTotal()) { say("Перед печатью сумма минут должна точно совпадать с продолжительностью."); return; }
+    preparePrintFields();
     document.body.classList.add("print-lesson"); window.print();
   });
-  window.addEventListener("afterprint", function () { document.body.classList.remove("print-lesson"); });
+  window.addEventListener("afterprint", function () {
+    document.body.classList.remove("print-lesson");
+    clearPrintFields();
+  });
   Promise.all([
     window.PP_TRUST.data("scenarios/index.json").then(function (r) { if (!r.ok) throw new Error("Не удалось загрузить банк ситуаций."); return r.json(); }),
     window.PP_TRUST.data("scenarios/bank.json").then(function (r) { if (!r.ok) throw new Error("Не удалось загрузить список тематических блоков."); return r.json(); }),

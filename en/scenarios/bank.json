@@ -3173,30 +3173,30 @@
    "level": 1,
    "title": "Breath test",
    "place": "Apartment · day",
-   "description": "The man lies unconscious and does not respond to calls.",
+   "description": "The man is lying unconscious and does not respond when spoken to.",
    "thumb": "scenarios/media/s043-cover.svg",
    "start": "start",
    "scenes": {
     "start": {
      "media": "scenarios/media/s043-intro.svg",
-     "caption": "The man lies unconscious and does not respond to calls.",
+     "caption": "The man is lying unconscious and does not respond when spoken to.",
      "choices": [
       {
-       "text": "Start compressions immediately without wasting time checking your breathing",
+       "text": "Start compressions immediately without first checking the casualty’s breathing",
        "next": "o1",
        "correct": false,
-       "comment": "Before compressions, be sure to check your breathing: if breathing is maintained, resuscitation is not indicated and can be harmful. A person needs a stable position on his side, not compression on his chest.",
+       "comment": "Before compressions, check the casualty’s breathing: if breathing is maintained, resuscitation is not indicated and can be harmful. A person needs a stable position on his side, not compression on his chest.",
        "source": "Appendix No. 2 to Order No. 220n (resuscitation)"
       },
       {
-       "text": "Throw your head back and check your breathing for no more than ten seconds: look, listen, feel the exhalation",
+       "text": "Tilt the casualty’s head back and check their breathing for no more than ten seconds. Look, listen and feel for exhaled air",
        "next": "o2",
        "correct": true,
        "comment": "Before starting compressions, you need to make sure that the victim is not breathing. Throwing back the head opens the airway, the check takes no more than ten seconds - that’s enough, and then straight away resuscitation.",
        "source": "Appendix No. 2 to Order No. 220n (resuscitation)"
       },
       {
-       "text": "Check your breathing for a minute to make sure",
+       "text": "Check the casualty’s breathing for a minute to make sure",
        "next": "o3",
        "correct": false,
        "comment": "Every minute without compressions is a loss of time for the resuscitation department, and the victim’s chances are reduced. The breathing test standard is up to ten seconds, after which compressions begin immediately.",
@@ -5021,7 +5021,7 @@
        "text": "Wrap the chest tightly to cover the wound",
        "next": "o1",
        "correct": false,
-       "comment": "When air enters the cavity, it accumulates pressure and compresses the lung. A tight bandage does not seal the wound and compresses the chest; the risk of pneumothorax increases.",
+       "comment": "If the opening is blocked, air trapped in the chest cavity builds up pressure and compresses the lung. A tight bandage does not seal the wound and compresses the chest; the risk of pneumothorax increases.",
        "source": "Appendix No. 2 to Order No. 220n (injuries)"
       },
       {
@@ -7819,7 +7819,7 @@
     },
     "e1": {
      "media": "scenarios/media/k02-e1.svg",
-     "caption": "The man fell on the treadmill, did not answer the call, there were two visitors around.",
+     "caption": "The man fell on the treadmill and did not respond when spoken to. Two visitors were nearby.",
      "choices": [
       {
        "text": "Tilt your head back and check your breathing",
