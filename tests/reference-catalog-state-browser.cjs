@@ -135,7 +135,7 @@ async function verifyReferenceBox(browser, lang, metadataFault) {
       assert.equal((await review.locator("h2").textContent()).trim(), local.review);
       assert.ok((await review.locator(".pp-level").textContent()).includes(local.open + " 5"));
       assert.match(await review.locator(".pp-level").textContent(), /2026-12-14/);
-      assert.match(await version.textContent(), /2026\.12\.3.*2026-12-20/);
+      assert.match(await version.textContent(), /2026\.12\.4.*2026-12-22/);
       assert.equal(await version.getByRole("link").getAttribute("href"), "docs/medical-content-versioning.md");
       const cards = review.locator("article");
       const expected = ["MED-CLIN-001","MED-CLIN-002","MED-CLIN-003","MED-CLIN-008","MED-REF-002"];
@@ -249,7 +249,7 @@ async function verifyNoReferenceFallback(browser, lang, asset) {
     const catalog = page.locator("#reference-catalog");
     const status = page.locator("#reference-status");
     await version.getByText(local.badge, { exact: true }).waitFor();
-    assert.match(await version.textContent(), /2026\.12\.3.*2026-12-20/);
+    assert.match(await version.textContent(), /2026\.12\.4.*2026-12-22/);
     if (asset === "data/medical-review.json") {
       const unavailable = page.locator("#reference-review").getByRole("note");
       await unavailable.waitFor();

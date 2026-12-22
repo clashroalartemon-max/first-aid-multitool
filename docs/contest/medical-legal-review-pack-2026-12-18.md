@@ -70,7 +70,7 @@ PR: https://github.com/clashroalartemon-max/first-aid-multitool/pull/106
 2. Учебное пособие Минздрава России «Первая помощь» (2025): https://minzdrav.gov.ru/special/pervaya-pomosch.
 3. Федеральный закон №323-ФЗ, в том числе ст.31 — актуальная редакция из официального источника/правовой системы, выбранной юридической службой.
 4. Федеральный закон №3-ФЗ и другие применимые нормы, определённые юристом с учётом аудитории и учебного назначения.
-5. ERC Guidelines 2025 (BLS, First Aid, Special Circumstances): https://www.erc.edu/guidelines.
+5. ERC Guidelines 2025 (BLS, First Aid, Special Circumstances): https://www.erc.edu/science-research/guidelines/guidelines-2025/guidelines-2025-English/.
 6. IFRC International First Aid, Resuscitation and Education Guidelines 2025: https://www.ifrc.org/our-work/health-and-care/community-health/first-aid.
 7. Charité Poison Control Centre — только сравнительный клинический источник, не источник российского права: https://giftnotruf.charite.de/en/what_to_do_in_a_poisoning_emergency.
 

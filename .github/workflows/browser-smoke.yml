@@ -15,6 +15,7 @@ on:
       - "manifest.webmanifest"
       - "tests/browser-smoke.cjs"
       - "tests/algorithm-reset-browser.cjs"
+      - "tests/translated-decisions-browser.cjs"
       - "tests/classroom-storage-browser.cjs"
       - "tests/teacher-journal-quota-browser.cjs"
       - "tests/teacher-journal-stale-tab-browser.cjs"
@@ -71,6 +72,7 @@ on:
       - "manifest.webmanifest"
       - "tests/browser-smoke.cjs"
       - "tests/algorithm-reset-browser.cjs"
+      - "tests/translated-decisions-browser.cjs"
       - "tests/classroom-storage-browser.cjs"
       - "tests/teacher-journal-quota-browser.cjs"
       - "tests/teacher-journal-stale-tab-browser.cjs"
@@ -309,6 +311,11 @@ jobs:
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
         run: node tests/algorithm-reset-browser.cjs
+
+      - name: Match translated scenarios and quiz feedback to source decisions
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+        run: node tests/translated-decisions-browser.cjs
 
       - name: Run desktop/mobile browser smoke tests
         if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}

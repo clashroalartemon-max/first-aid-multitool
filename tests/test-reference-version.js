@@ -12,6 +12,9 @@ assert.equal(release.medical_review_register, "data/medical-review.json");
 assert.equal(release.medical_review_checked_on, review.checked_on);
 assert.equal(release.review_status, "expert_review_required");
 assert.ok(Array.isArray(release.changelog) && release.changelog.length > 0);
+const international = require("../data/international-sources.json");
+assert.equal(release.sources.find(s => s.id === "ERC-2025").url,
+  international.sources.find(s => s.id === "ERC-2025").url);
 const source220 = "https://publication.pravo.gov.ru/document/0001202405310015";
 const source323 = "https://publication.pravo.gov.ru/Document/View/0001201111220007";
 assert.equal(release.sources.find(source => source.id === "RU-220N")?.url, source220);
