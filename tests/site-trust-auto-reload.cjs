@@ -101,3 +101,19 @@ test("existing durable, empty, focused and no-error reload behavior stays intact
     assert.equal(f.window.PP_TRUST.sensitive,!fail);
   }
 });
+
+test("unsaved protocol survives a worker change after an asset failure", () => {
+  for (const [lang, text] of [["ru", /протоколе/], ["en", /unsaved protocol/], ["zh", /未保存的记录/]]) {
+    const f = fixture(lang);
+    let dirty = true;
+    f.window.PP_PROTOCOL = {hasUnsavedChanges: () => dirty};
+    f.failResource();
+    f.controllerChanged();
+    assert.equal(f.info().reloads, 0);
+    assert.match(f.info().warning, text);
+    assert.equal(f.window.PP_TRUST.sensitive, false);
+    dirty = false;
+    f.controllerChanged();
+    assert.equal(f.info().reloads, 1);
+  }
+});

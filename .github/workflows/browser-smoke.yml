@@ -14,6 +14,8 @@ on:
       - "sw.js"
       - "manifest.webmanifest"
       - "tests/browser-smoke.cjs"
+      - "tests/algorithm-reset-browser.cjs"
+      - "tests/classroom-storage-browser.cjs"
       - "tests/teacher-journal-quota-browser.cjs"
       - "tests/teacher-journal-stale-tab-browser.cjs"
       - "tests/teacher-lesson-print-browser.cjs"
@@ -68,6 +70,8 @@ on:
       - "sw.js"
       - "manifest.webmanifest"
       - "tests/browser-smoke.cjs"
+      - "tests/algorithm-reset-browser.cjs"
+      - "tests/classroom-storage-browser.cjs"
       - "tests/teacher-journal-quota-browser.cjs"
       - "tests/teacher-journal-stale-tab-browser.cjs"
       - "tests/teacher-lesson-print-browser.cjs"
@@ -300,6 +304,11 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/teacher-quiz-import-browser.cjs
+
+      - name: Check algorithm reset and keyboard focus in all languages
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+        run: node tests/algorithm-reset-browser.cjs
 
       - name: Run desktop/mobile browser smoke tests
         if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}

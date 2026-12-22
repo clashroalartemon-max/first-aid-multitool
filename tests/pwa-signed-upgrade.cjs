@@ -61,6 +61,13 @@ const { chromium } = require("playwright");
       return !!await (await caches.open(key)).match(url);
     }, [oldKey, base + "release.json"]), "Prior fixture never installed and cached its signed manifest");
     await page.evaluate(async keys => { for (const key of keys) await caches.open(key); localStorage.setItem("pp-lang", "en"); }, keep);
+    const journal = JSON.stringify({version:1, sessions:[{id:"upgrade",date:"2026-12-19",group:"QA",
+      title:"Offline upgrade",createdAt:1, students:[{code:"QA-01",scores:[2,null,null,null,null],
+        preTest:null,postTest:null,topicScores:{},quizResults:[],scenarioResults:[]}]}]});
+    await page.evaluate(raw => {
+      localStorage.setItem("pp-classroom-consent", "1");
+      localStorage.setItem("pp-classroom-v1", raw);
+    }, journal);
     root = current;
     console.log("Switching to signed candidate", after.payload.version);
     await page.evaluate(async () => {
@@ -94,7 +101,12 @@ const { chromium } = require("playwright");
       try { await fetch("signed-upgrade-network-probe.txt", {cache:"no-store"}); return true; }
       catch (_) { return false; }
     }), false, "A fresh request must fail while the cached training route still works");
-    console.log("Signed upgrade across cache-prefix versions passed: stale cache retired, sibling caches and language kept, scenarios start offline.");
+    const teachers = await cold.goto(base + "teachers.html");
+    assert.ok(teachers?.ok() && teachers.fromServiceWorker());
+    await cold.locator("#pc-score-0-0").waitFor({state:"attached"});
+    assert.equal(await cold.inputValue("#pc-score-0-0"), "2");
+    assert.equal(await cold.evaluate(() => localStorage.getItem("pp-classroom-v1")), journal);
+    console.log("Signed upgrade passed. Sibling caches, language and journal retained. Scenarios and gradebook opened offline.");
   } finally {
     if (context) await context.close();
     if (server.listening) await new Promise(resolve => server.close(resolve));

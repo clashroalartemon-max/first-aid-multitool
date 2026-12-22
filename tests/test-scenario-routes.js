@@ -33,3 +33,21 @@ for(const bank of banks){
   assert.equal(new Set(multi.map(s=>s.steps.map(k=>s.scenes[k].caption).join("|"))).size,400);
   console.log("500 unique IDs, 400 distinct decision sequences", multi.reduce((n,s)=>(n[s.steps.length]=(n[s.steps.length]||0)+1,n),{}));
 }
+
+// Guard the subject of the breathing check, the blocked opening and the
+// distinction between "save a person" and "save money" across generated cases.
+for (const [lang, bank] of [["en", banks[1]], ["zh", banks[2]]]) {
+  const first = id => {
+    const item = bank.items.find(x => x.id === id);
+    return item.scenes[item.start].choices;
+  };
+  const breathing = first("s043");
+  assert.doesNotMatch(JSON.stringify(breathing), /your breathing|your head|您的呼吸/i);
+  assert.match(breathing[0].comment, lang === "en" ? /casualty’s breathing/ : /伤员的呼吸/);
+  for (const id of ["s068","r059","r146","r233","r320","r378"])
+    assert.match(first(id)[0].comment, lang === "en" ? /opening is blocked/ : /开口被堵塞/, id);
+  if (lang === "zh") assert.match(first("s089")[0].comment, /救不了伤员/);
+  const quiz = require("../" + lang + "/tests/test-04-krovotecheniya.json");
+  assert.match(quiz.questions.find(q => q.id === "q10").explanations[2],
+    lang === "en" ? /\. Protect the casualty’s head/ : /。应保护伤员的头部/);
+}

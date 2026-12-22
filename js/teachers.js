@@ -104,12 +104,22 @@
       return false;
     }
     protocolSnapshot = next;
+    savedFields = clear ? fields.map(function () { return ""; }) : protocolValues();
     protocolStatus.textContent = "";
     return true;
   }
   function clearProtocolPrintMode() { document.body.classList.remove("print-protocol"); }
   window.addEventListener("afterprint", clearProtocolPrintMode);
   loadProtocol();
+  // Compare the visible draft with the last successfully loaded/saved fields.
+  // An unreadable record starts with blank fields, never with inferred data.
+  function protocolValues() { return fields.map(function (field) { return field.value; }); }
+  var savedFields = protocolValues();
+  window.PP_PROTOCOL = Object.freeze({
+    hasUnsavedChanges: function () {
+      return fields.some(function (field, i) { return field.value !== savedFields[i]; });
+    }
+  });
   fields.forEach(function (field) {
     function saveEdit() { saveProtocol(false); }
     field.addEventListener("input", saveEdit);

@@ -760,11 +760,10 @@
 
   let style="simple";
   try { style=localStorage.getItem("pp-case-picture")==="real"?"real":"simple"; } catch {}
-  function artControls(){
-    return '<label class="lab-picture">'+missionText("Иллюстрации","Illustrations","插图")+
-      '<select data-picture><option value="simple">'+missionText("Схема","Diagram","示意图")+
-      '</option><option value="real">'+missionText("Реалистично","Realistic","写实")+'</option></select></label>';
-  }
+  // This preference is independent of the verified scenario bank.
+  const pictureSelect = document.querySelector("#lab-top [data-picture]");
+  pictureSelect.value = style;
+  pictureSelect.disabled = false;
   // Only legacy linear steps have preassigned atlas cells.
   // An authored branch uses its own illustration rather than a neighboring crop.
   function artSource(s,step) {
@@ -1582,11 +1581,9 @@
       });
       PP_LAB.configure({sample:sample,lookup:id=>state.items.find(s=>s.id===id),start:startSet,
         count:()=>state.items.filter(matches).length,refresh:renderList});
-      const hint=missionText("Можно выбрать несколько тем. При сворачивании или смене вкладки попытка сбросится. По истечении времени ответы закроются.",
-        "Select one or more topics. Hiding or switching tabs resets your attempt. The timer locks all answers when it expires.",
-        "可多选主题。最小化或切换标签页将重置本次作答。时间到后无法继续答题。");
-      document.getElementById("lab-top").innerHTML=artControls()+"<span>"+hint+"</span>";
-      document.getElementById("lab-player-tools").innerHTML=artControls()+'<button class="chip" type="button" id="lab-exit">'+missionText("Прервать","Exit","退出")+'</button>';
+      const playerTools = document.getElementById("lab-player-tools");
+      playerTools.replaceChildren(pictureSelect.closest("label").cloneNode(true));
+      playerTools.insertAdjacentHTML("beforeend", '<button class="chip" type="button" id="lab-exit">'+missionText("Прервать","Exit","退出")+'</button>');
       document.getElementById("lab-exit").onclick=backToList;
       document.querySelectorAll("[data-picture]").forEach(el=>el.value=style);
       var preset = PP.query("topic");

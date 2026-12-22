@@ -1949,6 +1949,14 @@
       var pageLanguage = document.documentElement.lang;
       var current = /^(ru|en|zh)$/.test(pageLanguage) ? pageLanguage : getLang();
       var journal = window.PP_CLASSROOM_APP;
+      if (window.PP_PROTOCOL && window.PP_PROTOCOL.hasUnsavedChanges()) {
+        cancelLanguageReload(current, {
+          ru: "Язык не изменён. В протоколе есть несохранённые изменения. Скопируйте или распечатайте черновик до перезагрузки.",
+          en: "Language unchanged. The protocol has unsaved changes. Copy or print the draft before reloading.",
+          zh: "语言未切换。记录有未保存的更改。请在刷新前复制或打印草稿。"
+        });
+        return;
+      }
       if (journal && journal.isTemporary() && journal.getState().sessions.length) {
         cancelLanguageReload(current, {
           ru: "Язык не изменён: записи журнала пока только в этой вкладке. В разделе «Экспорт и резервные копии» нажмите «Резервная копия JSON» и проверьте скачанный файл до перезагрузки.",

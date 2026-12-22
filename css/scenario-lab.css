@@ -53,7 +53,7 @@ html body[data-page] .art-crop.lab-symbol>img{
 #lab-panel [role=status]{font-weight:700}
 .lab-controls,.lab-picture,.lab-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #lab-top{font-size:.94rem}
-#lab-top span{flex:1 1 270px}
+#lab-top > span{flex:1 1 270px}
 #lab-panel .lab-controls{align-items:flex-end;margin-bottom:10px}
 #lab-panel label{display:grid;gap:5px;font-weight:700;min-width:0;max-width:100%}
 #lab-panel input,#lab-panel select,.lab-picture select{
@@ -82,6 +82,14 @@ body[data-page] .player:has(#scn-stage[hidden]){grid-template-columns:1fr!import
 #lab-top{min-height:54px}
 #lab-panel{min-height:270px}
 @media(max-width:620px){
+  /* Keep the mobile connection available for the verified exercise bank. */
+  body[data-page="scenarios"]{
+    --atlas-text:system-ui,sans-serif;
+    --atlas-serif:Georgia,serif;
+  }
   #lab-top{min-height:155px}
   #lab-panel{min-height:382px}
 }
+/* The instructions are available on the first frame, even on a slow connection. */
+body[data-page="scenarios"] main,
+body[data-page="scenarios"] #pane-list{animation:none!important}

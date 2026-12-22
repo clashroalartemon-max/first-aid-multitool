@@ -74,6 +74,9 @@ async function damagedProtocol(browser, base, lang, raw, denied = false) {
     await page.dispatchEvent(org, "change");
     await page.dispatchEvent("#tp-clear-protocol", "click");
     await print(page);
+    await page.selectOption("[data-lang-select]", lang === "en" ? "zh" : "en");
+    assert.equal(await page.inputValue("[data-lang-select]"), lang);
+    assert.equal(await page.evaluate(() => localStorage.getItem("pp-lang")), lang);
     assert.equal(await page.inputValue(org), "Unsaved draft");
     if (!denied) assert.equal(await download(page, "#tp-recover-protocol"), raw);
     assert.equal(await stored(page), raw);
@@ -103,12 +106,14 @@ async function normalProtocol(browser, base) {
     await page.click("#tp-clear-protocol");
     await print(page);
     assert.equal(await page.inputValue(org), "draft");
+    assert.equal(await page.evaluate(() => window.PP_PROTOCOL.hasUnsavedChanges()), true);
     assert.match(await page.innerText(status), /Не удалось сохранить/);
     assert.equal(await stored(page), original);
     await page.evaluate(() => { window.storageTest.denyWrite = false; });
     await page.fill(org, "recovered");
     assert.equal(JSON.parse(await stored(page)).org, "recovered");
     assert.equal(await page.innerText(status), "");
+    assert.equal(await page.evaluate(() => window.PP_PROTOCOL.hasUnsavedChanges()), false);
     await page.evaluate(() => { window.storageTest.denyRead = true; });
     await page.fill(org, "blocked");
     await print(page);
