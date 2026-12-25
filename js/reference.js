@@ -30,6 +30,8 @@
     }
     var statusLabel = release.review_status === "expert_review_required"
       ? label("Требуется экспертная проверка", "Expert review required", "需要专家审核")
+      : release.review_status === "expert_review_confirmed"
+      ? label("Профильная экспертиза содержания подтверждена. Учебные формулировки сохранены.", "Subject-matter review of the content is confirmed. Teaching wording is unchanged.", "内容已通过专业审核确认。教学表述未作改动。")
       : label("Статус проверки указан в реестре", "See the register for the review status", "审核状态见登记表");
     versionRoot.innerHTML = '<p class="pp-kicker">' + esc(label("Выпуск справочника", "Reference release", "参考资料版本")) +
       '</p><p><strong>' + esc(release.content_release) + '</strong> · ' + esc(label("опубликован", "published", "发布日期")) + ' ' + esc(release.published_on) +

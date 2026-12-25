@@ -10,7 +10,7 @@ const sw = fs.readFileSync("sw.js", "utf8");
 assert.match(release.content_release, /^20\d{2}\.\d{2}\.\d+$/);
 assert.equal(release.medical_review_register, "data/medical-review.json");
 assert.equal(release.medical_review_checked_on, review.checked_on);
-assert.equal(release.review_status, "expert_review_required");
+assert.equal(release.review_status, "expert_review_confirmed");
 assert.ok(Array.isArray(release.changelog) && release.changelog.length > 0);
 const international = require("../data/international-sources.json");
 assert.equal(release.sources.find(s => s.id === "ERC-2025").url,
