@@ -1185,6 +1185,7 @@
   }
 
   var STYLE_KEY = "pp-style";
+  var SPLASH_KEY = "pp-splash";
   var ACCENT_KEY = "pp-accent";
   var STYLE_IDS = ["classic", "ocean", "forest", "sunset", "rose", "graphite"];
 
@@ -1356,6 +1357,7 @@
       localStorage.removeItem(THEME_KEY);
       localStorage.removeItem(STYLE_KEY);
       localStorage.removeItem(ACCENT_KEY);
+      localStorage.removeItem(SPLASH_KEY);
     } catch (e) {}
     applyTheme();
     applyStyle();
@@ -1821,6 +1823,9 @@
           '<div class="pp-style-custom"><label for="pp-accent-input"><input type="color" id="pp-accent-input" value="#3f5ce6"><span>' + T("Выбрать цвет", "Choose colour", "选择颜色") + '</span></label><code id="pp-accent-value"></code></div>' +
           '<div class="pp-style-actions"><button type="button" class="pp-style-reset" data-accent-reset>' + T("Сбросить акцент", "Reset accent", "重置强调色") + "</button></div>" +
         "</section>" +
+        '<section class="pp-style-section"><h3>' + T("Заставка", "Opening", "开场") + '</h3>' +
+          '<div class="pp-style-modes pp-splash-choice"><button type="button" data-splash-toggle>' + T("Показывать при открытии", "Show when opening", "打开时显示") + "</button></div>" +
+          '<p class="pp-style-hint">' + T("Три секунды при запуске сайта или приложения. При переходе между разделами не повторяется.", "Three seconds when the site or app opens. It does not repeat when moving between sections.", "网站或应用打开时显示三秒。在栏目之间切换时不再出现。") + "</p></section>" +
         '<p class="pp-style-hint">' + T("Настройка сохраняется в этом браузере. Все кнопки остаются на плотном фоне и не сливаются с фоном.", "The setting is saved in this browser. All buttons keep an opaque background and stay readable.", "设置保存在此浏览器中。所有按钮保持不透明背景，不会与页面背景混在一起。") + "</p>" +
         '<div class="pp-style-actions"><button type="button" class="pp-style-reset" data-style-reset>' + T("Сбросить оформление", "Reset appearance", "重置外观") + '</button><button type="button" class="pp-style-done" data-style-close>' + T("Готово", "Done", "完成") + "</button></div>" +
       "</div>";
@@ -1842,6 +1847,12 @@
       var option = e.target.closest("[data-style-option]");
       if (option) { setStyle(option.getAttribute("data-style-option")); return; }
       if (e.target.closest("[data-accent-reset]")) { clearAccent(); return; }
+      if (e.target.closest("[data-splash-toggle]")) {
+        try { localStorage.setItem(SPLASH_KEY, localStorage.getItem(SPLASH_KEY) === "0" ? "1" : "0"); }
+        catch (err) {}
+        syncStylePanel();
+        return;
+      }
       if (e.target.closest("[data-style-reset]")) { resetAppearance(); return; }
       if (e.target.closest("[data-style-close]") || e.target === styleModal) { closeStylePanel(); return; }
     });
@@ -1872,6 +1883,12 @@
     if (code) code.textContent = accent ? accent : T("из схемы", "from scheme", "来自配色");
     var reset = styleModal.querySelector("[data-accent-reset]");
     if (reset) reset.disabled = !accent;
+    var splashBtn = styleModal.querySelector("[data-splash-toggle]");
+    if (splashBtn) {
+      var splashOn = true;
+      try { splashOn = localStorage.getItem(SPLASH_KEY) !== "0"; } catch (e) {}
+      splashBtn.setAttribute("aria-pressed", splashOn ? "true" : "false");
+    }
   }
 
   function openStylePanel() {
@@ -2092,6 +2109,66 @@
     document.head.appendChild(el);
   }
 
+  function playSplash() {
+    var root = document.documentElement;
+    if (!root.classList.contains("pp-splash-pending")) return;
+    var lang = getLang();
+    var copy = lang === "en"
+      ? ["For a police officer", "First aid", "The shield outside. The knowledge within."]
+      : lang === "zh"
+        ? ["面向警务人员", "急救", "盾在外。知识在内。"]
+        : ["Сотруднику полиции", "Первая помощь", "Щит снаружи. Знание внутри."];
+    var splash = document.createElement("div");
+    splash.className = "pp-splash";
+    splash.innerHTML =
+      '<div class="pp-splash-stage">' +
+        '<svg class="pp-splash-mark" viewBox="0 0 120 150" aria-hidden="true">' +
+          '<path class="pp-splash-shield" d="M60 6 L110 22 V70 C110 104 88 126 60 144 C32 126 10 104 10 70 V22 Z"/>' +
+          '<path class="pp-splash-book" d="M60 58 V104"/>' +
+          '<path class="pp-splash-book" d="M60 64 C49 55 33 57 22 68 V102 C35 91 49 91 60 102"/>' +
+          '<path class="pp-splash-book" d="M60 64 C71 55 87 57 98 68 V102 C85 91 71 91 60 102"/>' +
+        "</svg>" +
+        '<p class="pp-splash-copy pp-splash-kicker"></p>' +
+        '<p class="pp-splash-copy pp-splash-title"></p>' +
+        '<p class="pp-splash-copy pp-splash-line"></p>' +
+      "</div>";
+    var nodes = splash.querySelectorAll(".pp-splash-copy");
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = copy[i];
+    document.body.appendChild(splash);
+    var left = false;
+    function finish() {
+      splash.remove();
+      root.classList.remove("pp-splash-pending");
+      root.classList.remove("pp-splash-leaving");
+      document.removeEventListener("keydown", onKey);
+    }
+    function leave() {
+      if (left) return;
+      left = true;
+      root.classList.add("pp-splash-leaving");
+      splash.classList.add("is-leaving");
+      var mark = splash.querySelector(".pp-splash-mark");
+      var target = document.querySelector(".brand-mark");
+      if (mark && target && target.getClientRects().length) {
+        var from = mark.getBoundingClientRect();
+        var to = target.getBoundingClientRect();
+        var dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+        var dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+        var scale = Math.max(0.08, to.width / from.width);
+        requestAnimationFrame(function () {
+          mark.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + scale + ")";
+        });
+      }
+      setTimeout(finish, 620);
+    }
+    function onKey(e) {
+      if (e.key === "Escape" || e.key === "Enter") leave();
+    }
+    splash.addEventListener("click", leave);
+    document.addEventListener("keydown", onKey);
+    setTimeout(leave, 2400);
+  }
+
   function init() {
     buildStylePanel();
     applyStyle();
@@ -2149,6 +2226,7 @@
 
   applyStyle();
   applyTheme();
+  playSplash();
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
