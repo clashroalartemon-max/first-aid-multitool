@@ -9,7 +9,7 @@ const suppress = /NO_QUERY_IN_DRAFT|NO_FRAGMENT_IN_DRAFT|NO_AGENT_IN_DRAFT|https
 const label = "Synthetic contest rehearsal only";
 
 (async () => {
-  const b = await chromium.launch({headless:true,args:["--no-sandbox"]});
+  const b = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined,headless:true,args:["--no-sandbox"]});
   try {
     for (const locale of ["ru","en","zh"]) {
       const c = await b.newContext({serviceWorkers:"block", userAgent:"NO_AGENT_IN_DRAFT", acceptDownloads:true,
@@ -74,6 +74,20 @@ const label = "Synthetic contest rehearsal only";
       for (const id of ["fb-error-open", "fb-suggest-open", "fb-survey-mail"]) {
         await page.waitForFunction(([id,want])=>document.getElementById(id).textContent.trim()===want,[id,expected[0]]);
         assert.equal(await page.locator("#"+id).isVisible(),true);
+      }
+      // Contact-bearing drafts become invalid as soon as the user edits the form.
+      for (const [prefix,contact] of [["fb-error","#fb-contact"],["fb-suggest","#fb-suggest-contact"]]) {
+        const marker="removed@example.invalid";
+        await page.locator(contact).fill(marker);
+        await page.locator("#"+prefix+"-form button[type=submit]").click();
+        assert.match(await page.locator("#"+prefix+"-preview").textContent(),/removed@example\.invalid/);
+        await page.locator(contact).fill("");
+        for (const suffix of ["preview","copy","open"]) assert.equal(await page.locator("#"+prefix+"-"+suffix).isVisible(),false);
+        assert.equal(await page.locator("#"+prefix+"-preview").textContent(),"");
+        for (const suffix of ["copy","open"]) assert.equal(await page.locator("#"+prefix+"-"+suffix).evaluate(el=>el.onclick===null),true);
+        await page.locator("#"+prefix+"-form button[type=submit]").click();
+        const refreshed=await page.locator("#"+prefix+"-preview").textContent();
+        assert.doesNotMatch(refreshed,/removed@example\.invalid/);
       }
       // Error status was intentionally replaced by the existing clipboard check.
       assert.ok((await page.locator("#fb-suggest-status").textContent()).includes(expected[1]));
