@@ -94,10 +94,31 @@
     );
   }
 
+  function invalidateMailOnEdit(form, buttonIds, previewId, statusId) {
+    function discard() {
+      var draft = document.getElementById(previewId);
+      if (!draft || draft.hidden) return;
+      draft.textContent = "";
+      draft.hidden = true;
+      buttonIds.forEach(function (id) {
+        var button = document.getElementById(id);
+        if (!button) return;
+        button.onclick = null;
+        button.hidden = true;
+      });
+      show(statusId, t("Данные изменились. Подготовьте новый черновик.",
+        "The form changed. Prepare a new draft.", "表单已更改。请重新生成草稿。"));
+    }
+    form.addEventListener("input", discard);
+    form.addEventListener("change", discard);
+    form.addEventListener("reset", discard);
+  }
+
   /* ---------- Ошибка ---------- */
 
   var errForm = document.getElementById("fb-error-form");
   if (errForm) {
+    invalidateMailOnEdit(errForm, ["fb-error-open", "fb-error-copy"], "fb-error-preview", "fb-error-status");
     errForm.addEventListener("submit", function (e) {
       e.preventDefault();
       var page = val("fb-page") || (document.title + " (" + location.pathname.split("/").pop() + ")");
@@ -123,6 +144,7 @@
 
   var sugForm = document.getElementById("fb-suggest-form");
   if (sugForm) {
+    invalidateMailOnEdit(sugForm, ["fb-suggest-open", "fb-suggest-copy"], "fb-suggest-preview", "fb-suggest-status");
     sugForm.addEventListener("submit", function (e) {
       e.preventDefault();
       var text = val("fb-suggest-text");

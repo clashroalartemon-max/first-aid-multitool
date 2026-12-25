@@ -1,5 +1,5 @@
 ﻿/* Офлайн-кэш сайта. Работает только по http(s), в APK не регистрируется. */
-var CACHE = "pp-v11.4";
+var CACHE = "pp-v11.5";
 
 var CORE = [
   "./",
@@ -514,7 +514,7 @@ var CORE = [
   "./js/i18n-zh.js"
 ];
 
-const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAENxwwcoQUL/TH7qCSFNFs6wJAtuNmraD/FX6SLYqgXrh4O4ZNVLSN213Z3EssHlWjelZ6r8+lq0OPN1GwFt/15Q==";
+const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEPxrSZP6Jh4dEmkWMMWgc9xuclBsf/Xy/ZPbelfPxjY7Lw/ICGo9Lj3cD+ZIFomZ7khu4gSO6GqGszhNNE+APGA==";
 const official = "https://clashroalartemon-max.github.io/first-aid-multitool/";
 const base = new URL("./", self.location.href);
 const manifestURL = new URL("release.json",base).href;

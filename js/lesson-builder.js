@@ -99,11 +99,30 @@
     renderPlan();
     say("План собран из выбранной темы, ситуационных задач и теста. Проверьте формулировки и распределение времени.");
   }
+  function parseSavedPlan(raw) {
+    var plan = JSON.parse(raw);
+    if (!plan || !Array.isArray(plan.stages) || !plan.stages.length || plan.stages.length > 100 ||
+        plan.stages.some(function (s) { return !s || typeof s !== "object" || Array.isArray(s); })) {
+      throw new Error("Некорректный файл плана.");
+    }
+    return plan;
+  }
   function save() {
     if (!currentStages.length) { say("Сначала соберите план."); return; }
     var plan = getPlan();
     if (!updateTotal()) { say("Сумма времени должна точно совпадать с продолжительностью занятия; у каждого этапа должно быть название и не менее 1 минуты."); return; }
-    try { localStorage.setItem(storageKey, JSON.stringify(plan)); say("План сохранён в локальном хранилище этого браузера."); }
+    try {
+      var previous = localStorage.getItem(storageKey);
+      if (previous !== null) {
+        try { parseSavedPlan(previous); }
+        catch (e) {
+          say("Сохранённый план повреждён и не перезаписан. Используйте «Скачать JSON», чтобы сохранить новый план отдельно.");
+          return;
+        }
+      }
+      localStorage.setItem(storageKey, JSON.stringify(plan));
+      say("План сохранён в локальном хранилище этого браузера.");
+    }
     catch (e) { say("Браузер не разрешил сохранение. Используйте «Скачать JSON» для резервной копии."); }
   }
   function applyPlan(plan) {
@@ -148,7 +167,7 @@
   });
   $("tl-save").addEventListener("click", save);
   $("tl-load").addEventListener("click", function () {
-    try { var raw = localStorage.getItem(storageKey); if (!raw) { say("В этом браузере нет сохранённого плана."); return; } applyPlan(JSON.parse(raw)); }
+    try { var raw = localStorage.getItem(storageKey); if (raw === null) { say("В этом браузере нет сохранённого плана."); return; } applyPlan(parseSavedPlan(raw)); }
     catch (e) { say("Не удалось загрузить сохранённый план: " + e.message); }
   });
   $("tl-export").addEventListener("click", function () {

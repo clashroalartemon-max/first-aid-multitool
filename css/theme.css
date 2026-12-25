@@ -766,6 +766,12 @@ main :where(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {
   .hero-stats > * { min-width: 0; }
   .btn-row { display: grid; grid-template-columns: 1fr; }
   .btn-row .btn { width: 100%; justify-content: center; }
+  body[data-page="alg"] .alg-top > .btn-row {
+    width: 100%; margin-left: 0 !important;
+    grid-template-columns: minmax(0, 1fr) max-content; gap: 8px;
+  }
+  body[data-page="alg"] .alg-top .privacy-tag { min-width: 0; overflow-wrap: anywhere; }
+  body[data-page="alg"] .alg-top .privacy-tag::before { flex: none; }
   .grid,.grid-2,.grid-3 { grid-template-columns: minmax(0,1fr) !important; }
   .quick-tile { align-items: flex-start; }
   .scn-states { grid-template-columns: repeat(2,minmax(0,1fr)); }
