@@ -71,4 +71,4 @@
 - Полевой проверки на телефоне, TalkBack и замера LCP/CLS/INP.
 - Утверждения, что спорный учебный текст совпадает с международными рекомендациями. Он специально сохранён.
 
-Повтор публичного CI после отправки этого коммита остаётся отдельным фактом. До зелёного прогона на GitHub Actions пакет не подтверждает удалённую сборку.
+Публичный CI коммита `ef8a2bb` прошёл 25.12.2026: [содержание](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/51756545813), [браузер](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/51756546173), [доступность](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/51756545832), [Android debug](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/51756545826) и [Pages](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/51756543695). Зелёный CI не заменяет подпись специалиста и апробацию с участниками.
