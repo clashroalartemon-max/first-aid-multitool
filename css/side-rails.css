@@ -114,3 +114,193 @@
   .pp-rail{display:none !important}
   .search-precision{display:none}
 }
+
+/* Нижний паспорт: колонки и QR официального адреса. */
+html body[data-page] .site-footer{
+  margin-top:56px !important;
+  padding-top:0 !important;
+  background:
+    radial-gradient(920px 240px at 8% -80px, color-mix(in srgb, var(--v2-accent) 18%, transparent), transparent 68%),
+    var(--v2-panel-2) !important;
+}
+html body[data-page] .footer-stage{
+  display:grid;
+  grid-template-columns:minmax(240px, 292px) minmax(0, 1fr);
+  gap:34px 46px;
+  align-items:start;
+  padding-top:28px;
+}
+html body[data-page] .site-footer .footer-cols{
+  gap:22px 32px;
+}
+html body[data-page] .site-footer h3{
+  font-family:var(--atlas-serif) !important;
+  font-size:1.22rem !important;
+  line-height:1.2 !important;
+  letter-spacing:-.02em !important;
+  text-transform:none !important;
+  font-weight:700 !important;
+  color:var(--v2-ink) !important;
+  margin:0 0 12px !important;
+}
+html body[data-page] .site-footer h3::after{
+  content:"";
+  display:block;
+  width:28px;
+  height:2px;
+  margin-top:8px;
+  background:var(--v2-accent);
+}
+html body[data-page] .site-footer .footer-cols p,
+html body[data-page] .site-footer .footer-cols li{
+  font-size:14.5px;
+  line-height:1.45;
+}
+html body[data-page] .site-footer a{
+  border-bottom:none !important;
+}
+html body[data-page] .site-footer .footer-cols a:hover{
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+html body[data-page] .site-footer a.footer-qr-card{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  padding:16px 16px 18px;
+  background:var(--v2-panel);
+  color:var(--v2-ink) !important;
+  text-decoration:none !important;
+  border:1px solid var(--v2-line-2);
+  border-top:3px solid var(--v2-accent);
+  box-shadow:8px 8px 0 rgba(163,56,34,.16);
+  box-shadow:8px 8px 0 color-mix(in srgb, var(--v2-accent) 22%, var(--v2-panel-2));
+  transition:transform .16s ease, box-shadow .16s ease;
+}
+html body[data-page] .site-footer a.footer-qr-card:hover{
+  transform:translate(-2px, -2px);
+  box-shadow:11px 11px 0 color-mix(in srgb, var(--v2-accent) 28%, var(--v2-panel-2));
+}
+html body[data-page] .footer-qr-plate{
+  position:relative;
+  display:block;
+  padding:10px;
+  background:#fffdf8;
+  line-height:0;
+}
+html body[data-page] .footer-qr-plate svg{
+  width:100%;
+  height:auto;
+  display:block;
+  color:var(--v2-accent-fill, var(--v2-accent));
+}
+html body[data-page] .footer-qr-plate i{
+  position:absolute;
+  width:11px;
+  height:11px;
+  pointer-events:none;
+  border:0 solid var(--v2-accent);
+}
+html body[data-page] .footer-qr-plate i:nth-of-type(1){top:5px;left:5px;border-top-width:1.5px;border-left-width:1.5px}
+html body[data-page] .footer-qr-plate i:nth-of-type(2){top:5px;right:5px;border-top-width:1.5px;border-right-width:1.5px}
+html body[data-page] .footer-qr-plate i:nth-of-type(3){bottom:5px;left:5px;border-bottom-width:1.5px;border-left-width:1.5px}
+html body[data-page] .footer-qr-plate i:nth-of-type(4){bottom:5px;right:5px;border-bottom-width:1.5px;border-right-width:1.5px}
+html body[data-page] .footer-qr-kicker{
+  display:block;
+  font:700 .72rem/1.3 var(--atlas-text, AtlasText, Arial, sans-serif) !important;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--v2-accent) !important;
+}
+html body[data-page] .footer-qr-title{
+  display:block;
+  margin:5px 0 6px;
+  font:700 1.45rem/1.12 var(--atlas-serif, Georgia, serif) !important;
+  letter-spacing:-.03em;
+  color:var(--v2-ink) !important;
+}
+html body[data-page] .footer-qr-url,
+html body[data-page] .footer-qr-hint{
+  display:block;
+  color:var(--v2-muted) !important;
+}
+html body[data-page] .footer-qr-url{
+  font-size:12.5px;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
+html body[data-page] .footer-qr-hint{
+  margin-top:8px;
+  font-size:13.5px;
+  line-height:1.4;
+}
+html body[data-page] .site-footer .footer-extra{
+  gap:0;
+  margin:26px 0 0;
+  padding-top:14px;
+  border-top:1px solid var(--v2-line) !important;
+}
+html body[data-page] .site-footer .footer-extra a{
+  color:var(--v2-ink-2) !important;
+  font-weight:600;
+  font-size:14px;
+  text-decoration:none !important;
+  padding:4px 0;
+  margin:0 14px 0 0;
+}
+html body[data-page] .site-footer .footer-extra a + a{
+  padding-left:14px;
+  box-shadow:inset 1px 0 var(--v2-line-2);
+}
+html body[data-page] .site-footer .footer-extra a.is-here{
+  color:var(--v2-ink) !important;
+  font-weight:700;
+}
+html body[data-page] .site-footer .footer-extra a:hover{
+  color:var(--v2-accent) !important;
+}
+html body[data-page] .site-footer .footer-note{
+  color:var(--v2-muted) !important;
+  border-top:none !important;
+  margin-top:12px;
+  padding-top:0;
+}
+html body[data-page] .footer-stage:not(:has(.footer-cols)){
+  grid-template-columns:minmax(0, 680px);
+}
+html body[data-page] .footer-stage:not(:has(.footer-cols)) .footer-qr-card{
+  flex-direction:row;
+  align-items:center;
+  gap:18px;
+}
+html body[data-page] .footer-stage:not(:has(.footer-cols)) .footer-qr-plate{
+  width:156px;
+  flex:none;
+}
+@media (max-width:860px){
+  html body[data-page] .footer-stage{
+    grid-template-columns:minmax(0, 1fr);
+    gap:22px;
+  }
+  html body[data-page] .site-footer a.footer-qr-card{
+    flex-direction:row;
+    align-items:center;
+    gap:16px;
+    box-shadow:5px 5px 0 color-mix(in srgb, var(--v2-accent) 22%, var(--v2-panel-2));
+  }
+  html body[data-page] .footer-qr-plate{width:148px;flex:none}
+  html body[data-page] .footer-qr-title{font-size:1.25rem !important}
+}
+@media (max-width:560px){
+  html body[data-page] .site-footer a.footer-qr-card{flex-direction:column;align-items:stretch}
+  html body[data-page] .footer-qr-plate{width:auto}
+  html body[data-page] .footer-stage:not(:has(.footer-cols)) .footer-qr-card{flex-direction:column}
+  html body[data-page] .footer-stage:not(:has(.footer-cols)) .footer-qr-plate{width:auto}
+}
+@media (prefers-reduced-motion: reduce){
+  html body[data-page] .site-footer a.footer-qr-card,
+  html body[data-page] .site-footer a.footer-qr-card:hover{transition:none;transform:none}
+}
+@media print{
+  html body[data-page] .footer-qr-card{box-shadow:none !important}
+}
