@@ -1,0 +1,97 @@
+/* Боковые линейки широкого экрана. Мобильную раскладку не меняют. */
+.pp-rail{
+  display:none;
+}
+@media (min-width:1680px){
+  .pp-rail{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    position:fixed;
+    top:96px;
+    z-index:2;
+    width:232px;
+    max-height:calc(100vh - 124px);
+    overflow:auto;
+    padding:0 4px 12px;
+    scrollbar-width:thin;
+  }
+  .pp-rail-left{left:max(16px, calc((100vw - 1220px) / 2 - 256px));}
+  .pp-rail-right{right:max(16px, calc((100vw - 1220px) / 2 - 256px));}
+}
+.pp-rail-card{
+  background:var(--panel, #fff);
+  border:1px solid var(--line, #e6e9f1);
+  border-radius:16px;
+  box-shadow:var(--sh-1, 0 1px 2px rgba(16,24,40,.04));
+  padding:14px 14px 12px;
+}
+.pp-rail-kicker{
+  margin:0 0 8px;
+  font-size:11px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--muted, #5c6779);
+}
+.pp-rail-title{
+  margin:0 0 10px;
+  font-size:15px;
+  line-height:1.3;
+  color:var(--navy, #0d1b34);
+}
+.pp-rail ol,
+.pp-rail ul{
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.pp-rail li + li{margin-top:7px}
+.pp-rail a{
+  color:var(--navy-3, #1b4a9c);
+  text-decoration:none;
+}
+.pp-rail a:hover{text-decoration:underline}
+.pp-rail-step{
+  display:grid;
+  grid-template-columns:22px minmax(0,1fr);
+  gap:8px;
+  align-items:start;
+  font-size:13.5px;
+  line-height:1.35;
+  color:var(--text, #101828);
+}
+.pp-rail-num{
+  display:grid;
+  place-items:center;
+  width:22px;
+  height:22px;
+  border-radius:7px;
+  background:#eef3fb;
+  color:var(--navy, #0d1b34);
+  font-size:12px;
+  font-weight:700;
+}
+.pp-rail-note{
+  margin:0;
+  font-size:13.5px;
+  line-height:1.4;
+  color:var(--text, #101828);
+}
+.pp-rail-note strong{color:var(--navy, #0d1b34)}
+.pp-rail-note + .pp-rail-note{margin-top:8px}
+.pp-rail-links{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:10px;
+}
+.pp-rail-links a{
+  display:inline-block;
+  padding:4px 8px;
+  border-radius:999px;
+  background:#eef3fb;
+  font-size:12.5px;
+}
+@media print{
+  .pp-rail{display:none !important}
+}
