@@ -17,7 +17,8 @@ const vm = require("node:vm");
   const legacy = "pp-v10.05";
   const legacyOther = "pp-v9.0";
   const code = fs.readFileSync(process.env.TEST_WORKER || path.join(__dirname, "../sw.js"), "utf8");
-  const current = "pp-v11.1-first-aid-" + scope + "-" +
+  const cacheVersion = code.match(/var CACHE = "(pp-v\d+\.\d+)";/)[1];
+  const current = cacheVersion + "-first-aid-" + scope + "-" +
     code.match(/const publicKey = "([^"]+)"/)[1].slice(-25);
   const names = new Set([same, previous, sibling, child, unrelated, legacy, legacyOther, current, "application-cache"]);
   let claimed = false;

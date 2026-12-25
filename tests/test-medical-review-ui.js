@@ -12,14 +12,14 @@ const handbookPage = fs.readFileSync(path.join(root, "method.html"), "utf8");
 const englishRegistry = JSON.parse(fs.readFileSync(path.join(root, "en/data/medical-review.json"), "utf8"));
 const chineseRegistry = JSON.parse(fs.readFileSync(path.join(root, "zh/data/medical-review.json"), "utf8"));
 const pending = registry.findings.filter(item => item.status === "review_required");
-const confirmed = registry.findings.filter(item => item.status === "confirmed");
+const closed = registry.findings.filter(item => item.status === "confirmed" || item.status === "closed");
 const expectedLocalizedScope = {
-  "en/": "Editorial and source audit. This register does not constitute clinical validation or a legal opinion. Previously open medical questions were confirmed by subject-matter review on 2026-12-25; teaching wording is unchanged.",
-  "zh/": "编辑与来源核查。本登记表不构成临床验证或法律意见。此前待审的医学问题已于2026-12-25通过专业审核确认；教学表述未作改动。"
+  "en/": "Editorial and source audit. This register does not constitute clinical validation or a legal opinion. Disputed items stay open: comparison with Order No. 220n, the 2025 Ministry of Health manual and international guidance does not replace a specialist signature and does not change the teaching wording.",
+  "zh/": "编辑与来源核查。本登记表不构成临床验证或法律意见。争议事项保持开放：与第220н号令、2025年卫生部教材及国际建议的对照不能代替专家签署，也不改变教学表述。"
 };
 
-assert.equal(pending.length, 0, "confirmed review should leave no pending findings");
-assert.ok(confirmed.length > 0, "confirmed findings should be recorded");
+assert.equal(pending.length, 5, "disputed findings stay open");
+assert.equal(closed.length, 0, "disputed findings are not formally closed");
 const newRows = new Set(["MED-CLIN-008", "MED-REF-002"]);
 function metadata(register) {
   const {scope, ...catalogueMetadata} = register;
@@ -34,7 +34,7 @@ for (const [prefix, register] of [["", registry], ["en/", englishRegistry], ["zh
   if (prefix) assert.equal(register.scope, expectedLocalizedScope[prefix], prefix + " reference review disclaimer must be localised");
   for (const id of newRows) {
     const row = register.findings.find(f => f.id === id);
-    assert.equal(row?.status, "confirmed", id + ": confirmed by subject-matter review");
+    assert.equal(row?.status, "review_required", id + ": disputed item stays open");
     for (const key of ["title", "summary", "required_action"]) {
       assert.ok(row[key]?.trim());
       if (prefix) assert.ok(!/[А-Яа-яЁё]/u.test(row[key]), prefix + id + ": untranslated " + key);
@@ -71,7 +71,7 @@ assert.match(method, /PP\.loadJson\("data\/medical-review\.json"\)/, "the handbo
 assert.equal((method.match(/reviewNotice\(a\)/g) || []).length, 2, "notices should appear in both full articles and search results");
 
 const affected = new Set();
-for (const finding of confirmed) {
+for (const finding of pending) {
   assert.ok(Array.isArray(finding.paths) && finding.paths.length, finding.id + " must identify affected content");
   for (const relative of finding.paths) {
     assert.ok(fs.existsSync(path.join(root, relative)), finding.id + " references missing content: " + relative);
@@ -79,8 +79,8 @@ for (const finding of confirmed) {
     if (match) affected.add(match[1]);
   }
 }
-assert.ok(affected.has("m04"), "the CPR article must be covered by a confirmed finding");
-assert.ok(affected.has("m10"), "the poisoning article must be covered by confirmed findings");
+assert.ok(affected.has("m04"), "the CPR article must stay in the open review");
+assert.ok(affected.has("m10"), "the poisoning article must stay in the open review");
 assert.ok(!affected.has("m03"), "resolved tourniquet attribution findings must not produce a pending notice");
 
 assert.match(serviceWorker, /\bvar CACHE = "pp-v\d+\.\d+";/, "the service-worker cache must be versioned for the new asset");

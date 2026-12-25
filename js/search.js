@@ -263,7 +263,7 @@
   }
 
   function wordsOf(s) {
-    return norm(s).split(/[^0-9a-zа-яё]+/).filter(Boolean);
+    return norm(s).split(/[^0-9a-zа-яё\u3400-\u9fff]+/).filter(Boolean);
   }
 
   function hasWord(text, word) {
@@ -359,7 +359,8 @@
     }
     if (mode === "root") {
       var stems = wordsOf(q).map(stemWord).filter(function (s) { return s && s.length >= 3; });
-      if (!stems.length) return 0;
+      // Chinese and other short non-inflected queries have no Cyrillic/Latin stem.
+      if (!stems.length) return score(item, [q]);
       var titleHits = 0;
       var bodyHits = 0;
       stems.forEach(function (s) {
@@ -438,7 +439,7 @@
     var q = qEl.value.trim().slice(0, 120);
     if (!q || norm(q).length < 2) {
       resEl.innerHTML = "";
-      statusEl.textContent = T("Введите не менее двух символов.", "Type at least two characters.");
+      statusEl.textContent = T("Введите не менее двух символов.", "Type at least two characters.", "输入至少两个字符。");
       return;
     }
     var pool = [];
@@ -497,7 +498,7 @@
         '<div class="sh-ctx">' + snippet(h.item.text, q) + "</div>" + practiceLinks(h.item) + "</div>";
     });
     resEl.innerHTML = html;
-    statusEl.textContent = T("Найдено: ", "Found: ") + scored.length + (scored.length > 80 ? T(" (показаны первые 80)", " (first 80 shown)") : "") + ".";
+    statusEl.textContent = T("Найдено: ", "Found: ", "发现：") + scored.length + (scored.length > 80 ? T(" (показаны первые 80)", " (first 80 shown)", "（仅显示前 80 条）") : "") + (PP.getLang() === "zh" ? "。" : ".");
   }
 
   // Bound query length to keep typo suggestions and scoring predictable on mobile.
@@ -526,7 +527,7 @@
     });
   });
 
-  statusEl.textContent = T("Введите не менее двух символов.", "Type at least two characters.");
+  statusEl.textContent = T("Введите не менее двух символов.", "Type at least two characters.", "输入至少两个字符。");
   var preset = PP.query("q");
   if (preset) {
     qEl.value = preset;

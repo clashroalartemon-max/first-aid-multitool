@@ -5,7 +5,7 @@ const { chromium } = require("playwright");
 
 const base = (process.env.SMOKE_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/, "");
 const noHit = "qxvzzqf987654zz <probe>&";
-const filters = ["npa", "method", "alg", "gloss", "faq", "pages"];
+const filters = ["npa", "method", "alg", "gloss", "faq", "pages", "scn"];
 const expected = {
   ru: { label: "Поисковый запрос", empty: "Введите не менее двух символов.", noFilters: "Выберите хотя бы один раздел.",
     zero: "Найдено: 0.", working: "первая помощь", short: "я",
