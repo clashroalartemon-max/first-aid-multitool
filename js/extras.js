@@ -9,7 +9,9 @@
     { href: "teachers.html", title: "Преподавателю", text: "Планы занятий и печать" },
     { href: "progress.html", title: "Мой прогресс", text: "Баллы и достижения" },
     { href: "feedback.html", title: "Обратная связь", text: "Ошибка, вопрос, отзыв" },
-    { href: "about.html", title: "О ресурсе", text: "Паспорт, ИБ, версии" }
+    { href: "about.html", title: "О ресурсе", text: "Паспорт, ИБ, версии" },
+    { href: "memo.html", title: "Памятка", text: "Одна страница на выезд" },
+    { href: "field.html", title: "Проверка устройства", text: "Чек-лист перед занятием" }
   ];
 
   function currentFile() {
@@ -23,8 +25,8 @@
     var row = document.createElement("div");
     row.className = "footer-extra";
     var knowledge = window.PP_KNOWLEDGE_LOCALE;
-    var en = ["How to use", "Glossary", "FAQ", "For teachers", "My progress", "Feedback", "About"];
-    var zh = ["使用说明", "术语表", "问答", "教师专区", "我的进度", "反馈", "关于本站"];
+    var en = ["How to use", "Glossary", "FAQ", "For teachers", "My progress", "Feedback", "About", "Field card", "Device check"];
+    var zh = ["使用说明", "术语表", "问答", "教师专区", "我的进度", "反馈", "关于本站", "现场卡片", "设备检查"];
     row.innerHTML = LINKS.map(function (l, i) {
       var on = l.href === here ? ' style="color:#fff;font-weight:700"' : "";
       var locale = knowledge ? ' data-atlas-en="' + en[i] + '" data-atlas-zh="' + zh[i] + '"' : "";
@@ -42,7 +44,7 @@
         footer.appendChild(v);
         return;
       }
-      v.innerHTML = "Версия RC1 · сборка 4.8.5-debug · 18 декабря 2026 · <a href=\"about.html#versions\" style=\"color:inherit;text-decoration:underline\">что нового</a>";
+      v.innerHTML = "Выпуск 2026.12.5 · 25 декабря 2026 · <a href=\"about.html#versions\" style=\"color:inherit;text-decoration:underline\">что нового</a>";
       footer.appendChild(v);
     }
   }

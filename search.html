@@ -38,7 +38,7 @@
 <meta name="twitter:description" content="Поиск по нормативным актам, методичке, алгоритму, глоссарию, вопросам и справочным разделам сайта о первой помощи.">
 <link rel="preload" href="css/fonts/serif-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/atlas.css?v=1.0" integrity="sha384-3xB3G6QHZHuh/aVPfgooPY/c1VmTZohm8GRK5JnXj/dsVnKvvwMlYmiIIFyWq5pi">
-<link rel="stylesheet" href="css/side-rails.css?v=1" integrity="sha384-AksA42u+jQyDYHZnKGAxtWhpuFnVccvAuOjXZQ8pIMPvQLCFPLDlcsQZP3P++f6i">
+<link rel="stylesheet" href="css/side-rails.css?v=20261225" integrity="sha384-zH8fypJkNLBgLTKtPok9VnM0ZCg/FLZ6oBkKvGGMerG+PKvg/KNYm7rSfBbAqcgT">
 </head>
 <body data-page="search">
 <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -84,7 +84,7 @@
     <div class="page-head">
       <div class="crumbs"><a href="index.html">Главная</a> / Поиск</div>
       <h1>Поиск по сайту</h1>
-      <p class="lead">Поиск по нормативным актам, методичке, алгоритму, глоссарию, вопросам и справочным разделам. Запрос не сохраняется и никуда не отправляется: поиск выполняется в браузере по загруженным файлам данных.</p>
+      <p class="lead">Поиск по нормативным актам, методичке, алгоритму, ситуациям, глоссарию и вопросам. Рядом с полем можно выбрать, насколько точно искать. Запрос не сохраняется и никуда не отправляется.</p>
     </div>
 
     <div class="search-page-box">
@@ -94,10 +94,19 @@
         <label><input type="checkbox" id="f-npa" checked> Нормативные правовые акты</label>
         <label><input type="checkbox" id="f-method" checked> Методичка</label>
         <label><input type="checkbox" id="f-alg" checked> Алгоритм</label>
+        <label><input type="checkbox" id="f-scn" checked> Ситуации</label>
         <label><input type="checkbox" id="f-gloss" checked> Глоссарий</label>
         <label><input type="checkbox" id="f-faq" checked> Вопросы и ответы</label>
         <label><input type="checkbox" id="f-pages" checked> Разделы</label>
       </div>
+      <fieldset class="search-precision">
+        <legend>Точность</legend>
+        <label><input type="radio" name="search-precision" value="exact"> Дословно</label>
+        <label><input type="radio" name="search-precision" value="root" checked> По корню</label>
+        <label><input type="radio" name="search-precision" value="synonym"> Синонимы</label>
+        <label><input type="radio" name="search-precision" value="similar"> Похожие слова</label>
+      </fieldset>
+      <p class="search-meta" id="precision-hint">По корню: «жгута» находит «жгут».</p>
     </div>
 
     <p class="search-meta" id="site-status" aria-live="polite"></p>
@@ -145,12 +154,12 @@
 </footer>
 
 <button class="to-top" id="to-top" type="button" aria-label="Наверх">↑</button>
-<script src="js/settings.js?v=9MpzHBzYakzFzN" integrity="sha384-0oVwXsUipXq8SRHWCdIXZyfCXwSEbl6ONaA8x9B1Uun/JbTi58m/xwrZL9Gkmqgo"></script>
+<script src="js/settings.js?v=20261225" integrity="sha384-tKyUyDJUGcLC/3/jQ+HwcVh0HikSKTr0GmuvvBiJdjVml39WHdxzkV0mduzEz8zo"></script>
 <script src="js/effects.js?v=9.23" integrity="sha384-Vd+07/RvF5GJeqD5WMaMb+1YtgZQhZHpE8W9U2KQKivQTbu+nkLEVGMOmVNEOEtT"></script>
 <script src="js/common.js?v=n91NqBVBC8Tr4r" integrity="sha384-tLu0CRf1MLL6eRiYfkiRtSj/F8CQ/0TLNJe4jBU4l+G//4iP7yUb9ApD0NSGYCqt"></script>
 <script src="js/ui.js?v=10.10" integrity="sha384-CrnjlidFCXdWEi9X1Q4LBkLrpNmt1OLQ/4XO4otsQuo3gUPXowOKZfKAPXmc6By8"></script>
-<script src="js/search.js?v=9.89" integrity="sha384-nM2t6RYVRbYrZJhMLWlhMoM0p85vogloYaOCRvh0Gtsxl5Y8EDwYHF+x6rdTg1ON"></script>
-<script src="js/extras.js?v=10.10" integrity="sha384-jP+gY4fpvsmTrHMaWv+MGBKXomGAxll30y7FPYglZqTnxRgPMqUmMkfxXcsTJF2s"></script>
+<script src="js/search.js?v=20261225" integrity="sha384-AJzhA1xlRRVNqrJ8l0rxKpCX79OzldebN8OqDdfTUppST7aP0wLOWhez7FEtJLJj"></script>
+<script src="js/extras.js?v=20261225" integrity="sha384-D/5NmH75TqlrNEba+mBinH7UBqjn9gPCWkz5kFR5xbyk0viRdWB1AM2I0Gl2F5do"></script>
 <script src="js/progress.js?v=9.91" integrity="sha384-0E5wgc2DHVu6frpqcrX5NB3FSMp+jVNeIEoMQrMcgV3DLe6fHzFBqJsOr26Z/C6P"></script>
 <script src="js/pwa.js?v=9.23" integrity="sha384-eZZPPs/wfb0n7JRrgosP1gmoXtho1Q19bsjF1hupj4C31E0w8EL9Z0B4LOuyhp4k"></script>
 <script src="js/side-rails.js?v=1" integrity="sha384-nYbg2sKDGBqehj9aeJMplSYWUcRacLx4eOPhJGBSMZAUU+NNJrFDVjICsqeZJybU"></script>

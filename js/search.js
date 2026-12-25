@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var src = { npa: [], method: [], alg: [], glossary: [], faq: [], pages: [] };
+  var src = { npa: [], method: [], alg: [], glossary: [], faq: [], pages: [], scenarios: [] };
   var loaded = false;
 
   var qEl = document.getElementById("site-q");
@@ -13,6 +13,8 @@
   var fGloss = document.getElementById("f-gloss");
   var fFaq = document.getElementById("f-faq");
   var fPages = document.getElementById("f-pages");
+  var fScn = document.getElementById("f-scn");
+  var hintEl = document.getElementById("precision-hint");
 
   function T(ru, en, zh) {
     var lang = window.PP_SETTINGS && window.PP_SETTINGS.getLang && window.PP_SETTINGS.getLang();
@@ -41,22 +43,28 @@
   }
 
   var SYN = {
-    "турникет": ["жгут", "наружные кровотечения"],
+    "турникет": ["жгут", "кровотечение"],
     "aed": ["дефибриллятор", "анд"],
     "cpr": ["слр", "реанимация"],
     "сердечный массаж": ["слр", "компрессии"],
-    "задохнулся": ["инородное тело"],
+    "задохнулся": ["инородное тело", "удушье"],
     "искусственное дыхание": ["слр", "вдох"],
     "непрямой массаж": ["компрессия", "слр"],
     "клиническая смерть": ["реанимация", "слр"],
     "обморок": ["сознание"],
-    "кровь": ["кровотечение"],
+    "кровь": ["кровотечение", "жгут"],
     "удушение": ["инородное тело", "удушье"],
-    "перелом": ["травма", "иммобилизация"],
+    "перелом": ["травма", "иммобилизация", "шина"],
     "дефибриллятор": ["анд"],
-    "жгут": ["кровотечение"],
+    "жгут": ["кровотечение", "турникет"],
     "отморожение": ["переохлаждение"],
-    "скорая": ["вызов", "передача"]
+    "скорая": ["вызов", "112"],
+    "ожог": ["термический", "охлаждение"],
+    "отравление": ["яд", "рвота"],
+    "укус": ["змея", "насекомое"],
+    "ребенок": ["дети", "несовершеннолетний"],
+    "отказ": ["несогласие"],
+    "грудная клетка": ["окклюзионная", "пневмоторакс"]
   };
 
   var PAGES = [
@@ -151,7 +159,7 @@
   function loadAll() {
     if (loaded) return Promise.resolve();
     // Build in isolation: a retry must never reuse a partial index.
-    var next = { npa: [], method: [], alg: [], glossary: [], faq: [], pages: [] };
+    var next = { npa: [], method: [], alg: [], glossary: [], faq: [], pages: [], scenarios: [] };
     return PP.loadJson("data/npa-list.json")
       .then(function (list) {
         return Promise.all(
@@ -207,6 +215,16 @@
         PAGES.forEach(function (p) {
           next.pages.push({ group: "Разделы", title: p.title, text: p.text, href: p.href });
         });
+        return PP.loadJson("scenarios/bank.json").then(function (bank) {
+          (bank.items || []).forEach(function (it) {
+            next.scenarios.push({
+              group: "Ситуации",
+              title: it.title,
+              text: [it.title, it.place, it.description, it.topic].join(" "),
+              href: "scenarios.html?case=" + encodeURIComponent(it.id)
+            });
+          });
+        }, function () { return null; }).then(function () {
         return Promise.all([
           PP.loadJson("data/special-conditions.json")
             .then(function (data) { return data.tracks || []; }, function () { return []; }),
@@ -227,16 +245,89 @@
         });
         src = next;
         loaded = true;
+        vocab = null;
       });
+        });
   }
 
   function expand(q) {
     var forms = [q];
     var key = norm(q);
     Object.keys(SYN).forEach(function (k) {
-      if (key.indexOf(norm(k)) !== -1) forms = forms.concat(SYN[k]);
+      var nk = norm(k);
+      var vals = SYN[k].map(norm);
+      if (key.indexOf(nk) !== -1) forms = forms.concat(SYN[k]);
+      else if (vals.some(function (v) { return v.length >= 3 && key.indexOf(v) !== -1; })) forms.push(k);
     });
     return forms;
+  }
+
+  function wordsOf(s) {
+    return norm(s).split(/[^0-9a-zа-яё]+/).filter(Boolean);
+  }
+
+  function hasWord(text, word) {
+    return word.length >= 2 && (" " + text + " ").indexOf(" " + word + " ") !== -1;
+  }
+
+  var ENDINGS = ["иями","ями","ами","ого","его","ому","ему","ыми","ими","иях","ах","ях","ою","ею","ую","юю","ией","ей","иям","ям","ам","ов","ев","ых","их","ий","ый","ая","ое","ее","ые","ие","ия","ии","ом","ем","ы","и","а","я","у","ю","е","о","й"];
+
+  function stemWord(w) {
+    if (!w || w.length < 5) return w;
+    for (var i = 0; i < ENDINGS.length; i++) {
+      var e = ENDINGS[i];
+      if (w.length - e.length >= 4 && w.slice(-e.length) === e) return w.slice(0, w.length - e.length);
+    }
+    return w;
+  }
+
+  function stemHit(text, stem) {
+    if (!stem || stem.length < 3) return false;
+    var toks = text.split(/[^0-9a-zа-яё]+/);
+    for (var i = 0; i < toks.length; i++) {
+      var token = toks[i];
+      if (!token) continue;
+      var st = stemWord(token);
+      if (st === stem) return true;
+      if (stem.length >= 4 && (token.indexOf(stem) === 0 || st.indexOf(stem) === 0) && Math.abs(token.length - stem.length) <= 4) return true;
+    }
+    return false;
+  }
+
+  var vocab = null;
+  function buildVocab() {
+    if (vocab) return vocab;
+    var set = {};
+    ["npa","method","alg","glossary","faq","pages","scenarios"].forEach(function (key) {
+      (src[key] || []).forEach(function (item) {
+        wordsOf(item.title + " " + (item.aliases || []).join(" ")).forEach(function (w) {
+          if (w.length >= 4 && w.length <= 18) set[w] = true;
+        });
+      });
+    });
+    vocab = Object.keys(set);
+    return vocab;
+  }
+
+  function similarWords(q) {
+    var base = wordsOf(q);
+    var extra = [];
+    var list = buildVocab();
+    base.forEach(function (w) {
+      var limit = w.length <= 5 ? 1 : 2;
+      var found = 0;
+      for (var i = 0; i < list.length && found < 6; i++) {
+        var v = list[i];
+        if (v === w || Math.abs(v.length - w.length) > limit) continue;
+        if (distance(w, v) <= limit) { extra.push(v); found += 1; }
+      }
+    });
+    return base.concat(extra);
+  }
+
+  function precision() {
+    var el = document.querySelector('input[name="search-precision"]:checked');
+    return el ? el.value : "root";
   }
 
   function score(item, forms) {
@@ -247,8 +338,46 @@
       var n = norm(f);
       if (n.length < 2) return;
       if (title.indexOf(n) === 0) best = Math.max(best, 4);
-      else if (title.indexOf(n) !== -1) best = Math.max(best, 3);
-      else if (body.indexOf(n) !== -1) best = Math.max(best, 2);
+      else if (hasWord(title, n) || title.indexOf(n) !== -1) best = Math.max(best, 3);
+      else if (hasWord(body, n) || body.indexOf(n) !== -1) best = Math.max(best, 2);
+    });
+    return best;
+  }
+
+  function scoreMode(item, q, mode) {
+    var title = norm(item.title);
+    var body = norm(item.text);
+    var qn = norm(q);
+    if (mode === "exact") {
+      if (title.indexOf(qn) === 0) return 4;
+      if (title.indexOf(qn) !== -1) return 3;
+      if (body.indexOf(qn) !== -1) return 2;
+      var ws = wordsOf(q);
+      if (ws.length > 1 && ws.every(function (w) { return hasWord(title, w); })) return 3;
+      if (ws.length > 1 && ws.every(function (w) { return hasWord(title, w) || hasWord(body, w); })) return 1;
+      return 0;
+    }
+    if (mode === "root") {
+      var stems = wordsOf(q).map(stemWord).filter(function (s) { return s && s.length >= 3; });
+      if (!stems.length) return 0;
+      var titleHits = 0;
+      var bodyHits = 0;
+      stems.forEach(function (s) {
+        if (stemHit(title, s)) titleHits += 1;
+        else if (stemHit(body, s)) bodyHits += 1;
+      });
+      if (titleHits === stems.length) return 4;
+      if (titleHits) return 3;
+      if (bodyHits === stems.length) return 2;
+      if (bodyHits) return 1;
+      return 0;
+    }
+    if (mode === "synonym") return score(item, expand(q));
+    var sims = similarWords(q);
+    var best = 0;
+    sims.forEach(function (w) {
+      if (hasWord(title, w) || title.indexOf(w) !== -1) best = Math.max(best, 3);
+      else if (hasWord(body, w) || body.indexOf(w) !== -1) best = Math.max(best, 2);
     });
     return best;
   }
@@ -319,6 +448,7 @@
     if (fGloss && fGloss.checked) pool = pool.concat(src.glossary);
     if (fFaq && fFaq.checked) pool = pool.concat(src.faq);
     if (fPages && fPages.checked) pool = pool.concat(src.pages);
+    if (fScn && fScn.checked) pool = pool.concat(src.scenarios);
 
     if (!pool.length) {
       statusEl.textContent = PP.getLang() === "zh" ? "请选择至少一个类别。" :
@@ -326,26 +456,14 @@
       resEl.innerHTML = "";
       return;
     }
-    var exactHits = 0;
+    var mode = precision();
     var exactBest = 0;
-    pool.forEach(function (it) {
-      var e = score(it, [q]);
-      if (e > 0) exactHits += 1;
-      if (e > exactBest) exactBest = e;
-    });
-
-    var forms = expand(q);
-    var toks = tokens(q);
     var scored = [];
     pool.forEach(function (it) {
-      var s = score(it, forms);
-      if (!s && toks.length && exactHits < 3) {
-        var body = norm(it.text);
-        var hits = 0;
-        toks.forEach(function (t) { if (body.indexOf(t) !== -1) hits += 1; });
-        if (hits) s = 1 + hits * 0.25;
-      }
-      if (s > 0) scored.push({ item: it, s: s, exact: score(it, [q]) });
+      var exact = score(it, [q]);
+      if (exact > exactBest) exactBest = exact;
+      var s = scoreMode(it, q, mode);
+      if (s > 0) scored.push({ item: it, s: s, exact: exact });
     });
     scored.sort(function (a, b) {
       if (b.s !== a.s) return b.s - a.s;
@@ -390,8 +508,22 @@
     clearTimeout(t);
     t = setTimeout(run, 200);
   });
-  [fNpa, fMethod, fAlg, fGloss, fFaq, fPages].forEach(function (c) {
+  [fNpa, fMethod, fAlg, fGloss, fFaq, fPages, fScn].forEach(function (c) {
     if (c) c.addEventListener("change", run);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="search-precision"]'), function (c) {
+    c.addEventListener("change", function () {
+      if (hintEl) {
+        var hints = {
+          exact: T("Дословно: ищется введённая фраза, без других форм слова.", "Exact: the phrase as typed, without other word forms."),
+          root: T("По корню: «жгута» находит «жгут».", "By stem: inflected forms match the root."),
+          synonym: T("Синонимы: «турникет» находит «жгут», «cpr» находит «СЛР».", "Synonyms: related terms are included."),
+          similar: T("Похожие: допускаются близкие написания и опечатки.", "Similar: close spellings and typos are included.")
+        };
+        hintEl.textContent = hints[precision()] || "";
+      }
+      run();
+    });
   });
 
   statusEl.textContent = T("Введите не менее двух символов.", "Type at least two characters.");
