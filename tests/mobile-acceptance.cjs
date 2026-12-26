@@ -11,15 +11,15 @@ const report = { layouts: [], contrast: [], keys: [] };
 // Supplement axe's "incomplete" results on gradients. Sample backgrounds
 // beneath visible text at three points per line, without altering the layout.
 // This deliberately excludes clipped, translucent and image-filled lettering.
-async function sampleBackgrounds(page) {
-  const regions = await page.evaluate(() => {
+async function sampleBackgrounds(page, selectors = [".brand-title",".nav-toggle","h1",".eyebrow",".hero-lead",".pp-kicker",".crumbs a",".hero .btn"]) {
+  const regions = await page.evaluate(selectors => {
     const samples = [];
     // Computed values include color(srgb ...) for color-mix(), even when
     // both endpoints were specified as RGB. Resolve in the screenshot space.
     const swatch = document.createElement("canvas");
     swatch.width = swatch.height = 1;
     const paint = swatch.getContext("2d", {willReadFrequently:true});
-    for (const selector of [".brand-title",".nav-toggle","h1",".eyebrow",".hero-lead",".pp-kicker",".crumbs a",".hero .btn"]) {
+    for (const selector of selectors) {
       const el = document.querySelector(selector);
       if (!el) continue;
       const style = getComputedStyle(el);
@@ -54,7 +54,7 @@ async function sampleBackgrounds(page) {
       if (points.length) samples.push({selector, points, foreground:[r,g,b], threshold:large?3:4.5});
     }
     return samples;
-  });
+  }, selectors);
   const mask = await page.addStyleTag({content:"body * { -webkit-text-fill-color:transparent !important; text-shadow:none !important; }"});
   try {
     const png = await page.screenshot({scale:"css", animations:"disabled"});
@@ -83,6 +83,21 @@ async function sampleBackgrounds(page) {
   } finally {
     await mask.evaluate(node => node.remove());
   }
+}
+
+// Measure below-fold controls where axe cannot resolve gradient/opaque layers.
+async function sampleScrolled(page, selector) {
+  const target = page.locator(selector).first();
+  await target.waitFor({state:"visible"});
+  await target.evaluate(el => el.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"}));
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  const samples = await sampleBackgrounds(page, [selector]);
+  assert.ok(samples.length, "Expected visible contrast sample: " + selector);
+  await page.evaluate(() => window.scrollTo({top:0,behavior:"instant"}));
+  return samples;
 }
 
 (async () => {
@@ -128,15 +143,24 @@ async function sampleBackgrounds(page) {
             Object.assign(document.documentElement.dataset, {theme, style});
             // Measure the final colours after the theme switch has settled.
             await document.fonts.ready;
+            // Flush theme style recalculation before collecting transitions.
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
             await Promise.all(document.getAnimations().filter(a => a instanceof CSSTransition)
               .map(a => a.finished.catch(() => {})));
             await document.fonts.ready;
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            // Offscreen descendants can resolve inherited palette colours late.
+            // The theme transition is at most 300 ms; audit only the settled palette.
+            await new Promise(resolve => setTimeout(resolve, 400));
             const check = await window.axe.run(document, {runOnly: {type:"rule", values:["color-contrast"]}});
             return {violations:check.violations.flatMap(v => v.nodes.map(n => [n.target, n.failureSummary])),
               incomplete:check.incomplete.flatMap(v => v.nodes.map(n => n.target))};
           }, {theme, style});
           const measured = await sampleBackgrounds(page);
+          measured.push(...await sampleScrolled(page, '.footer-extra > a[href$="guide.html"]'));
+          if (route === "scenarios") {
+            measured.push(...await sampleScrolled(page, ".scn-card:nth-child(3) .lab-pick"));
+          }
           report.contrast.push({route, theme, style, ...result, measured});
         }
       }
@@ -151,6 +175,8 @@ async function sampleBackgrounds(page) {
     assert.ok(report.contrast.every(c => c.measured.length), "Each theme needs visible text samples");
     const labels = report.contrast.filter(c => c.route === "index" && c.measured.some(m => m.selector === ".eyebrow"));
     assert.equal(new Set(labels.map(c => c.theme + "/" + c.style)).size, 12, "Home label must be measured in all 12 palettes");
+    assert.equal(report.contrast.filter(c => c.measured.some(m => m.selector === '.footer-extra > a[href$="guide.html"]')).length, 84, "Footer must be sampled in every route/palette");
+    assert.equal(report.contrast.filter(c => c.route === "scenarios" && c.measured.some(m => m.selector === ".scn-card:nth-child(3) .lab-pick")).length, 12, "Scenario selection must be sampled in all palettes");
     assert.deepEqual(failures, []);
     assert.deepEqual(layoutIssues, []);
     assert.ok(report.keys.every(x => x.skipLinkFirst), "Keyboard navigation must start with the skip link");
