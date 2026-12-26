@@ -44,9 +44,23 @@
     footer.insertBefore(stage, footer.firstChild);
   }
 
+  function mountParaMark(footer) {
+    if (!footer || footer.querySelector(".footer-para-mark")) return;
+    var brand = document.createElement("div");
+    brand.className = "footer-para-mark";
+    brand.setAttribute("role", "img");
+    brand.setAttribute("aria-label", "Пара следов — знак проекта");
+    brand.setAttribute("data-atlas-en", "Para traces — project mark");
+    brand.setAttribute("data-atlas-zh", "“双足迹”项目标志");
+    brand.style.cssText = "display:flex;align-items:center;gap:8px;margin:12px 0 4px;max-width:180px;color:inherit";
+    brand.innerHTML = '<span style="display:inline-flex;width:52px;height:34px;flex:none" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 192" aria-hidden="true" focusable="false"><g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path stroke="#2459CD" d="M37 121V84a59 59 0 0 1 59-59h11"/><path stroke="#2459CD" d="M51 148V84a45 45 0 0 1 45-45h6"/><path stroke="#2459CD" d="M65 160V84a31 31 0 0 1 31-31h4"/><path stroke="#2459CD" d="M79 163V84a17 17 0 0 1 17-17"/><path stroke="#007D81" d="M107 25 127 45h23M102 39l25 25h23M100 53l15 15v20h35M96 67v47l25 25h29"/><path stroke="#007D81" d="M96 85v51l13 13v13"/></g><circle cx="96" cy="85" r="7" fill="#2459CD"/><g transform="translate(300 0) scale(-1 1)"><g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path stroke="#007D81" d="M37 121V84a59 59 0 0 1 59-59h11"/><path stroke="#007D81" d="M51 148V84a45 45 0 0 1 45-45h6"/><path stroke="#007D81" d="M65 160V84a31 31 0 0 1 31-31h4"/><path stroke="#007D81" d="M79 163V84a17 17 0 0 1 17-17"/><path stroke="#2459CD" d="M107 25 127 45h23M102 39l25 25h23M100 53l15 15v20h35M96 67v47l25 25h29"/><path stroke="#2459CD" d="M96 85v51l13 13v13"/></g><circle cx="96" cy="85" r="7" fill="#007D81"/></g></svg></span><span data-atlas-en="Para traces" data-atlas-zh="双足迹" style="font-size:.78rem;line-height:1.2;opacity:.82">Пара следов</span>';
+    footer.appendChild(brand);
+  }
+
   function buildFooter() {
     var footer = document.querySelector(".site-footer .container");
-    if (!footer || footer.querySelector(".footer-extra")) return;
+    if (!footer) return;
+    if (footer.querySelector(".footer-extra")) { mountParaMark(footer); return; }
     mountPassport(footer);
     var here = currentFile();
     var row = document.createElement("div");
@@ -62,6 +76,7 @@
     var note = footer.querySelector(".footer-note");
     if (note) footer.insertBefore(row, note);
     else footer.appendChild(row);
+    mountParaMark(footer);
 
     if (note && !footer.querySelector(".footer-version")) {
       var v = document.createElement("p");
