@@ -115,3 +115,11 @@ if (failures.length) {
     cssFiles.length + " stylesheets, " + precache.length + " precache entries, " +
     manifest.icons.length + " PWA icons. Checked " + checked.size + " local paths.");
 }
+
+// The joint project emblem is a single local footer component.
+const extras = fs.readFileSync(path.join(root, "js/extras.js"), "utf8");
+assert.match(extras, /function mountParaMark\(footer\)/);
+assert.match(extras, /footer\.querySelector\("\.footer-para-mark"\)/);
+assert.match(extras, /width="52" height="34" viewBox="0 0 300 192" aria-hidden="true" focusable="false"/);
+assert.match(extras, /data-atlas-en="Para traces" data-atlas-zh="双足迹"/);
+assert.ok(!/brand\.setAttribute\("data-atlas-(en|zh)"/.test(extras), "Translation must not replace the emblem SVG");
