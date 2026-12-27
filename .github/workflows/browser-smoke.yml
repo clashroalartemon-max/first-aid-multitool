@@ -50,6 +50,7 @@ on:
       - "tests/quiz-navigation-cancel.cjs"
       - "tests/guide-learner-mode-localization-browser.cjs"
       - "tests/learner-practice-checkpoint-browser.cjs"
+      - "tests/learner-storage-transition-browser.cjs"
       - "tests/teacher-criteria-tab-browser.cjs"
       - "tests/glossary-anchor-browser.cjs"
       - "tests/reference-catalog-state-browser.cjs"
@@ -106,6 +107,7 @@ on:
       - "tests/quiz-navigation-cancel.cjs"
       - "tests/guide-learner-mode-localization-browser.cjs"
       - "tests/learner-practice-checkpoint-browser.cjs"
+      - "tests/learner-storage-transition-browser.cjs"
       - "tests/teacher-criteria-tab-browser.cjs"
       - "tests/glossary-anchor-browser.cjs"
       - "tests/reference-catalog-state-browser.cjs"
@@ -332,6 +334,13 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/learner-practice-checkpoint-browser.cjs
+
+      - name: Recover interrupted learner assignment storage transactions
+        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/learner-storage-transition-browser.cjs
 
       - name: Test authoring, timer and gradebook in separate browser profiles
         env:

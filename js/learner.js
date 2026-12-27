@@ -14,6 +14,65 @@
   var drop = document.getElementById("learner-drop");
   var readNumber = 0, pending = false;
   var codeKey = "pp-learner-code-v1", progressKey = "pp-learner-checkpoint-v1";
+  var saveKey = "pp-learner-save", transitionKey = "pp-learner-transition-v1";
+  var sessionKeys = [STORAGE_KEY, codeKey, progressKey, saveKey], storageLocked = false;
+  var recoveryButton = document.getElementById("learner-recovery");
+  function storageText(ru,en,zh) {
+    var lang = window.PP && PP.getLang ? PP.getLang() : "ru";
+    return lang === "en" ? en : lang === "zh" ? zh : ru;
+  }
+  function readSession() {
+    var snapshot = Object.create(null);
+    sessionKeys.forEach(function (key) { snapshot[key]=sessionStorage.getItem(key); });
+    return snapshot;
+  }
+  function writeRaw(key,value) {
+    if (sessionStorage.getItem(key) === value) return;
+    if (value === null) sessionStorage.removeItem(key);
+    else sessionStorage.setItem(key,value);
+  }
+  // Web Storage only commits one key at a time. Persist the exact old bytes
+  // first, then write the new metadata; remove the checkpoint only last.
+  // A crash/denial before the marker is removed means rollback, not success.
+  function recoverTransition() {
+    var raw=sessionStorage.getItem(transitionKey);
+    if (raw === null) return false;
+    var record=JSON.parse(raw);
+    if (!record || record.version !== 1 || Object.keys(record).length !== 3 || !record.before || !record.planned ||
+        typeof record.before !== "object" || Array.isArray(record.before) || Object.keys(record.before).length !== sessionKeys.length ||
+        typeof record.planned !== "object" || Array.isArray(record.planned) || !Object.keys(record.planned).length ||
+        Object.keys(record.planned).some(function (key) { return sessionKeys.indexOf(key)===-1 || !(record.planned[key]===null || typeof record.planned[key]==="string"); }) ||
+        sessionKeys.some(function (key) { return !Object.prototype.hasOwnProperty.call(record.before,key) ||
+          !(record.before[key]===null || typeof record.before[key]==="string"); })) throw Error("Invalid saved transition");
+    // Never overwrite an unexpected third state; preserve recovery bytes instead.
+    if(sessionKeys.some(function(key){var current=sessionStorage.getItem(key);return current!==record.before[key] && (!Object.prototype.hasOwnProperty.call(record.planned,key)||current!==record.planned[key]);})) throw Error("Session changed during recovery");
+    sessionKeys.forEach(function (key) { writeRaw(key,record.before[key]); });
+    sessionStorage.removeItem(transitionKey);
+    return true;
+  }
+  function commitSession(before,after) {
+    if (sessionStorage.getItem(transitionKey) !== null || sessionKeys.some(function (key) { return sessionStorage.getItem(key)!==before[key]; })) throw Error("Session changed");
+    var planned=Object.create(null);sessionKeys.forEach(function(key){if(before[key]!==after[key])planned[key]=after[key];});
+    if(!Object.keys(planned).length) return;
+    sessionStorage.setItem(transitionKey,JSON.stringify({version:1,before:before,planned:planned}));
+    // Any later exception leaves a durable recovery marker until rollback succeeds.
+    [STORAGE_KEY,codeKey,saveKey,progressKey].forEach(function (key) { if(sessionStorage.getItem(key)!==before[key])throw Error("Session changed");writeRaw(key,after[key]); });
+    sessionStorage.removeItem(transitionKey);
+  }
+  function lockedMessage() {
+    return storageText("Не удалось восстановить временные данные. Не начинайте новую попытку: скачайте резервную копию (если доступна), восстановите доступ к хранилищу и обновите страницу.",
+      "Temporary data could not be recovered. Do not start a new attempt: download a recovery copy if available, restore storage access and reload.",
+      "无法恢复临时数据。请勿开始新的尝试；如果可以，请下载恢复副本，恢复存储访问后刷新页面。");
+  }
+  if (recoveryButton) recoveryButton.addEventListener("click",function () {
+    try {
+      var recovery={kind:"pp-learner-session-recovery",version:1,transition:sessionStorage.getItem(transitionKey),temporary:readSession()};
+      var url=URL.createObjectURL(new Blob([JSON.stringify(recovery,null,2)],{type:"application/json;charset=utf-8"}));
+      var a=document.createElement("a");a.href=url;a.download="learner-temporary-recovery.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);
+      say(storageText("Начато скачивание локальной копии. Проверьте файл. Временное хранилище ещё не восстановлено; не отправляйте копию посторонним.","Local recovery copy download started. Check the file. Temporary storage has not been recovered; do not share the copy with others.","已开始下载本地恢复副本。请检查文件。临时存储尚未恢复；不要与他人分享副本。"));
+    } catch (error) { say(lockedMessage(),true); }
+  });
+
   function say(message, error) { status.textContent = message; status.setAttribute("data-state", error ? "error" : "ok"); }
   function localized(ru, en) { return window.PP && typeof PP.t === "function" ? PP.t(ru, en) : ru; }
   function escapeHtml(value) { return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
@@ -125,9 +184,11 @@
     preview.hidden = !assignment;
     var count = completedCount();
     var complete = assignment && count === assignment.scenarioIds.length;
-    saveChoice.disabled = !!complete;
+    saveChoice.disabled = storageLocked || !!complete;
+    fileInput.disabled=storageLocked;codeInput.disabled=storageLocked;
     var missing = missingScenarioIds();
-    startButton.disabled = pending || !assignment || scenarioCatalogState !== "ready" || missing.length > 0;
+    startButton.disabled = storageLocked || pending || !assignment || scenarioCatalogState !== "ready" || missing.length > 0;
+    if (recoveryButton) recoveryButton.hidden = !storageLocked;
     startButton.textContent = complete ? "Открыть итог и скачать отчёт" : count ? "Продолжить задание" : "Начать выполнение";
     var step = complete ? 2 : assignment && !missing.length ? 1 : 0;
     document.querySelectorAll(".study-steps li").forEach(function (item, i) {
@@ -150,6 +211,7 @@
   }
   async function loadFile(file) {
     if (!file) return;
+    if(storageLocked){say(lockedMessage(),true);return;}
     var number = ++readNumber;
     pending = true;
     render();
@@ -176,6 +238,7 @@
   });
   retry.addEventListener("click", loadScenarioCatalog);
   startButton.addEventListener("click", function () {
+    if (storageLocked) { say(lockedMessage(),true); return; }
     if (!assignment) { say("Сначала загрузите файл задания.", true); return; }
     if (scenarioCatalogState !== "ready") { say(localized("Список ситуаций ещё не проверен. Обновите страницу и повторите попытку.", "The scenario list has not been verified yet. Refresh the page and try again."), true); return; }
     var unavailableScenarios = missingScenarioIds();
@@ -183,25 +246,30 @@
     var code = String(codeInput.value || "").trim();
     if (!/^[\p{L}\p{N}._-]{1,24}$/u.test(code)) { say("Введите условный код: до 24 букв, цифр, точки, дефиса или подчёркивания.", true); codeInput.focus(); return; }
     try {
-      if (!completedCount() && sessionStorage.getItem(progressKey)) {
+      recoverTransition();
+      var before=readSession(), next=Object.assign({},before);
+      if (!completedCount() && before[progressKey] !== null) {
         if (!window.confirm("Заменить прошлую попытку в этой вкладке? Сначала скачайте отчёт, если он ещё нужен.")) return;
-        sessionStorage.removeItem(progressKey);
+        next[progressKey]=null;
       }
       var payload = Object.assign({}, assignment);
       if (!payload.lessonId) delete payload.lessonId;
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      sessionStorage.setItem(codeKey, code);
-      sessionStorage.setItem("pp-learner-save", saveChoice.checked ? "1" : "0");
+      next[STORAGE_KEY]=JSON.stringify(payload);next[codeKey]=code;next[saveKey]=saveChoice.checked?"1":"0";
+      commitSession(before,next);
     }
-    catch (error) { say("Браузер не разрешил временно сохранить задание. Проверьте настройки хранения сайта.", true); return; }
+    catch (error) {
+      try { recoverTransition(); } catch (recoveryError) { storageLocked=true; }
+      render();
+      say(storageLocked?lockedMessage():storageText("Браузер не разрешил временно сохранить задание. Прежняя попытка не удалена. Проверьте настройки хранения сайта.","The browser could not temporarily save the assignment. The previous attempt was not deleted. Check site storage settings.","浏览器无法临时保存任务。之前的尝试未被删除。请检查网站存储设置。"),true); return;
+    }
     say("Задание открывается. Удачной работы."); window.location.href = "scenarios.html?learnerAssignment=1";
   });
   document.getElementById("learner-clear").addEventListener("click", function () {
     try {
-      if (sessionStorage.getItem(progressKey) && !window.confirm("Удалить текущую попытку и отчёт из вкладки? Сохранённые баллы останутся в истории.")) return;
-      [STORAGE_KEY, codeKey, progressKey, "pp-learner-save"].forEach(function (key) { sessionStorage.removeItem(key); });
-    } catch (error) { say("Не удалось очистить данные вкладки.", true); return; }
-    readNumber++; pending = false; assignment = null; codeInput.value = ""; saveChoice.checked = false;
+      if ((sessionStorage.getItem(progressKey)!==null || sessionStorage.getItem(transitionKey)!==null) && !window.confirm(storageText("Удалить текущую попытку, отчёт и временную резервную запись из вкладки? Сохранённые баллы останутся в истории.","Remove the current attempt, report and temporary recovery record from this tab? Saved history remains.","是否删除此标签页中的当前尝试、报告和临时恢复记录？已保存的历史记录将保留。"))) return;
+      [transitionKey,STORAGE_KEY,codeKey,saveKey,progressKey].forEach(function (key) { sessionStorage.removeItem(key); });
+    } catch (error) { storageLocked=true;render();say(storageText("Не удалось очистить все данные вкладки. Проверьте настройки хранения сайта.","Could not clear all tab data. Check site storage settings.","无法清除所有标签页数据。请检查网站存储设置。"), true); return; }
+    storageLocked=false;readNumber++; pending = false; assignment = null; codeInput.value = ""; saveChoice.checked = false;
     render(); say("Задание и код очищены.");
   });
   codeInput.addEventListener("input", render);
@@ -219,14 +287,18 @@
     }
   });
   function restore() {
+    var recovered=false;
     try {
+      recovered=recoverTransition();storageLocked=false;
       var raw = sessionStorage.getItem(STORAGE_KEY);
       assignment = raw ? validAssignment(JSON.parse(raw)) : null;
       codeInput.value = assignment ? sessionStorage.getItem(codeKey) || "" : "";
-      saveChoice.checked = sessionStorage.getItem("pp-learner-save") === "1";
-    } catch (error) { assignment = null; }
+      saveChoice.checked = sessionStorage.getItem(saveKey) === "1";
+    } catch (error) { assignment = null;storageLocked=true; }
     render();
-    if (completedCount()) say("Попытка восстановлена в этой вкладке.");
+    if(storageLocked) say(lockedMessage(),true);
+    else if (completedCount()) say("Попытка восстановлена в этой вкладке.");
+    else if (recovered) say(storageText("Незавершённая запись отменена. Прежние временные данные восстановлены.","The incomplete write was rolled back. Previous temporary data were recovered.","未完成的写入已回滚，之前的临时数据已恢复。"));
   }
   window.addEventListener("pageshow", function (event) { if (event.persisted) restore(); });
   restore();

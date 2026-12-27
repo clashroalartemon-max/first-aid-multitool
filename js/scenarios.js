@@ -392,6 +392,7 @@
   function saveCheckpoint(mission) {
     if (!mission.assigned) return;
     try {
+      if(sessionStorage.getItem("pp-learner-transition-v1")!==null) throw Error("Unfinished learner transition");
       sessionStorage.setItem("pp-learner-checkpoint-v1", JSON.stringify({
         assignmentId: mission.assignmentId, lessonId: mission.lessonId, studentCode: mission.studentCode,
         mode: mission.mode, startedAt: mission.startedAt, results: mission.results, historySaved: !!mission.historySaved
@@ -435,7 +436,7 @@
   function saveLearnerHistory(mission) {
     if (!mission || !mission.assigned || !mission.results || !mission.results.length) return;
     if (mission.historySaved) return;
-    try { if (sessionStorage.getItem("pp-learner-save") !== "1") return; }
+    try { if (sessionStorage.getItem("pp-learner-transition-v1")!==null) throw Error("Unfinished learner transition"); if (sessionStorage.getItem("pp-learner-save") !== "1") return; }
     catch (error) { mission.historyError = true; return; }
     var total = 0, correct = 0;
     var results = mission.results.map(function (item) {
@@ -682,7 +683,7 @@
     document.body.classList.remove("mission-exam");
     if (state.mission && state.mission.assigned) {
       if (state.mission.results.length<state.mission.ids.length) {
-        try { sessionStorage.removeItem("pp-learner-checkpoint-v1"); } catch {}
+        try { if(sessionStorage.getItem("pp-learner-transition-v1")===null) sessionStorage.removeItem("pp-learner-checkpoint-v1"); } catch {}
       }
       window.location.href = "learner.html"; return;
     }
@@ -1004,7 +1005,7 @@
     document.querySelectorAll("dialog.art-lightbox").forEach(d=>d.close());
     document.body.classList.remove("mission-exam");
     if(m?.assigned && !keepPracticeCheckpoint) {
-      try { sessionStorage.removeItem("pp-learner-checkpoint-v1"); } catch {}
+      try { if(sessionStorage.getItem("pp-learner-transition-v1")===null) sessionStorage.removeItem("pp-learner-checkpoint-v1"); } catch {}
     }
     titleEl.textContent=session?session.work.title:PP_LAB.statusText(status);
     metaEl.textContent="";
@@ -1592,15 +1593,17 @@
       if (/^[1-3]$/.test(presetLevel)) state.level = presetLevel;
       var learnerRequested = PP.query("learnerAssignment");
       if (learnerRequested) {
-        var assignmentRaw = "";
-        try { assignmentRaw = sessionStorage.getItem("pp-learner-assignment-v1") || ""; } catch (error) {}
+        var assignmentRaw = "", transitionPending=false;
+        try { transitionPending=sessionStorage.getItem("pp-learner-transition-v1")!==null;
+          if (!transitionPending) assignmentRaw = sessionStorage.getItem("pp-learner-assignment-v1") || "";
+        } catch (error) { transitionPending=true; }
         var assignment = null;
         try { assignment = assignmentRaw ? JSON.parse(assignmentRaw) : null; } catch (error) {}
         if (!startAssignedMission(assignment)) {
           renderList();
           var learnerNotice = document.createElement("div");
           learnerNotice.className = "notice";
-          learnerNotice.textContent = missionText("Не удалось открыть задание. Вернитесь на страницу «Задание курсанту», импортируйте файл задания и проверьте свой условный код.", "Could not open the assignment. Return to the learner assignment page, import the assignment file and check your learner code.", "无法打开任务。请返回学员任务页面，重新导入任务文件并检查学员代码。");
+          learnerNotice.textContent = transitionPending ? missionText("Временные данные задания требуют восстановления. Вернитесь на страницу задания курсанту; не начинайте новую попытку.", "The temporary assignment data need recovery. Return to the learner assignment page; do not start a new attempt.", "临时任务数据需要恢复。请返回学员任务页面，不要开始新的尝试。") : missionText("Не удалось открыть задание. Вернитесь на страницу «Задание курсанту», импортируйте файл задания и проверьте свой условный код.", "Could not open the assignment. Return to the learner assignment page, import the assignment file and check your learner code.", "无法打开任务。请返回学员任务页面，重新导入任务文件并检查学员代码。");
           learnerNotice.insertAdjacentHTML("beforeend", ' <a href="learner.html">' + missionText("Открыть задание", "Open assignment", "打开任务") + '</a>');
           listEl.insertBefore(learnerNotice, listEl.firstChild);
           focusRecoveredSearch();
