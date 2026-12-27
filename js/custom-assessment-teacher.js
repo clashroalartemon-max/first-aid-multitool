@@ -54,17 +54,6 @@
     render();
     return true;
   }
-  function saneRow(row) {
-    return row && typeof row === "object" &&
-      typeof row.assignmentId === "string" && /^[a-z0-9_-]{1,80}$/i.test(row.assignmentId) &&
-      typeof row.title === "string" && row.title.length > 0 && row.title.length <= 160 &&
-      typeof row.code === "string" && /^[\p{L}\p{N}._-]{1,24}$/u.test(row.code) &&
-      (row.status === "completed" || row.status === "expired") &&
-      Number.isInteger(row.total) && row.total >= 1 && row.total <= 50 &&
-      Number.isInteger(row.score) && row.score >= 0 && row.score <= row.total &&
-      Number.isInteger(row.percent) && row.percent >= 0 && row.percent <= 100 &&
-      [2,3,4,5].includes(row.grade);
-  }
   function render() {
     table.replaceChildren();
     entries.forEach(function (item) {
@@ -92,12 +81,10 @@
     try {
       var raw = storedSnapshot = root.localStorage.getItem(storeKey);
       if (raw === null) return;
-      var read = JSON.parse(raw);
-      if (!Array.isArray(read) || read.length > recordLimit || !read.every(saneRow)) throw new Error("journal");
-      entries = read.map(function (row) {
-        return {assignmentId:row.assignmentId,title:row.title,code:row.code,status:row.status,
-          score:row.score,total:row.total,percent:row.percent,grade:row.grade};
-      });
+      // Use exactly the backup schema, including unique code/assignment pairs
+      // and consistent score percentages. Do not repair malformed local records
+      // silently: the original bytes remain available until an explicit clear.
+      entries = api.parseJournal({kind:"pp-custom-assessment-journal",version:1,entries:JSON.parse(raw)});
       persist.checked = true;
     } catch (e) {
       storageLocked = true;
@@ -182,27 +169,24 @@
       var report = api.parseReport(await getFile(file));
       if (ticket !== reportRead || key !== active) return;
       var score = api.grade(active,report);
-      if (entries.some(function (entry) {
-        return entry.assignmentId === report.assignmentId && entry.code.toLowerCase() === report.code.toLowerCase();
-      })) {
-        message(status,t("Для этого кода и контрольной запись уже есть. Журнал не изменён.", "An entry already exists for this code and assessment. The journal was not changed.", "该编号与测验已有记录，成绩册未更改。"),true);
-        return;
-      }
-      if (entries.length >= recordLimit) {
-        message(status,t("Журнал заполнен. Скачайте копию перед очисткой.", "The journal is full. Download a copy before clearing it.", "成绩册已满。清空前请下载备份。"),true);
-        return;
-      }
       var row = {assignmentId:report.assignmentId,title:active.assignment.title,code:report.code,status:report.status,
         score:score.score,total:score.total,percent:score.percent,grade:score.grade};
       await serialized(function () {
         if (ticket !== reportRead || key !== active) return;
-        const next = [row].concat(entries);
-        if (persist.checked && !updateStorage(next)) {
-          message(status,changedElsewhere(),true);
+        // Restore and report imports share this lock. Recheck against the
+        // latest in-memory journal here, rather than before the lock wait.
+        if (entries.some(function (entry) {
+          return entry.assignmentId === report.assignmentId && entry.code.toLowerCase() === report.code.toLowerCase();
+        })) {
+          message(status,t("Для этого кода и контрольной запись уже есть. Журнал не изменён.", "An entry already exists for this code and assessment. The journal was not changed.", "该编号与测验已有记录，成绩册未更改。"),true);
           return;
         }
-        entries = next;
-        render();
+        if (entries.length >= recordLimit) {
+          message(status,t("Журнал заполнен. Скачайте копию перед очисткой.", "The journal is full. Download a copy before clearing it.", "成绩册已满。清空前请下载备份。"),true);
+          return;
+        }
+        const next = [row].concat(entries);
+        if (!saveEntries(next)) return;
         message(status,t("Результат занесён в журнал.", "Result added to the journal.", "成绩已记入成绩册。"),false);
       });
     } catch (e) {
