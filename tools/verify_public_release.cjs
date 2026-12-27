@@ -79,9 +79,29 @@ function verifyManifest(bytes, expected, pin = PIN) {
   return payload;
 }
 
-async function verifyPublic({expected, pin = PIN, read = readPublic, routes = ROUTES}) {
+function localizedRoutes(payload) {
+  const paths = Object.keys(payload.files).filter(p => /^(en|zh)\//.test(p));
+  const locales = {en: new Set(), zh: new Set()};
+  for (const path of paths) {
+    if (!/^(en|zh)\/(data|scenarios|tests)\/[A-Za-z0-9._/-]+\.json$/.test(path) ||
+        path.split("/").some(part => !part || part === "." || part === "..")) {
+      throw Error("Unexpected localized resource path: " + path);
+    }
+    const relative = path.slice(3);
+    if (!Object.hasOwn(payload.files, relative)) throw Error("Missing signed Russian counterpart: " + relative);
+    locales[path.slice(0, 2)].add(relative);
+  }
+  if (!locales.en.size || locales.en.size !== locales.zh.size ||
+      [...locales.en].some(path => !locales.zh.has(path))) {
+    throw Error("Signed English and Chinese resource sets differ or are empty");
+  }
+  return paths.sort();
+}
+
+async function verifyPublic({expected, pin = PIN, read = readPublic, routes = ROUTES, localized = false}) {
   const manifest = await read("release.json");
   const payload = verifyManifest(manifest, expected, pin);
+  if (localized) routes = localizedRoutes(payload);
   const checks = new Array(routes.length);
   let next = 0;
   await Promise.all(Array.from({length: Math.min(4, routes.length)}, async () => {
@@ -105,6 +125,7 @@ async function verifyPublic({expected, pin = PIN, read = readPublic, routes = RO
     manifestGitBlob: gitBlob(manifest), manifestSha256: sha256(manifest, "hex"),
     signedCoreFiles: Object.keys(payload.files).length,
     signedImages: Object.keys(payload.images).length, signatureVerified: true,
+    mode: localized ? "localized-data" : "route-sample",
     checked: checks.length, passed: checks.filter(x => x.ok).length, checks,
     note: "HTTP byte integrity only; not a browser UX, medical or physical-device acceptance test",
   };
@@ -115,7 +136,8 @@ async function selfTest() {
   const pin = pair.publicKey.export({format: "der", type: "spki"}).toString("base64");
   const bytes = Buffer.from("actual test body");
   const payload = {format: "first-aid-release-1", site: SITE, version: "2026.12.26.1",
-    files: {"index.html": sha256(bytes)}, images: {}};
+    files: {"index.html": sha256(bytes), "data/test.json": sha256(bytes),
+      "en/data/test.json": sha256(bytes), "zh/data/test.json": sha256(bytes)}, images: {}};
   const record = {key: pin, payload, signature: sign("sha256", Buffer.from(JSON.stringify(payload)),
     {key: pair.privateKey, dsaEncoding: "ieee-p1363"}).toString("base64")};
   const manifest = Buffer.from(JSON.stringify(record));
@@ -132,13 +154,29 @@ async function selfTest() {
   assert.equal(result.checks[0].error,"SHA-256 mismatch");
   result = await verifyPublic({expected,pin,routes:[""],read:async p=>{if(p==="release.json")return manifest;throw Error("HTTP 404");}});
   assert.equal(result.checks[0].error,"HTTP 404");
-  console.log("8/8 post-deployment verifier tests passed");
+  assert.deepEqual(localizedRoutes(payload), ["en/data/test.json", "zh/data/test.json"]);
+  result = await verifyPublic({expected,pin,read,localized:true});
+  assert.equal(result.mode,"localized-data");
+  assert.equal(result.checked,2); assert.equal(result.passed,2);
+  // Reproduce a release with a valid signed manifest but a damaged Chinese
+  // resource: route sampling remains green; the new localized gate fails.
+  const corruptLocal = async p => p === "release.json" ? manifest :
+    p === "zh/data/test.json" ? Buffer.from("altered") : bytes;
+  assert.equal((await verifyPublic({expected,pin,read:corruptLocal,routes:["","index.html"]})).passed,2);
+  result = await verifyPublic({expected,pin,read:corruptLocal,localized:true});
+  assert.equal(result.passed,1); assert.equal(result.checks[1].error,"SHA-256 mismatch");
+  assert.throws(() => localizedRoutes({files:{"data/test.json":"x","en/data/test.json":"x"}}), /sets differ/);
+  assert.throws(() => localizedRoutes({files:{"en/data/../test.json":"x"}}), /Unexpected localized/);
+  assert.throws(() => localizedRoutes({files:{"en/data/test.json":"x","zh/data/test.json":"x"}}), /Russian counterpart/);
+  console.log("15/15 post-deployment verifier scenarios passed (including localized-data gate)");
 }
 
 async function main(args) {
   if (args.length === 1 && args[0] === "--self-test") return selfTest();
-  if (args.length !== 2) throw Error("Usage: node tools/verify_public_release.cjs <release.json Git blob SHA-1> <expected version>");
-  const result = await verifyPublic({expected:{blob:args[0],version:args[1]}});
+  const localized = args[0] === "--localized";
+  if (localized) args = args.slice(1);
+  if (args.length !== 2) throw Error("Usage: node tools/verify_public_release.cjs [--localized] <release.json Git blob SHA-1> <expected version>");
+  const result = await verifyPublic({expected:{blob:args[0],version:args[1]},localized});
   console.log(JSON.stringify(result,null,2));
   if (result.passed !== result.checked) process.exitCode = 1;
 }
