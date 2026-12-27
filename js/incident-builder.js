@@ -364,8 +364,11 @@
     if (!button) return;
     syncForm();
     if (draft.casualties.length <= 2) { say("Для комплексного происшествия нужны минимум две ситуации.", true); return; }
-    draft.casualties.splice(Number(button.getAttribute("data-remove-casualty")), 1);
+    var removed = Number(button.getAttribute("data-remove-casualty"));
+    draft.casualties.splice(removed, 1);
     renderCasualties();
+    var nextFocus = draft.casualties.length > 2 ? $("ib-casualties").querySelector('[data-remove-casualty="' + Math.min(removed,draft.casualties.length-1) + '"]') : $("ib-add-casualty");
+    if (nextFocus) nextFocus.focus();
   });
   $("ib-casualties").addEventListener("change", function (event) {
     var select = event.target.closest("[data-casualty-index]");
@@ -387,8 +390,11 @@
     var button = event.target.closest("[data-remove-event]");
     if (!button) return;
     syncForm();
-    draft.events.splice(Number(button.getAttribute("data-remove-event")), 1);
+    var removed = Number(button.getAttribute("data-remove-event"));
+    draft.events.splice(removed, 1);
     renderEvents();
+    var nextFocus = draft.events.length ? $("ib-events").querySelector('[data-remove-event="' + Math.min(removed,draft.events.length-1) + '"]') : $("ib-add-event");
+    if (nextFocus) nextFocus.focus();
   });
   $("ib-events").addEventListener("input", function (event) {
     var minute = event.target.closest("[data-event-minute]");

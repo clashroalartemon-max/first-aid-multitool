@@ -160,10 +160,22 @@
   planBox.addEventListener("click", function (event) {
     var button = event.target.closest("button[data-action]"); if (!button) return;
     var card = button.closest("[data-stage]"), index = Number(card.dataset.stage), action = button.dataset.action;
-    if (action === "remove") currentStages.splice(index, 1);
-    if (action === "up" && index > 0) { var prev = currentStages[index - 1]; currentStages[index - 1] = currentStages[index]; currentStages[index] = prev; }
-    if (action === "down" && index < currentStages.length - 1) { var next = currentStages[index + 1]; currentStages[index + 1] = currentStages[index]; currentStages[index] = next; }
+    var target = index;
+    if (action === "remove") {
+      currentStages.splice(index, 1);
+      target = Math.min(index, currentStages.length - 1);
+    } else if (action === "up" && index > 0) {
+      var prev = currentStages[index - 1]; currentStages[index - 1] = currentStages[index]; currentStages[index] = prev; target = index - 1;
+    } else if (action === "down" && index < currentStages.length - 1) {
+      var next = currentStages[index + 1]; currentStages[index + 1] = currentStages[index]; currentStages[index] = next; target = index + 1;
+    } else return;
     renderPlan();
+    var nextFocus = target >= 0 ? planBox.querySelector('[data-stage="' + target + '"] [data-action="' + action + '"]') : $("tl-add-stage");
+    if (nextFocus) nextFocus.focus();
+    var lang = window.PP && PP.getLang ? PP.getLang() : "ru";
+    var message = action === "remove" ? {ru:"Этап удалён.",en:"Stage removed.",zh:"已删除步骤。"} :
+      {ru:"Этап перемещён на позицию " + (target+1)+".",en:"Stage moved to position "+(target+1)+".",zh:"步骤已移至第 "+(target+1)+" 位。"};
+    say(message[lang] || message.ru);
   });
   $("tl-save").addEventListener("click", save);
   $("tl-load").addEventListener("click", function () {
