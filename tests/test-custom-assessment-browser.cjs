@@ -243,6 +243,51 @@ async function run() {
     assert.equal(await hydration.locator('#ca-gradebook tbody tr').count(),1);
     await hydrationContext.close();
     console.log('PASS strict saved-journal hydration and concurrent backup/report duplicate protection');
+    // Real browser bank persistence: competing tabs, failed writes and raw recovery.
+    const bankContext=await browser.newContext({serviceWorkers:'block'});
+    await bankContext.addInitScript(()=>localStorage.setItem('pp-lang','en'));
+    const bankA=await bankContext.newPage(),bankB=await bankContext.newPage();
+    await Promise.all([bankA.goto(base+'/teachers.html#tp-question-bank'),bankB.goto(base+'/teachers.html#tp-question-bank')]);
+    for (const page of [bankA,bankB]) {
+      await page.locator('#qb-list input[type=checkbox]').first().check();
+    }
+    const packKey='pp-teacher-question-packs-v1';
+    await bankA.locator('#qb-title').fill('Browser pack one');
+    await bankA.locator('#qb-save').click();
+    await bankA.locator('#qb-saved').filter({hasText:'Browser pack one'}).waitFor();
+    await bankB.locator('#qb-status').filter({hasText:'Another tab changed'}).waitFor();
+    assert.equal(await bankB.locator('#qb-save').isDisabled(),true);
+    assert.equal(await bankB.locator('#qb-export').isDisabled(),false);
+    await bankA.evaluate(key=>{
+      const write=Storage.prototype.setItem;
+      window.restorePackWrite=()=>{Storage.prototype.setItem=write};
+      Storage.prototype.setItem=function(k,v){
+        if(k===key) throw new DOMException('Full','QuotaExceededError');
+        return write.call(this,k,v);
+      };
+    },packKey);
+    await bankA.locator('#qb-title').fill('Rejected pack');
+    await bankA.locator('#qb-save').click();
+    await bankA.locator('#qb-status').filter({hasText:'Could not save question packs'}).waitFor();
+    await bankA.evaluate(()=>window.restorePackWrite());
+    await bankA.locator('#qb-title').fill('Browser pack two');
+    await bankA.locator('#qb-save').click();
+    await bankA.locator('#qb-saved').filter({hasText:'Browser pack two'}).waitFor();
+    assert.deepEqual(JSON.parse(await bankA.evaluate(k=>localStorage.getItem(k),packKey)).map(x=>x.title),
+      ['Browser pack two','Browser pack one']);
+    const brokenPack='{"broken":';
+    await bankA.evaluate(({key,raw})=>localStorage.setItem(key,raw),{key:packKey,raw:brokenPack});
+    await bankA.reload();
+    await bankA.locator('#qb-status').filter({hasText:'Saved question packs are damaged'}).waitFor();
+    const damagedCopy=await download(bankA,'[data-qb-recover]');
+    assert.equal(damagedCopy.buffer.toString(),brokenPack);
+    assert.equal(await bankA.evaluate(k=>localStorage.getItem(k),packKey),brokenPack);
+    await bankA.locator('#qb-list input[type=checkbox]').first().check();
+    assert.equal(await bankA.locator('#qb-save').isDisabled(),true);
+    assert.equal(await bankA.locator('#qb-export').isDisabled(),false);
+    await bankContext.close();
+    console.log('PASS question pack storage in two real browser tabs, quota rollback and exact damaged copy download');
+
     console.log('PASS gradebook backup, merge, duplicate, malformed and oversized files, inert text, and storage rollback');
     console.log('PASS custom assessment: authoring, recovery, inclusive score, expiry once, gradebook and key reload, stale-tab/dedup/invalid input');
   } finally {await browser.close();}

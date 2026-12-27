@@ -55,6 +55,8 @@ const { chromium } = require("playwright");
     const page = await context.newPage();
     console.log("Installing prior signed fixture", before.payload.version);
     await page.goto(base);
+    await page.locator(".footer-build").waitFor();
+    assert.match(await page.locator(".footer-build").textContent(), new RegExp(before.payload.version.replaceAll(".", "\\.")));
     await until(() => page.evaluate(async ([key, url]) => {
       const registration = await navigator.serviceWorker.getRegistration();
       if (!navigator.serviceWorker.controller || registration?.active?.state !== "activated" || !await caches.has(key)) return false;
@@ -94,6 +96,8 @@ const { chromium } = require("playwright");
     assert.ok(response?.ok() && response.fromServiceWorker(), "Cold navigation must come from the service worker");
     await cold.locator("#scn-list [data-open]").first().waitFor();
     assert.equal(await cold.locator("html").getAttribute("lang"), "en");
+    await cold.locator(".footer-build").waitFor();
+    assert.equal(await cold.locator(".footer-build").textContent(), "Web build " + after.payload.version);
     assert.match(await cold.locator("#scn-count").innerText(), /500/);
     // navigator.onLine can differ across Chromium builds for an offline
     // persistent context. Prove a non-cached request cannot reach the server.

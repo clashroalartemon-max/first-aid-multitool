@@ -164,7 +164,7 @@
   var selected = Object.create(null);
   var questions = [];
   var loadedPackQuestions = [];
-  var saved = [];
+  var saved = [], savedSnapshot, storageProblem = "", importRead = 0;
   var PP = root.PP || {};
 
   function say(message, error) {
@@ -180,23 +180,75 @@
     return lang === "zh" ? zh : lang === "en" ? en : ru;
   }
 
-  function loadSaved() {
-    try {
-      var raw = root.localStorage.getItem(STORAGE_KEY);
-      var data = raw ? JSON.parse(raw) : [];
-      if (!Array.isArray(data)) return [];
-      return data.slice(0, MAX_PACKS).map(function (item) { return parsePack(JSON.stringify(item)); });
-    } catch (e) { return []; }
+  function storageNotice() {
+    if (storageProblem === "corrupt") return authorText(
+      "Сохранённые подборки повреждены. Исходные данные не изменены. Скачайте повреждённую копию и текущую подборку отдельно.",
+      "Saved question packs are damaged. The original data were not changed. Download the damaged copy and your current selection separately.",
+      "已保存的题集损坏。原始数据未更改。请分别下载损坏的副本和当前题集。");
+    if (storageProblem === "stale") return authorText(
+      "Подборки изменены в другой вкладке. Скачайте текущую подборку и обновите страницу перед сохранением.",
+      "Another tab changed the packs. Download your current selection and reload before saving.",
+      "另一标签页已更改题集。请下载当前题集并刷新页面后再保存。");
+    return authorText("Хранилище подборок недоступно. Скачайте текущую подборку JSON.",
+      "Question pack storage is unavailable. Download your current selection as JSON.",
+      "题集存储不可用。请将当前题集下载为 JSON。");
   }
 
-  function persistSaved() {
+  function loadSaved() {
+    var raw;
+    try { raw = root.localStorage.getItem(STORAGE_KEY); }
+    catch (e) { storageProblem = "unavailable"; return []; }
+    savedSnapshot = raw;
+    if (raw === null) return [];
     try {
-      root.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved.slice(0, MAX_PACKS)));
-      return true;
-    } catch (e) {
+      var data = JSON.parse(raw);
+      if (!Array.isArray(data) || data.length > MAX_PACKS) throw new Error("invalid saved packs");
+      var checked = data.map(function (item) { return parsePack(JSON.stringify(item)); });
+      if (new Set(checked.map(function (item) { return item.title; })).size !== checked.length) throw new Error("duplicate titles");
+      return checked;
+    } catch (e) { storageProblem = "corrupt"; return []; }
+  }
+
+  // Never update the in-memory list before the browser commits the change.
+  // The Web Lock also protects the compare-and-write against competing tabs.
+  function withPack(current, pack) {
+    var next = [pack].concat(current.filter(function (item) { return item.title !== pack.title; }));
+    if (next.length > MAX_PACKS) {
+      say(authorText("Сохранено уже 30 подборок. Скачайте или удалите одну перед добавлением новой.",
+        "There are already 30 saved packs. Download or remove one before adding another.",
+        "已保存30个题集。请先下载或删除一个，再添加新的题集。"), true);
+      return null;
+    }
+    return next;
+  }
+
+  function persistSaved(change) {
+    var failed = function () {
       say(t("Не удалось сохранить подборки в этом браузере.", "Could not save question packs in this browser."), true);
       return false;
-    }
+    };
+    var commit = function () {
+      if (storageProblem) { say(storageNotice(), true); return false; }
+      try {
+        if (root.localStorage.getItem(STORAGE_KEY) !== savedSnapshot) {
+          storageProblem = "stale";
+          updateCount();
+          say(storageNotice(), true);
+          return false;
+        }
+        var next = change(saved);
+        if (!next) return false;
+        var raw = JSON.stringify(next);
+        root.localStorage.setItem(STORAGE_KEY, raw);
+        savedSnapshot = raw;
+        saved = next;
+        return true;
+      } catch (e) { return failed(); }
+    };
+    try {
+      return root.navigator && root.navigator.locks ?
+        root.navigator.locks.request(STORAGE_KEY, commit).catch(failed) : Promise.resolve(commit());
+    } catch (e) { return Promise.resolve(failed()); }
   }
 
   function selectedItems() {
@@ -216,7 +268,8 @@
   function updateCount() {
     var count = selectedItems().length;
     selectedCount.textContent = t("Выбрано вопросов: ", "Selected questions: ") + count;
-    saveButton.disabled = !count;
+    saveButton.disabled = !count || !!storageProblem;
+    importButton.disabled = !!storageProblem;
     exportButton.disabled = !count;
   }
 
@@ -251,6 +304,12 @@
   }
 
   function renderSaved() {
+    if (storageProblem === "corrupt") {
+      savedList.innerHTML = '<p class="qb-empty">' + escapeHtml(storageNotice()) +
+        '</p><button type="button" class="btn ghost" data-qb-recover="1">' +
+        escapeHtml(authorText("Скачать повреждённую копию", "Download damaged copy", "下载损坏的副本")) + '</button>';
+      return;
+    }
     if (!saved.length) {
       savedList.innerHTML = '<p class="qb-empty">' + escapeHtml(t("Сохранённых подборок пока нет.", "No saved question packs yet.")) + "</p>";
       return;
@@ -265,16 +324,20 @@
     }).join("");
   }
 
-  function downloadPack(pack) {
-    var blob = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json;charset=utf-8" });
+  function downloadRaw(name, raw) {
+    var blob = new Blob([raw], { type: "application/json;charset=utf-8" });
     var url = root.URL.createObjectURL(blob);
     var link = doc.createElement("a");
     link.href = url;
-    link.download = "question-pack-" + pack.createdAt + ".json";
+    link.download = name;
     doc.body.appendChild(link);
     link.click();
     link.remove();
-    root.URL.revokeObjectURL(url);
+    root.setTimeout(function () { root.URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function downloadPack(pack) {
+    downloadRaw("question-pack-" + pack.createdAt + ".json", JSON.stringify(pack, null, 2));
   }
 
   search.addEventListener("input", renderQuestions);
@@ -318,11 +381,12 @@
     }
   });
 
-  saveButton.addEventListener("click", function () {
+  saveButton.addEventListener("click", async function () {
     try {
       var pack = api.makePack(titleInput.value, selectedItems());
-      saved = [pack].concat(saved.filter(function (item) { return item.title !== pack.title; })).slice(0, MAX_PACKS);
-      if (!persistSaved()) return;
+      if (!await persistSaved(function (current) {
+        return withPack(current, pack);
+      })) return;
       authoredUnsaved = false;
       if (authorStatus) authorStatus.textContent = "";
       renderSaved();
@@ -338,11 +402,14 @@
     } catch (error) { say(error.message, true); }
   });
 
-  savedList.addEventListener("click", function (event) {
+  savedList.addEventListener("click", async function (event) {
     var target = event.target;
     if (!target || !target.dataset) return;
     var index;
-    if (target.dataset.qbLoad != null) {
+    if (target.dataset.qbRecover != null && storageProblem === "corrupt") {
+      try { downloadRaw("question-packs-damaged.json", savedSnapshot); }
+      catch (e) { say(storageNotice(), true); }
+    } else if (target.dataset.qbLoad != null) {
       index = Number(target.dataset.qbLoad);
       if (!Number.isInteger(index) || !saved[index]) return;
       if (authoredUnsaved && !root.confirm(authorText("Заменить черновик с несохранёнными авторскими вопросами?",
@@ -363,8 +430,10 @@
     } else if (target.dataset.qbDelete != null) {
       index = Number(target.dataset.qbDelete);
       if (!Number.isInteger(index) || !saved[index]) return;
-      saved.splice(index, 1);
-      if (persistSaved()) { renderSaved(); say(t("Подборка удалена.", "Question pack deleted.")); }
+      var removing = saved[index];
+      if (await persistSaved(function (current) {
+        return current.includes(removing) ? current.filter(function (item) { return item !== removing; }) : null;
+      })) { renderSaved(); say(t("Подборка удалена.", "Question pack deleted.")); }
     }
   });
 
@@ -373,28 +442,33 @@
   });
 
   importFile.addEventListener("change", function () {
-    var file = importFile.files && importFile.files[0];
+    var file = importFile.files && importFile.files[0], ticket = ++importRead;
     if (!file) return;
+    if (storageProblem) { say(storageNotice(), true); importFile.value = ""; return; }
     if (file.size > 500000) {
       say(t("Файл подборки превышает 500 КБ.", "Question pack file exceeds 500 KB."), true);
       importFile.value = "";
       return;
     }
     var reader = new FileReader();
-    reader.onload = function () {
+    reader.onload = async function () {
+      if (ticket !== importRead) return;
       try {
         var pack = api.parsePack(String(reader.result || ""));
-        saved = [pack].concat(saved.filter(function (item) { return item.title !== pack.title; })).slice(0, MAX_PACKS);
-        if (!persistSaved()) return;
+        if (!await persistSaved(function (current) {
+          if (ticket !== importRead) return null;
+          return withPack(current, pack);
+        })) return;
         renderSaved();
         say(t("Подборка импортирована и сохранена локально.", "Question pack imported and saved locally."));
       } catch (error) {
         say(error.message, true);
       } finally {
-        importFile.value = "";
+        if (ticket === importRead) importFile.value = "";
       }
     };
     reader.onerror = function () {
+      if (ticket !== importRead) return;
       say(t("Не удалось прочитать файл подборки.", "Could not read the question pack file."), true);
       importFile.value = "";
     };
@@ -403,6 +477,15 @@
 
   saved = loadSaved();
   renderSaved();
+  updateCount();
+  if (storageProblem) say(storageNotice(), true);
+  root.addEventListener("storage", function (event) {
+    if ((event.key === STORAGE_KEY || event.key === null) && !storageProblem && event.newValue !== savedSnapshot) {
+      storageProblem = "stale";
+      updateCount();
+      say(storageNotice(), true);
+    }
+  });
 
   Promise.resolve().then(function () {
     if (typeof PP.loadJson !== "function") throw new Error("PP.loadJson is unavailable");
@@ -424,9 +507,9 @@
   }).then(function (groups) {
     questions = [].concat.apply([], groups);
     renderQuestions();
-    say(t("Банк загружен. Исходные вопросы доступны только для просмотра.", "Question bank loaded. Source questions are read-only."));
+    if (!storageProblem) say(t("Банк загружен. Исходные вопросы доступны только для просмотра.", "Question bank loaded. Source questions are read-only."));
   }).catch(function () {
-    say(t("Не удалось загрузить банк вопросов. Проверьте соединение и обновите страницу.", "Could not load the question bank. Check your connection and reload."), true);
+    if (!storageProblem) say(t("Не удалось загрузить банк вопросов. Проверьте соединение и обновите страницу.", "Could not load the question bank. Check your connection and reload."), true);
     list.textContent = t("Список вопросов недоступен.", "Question list unavailable.");
   });
 })(typeof window !== "undefined" ? window : globalThis);

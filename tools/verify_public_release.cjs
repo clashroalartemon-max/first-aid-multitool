@@ -7,14 +7,14 @@ const assert = require("node:assert/strict");
 const {createHash, createPublicKey, generateKeyPairSync, sign, verify} = require("node:crypto");
 
 const SITE = "https://clashroalartemon-max.github.io/first-aid-multitool/";
-const PIN = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEWiTXLj6Y0NhNps3GYxiuQYhjUuL4pAbdjJeU4O6PYhAMNucHpndcfc66/slEA/PUx7vTMRzKhzwDXjEqxgafbA==";
+const PIN = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAErbYBwcKmL/TgmQPJhTuJ8Xq+r1bbdE7rdpIy4Uqbm0SQnuzrtXx399Q9O4fQt64nl/DvHeWZRMv+rpLb2nUEPQ==";
 const ROUTES = [
   "", "index.html", "about.html", "alg.html", "faq.html", "feedback.html",
   "field.html", "glossary.html", "guide.html", "international.html", "learner.html",
   "memo.html", "method.html", "npa.html", "progress.html", "reference.html",
   "scenarios.html", "search.html", "special-conditions.html", "teachers.html",
   "tests.html", "tools.html", "sw.js", "manifest.webmanifest", "js/extras.js",
-  "js/site-trust.js", "js/common.js", "css/main.css", "js/custom-assessment-teacher.js",
+  "js/site-trust.js", "js/common.js", "css/main.css", "js/custom-assessment-teacher.js", "js/question-bank.js",
 ];
 
 function gitBlob(bytes) {
