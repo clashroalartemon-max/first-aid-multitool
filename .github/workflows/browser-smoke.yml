@@ -48,6 +48,7 @@ on:
       - "tests/teacher-assignment-briefing-limit-browser.cjs"
       - "tests/teacher-pult-runtime-read-denial-browser.cjs"
       - "tests/quiz-navigation-cancel.cjs"
+      - "tests/quiz-language-confirm-browser.cjs"
       - "tests/guide-learner-mode-localization-browser.cjs"
       - "tests/learner-practice-checkpoint-browser.cjs"
       - "tests/teacher-criteria-tab-browser.cjs"
@@ -104,6 +105,7 @@ on:
       - "tests/teacher-assignment-briefing-limit-browser.cjs"
       - "tests/teacher-pult-runtime-read-denial-browser.cjs"
       - "tests/quiz-navigation-cancel.cjs"
+      - "tests/quiz-language-confirm-browser.cjs"
       - "tests/guide-learner-mode-localization-browser.cjs"
       - "tests/learner-practice-checkpoint-browser.cjs"
       - "tests/teacher-criteria-tab-browser.cjs"
@@ -395,6 +397,13 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/quiz-navigation-cancel.cjs
+
+      - name: Confirm language reload during active quiz and result
+        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/quiz-language-confirm-browser.cjs
 
       - name: Verify teacher journal durability warnings in Chromium
         env:

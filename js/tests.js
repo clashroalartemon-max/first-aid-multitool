@@ -285,6 +285,30 @@
     window.scrollTo({top:0});
   }
 
+  // A language change reloads this document. Keep the current memory-only
+  // attempt unless the learner explicitly agrees to close it.
+  document.addEventListener("change", function (event) {
+    var picker = event.target;
+    if (!state.current || !picker.matches || !picker.matches("[data-lang-select]")) return;
+    var current = document.documentElement.lang;
+    if (!/^(ru|en|zh)$/.test(current) || picker.value === current) return;
+    var completed = state.qIndex >= state.current.questions.length;
+    var message = completed ? {
+      ru: "Смена языка закроет текущий результат. Если нужен файл для преподавателя, скачайте его перед этим. Сменить язык?",
+      en: "Changing language closes the current result. Download the instructor file first if needed. Change language?",
+      zh: "切换语言将关闭当前结果。如需提交教师，请先下载成绩文件。要切换语言吗？"
+    } : {
+      ru: "Смена языка завершит текущую попытку без результата, ответы будут потеряны. Сменить язык?",
+      en: "Changing language ends this attempt without a result; answers will be lost. Change language?",
+      zh: "切换语言将结束本次测验且不产生结果，答案会丢失。要切换语言吗？"
+    };
+    if (!window.confirm(message[current])) {
+      picker.value = current;
+      event.stopImmediatePropagation();
+      picker.focus();
+    }
+  }, true);
+
   function currentQuestion() {
     return state.current.questions[state.qIndex];
   }
