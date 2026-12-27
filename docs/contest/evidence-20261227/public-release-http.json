@@ -1,0 +1,183 @@
+{
+  "checkedAt": "2026-12-27T14:10:36.226Z",
+  "site": "https://clashroalartemon-max.github.io/first-aid-multitool/",
+  "version": "2026.12.26.1",
+  "manifestGitBlob": "a0e7fb0656421c696919dd11ea562e3c214c73f7",
+  "manifestSha256": "a8390919749b4693ec3b4776cfa2cf88e8572c962fcf6641df2e6dc8975d5e3b",
+  "signedCoreFiles": 507,
+  "signedImages": 1872,
+  "signatureVerified": true,
+  "checked": 28,
+  "passed": 28,
+  "checks": [
+    {
+      "path": "/",
+      "ok": true,
+      "bytes": 38745,
+      "sha256": "NPpIRB+1eyfK4sOjCR0xAKmGw/GpGEN1CzEJB8cLqkQ="
+    },
+    {
+      "path": "index.html",
+      "ok": true,
+      "bytes": 38745,
+      "sha256": "NPpIRB+1eyfK4sOjCR0xAKmGw/GpGEN1CzEJB8cLqkQ="
+    },
+    {
+      "path": "about.html",
+      "ok": true,
+      "bytes": 32435,
+      "sha256": "xa0M77Nj4ec5gDhL1gbRGjAXLIZWfIp7mDM7Y7Eiris="
+    },
+    {
+      "path": "alg.html",
+      "ok": true,
+      "bytes": 18745,
+      "sha256": "Kpd0EdisEyLLpDVDubsGBxqnXo3Px3ngWnO9gx4fsjM="
+    },
+    {
+      "path": "faq.html",
+      "ok": true,
+      "bytes": 16698,
+      "sha256": "qrRayLMrvL5CNQ4DH6sMPni9JEh61Rd7a3rwj7fxcu0="
+    },
+    {
+      "path": "feedback.html",
+      "ok": true,
+      "bytes": 26523,
+      "sha256": "HhQdfnIiRn+wTY0YKFXxMU++fudxBSNU/uIvlIscdA0="
+    },
+    {
+      "path": "field.html",
+      "ok": true,
+      "bytes": 13735,
+      "sha256": "WIO5QXjqX7DA1aulmf27Fm24DY1/dxQZMnie880REa0="
+    },
+    {
+      "path": "glossary.html",
+      "ok": true,
+      "bytes": 16683,
+      "sha256": "62GXzSZo34J9nLigrFYnFaVu29d0vG/bfT/AUp3ulN4="
+    },
+    {
+      "path": "guide.html",
+      "ok": true,
+      "bytes": 27728,
+      "sha256": "cTzsk5J3djcs9VIRDbeMUUCU4ej2HpRGs/Yym+UnYVE="
+    },
+    {
+      "path": "international.html",
+      "ok": true,
+      "bytes": 17754,
+      "sha256": "BleBGHS3hsuGIferpeKE2BziInQZZeyETro7ZHASetg="
+    },
+    {
+      "path": "learner.html",
+      "ok": true,
+      "bytes": 20461,
+      "sha256": "zFc4wFj7lkQRmw9PnPyDisviOFK8gX1adzdm11KesRw="
+    },
+    {
+      "path": "memo.html",
+      "ok": true,
+      "bytes": 15221,
+      "sha256": "+4g3Ls6s92QJ9yb0fftWX/d9IIfZWOxNDGmPQSYupGI="
+    },
+    {
+      "path": "method.html",
+      "ok": true,
+      "bytes": 16687,
+      "sha256": "hhFTeR9dTKKXxvJfGEsdEFhTmuSNXdcJEt97jR/ozsA="
+    },
+    {
+      "path": "npa.html",
+      "ok": true,
+      "bytes": 16883,
+      "sha256": "bGHt6xj+3fnsaL0Dm0dENqkSjtpKrDxWz/PqhUgID/U="
+    },
+    {
+      "path": "progress.html",
+      "ok": true,
+      "bytes": 17707,
+      "sha256": "iR1AeehdqED8/GpYeXYzn4AnIiAbkpvrAYsw/a6+TGI="
+    },
+    {
+      "path": "reference.html",
+      "ok": true,
+      "bytes": 16496,
+      "sha256": "6N0rUhxev2AbVcURUKX9V58kdjfPk+yGDb7F7TRfTeE="
+    },
+    {
+      "path": "scenarios.html",
+      "ok": true,
+      "bytes": 19648,
+      "sha256": "ePVMSCRnCRPQGbVc+I1bOHL+6WJDiCcuMjUzwh+NZo8="
+    },
+    {
+      "path": "search.html",
+      "ok": true,
+      "bytes": 17001,
+      "sha256": "yi8NjAnSutAfBBrNQTb1iuK+RpuOntak7IQBe+w4j1A="
+    },
+    {
+      "path": "special-conditions.html",
+      "ok": true,
+      "bytes": 17956,
+      "sha256": "G2x0O4mq0dmW1F89hYWRFPCPTjBYaEPOrlwE6QfTuOQ="
+    },
+    {
+      "path": "teachers.html",
+      "ok": true,
+      "bytes": 75717,
+      "sha256": "wD8xrZ7bQj20Al4o3UTedQYwRpQVXvob72U91KM1Gug="
+    },
+    {
+      "path": "tests.html",
+      "ok": true,
+      "bytes": 16142,
+      "sha256": "joQT4FQsxamvuMMtlCwsqowCH3g3pmnjack7YvN7GJY="
+    },
+    {
+      "path": "tools.html",
+      "ok": true,
+      "bytes": 25966,
+      "sha256": "pWhr/RbP85/wVjMZrKheP0mvus2X2IsAit5ghycioLQ="
+    },
+    {
+      "path": "sw.js",
+      "ok": true,
+      "bytes": 22384,
+      "sha256": "jvwCX9rlpqNYRFjtX/bIdjEjZj7Gmq+Ve5o+De157vw="
+    },
+    {
+      "path": "manifest.webmanifest",
+      "ok": true,
+      "bytes": 1189,
+      "sha256": "dIGjbHnLUy2VqFlWi3T6UtYtsHxZlk6Om0oN3RIwuH8="
+    },
+    {
+      "path": "js/extras.js",
+      "ok": true,
+      "bytes": 15155,
+      "sha256": "kMJuOSsvUEgO6Irv90LPzaEpWFR1TOSyrACs/7vD1Qg="
+    },
+    {
+      "path": "js/site-trust.js",
+      "ok": true,
+      "bytes": 26778,
+      "sha256": "IMduQ/2H3Toz3HQJtytKJyerchv26VI711an7Ee7Yio="
+    },
+    {
+      "path": "js/common.js",
+      "ok": true,
+      "bytes": 12782,
+      "sha256": "n91NqBVBC8T/r4rYoz7KzWHVCv2EAvi+W0kgwKf/gpI="
+    },
+    {
+      "path": "css/main.css",
+      "ok": true,
+      "bytes": 104724,
+      "sha256": "9W3ott6LJBoxsrwtLtLi/IGhrlTxYfNDJfbYd3daofg="
+    }
+  ],
+  "note": "HTTP byte integrity only; not a browser UX, medical or physical-device acceptance test"
+}
