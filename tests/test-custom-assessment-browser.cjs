@@ -190,6 +190,59 @@ async function run() {
     assert.equal(await restored.count(),0,'a late backup must not undo the clear');
     await copy.reload();
     assert.equal(await restored.count(),0);
+    // Local hydration uses the same strict schema as a downloaded gradebook.
+    // Malformed entries must not appear as valid grades or be mutated on boot.
+    const hydrationContext = await browser.newContext({serviceWorkers:'block'});
+    const hydration = await hydrationContext.newPage();
+    await hydration.addInitScript(()=>localStorage.setItem('pp-lang','en'));
+    await hydration.goto(base+'/teachers.html#tp-graded-assessment');
+    const storageKey='pp-custom-assessment-journal-v1';
+    const originalRow=original.entries.find(row=>row.code==='QA-01');
+    const malformedLocal=[
+      [{...originalRow,percent:99}],
+      [originalRow,{...originalRow,code:originalRow.code.toLowerCase()}],
+      [{...originalRow,assignmentId:'a'.repeat(65)}],
+      [{...originalRow,extra:'unknown'}]
+    ];
+    for (const data of malformedLocal) {
+      const raw=JSON.stringify(data);
+      await hydration.evaluate(({storageKey,raw})=>localStorage.setItem(storageKey,raw),{storageKey,raw});
+      await hydration.reload();
+      await hydration.locator('#ca-journal-status').filter({hasText:'saved journal could not be read'}).waitFor();
+      assert.equal(await hydration.locator('#ca-gradebook tbody tr').count(),0);
+      assert.equal(await hydration.locator('#ca-persist').isDisabled(),true);
+      assert.equal(await hydration.locator('#ca-restore').isDisabled(),true);
+      assert.equal(await hydration.evaluate(k=>localStorage.getItem(k),storageKey),raw);
+    }
+    await hydration.evaluate(k=>localStorage.removeItem(k),storageKey);
+    await hydration.reload();
+    await hydration.locator('#ca-persist').check();
+    await hydration.locator('#ca-key-file').setInputFiles(key);
+    await hydration.waitForFunction(()=>!document.querySelector('#ca-report-file').disabled);
+    // Hold the journal lock to queue a backup and a matching report. A
+    // duplicate check made before acquiring the lock will miss the backup.
+    await hydration.evaluate(async storageKey=>{
+      if(!navigator.locks) throw new Error('Chromium Web Locks unavailable');
+      await new Promise(resolve=>navigator.locks.request(storageKey,()=>new Promise(release=>{
+        window.releaseTestJournalLock=release; resolve();
+      })));
+    },storageKey);
+    await hydration.locator('#ca-restore').setInputFiles(payload('queued-backup.json',{...original,entries:[originalRow]}));
+    await hydration.waitForFunction(async key=>(await navigator.locks.query()).pending.filter(lock=>lock.name===key).length===1,storageKey);
+    await hydration.locator('#ca-report-file').setInputFiles(report);
+    await hydration.waitForFunction(async key=>(await navigator.locks.query()).pending.filter(lock=>lock.name===key).length===2,storageKey);
+    await hydration.evaluate(async storageKey=>{
+      window.releaseTestJournalLock();
+      await navigator.locks.request(storageKey,()=>{});
+    },storageKey);
+    await hydration.locator('#ca-journal-status').filter({hasText:'entry already exists'}).waitFor();
+    assert.equal(await hydration.locator('#ca-gradebook tbody tr').count(),1);
+    assert.deepEqual(JSON.parse(await hydration.evaluate(k=>localStorage.getItem(k),storageKey)),[originalRow]);
+    await hydration.reload();
+    await hydration.locator('#ca-gradebook tbody tr').first().waitFor();
+    assert.equal(await hydration.locator('#ca-gradebook tbody tr').count(),1);
+    await hydrationContext.close();
+    console.log('PASS strict saved-journal hydration and concurrent backup/report duplicate protection');
     console.log('PASS gradebook backup, merge, duplicate, malformed and oversized files, inert text, and storage rollback');
     console.log('PASS custom assessment: authoring, recovery, inclusive score, expiry once, gradebook and key reload, stale-tab/dedup/invalid input');
   } finally {await browser.close();}
