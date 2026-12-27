@@ -1,0 +1,27 @@
+name: Public release verifier
+
+on:
+  pull_request:
+    paths:
+      - "tools/verify_public_release.cjs"
+      - ".github/workflows/public-release-verifier.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tools/verify_public_release.cjs"
+      - ".github/workflows/public-release-verifier.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify release acceptance tool regression cases
+        run: node tools/verify_public_release.cjs --self-test
