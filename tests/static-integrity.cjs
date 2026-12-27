@@ -123,3 +123,7 @@ assert.match(extras, /footer\.querySelector\("\.footer-para-mark"\)/);
 assert.match(extras, /width="52" height="34" viewBox="0 0 300 192" aria-hidden="true" focusable="false"/);
 assert.match(extras, /data-atlas-en="Para traces" data-atlas-zh="双足迹"/);
 assert.ok(!/brand\.setAttribute\("data-atlas-(en|zh)"/.test(extras), "Translation must not replace the emblem SVG");
+
+// Run the deterministic verification negatives in CI without fetching the public site.
+require("node:child_process").execFileSync(process.execPath,
+  [path.join(root, "tools/verify_public_release.cjs"), "--self-test"], {stdio: "inherit"});
