@@ -123,3 +123,73 @@ for (const prefix of ["", "en/", "zh/"]) {
   for(let i=1;i<=16;i++) for(let level=1;level<=3;level++)
     assert.ok(topics.get(i+"-"+level)>=2, "Full course must support two per topic at every level");
 }
+
+
+// Validate the real UI persistence path, using isolated synthetic storage and
+// the shipping module. No personal data or production storage is touched.
+(async function storageRegression() {
+  const key = "pp-teacher-question-packs-v1";
+  const source = fs.readFileSync("js/question-bank.js", "utf8");
+  function tab(storage) {
+    const elements = new Map();
+    const get = id => {
+      if (!elements.has(id)) elements.set(id, {
+        value:"", checked:false, disabled:false, innerHTML:"", textContent:"",
+        handlers:{}, addEventListener(name,fn){this.handlers[name]=fn}, setAttribute(){}
+      });
+      return elements.get(id);
+    };
+    const ctx = vm.createContext({console,Map,Set,JSON,Date,Promise});
+    ctx.window=ctx;
+    ctx.document={getElementById:get};
+    ctx.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};
+    ctx.addEventListener=()=>{};
+    ctx.PP={loadJson:p=>Promise.resolve(p==="tests/index.json"?
+      {tests:[{file:q1.testFile,title:q1.testTitle}]}:{questions:[q1.question]})};
+    vm.runInContext(source,ctx);
+    return {get,save(title){
+      get("qb-list").handlers.change({target:{dataset:{qbSelect:q1.testFile+"::"+q1.question.id},checked:true}});
+      get("qb-title").value=title;
+      return get("qb-save").handlers.click();
+    }};
+  }
+  const flush=()=>new Promise(resolve=>setImmediate(resolve));
+  const broken='{"broken":';
+  const corrupt=new Map([[key,broken]]);
+  const a=tab(corrupt);
+  await flush();
+  await a.save("New pack");
+  assert.equal(corrupt.get(key),broken);
+  assert.match(a.get("qb-status").textContent,/повреждены/);
+  assert.match(a.get("qb-saved").innerHTML,/data-qb-recover/);
+  assert.equal(a.get("qb-save").disabled,true);
+  assert.equal(a.get("qb-export").disabled,false);
+  const shared=new Map();
+  const b=tab(shared),c=tab(shared);
+  await flush();
+  await b.save("First tab");
+  const validRaw=shared.get(key);
+  await c.save("Second tab");
+  assert.equal(shared.get(key),validRaw);
+  assert.match(c.get("qb-status").textContent,/другой вкладке/);
+  let writes=0, backing=new Map();
+  const quota={get:k=>backing.get(k),set(k,v){
+    if(++writes===1) throw Error("quota");
+    backing.set(k,v);
+  }};
+  const d=tab(quota);
+  await flush();
+  await d.save("Failed pack");
+  assert.equal(backing.has(key),false);
+  await d.save("Successful pack");
+  assert.deepEqual(JSON.parse(backing.get(key)).map(x=>x.title),["Successful pack"]);
+  const full=new Map([[key,JSON.stringify(Array.from({length:30},(_,i)=>({...pack,title:"Pack "+i}))) ]]);
+  const fullRaw=full.get(key),e=tab(full);
+  await flush();
+  await e.save("One too many");
+  assert.equal(full.get(key),fullRaw);
+  assert.match(e.get("qb-status").textContent,/30 подборок/);
+  await e.save("Pack 0");
+  assert.equal(JSON.parse(full.get(key)).length,30);
+  console.log("Question pack storage: corrupt data, stale tabs, quota rollback and full capacity preserved.");
+})().catch(error=>{console.error(error);process.exitCode=1;});

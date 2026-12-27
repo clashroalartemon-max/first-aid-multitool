@@ -46,6 +46,15 @@ function pageWithIntegrity(page){
     return tag.replace(/ integrity="[^"]*"/g,"").replace(/\s*\/?>$/,' integrity="sha384-'+hash(asset,"sha384")+'">');
   });
 }
+function applyBuildVersion(version, sign) {
+  assert.match(version, /^\d{4}\.\d{2}\.\d{2}\.\d{1,4}$/);
+  const file="js/extras.js";
+  const source=read(file), pattern=/var WEB_BUILD = "\d{4}\.\d{2}\.\d{2}\.\d{1,4}";/;
+  assert.ok(pattern.test(source),"Missing technical web build stamp");
+  const next=source.replace(pattern,'var WEB_BUILD = "'+version+'";');
+  if(sign) write(file,next);
+  else assert.equal(source,next,"Technical version label must match the signed release");
+}
 function apply(key,sign) {
   for(const file of [trust,"sw.js"]){
     let source=read(file).replace(/const publicKey = "[^"]*";/,'const publicKey = "'+key+'";');
@@ -73,6 +82,7 @@ function verify(expected){
   for(const file of names) assert.equal(hash(file),payload.files[file],"File mismatch in "+file);
   assert.deepEqual(Object.keys(payload.images),optional);
   for(const image of optional) assert.equal(hash(image),payload.images[image],"Image mismatch in "+image);
+  applyBuildVersion(payload.version,false);
   apply(key,false);
   console.log("Release",payload.version,"verified",names.length,"core files and",optional.length,"on-demand images.",expected?"External pin matches.":"No external pin provided.");
   console.log("SHA-256",fingerprint);
@@ -83,6 +93,7 @@ if(require.main===module){
     assert.match(value||"",/^\d{4}\.\d{2}\.\d{2}\.\d{1,4}$/);
     const pair=crypto.generateKeyPairSync("ec",{namedCurve:"prime256v1"});
     const key=pair.publicKey.export({type:"spki",format:"der"}).toString("base64");
+    applyBuildVersion(value,true);
     apply(key,true);
     const payload={format:"first-aid-release-1",site,version:value,files:Object.fromEntries(names.map(file=>[file,hash(file)])),
       images:Object.fromEntries(optional.map(file=>[file,hash(file)]))};
