@@ -56,6 +56,7 @@ on:
       - "tests/reference-retry-browser.cjs"
       - "tests/search-empty-states-browser.cjs"
       - "tests/teacher-quiz-import-browser.cjs"
+      - "tests/teacher-incident-storage-browser.cjs"
       - ".github/workflows/browser-smoke.yml"
   pull_request:
     branches: [main, "contest/**", "feature/**", "design/**", "fix/android-authored-assessments-20261220", "fix/pwa-release-acceptance-20261220", "integration/release-candidate-20261220", "docs/exact-acceptance-checkpoint-20261220", "integration/technical-acceptance-20261220"]
@@ -112,6 +113,7 @@ on:
       - "tests/reference-retry-browser.cjs"
       - "tests/search-empty-states-browser.cjs"
       - "tests/teacher-quiz-import-browser.cjs"
+      - "tests/teacher-incident-storage-browser.cjs"
       - ".github/workflows/browser-smoke.yml"
   workflow_dispatch:
 
@@ -306,6 +308,12 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/teacher-quiz-import-browser.cjs
+      - name: Teacher incident local storage recovery and concurrency
+        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/teacher-incident-storage-browser.cjs
 
       - name: Check algorithm reset and keyboard focus in all languages
         env:
