@@ -16,13 +16,12 @@
     TEST_TOPICS["topic-" + suffix] = TEST_TOPICS["builder-" + suffix] = topic;
   });
   TEST_TOPICS["mixed.json"] = TEST_TOPICS["course.json"] = "general";
-  var attempts = [], root = document.getElementById("pp-adaptive-root");
+  var attempts = [], root = document.getElementById("pp-adaptive-root"), storedRaw=null, fault=false;
   function consented() {
     return !!(window.PP_PROGRESS && typeof window.PP_PROGRESS.enabled === "function" && window.PP_PROGRESS.enabled());
   }
-  function safeGet() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
-  function safeSet(value) { try { localStorage.setItem(KEY, JSON.stringify(value)); return true; } catch (e) { return false; } }
-  function safeRemove() { try { localStorage.removeItem(KEY); } catch (e) {} }
+  function withLock(action){return window.PP_PROGRESS&&typeof window.PP_PROGRESS.withStorageLock==="function"?window.PP_PROGRESS.withStorageLock(action):action();}
+  function faultText(){var lang=window.PP&&PP.getLang?PP.getLang():"ru";return lang==="en"?"Learning records could not be read or saved. Existing data remain untouched; use the local recovery copy in My Progress.":lang==="zh"?"无法读取或保存学习记录。现有数据未被覆盖；请在我的进度中下载本地恢复副本。":"Не удалось прочитать или сохранить учебные записи. Прежние данные не перезаписываются при ошибке чтения; резервная копия доступна в разделе «Мой прогресс».";}
   function integer(v,min,max) { return typeof v === "number" && Number.isSafeInteger(v) && v >= min && v <= max; }
   function clean(v,max) { return typeof v === "string" ? v.replace(/[\u0000-\u001f]/g," ").trim().slice(0,max) : ""; }
   function validId(id) { return /^(?:s(?:00[1-9]|0[1-9][0-9]|100)|k0[1-8]|r(?:00[1-9]|0[1-9]\d|[12]\d{2}|3[0-8]\d|39[0-2]))$/.test(id); }
@@ -47,25 +46,30 @@
       correct:correct,total:total,elapsedSeconds:elapsed,at:at,decisions:decisions};
   }
   function load() {
-    attempts=[];
-    if (!consented()) return;
-    var raw=safeGet(); if (!raw) return;
+    attempts=[];storedRaw=null;fault=false;
+    if (!consented()) return false;
     try {
+      var raw=localStorage.getItem(KEY);storedRaw=raw;if(raw===null)return true;
       var parsed=JSON.parse(raw);
-      if (!parsed || parsed.version!==1 || !Array.isArray(parsed.attempts)) return;
-      attempts=parsed.attempts.slice(-MAX_ATTEMPTS).map(normalize).filter(Boolean);
-    } catch(e) { attempts=[]; }
+      if (!parsed || parsed.version!==1 || !Array.isArray(parsed.attempts)) throw Error("Invalid saved learning records");
+      attempts=parsed.attempts.slice(-MAX_ATTEMPTS).map(normalize).filter(Boolean);return true;
+    } catch(e) { attempts=[];fault=true;return false; }
   }
   function save() {
-    if (!consented()) return false;
-    attempts=attempts.slice(-MAX_ATTEMPTS);
-    return safeSet({version:1,attempts:attempts});
+    if (!consented()||fault) return false;
+    try{
+      if(localStorage.getItem(KEY)!==storedRaw)throw Error("Learning records changed");
+      var next=attempts.slice(-MAX_ATTEMPTS),raw=JSON.stringify({version:1,attempts:next});localStorage.setItem(KEY,raw);storedRaw=raw;attempts=next;
+      if(!consented()){try{if(localStorage.getItem("pp-progress-consent")!=="1"&&localStorage.getItem(KEY)===raw)localStorage.removeItem(KEY);}catch(e){}throw Error("Consent changed");}return true;
+    }catch(e){fault=true;return false;}
   }
   function add(raw) {
-    if (!consented()) return;
     var item=normalize(raw); if (!item) return;
-    if (attempts.some(function(old){return old.kind===item.kind&&old.id===item.id&&old.at===item.at;})) return;
-    attempts.push(item); attempts.sort(function(a,b){return a.at-b.at;}); save(); render();
+    return withLock(function(){
+      if(!load()){render();return;}
+      if (attempts.some(function(old){return old.kind===item.kind&&old.id===item.id&&old.at===item.at;})) return;
+      var before=attempts.slice();attempts.push(item); attempts.sort(function(a,b){return a.at-b.at;});if(!save())attempts=before;render();
+    });
   }
   function onScenario(e) {
     var d=e&&e.detail; if(!d)return;
@@ -78,9 +82,11 @@
       elapsedSeconds:d.elapsedSeconds,at:d.completedAt||Date.now()});
   }
   function snapshot() {
+    if(!consented()||fault)return [];
     return attempts.map(function(a){return Object.assign({},a,{decisions:a.decisions.map(function(d){return Object.assign({},d);})});});
   }
   function summarize() {
+    if(!consented()||fault)return [];
     var groups={};
     attempts.forEach(function(a){
       var g=groups[a.topic]||(groups[a.topic]={topic:a.topic,title:TOPICS[a.topic],attempts:[],wrong:{},times:[],levels:[]});
@@ -117,6 +123,7 @@
   function levelName(v){return ["","Базовый","Средний","Сложный"][v]||"Базовый";}
   function render(){
     if(!root)return;
+    if(fault || (window.PP_PROGRESS&&window.PP_PROGRESS.get&&window.PP_PROGRESS.get().storageBlocked)){root.innerHTML='<section class="pp-card adaptive-card"><h2>Адаптивное обучение</h2><p role="status">'+esc(faultText())+'</p><button class="btn secondary" type="button" data-adaptive-action="recovery">Скачать локальную копию учебных записей</button></section>';return;}
     if(!consented()){
       root.innerHTML='<section class="pp-card adaptive-card"><h2>Адаптивное обучение</h2><p>Чтобы анализировать повторные попытки, слабые темы и время решений, включите сохранение в разделе «Мой прогресс». Данные останутся в этом браузере.</p><a class="btn secondary" href="progress.html">Настроить сохранение прогресса</a></section>';
       return;
@@ -155,10 +162,12 @@
     link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
   }
   function exportReport(){
+    if(!load()){render();return;}
     var report={version:1,generatedAt:new Date().toISOString(),disclaimer:"Учебная аналитика, не оценка клинической компетентности.",summary:summarize(),attempts:snapshot()};
     download("first-aid-learning-report.json",JSON.stringify(report,null,2),"application/json;charset=utf-8");
   }
   function copyReport(){
+    if(!load()){render();return;}
     var value=teacherSummary();
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(value).then(function(){alert("Рекомендации скопированы.");}).catch(function(){alert("Не удалось скопировать. Используйте экспорт отчёта.");});
@@ -171,15 +180,13 @@
   function onRootClick(e){
     var button=e.target&&e.target.closest?e.target.closest("[data-adaptive-action]"):null;if(!button)return;
     var action=button.getAttribute("data-adaptive-action");
-    if(action==="json")exportReport();else if(action==="copy")copyReport();else if(action==="print")window.print();
+    if(action==="json")exportReport();else if(action==="copy")copyReport();else if(action==="print"&&consented()&&!fault)window.print();else if(action==="recovery"){try{download("first-aid-adaptive-recovery.json",JSON.stringify({kind:"pp-adaptive-recovery",version:1,raw:localStorage.getItem(KEY)},null,2),"application/json;charset=utf-8");}catch(e){alert(faultText());}}
   }
   document.addEventListener("pp:scenario-complete",onScenario);
   document.addEventListener("pp:test-complete",onTest);
-  document.addEventListener("pp:progress-reset",function(){attempts=[];safeRemove();render();});
-  document.addEventListener("pp:progress-update",function(){
-    if(!consented()){attempts=[];safeRemove();}else load();
-    render();
-  });
+  document.addEventListener("pp:progress-reset",function(){attempts=[];storedRaw=null;fault=false;render();});
+  document.addEventListener("pp:progress-update",function(){load();render();});
+  if(window.addEventListener)window.addEventListener("storage",function(e){if(e.key===KEY||e.key==="pp-progress-consent"||e.key===null){load();render();}});
   if(root)root.addEventListener("click",onRootClick);
   load();
   window.PP_ADAPTIVE={snapshot:snapshot,summary:summarize,recommendations:recommendations,teacherSummary:teacherSummary,render:render};

@@ -55,12 +55,14 @@ function emit(rt,type,detail){(rt.events[type]||[]).forEach(fn=>fn({type,detail}
  const rt=runtime({value:true});
  emit(rt,"pp:scenario-complete",{id:"s001",topic:"pravo",level:1,correct:1,total:1,elapsedSeconds:2,completedAt:6000,decisions:[]});
  assert.ok(rt.values.has("pp-adaptive-learning-v1"));
- emit(rt,"pp:progress-reset",{});
+ // The progress module owns explicit deletion under the shared lock. A mere
+ // UI event or failed consent read must never delete stored adaptive records.
+ rt.values.delete("pp-adaptive-learning-v1");emit(rt,"pp:progress-reset",{});
  assert.equal(rt.api.snapshot().length,0,"explicit progress reset must clear adaptive attempts");
  assert.equal(rt.values.has("pp-adaptive-learning-v1"),false,"explicit progress reset must remove adaptive storage");
  emit(rt,"pp:scenario-complete",{id:"s002",topic:"pravo",level:1,correct:1,total:1,elapsedSeconds:2,completedAt:6001,decisions:[]});
- rt.enabled.value=false;emit(rt,"pp:progress-update",{});
- assert.equal(rt.api.snapshot().length,0);assert.equal(rt.values.has("pp-adaptive-learning-v1"),false);
+ const beforeDenied=rt.values.get("pp-adaptive-learning-v1");rt.enabled.value=false;emit(rt,"pp:progress-update",{});
+ assert.equal(rt.api.snapshot().length,0);assert.equal(rt.values.get("pp-adaptive-learning-v1"),beforeDenied,"consent read denial alone must not delete existing records");
  const bad=runtime({value:true},{"pp-adaptive-learning-v1":JSON.stringify({version:1,attempts:[{kind:"scenario",id:"../../x",topic:"bleed",correct:3,total:3,elapsedSeconds:2,at:1}]})});
  assert.equal(bad.api.snapshot().length,0);
 })();
@@ -76,3 +78,5 @@ console.log("Adaptive learning tests passed: consent, local persistence, weak-to
  assert.doesNotMatch(summary,/studentName|email|phone|userId/i);
  assert.ok(rt.api.recommendations().length<=5);
 })();
+
+(function malformedAdaptiveNotOverwritten(){const rt=runtime({value:true},{"pp-adaptive-learning-v1":"{broken"});emit(rt,"pp:test-complete",{file:"test-01-obiazannosti.json",score:5,total:10,elapsedSeconds:1,completedAt:1000});assert.equal(rt.values.get("pp-adaptive-learning-v1"),"{broken");assert.equal(rt.api.snapshot().length,0);console.log("Adaptive malformed bytes preserved.");})();
