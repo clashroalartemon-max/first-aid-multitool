@@ -265,6 +265,29 @@
     try { download("assessment-gradebook.json",{kind:"pp-custom-assessment-journal",version:1,entries:entries}); }
     catch (e) { message(status,t("Не удалось скачать журнал.", "Could not download the gradebook.", "无法下载成绩册。"),true); }
   });
+  // A language reload cannot preserve rows kept only in the open tab.
+  // Compare actual retained bytes rather than trusting the checkbox (a
+  // queued write or another tab may have changed the durable snapshot).
+  doc.addEventListener("change", function (event) {
+    var picker = event.target;
+    if (!entries.length || !picker.matches || !picker.matches("[data-lang-select]")) return;
+    var current = doc.documentElement.lang;
+    if (!/^(ru|en|zh)$/.test(current) || picker.value === current) return;
+    var durable = false;
+    try { durable = persist.checked && root.localStorage.getItem(storeKey) === JSON.stringify(entries); }
+    catch (error) {}
+    if (durable) return;
+    var messageText = t(
+      "В журнале контрольных есть записи, сохранность которых после перезагрузки не подтверждена. Скачайте журнал JSON перед сменой языка. Продолжить и закрыть текущие записи?",
+      "The assessment gradebook has entries that may not survive a reload. Download the gradebook JSON before changing language. Continue and close the current entries?",
+      "测验成绩册中有记录可能无法在刷新后保留。请先下载成绩册 JSON。是否继续切换语言并关闭当前记录？");
+    if (!root.confirm(messageText)) {
+      picker.value = current;
+      event.stopImmediatePropagation();
+      picker.focus();
+      message(status,t("Язык не изменён. Текущие записи доступны; скачайте журнал JSON.", "Language unchanged. Current entries remain available; download the gradebook JSON.", "语言未切换。当前记录仍可用，请下载成绩册 JSON。"),true);
+    }
+  }, true);
   load();
   render();
 })(window);

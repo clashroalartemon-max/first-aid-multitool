@@ -27,6 +27,7 @@ on:
       - "tests/teacher-journal-read-denial-browser.cjs"
       - "tests/teacher-pult-durability-browser.cjs"
       - "tests/test-custom-assessment-browser.cjs"
+      - "tests/gradebook-language-confirm-browser.cjs"
       - "tests/demo-screen.cjs"
       - "tests/static-integrity.cjs"
       - "tests/pwa-offline-smoke.cjs"
@@ -84,6 +85,7 @@ on:
       - "tests/teacher-journal-read-denial-browser.cjs"
       - "tests/teacher-pult-durability-browser.cjs"
       - "tests/test-custom-assessment-browser.cjs"
+      - "tests/gradebook-language-confirm-browser.cjs"
       - "tests/demo-screen.cjs"
       - "tests/pwa-offline-smoke.cjs"
       - "tests/pwa-signed-upgrade.cjs"
@@ -338,6 +340,13 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/test-custom-assessment-browser.cjs
+
+      - name: Confirm language reload when gradebook rows are not durable
+        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/gradebook-language-confirm-browser.cjs
 
       - name: Prevent an older teacher tab from overwriting journal or linked board
         if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
