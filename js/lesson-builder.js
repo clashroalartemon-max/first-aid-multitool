@@ -8,6 +8,8 @@
   var testSelect = $("tl-test"), planBox = $("tl-plan"), status = $("tl-status");
   var scenarios = [], tests = [], topics = [], currentStages = [];
   var storageKey = "pp-teacher-lesson-plan-v1";
+  var acknowledgedRaw = null;
+  var saving = false;
   var templates = {
     "45": [
       ["Организационный момент", "Цель, правила безопасности, порядок работы и критерии оценки.", 3, "teachers.html"],
@@ -107,23 +109,42 @@
     }
     return plan;
   }
-  function save() {
+  async function save() {
+    if (saving) return;
     if (!currentStages.length) { say("Сначала соберите план."); return; }
     var plan = getPlan();
     if (!updateTotal()) { say("Сумма времени должна точно совпадать с продолжительностью занятия; у каждого этапа должно быть название и не менее 1 минуты."); return; }
+    saving = true; $("tl-save").disabled = true;
     try {
       var previous = localStorage.getItem(storageKey);
       if (previous !== null) {
         try { parseSavedPlan(previous); }
         catch (e) {
-          say("Сохранённый план повреждён и не перезаписан. Используйте «Скачать JSON», чтобы сохранить новый план отдельно.");
+          say("Сохранённый план повреждён и не перезаписан. Скачайте сохранённую копию для восстановления или новый план отдельно.");
           return;
         }
+        if (previous !== acknowledgedRaw && !window.confirm("В браузере уже есть другой сохранённый план. Заменить его текущим черновиком? Если не уверены, отмените и скачайте сохранённую копию.")) {
+          say("Замена отменена. Сохранённый план и текущий черновик не изменены.");
+          return;
+        }
+      } else if (acknowledgedRaw !== null && !window.confirm("Сохранённый план был удалён в другой вкладке. Сохранить текущий черновик заново?")) {
+        say("Сохранение отменено; черновик не изменён."); return;
       }
-      localStorage.setItem(storageKey, JSON.stringify(plan));
-      say("План сохранён в локальном хранилище этого браузера.");
+      var payload = JSON.stringify(plan);
+      function commit() {
+        if (localStorage.getItem(storageKey) !== previous) {
+          say("План изменился в другой вкладке во время сохранения. Черновик остался на экране. Повторите сохранение после проверки копии.");
+          return;
+        }
+        localStorage.setItem(storageKey, payload);
+        acknowledgedRaw = payload;
+        say("План сохранён в локальном хранилище этого браузера.");
+      }
+      if (navigator.locks && navigator.locks.request) await navigator.locks.request(storageKey, commit);
+      else commit();
     }
     catch (e) { say("Браузер не разрешил сохранение. Используйте «Скачать JSON» для резервной копии."); }
+    finally { saving = false; $("tl-save").disabled = false; }
   }
   function applyPlan(plan) {
     if (!plan || !Array.isArray(plan.stages) || !plan.stages.length || plan.stages.length>100) throw new Error("Некорректный файл плана.");
@@ -167,8 +188,20 @@
   });
   $("tl-save").addEventListener("click", save);
   $("tl-load").addEventListener("click", function () {
-    try { var raw = localStorage.getItem(storageKey); if (raw === null) { say("В этом браузере нет сохранённого плана."); return; } applyPlan(parseSavedPlan(raw)); }
+    if (saving) return;
+    try { var raw = localStorage.getItem(storageKey); if (raw === null) { say("В этом браузере нет сохранённого плана."); return; } applyPlan(parseSavedPlan(raw)); acknowledgedRaw = raw; }
     catch (e) { say("Не удалось загрузить сохранённый план: " + e.message); }
+  });
+  $("tl-recover-store").addEventListener("click", function () {
+    try {
+      var raw = localStorage.getItem(storageKey);
+      if (raw === null) { say("В этом браузере нет сохранённого плана."); return; }
+      download("plan-saved-recovery.json", raw, "application/json;charset=utf-8");
+      say("Сохранённая копия скачана без изменений.");
+    } catch (e) { say("Не удалось прочитать сохранённую копию."); }
+  });
+  window.addEventListener("storage", function (event) {
+    if (event.key === storageKey || event.key === null) say("Сохранённый план изменился в другой вкладке. Текущий черновик не изменён; перед заменой проверьте копию.");
   });
   $("tl-export").addEventListener("click", function () {
     if (!currentStages.length) { say("Сначала соберите план."); return; }
