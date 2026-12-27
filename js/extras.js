@@ -93,8 +93,11 @@
     var link = document.querySelector(".footer-version-link");
     if (!version || !link) return;
     var lang = document.documentElement.getAttribute("lang") || "ru";
-    version.textContent = (/^zh/i.test(lang) ? "网页技术版本 " : /^en/i.test(lang) ? "Web build " : "Техническая версия сайта ") + WEB_BUILD;
-    link.textContent = /^zh/i.test(lang) ? "学习版与版本记录" : /^en/i.test(lang) ? "Study edition and version history" : "Редакция справочника и история версий";
+    var versionText = (/^zh/i.test(lang) ? "网页技术版本 " : /^en/i.test(lang) ? "Web build " : "Техническая версия сайта ") + WEB_BUILD;
+    var linkText = /^zh/i.test(lang) ? "学习版与版本记录" : /^en/i.test(lang) ? "Study edition and version history" : "Редакция справочника и история версий";
+    // Avoid feeding the shared language translation observer with identical nodes.
+    if (version.textContent !== versionText) version.textContent = versionText;
+    if (link.textContent !== linkText) link.textContent = linkText;
   }
 
   var CONTENT_RU = {};

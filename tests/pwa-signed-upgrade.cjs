@@ -98,6 +98,14 @@ const { chromium } = require("playwright");
     assert.equal(await cold.locator("html").getAttribute("lang"), "en");
     await cold.locator(".footer-build").waitFor();
     assert.equal(await cold.locator(".footer-build").textContent(), "Web build " + after.payload.version);
+    assert.equal(await cold.locator(".footer-build").evaluate(node=>new Promise(resolve=>{
+      let count=0;
+      const observer=new MutationObserver(records=>count+=records.length);
+      observer.observe(node,{childList:true,subtree:true,characterData:true});
+      // Force the common language observer to reapply an unchanged language.
+      document.documentElement.setAttribute("lang","en");
+      setTimeout(()=>{observer.disconnect();resolve(count)},500);
+    })),0,"Stable technical label must not create a language observer feedback loop");
     assert.match(await cold.locator("#scn-count").innerText(), /500/);
     // navigator.onLine can differ across Chromium builds for an offline
     // persistent context. Prove a non-cached request cannot reach the server.
