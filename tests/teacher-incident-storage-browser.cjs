@@ -1,0 +1,60 @@
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const K = "pp-teacher-incidents-v1";
+const base = process.env.SMOKE_BASE_URL || "http://127.0.0.1:4173";
+const cases = [];
+(async () => {
+  const b = await chromium.launch({executablePath: process.env.PP_CHROMIUM || process.env.CHROMIUM_EXECUTABLE_PATH || undefined, args: ["--no-sandbox"]});
+  const newContext = () => b.newContext({serviceWorkers:"block",acceptDownloads:true});
+  const open = async(ctx,locked=false) => {
+    const p = await ctx.newPage(); await p.goto(base+"/teachers.html#tp-incident-builder");
+    await p.locator("#ib-export:enabled").waitFor({timeout:30000});
+    assert.equal(await p.locator("#ib-save").isDisabled(),locked);
+    return p;
+  };
+  const raw = p => p.evaluate(key => localStorage.getItem(key),K);
+  const title = (p,t) => p.locator("#ib-title").fill(t);
+  const save = async (p,t) => {await title(p,t); await p.locator("#ib-save").click(); await p.locator("#ib-save:enabled").waitFor();};
+  const pass = x => {cases.push(x); console.log("PASS "+x);};
+  const readDownload = async(p,id) => {
+    const pending = p.waitForEvent("download"); await p.locator(id).click(); const d = await pending;
+    return fs.readFile(await d.path(),"utf8");
+  };
+  try {
+    let c = await newContext();
+    let p = await open(c);
+    await p.evaluate(k=>localStorage.setItem(k,"{broken"),K); await p.reload();
+    await p.locator("#ib-export:enabled").waitFor(); assert(await p.locator("#ib-save").isDisabled());
+    await title(p,"Локальный черновик"); assert.equal(await raw(p),"{broken"); pass("corrupt store blocks writes, untouched raw");
+    assert.equal(await readDownload(p,"#ib-recover-store"),"{broken"); pass("exact raw recovery download");
+    assert.equal(JSON.parse(await readDownload(p,"#ib-export")).template.title,"Локальный черновик"); pass("current draft export while locked");
+    await p.locator("#ib-refresh-store").click(); assert(await p.locator("#ib-save").isDisabled());assert.equal(await raw(p),"{broken");pass("refresh cannot erase corruption");
+    await c.close();
+    c=await newContext(); p=await open(c);const q=await open(c);
+    await title(q,"Вкладка B");await save(p,"Вкладка A");await q.locator("#ib-refresh-store").waitFor();
+    assert(await q.locator("#ib-save").isDisabled());assert.deepEqual(JSON.parse(await raw(p)).templates.map(t=>t.title),["Вкладка A"]);pass("stale tab stops, first record intact");
+    await q.locator("#ib-refresh-store").click();assert.equal(await q.locator("#ib-title").inputValue(),"Вкладка B");
+    await q.locator("#ib-save").click();await q.locator("#ib-save:enabled").waitFor();assert.deepEqual(JSON.parse(await raw(p)).templates.map(t=>t.title),["Вкладка A","Вкладка B"]);pass("refresh preserves draft and both records");
+    await c.close();
+    c=await newContext();p=await open(c);
+    await p.evaluate(k=>{const old=Storage.prototype.setItem;Storage.prototype.setItem=function(key,val){if(key===k){Storage.prototype.setItem=old;throw new DOMException("synthetic","QuotaExceededError")}return old.call(this,key,val)}},K);
+    await save(p,"Не сохранено");assert.equal(await raw(p),null);assert.equal(await p.locator("#ib-saved [data-template-action]").count(),0);pass("quota failure does not alter saved list");
+    await save(p,"Сохранено");assert.deepEqual(JSON.parse(await raw(p)).templates.map(t=>t.title),["Сохранено"]);pass("next save never commits ghost");
+    await p.locator('[data-template-action="duplicate"]').click();await p.locator("#ib-save:enabled").waitFor();assert.equal(JSON.parse(await raw(p)).templates.length,2);pass("duplicate commits separate record");
+    p.once("dialog",d=>d.accept());await p.locator('[data-template-action="delete"]').first().click();await p.locator("#ib-save:enabled").waitFor();assert.equal(JSON.parse(await raw(p)).templates.length,1);pass("delete confirmation successful");
+    await c.close();
+    c=await newContext();p=await open(c);
+    const payload={kind:"pp-teacher-incident-template",version:1,template:{title:"Импорт synthetic",casualties:[{scenarioId:"s001"},{scenarioId:"s002"}]}};
+    const imported=()=>p.locator("#ib-import-file").setInputFiles({name:"synthetic.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(payload))});
+    await p.evaluate(k=>{const old=Storage.prototype.setItem;Storage.prototype.setItem=function(key,val){if(key===k){Storage.prototype.setItem=old;throw new DOMException("synthetic","QuotaExceededError")}return old.call(this,key,val)}},K);
+    await imported();await p.locator("#ib-status").filter({hasText:"Не удалось сохранить"}).waitFor();assert.equal(await raw(p),null);pass("failed import leaves no ghost");
+    await imported();await p.locator("#ib-status").filter({hasText:"Импортировано шаблонов: 1"}).waitFor();assert.equal(JSON.parse(await raw(p)).templates.length,1);pass("same file can retry and import once");
+    await c.close();
+    c=await newContext();p=await open(c);
+    const legacy={id:"browser-smoke-assignment",title:"Legacy synthetic",casualties:[{scenarioId:"s001"},{scenarioId:"s002"}],unknownField:"preserve"};
+    await p.evaluate(({K,legacy})=>localStorage.setItem(K,JSON.stringify({version:1,templates:[legacy]})),{K,legacy});
+    await p.reload();await p.locator("#ib-export:enabled").waitFor();await save(p,"New synthetic");assert.deepEqual(JSON.parse(await raw(p)).templates[0],legacy);pass("legacy record remains byte-equivalent structurally");
+    await c.close();
+  } finally {await b.close();if(process.env.PP_RESULT_JSON)await fs.writeFile(process.env.PP_RESULT_JSON,JSON.stringify({cases,note:"Synthetic browser storage only; no educational content or real data"},null,2));}
+})().catch(e=>{console.error(e);process.exitCode=1;});
