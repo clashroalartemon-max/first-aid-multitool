@@ -44,6 +44,8 @@
   var state = blank();
   var toastShown = false;
   var storageErrorShown = false;
+  var storageFault="", storedRaw=null, localStop=false, ADAPTIVE_KEY="pp-adaptive-learning-v1";
+  var LOCK="pp-progress-storage-v1";
 
   function blank() {
     return {
@@ -56,16 +58,28 @@
     };
   }
 
-  function safeGet(key) {
-    try { return localStorage.getItem(key); } catch (e) { return null; }
+  function storageText(ru,en,zh){var lang=window.PP&&PP.getLang?PP.getLang():"ru";return lang==="en"?en:lang==="zh"?zh:ru;}
+  function warning(){
+    if(storageFault==="invalid"||storageFault==="orphan") return storageText("Сохранённые данные не прочитаны или остались от прежнего согласия. Они не перезаписываются. Скачайте резервную копию или явно сбросьте прогресс.","Saved data cannot be read or remain from previous consent. They are not overwritten. Download a recovery copy or explicitly reset progress.","无法读取已保存的数据，或数据来自先前的同意。不会覆盖这些数据。请下载恢复副本或明确重置进度。");
+    if(storageFault==="disable") return storageText("Сохранение в этой вкладке остановлено, но не удалось отключить его для всего браузера. Проверьте настройки хранения сайта.","Saving is stopped in this tab, but could not be disabled for the whole browser. Check site storage settings.","此标签页已停止保存，但无法在整个浏览器中停用保存。请检查网站存储设置。");
+    if(storageFault==="delete") return storageText("Не удалось удалить все сохранённые данные. Проверьте настройки хранения и повторите явное удаление.","Could not delete all saved data. Check storage settings and explicitly retry deletion.","无法删除全部已保存数据。请检查存储设置并明确重试删除。");
+    if(storageFault==="changed") return storageText("Прогресс изменился в другой вкладке. Новая запись не сохранена, прежние данные не перезаписаны.","Progress changed in another tab. The new record was not saved; existing data were not overwritten.","另一标签页已修改进度。新记录未保存，原有数据未被覆盖。");
+    return storageText("Не удалось прочитать или сохранить прогресс. Проверьте свободное место и настройки хранения. Прежние данные не перезаписываются при ошибке чтения.","Could not read or save progress. Check storage and free space. Existing data are not overwritten after a read failure.","无法读取或保存进度。请检查存储和可用空间。读取失败时不会覆盖现有数据。");
   }
-
-  function safeSet(key, val) {
-    try { localStorage.setItem(key, val); return true; } catch (e) { return false; }
+  function notifyFault(){if(storageFault&&!storageErrorShown){storageErrorShown=true;toast(warning());}}
+  function update(){document.dispatchEvent(new CustomEvent("pp:progress-update",{detail:snapshot()}));}
+  function withStorageLock(action){
+    var locks=window.navigator&&window.navigator.locks;
+    if(locks&&typeof locks.request==="function") return locks.request(LOCK,action).catch(function(){storageFault="write";notifyFault();update();});
+    return action();
   }
-
-  function safeRemove(key) {
-    try { localStorage.removeItem(key); } catch (e) {}
+  function consentNow(){try{return !localStop&&localStorage.getItem(CONSENT)==="1";}catch(e){return false;}}
+  function removeChecked(key){localStorage.removeItem(key);if(localStorage.getItem(key)!==null)throw Error("Storage deletion failed");}
+  function downloadRecovery(){
+    try{var data={kind:"pp-progress-recovery",version:1,consent:localStorage.getItem(CONSENT),progress:localStorage.getItem(KEY),adaptive:localStorage.getItem(ADAPTIVE_KEY)};
+      var url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json;charset=utf-8"}));var a=document.createElement("a");a.href=url;a.download="first-aid-progress-recovery.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);
+      toast(storageText("Начато скачивание локальной копии. Не отправляйте её посторонним. Ошибка хранения ещё не устранена.","Local recovery copy download started. Do not share it. The storage problem is not fixed.","已开始下载本地恢复副本，请勿与他人分享。存储问题尚未解决。"));
+    }catch(e){toast(warning());}
   }
 
   function safeCount(value, max) {
@@ -75,11 +89,13 @@
     return Math.min(value, max == null ? 1000000000 : max);
   }
 
-  function load() {
-    enabled = safeGet(CONSENT) === "1";
-    if (!enabled) { state = blank(); return; }
-    var raw = safeGet(KEY);
-    if (!raw) { state = blank(); return; }
+  function load(preserveVolatile) {
+    var wasEnabled=enabled, raw;
+    try {enabled=!localStop&&localStorage.getItem(CONSENT)==="1";}
+    catch(e){enabled=false;storageFault="read";if(!preserveVolatile||wasEnabled)state=blank();return false;}
+    if (!enabled) { if(!preserveVolatile||wasEnabled)state=blank();storedRaw=null;if(!localStop&&storageFault!=="orphan"&&storageFault!=="delete")storageFault="";return !storageFault; }
+    try {raw=localStorage.getItem(KEY);storedRaw=raw;}catch(e){state=blank();storageFault="read";return false;}
+    if (raw===null) { state = blank();storageFault="";storageErrorShown=false;return true; }
     try {
       var d = JSON.parse(raw);
       if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("Invalid progress data");
@@ -141,20 +157,21 @@
           completed: completed
         }
       };
+      storageFault="";storageErrorShown=false;return true;
     } catch (e) {
-      state = blank();
+      state = blank();storageFault="invalid";return false;
     }
   }
 
   function save() {
-    if (!enabled) return false;
-    var ok = safeSet(KEY, JSON.stringify(state));
-    if (!ok && !storageErrorShown) {
-      storageErrorShown = true;
-      toast("Не удалось сохранить прогресс на устройстве. Проверьте свободное место и настройки хранения браузера.");
-    }
-    if (ok) storageErrorShown = false;
-    return ok;
+    if (!enabled || storageFault) return false;
+    try {
+      if(!consentNow()){enabled=false;storageFault="changed";notifyFault();return false;}
+      if(localStorage.getItem(KEY)!==storedRaw){storageFault="changed";notifyFault();return false;}
+      var next=JSON.stringify(state);localStorage.setItem(KEY,next);storedRaw=next;
+      if(!consentNow()) { try{if(localStorage.getItem(CONSENT)!=="1"&&localStorage.getItem(KEY)===next)removeChecked(KEY);}catch(e){} enabled=false;storageFault="changed";notifyFault();return false; }
+      storageErrorShown=false;return true;
+    }catch(e){storageFault="write";notifyFault();return false;}
   }
 
   function levelOf(xp) {
@@ -233,8 +250,8 @@
     state.history = state.history.slice(0, MAX_HISTORY);
     var unlocked = [];
     if (state.xp >= 300) { var a = unlock("xp_300"); if (a) unlocked.push(a); }
-    save();
-    announce(xp, unlocked);
+    var persisted=save();
+    if(!enabled||persisted)announce(xp, unlocked);
     document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() }));
   }
 
@@ -262,8 +279,8 @@
       state.history = state.history.slice(0, MAX_HISTORY);
     }
     if (state.xp >= 300) { a = unlock("xp_300"); if (a) unlocked.push(a); }
-    save();
-    if (xp > 0 || unlocked.length) announce(xp, unlocked);
+    var persisted=save();
+    if ((!enabled||persisted) && (xp > 0 || unlocked.length)) announce(xp, unlocked);
     document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() }));
   }
 
@@ -289,14 +306,15 @@
     state.history.unshift({ t: Date.now(), type: "scenario", title: (typeof d.title === "string" ? d.title : (typeof d.id === "string" ? d.id : "Ситуация")).slice(0, 160), xp: xp });
     state.history = state.history.slice(0, MAX_HISTORY);
     if (state.xp >= 300) { a = unlock("xp_300"); if (a) unlocked.push(a); }
-    save();
-    announce(xp, unlocked);
+    var persisted=save();
+    if(!enabled||persisted)announce(xp, unlocked);
     document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() }));
   }
 
   function snapshot() {
     return {
       enabled: enabled,
+      storageBlocked: !!storageFault,
       xp: state.xp,
       level: levelOf(state.xp),
       next: nextLevel(state.xp),
@@ -308,31 +326,35 @@
   }
 
   function setEnabled(on) {
-    enabled = !!on;
-    if (enabled) {
-      if (!safeSet(CONSENT, "1")) {
-        enabled = false;
-        if (!storageErrorShown) {
-          storageErrorShown = true;
-          toast("Браузер запретил сохранение. Разрешите локальное хранилище и повторите попытку.");
-        }
-      } else {
-        storageErrorShown = false;
-        save();
+    return withStorageLock(function(){
+      if(on){
+        try{
+          localStop=false;
+          if(localStorage.getItem(CONSENT)==="1"){load(false);notifyFault();update();return;}
+          if(localStorage.getItem(KEY)!==null||localStorage.getItem(ADAPTIVE_KEY)!==null){enabled=false;storageFault="orphan";notifyFault();update();return;}
+          localStorage.setItem(CONSENT,"1");if(localStorage.getItem(CONSENT)!=="1")throw Error("Consent not saved");
+          enabled=true;storedRaw=null;storageFault="";storageErrorShown=false;save();
+        }catch(e){enabled=false;storageFault="write";notifyFault();}
+      }else{
+        localStop=true;enabled=false;state=blank();storedRaw=null;
+        try{removeChecked(CONSENT);}catch(e){storageFault="disable";notifyFault();update();return;}
+        var deletionFailed=false;[KEY,ADAPTIVE_KEY].forEach(function(key){try{removeChecked(key)}catch(e){deletionFailed=true;}});
+        storageFault=deletionFailed?"delete":"";localStop=deletionFailed;if(deletionFailed)notifyFault();else storageErrorShown=false;
       }
-    } else {
-      safeRemove(CONSENT);
-      safeRemove(KEY);
-      state = blank();
-    }
-    document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() }));
+      update();
+    });
   }
 
   function reset() {
-    state = blank();
-    save();
-    document.dispatchEvent(new CustomEvent("pp:progress-reset", { detail: snapshot() }));
-    document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() }));
+    return withStorageLock(function(){
+      var failed=false;
+      try{if(consentNow()){localStorage.setItem(KEY,JSON.stringify(blank()));storedRaw=localStorage.getItem(KEY);if(storedRaw!==JSON.stringify(blank()))throw Error("Reset failed");}else removeChecked(KEY);}
+      catch(e){failed=true;}
+      try{removeChecked(ADAPTIVE_KEY);}catch(e){failed=true;}
+      if(failed){storageFault="delete";notifyFault();update();return;}
+      state=blank();enabled=consentNow();storageFault=localStop?"disable":"";storageErrorShown=false;
+      document.dispatchEvent(new CustomEvent("pp:progress-reset", { detail: snapshot() }));update();
+    });
   }
 
   // Latest attempt drives review, best score remains the achievement metric.
@@ -386,6 +408,7 @@
   }
 
   function renderInto(root) {
+    var focused=document.activeElement, focusId=focused&&focused.id&&root.contains&&root.contains(focused)?focused.id:"";
     if (!root) return;
     var s = snapshot();
     var lvl = s.level;
@@ -411,15 +434,15 @@
         }).join("")
       : '<li class="pp-empty">Пока нет записей. Пройдите тест или ситуацию.</li>';
 
-    root.innerHTML = reviewPlan() +
+    root.innerHTML = (s.storageBlocked ? '<div class="notice" role="status">'+escapeHtml(warning())+'<p><button class="btn secondary" type="button" id="pp-progress-recovery">'+escapeHtml(storageText("Скачать локальную резервную копию","Download local recovery copy","下载本地恢复副本"))+'</button></p></div>' : "") + reviewPlan() +
       '<div class="pp-card">' +
       '<div class="pp-progress-head">' +
       "<div><div class=\"pp-level\">Уровень</div><div class=\"pp-xp-num\">" + lvl.name + "</div>" +
       '<div class="pp-level" style="margin-top:6px">' + s.xp + " XP" +
       (next ? " · до «" + next.name + "» " + Math.max(0, next.min - s.xp) + " XP" : " · максимальный уровень") +
       "</div></div>" +
-      '<div><span class="pp-badge ' + (s.enabled ? "ok" : "warn") + '">' +
-      (s.enabled ? "Сохранение включено" : "Сохранение выключено") + "</span></div>" +
+      '<div><span class="pp-badge ' + (s.enabled && !s.storageBlocked ? "ok" : "warn") + '">' +
+      (s.storageBlocked ? storageText("Сохранение заблокировано","Saving blocked","保存已阻止") : s.enabled ? "Сохранение включено" : "Сохранение выключено") + "</span></div>" +
       "</div>" +
       '<div class="pp-xp-bar" role="progressbar" aria-label="Прогресс опыта" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
       "</div>" +
@@ -440,15 +463,16 @@
         lang === "zh" ? "删除已保存的学习进度和复习计划？" : "Удалить сохранённый прогресс и план повторения?";
       if (!t.checked && !window.confirm(msg)) { t.checked = true; return; }
       setEnabled(t.checked);
-      renderInto(root);
     });
+    var recovery=root.querySelector("#pp-progress-recovery");if(recovery)recovery.addEventListener("click",downloadRecovery);
     var r = root.querySelector("#pp-reset");
     if (r) r.addEventListener("click", function () {
       var msg = window.PP && PP.t
         ? PP.t("Сбросить баллы, достижения и историю?", "Reset points, achievements and history?")
         : "Сбросить баллы, достижения и историю?";
-      if (window.confirm(msg)) { reset(); renderInto(root); }
+      if (window.confirm(msg)) { reset(); }
     });
+    if(focusId&&/^[a-z0-9_-]+$/i.test(focusId)){var nextFocus=root.querySelector("#"+focusId);if(nextFocus&&typeof nextFocus.focus==="function")nextFocus.focus({preventScroll:true});}
   }
 
   function escapeHtml(s) {
@@ -457,10 +481,12 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
-  document.addEventListener("pp:test-complete", function (e) { onTest(e.detail); });
-  document.addEventListener("pp:scenario-complete", function (e) { onScenario(e.detail); });
+  function consume(handler,detail){return withStorageLock(function(){if(!load(true)){notifyFault();update();return;}handler(detail);});}
+  document.addEventListener("pp:test-complete", function (e) { consume(onTest,e.detail); });
+  document.addEventListener("pp:scenario-complete", function (e) { consume(onScenario,e.detail); });
+  if(window.addEventListener)window.addEventListener("storage",function(e){if(e.key===KEY||e.key===CONSENT||e.key===null)withStorageLock(function(){load(true);notifyFault();update();});});
 
-  load();
+  load(false);
 
   window.PP_PROGRESS = {
     get: snapshot,
@@ -469,6 +495,7 @@
     renderInto: renderInto,
     levels: LEVELS,
     achievements: ACHIEVEMENTS,
-    enabled: function () { return enabled; }
+    enabled: function () { return consentNow() && !storageFault; },
+    withStorageLock: withStorageLock
   };
 })();

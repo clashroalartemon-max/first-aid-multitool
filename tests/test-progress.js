@@ -87,6 +87,11 @@ function event(runtime, type, detail) {
   assert.equal(runtime.writes.length, 0, "initialization must not write progress");
 
   runtime.api.setEnabled(true);
+  assert.equal(runtime.api.get().enabled, false, "orphan saved data must not be overwritten merely by consent toggle");
+  assert.equal(runtime.values.get("pp-progress-v1"), JSON.stringify({xp:999}));
+  runtime.api.reset(); // explicit user-selected reset before enabling a fresh history
+  assert.equal(runtime.values.has("pp-progress-v1"),false);
+  runtime.api.setEnabled(true);
   event(runtime, "pp:test-complete", {
     file: "test-01-obiazannosti.json", total: 10, score: 8, title: "Test"
   });
@@ -207,4 +212,21 @@ console.log("Progress runtime tests passed: consent, persistence, validation, de
   restored.api.renderInto(root);
   assert.match(root.innerHTML,/tests\.html\?mix=810-3-2-0/);
   assert.match(root.innerHTML,/tests\.html\?set=21/);
+})();
+
+(function corruptOrRevokedDoesNotWrite(){
+ const damaged=createRuntime({"pp-progress-consent":"1","pp-progress-v1":"{broken"});
+ event(damaged,"pp:test-complete",{file:"test-01-obiazannosti.json",score:8,total:10});
+ assert.equal(damaged.values.get("pp-progress-v1"),"{broken");assert.equal(damaged.api.get().storageBlocked,true);assert.equal(damaged.writes.length,0);
+ const stale=createRuntime({"pp-progress-consent":"1"});stale.values.delete("pp-progress-consent");
+ event(stale,"pp:test-complete",{file:"test-01-obiazannosti.json",score:8,total:10});
+ assert.equal(stale.values.has("pp-progress-v1"),false);assert.equal(stale.api.enabled(),false);
+ const merged=createRuntime({"pp-progress-consent":"1"});
+ event(merged,"pp:test-complete",{file:"test-01-obiazannosti.json",score:8,total:10});
+ const first=merged.values.get("pp-progress-v1");
+ const second=createRuntime({"pp-progress-consent":"1","pp-progress-v1":first});
+ event(second,"pp:test-complete",{file:"test-02-algoritm.json",score:8,total:10});merged.values.set("pp-progress-v1",second.values.get("pp-progress-v1"));
+ event(merged,"pp:test-complete",{file:"test-03-slr-and.json",score:8,total:10});
+ assert.equal(Object.keys(JSON.parse(merged.values.get("pp-progress-v1")).tests).length,3);
+ console.log("Progress recovery: malformed bytes, revoked consent and fresh cross-tab state retained.");
 })();
