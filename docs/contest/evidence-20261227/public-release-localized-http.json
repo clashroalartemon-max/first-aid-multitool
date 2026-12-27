@@ -1,0 +1,606 @@
+{
+  "checkedAt": "2026-12-27T15:37:58.919Z",
+  "site": "https://clashroalartemon-max.github.io/first-aid-multitool/",
+  "version": "2026.12.26.1",
+  "manifestGitBlob": "a0e7fb0656421c696919dd11ea562e3c214c73f7",
+  "manifestSha256": "a8390919749b4693ec3b4776cfa2cf88e8572c962fcf6641df2e6dc8975d5e3b",
+  "signedCoreFiles": 507,
+  "signedImages": 1872,
+  "signatureVerified": true,
+  "mode": "localized-data",
+  "checked": 98,
+  "passed": 98,
+  "checks": [
+    {
+      "path": "en/data/algorithm.json",
+      "ok": true,
+      "bytes": 26238,
+      "sha256": "k4Zv/v9o7S18ccKt99uNHhQNpgWFaGY0RwK9ywmXIU0="
+    },
+    {
+      "path": "en/data/faq.json",
+      "ok": true,
+      "bytes": 8700,
+      "sha256": "AL23gsX1FlSBj+RmCw8hz8NtC6eCCfaijt4z9r38Qh0="
+    },
+    {
+      "path": "en/data/glossary.json",
+      "ok": true,
+      "bytes": 22455,
+      "sha256": "sqTz9v47GiP8+AFGFcl0L0mCkr7irLKCNtJs+Tq3jb4="
+    },
+    {
+      "path": "en/data/international-sources.json",
+      "ok": true,
+      "bytes": 9243,
+      "sha256": "B6JmWeHfbOzXE/lJBMhuXqqVRKa3sNKuFtBe5UwByGs="
+    },
+    {
+      "path": "en/data/medical-review.json",
+      "ok": true,
+      "bytes": 14315,
+      "sha256": "DX+6+mUE5dtPYEem2da1BGzQ74ZQbBhbo/PlD+Jabec="
+    },
+    {
+      "path": "en/data/method-index.json",
+      "ok": true,
+      "bytes": 3622,
+      "sha256": "Dn9FIkYvYP8t1SmTZ5zix3WL62HGli5ogLdnC5YE/DQ="
+    },
+    {
+      "path": "en/data/method/m01-pravovye-osnovy.json",
+      "ok": true,
+      "bytes": 5311,
+      "sha256": "1IGIiXGjuNWZB4IoAeYdtIVWA++i/UoFR8aUFEFbPho="
+    },
+    {
+      "path": "en/data/method/m02-osmotr-obstanovki.json",
+      "ok": true,
+      "bytes": 4355,
+      "sha256": "QCfeZLNtQtTaEHL6J/Qf72TCgO3n+htZCkcSSBEfp84="
+    },
+    {
+      "path": "en/data/method/m03-krovotecheniya.json",
+      "ok": true,
+      "bytes": 6630,
+      "sha256": "6T9ratF7WJD/KMdVS/U7d0qP7UPsSEqXhARy60ZQB/U="
+    },
+    {
+      "path": "en/data/method/m04-slr.json",
+      "ok": true,
+      "bytes": 4212,
+      "sha256": "uaxR/EQbHLETtON4MZSEABy7uU9ljUU2GIGV2cWCFuE="
+    },
+    {
+      "path": "en/data/method/m05-and.json",
+      "ok": true,
+      "bytes": 2203,
+      "sha256": "0o8bxLYzTtGUBjB+DPPgw3qL80XWB07ycKZYDYvjP/Y="
+    },
+    {
+      "path": "en/data/method/m06-ustoychivoe-polozhenie.json",
+      "ok": true,
+      "bytes": 2087,
+      "sha256": "IRgib14poXiCkRkv45tG2Fzk79NE3zpNfm3dchwhVjY="
+    },
+    {
+      "path": "en/data/method/m07-inorodnoe-telo.json",
+      "ok": true,
+      "bytes": 3763,
+      "sha256": "pk/OgTFLzGaqSwSiV1HJzBBNbv3nPV2pLCZO99ol2vw="
+    },
+    {
+      "path": "en/data/method/m08-ozhogi.json",
+      "ok": true,
+      "bytes": 2486,
+      "sha256": "p5UtcjjxJZpDAOVV3Kk+hsFAN30kRW1qQ8o4HuJbZfg="
+    },
+    {
+      "path": "en/data/method/m09-pereohlazhdenie.json",
+      "ok": true,
+      "bytes": 1975,
+      "sha256": "JudOrDg+EykpLMTHWQ8ChO26zmfCFyIGkldeKmhK3Uc="
+    },
+    {
+      "path": "en/data/method/m10-otravleniya.json",
+      "ok": true,
+      "bytes": 2508,
+      "sha256": "VRmBXkqIIeXu3ITJySWrUhq4/SlsSAQg8hxP3ZJUOAM="
+    },
+    {
+      "path": "en/data/method/m11-travmy.json",
+      "ok": true,
+      "bytes": 3397,
+      "sha256": "Rhn+iR8czRk+OsZh8ZZdT6A/IXHWlCf+wuwtN5ctmgc="
+    },
+    {
+      "path": "en/data/method/m12-sudorogi.json",
+      "ok": true,
+      "bytes": 1961,
+      "sha256": "jgqmZ2RmcoG8WJ2gYZinz+tRLHpHgvCLZV7YPFUiDzw="
+    },
+    {
+      "path": "en/data/method/m13-psihologicheskaya-podderzhka.json",
+      "ok": true,
+      "bytes": 3342,
+      "sha256": "2kCuuQfLNH+BixpiTQyt90O6OCTGRot/hICcfNHAIsU="
+    },
+    {
+      "path": "en/data/method/m14-polozhenie-tela.json",
+      "ok": true,
+      "bytes": 2856,
+      "sha256": "gUGTW8uX3htE2qTXNMT5yTOATqjeNWC3thmeJH0/Sio="
+    },
+    {
+      "path": "en/data/npa-220n.json",
+      "ok": true,
+      "bytes": 15917,
+      "sha256": "ECqBpHtDKK6hlsS9OBGAegSWKbZ3oF2IaEsVQ61Bsv4="
+    },
+    {
+      "path": "en/data/npa-323.json",
+      "ok": true,
+      "bytes": 6074,
+      "sha256": "v/BgCoAUy3d4fltBiSK2+xNdsnz7elBrfoJoaxFyYiA="
+    },
+    {
+      "path": "en/data/npa-list.json",
+      "ok": true,
+      "bytes": 533,
+      "sha256": "WWNXl7a+WMr23Yy3NIQsBIC+jh3Pns0S/USzzy7gvIQ="
+    },
+    {
+      "path": "en/data/npa-police.json",
+      "ok": true,
+      "bytes": 45920,
+      "sha256": "sbj5oQoxuQAlOyLRQjI6FCxRicM+K5sIef1V0Ur1WY0="
+    },
+    {
+      "path": "en/data/special-conditions.json",
+      "ok": true,
+      "bytes": 3661,
+      "sha256": "3xp1N3QT3yn+J4MEjeZWOwxJufa0PMrKH+jQvdSHC0U="
+    },
+    {
+      "path": "en/scenarios/bank.json",
+      "ok": true,
+      "bytes": 341838,
+      "sha256": "+CHWuORKW+Zh+3C410+uL19WvvFbMVTDinx+abV1AC4="
+    },
+    {
+      "path": "en/scenarios/index.json",
+      "ok": true,
+      "bytes": 33853,
+      "sha256": "drPyETvekq8bGm7tC/iKff939bSGoyIJVpb6ik5uiro="
+    },
+    {
+      "path": "en/tests/index.json",
+      "ok": true,
+      "bytes": 3798,
+      "sha256": "fZmOG0Y9DdUPMK4LzMOXRBvrgNhXumUhvu6pGA/TOkQ="
+    },
+    {
+      "path": "en/tests/test-01-obiazannosti.json",
+      "ok": true,
+      "bytes": 19446,
+      "sha256": "4+SeanWgiiYTZXCNn3SuvvWhJy9tnwkUfJFHQQ1pqlI="
+    },
+    {
+      "path": "en/tests/test-02-algoritm.json",
+      "ok": true,
+      "bytes": 22455,
+      "sha256": "ykGQQWfH2lr6HSKgxrVk6iDkYllvT8wFDHHUC9e0hjM="
+    },
+    {
+      "path": "en/tests/test-03-slr-and.json",
+      "ok": true,
+      "bytes": 16041,
+      "sha256": "1YnyKFfbhjGFOYIbv5bI4LC9buyWwEj+w7MV6xam3WQ="
+    },
+    {
+      "path": "en/tests/test-04-krovotecheniya.json",
+      "ok": true,
+      "bytes": 22525,
+      "sha256": "BHbQJrhljg7KYgVTB3dNk5/2De+vm93fIkds9IIatO8="
+    },
+    {
+      "path": "en/tests/test-05-situacii.json",
+      "ok": true,
+      "bytes": 19023,
+      "sha256": "EFNqNb85cXxd7z6FcQl2xQmyckhS9Vz69h18X8znvhc="
+    },
+    {
+      "path": "en/tests/topic-01.json",
+      "ok": true,
+      "bytes": 18459,
+      "sha256": "3vSx/T3t4QQqjHKFF9PP9KtlTZpUXn+oxkq9RZnUUUI="
+    },
+    {
+      "path": "en/tests/topic-02.json",
+      "ok": true,
+      "bytes": 14216,
+      "sha256": "bFKOUUgi6rkYvaO5Juo/LN72Ue9HepzYjpx8UzAziig="
+    },
+    {
+      "path": "en/tests/topic-03.json",
+      "ok": true,
+      "bytes": 16482,
+      "sha256": "79YHDPOq9n9DckefL6fFCZJb18w098epDVJ9tNbnhfU="
+    },
+    {
+      "path": "en/tests/topic-04.json",
+      "ok": true,
+      "bytes": 13812,
+      "sha256": "rH0Fmne2c6wsAcPov6DNoJ/2Zi9ZsNB2yCtHwIQSxQE="
+    },
+    {
+      "path": "en/tests/topic-05.json",
+      "ok": true,
+      "bytes": 6903,
+      "sha256": "z0gFR+X++oDqz/bRy0SWOp46peeOAKmW8ATG8mUZXsQ="
+    },
+    {
+      "path": "en/tests/topic-06.json",
+      "ok": true,
+      "bytes": 4794,
+      "sha256": "W16XkwyrtV7ZmbS0Eab0sFiBvorsXzJ1k53P+ymxvnI="
+    },
+    {
+      "path": "en/tests/topic-07.json",
+      "ok": true,
+      "bytes": 7471,
+      "sha256": "1j5yMcTcp4rWBQasUa1/wfJKFByMDWPiGqoKl7h/9D8="
+    },
+    {
+      "path": "en/tests/topic-08.json",
+      "ok": true,
+      "bytes": 10720,
+      "sha256": "QynuJnn8Bhxa+K5xtaXGBP4VqF/fCFyC/2+iiEIyDUo="
+    },
+    {
+      "path": "en/tests/topic-09.json",
+      "ok": true,
+      "bytes": 7538,
+      "sha256": "MCNKjAw/HoaZ4LdC5/bXWXZlrObfqlMniFLlwTrTDO0="
+    },
+    {
+      "path": "en/tests/topic-10.json",
+      "ok": true,
+      "bytes": 7333,
+      "sha256": "wR/kcImovjBOkPjyNyf8d/H3GdimHoVKgkRDefqGbVI="
+    },
+    {
+      "path": "en/tests/topic-11.json",
+      "ok": true,
+      "bytes": 14445,
+      "sha256": "WiCdEW5S0LQ06moMsv1HFD3m+vTB63HMnJn2nqzFSG0="
+    },
+    {
+      "path": "en/tests/topic-12.json",
+      "ok": true,
+      "bytes": 4891,
+      "sha256": "Xiq/9P1CKXeWOhUKMMPpNfy8zVLL+fuQYwGRySq2+aA="
+    },
+    {
+      "path": "en/tests/topic-13.json",
+      "ok": true,
+      "bytes": 7134,
+      "sha256": "M5YHLSpby/Iv7vlKeXOhW9tM95DMa9yJUCxLhw6kjjE="
+    },
+    {
+      "path": "en/tests/topic-14.json",
+      "ok": true,
+      "bytes": 16181,
+      "sha256": "0BIkKIYeIjnng5GtzJETEens4yUsM7uqGuaPlX+K5/Y="
+    },
+    {
+      "path": "en/tests/topic-15.json",
+      "ok": true,
+      "bytes": 8350,
+      "sha256": "LrYqgkA+slcCW03xXOQgiFpxkqsUoymay6lcP/kMMF4="
+    },
+    {
+      "path": "en/tests/topic-16.json",
+      "ok": true,
+      "bytes": 6755,
+      "sha256": "SIqQq+LWD+J7HMkdc5O+JB9tR+ZMxqZLUwmZT8xQHTM="
+    },
+    {
+      "path": "zh/data/algorithm.json",
+      "ok": true,
+      "bytes": 20325,
+      "sha256": "5oc1N8TTZqwzIqZezwFFK+vjecuJbjb3iPZlEODlVJU="
+    },
+    {
+      "path": "zh/data/faq.json",
+      "ok": true,
+      "bytes": 7781,
+      "sha256": "tpS86Hs0q/ApqjJ7z+txqpqU/dTvAs7FZSvgi9TCusk="
+    },
+    {
+      "path": "zh/data/glossary.json",
+      "ok": true,
+      "bytes": 20121,
+      "sha256": "GY6mailiDZsbcjuc+R5x7PNYLfFqYsIgGjAnFa1u0tg="
+    },
+    {
+      "path": "zh/data/international-sources.json",
+      "ok": true,
+      "bytes": 8276,
+      "sha256": "Hz8gyCM3mLsTG7JR/C2giIf/bF5QlDosjhn1DbIZaHA="
+    },
+    {
+      "path": "zh/data/medical-review.json",
+      "ok": true,
+      "bytes": 14141,
+      "sha256": "grdMgIUnMas7k364hNhB4gAHTkYicUufh3Co/PVsixg="
+    },
+    {
+      "path": "zh/data/method-index.json",
+      "ok": true,
+      "bytes": 3894,
+      "sha256": "Qfe1Z31RSOhWe6zeQ3VAO+yLwLbhNzF2yFbnZQl/rug="
+    },
+    {
+      "path": "zh/data/method/m01-pravovye-osnovy.json",
+      "ok": true,
+      "bytes": 4491,
+      "sha256": "djGMsCSe4xzEiCTe7DxMNGhF9SUFO9u5vV+IQfTUG9E="
+    },
+    {
+      "path": "zh/data/method/m02-osmotr-obstanovki.json",
+      "ok": true,
+      "bytes": 3582,
+      "sha256": "mZpZpoGJ7maHLQzQJoBiqRB9EQqPGQwvmZMiuWOGHKI="
+    },
+    {
+      "path": "zh/data/method/m03-krovotecheniya.json",
+      "ok": true,
+      "bytes": 6227,
+      "sha256": "L7NEqpXhCYqHOWoTZRZVOuKYV9gaUe1Ts7miFPKRyuE="
+    },
+    {
+      "path": "zh/data/method/m04-slr.json",
+      "ok": true,
+      "bytes": 3846,
+      "sha256": "4S8x7b66FNp/+RwczmpsWS5P00AbOWw6xeHPmnYCX+E="
+    },
+    {
+      "path": "zh/data/method/m05-and.json",
+      "ok": true,
+      "bytes": 1883,
+      "sha256": "ac4LNJGhCz4rCNig7nNLELwmDPvvGE+0UTuTRYv76mU="
+    },
+    {
+      "path": "zh/data/method/m06-ustoychivoe-polozhenie.json",
+      "ok": true,
+      "bytes": 1929,
+      "sha256": "3b9ifKmaSLX5YfWiExPK0c9bfakrgVM+o0la8C0UhSQ="
+    },
+    {
+      "path": "zh/data/method/m07-inorodnoe-telo.json",
+      "ok": true,
+      "bytes": 3520,
+      "sha256": "PSs7PfpQNY1NEnIONwoUpVB7T5MkdrWxCWgEcti0wPY="
+    },
+    {
+      "path": "zh/data/method/m08-ozhogi.json",
+      "ok": true,
+      "bytes": 2477,
+      "sha256": "MVAcomHe4n+VjodzRAzxbOGufguTSmTWmTVo4Kwn8fY="
+    },
+    {
+      "path": "zh/data/method/m09-pereohlazhdenie.json",
+      "ok": true,
+      "bytes": 1860,
+      "sha256": "ClFUOf2HKYygqBYw1U/Xbi6C2ceE8nT8EOeLwtZk8+8="
+    },
+    {
+      "path": "zh/data/method/m10-otravleniya.json",
+      "ok": true,
+      "bytes": 2158,
+      "sha256": "sEcpbGZqSf4l98qmJtQlkuicLGGa8BaNQD50Nuj8e64="
+    },
+    {
+      "path": "zh/data/method/m11-travmy.json",
+      "ok": true,
+      "bytes": 2739,
+      "sha256": "sfIKvejVlB1pBqrnV14xiQ6AXhw+pbBDjS67y0GieGA="
+    },
+    {
+      "path": "zh/data/method/m12-sudorogi.json",
+      "ok": true,
+      "bytes": 1766,
+      "sha256": "AAZilKZ9WHnIXZ1fTL4O8sUoUDKspFxrNUin+gdA2/k="
+    },
+    {
+      "path": "zh/data/method/m13-psihologicheskaya-podderzhka.json",
+      "ok": true,
+      "bytes": 3450,
+      "sha256": "vALThrDBRPs3nzrUetw9xs1jxsOAZnRnt2RP1Y+ZSaQ="
+    },
+    {
+      "path": "zh/data/method/m14-polozhenie-tela.json",
+      "ok": true,
+      "bytes": 2745,
+      "sha256": "x7z1IzyTFDTi5a9c6BQWP22+ntd7VJbOIt7JUNTzli4="
+    },
+    {
+      "path": "zh/data/npa-220n.json",
+      "ok": true,
+      "bytes": 12356,
+      "sha256": "1NgyC4v+Pkc2l3gALF3JrY0y9bWMgQJFNfag1oWVqqA="
+    },
+    {
+      "path": "zh/data/npa-323.json",
+      "ok": true,
+      "bytes": 4625,
+      "sha256": "2q384TqBDMntPNXrkye/ts8UHLdNIpYaXP7Fn7yBwmo="
+    },
+    {
+      "path": "zh/data/npa-list.json",
+      "ok": true,
+      "bytes": 627,
+      "sha256": "qLVQtJl64OQuxAh2YWHzW/8yObGBAcbcdQraY84MKxg="
+    },
+    {
+      "path": "zh/data/npa-police.json",
+      "ok": true,
+      "bytes": 34885,
+      "sha256": "Ga4X0yilA7inFsq3VuY3ibFmPIcdL2F+tSYbaZ8bjGM="
+    },
+    {
+      "path": "zh/data/special-conditions.json",
+      "ok": true,
+      "bytes": 3144,
+      "sha256": "HWTvi6m399XySiJsm79WNzHKw057DEv1GK2lxLfGSO4="
+    },
+    {
+      "path": "zh/scenarios/bank.json",
+      "ok": true,
+      "bytes": 312159,
+      "sha256": "6WEE0ivLlJ4LIIuaRfhvDk3NjF3zmUxz2SE/DRscD5E="
+    },
+    {
+      "path": "zh/scenarios/index.json",
+      "ok": true,
+      "bytes": 28406,
+      "sha256": "xEWBS+C0tuYM6sTGLIqBgYkp8OXo0pofpMrAwtLLerA="
+    },
+    {
+      "path": "zh/tests/index.json",
+      "ok": true,
+      "bytes": 3658,
+      "sha256": "bvlUmBxkyPzhEy4UQhSk+ajwpduxcZFJsLnsO9APNNw="
+    },
+    {
+      "path": "zh/tests/test-01-obiazannosti.json",
+      "ok": true,
+      "bytes": 16106,
+      "sha256": "OM2Jv2LTtWEnu/TUwjCJk9WRERIMmOIc3oOaLuNzru8="
+    },
+    {
+      "path": "zh/tests/test-02-algoritm.json",
+      "ok": true,
+      "bytes": 17263,
+      "sha256": "phqTd2472xWJISAcQZdJ+gdaPp4lfCa7HbCJCTj/2Lw="
+    },
+    {
+      "path": "zh/tests/test-03-slr-and.json",
+      "ok": true,
+      "bytes": 13831,
+      "sha256": "bEdkgUNVBgMJh5jR+1wJUa3TFvZHOjnm3Yp/RfP3ai0="
+    },
+    {
+      "path": "zh/tests/test-04-krovotecheniya.json",
+      "ok": true,
+      "bytes": 18842,
+      "sha256": "ZYmN/i0duFwC3R5y38a1bwKA03vZqH4Hc06/4/fGif0="
+    },
+    {
+      "path": "zh/tests/test-05-situacii.json",
+      "ok": true,
+      "bytes": 16254,
+      "sha256": "A1jFbp8rWEIjcW8/h5stNIeFgoFcun0Tqg4epRSScTk="
+    },
+    {
+      "path": "zh/tests/topic-01.json",
+      "ok": true,
+      "bytes": 15310,
+      "sha256": "JX3Xjfyfy0okZSZlETQr9VV0RUHAJHbvOMfdyIbkU2I="
+    },
+    {
+      "path": "zh/tests/topic-02.json",
+      "ok": true,
+      "bytes": 12399,
+      "sha256": "iSvMj6uPpLZgd24RxGXmXr9tBU7XWCmXwUUzgrEwYEw="
+    },
+    {
+      "path": "zh/tests/topic-03.json",
+      "ok": true,
+      "bytes": 14003,
+      "sha256": "5BcKX/+zC9n3Sz5fh2rfC9RY9qb70TBgEYAgACYOs0o="
+    },
+    {
+      "path": "zh/tests/topic-04.json",
+      "ok": true,
+      "bytes": 11519,
+      "sha256": "rcx/CHvlHrTwE/hEMpkQBPOrJv+nLLBnvrKaRnWB9N8="
+    },
+    {
+      "path": "zh/tests/topic-05.json",
+      "ok": true,
+      "bytes": 5925,
+      "sha256": "vn7g9R0Qph1+lXj4afm1WrdlIHtwFG6/IjdAv4cLsPQ="
+    },
+    {
+      "path": "zh/tests/topic-06.json",
+      "ok": true,
+      "bytes": 4077,
+      "sha256": "XuSMfUtunpOA3FxhJjIz0lf5YhxrbYs/sKdYjm15fb4="
+    },
+    {
+      "path": "zh/tests/topic-07.json",
+      "ok": true,
+      "bytes": 6413,
+      "sha256": "dNFMQK3DmfpS8om30Rs+d4Rtlom/TH2iYwfx+kVvDvM="
+    },
+    {
+      "path": "zh/tests/topic-08.json",
+      "ok": true,
+      "bytes": 9180,
+      "sha256": "JtkzigoqovX2Z068V9JCcvO6oqFvI7FKyMANmxm2phI="
+    },
+    {
+      "path": "zh/tests/topic-09.json",
+      "ok": true,
+      "bytes": 6817,
+      "sha256": "MoG6mixB3E0WNO/cHvQQpuDyUTHG5rxBnmzVQXi6XlU="
+    },
+    {
+      "path": "zh/tests/topic-10.json",
+      "ok": true,
+      "bytes": 6321,
+      "sha256": "sGcFn2aBP0jHl9lNwJn14N9T3c70MkepN2gDSkdS72s="
+    },
+    {
+      "path": "zh/tests/topic-11.json",
+      "ok": true,
+      "bytes": 12087,
+      "sha256": "lwc5BcL9gFBsVvQg/PqneV17mtFuwag4o8dU9iy4fMs="
+    },
+    {
+      "path": "zh/tests/topic-12.json",
+      "ok": true,
+      "bytes": 4287,
+      "sha256": "B26MNiHji+FkBW+qvATON75BnTB3C9uEB+V97hUEQzw="
+    },
+    {
+      "path": "zh/tests/topic-13.json",
+      "ok": true,
+      "bytes": 6245,
+      "sha256": "Jp1BduzP1YCCSRw74br6i8tMQZc2EtpaIDpczs7w68o="
+    },
+    {
+      "path": "zh/tests/topic-14.json",
+      "ok": true,
+      "bytes": 13795,
+      "sha256": "lgHPbnpTHWSPSCQ58PVlmZ///r55PmhTjzHZ11wPbmo="
+    },
+    {
+      "path": "zh/tests/topic-15.json",
+      "ok": true,
+      "bytes": 7341,
+      "sha256": "SAHyCgjAXeKhvVmiUt0oMJvWpHL/ZGi0ojFWcEc7Q5I="
+    },
+    {
+      "path": "zh/tests/topic-16.json",
+      "ok": true,
+      "bytes": 5641,
+      "sha256": "SXOG5zi4YbuwhtEETPP/M8BZnP+J8kAy3b+nIbFUd1k="
+    }
+  ],
+  "note": "HTTP byte integrity only; not a browser UX, medical or physical-device acceptance test",
+  "transport": "HTTPS curl; peer certificate verified, redirects disabled, exact response bytes, Cache-Control: no-cache, Accept-Encoding: identity",
+  "verifierBlob": "89a210bf4d3f5201e7a663789d2bb6e111749d95"
+}
