@@ -22,6 +22,7 @@ on:
       - "tests/teacher-lesson-print-browser.cjs"
       - "tests/teacher-deferred-journal-startup-browser.cjs"
       - "tests/teacher-journal-language-guard-browser.cjs"
+      - "tests/teacher-draft-language-browser.cjs"
       - "tests/classroom-workflow.cjs"
       - "tests/teacher-journal-consent-retry-browser.cjs"
       - "tests/teacher-journal-read-denial-browser.cjs"
@@ -79,6 +80,7 @@ on:
       - "tests/teacher-lesson-print-browser.cjs"
       - "tests/teacher-deferred-journal-startup-browser.cjs"
       - "tests/teacher-journal-language-guard-browser.cjs"
+      - "tests/teacher-draft-language-browser.cjs"
       - "tests/classroom-workflow.cjs"
       - "tests/teacher-journal-consent-retry-browser.cjs"
       - "tests/teacher-journal-read-denial-browser.cjs"
@@ -366,6 +368,13 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/teacher-journal-language-guard-browser.cjs
+
+      - name: Confirm language reload when teacher editors have draft changes
+        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/teacher-draft-language-browser.cjs
 
       - name: Keep a temporary journal through the automatic cache recovery callback
         env:

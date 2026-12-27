@@ -13,6 +13,36 @@
   var status = document.getElementById("tp-status");
   var tests = [];
 
+  // The global language picker reloads this page. Draft-only teacher tools
+  // have no common durable-save transaction, so protect the touched editor
+  // conservatively; successful export does not prove the user kept the file.
+  var draftTouched = false;
+  document.addEventListener("input", function (event) {
+    var el = event.target;
+    if (el.closest && el.closest("#tp-lesson-builder, #tp-incident-builder .ib-form, #qb-title, #qb-author-form, #qb-list, #ca-teacher-form")) draftTouched = true;
+  }, true);
+  document.addEventListener("change", function (event) {
+    var el = event.target;
+    if (el.closest && el.closest("#tp-lesson-builder, #tp-incident-builder .ib-form, #qb-title, #qb-author-form, #qb-list, #ca-teacher-form")) draftTouched = true;
+    if (!draftTouched || !el.matches || !el.matches("[data-lang-select]")) return;
+    var current = document.documentElement.lang;
+    if (!/^(ru|en|zh)$/.test(current) || el.value === current) return;
+    var messages = {
+      ru: "При смене языка страница перезагрузится. Возможно, в конструкторах есть несохранённые изменения. Проверьте JSON-копии плана, происшествия, подборки или контрольной. Сменить язык и закрыть текущие черновики?",
+      en: "Changing language reloads this page. Teacher editors may have unsaved changes. Check the JSON copies of your lesson, incident, question pack or assessment. Change language and close the current drafts?",
+      zh: "切换语言会重新加载此页面。教师编辑器可能有未保存的更改。请检查课程计划、事件、题集或测验的 JSON 副本。要切换语言并关闭当前草稿吗？"
+    };
+    if (!window.confirm(messages[current])) {
+      el.value = current;
+      event.stopImmediatePropagation();
+      el.focus();
+    }
+  }, true);
+  document.addEventListener("click", function (event) {
+    var el = event.target;
+    if (el.closest && el.closest("#tl-generate, #tl-add-stage, #tl-plan [data-action], #ib-new, #ib-add-casualty, #ib-add-event, #ib-casualties [data-remove-casualty], #ib-events [data-remove-event], #ib-saved [data-template-action=edit], #qb-author-form button, #ca-teacher-form button")) draftTouched = true;
+  }, true);
+
   function esc(s) {
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
