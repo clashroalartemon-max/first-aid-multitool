@@ -51,6 +51,7 @@ on:
       - "tests/guide-learner-mode-localization-browser.cjs"
       - "tests/learner-practice-checkpoint-browser.cjs"
       - "tests/progress-storage-browser.cjs"
+      - "tests/adaptive-entry-browser.cjs"
       - "tests/teacher-criteria-tab-browser.cjs"
       - "tests/glossary-anchor-browser.cjs"
       - "tests/reference-catalog-state-browser.cjs"
@@ -108,6 +109,7 @@ on:
       - "tests/guide-learner-mode-localization-browser.cjs"
       - "tests/learner-practice-checkpoint-browser.cjs"
       - "tests/progress-storage-browser.cjs"
+      - "tests/adaptive-entry-browser.cjs"
       - "tests/teacher-criteria-tab-browser.cjs"
       - "tests/glossary-anchor-browser.cjs"
       - "tests/reference-catalog-state-browser.cjs"
@@ -341,6 +343,13 @@ jobs:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/progress-storage-browser.cjs
+
+      - name: Capture actual quiz and scenario attempts only with progress consent
+        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        env:
+          NODE_PATH: /tmp/pp-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: node tests/adaptive-entry-browser.cjs
 
       - name: Test authoring, timer and gradebook in separate browser profiles
         env:
