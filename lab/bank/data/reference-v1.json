@@ -1,0 +1,17 @@
+{
+  "version": "DEMO-REFERENCE-2026.12.29.1",
+  "cards": [
+    {
+      "id": "current-label",
+      "title": {"ru":"Действующая метка","en":"Current label","zh":"当前标签"},
+      "text": {"ru":"В вымышленном упражнении место предмета определяется по его действующей метке. Если метка после изменения не показана, место определить нельзя; нужно уточнить метку.","en":"In this fictional exercise, an object's location depends on its current label. If the label after the change is not shown, the location cannot be determined; clarify the label.","zh":"在此虚构练习中，物品的位置由当前标签决定。如果未显示变更后的标签，就不能确定位置，需要核实标签。"},
+      "terms": {"ru":["метка","цвет","уточнить","место","ярлык"],"en":["label","colour","color","clarify","location"],"zh":["标签","颜色","核实","位置"]}
+    },
+    {
+      "id": "shown-fact",
+      "title": {"ru":"Показанный факт","en":"Shown fact","zh":"已知事实"},
+      "text": {"ru":"Показанный факт относится к тому моменту, который описан в условии. Отсутствие нового факта не означает, что прежнее значение осталось прежним.","en":"A shown fact applies to the moment described in the prompt. Absence of a new fact does not prove that the earlier value is unchanged.","zh":"已知事实仅适用于题目描述的时刻。缺少新的事实，并不证明旧值保持不变。"},
+      "terms": {"ru":["факт","время","изменение","старый"],"en":["fact","time","change","old"],"zh":["事实","时间","改变","旧值"]}
+    }
+  ]
+}

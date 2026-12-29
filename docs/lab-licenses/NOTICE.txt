@@ -1,0 +1,11 @@
+Vosk Browser 0.0.8 • Ciaran O'Reilly, Apache License 2.0
+https://github.com/ccoreilly/vosk-browser
+The bundled worker was extracted into speech/worker.js. The wrapper loads the same worker from the local origin instead of constructing a Blob. The worker includes Vosk API, Kaldi and Emscripten bindings from the upstream distribution.
+Vosk API, Alpha Cephei • Apache License 2.0
+https://github.com/alphacep/vosk-api
+vosk-model-small-ru-0.22, Alpha Cephei • Apache License 2.0
+https://alphacephei.com/vosk/models/vosk-model-small-ru-0.22.zip
+Model files are unchanged and repackaged as a tar.gz under model/ for the browser loader.
+UUID 9.0.0 • MIT • https://github.com/uuidjs/uuid
+Three.js 0.188.0 • MIT • https://github.com/mrdoob/three.js
+V11 loads the model in 12 locally verified parts on demand. The modified worker assembles them in memory.

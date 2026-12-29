@@ -1664,7 +1664,21 @@
     });
   }
 
+  // Respect the HTML translate attribute, including the nearest explicit
+  // nested override. Carrier elements can contain independently localised UI.
+  function translationAllowed(element) {
+    for (var el = element; el; el = el.parentElement) {
+      var value = el.getAttribute("translate");
+      if (value === null) continue;
+      value = value.toLowerCase();
+      if (value === "no") return false;
+      if (value === "yes" || value === "") return true;
+    }
+    return true;
+  }
+
   function translateNode(node) {
+    if (!translationAllowed(node.parentElement)) return;
     var raw = node.nodeValue;
     if (!raw || !normalize(raw)) return;
     var lang = getLang();
@@ -1690,6 +1704,7 @@
   }
 
   function translateAttrs(el) {
+    if (!translationAllowed(el)) return;
     var lang = getLang();
     var ph = el.getAttribute && el.getAttribute("placeholder");
     if (ph && lang !== "ru") {

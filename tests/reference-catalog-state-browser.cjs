@@ -248,7 +248,13 @@ async function verifyNoReferenceFallback(browser, lang, asset) {
     const version = page.locator("#reference-version");
     const catalog = page.locator("#reference-catalog");
     const status = page.locator("#reference-status");
-    await version.getByText(local.badge, { exact: true }).waitFor();
+    // A missing review register cannot confirm the release's review status.
+    if (asset === "data/medical-review.json") {
+      const unavailable = lang === "en" ? "Expert review status is unconfirmed: the release and register could not be reconciled." : "专家审核状态未经确认：版本与登记表无法核对。";
+      await version.getByText(unavailable, { exact: true }).waitFor();
+      assert.equal(await version.getByText(local.badge, { exact: true }).count(),0);
+      assert.ok(await page.locator("#reference-metadata-retry").isVisible());
+    } else await version.getByText(local.badge, { exact: true }).waitFor();
     assert.match(await version.textContent(), /2026\.12\.5.*2026-12-25/);
     if (asset === "data/medical-review.json") {
       const unavailable = page.locator("#reference-review").getByRole("note");

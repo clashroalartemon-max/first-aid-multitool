@@ -1,0 +1,27 @@
+<!doctype html><html lang="ru"><head><meta name="robots" content="noindex">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; media-src blob:; connect-src 'self' blob:; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Сверка реплик · Первая помощь</title>
+<link rel="stylesheet" href="../planqa/style.css" integrity="sha384-GG5pfayiSVwdsqWv8NyxmSSndYeNt3N6XymVbDhWia9KYGVqeV0BIXaFe+pdR/NP"><link rel="stylesheet" href="speech.css" integrity="sha384-dlWlkYSjxfxzjUUk54wVDX773F4KHih9/njh/Rpl6ZNwzoGistoj1vaWe1ysMJMQ">
+<script defer src="../planqa/workflow-core.js" integrity="sha384-cjUDdafhMdUn4iLIfDawpQwNTMNqiLnD4yCTWRI3LgQUpqXIH31h99HtgGPDdcE0"></script><script defer src="speech.js" integrity="sha384-5uxAtpjXT06E/qUL3fDLMYWAbRb0k5CRTW3xtYC/gjueW081f6+j2zJ+FAoLou4r"></script></head>
+<body><header><nav><a href="../index.html">← Все занятия</a><a href="../planqa/workflow.html#transcript">Ручная сверка</a></nav>
+<p class="eyebrow">План II · 18.6</p><h1>Расслышать числа и названия</h1><p>Сравните две версии одной учебной реплики. Работа идёт в браузере. Используйте только согласованную вымышленную запись без личных данных.</p></header>
+<main>
+<section><h2>1. Выберите реплику</h2>
+<label for="expected">Контрольный текст</label><select id="expected"><option>Альфа 24 Бета 10 30</option><option>Сигма 17 Сигма 22</option><option>Вектор 101 Север 12</option></select>
+<p>Произнесите числа целиком. Для проверки «двадцать четыре» и «24» считаются одним числом. Текст можно ввести вручную ниже.</p>
+<label for="file">Учебная запись до 30 секунд, до 6 МБ</label><input id="file" type="file" accept="audio/wav,audio/mpeg,audio/ogg,audio/webm,audio/mp4">
+<audio id="player" controls hidden></audio>
+<p><button id="run" disabled>Распознать на устройстве</button> <button id="clear" class="secondary">Очистить запись и текст</button></p>
+<p role="status" id="state">При первом распознавании на сайте загружается около 46 МБ. В приложении Android модель уже включена. В памяти браузера может сохраниться модель. Голос и текст приложение не записывает на диск.</p>
+</section>
+<section><h2>2. Проверьте расшифровку</h2>
+<p id="draft" hidden></p>
+<form id="check" autocomplete="off">
+<label for="actual">Текст после прослушивания</label><textarea rows="3" id="actual" required maxlength="800" spellcheck="false" placeholder="Напечатайте услышанное или поправьте распознанный текст"></textarea>
+<label><input type="checkbox" id="confirm" required> Я сверил текст, названия и числа</label>
+<button id="compare">Сравнить</button>
+</form>
+<div id="result" role="status"></div>
+<p>Сравнение показывает расхождения с контрольной строкой. Оценку навыка даёт преподаватель.</p></section>
+</main></body></html>

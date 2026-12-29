@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict');const{chromium}=require('playwright');const base=(process.env.SMOKE_BASE_URL||'http://127.0.0.1:4173').replace(/\/$/,'');
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||undefined,args:['--no-sandbox']});
+try {
+ const context=await browser.newContext({serviceWorkers:'block'});const page=await context.newPage();const errors=[];const externals=[];page.on('pageerror',e=>errors.push(String(e)));page.on('request',req=>{if(!req.url().startsWith(base+'/'))externals.push(req.url());});
+ await page.goto(base+'/plan2-readiness.html');await page.locator('#ready-case option').first().waitFor({state:"attached"});
+ const metadata=await page.evaluate(async()=>{const m=await PP_TRUST.inspectRelease();return [m.version,Object.isFrozen(m),Object.isFrozen(m.files),Object.isFrozen(m.images),Object.keys(m.files).length,Object.keys(m.images).length];});
+ assert.ok(/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(metadata[0]));assert.deepEqual(metadata.slice(1,4),[true,true,true]);assert.ok(metadata[4]>=507&&metadata[5]>=1872);console.log('Pinned actual version and immutable metadata:',metadata.join(' '));
+ for(const lang of ['ru','en','zh']){await page.selectOption('#ready-lang',lang);await page.locator('#ready-case option').nth(499).waitFor({state:"attached"});assert.equal(await page.locator('html').getAttribute('lang'),lang);assert.equal(await page.locator('#ready-case option').count(),500);await page.selectOption('#ready-case','r001');await page.locator('#ready-run').click();await page.waitForFunction(()=>!document.querySelector('#ready-run').disabled);assert.notEqual(await page.locator('#ready-status').getAttribute('data-state'),'ready');console.log(lang+' real scenario selector and unsigned/uncontrolled rejection PASS');}
+ assert.deepEqual(errors,[]);assert.deepEqual(externals,[]);await page.close();
+ for(const kind of ['wrong-pin','altered-payload','signature','denial']){
+   const p=await context.newPage();await p.route('**/release.json',async route=>{if(kind==='denial')return route.abort();const reply=await route.fetch();const json=await reply.json();if(kind==='wrong-pin')json.key='wrong';if(kind==='altered-payload')json.payload.version='2026.99.99.99';if(kind==='signature')json.signature='invalid';await route.fulfill({response:reply,json});});
+   await p.goto(base+'/plan2-readiness.html');await p.waitForFunction(()=>!document.querySelector('#ready-load').disabled);assert.equal(await p.locator('#ready-version').textContent(),'—');assert.equal(await p.evaluate(async()=>{try{await PP_TRUST.inspectRelease();return true;}catch{return false;}}),false);assert.equal(await p.locator('#ready-run').isDisabled(),true);console.log(kind+' metadata failed closed PASS');await p.close();}
+ const revoked=await context.newPage();await revoked.goto(base+'/plan2-readiness.html');await revoked.locator('#ready-case option').first().waitFor({state:"attached"});
+ await revoked.evaluate(()=>document.querySelector('link[integrity]').dispatchEvent(new Event('error')));
+ assert.equal(await revoked.evaluate(async()=>{try{await PP_TRUST.inspectRelease();return true;}catch{return false;}}),false);await revoked.locator('#ready-run').click();await revoked.waitForFunction(()=>!document.querySelector('#ready-load').disabled);assert.notEqual(await revoked.locator('#ready-status').getAttribute('data-state'),'ready');console.log('SRI revocation after initial verification prevents further metadata PASS');
+ await context.close();
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

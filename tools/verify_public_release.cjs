@@ -7,7 +7,7 @@ const assert = require("node:assert/strict");
 const {createHash, createPublicKey, generateKeyPairSync, sign, verify} = require("node:crypto");
 
 const SITE = "https://clashroalartemon-max.github.io/first-aid-multitool/";
-const PIN = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEWiTXLj6Y0NhNps3GYxiuQYhjUuL4pAbdjJeU4O6PYhAMNucHpndcfc66/slEA/PUx7vTMRzKhzwDXjEqxgafbA==";
+const PIN = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEzFB6U+HA/Pw2zPD8Qt5OhDYX8FR3b3Jr109gyJnXm1CP0HGCXIYe3Mwx1vdjTZ7ELY8F0XcPislqtrQrVKmpMg==";
 const ROUTES = [
   "", "index.html", "about.html", "alg.html", "faq.html", "feedback.html",
   "field.html", "glossary.html", "guide.html", "international.html", "learner.html",

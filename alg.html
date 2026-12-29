@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; script-src-attr 'none'">
 <meta name="referrer" content="no-referrer">
-<script src="js/site-trust.js?v=iAJsi9spiMcnKk" integrity="sha384-BWrRCe7eObs8j/k7nw+zG81kc6FnqiDyz7/HVeiIhLkAO/tIRZZgdqZin7P4Tiv5"></script>
+<script src="js/site-trust.js?v=m8vgQ1YhmJtlpx" integrity="sha384-jV5X0W1SCd30BnuTVHKG0RDi7bGrbHjusXTQMbzBC1Edbwy3bTrO+FwGj41A9FJF"></script>
 <link rel="stylesheet" href="css/site-trust.css?v=Kgyxw3FRtQ4XOp" integrity="sha384-+ji4QnSsU9eZlcCBHLzfbdxOokwNEHpTE/nyYnVnRqIY0zzPE0Z6raUPgZQEYCjF">
 <title>Алгоритм первой помощи — Первая помощь</title>
 <meta name="description" content="Интерактивная блок-схема первой помощи по Приложению № 2 к приказу Минздрава России № 220н: ветвления, карточки состояний, пошаговый режим.">
@@ -39,6 +39,11 @@
 <link rel="preload" href="css/fonts/serif-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/atlas.css?v=1.0" integrity="sha384-A4SQ8jxStUEknFTNSr7ig56kMtmSng2x4OuPBVMIg5xiGbOdzDSDSHc42CzWUDae">
 <link rel="stylesheet" href="css/side-rails.css?v=20261225f" integrity="sha384-dhHwSfeZKC9Kl3SA5KqPxnDhKFIYRpRC9I55D31+sgJrA6sUtb2BLSI0IfGj656+">
+<style>
+body[data-page="alg"] #alg-reset-end { margin-bottom:12px; }
+body[data-page="alg"] #alg-reset, body[data-page="alg"] #alg-reset-end,
+body[data-page="alg"] .step-answer { scroll-margin-block-end:calc(88px + env(safe-area-inset-bottom)); }
+</style>
 </head>
 <body data-page="alg">
 <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -106,6 +111,14 @@
         <p><strong>Как пользоваться схемой.</strong> Нажимайте на пункты. После пункта 3 схема разветвляется по состоянию пострадавшего: есть сознание и дыхание — пункт 5; нет сознания и нет дыхания — пункт 4.1 (сердечно-легочная реанимация и АНД); нет сознания, но есть дыхание — пункт 4.2. Появление у пострадавшего признаков жизни при реанимации ведет к пункту 4.2.</p>
       </div>
 
+      <div class="notice" role="status" id="alg-unresolved-node" hidden>
+        <p data-atlas-en="The link does not identify an existing specific scheme item. Select an item in the text index or diagram." data-atlas-zh="此链接未指向现有的具体流程项目。请在文字索引或流程图中选择项目。">Ссылка не указывает на конкретный существующий пункт схемы. Выберите пункт в текстовом указателе или на схеме.</p>
+      </div>
+      <details class="pp-card" id="alg-text-outline" style="margin:12px 0;padding:14px" hidden>
+        <summary><span data-atlas-en="Text index of scheme items" data-atlas-zh="流程项目文字索引">Текстовый указатель пунктов схемы</span></summary>
+        <p data-atlas-en="The same existing items as in the visual scheme. Select one to open its explanation." data-atlas-zh="与图示相同的已有项目。请选择项目打开说明。">Те же существующие пункты, что и на визуальной схеме. Выберите пункт, чтобы открыть его пояснение.</p>
+        <div id="alg-outline-list"></div>
+      </details>
       <div class="flow" id="flow"></div>
 
       <div class="node-panel" id="node-panel" hidden>
@@ -119,10 +132,24 @@
 
     <section id="pane-steps" role="tabpanel" aria-labelledby="tab-steps" hidden>
       <div class="step-wrap">
+        <div class="pp-card" style="padding:12px;margin-bottom:12px">
+          <label for="alg-confirm-mode" style="display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer">
+            <input id="alg-confirm-mode" type="checkbox" style="width:24px;height:24px;flex-shrink:0">
+            <span data-atlas-en="Deliberate selection (two actions)" data-atlas-zh="谨慎选择（两步操作）">Осознанный выбор (два действия)</span>
+          </label>
+          <p data-atlas-en="Select an answer, then confirm separately. Disabling this mode cancels an unconfirmed choice." data-atlas-zh="先选择答案，再单独确认。关闭此模式会取消未确认的选择。">Выберите ответ, затем подтвердите отдельно. Отключение режима отменяет неподтверждённый выбор.</p>
+        </div>
         <div class="step-progress" id="step-progress" aria-hidden="true"></div>
         <div class="step-card" id="step-card">
           <p class="empty">Загрузка пошагового режима…</p>
         </div>
+        <section id="alg-confirm-area" hidden style="margin:12px 0;padding:12px" class="pp-card" aria-labelledby="alg-confirm-caption">
+          <p id="alg-confirm-caption" role="status" aria-live="polite"></p>
+          <div class="btn-row">
+            <button type="button" class="btn" id="alg-confirm-answer" style="min-height:44px" data-atlas-en="Confirm answer" data-atlas-zh="确认答案">Подтвердить ответ</button>
+            <button type="button" class="btn ghost" id="alg-cancel-answer" style="min-height:44px" data-atlas-en="Cancel selection" data-atlas-zh="取消选择">Отменить выбор</button>
+          </div>
+        </section>
         <div id="step-extra"></div>
       </div>
     </section>
@@ -183,14 +210,14 @@
 </footer>
 
 <button class="to-top" id="to-top" type="button" aria-label="Наверх">↑</button>
-<script src="js/settings.js?v=2Y5edCeg8S2hdh" integrity="sha384-KfUdF+fRSZXkBIHlwtN5V51+6LwIpIZtkjE1M3DaIhc1wtqK+3pJdQg5Ike5HmRI"></script>
+<script src="js/settings.js?v=HcMnQ8Ti1yYxuW" integrity="sha384-Hz+VLsBGBh6hWBbPjI3/61J3sTH8eu4qeBheHNfot2r4vM8YczQTEDNh3dKqxguw"></script>
 <script src="js/effects.js?v=9.23" integrity="sha384-Vd+07/RvF5GJeqD5WMaMb+1YtgZQhZHpE8W9U2KQKivQTbu+nkLEVGMOmVNEOEtT"></script>
 <script src="js/common.js?v=n91NqBVBC8Tr4r" integrity="sha384-tLu0CRf1MLL6eRiYfkiRtSj/F8CQ/0TLNJe4jBU4l+G//4iP7yUb9ApD0NSGYCqt"></script>
 <script src="js/ui.js?v=10.10" integrity="sha384-CrnjlidFCXdWEi9X1Q4LBkLrpNmt1OLQ/4XO4otsQuo3gUPXowOKZfKAPXmc6By8"></script>
-<script src="js/alg.js?v=9.94" integrity="sha384-BqYb9TCCHq1X7B9JzyCwrySei68maneqOtued9aEhjtGndiGS8qQWT9ueWMEmqO1"></script>
+<script src="js/alg.js?v=aa3ca9f9a88b5a" integrity="sha384-0liqKSxQZhzggR0eGaCw0HKWDJglR7nZfhMMMf+seSarITx8srCWdWQQY/Ay7fpS"></script>
 <script src="js/extras.js?v=20261225f" integrity="sha384-WKSBX4ncoOdlF65XBggJpEDeQWF4XnIRFJPfNXEgkbaf8m2YG4mCCqSYA4uTTVd/"></script>
 <script src="js/progress.js?v=9.91" integrity="sha384-0E5wgc2DHVu6frpqcrX5NB3FSMp+jVNeIEoMQrMcgV3DLe6fHzFBqJsOr26Z/C6P"></script>
-<script src="js/pwa.js?v=9.23" integrity="sha384-eZZPPs/wfb0n7JRrgosP1gmoXtho1Q19bsjF1hupj4C31E0w8EL9Z0B4LOuyhp4k"></script>
+<script src="js/pwa.js?v=9.23" integrity="sha384-TSwsN7yIPv1Ff6nVS6BcjQGnmlc5si2A/luiDa1iT5npGQbIfc+A9ekrsfNE+ii4"></script>
 <script src="js/side-rails.js?v=1" integrity="sha384-nYbg2sKDGBqehj9aeJMplSYWUcRacLx4eOPhJGBSMZAUU+NNJrFDVjICsqeZJybU"></script>
 </body>
 </html>

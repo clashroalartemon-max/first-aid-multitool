@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; script-src-attr 'none'">
 <meta name="referrer" content="no-referrer">
-<script src="js/site-trust.js?v=iAJsi9spiMcnKk" integrity="sha384-BWrRCe7eObs8j/k7nw+zG81kc6FnqiDyz7/HVeiIhLkAO/tIRZZgdqZin7P4Tiv5"></script>
+<script src="js/site-trust.js?v=m8vgQ1YhmJtlpx" integrity="sha384-jV5X0W1SCd30BnuTVHKG0RDi7bGrbHjusXTQMbzBC1Edbwy3bTrO+FwGj41A9FJF"></script>
 <link rel="stylesheet" href="css/site-trust.css?v=Kgyxw3FRtQ4XOp" integrity="sha384-+ji4QnSsU9eZlcCBHLzfbdxOokwNEHpTE/nyYnVnRqIY0zzPE0Z6raUPgZQEYCjF">
 <title>Инструменты — Первая помощь</title>
 <meta name="description" content="Рабочие инструменты сотрудника: метроном сердечно-легочной реанимации, таймер жгута, чек-лист выезда и быстрые шпаргалки по первой помощи.">
@@ -131,6 +131,7 @@
             <button class="btn danger" type="button" id="tq-start">Жгут наложен</button>
             <button class="btn ghost" type="button" id="tq-reset">Сброс</button>
           </div>
+          <p class="tool-hint" id="tq-storage-warning" role="status" hidden></p>
           <p class="tool-hint">Время наложения сохраняется только в локальном хранилище этого браузера и восстанавливается после перезагрузки. Данные не отправляются на сервер. При передаче пострадавшего назовите время наложения жгута.</p>
         </div>
       </div>
@@ -142,6 +143,7 @@
         <p style="margin-top:0">Последовательность мероприятий по Приложению № 2 к приказу № 220н. Отмеченные пункты сохраняются локально в этом браузере и восстанавливаются при повторном открытии страницы.</p>
         <div class="progress-line" aria-hidden="true"><i id="cl-bar" style="width:0%"></i></div>
         <p class="tool-hint" id="cl-progress">Выполнено 0 из 9</p>
+        <p class="tool-hint" id="cl-storage-warning" role="status" hidden></p>
         <ul class="checklist" id="checklist">
           <li><label><input type="checkbox" data-check="1"><span><b>Оценка обстановки.</b> Угрожающие факторы устранены, надеты перчатки и маска, число пострадавших оценено.</span></label></li>
           <li><label><input type="checkbox" data-check="2"><span><b>Обзорный осмотр.</b> Проверено наличие наружного кровотечения, при необходимости остановлено прямым давлением, повязкой или жгутом.</span></label></li>
@@ -249,14 +251,14 @@
 </footer>
 
 <button class="to-top" id="to-top" type="button" aria-label="Наверх">↑</button>
-<script src="js/settings.js?v=2Y5edCeg8S2hdh" integrity="sha384-KfUdF+fRSZXkBIHlwtN5V51+6LwIpIZtkjE1M3DaIhc1wtqK+3pJdQg5Ike5HmRI"></script>
+<script src="js/settings.js?v=HcMnQ8Ti1yYxuW" integrity="sha384-Hz+VLsBGBh6hWBbPjI3/61J3sTH8eu4qeBheHNfot2r4vM8YczQTEDNh3dKqxguw"></script>
 <script src="js/effects.js?v=9.23" integrity="sha384-Vd+07/RvF5GJeqD5WMaMb+1YtgZQhZHpE8W9U2KQKivQTbu+nkLEVGMOmVNEOEtT"></script>
 <script src="js/common.js?v=n91NqBVBC8Tr4r" integrity="sha384-tLu0CRf1MLL6eRiYfkiRtSj/F8CQ/0TLNJe4jBU4l+G//4iP7yUb9ApD0NSGYCqt"></script>
 <script src="js/ui.js?v=10.10" integrity="sha384-CrnjlidFCXdWEi9X1Q4LBkLrpNmt1OLQ/4XO4otsQuo3gUPXowOKZfKAPXmc6By8"></script>
-<script src="js/tools.js?v=9.25" integrity="sha384-Wzvb/c3xkmf52bA4FiX+anYk7Fxm8vKAwyE+oBWKql/ZsTr7uqvdXMe5WCgw3Fj+"></script>
+<script src="js/tools.js?v=FifeYyQBzfO1lN" integrity="sha384-jVKVzg4m28FJ1uTkxm5Mk7j0RN/KzEQjHXkFSQTuZOUSO9onKZIrIVskHkdPAJ/0"></script>
 <script src="js/extras.js?v=20261225f" integrity="sha384-WKSBX4ncoOdlF65XBggJpEDeQWF4XnIRFJPfNXEgkbaf8m2YG4mCCqSYA4uTTVd/"></script>
 <script src="js/progress.js?v=9.91" integrity="sha384-0E5wgc2DHVu6frpqcrX5NB3FSMp+jVNeIEoMQrMcgV3DLe6fHzFBqJsOr26Z/C6P"></script>
-<script src="js/pwa.js?v=9.23" integrity="sha384-eZZPPs/wfb0n7JRrgosP1gmoXtho1Q19bsjF1hupj4C31E0w8EL9Z0B4LOuyhp4k"></script>
+<script src="js/pwa.js?v=9.23" integrity="sha384-TSwsN7yIPv1Ff6nVS6BcjQGnmlc5si2A/luiDa1iT5npGQbIfc+A9ekrsfNE+ii4"></script>
 <script src="js/side-rails.js?v=1" integrity="sha384-nYbg2sKDGBqehj9aeJMplSYWUcRacLx4eOPhJGBSMZAUU+NNJrFDVjICsqeZJybU"></script>
 </body>
 </html>

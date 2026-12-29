@@ -1,0 +1,15 @@
+.observer-panel{border:1px solid #718b8a;border-radius:.75rem;padding:1rem;margin-block:1rem;overflow-wrap:anywhere}
+.observer-panel>summary{cursor:pointer;min-height:44px;font-weight:700}
+.observer-field{display:block;margin-block:.6rem;font-weight:600}
+.observer-field select{display:block;width:100%;max-width:36rem;min-height:44px}
+.observer-overflow{overflow:auto;max-width:100%;margin-top:.6rem}
+.observer-overflow table{border-collapse:collapse;min-width:28rem;width:100%;font-size:.92rem}
+.observer-overflow caption{font-weight:600;padding:.5rem;text-align:left}
+.observer-overflow td,.observer-overflow th{padding:.45rem .6rem;border-bottom:1px solid #7b8b8b;vertical-align:top;text-align:left}
+.observer-panel button,.observer-panel a,#observer-app button{min-height:44px;margin-inline-end:.4rem;margin-block:.4rem}
+#observer-app textarea{max-width:100%;width:100%;min-height:9rem}
+#observer-app input[type=file]{max-width:100%}
+#observer-app [hidden]{display:none!important}
+:focus-visible{outline:3px solid #d87e32;outline-offset:3px}
+
+.observer-panel a{display:inline-flex;align-items:center}

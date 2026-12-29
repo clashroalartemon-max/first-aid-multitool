@@ -1,0 +1,9 @@
+#stage{background:#cde2ef;border-radius:12px;overflow:hidden}
+canvas{width:100%;height:clamp(255px,43vw,480px);display:block;touch-action:pan-y}
+canvas:focus-visible{outline:4px solid #df801d;outline-offset:-5px}
+.turn{display:flex;flex-wrap:wrap;gap:8px;margin-block:14px}
+.turn button{flex:auto}#mode,#again{background:#e5f3fc;color:#123e59}
+[hidden]{display:none!important}#description{background:#eff7fa;padding:20px;min-height:130px}
+#quiz select{display:block;width:100%;margin-bottom:20px}
+#score{font-weight:600}
+@media(min-width:850px){header{padding:15px 24px}h1{font-size:2.1rem;margin:.25em 0}header p{margin:6px 0}main{padding:8px 20px}section{padding:15px 22px;margin-block:12px}h2{margin:0 0 10px}canvas{height:clamp(290px,47vh,490px)}}

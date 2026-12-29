@@ -1,41 +1,22 @@
-#!/usr/bin/env python3
-"""Copy selected website revision into APK assets and apply Android-only UI."""
-# Keep all source synchronization reproducible and isolated from the website branch.
+"""Package only the verified release. Never modify an HTML file after signing."""
 from pathlib import Path
-import shutil
-import sys
-import re
-
-repo, project = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
-assets = project / "app/src/main/assets/www"
-if not (repo / "index.html").is_file():
-    raise SystemExit(f"Website root not found: {repo}")
-if assets.exists():
-    shutil.rmtree(assets)
-assets.mkdir(parents=True)
-for item in repo.iterdir():
-    if item.name in {".git", ".github", "android", "app", "build", "node_modules"}:
-        continue
-    dest = assets / item.name
-    if item.is_dir():
-        shutil.copytree(item, dest, ignore=shutil.ignore_patterns(".DS_Store", "Thumbs.db"))
-    elif item.is_file():
-        shutil.copy2(item, dest)
-
-overlay = project / "overlay"
-shutil.copy2(overlay / "android-mobile.css", assets / "android-mobile.css")
-shutil.copy2(overlay / "android-mobile.js", assets / "android-mobile.js")
-# The app uses a local HTTPS asset origin; PWA service-worker registration is not needed here.
-pages = sorted(assets.rglob("*.html"))
-for page in pages:
-    source = page.read_text(encoding="utf-8-sig")
-    # Do not rewrite signed JS or widen the network policy in the WebView.
-    source = re.sub(r'<script src="js/pwa\.js[^"]*"[^>]*></script>', '', source)
-    # Refresh cache keys even when a page already contains an older Android overlay.
-    source = re.sub(r'(android-mobile\.(?:css|js)\?v=)[^"' + "'" + r'\s]+', r'\g<1>4.8.5', source)
-    if "android-mobile.css" not in source:
-        source = source.replace("</head>", '  <link rel="stylesheet" href="android-mobile.css?v=4.8.5">' + chr(10) + "</head>", 1)
-    if "android-mobile.js" not in source:
-        source = source.replace("</body>", '  <script src="android-mobile.js?v=4.8.5" defer></script>' + chr(10) + "</body>", 1)
-    page.write_text(source, encoding="utf-8")
-print(f"Synced {len(pages)} HTML pages and Android mobile overlay into {assets}")
+import base64,hashlib,shutil,subprocess,sys,json,re
+repo,project=(Path(arg).resolve() for arg in sys.argv[1:3])
+assert (repo/'index.html').is_file() and (project/'app/src/main/AndroidManifest.xml').is_file()
+subprocess.run(['node','tools/release.cjs','--verify'],cwd=repo,check=True)
+meta=json.loads((repo/'release.json').read_text(encoding='utf-8'))['payload']
+assets=project/'app/src/main/assets/www'
+files={}
+for kind in ['files','images','speech']:
+ for name,digest in meta[kind].items():
+  if not re.fullmatch('[a-zA-Z0-9._/-]+',name) or '..' in name or name.startswith('/') or name in files:raise ValueError(name)
+  src=repo/name
+  if src.resolve()!=src or base64.b64encode(hashlib.sha256(src.read_bytes()).digest()).decode()!=digest:raise ValueError(name)
+  files[name]=digest
+files['release.json']=None
+if assets.exists():shutil.rmtree(assets)
+for name in files:
+ out=assets/name
+ out.parent.mkdir(exist_ok=True,parents=True)
+ shutil.copyfile(repo/name,out)
+print(meta['version'],len(files),'verified Android assets')

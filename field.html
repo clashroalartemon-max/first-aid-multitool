@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; script-src-attr 'none'">
 <meta name="referrer" content="no-referrer">
-<script src="js/site-trust.js?v=iAJsi9spiMcnKk" integrity="sha384-BWrRCe7eObs8j/k7nw+zG81kc6FnqiDyz7/HVeiIhLkAO/tIRZZgdqZin7P4Tiv5"></script>
+<script src="js/site-trust.js?v=m8vgQ1YhmJtlpx" integrity="sha384-jV5X0W1SCd30BnuTVHKG0RDi7bGrbHjusXTQMbzBC1Edbwy3bTrO+FwGj41A9FJF"></script>
 <link rel="stylesheet" href="css/site-trust.css?v=Kgyxw3FRtQ4XOp" integrity="sha384-+ji4QnSsU9eZlcCBHLzfbdxOokwNEHpTE/nyYnVnRqIY0zzPE0Z6raUPgZQEYCjF">
 <title>Проверка устройства — Первая помощь</title>
 <meta name="description" content="Чек-лист проверки сайта перед учебным занятием. Отметки остаются только на этом устройстве.">
@@ -39,6 +39,7 @@
 <link rel="preload" href="css/fonts/serif-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/atlas.css?v=1.0" integrity="sha384-A4SQ8jxStUEknFTNSr7ig56kMtmSng2x4OuPBVMIg5xiGbOdzDSDSHc42CzWUDae">
 <link rel="stylesheet" href="css/side-rails.css?v=20261225f" integrity="sha384-dhHwSfeZKC9Kl3SA5KqPxnDhKFIYRpRC9I55D31+sgJrA6sUtb2BLSI0IfGj656+">
+<link rel="stylesheet" href="css/plan2-onehand.css" integrity="sha384-p9OKs416lQjWN4b2sEX8RM4EiAZ+Q4ZwcGKo1TFBDM5A7JFHp7070GArjkjHa99Q">
 </head>
 <body data-page="field">
 <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -89,9 +90,12 @@
       <p class="lead">Отметьте на том устройстве, с которого пойдёт группа. Список хранится только в этом браузере и никуда не отправляется. Это не протокол приёмки и не заменяет живой прогон.</p>
     </div>
     <form class="pp-card" id="field-form" style="padding:18px 20px">
+      <fieldset id="field-onehand" hidden><legend><span data-atlas-en="Single-hand controls" data-atlas-zh="单手操作">Управление одной рукой</span></legend><div class="hand-options"><label><input type="radio" name="field-hand-side" autocomplete="off" value="normal" checked><span data-atlas-en="Standard" data-atlas-zh="标准">Обычное</span></label><label><input type="radio" name="field-hand-side" autocomplete="off" value="left"><span data-atlas-en="Left" data-atlas-zh="左手">Левой</span></label><label><input type="radio" name="field-hand-side" autocomplete="off" value="right"><span data-atlas-en="Right" data-atlas-zh="右手">Правой</span></label></div><p data-atlas-en="Only this checklist; the setting is not saved. All actions also work with the keyboard." data-atlas-zh="仅调整本清单，不保存设置。所有操作均可使用键盘。">Только этот список; настройка не сохраняется. Все действия также доступны с клавиатуры.</p></fieldset>
       <ul class="checklist" id="field-list" style="list-style:none;margin:0;padding:0;display:grid;gap:10px"></ul>
       <p class="pp-actions" style="margin-top:16px"><button class="btn" type="button" id="field-reset">Сбросить отметки</button> <a class="btn ghost" href="teachers.html#lesson-45">К занятию на 45 минут</a></p>
       <p class="search-meta" id="field-status" aria-live="polite"></p>
+      <p><a href="plan2-readiness.html"><span data-atlas-en="Check lesson and offline package readiness" data-atlas-zh="检查课程及离线资源包准备状态">Готовность занятия и офлайн-комплекта</span></a></p>
+      <p class="search-meta" id="field-storage-warning" role="status" hidden></p>
     </form>
   </div>
 </main>
@@ -106,14 +110,15 @@
 
 
 <button class="to-top" id="to-top" type="button" aria-label="Наверх">↑</button>
-<script src="js/settings.js?v=2Y5edCeg8S2hdh" integrity="sha384-KfUdF+fRSZXkBIHlwtN5V51+6LwIpIZtkjE1M3DaIhc1wtqK+3pJdQg5Ike5HmRI"></script>
+<script src="js/settings.js?v=HcMnQ8Ti1yYxuW" integrity="sha384-Hz+VLsBGBh6hWBbPjI3/61J3sTH8eu4qeBheHNfot2r4vM8YczQTEDNh3dKqxguw"></script>
 <script src="js/effects.js?v=9.23" integrity="sha384-Vd+07/RvF5GJeqD5WMaMb+1YtgZQhZHpE8W9U2KQKivQTbu+nkLEVGMOmVNEOEtT"></script>
 <script src="js/common.js?v=n91NqBVBC8Tr4r" integrity="sha384-tLu0CRf1MLL6eRiYfkiRtSj/F8CQ/0TLNJe4jBU4l+G//4iP7yUb9ApD0NSGYCqt"></script>
 <script src="js/ui.js?v=10.10" integrity="sha384-CrnjlidFCXdWEi9X1Q4LBkLrpNmt1OLQ/4XO4otsQuo3gUPXowOKZfKAPXmc6By8"></script>
 <script src="js/extras.js?v=20261225f" integrity="sha384-WKSBX4ncoOdlF65XBggJpEDeQWF4XnIRFJPfNXEgkbaf8m2YG4mCCqSYA4uTTVd/"></script>
 <script src="js/progress.js?v=9.91" integrity="sha384-0E5wgc2DHVu6frpqcrX5NB3FSMp+jVNeIEoMQrMcgV3DLe6fHzFBqJsOr26Z/C6P"></script>
-<script src="js/pwa.js?v=9.23" integrity="sha384-eZZPPs/wfb0n7JRrgosP1gmoXtho1Q19bsjF1hupj4C31E0w8EL9Z0B4LOuyhp4k"></script>
+<script src="js/pwa.js?v=9.23" integrity="sha384-TSwsN7yIPv1Ff6nVS6BcjQGnmlc5si2A/luiDa1iT5npGQbIfc+A9ekrsfNE+ii4"></script>
 <script src="js/side-rails.js?v=1" integrity="sha384-nYbg2sKDGBqehj9aeJMplSYWUcRacLx4eOPhJGBSMZAUU+NNJrFDVjICsqeZJybU"></script>
-<script src="js/lite-pages.js?v=1" integrity="sha384-7BesT+0H8LxjbvmMtf0c4i1RBiZ4C2O28hcEXf3a3F76/HJdTa7ilz6C5osAds5i"></script>
+<script src="js/lite-pages.js?v=cEUXGJ9AHiytmS" integrity="sha384-JvweaXdoGxaYVX0hXGF5IEvlRXACWMWR7quxcAbmjoaJ3GJ5NGgh14O5aDGS6cxD"></script>
+<script defer src="js/plan2-onehand.js" integrity="sha384-w0sUo196xGEGZtL+2bIn2kBxJfuG3I/FxDWv6LWAMIxijHxis7O34A3qNoHF270W"></script>
 </body>
 </html>

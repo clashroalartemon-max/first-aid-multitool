@@ -16,12 +16,56 @@
     ["memo", "Памятка помещается на один экран или один лист"]
   ];
   var key = "pp-field-check-20261225";
-  var saved = {};
-  try { saved = JSON.parse(localStorage.getItem(key) || "{}"); } catch (e) { saved = {}; }
+  var saved = {}, savedRaw = null;
+  var storageFault = false;
   var status = document.getElementById("field-status");
+  var warning = document.getElementById("field-storage-warning");
+  var controls = {};
+
+  function tr(ru, en, zh) {
+    var lang = window.PP && PP.getLang ? PP.getLang() : document.documentElement.lang;
+    return lang === "en" ? en : lang === "zh" ? zh : ru;
+  }
+  function read() {
+    var raw = localStorage.getItem(key);
+    savedRaw = raw;
+    if (raw === null) return {};
+    var parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw Error("Invalid checklist");
+    var allowed = items.map(function (item) { return item[0]; });
+    if (Object.keys(parsed).some(function (id) {
+      return allowed.indexOf(id) === -1 || typeof parsed[id] !== "boolean";
+    })) throw Error("Invalid checklist field");
+    return parsed;
+  }
   function paint() {
-    var n = items.filter(function (it) { return saved[it[0]]; }).length;
-    if (status) status.textContent = "Отмечено " + n + " из " + items.length + ".";
+    var n = items.filter(function (it) {
+      if (controls[it[0]]) controls[it[0]].checked = saved[it[0]] === true;
+      return saved[it[0]] === true;
+    }).length;
+    if (status) status.textContent = tr("Отмечено " + n + " из " + items.length + ".",
+      "Checked " + n + " of " + items.length + ".", "已选 " + n + " / " + items.length + " 项。");
+    if (warning) {
+      warning.hidden = !storageFault;
+      warning.textContent = storageFault ? tr("Не удалось прочитать или сохранить отметки. Сейчас изменения только в этой вкладке. Для явного восстановления используйте сброс.",
+        "The checks could not be read or saved. Changes are local to this tab. Use Reset to explicitly recover.",
+        "无法读取或保存勾选记录。更改仅在此选项卡中保留。使用重置明确恢复。") : "";
+    }
+  }
+  function refresh() {
+    if (!storageFault) {
+      try { saved = read(); } catch (e) { storageFault = true; }
+    }
+    paint();
+  }
+  function withLock(action, rejected) {
+    if (navigator.locks && navigator.locks.request) {
+      // A refused lock is not an absent Web Locks implementation. Do not
+      // silently perform an unlocked durable write after a lock refusal.
+      try {
+        navigator.locks.request(key, action).catch(function () { rejected(); });
+      } catch (error) { rejected(); }
+    } else action();
   }
   items.forEach(function (it) {
     var li = document.createElement("li");
@@ -31,11 +75,25 @@
     label.style.alignItems = "flex-start";
     var input = document.createElement("input");
     input.type = "checkbox";
-    input.checked = !!saved[it[0]];
+    controls[it[0]] = input;
     input.addEventListener("change", function () {
-      saved[it[0]] = input.checked;
-      try { localStorage.setItem(key, JSON.stringify(saved)); } catch (err) {}
-      paint();
+      var next = input.checked;
+      withLock(function () {
+        if (!storageFault) {
+          try { saved = read(); } catch (err) { storageFault = true; }
+        }
+        saved[it[0]] = next;
+        if (!storageFault) {
+          try {
+            if (localStorage.getItem(key) !== savedRaw) throw Error("Checklist changed");
+            var nextRaw = JSON.stringify(saved);
+            localStorage.setItem(key, nextRaw);
+            if (localStorage.getItem(key) !== nextRaw) throw Error("Write unconfirmed");
+            savedRaw = nextRaw;
+          } catch (err) { storageFault = true; }
+        }
+        paint();
+      }, function () { saved[it[0]] = next; storageFault = true; paint(); });
     });
     var span = document.createElement("span");
     span.textContent = it[1];
@@ -46,10 +104,17 @@
   });
   var reset = document.getElementById("field-reset");
   if (reset) reset.addEventListener("click", function () {
-    saved = {};
-    try { localStorage.removeItem(key); } catch (err) {}
-    Array.prototype.forEach.call(list.querySelectorAll("input"), function (el) { el.checked = false; });
-    paint();
+    withLock(function () {
+      saved = {};
+      try {
+        localStorage.removeItem(key);
+        if (localStorage.getItem(key) !== null) throw Error("Reset unconfirmed");
+        savedRaw = null; storageFault = false;
+      } catch (err) { storageFault = true; }
+      paint();
+    }, function () { saved = {}; storageFault = true; paint(); });
   });
-  paint();
+  window.addEventListener("storage", function (e) { if (e.key === key || e.key === null) refresh(); });
+  window.addEventListener("focus", refresh);
+  refresh();
 })();

@@ -40,6 +40,166 @@
   var debriefEl = document.getElementById("scn-debrief");
   var titleEl = document.getElementById("scn-title");
   var metaEl = document.getElementById("scn-meta");
+  var studyPanel = document.getElementById("scn-study-reference");
+  var studyLink = document.getElementById("scn-study-link");
+  var studyStatus = document.getElementById("scn-study-status");
+  // Private note stays in this ordinary practice tab only. It never enters
+  // the result, statistics, storage or a separate learning/exam mission.
+  var studyQuote = null;
+  if (studyPanel && !window.PP_EMBEDDED && !location.pathname.startsWith("/assets/www/")) {
+    var quoteLabel = document.createElement("label");
+    quoteLabel.htmlFor = "scn-study-quote";
+    quoteLabel.textContent = missionText("Какой фрагмент помог? Вставьте цитату и источник (не сохраняется).", "Which passage helped? Paste a quotation and source (not saved).", "哪段内容有帮助？粘贴引文及来源（不保存）。");
+    quoteLabel.setAttribute("translate","no");
+    studyQuote=document.createElement("textarea");
+    studyQuote.id="scn-study-quote";studyQuote.rows=3;studyQuote.maxLength=1200;
+    studyQuote.style.cssText="width:100%;max-width:100%;box-sizing:border-box;min-height:44px";
+    studyQuote.setAttribute("translate","no");
+    studyQuote.disabled=true;
+    studyPanel.appendChild(quoteLabel);
+    studyPanel.appendChild(studyQuote);
+  }
+  function clearStudyQuote() { if (studyQuote) studyQuote.value=""; }
+  // Presentation-only ordinary practice hand preference. Button order, choice
+  // identifiers, grading, focus order and actual decision handlers are untouched.
+  var handWrap=null,handSelect=null;
+  function applyPracticeHand() {
+    if(!handSelect)return;
+    var side=canOpenPracticeReference()?handSelect.value:"normal";
+    choicesEl.querySelectorAll("button[data-choice],button[data-correct-step]").forEach(function(btn){
+      btn.style.width=side==="normal"?"":"88%";
+      btn.style.alignSelf=side==="left"?"flex-start":side==="right"?"flex-end":"";
+      btn.style.minHeight=side==="normal"?"":"44px";
+    });
+  }
+  if(choicesEl && !window.PP_EMBEDDED && !location.pathname.startsWith("/assets/www/")){
+    handWrap=document.createElement("div");handWrap.className="pp-field";
+    handWrap.style.cssText="margin:12px 20px;max-width:100%";handWrap.hidden=true;
+    handWrap.setAttribute("translate","no");
+    var handLabel=document.createElement("label");handLabel.htmlFor="scn-practice-hand";
+    handLabel.textContent=missionText("Расположение кнопок","Button alignment","按钮排列");
+    handSelect=document.createElement("select");handSelect.id="scn-practice-hand";
+    handSelect.style.cssText="max-width:100%;min-height:44px";
+    [["normal",missionText("Обычное","Default","默认")],["left",missionText("Для левой руки","Left hand","左手")],["right",missionText("Для правой руки","Right hand","右手")]].forEach(function(spec){var option=document.createElement("option");option.value=spec[0];option.textContent=spec[1];handSelect.appendChild(option);});
+    handSelect.addEventListener("change",applyPracticeHand);
+    handWrap.appendChild(handLabel);handWrap.appendChild(handSelect);
+    choicesEl.insertAdjacentElement("afterend",handWrap);
+    if(typeof MutationObserver!=="undefined")new MutationObserver(applyPracticeHand).observe(choicesEl,{childList:true});
+  }
+  function canOpenPracticeReference() {
+    // All timed, assigned, controlled or exam missions remain unchanged.
+    return Boolean(state.scenario && !state.finished && !state.mission && !state.timed && state.missionMode !== "exam");
+  }
+  if (studyLink) studyLink.addEventListener("click", function (event) {
+    if (!canOpenPracticeReference()) { event.preventDefault(); return; }
+    studyResumeActive = true;
+    var saved = saveStudyResume();
+    studyStatus.textContent = saved ? missionText("Путь сохранён до следующей загрузки этой вкладки (30 минут с последнего сохранения). Цитата не сохраняется.", "Route saved for a reload in this tab (30 minutes after last save). The quotation is not saved.", "路径已保存，可在此标签页重新加载（最后保存后30分钟内）。引文不保存。") : missionText("Вернитесь в эту вкладку после чтения. Хранилище недоступно; при обновлении путь не восстановится.", "Return to this tab after reading. Storage unavailable; reloading cannot restore the route.", "阅读后请返回此标签页。存储不可用，刷新后无法恢复路径。");
+  });
+
+
+  // Practice-only route checkpoint. It is not a trusted assessment, never
+  // meets assigned/timed/exam routes, and holds no quote or learner identifier.
+  var STUDY_RESUME_KEY = "pp-study-reference-route-v1";
+  var STUDY_RESUME_TTL = 30 * 60 * 1000;
+  var studyResumeActive = false;
+  var studyForget = null;
+  if(studyResumeSupported()){
+    studyForget=document.createElement("button");studyForget.type="button";studyForget.className="btn secondary";
+    studyForget.hidden=true;studyForget.textContent=missionText("Удалить сохранённый путь","Forget saved route","删除已保存路径");
+    studyForget.addEventListener("click",function(){
+      var erased=clearStudyResume();
+      studyStatus.textContent=erased?missionText("Путь удалён; текущая тренировка остаётся открытой.","Saved route deleted; your current practice is still open.","已删除保存路径；当前练习仍然打开。"):
+      missionText("Не удалось удалить путь из хранилища. Закройте вкладку, чтобы сбросить сеанс.","Storage did not allow deletion. Close this tab to discard the session.","存储不允许删除，请关闭标签页以清除会话。");
+      studyLink.focus();
+    });
+    studyPanel.appendChild(studyForget);
+  }
+  function studyResumeSupported() {
+    return Boolean(studyPanel && !window.PP_EMBEDDED && !location.pathname.startsWith("/assets/www/"));
+  }
+  function clearStudyResume() {
+    studyResumeActive = false;
+    if(studyForget)studyForget.hidden=true;
+    if(studyResumeSupported())try { sessionStorage.removeItem(STUDY_RESUME_KEY); } catch (e) {return false;}
+    return true;
+  }
+  function studyFingerprint(scn) {
+    // Revision hint, not a signature. The route itself is replayed using the
+    // currently loaded scenario bank; source trust remains a separate check.
+    var bytes = JSON.stringify(scn), a=2166136261,b=5381;
+    for(var i=0;i<bytes.length;i++){a=Math.imul(a^bytes.charCodeAt(i),16777619)>>>0;b=(Math.imul(b,33)^bytes.charCodeAt(i))>>>0;}
+    return bytes.length+":"+a.toString(16)+":"+b.toString(16);
+  }
+  function studyId(value) { return typeof value==="string" && /^[a-zA-Z0-9_-]{1,80}$/.test(value) && !["constructor","prototype","__proto__"].includes(value); }
+  function buildStudyResume(data, bank, lang, now) {
+    // Validate shape, time window, bank revision, original graph, permutations
+    // and chronology. Never trust text, correctness or scoring from storage.
+    if(!data || typeof data!=="object" || Array.isArray(data) || Object.keys(data).sort().join()!=="at,bank,fingerprint,id,lang,opened,path,perm,scene,v" || data.v!==1 || data.lang!==lang || data.bank!==bank.version || !studyId(data.id) || !studyId(data.scene))return null;
+    if(!Number.isSafeInteger(data.at)||!Number.isSafeInteger(data.opened)||data.opened<=0||data.opened>data.at||data.at>now||now-data.at>STUDY_RESUME_TTL||data.at-data.opened>12*60*60*1000)return null;
+    var scn=(bank.items||[]).find(function(item){return item.id===data.id;});
+    if(!scn||!scn.scenes||studyFingerprint(scn)!==data.fingerprint||!Object.hasOwn(scn.scenes,data.scene)||!Object.hasOwn(scn.scenes,scn.start))return null;
+    if(!Array.isArray(data.path)||data.path.length>200||!data.perm||typeof data.perm!=="object"||Array.isArray(data.perm)||Object.keys(data.perm).length>200)return null;
+    var cursor=scn.start,path=[],visited=new Set([cursor]),lastAt=data.opened;
+    for(var p=0;p<data.path.length;p++){
+      var item=data.path[p],current=scn.scenes[cursor];
+      if(!Array.isArray(item)||item.length!==4||item[0]!==cursor||!current||current.end||!Number.isInteger(item[1])||item[1]<0||!current.choices||item[1]>=current.choices.length||!Number.isSafeInteger(item[2])||item[2]<lastAt||item[2]>data.at||typeof item[3]!=="boolean")return null;
+      var choice=current.choices[item[1]],next=choice.next;
+      if(!studyId(next)||!Object.hasOwn(scn.scenes,next))return null;
+      var target=scn.scenes[next],chain=Array.isArray(scn.steps)&&scn.steps.length>0;
+      if(item[3]&&(!chain||choice.correct||!target.end))return null;
+      path.push({sceneId:cursor,choiceIndex:item[1],text:choice.text,correct:!!choice.correct,comment:choice.comment,source:choice.source,at:item[2],elapsedSeconds:Math.max(0,Math.round((item[2]-lastAt)/1000)),repaired:item[3]});
+      lastAt=item[2];
+      cursor=next;visited.add(next);
+      if(target.end){
+        if(!target.continues)return null; // finished attempts never resume
+        if(p+1<data.path.length||data.scene===target.continues){
+          if(chain&&!choice.correct&&!item[3])return null;
+          if(!studyId(target.continues)||!Object.hasOwn(scn.scenes,target.continues))return null;
+          cursor=target.continues;visited.add(cursor);
+        }
+      }
+    }
+    if(cursor!==data.scene)return null;
+    var perm={};
+    for(var id of Object.keys(data.perm)){
+      var order=data.perm[id],scene=scn.scenes[id],count=scene&&Array.isArray(scene.choices)?scene.choices.length:0;
+      if(!studyId(id)||!visited.has(id)||!Object.hasOwn(scn.scenes,id)||!count||!Array.isArray(order)||order.length!==count||new Set(order).size!==count||order.some(function(i){return !Number.isInteger(i)||i<0||i>=count;}))return null;
+      perm[id]=order.slice();
+    }
+    return {id:scn.id,sceneId:cursor,path:path,perm:perm,openTime:data.opened};
+  }
+  function saveStudyResume() {
+    if(!studyResumeActive||!studyResumeSupported()||!canOpenPracticeReference()||!state.bank)return false;
+    if(state.bankLang!==PP.getLang()){clearStudyResume();return false;}
+    var now=Date.now(),data={v:1,lang:PP.getLang(),bank:state.bank.version,id:state.currentId,scene:state.sceneId,fingerprint:studyFingerprint(state.scenario),opened:state.openTime,at:now,perm:state.perm||{},path:state.path.map(function(p){return [p.sceneId,p.choiceIndex,p.at,!!p.repaired];})};
+    try {
+      var raw=JSON.stringify(data);
+      if(raw.length>32768||!buildStudyResume(data,state.bank,data.lang,now))throw new Error("Invalid practice checkpoint");
+      sessionStorage.setItem(STUDY_RESUME_KEY,raw);
+      if(studyForget)studyForget.hidden=false;
+      return true;
+    } catch (e) { clearStudyResume(); return false; }
+  }
+  function readStudyResume(direct) {
+    if(!studyResumeSupported())return null;
+    try {
+      var nav=window.performance&&typeof window.performance.getEntriesByType==="function"&&window.performance.getEntriesByType("navigation")[0];
+      if(!nav||nav.type!=="reload"||state.mission||state.timed||state.missionMode==="exam"||state.bankLang!==PP.getLang())return null;
+      var raw=sessionStorage.getItem(STUDY_RESUME_KEY);
+      if(!clearStudyResume())return null; // do not restore an unconsumable checkpoint
+      if(!raw||raw.length>32768)return null;
+      var data=JSON.parse(raw);
+      if(JSON.stringify(data)!==raw)return null; // canonical local JSON; reject duplicate keys / ambiguous input
+      if(direct&&data.id!==direct)return null;
+      return buildStudyResume(data,state.bank,PP.getLang(),Date.now());
+    } catch(e) { return null; }
+    finally { clearStudyResume(); } // one consumed route, never a stale later attempt
+  }
+  function syncStudyRoute() {
+    if(!canOpenPracticeReference()){if(studyResumeActive)clearStudyResume();return;}
+    if(studyResumeActive&&!saveStudyResume()&&studyStatus)studyStatus.textContent=missionText("Путь больше не сохранён. Не обновляйте вкладку.","Route is no longer saved. Keep this tab open.","路径不再保存，请勿刷新标签页。");
+  }
 
   function shuffle(arr) {
     var a = arr.slice();
@@ -59,6 +219,7 @@
       if (previous[key]===order.join(",")) order.push(order.shift());
       previous[key]=order.join(",");
       state.perm[sceneId]=order;
+      if(studyResumeActive && canOpenPracticeReference())syncStudyRoute();
     }
     return state.perm[sceneId];
   }
@@ -688,6 +849,8 @@
     }
     state.mission = null;
     state.scenario = null;
+    clearStudyQuote();
+    clearStudyResume();
     playerPane.hidden = true;
     listPane.hidden = false;
     renderList();
@@ -702,7 +865,7 @@
     window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
   }
 
-  function openScenario(id, focusPlayer) {
+  function openScenario(id, focusPlayer, restoredStudy) {
     if (state.mission && expire()) return;
     if (state.timed && !state.mission?.minutes) {
       const field=document.getElementById("lab-minutes");
@@ -723,7 +886,17 @@
     state.finished = false;
     state.currentId = id;
     state.reported = false;
+    state.studyRestored = false;
     state.openTime = Date.now();
+    if (studyStatus) studyStatus.textContent = "";
+    clearStudyQuote();
+    clearStudyResume();
+    if(restoredStudy && !state.mission && !state.timed && state.missionMode!=="exam" && restoredStudy.id===id){
+      state.sceneId=restoredStudy.sceneId;state.path=restoredStudy.path;state.perm=restoredStudy.perm;state.openTime=restoredStudy.openTime;
+      studyResumeActive=true;
+      state.studyRestored=true;
+      if(studyStatus)studyStatus.textContent=missionText("Путь восстановлен только для разбора: итог не попадёт в прогресс или отчёт. Цитату можно внести заново.","Route restored for review only: the result will not enter progress or reports. You may re-enter your quotation.","路径仅为复盘而恢复，结果不会计入进度或报告。可重新填写引文。");
+    }
     const partial=state.mission?.partial?.[id];
     if(partial) {
       Object.assign(state,partial);
@@ -994,6 +1167,7 @@
     state.timerId=setInterval(tick,250);
   }
   function terminate(status) {
+    clearStudyResume();
     const m=state.mission, session=m?.session;
     // A practice checkpoint contains completed cases only. Exam interruption
     // and expiry keep their existing full-discard behavior.
@@ -1044,6 +1218,9 @@
   }
   function interrupt() {
     if(!state.scenario || (!state.mission && state.reported)) return;
+    // Ordinary untimed self-study may open references in another tab without
+    // voiding the attempt. Controlled missions and timed routes remain locked.
+    if(canOpenPracticeReference())return;
     if(!expire()) terminate("void");
   }
   document.addEventListener("visibilitychange",()=>{if(document.hidden) interrupt();});
@@ -1110,6 +1287,13 @@
   }
 
   function renderScene() {
+    if (studyPanel) studyPanel.hidden = !canOpenPracticeReference();
+    if (studyQuote) {
+      studyQuote.disabled=!canOpenPracticeReference();
+      if(studyQuote.disabled)clearStudyQuote();
+    }
+    if(handWrap){handWrap.hidden=!canOpenPracticeReference();handSelect.disabled=handWrap.hidden;applyPracticeHand();}
+    syncStudyRoute();
     var scn = state.scenario;
     var scene = scn.scenes[state.sceneId];
     if (!scene) {
@@ -1197,13 +1381,13 @@
           : qpct > 0
             ? t("Требует повторения", "Needs review")
             : t("Разберите алгоритм заново", "Review the algorithm again");
-      html += '<div class="pp-quality"><strong>' + t("Качество помощи: ", "Quality of care: ") + qpct + "%</strong>" +
+      if(!state.studyRestored)html += '<div class="pp-quality"><strong>' + t("Качество помощи: ", "Quality of care: ") + qpct + "%</strong>" +
         '<div class="pp-q-row"><span>' + qualityCount(correctChoices, totalChoices) + "</span>" +
         '<span>' + t("Оценка: ", "Rating: ") + "<b>" + verdictText + "</b></span>" +
         (state.timed ? '<span>'+missionText("Время","Time","用时")+' <b>' + fmtTime(spent) + "</b></span>" : "") +
         "</div></div>";
 
-      var rec = recommendNext(correctChoices, totalChoices);
+      var rec = state.studyRestored ? null : recommendNext(correctChoices, totalChoices);
       if (!state.mission && lessons[scn.id]) {
         html += '<p><a href="method.html#' + lessons[scn.id] + '">' +
           missionText("Повторить раздел методички", "Review the lesson", "复习本节") + '</a></p>';
@@ -1221,8 +1405,9 @@
       if (state.mission) {
         html += '<div class="mission-progress"><strong>' + missionText("Учебная миссия", "Training mission", "训练任务") + '</strong><span>' + (state.mission.index + 1) + ' / ' + state.mission.ids.length + '</span></div>';
       }
-      html += '<div class="scn-export-note">'+missionText("Открытый JSON для журнала. Для зашифрованного отчёта начните задание по ключу.","Plain JSON for the journal. Start a keyed assignment for an encrypted report.","普通记录使用明文 JSON。如需加密报告，请使用密钥开始任务。")+'</div>';
-      html += '<div class="btn-row"><button class="btn" type="button" id="scn-export">' + missionText("Скачать результат для преподавателя", "Download result for teacher", "下载教师用结果") + '</button><button class="btn secondary" type="button" id="scn-all">' + missionText("Показать все варианты", "Show all options", "显示所有选项") + '</button>';
+      if(state.studyRestored) html += '<p class="notice" role="status">'+missionText("Восстановленная тренировка предназначена только для разбора. Для учёта прогресса и отчёта начните заново.","Restored practice is review-only. Start again for progress and reporting.","恢复的练习仅供复盘。请重新开始以记录进度和报告。")+'</p>';
+      else html += '<div class="scn-export-note">'+missionText("Открытый JSON для журнала. Для зашифрованного отчёта начните задание по ключу.","Plain JSON for the journal. Start a keyed assignment for an encrypted report.","普通记录使用明文 JSON。如需加密报告，请使用密钥开始任务。")+'</div>';
+      html += '<div class="btn-row">'+(state.studyRestored?'':'<button class="btn" type="button" id="scn-export">'+missionText("Скачать результат для преподавателя", "Download result for teacher", "下载教师用结果")+'</button>')+'<button class="btn secondary" type="button" id="scn-all">'+missionText("Показать все варианты", "Show all options", "显示所有选项")+'</button>';
       html += '<button class="btn secondary" type="button" id="scn-restart">' + missionText("Начать заново", "Restart", "重新开始") + '</button>';
       html += '<button class="btn secondary" type="button" id="scn-back">' + missionText("К списку ситуаций", "Back to scenarios", "返回情景列表") + '</button></div>';
       choicesEl.innerHTML = html;
@@ -1230,12 +1415,12 @@
 
       if (!state.reported) {
         state.reported = true;
-        if (state.mission && !state.mission.results.some(function (r) { return r.id === state.currentId; })) {
+        if (!state.studyRestored && state.mission && !state.mission.results.some(function (r) { return r.id === state.currentId; })) {
           state.mission.results.push({ id: state.currentId, title: scn.title, level: levelCode(scn.level), chain: isChain(), timed: !!state.timed, correct: correctChoices, total: totalChoices, elapsedSeconds: Math.max(0, Math.round((Date.now() - state.openTime) / 1000)), completedAt: Date.now(), decisions: state.path.map(function (p) { return { sceneId: p.sceneId, text: p.text, correct: !!p.correct, comment: p.comment || "", source: p.source || "", elapsedSeconds: Math.max(0, Number(p.elapsedSeconds) || 0) }; }) });
           state.mission.recordedFor = state.currentId;
           saveCheckpoint(state.mission);
         }
-        document.dispatchEvent(new CustomEvent("pp:scenario-complete", {
+        if(!state.studyRestored)document.dispatchEvent(new CustomEvent("pp:scenario-complete", {
           detail: {
             id: state.currentId,
             title: scn.title,
@@ -1265,7 +1450,7 @@
       } else if (exam) {
         choicesEl.innerHTML = '<div class="btn-row"><button type="button" id="scn-back" class="btn secondary">' +
           missionText("Прервать миссию", "Exit mission", "退出任务") + '</button></div>';
-      } else document.getElementById("scn-export").addEventListener("click", exportScenarioResult);
+      } else if(!state.studyRestored)document.getElementById("scn-export").addEventListener("click", exportScenarioResult);
       if (state.mission && state.mission.incident) {
         choicesEl.insertAdjacentHTML("beforeend", renderIncidentBoard());
       } else if (state.mission) {
@@ -1300,7 +1485,7 @@
   }
 
   function exportScenarioResult() {
-    if (!state.scenario || !state.path.length) return;
+    if (state.studyRestored || !state.scenario || !state.path.length) return;
     var correct = state.path.filter(function (step) { return step.correct; }).length;
     var payload = { kind: "pp-scenario-result", version: 1, scenarioId: state.currentId, title: state.scenario.title,
       level: levelCode(state.scenario.level), chain: isChain(), correct: correct, total: state.path.length,
@@ -1356,6 +1541,7 @@
     var previousDecisionAt = state.path.length ? state.path[state.path.length - 1].at : state.openTime;
     state.path.push({
       sceneId: state.sceneId,
+      choiceIndex: i,
       text: ch.text,
       correct: !!ch.correct,
       comment: ch.comment,
@@ -1495,6 +1681,7 @@
     var tm = e.target.closest("[data-timed]");
     if (tm) {
       state.timed = !state.timed;
+      if(state.timed)clearStudyResume();
       if(state.timed && !document.getElementById("lab-minutes").checkValidity()) document.getElementById("lab-minutes").value="5";
       renderList();
       return;
@@ -1564,6 +1751,7 @@
     }
     state.catalogStatus = "loading";
     renderList();
+    var catalogLang=PP.getLang();
     return PP.loadScenarioBankJson()
     .then(function (bank) {
       var restoreSearch = retry && document.activeElement === retry;
@@ -1571,8 +1759,9 @@
         var search = document.getElementById("scn-q");
         if (restoreSearch && !listPane.hidden && search) search.focus();
       }
-      bank=PP_ROUTES.expand(bank,PP.getLang());
+      bank=PP_ROUTES.expand(bank,catalogLang);
       state.bank = bank;
+      state.bankLang = catalogLang;
       state.catalogStatus = "ready";
       listEl.dataset.catalogState = "ready";
       state.items = bank.items || [];
@@ -1592,6 +1781,7 @@
       if (/^[1-3]$/.test(presetLevel)) state.level = presetLevel;
       var learnerRequested = PP.query("learnerAssignment");
       if (learnerRequested) {
+        clearStudyResume();
         var assignmentRaw = "";
         try { assignmentRaw = sessionStorage.getItem("pp-learner-assignment-v1") || ""; } catch (error) {}
         var assignment = null;
@@ -1609,6 +1799,9 @@
       }
       var customIncidentId = PP.query("customIncident");
       var direct = PP.query("case");
+      if(customIncidentId)clearStudyResume();
+      var restoredStudy = !customIncidentId && readStudyResume(direct);
+      if(restoredStudy) { openScenario(restoredStudy.id, false, restoredStudy); return; }
       if (!customIncidentId && state.items.some(function (item) { return item.id === direct; })) {
         openScenario(direct);
         return;

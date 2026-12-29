@@ -23,8 +23,10 @@ const optional=["media/method","scenarios/media","en/scenarios/media","zh/scenar
   .flatMap(dir=>fs.readdirSync(dir).map(name=>dir+"/"+name))
   .filter(name=>name.endsWith(".svg") && !names.includes(name)).sort();
 for(const name of optional) assert.match(name,/^[a-z0-9_/-]+\.svg$/);
+const speech=fs.readdirSync("lab/speech").filter(n=>/^(?:ru022-\d\d\.bin|worker\.js)$/.test(n)).sort().map(n=>"lab/speech/"+n);
+assert.equal(speech.length,13);
 const pages=fs.readdirSync(".").filter(f=>f.endsWith(".html")).sort();
-assert.deepEqual(pages,names.filter(f=>f.endsWith(".html")));
+assert.deepEqual(pages,names.filter(f=>!f.includes("/")&&f.endsWith(".html")));
 const dynamic=names.filter(x=>x.endsWith(".json") || ["js/i18n.js","js/i18n-zh.js"].includes(x));
 const hashes=Object.fromEntries(dynamic.map(file=>[file,"sha256-"+hash(file)]));
 function pageWithIntegrity(page){
@@ -73,6 +75,8 @@ function verify(expected){
   for(const file of names) assert.equal(hash(file),payload.files[file],"File mismatch in "+file);
   assert.deepEqual(Object.keys(payload.images),optional);
   for(const image of optional) assert.equal(hash(image),payload.images[image],"Image mismatch in "+image);
+  assert.deepEqual(Object.keys(payload.speech),speech);
+  for(const part of speech)assert.equal(hash(part),payload.speech[part],part);
   apply(key,false);
   console.log("Release",payload.version,"verified",names.length,"core files and",optional.length,"on-demand images.",expected?"External pin matches.":"No external pin provided.");
   console.log("SHA-256",fingerprint);
@@ -85,7 +89,7 @@ if(require.main===module){
     const key=pair.publicKey.export({type:"spki",format:"der"}).toString("base64");
     apply(key,true);
     const payload={format:"first-aid-release-1",site,version:value,files:Object.fromEntries(names.map(file=>[file,hash(file)])),
-      images:Object.fromEntries(optional.map(file=>[file,hash(file)]))};
+      speech:Object.fromEntries(speech.map(file=>[file,hash(file)])),images:Object.fromEntries(optional.map(file=>[file,hash(file)]))};
     const signature=crypto.sign("sha256",Buffer.from(JSON.stringify(payload)),{key:pair.privateKey,dsaEncoding:"ieee-p1363"}).toString("base64");
     write("release.json",JSON.stringify({key,payload,signature},null,2)+"\n");
     verify(pin(key));

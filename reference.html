@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; script-src-attr 'none'">
 <meta name="referrer" content="no-referrer">
-<script src="js/site-trust.js?v=iAJsi9spiMcnKk" integrity="sha384-BWrRCe7eObs8j/k7nw+zG81kc6FnqiDyz7/HVeiIhLkAO/tIRZZgdqZin7P4Tiv5"></script>
+<script src="js/site-trust.js?v=m8vgQ1YhmJtlpx" integrity="sha384-jV5X0W1SCd30BnuTVHKG0RDi7bGrbHjusXTQMbzBC1Edbwy3bTrO+FwGj41A9FJF"></script>
 <link rel="stylesheet" href="css/site-trust.css?v=Kgyxw3FRtQ4XOp" integrity="sha384-+ji4QnSsU9eZlcCBHLzfbdxOokwNEHpTE/nyYnVnRqIY0zzPE0Z6raUPgZQEYCjF">
 <link rel="canonical" href="https://clashroalartemon-max.github.io/first-aid-multitool/reference.html">
 <title>Справочник первой помощи</title>
@@ -79,9 +79,25 @@
 <a href="special-conditions.html" data-tab="special"><span data-atlas-en="Special conditions" data-atlas-zh="特殊环境">Особые условия</span></a>
 <a href="international.html" data-tab="international"><span data-atlas-en="International sources" data-atlas-zh="国际资料来源">Международные источники</span></a>
 </nav>
-<div class="pp-page-head"><div class="crumbs"><a href="index.html">Главная</a> / Справочник</div><span class="pp-kicker">Единая база знаний</span><h1>Справочник первой помощи</h1>
+<div class="pp-page-head"><div class="crumbs"><a href="index.html"><span data-atlas-en="Home" data-atlas-zh="主页">Главная</span></a> / <span data-atlas-en="Reference" data-atlas-zh="参考资料">Справочник</span></div><span class="pp-kicker" data-atlas-en="Knowledge catalogue" data-atlas-zh="知识目录">Единая база знаний</span><h1 data-atlas-en="First aid reference" data-atlas-zh="急救参考资料">Справочник первой помощи</h1>
 <p class="pp-lead">Единый каталог состояний, терминов и практических ситуаций. Материалы берутся из действующих методички, глоссария и банка из 500 сценариев — без копирования медицинских инструкций.</p></div>
+<div class="pp-card" id="reference-study-return" hidden style="margin:12px 0;padding:14px">
+<p><strong data-atlas-en="Returning to practice" data-atlas-zh="返回练习">Возврат к тренировке</strong></p>
+<p data-atlas-en="Switch back to the original practice tab. If a practice route was saved there, reloading that tab within 30 minutes after the last save allows review-only recovery; the quotation, progress and reporting are not restored." data-atlas-zh="切换回原练习标签页。如果路径已在该处保存，最后保存后30分钟内刷新原标签页可恢复仅供复盘的路径；引文、进度及报告不会恢复。">Переключитесь на исходную вкладку тренировки. Если путь был сохранён, её обновление в течение 30 минут после последнего сохранения позволяет восстановить путь только для разбора; цитата, прогресс и отчёт не восстанавливаются.</p>
+</div>
 <div class="notice"><p><strong>Важно.</strong> Справочник предназначен для обучения и не заменяет практическую подготовку, вызов экстренных служб и указания диспетчера. При расхождении краткого описания с нормативным документом сверяйтесь с первоисточником.</p></div>
+<details class="pp-card" id="reference-compare" hidden style="margin:18px 0;padding:18px">
+<summary><span data-atlas-en="Compare two glossary terms" data-atlas-zh="对照两个术语">Сравнить два термина глоссария</span></summary>
+<p><span data-atlas-en="Compare the existing definitions and their sources. This view does not add medical interpretations." data-atlas-zh="对照现有定义及其来源。本工具不添加医学解释。">Сопоставьте существующие определения и их источники. Этот режим не добавляет медицинских трактовок.</span></p>
+<div class="pp-grid pp-grid-terms">
+<div class="pp-field"><label for="compare-first" data-atlas-en="First term" data-atlas-zh="第一个术语">Первый термин</label><select id="compare-first"><option value="" data-atlas-en="Choose a term" data-atlas-zh="选择术语">Выберите термин</option></select></div>
+<div class="pp-field"><label for="compare-second" data-atlas-en="Second term" data-atlas-zh="第二个术语">Второй термин</label><select id="compare-second"><option value="" data-atlas-en="Choose a term" data-atlas-zh="选择术语">Выберите термин</option></select></div>
+</div><div id="compare-results" aria-live="polite"></div></details>
+<details class="pp-card" id="reference-parallel" hidden style="margin:18px 0;padding:18px">
+<summary><span data-atlas-en="Same glossary term in three languages" data-atlas-zh="三种语言的同一术语">Один термин на трёх языках</span></summary>
+<p><span data-atlas-en="Existing teaching texts matched by glossary ID. Translation accuracy requires independent expert review; not a new medical interpretation." data-atlas-zh="按术语 ID 对照现有教材。翻译准确性仍需独立专家审核；并非新的医学解释。">Существующие учебные тексты сопоставлены по ID термина. Точность переводов требует независимой экспертной проверки; это не новая медицинская трактовка.</span></p>
+<div class="pp-field"><label for="parallel-term" data-atlas-en="Term for comparison" data-atlas-zh="对照术语">Термин для сопоставления</label><select id="parallel-term"><option value="" data-atlas-en="Choose a term" data-atlas-zh="选择术语">Выберите термин</option></select></div>
+<div id="parallel-results" aria-live="polite"></div></details>
 <div class="pp-card atlas-finder" style="margin:18px 0">
 <div class="pp-field"><label for="reference-search" data-atlas-en="Find a condition, term or scenario" data-atlas-zh="查找状况、术语或情景">Найти состояние, термин или ситуацию</label><input id="reference-search" type="search" placeholder="Например: кровотечение, СЛР, ожог, потеря сознания" autocomplete="off"></div>
 <div class="pp-field"><label for="reference-type" data-atlas-en="Material type" data-atlas-zh="资料类型">Тип материала</label><select id="reference-type"><option value="all" data-atlas-en="All materials" data-atlas-zh="全部资料">Все материалы</option><option value="condition" data-atlas-en="Conditions and learning topics" data-atlas-zh="状况和学习主题">Состояния и учебные темы</option><option value="term" data-atlas-en="Terms" data-atlas-zh="术语">Термины</option><option value="scenario" data-atlas-en="Practice scenarios" data-atlas-zh="实践情景">Практические ситуации</option></select></div>
@@ -101,7 +117,7 @@
   </div>
 </footer>
 <button class="to-top" id="to-top" type="button" aria-label="Наверх">↑</button>
-<script src="js/settings.js?v=2Y5edCeg8S2hdh" integrity="sha384-KfUdF+fRSZXkBIHlwtN5V51+6LwIpIZtkjE1M3DaIhc1wtqK+3pJdQg5Ike5HmRI"></script><script src="js/effects.js?v=9.23" integrity="sha384-Vd+07/RvF5GJeqD5WMaMb+1YtgZQhZHpE8W9U2KQKivQTbu+nkLEVGMOmVNEOEtT"></script><script src="js/common.js?v=n91NqBVBC8Tr4r" integrity="sha384-tLu0CRf1MLL6eRiYfkiRtSj/F8CQ/0TLNJe4jBU4l+G//4iP7yUb9ApD0NSGYCqt"></script><script src="js/ui.js?v=10.10" integrity="sha384-CrnjlidFCXdWEi9X1Q4LBkLrpNmt1OLQ/4XO4otsQuo3gUPXowOKZfKAPXmc6By8"></script><script src="js/extras.js?v=20261225f" integrity="sha384-WKSBX4ncoOdlF65XBggJpEDeQWF4XnIRFJPfNXEgkbaf8m2YG4mCCqSYA4uTTVd/"></script><script src="js/progress.js?v=9.91" integrity="sha384-0E5wgc2DHVu6frpqcrX5NB3FSMp+jVNeIEoMQrMcgV3DLe6fHzFBqJsOr26Z/C6P"></script><script src="js/pwa.js?v=9.23" integrity="sha384-eZZPPs/wfb0n7JRrgosP1gmoXtho1Q19bsjF1hupj4C31E0w8EL9Z0B4LOuyhp4k"></script><script src="js/scenario-routes.js?v=1" integrity="sha384-vvwHYMVKgd1accHd9GFn4c1NyKFKtVGVCBOo1/TbPke4iQb3BcHg/vJq/7MMjf66"></script>
-<script src="js/reference.js?v=1.0" integrity="sha384-05KVKACIpXoTiSak/Ax3Xc0UyhwYt2ltEvCWbQZSOhavovS93K+9eUP4tzbtWHHv"></script>
+<script src="js/settings.js?v=HcMnQ8Ti1yYxuW" integrity="sha384-Hz+VLsBGBh6hWBbPjI3/61J3sTH8eu4qeBheHNfot2r4vM8YczQTEDNh3dKqxguw"></script><script src="js/effects.js?v=9.23" integrity="sha384-Vd+07/RvF5GJeqD5WMaMb+1YtgZQhZHpE8W9U2KQKivQTbu+nkLEVGMOmVNEOEtT"></script><script src="js/common.js?v=n91NqBVBC8Tr4r" integrity="sha384-tLu0CRf1MLL6eRiYfkiRtSj/F8CQ/0TLNJe4jBU4l+G//4iP7yUb9ApD0NSGYCqt"></script><script src="js/ui.js?v=10.10" integrity="sha384-CrnjlidFCXdWEi9X1Q4LBkLrpNmt1OLQ/4XO4otsQuo3gUPXowOKZfKAPXmc6By8"></script><script src="js/extras.js?v=20261225f" integrity="sha384-WKSBX4ncoOdlF65XBggJpEDeQWF4XnIRFJPfNXEgkbaf8m2YG4mCCqSYA4uTTVd/"></script><script src="js/progress.js?v=9.91" integrity="sha384-0E5wgc2DHVu6frpqcrX5NB3FSMp+jVNeIEoMQrMcgV3DLe6fHzFBqJsOr26Z/C6P"></script><script src="js/pwa.js?v=9.23" integrity="sha384-TSwsN7yIPv1Ff6nVS6BcjQGnmlc5si2A/luiDa1iT5npGQbIfc+A9ekrsfNE+ii4"></script><script src="js/scenario-routes.js?v=1" integrity="sha384-vvwHYMVKgd1accHd9GFn4c1NyKFKtVGVCBOo1/TbPke4iQb3BcHg/vJq/7MMjf66"></script>
+<script src="js/reference.js?v=00a742b05e8e00" integrity="sha384-OAaQhGCu9IgoFqZcHuyG5n+LOoiiE3LP/wH4gSKVPCjBnC2ZSx1+YdjYhGpYrIVn"></script>
 <script src="js/side-rails.js?v=1" integrity="sha384-nYbg2sKDGBqehj9aeJMplSYWUcRacLx4eOPhJGBSMZAUU+NNJrFDVjICsqeZJybU"></script>
 </body></html>

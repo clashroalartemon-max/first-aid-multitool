@@ -214,3 +214,47 @@ html[data-theme="dark"] #qb-status[data-state="error"] { color: #ffafb8; }
   .teacher-page .pc-demo-tools > div:first-child { min-width: 0; }
   .teacher-page main :is(.pp-actions, .pc-fields, .ib-form-grid, .pp-grid, .qb-manager) > * { min-width: 0; }
 }
+
+/* Keep the ready-made teacher rubric readable on A4, without modifying screen tables. */
+@media print {
+  body.print-plan #teacher-materials .pp-table-wrap {
+    max-width: 100%;
+    overflow: visible !important;
+  }
+  body.print-plan #teacher-materials .pp-table-wrap > table {
+    width: 100%;
+    min-width: 0 !important;
+    max-width: 100%;
+    table-layout: fixed;
+    break-inside: auto;
+  }
+  body.print-plan #teacher-materials .pp-table :is(th,td) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+  body.print-plan #teacher-materials .pp-table tr {
+    break-inside: avoid;
+  }
+}
+/* Other teacher print forms: remove desktop minimums and keep all columns within the page. */
+@media print {
+  body.print-classroom #pc-print-area table,
+  body.print-live-classroom #pc-live-print table {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0 !important;
+    table-layout: fixed;
+    break-inside: auto;
+  }
+  body.print-classroom #pc-print-area :is(th,td),
+  body.print-live-classroom #pc-live-print :is(th,td) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+  body.print-classroom #pc-print-area tr,
+  body.print-live-classroom #pc-live-print tr {
+    break-inside: avoid;
+  }
+}

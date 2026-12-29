@@ -1,0 +1,25 @@
+<!doctype html><html lang="ru"><head><meta name="robots" content="noindex">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Осмотр аудитории · Первая помощь</title>
+<link rel="stylesheet" href="../planqa/style.css" integrity="sha384-GG5pfayiSVwdsqWv8NyxmSSndYeNt3N6XymVbDhWia9KYGVqeV0BIXaFe+pdR/NP"><link rel="stylesheet" href="room.css" integrity="sha384-/QsAXxZDtVWeNwCg/FZmzfRVZjNFx8Ip0YpebV30h4jX3lfTCh5Kz80t+9eIeBZX"><script type="module" src="room.js" integrity="sha384-lSbKN6dwWC5VCro0CZFTVHBDnHe+7CtzCa8fUfXhVUKkLKDwLl7xxHv0T7P0kNtB"></script>
+</head><body><header><nav><a href="../index.html">← Все занятия</a><a href="../media/panorama/index.html">Схемы и описания</a><a href="../media/rehearsal.html#station">Протокол сравнения</a></nav>
+<p class="eyebrow">План II · 14.6</p><h1>Осмотр аудитории</h1>
+<p>Осмотрите четыре стороны комнаты с одной точки. Обратите внимание на доску, столы, полку и скамью. Затем ответьте на четыре вопроса по памяти. Можно выбрать текстовое описание.</p></header>
+<main>
+<section id="observe"><h2 id="view">Вид на доску</h2>
+<div id="stage"><canvas id="scene" aria-label="Учебная аудитория. Смените ракурс стрелками влево и вправо." tabindex="0"></canvas></div>
+<p id="description" hidden></p>
+<div class="turn"><button id="prev" aria-label="Повернуться налево">← Влево</button><button id="next" aria-label="Повернуться направо">Вправо →</button><button id="mode">Читать описание</button></div>
+<p id="status" role="status">Если 3D недоступно, откройте схемы и описания по ссылке выше.</p>
+<button id="vr" hidden>Открыть в гарнитуре</button>
+<p>Для WebXR нужна совместимая гарнитура и поддержка режима VR в браузере. Участие добровольное. Оставайтесь на месте. При дискомфорте выйдите через меню гарнитуры.</p>
+<button id="recall">Скрыть комнату и ответить</button></section>
+<section id="quiz" hidden><h2 tabindex="-1" id="title">Что вы заметили?</h2>
+<form id="questions">
+<label>Сколько магнитов на доске?<select><option value="">Не помню</option><option>Один</option><option>Два</option><option>Три</option></select></label>
+<label>Какого цвета блокнот на столе?<select><option value="">Не помню</option><option>Зелёный</option><option>Синий</option><option>Красный</option></select></label>
+<label>Где стоит коробка?<select><option value="">Не помню</option><option>Внизу</option><option>В середине</option><option>Вверху</option></select></label>
+<label>Какого цвета кружка?<select><option value="">Не помню</option><option>Жёлтый</option><option>Фиолетовый</option><option>Зелёный</option></select></label>
+<button>Проверить</button></form><p role="status" id="score"></p><button id="again">Повторить осмотр</button></section>
+</main></body></html>

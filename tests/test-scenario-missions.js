@@ -1,6 +1,7 @@
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const { createHash } = require("node:crypto");
 const js = fs.readFileSync("js/scenarios.js", "utf8");
 const html = fs.readFileSync("scenarios.html", "utf8");
 const css = fs.readFileSync("css/v6.css", "utf8");
@@ -44,8 +45,16 @@ assert.match(js, /Журнал координации/);
 assert.match(js, /Not an assessment of medical priorities|not an assessment of medical priorities/);
 assert.match(js, /choicesEl\.querySelector\("\.incident-board"\)/);
 assert.match(js, /not a measure of real-world first-aid competence/);
-assert.match(html, /scenarios\.js\?v=10\.16/);
-assert.match(html, /css\/v6\.css\?v=9\.29/);
+// A release may use a new cache-busting label; verify versioned links AND exact SRI bytes.
+function assertVersionedIntegrity(asset) {
+  const tag = [...html.matchAll(/<(?:script|link)\b[^>]*>/gi)].map(x => x[0]).find(x => x.includes(`"${asset}?v=`));
+  assert.ok(tag, `missing versioned ${asset}`);
+  assert.match(tag, /\?v=[A-Za-z0-9._-]+"/);
+  const digest = createHash("sha384").update(fs.readFileSync(asset)).digest("base64");
+  assert.ok(tag.includes(`integrity="sha384-${digest}"`), `SRI mismatch for ${asset}`);
+}
+assertVersionedIntegrity("js/scenarios.js");
+assertVersionedIntegrity("css/v6.css");
 assert.match(css, /\.incident-coordination/);
 assert.match(css, /\.incident-report/);
 assert.match(css, /\.incident-timeline/);

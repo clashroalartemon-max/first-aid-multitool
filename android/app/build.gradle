@@ -7,8 +7,8 @@ android {
         applicationId 'ru.firstaid.police'
         minSdk 24
         targetSdk 34
-        versionCode 30
-        versionName '4.8.5'
+        versionCode 31
+        versionName '5.0.0'
     }
     signingConfigs {
         release {
@@ -22,7 +22,7 @@ android {
         }
     }
     buildTypes {
-        debug { versionNameSuffix '-debug' }
+        debug { applicationIdSuffix '.preview'; versionNameSuffix '-preview' }
         release {
             minifyEnabled false
             shrinkResources false
@@ -37,5 +37,4 @@ android {
 }
 
 dependencies {
-    implementation 'androidx.webkit:webkit:1.12.1'
 }

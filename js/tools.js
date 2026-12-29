@@ -234,27 +234,60 @@
   var TQ_STORAGE_KEY = "pp-tourniquet-start-v1";
   var tqStart = null;
   var tqTimer = null;
+  var tqLastSeconds = null;
+  var tqStorageFault = "";
   var tqClock = document.getElementById("tq-clock");
+  var tqNote = document.getElementById("tq-note");
+  var tqPanel = document.getElementById("tq-panel");
+  var tqStatus = document.getElementById("tq-status-text");
+  var tqStartBtn = document.getElementById("tq-start");
+  var tqResetBtn = document.getElementById("tq-reset");
+  var tqWarning = document.getElementById("tq-storage-warning");
+
+  function updateWarning(element, text) {
+    if (!element) return;
+    if (element.textContent !== text) element.textContent = text;
+    element.hidden = !text;
+  }
+
+  function renderTqStorageWarning() {
+    var message = tqStorageFault === "start" ? L(
+      "Отметка не сохранена в браузере. После перезагрузки текущий отсчёт может быть утрачен.",
+      "The timestamp was not saved in this browser. The current elapsed-time display may be lost after reload.",
+      "时间标记未保存到浏览器。重新加载后当前计时可能丢失。"
+    ) : tqStorageFault === "reset" ? L(
+      "Не удалось удалить сохранённую отметку. После перезагрузки прежняя отметка может восстановиться.",
+      "Could not remove the stored timestamp. The previous timestamp may return after reload.",
+      "无法删除已保存的时间标记。重新加载后旧标记可能恢复。"
+    ) : tqStorageFault === "read" ? L(
+      "Не удалось прочитать сохранённую отметку времени.",
+      "Could not read the stored timestamp.",
+      "无法读取已保存的时间标记。"
+    ) : "";
+    updateWarning(tqWarning, message);
+  }
 
   function readTqStart() {
     try {
       var raw = window.localStorage.getItem(TQ_STORAGE_KEY);
-      if (raw === null) return null;
+      if (raw === null) return { ok: true, value: null };
       var value = Number(raw);
-      if (!Number.isFinite(value) || value <= 0 || value > Date.now() + 60000) {
+      // A valid timestamp can be in the future after a wall-clock change.
+      // Keep that recorded value; the elapsed display is explicitly uncertain.
+      if (!Number.isFinite(value) || value <= 0 || value > 8640000000000000) {
         window.localStorage.removeItem(TQ_STORAGE_KEY);
-        return null;
+        return { ok: true, value: null };
       }
-      return value;
+      return { ok: true, value: value };
     } catch (e) {
-      return null;
+      return { ok: false, value: null };
     }
   }
 
   function storeTqStart(value) {
     try {
       window.localStorage.setItem(TQ_STORAGE_KEY, String(value));
-      return true;
+      return window.localStorage.getItem(TQ_STORAGE_KEY) === String(value);
     } catch (e) {
       return false;
     }
@@ -263,15 +296,11 @@
   function clearStoredTqStart() {
     try {
       window.localStorage.removeItem(TQ_STORAGE_KEY);
+      return window.localStorage.getItem(TQ_STORAGE_KEY) === null;
     } catch (e) {
-      // The visible timer can still be reset if browser storage is unavailable.
+      return false;
     }
   }
-  var tqNote = document.getElementById("tq-note");
-  var tqPanel = document.getElementById("tq-panel");
-  var tqStatus = document.getElementById("tq-status-text");
-  var tqStartBtn = document.getElementById("tq-start");
-  var tqResetBtn = document.getElementById("tq-reset");
 
   function two(n) {
     return (n < 10 ? "0" : "") + n;
@@ -279,6 +308,7 @@
 
   function renderTq() {
     if (!tqClock) return;
+    renderTqStorageWarning();
     if (!tqStart) {
       tqClock.textContent = "00:00";
       if (tqStatus) tqStatus.textContent = L("Таймер не запущен", "Timer is not running", "计时器未启动");
@@ -290,6 +320,17 @@
       return;
     }
     var sec = Math.floor((Date.now() - tqStart) / 1000);
+    if (!Number.isFinite(sec) || sec < 0 || (tqLastSeconds !== null && sec < tqLastSeconds)) {
+      tqClock.textContent = "--:--";
+      if (tqStatus) tqStatus.textContent = L("Отсчёт недоступен: часы изменились", "Elapsed time unavailable: clock changed", "无法计时：设备时钟已更改");
+      if (tqNote) tqNote.textContent = L(
+        "Отметка времени сохранена в текущем состоянии; часы устройства не позволяют вычислить интервал.",
+        "The timestamp remains in the current state; the device clock does not allow the interval to be calculated.",
+        "当前状态仍保留时间标记；设备时钟无法用于计算时间间隔。"
+      );
+      return;
+    }
+    tqLastSeconds = sec;
     var m = Math.floor(sec / 60);
     var s = sec % 60;
     tqClock.textContent = two(m) + ":" + two(s);
@@ -311,66 +352,71 @@
     }
   }
 
-  function startTq() {
-    tqStart = Date.now();
-    storeTqStart(tqStart);
-    if (tqPanel) tqPanel.classList.add("is-running");
+  function setTqState(start) {
+    tqStart = start;
+    tqLastSeconds = null;
     if (tqTimer) window.clearInterval(tqTimer);
-    tqTimer = window.setInterval(renderTq, 1000);
+    tqTimer = null;
+    if (tqPanel) {
+      if (tqStart) tqPanel.classList.add("is-running");
+      else tqPanel.classList.remove("is-running");
+    }
+    if (tqStartBtn) tqStartBtn.textContent = tqStart
+      ? L("Отметить заново", "Mark again", "重新标记")
+      : L("Жгут наложен", "Tourniquet applied", "已绑止血带");
+    if (tqStart) tqTimer = window.setInterval(renderTq, 1000);
     renderTq();
+  }
+
+  function startTq() {
+    var start = Date.now();
+    tqStorageFault = storeTqStart(start) ? "" : "start";
+    setTqState(start);
   }
 
   function resetTq() {
-    tqStart = null;
-    clearStoredTqStart();
-    if (tqTimer) window.clearInterval(tqTimer);
-    tqTimer = null;
-    if (tqPanel) tqPanel.classList.remove("is-running");
-    renderTq();
+    tqStorageFault = clearStoredTqStart() ? "" : "reset";
+    setTqState(null);
   }
 
-  // Restore an active timer after reload. The display is based on the
-  // timestamp, not interval tick count, so background throttling is harmless.
-  tqStart = readTqStart();
-  if (tqStart) {
-    if (tqPanel) tqPanel.classList.add("is-running");
-    if (tqStartBtn) tqStartBtn.textContent = L("Отметить заново", "Mark again", "重新标记");
-    tqTimer = window.setInterval(renderTq, 1000);
-  }
-  renderTq();
+  // Restore an active timer after reload without mistaking clock rollback for reset.
+  var savedTq = readTqStart();
+  if (!savedTq.ok) tqStorageFault = "read";
+  setTqState(savedTq.value);
   document.addEventListener("visibilitychange", renderTq);
-
-  if (tqStartBtn)
-    tqStartBtn.addEventListener("click", function () {
-      startTq();
-      tqStartBtn.textContent = L("Отметить заново", "Mark again", "重新标记");
-    });
-  if (tqResetBtn) tqResetBtn.addEventListener("click", function () {
-    resetTq();
-    if (tqStartBtn) tqStartBtn.textContent = L("Жгут наложен", "Tourniquet applied", "已绑止血带");
-  });
+  if (tqStartBtn) tqStartBtn.addEventListener("click", startTq);
+  if (tqResetBtn) tqResetBtn.addEventListener("click", resetTq);
 
   /* ---------- Чек-лист ---------- */
 
   var CHECKLIST_STORAGE_KEY = "pp-first-aid-checklist-v1";
+  var CHECKLIST_LOCK = "pp-first-aid-checklist-v1-lock";
   var checks = Array.prototype.slice.call(document.querySelectorAll("#checklist input[type=checkbox]"));
-  function readChecklist() {
-    try {
-      var raw = window.localStorage.getItem(CHECKLIST_STORAGE_KEY);
-      var parsed = raw ? JSON.parse(raw) : [];
-      if (!Array.isArray(parsed)) return [];
-      return parsed.filter(function (id) { return typeof id === "string" && checks.some(function (c) { return c.getAttribute("data-check") === id; }); });
-    } catch (e) { return []; }
-  }
-  function saveChecklist() {
-    try {
-      var selected = checks.filter(function (c) { return c.checked; }).map(function (c) { return c.getAttribute("data-check"); }).filter(Boolean);
-      window.localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(selected));
-    } catch (e) { /* Keep the checklist usable for this session. */ }
-  }
+  var checklistFault = "";
+  var checklistQueue = [];
+  var checklistBusy = false;
   var bar = document.getElementById("cl-bar");
   var progress = document.getElementById("cl-progress");
   var clReset = document.getElementById("cl-reset");
+  var clWarning = document.getElementById("cl-storage-warning");
+
+  function readChecklist() {
+    try {
+      var raw = window.localStorage.getItem(CHECKLIST_STORAGE_KEY);
+      var parsed = raw === null ? [] : JSON.parse(raw);
+      if (!Array.isArray(parsed)) return { ok: false, reason: "invalid" };
+      return { ok: true, raw: raw, selected: checks.map(function(c){return c.getAttribute("data-check");})
+        .filter(function(id){return id && parsed.indexOf(id)!==-1;}) };
+    } catch (e) {
+      return { ok: false, reason: "read" };
+    }
+  }
+
+  function setChecklist(selected) {
+    checks.forEach(function (c) {
+      c.checked = selected.indexOf(c.getAttribute("data-check")) !== -1;
+    });
+  }
 
   function renderChecklist() {
     var done = checks.filter(function (c) {
@@ -387,22 +433,95 @@
       var li = c.closest("li");
       if (li) li.classList.toggle("done", c.checked);
     });
+    updateWarning(clWarning, checklistFault ? L(
+      "Изменения видны только в этой вкладке и не подтверждены в хранилище. Сохранённые отметки могут отличаться. Чтобы снова сохранить пустой список, используйте кнопку снятия отметок ниже.",
+      "Changes are visible only in this tab and are not confirmed in storage. Stored checks may differ. To save an empty list again, use the clear-marks button below.",
+      "更改仅在此标签页可见，尚未确认已保存。已保存的勾选可能不同。若要再次保存空列表，请使用下方的取消选中按钮。"
+    ) : "");
+  }
+
+  // Apply individual checkbox intents to the latest shared state, not a stale
+  // screen snapshot. Web Locks serialize supported browsers; the no-lock
+  // path checks the raw value again before writing.
+  function drainChecklist() {
+    if (checklistBusy || !checklistQueue.length) return;
+    checklistBusy = true;
+    function commit() {
+      var pending = checklistQueue.splice(0, checklistQueue.length);
+      var resetIndex = -1;
+      pending.forEach(function(op,index){if(op.reset) resetIndex=index;});
+      if (checklistFault && resetIndex < 0) return;
+      var snapshot = resetIndex >= 0 ? { ok: true, selected: [] } : readChecklist();
+      if (!snapshot.ok) { checklistFault = snapshot.reason; renderChecklist(); return; }
+      var selected = snapshot.selected.slice();
+      pending.slice(resetIndex + 1).forEach(function(op){
+        selected = selected.filter(function(id){return id!==op.id;});
+        if(op.checked) selected.push(op.id);
+      });
+      // Persist in the stable DOM order and ignore unknown stale IDs.
+      selected = checks.map(function(c){return c.getAttribute("data-check");})
+        .filter(function(id){return id && selected.indexOf(id)!==-1;});
+      var next = JSON.stringify(selected);
+      try {
+        if (resetIndex < 0 && window.localStorage.getItem(CHECKLIST_STORAGE_KEY)!==snapshot.raw)
+          throw new Error("Checklist changed in another tab");
+        window.localStorage.setItem(CHECKLIST_STORAGE_KEY,next);
+        if (window.localStorage.getItem(CHECKLIST_STORAGE_KEY)!==next) throw new Error("Checklist write not confirmed");
+        checklistFault = "";
+        setChecklist(selected);
+      } catch (e) { checklistFault = "write"; }
+      renderChecklist();
+    }
+    function finish() {
+      checklistBusy = false;
+      if (checklistQueue.length) { drainChecklist(); return; }
+      // A storage event can arrive while a completed lock request is unwinding.
+      // Refresh once when idle instead of leaving that final update invisible.
+      if (!checklistFault) {
+        var latest = readChecklist();
+        if (latest.ok) setChecklist(latest.selected);
+        else checklistFault = latest.reason;
+        renderChecklist();
+      }
+    }
+    var locks = window.navigator && window.navigator.locks;
+    if (locks && typeof locks.request === "function") {
+      try {
+        locks.request(CHECKLIST_LOCK, commit).catch(function(){
+          checklistQueue.length=0; checklistFault="write"; renderChecklist();
+        }).then(finish);
+      } catch (e) { checklistQueue.length=0; checklistFault="write"; renderChecklist(); finish(); }
+    } else { commit(); finish(); }
   }
 
   var savedChecks = readChecklist();
+  if (savedChecks.ok) setChecklist(savedChecks.selected);
+  else checklistFault = savedChecks.reason;
   checks.forEach(function (c) {
-    c.checked = savedChecks.indexOf(c.getAttribute("data-check")) !== -1;
-    c.addEventListener("change", function () { saveChecklist(); renderChecklist(); });
-  });
-  if (clReset)
-    clReset.addEventListener("click", function () {
-      checks.forEach(function (c) {
-        c.checked = false;
-      });
-      saveChecklist();
-      renderChecklist();
+    c.addEventListener("change", function () {
+      checklistQueue.push({id:c.getAttribute("data-check"),checked:c.checked});
+      renderChecklist(); drainChecklist();
     });
+  });
+  if (clReset) clReset.addEventListener("click", function () {
+    setChecklist([]);
+    checklistQueue.push({reset:true});
+    renderChecklist(); drainChecklist();
+  });
 
+  if (window.addEventListener) window.addEventListener("storage", function(e){
+    if ((e.key===CHECKLIST_STORAGE_KEY || e.key===null) && !checklistBusy && !checklistFault) {
+      var latest = readChecklist();
+      if (latest.ok) setChecklist(latest.selected);
+      else checklistFault = latest.reason;
+      renderChecklist();
+    }
+    if ((e.key===TQ_STORAGE_KEY || e.key===null) && !tqStorageFault) {
+      var latestTq = readTqStart();
+      if (!latestTq.ok) { tqStorageFault="read"; renderTqStorageWarning(); }
+      else if (latestTq.value!==tqStart) setTqState(latestTq.value);
+    }
+  });
   renderChecklist();
   renderMet();
 })();

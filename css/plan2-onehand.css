@@ -1,0 +1,24 @@
+/* One-hand presentation mode for the existing device-readiness checklist only.
+   DOM order, data, checklist logic and bottom tabbar are unchanged. */
+#field-onehand[hidden]{display:none!important}
+#field-onehand{display:none}
+@media (max-width:600px){
+  body[data-page="field"] #field-onehand:not([hidden]){display:block;border:1px solid currentColor;border-radius:12px;padding:8px 10px 12px;margin:0 0 16px;min-width:0}
+  body[data-page="field"] #field-onehand legend{font-weight:700;padding:0 5px}
+  body[data-page="field"] #field-onehand .hand-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(99px,100%),1fr));gap:6px}
+  body[data-page="field"] #field-onehand label{display:flex;align-items:center;gap:6px;min-height:44px;min-width:0;cursor:pointer;padding:6px;border:1px solid currentColor;border-radius:8px}
+  body[data-page="field"] #field-onehand input{width:18px;height:18px;flex:0 0 auto;accent-color:currentColor}
+  body[data-page="field"] #field-onehand label:focus-within{outline:2px solid currentColor;outline-offset:2px}
+  body[data-page="field"] #field-onehand p{margin:8px 0 0;font-size:.85em}
+  body[data-page="field"] #field-form[data-hand-side="left"] #field-list label,
+  body[data-page="field"] #field-form[data-hand-side="right"] #field-list label{min-height:44px;align-items:center!important}
+  body[data-page="field"] #field-form[data-hand-side="left"] #field-list input,
+  body[data-page="field"] #field-form[data-hand-side="right"] #field-list input{width:24px;height:24px;margin:0;flex:0 0 auto}
+  body[data-page="field"] #field-form[data-hand-side="right"] #field-list label{flex-direction:row-reverse;justify-content:space-between}
+  body[data-page="field"] #field-form[data-hand-side="right"] #field-list label span{flex:1;min-width:0;text-align:start}
+  body[data-page="field"] #field-form:is([data-hand-side="left"],[data-hand-side="right"]) .pp-actions{display:flex;flex-direction:column;flex-wrap:nowrap;gap:10px}
+  body[data-page="field"] #field-form[data-hand-side="left"] .pp-actions{align-items:flex-start}
+  body[data-page="field"] #field-form[data-hand-side="right"] .pp-actions{align-items:flex-end}
+  body[data-page="field"] #field-form:is([data-hand-side="left"],[data-hand-side="right"]) .pp-actions :is(a,button){min-height:44px;max-width:100%;white-space:normal;text-align:center}
+}
+@media print{#field-onehand{display:none!important}}

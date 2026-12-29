@@ -1,5 +1,5 @@
 ﻿/* Офлайн-кэш сайта. Работает только по http(s), в APK не регистрируется. */
-var CACHE = "pp-v11.7";
+var CACHE = "pp-v12.2";
 
 var CORE = [
   "./",
@@ -86,7 +86,6 @@ var CORE = [
   "./scenarios/atlas/real8.webp",
   "./scenarios/atlas/real9-small.webp",
   "./scenarios/atlas/real9.webp",
-
   "./js/custom-assessment-core.js",
   "./js/custom-assessment-learner.js",
   "./js/custom-assessment-teacher.js",
@@ -255,7 +254,6 @@ var CORE = [
   "./scenarios/media/s098-intro.svg",
   "./scenarios/media/s099-intro.svg",
   "./scenarios/media/s100-intro.svg",
-
   "./scenarios/media/k01-cover.svg",
   "./scenarios/media/k01-e1-o1.svg",
   "./scenarios/media/k01-e1-o2.svg",
@@ -392,7 +390,6 @@ var CORE = [
   "./scenarios/media/k08-e4-o2.svg",
   "./scenarios/media/k08-e4-o3.svg",
   "./scenarios/media/k08-e4.svg",
-
   "./favicon.svg",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -511,10 +508,132 @@ var CORE = [
   "./css/side-rails.css",
   "./js/side-rails.js",
   "./js/lite-pages.js",
-  "./js/i18n-zh.js"
+  "./js/i18n-zh.js",
+  "./plan2-readiness.html",
+  "./js/plan2-readiness.js",
+  "./css/plan2-readiness.css",
+  "./bank-review.html",
+  "./js/bank-review-core.js",
+  "./js/bank-review.js",
+  "./css/bank-review.css",
+  "./data/bank-review/ru.json",
+  "./data/bank-review/en.json",
+  "./data/bank-review/zh.json",
+  "./plan2-relay.html",
+  "./plan2-practice.html",
+  "./css/plan2-relay.css",
+  "./js/plan2-relay-core.js",
+  "./js/plan2-relay.js",
+  "./js/plan2-practice.js",
+  "./plan2-classroom.html",
+  "./plan2-projector.html",
+  "./js/plan2-classroom-core.js",
+  "./js/plan2-classroom.js",
+  "./js/plan2-projector.js",
+  "./css/plan2-classroom.css",
+  "./icons/plan2-station-k7.svg",
+  "./js/plan2-entry-gate.js",
+  "./css/plan2-entry-gate.css",
+  "./css/plan2-onehand.css",
+  "./js/plan2-onehand.js",
+  "./assets/plan2-relay/number-gap.wav",
+  "./assets/plan2-relay/place-gap.wav",
+  "./bank-workshop.html",
+  "./css/bank-workshop.css",
+  "./css/plan2-relay-group.css",
+  "./js/bank-workshop-core.js",
+  "./js/bank-workshop.js",
+  "./js/plan2-relay-group.js",
+  "./plan2-study.html",
+  "./css/plan2-study.css",
+  "./js/plan2-study.js",
+  "./js/plan2-study-access.js",
+  "./lab/acceptance/core.js",
+  "./lab/acceptance/data.js",
+  "./lab/acceptance/index.html",
+  "./lab/acceptance/style.css",
+  "./lab/acceptance/ui.js",
+  "./lab/bank/css/journey.css",
+  "./lab/bank/data/reference-v1.json",
+  "./lab/bank/index.html",
+  "./lab/bank/js/journey-core.js",
+  "./lab/bank/js/journey.js",
+  "./lab/classroom/app.js",
+  "./lab/classroom/core.js",
+  "./lab/classroom/index.html",
+  "./lab/classroom/observer-core.js",
+  "./lab/classroom/observer-ui.js",
+  "./lab/classroom/observer.css",
+  "./lab/classroom/observer.html",
+  "./lab/classroom/station-code.svg",
+  "./lab/classroom/style.css",
+  "./lab/classroom/workshop-core.js",
+  "./lab/classroom/workshop-ui.js",
+  "./lab/classroom/workshop.css",
+  "./lab/classroom/workshop.html",
+  "./lab/groups/index.html",
+  "./lab/groups/style.css",
+  "./lab/groups/teacher-core.js",
+  "./lab/groups/teacher-ui.js",
+  "./lab/index.css",
+  "./lab/index.html",
+  "./lab/media/assets/a1.webm",
+  "./lab/media/assets/a2.webm",
+  "./lab/media/assets/b1.webm",
+  "./lab/media/assets/b2.webm",
+  "./lab/media/assets/interrupt.wav",
+  "./lab/media/assets/noise.wav",
+  "./lab/media/assets/source.wav",
+  "./lab/media/index.html",
+  "./lab/media/panorama/index.html",
+  "./lab/media/panorama/panorama.css",
+  "./lab/media/panorama/panorama.js",
+  "./lab/media/rehearsal.html",
+  "./lab/media/rehearsal.js",
+  "./lab/media/style.css",
+  "./lab/media/ui.js",
+  "./lab/planqa/index.html",
+  "./lab/planqa/organizer-core.js",
+  "./lab/planqa/organizer-ui.js",
+  "./lab/planqa/print-catalog.html",
+  "./lab/planqa/print-learner.html",
+  "./lab/planqa/print-teacher.html",
+  "./lab/planqa/style.css",
+  "./lab/planqa/workflow-core.js",
+  "./lab/planqa/workflow-ui.js",
+  "./lab/planqa/workflow.html",
+  "./lab/relay/assets/plan2-relay/number-gap.wav",
+  "./lab/relay/assets/plan2-relay/place-gap.wav",
+  "./lab/relay/css/plan2-relay-group.css",
+  "./lab/relay/css/plan2-relay.css",
+  "./lab/relay/css/relay-observer.css",
+  "./lab/relay/index.html",
+  "./lab/relay/js/plan2-practice.js",
+  "./lab/relay/js/plan2-relay-core.js",
+  "./lab/relay/js/plan2-relay-group.js",
+  "./lab/relay/js/relay-observer-core.js",
+  "./lab/relay/js/relay-observer-ui.js",
+  "./lab/relay/observer.html",
+  "./lab/room/index.html",
+  "./lab/room/room.css",
+  "./lab/room/room.js",
+  "./lab/room/three.core.js",
+  "./lab/room/three.module.js",
+  "./lab/speech/index.html",
+  "./lab/speech/speech.css",
+  "./lab/speech/speech.js",
+  "./lab/speech/vosk.js",
+  "./lab/study/index.html",
+  "./lab/study/study-access.js",
+  "./lab/study/study.css",
+  "./lab/study/study.js",
+  "./lab/transfer/core.js",
+  "./lab/transfer/index.html",
+  "./lab/transfer/style.css",
+  "./lab/transfer/ui.js"
 ];
 
-const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEWiTXLj6Y0NhNps3GYxiuQYhjUuL4pAbdjJeU4O6PYhAMNucHpndcfc66/slEA/PUx7vTMRzKhzwDXjEqxgafbA==";
+const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEzFB6U+HA/Pw2zPD8Qt5OhDYX8FR3b3Jr109gyJnXm1CP0HGCXIYe3Mwx1vdjTZ7ELY8F0XcPislqtrQrVKmpMg==";
 const official = "https://clashroalartemon-max.github.io/first-aid-multitool/";
 const base = new URL("./", self.location.href);
 const manifestURL = new URL("release.json",base).href;
@@ -533,7 +652,7 @@ async function verifiedManifest(response) {
   const verified=await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},signer,
     signatureBytes(signature),new TextEncoder().encode(JSON.stringify(payload)));
   if (!verified) throw Error("Invalid signature");
-  return {...payload.images,...payload.files};
+  return {...payload.speech,...payload.images,...payload.files};
 }
 const fileRequest=(path,files)=>new Request(new URL(path,base),{
   cache:"reload",mode:"same-origin",credentials:"omit",redirect:"error",integrity:"sha256-"+files[path]
@@ -620,6 +739,7 @@ self.addEventListener("fetch",event=>{
   if(req.method!=="GET" || url.origin!==base.origin || !url.pathname.startsWith(base.pathname)) return;
   const path=url.pathname.slice(base.pathname.length)||"index.html";
   const image=/^(?:(?:(?:en|zh)\/)?scenarios\/media|media\/method)\/[a-z0-9_-]+\.svg$/.test(path);
-  if(!paths.has(path) && path!=="release.json" && !image) return;
+  const speech=/^lab\/speech\/(?:ru022-\d\d\.bin|worker\.js)$/.test(path);
+  if(!paths.has(path) && path!=="release.json" && !image && !speech) return;
   event.respondWith(serve(path).catch(()=>Response.error()));
 });
