@@ -17,10 +17,15 @@ assert.ok(["localhost","127.0.0.1","[::1]"].includes(base.hostname),"local synth
    }
    await t.goto(url("teachers.html"));
    await t.locator("#pc-consent").check();
+   await t.waitForFunction(()=>document.getElementById("pp-classroom").dataset.journalPending==="false"&&localStorage.getItem("pp-classroom-consent")==="1");
    await t.locator("#pc-group").fill("SYNTH");await t.locator("#pc-title").fill("Synthetic classroom");
    await t.locator("#pc-session-form button").click();
+   await t.waitForFunction(()=>{const id=document.getElementById("pc-session").value,s=JSON.parse(localStorage.getItem("pp-classroom-v1")||"null")?.sessions.find(s=>s.id===id);return document.getElementById("pp-classroom").dataset.journalPending==="false"&&s?.group==="SYNTH"&&s.title==="Synthetic classroom";});
+   const sessionId=await t.locator("#pc-session").inputValue();
    await t.locator("#pc-student-code").fill("S-01");await t.locator("#pc-student-form button").click();
-   await t.locator("#pc-jump").selectOption("pc-live-control");await t.locator("#pc-live-create").click();
+   await t.waitForFunction(id=>{const s=JSON.parse(localStorage.getItem("pp-classroom-v1")||"null")?.sessions.find(s=>s.id===id);return document.getElementById("pp-classroom").dataset.journalPending==="false"&&s?.students.some(student=>student.code==="S-01");},sessionId);
+   await t.locator("#pc-jump").selectOption("pc-live-control");await t.locator("#pc-live-create:enabled").waitFor();await t.locator("#pc-live-create").click();
+   await t.waitForFunction(id=>{const p=JSON.parse(localStorage.getItem("pp-live-classroom-v1")||"null");return p?.runs.some(run=>run.sessionId===id&&run.participants.some(person=>person.code==="S-01"));},sessionId);
    await t.selectOption("#pcl-mode","exam");await t.selectOption("#pcl-add-case","s001");await t.selectOption("#pcl-add-case","s002");
    const task=await downloaded(t,'[data-report="assignment"]'),assignment=JSON.parse(task);
    assert.deepEqual(assignment.scenarioIds,["s001","s002"]);

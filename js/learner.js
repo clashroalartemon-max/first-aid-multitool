@@ -158,16 +158,15 @@
   }
   function renderHistory() {
     if (!historyList) return;
-    historyClear.disabled = true;
     var code = String(codeInput.value || "").trim().toLocaleLowerCase();
-    if (!code) { historyList.innerHTML = '<p class="pc-note">Введите условный код выше, чтобы посмотреть сохранённые результаты.</p>'; return; }
+    if (!code) { historyClear.disabled = true; historyList.innerHTML = '<p class="pc-note">Введите условный код выше, чтобы посмотреть сохранённые результаты.</p>'; return; }
     var history;
     try { history = window.PP_LEARNER_HISTORY.read(); }
-    catch (error) { historyList.textContent = historyWarning(); return; }
+    catch (error) { historyClear.disabled = true; historyList.textContent = historyWarning(); return; }
     var items = history.filter(function (item) { return item.studentCode.toLocaleLowerCase() === code; })
       .sort(function (a, b) { return b.completedAt - a.completedAt; });
+    historyClear.disabled = !items.length;
     if (!items.length) { historyList.innerHTML = '<p class="pc-note">Для этого кода пока нет сохранённых завершённых заданий на этом устройстве.</p>'; return; }
-    historyClear.disabled = false;
     historyList.innerHTML = items.map(function (item) {
       var totalCorrect = item.results.reduce(function (sum, result) { return sum + (Number(result.correct) || 0); }, 0);
       var totalQuestions = item.results.reduce(function (sum, result) { return sum + (Number(result.total) || 0); }, 0);
@@ -296,12 +295,17 @@
       say(window.PP && PP.getLang && PP.getLang() === "zh" ? "无法清空此浏览器中的历史记录。" :
         localized("Не удалось очистить историю в этом браузере.", "Cannot clear history in this browser."), true);
     }
-    // Deleting the last record disables the focused native button. Keep
-    // keyboard users in the named history region, not at document start.
-    if (owned && historyClear.disabled && (document.activeElement === document.body ||
+    // A failed write keeps the existing clear action available. Restore
+    // its focus only for the action that owned it; successful deletion or
+    // an unreadable journal leaves the named history region as the target.
+    if (owned && (document.activeElement === document.body ||
         document.activeElement === historyClear)) {
-      var heading = document.getElementById("learner-history-title");
-      if (heading) { heading.setAttribute("tabindex", "-1"); heading.focus(); }
+      if (!historyClear.disabled) {
+        if (document.activeElement !== historyClear) historyClear.focus();
+      } else {
+        var heading = document.getElementById("learner-history-title");
+        if (heading) { heading.setAttribute("tabindex", "-1"); heading.focus(); }
+      }
     }
   });
   function restore() {

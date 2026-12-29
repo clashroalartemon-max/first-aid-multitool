@@ -120,9 +120,13 @@ permissions:
   actions: read
 
 jobs:
-  browser-smoke:
+  browser-smoke-shards:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [offline, knowledge, learning, teaching, journal]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -160,15 +164,18 @@ jobs:
           exit 1
 
       - name: Run static resource integrity audit
+        if: ${{ matrix.suite == 'offline' }}
         run: node tests/static-integrity.cjs
 
       - name: Test service worker installation and offline navigation
+        if: ${{ matrix.suite == 'offline' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           PWA_BASE_URL: http://127.0.0.1:4173
         run: node tests/pwa-offline-smoke.cjs
 
       - name: Verify the signed cross-version cache upgrade in Chromium
+        if: ${{ matrix.suite == 'offline' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
         run: |
@@ -181,144 +188,159 @@ jobs:
           node tests/pwa-signed-upgrade.cjs "$prior" "$GITHUB_WORKSPACE"
 
       - name: Check both knowledge routes and localized load recovery
+        if: ${{ matrix.suite == 'knowledge' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/knowledge-browser.cjs
 
       - name: Follow glossary links to the correct regulation and article
+        if: ${{ matrix.suite == 'knowledge' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/glossary-npa-deeplinks.cjs
 
       - name: Check legal-source provenance labels without opening external links
+        if: ${{ matrix.suite == 'knowledge' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/npa-provenance-browser.cjs
 
       - name: Test reload-free language switching and late catalog responses
+        if: ${{ matrix.suite == 'knowledge' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/knowledge-live-locale-browser.cjs
 
       - name: Find both catalogs through the Atlas search palette
+        if: ${{ matrix.suite == 'knowledge' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/knowledge-quick-search.cjs
 
       - name: Test that feedback previews and exports do not disclose diagnostics
+        if: ${{ matrix.suite == 'knowledge' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/feedback-browser.cjs
 
       - name: Test keyboard scenario entry and accessible illustration dialog
+        if: ${{ matrix.suite == 'learning' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/scenario-keyboard-browser.cjs
 
       - name: Verify the two corrected ZH scenario cards and unchanged scores
+        if: ${{ matrix.suite == 'learning' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/zh-first-aid-card-copy-browser.cjs
 
       - name: Follow keyboard focus through decisions and assigned exams
+        if: ${{ matrix.suite == 'learning' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/scenario-choice-keyboard.cjs
 
       - name: Recover the scenario catalogue after a transient load failure
-        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        if: ${{ matrix.suite == 'learning' && (!cancelled() && steps.local_server.outcome == 'success') }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/scenario-catalog-recovery.cjs
 
       - name: Keep the selected scenario language during localized bank errors and retry
+        if: ${{ matrix.suite == 'learning' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/scenario-localized-bank-browser.cjs
 
       - name: Retain keyboard focus during scenario catalogue retry
+        if: ${{ matrix.suite == 'learning' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/scenario-retry-focus-browser.cjs
 
       - name: Keep keyboard navigation and caret during scenario search
+        if: ${{ matrix.suite == 'learning' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/scenario-search-focus-browser.cjs
 
       - name: Match web help and learner recovery notices in RU EN ZH
+        if: ${{ matrix.suite == 'learning' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/guide-learner-mode-localization-browser.cjs
 
       - name: Verify keyboard tab order for teacher protocol criteria
-        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        if: ${{ matrix.suite == 'knowledge' && (!cancelled() && steps.local_server.outcome == 'success') }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/teacher-criteria-tab-browser.cjs
 
       - name: Verify localized search results, empty states and filters
-        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        if: ${{ matrix.suite == 'knowledge' && (!cancelled() && steps.local_server.outcome == 'success') }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/search-empty-states-browser.cjs
 
       - name: Keep reference catalogue errors visible across keyboard filters
-        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        if: ${{ matrix.suite == 'knowledge' && (!cancelled() && steps.local_server.outcome == 'success') }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/reference-catalog-state-browser.cjs
 
       - name: Retry a localized reference catalogue without reloading or replacing filters
-        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        if: ${{ matrix.suite == 'knowledge' && (!cancelled() && steps.local_server.outcome == 'success') }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/reference-retry-browser.cjs
 
       - name: Follow glossary search links and bookmarks on narrow screens, online and offline
-        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        if: ${{ matrix.suite == 'knowledge' && (!cancelled() && steps.local_server.outcome == 'success') }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/glossary-anchor-browser.cjs
 
       - name: Preserve weighted quiz results and duplicate decisions in the teacher journal
-        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        if: ${{ matrix.suite == 'teaching' && (!cancelled() && steps.local_server.outcome == 'success') }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/teacher-quiz-import-browser.cjs
 
       - name: Check algorithm reset and keyboard focus in all languages
+        if: ${{ matrix.suite == 'learning' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
         run: node tests/algorithm-reset-browser.cjs
 
       - name: Match translated scenarios and quiz feedback to source decisions
+        if: ${{ matrix.suite == 'learning' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
         run: node tests/translated-decisions-browser.cjs
 
       - name: Run desktop/mobile browser smoke tests
-        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        if: ${{ matrix.suite == 'learning' && (!cancelled() && steps.local_server.outcome == 'success') }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
@@ -327,59 +349,63 @@ jobs:
 
       # The exam reset regression runs inside browser-smoke.cjs via classroom-workflow.cjs.
       - name: Resume only completed cases of an ordinary learner practice assignment
-        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        if: ${{ matrix.suite == 'learning' && (!cancelled() && steps.local_server.outcome == 'success') }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/learner-practice-checkpoint-browser.cjs
 
       - name: Test authoring, timer and gradebook in separate browser profiles
+        if: ${{ matrix.suite == 'teaching' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/test-custom-assessment-browser.cjs
 
       - name: Prevent an older teacher tab from overwriting journal or linked board
-        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        if: ${{ matrix.suite == 'teaching' && (!cancelled() && steps.local_server.outcome == 'success') }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/teacher-journal-stale-tab-browser.cjs
 
       - name: Print only the 90-minute lesson, not the teacher journal
-        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        if: ${{ matrix.suite == 'teaching' && (!cancelled() && steps.local_server.outcome == 'success') }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/teacher-lesson-print-browser.cjs
 
       - name: Verify deferred teacher startup preserves consented journal and board
-        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        if: ${{ matrix.suite == 'teaching' && (!cancelled() && steps.local_server.outcome == 'success') }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/teacher-deferred-journal-startup-browser.cjs
 
       - name: Preserve temporary teacher records during rejected language changes
-        if: ${{ !cancelled() && steps.local_server.outcome == 'success' }}
+        if: ${{ matrix.suite == 'teaching' && (!cancelled() && steps.local_server.outcome == 'success') }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/teacher-journal-language-guard-browser.cjs
 
       - name: Keep a temporary journal through the automatic cache recovery callback
+        if: ${{ matrix.suite == 'journal' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/teacher-journal-reload-guard-browser.cjs
 
       - name: Keep a teaching assignment editable when a fixed briefing would exceed its file limit
+        if: ${{ matrix.suite == 'journal' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/teacher-assignment-briefing-limit-browser.cjs
 
       - name: Stop board actions when journal access disappears after startup
+        if: ${{ matrix.suite == 'journal' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
@@ -391,12 +417,14 @@ jobs:
           PULT_RUNTIME_CASE=consent-change node tests/teacher-pult-runtime-read-denial-browser.cjs
 
       - name: Recover quiz catalogue after abandoning an in-flight language load
+        if: ${{ matrix.suite == 'learning' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/quiz-navigation-cancel.cjs
 
       - name: Verify teacher journal durability warnings in Chromium
+        if: ${{ matrix.suite == 'journal' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
@@ -404,12 +432,14 @@ jobs:
         run: node tests/teacher-journal-quota-browser.cjs
 
       - name: Verify consent-gated journal storage recovers in write order
+        if: ${{ matrix.suite == 'journal' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
         run: node tests/teacher-journal-consent-retry-browser.cjs
 
       - name: Verify unreadable journals and consent never overwrite local data
+        if: ${{ matrix.suite == 'journal' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
@@ -421,6 +451,7 @@ jobs:
           JOURNAL_READ_DENIAL_MODE=corrupt node tests/teacher-journal-read-denial-browser.cjs
 
       - name: Verify volatile-import pult preservation in Chromium
+        if: ${{ matrix.suite == 'journal' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
@@ -428,6 +459,7 @@ jobs:
         run: node tests/teacher-pult-durability-browser.cjs
 
       - name: Verify pult cleanup after a confirmed durable replacement and storage recovery
+        if: ${{ matrix.suite == 'journal' }}
         env:
           NODE_PATH: /tmp/pp-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
@@ -437,10 +469,20 @@ jobs:
           PULT_TEST_MODE=recovered node tests/teacher-pult-durability-browser.cjs
 
       - name: Upload screenshots and demo export
-        if: always()
+        if: ${{ matrix.suite == 'learning' && (always()) }}
         uses: actions/upload-artifact@v4
         with:
           name: first-aid-browser-smoke
           path: artifacts/browser-smoke/
           if-no-files-found: warn
           retention-days: 7
+
+  browser-smoke:
+    runs-on: ubuntu-24.04
+    needs: browser-smoke-shards
+    if: ${{ always() }}
+    steps:
+      - name: Require every smoke shard to succeed
+        env:
+          RESULT: ${{ needs.browser-smoke-shards.result }}
+        run: test "$RESULT" = success

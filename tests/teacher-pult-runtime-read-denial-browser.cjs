@@ -33,12 +33,18 @@ const reviewMode = process.env.PULT_RUNTIME_CASE || "journal-submit";
     page.on("pageerror",error=>errors.push(error.message));
     await page.goto(new URL("teachers.html",base.href.endsWith("/")?base.href:base.href+"/").href);
     await page.check("#pc-consent");
+    await page.waitForFunction(()=>window.PP_CLASSROOM_APP?.isEnabled() &&
+      document.querySelector("#pp-classroom")?.dataset.journalPending==="false" &&
+      localStorage.getItem("pp-classroom-consent")==="1");
     await page.fill("#pc-group","QA-GROUP");
     await page.fill("#pc-title","Проверка хронологии");
     await page.click("#pc-session-form button");
+    await page.waitForFunction(()=>{const active=window.PP_CLASSROOM_APP?.getActive();return active?.group==="QA-GROUP"&&active?.title==="Проверка хронологии"&&document.querySelector("#pc-session").value===active.id&&document.querySelector("#pp-classroom").dataset.journalPending==="false"});
     await page.fill("#pc-student-codes-bulk","QA-01,QA-02");
     await page.click("#pc-student-bulk-add");
+    await page.waitForFunction(()=>{const active=window.PP_CLASSROOM_APP?.getActive();return active?.students.map(x=>x.code).join(",")==="QA-01,QA-02"&&document.querySelector("#pp-classroom").dataset.journalPending==="false"});
     await page.click("#pc-live-create");
+    await page.waitForFunction(()=>{const active=window.PP_CLASSROOM_APP?.getActive(),raw=localStorage.getItem("pp-live-classroom-v1");return active&&raw&&JSON.parse(raw).runs.some(run=>run.sessionId===active.id&&run.participants.map(x=>x.code).join(",")==="QA-01,QA-02")});
     await page.fill(noteInput,beforeNote);
     await page.locator(noteInput).press("Enter");
     await page.locator(eventList).getByText(beforeNote,{exact:true}).waitFor();

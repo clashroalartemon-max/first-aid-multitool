@@ -11,6 +11,13 @@ const note="SYNTH-chronology-sentinel";
 const snapshot = id => ({version:1,sessions:[{id,date:"2026-12-20",group:"SYNTH",title:"Synthetic "+id,createdAt:1,
   students:[{code:"S-01",scores:[2,null,null,null,null],preTest:null,postTest:null,topicScores:{},quizResults:[],scenarioResults:[]}]}]});
 const A=snapshot("lesson-before"), B=snapshot("lesson-after");
+function assertAcceptedJournal(raw, expected) {
+  const parsed=JSON.parse(raw),revision=parsed._ppMutationRevision;
+  assert.match(revision,/^tx-[a-f0-9]{32}$/);
+  delete parsed._ppMutationRevision;
+  assert.deepEqual(parsed,expected);
+  return revision;
+}
 async function persisted(page) {
   return page.evaluate(([j,p])=>({journal:localStorage.getItem(j),pult:localStorage.getItem(p)}),[journalKey,pultKey]);
 }
@@ -22,7 +29,7 @@ async function applyReplacement(page, data) {
     assert.equal(dialog.type(),"confirm"); assert.match(dialog.message(),/Заменить локальный журнал/); await dialog.accept();
   });
   await Promise.all([accept,chooser.setFiles({ name:"synthetic.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(data)) })]);
-  await page.waitForFunction(id=>document.querySelector("#pc-session").value===id,data.sessions[0].id);
+  await page.waitForFunction(id=>document.querySelector("#pc-session").value===id&&document.getElementById("pp-classroom").dataset.journalPending==="false",data.sessions[0].id);
 }
 (async()=>{
   assert.ok(["red","diagnostic","healthy","recovered"].includes(mode));
@@ -34,6 +41,7 @@ async function applyReplacement(page, data) {
       await p.goto(new URL("teachers.html",base.href.endsWith("/")?base.href:base.href+"/").href);
       assert.equal(await p.locator("#pc-consent").isChecked(),false);
       await p.locator("#pc-consent").check();
+      await p.waitForFunction(()=>document.getElementById("pp-classroom").dataset.journalPending==="false"&&localStorage.getItem("pp-classroom-consent")==="1");
       await applyReplacement(p,A);
       await p.locator("#pc-jump").selectOption("pc-live-control");
       await p.locator("#pc-live-journal").selectOption("lesson-before");
@@ -43,7 +51,7 @@ async function applyReplacement(page, data) {
       await form.locator('button[type="submit"]').click();
       await p.locator("#pc-live-run .pcl-event-list").getByText(note,{exact:true}).waitFor();
       const before=await persisted(p), beforeRun=JSON.parse(before.pult).runs[0];
-      assert.equal(before.journal,JSON.stringify(A));
+      const beforeRevision=assertAcceptedJournal(before.journal,A);
       assert.equal(beforeRun.sessionId,"lesson-before");assert.ok(beforeRun.events.some(e=>e.text===note));
       if (mode!=="healthy") await p.evaluate(key=>{
         const setItem=Storage.prototype.setItem;
@@ -54,7 +62,8 @@ async function applyReplacement(page, data) {
       },journalKey);
       await applyReplacement(p,B);
       const during=await persisted(p);
-      assert.equal(during.journal,mode==="healthy"?JSON.stringify(B):before.journal);
+      if(mode==="healthy")assert.notEqual(assertAcceptedJournal(during.journal,B),beforeRevision);
+      else assert.equal(during.journal,before.journal);
       assert.equal(await p.locator("#pc-session").inputValue(),"lesson-after");
       if (mode!=="healthy") {
         assert.equal(await p.locator("#pc-status").getAttribute("data-state"),"warning");
@@ -71,6 +80,9 @@ async function applyReplacement(page, data) {
         await p.evaluate(()=>{window.__pultTestAllowWrites=true;});
         await p.locator("#pc-score-0-0").selectOption("1"); // score save avoids explicit full journal render
         await p.locator("#pc-live-workspace").waitFor({state:"visible"});
+        await p.waitForFunction(()=>document.getElementById("pp-classroom").dataset.journalPending==="false"&&JSON.parse(localStorage.getItem("pp-classroom-v1")||"null")?.sessions[0]?.id==="lesson-after"&&JSON.parse(localStorage.getItem("pp-classroom-v1")).sessions[0].students[0].scores[0]===1);
+        const expected=structuredClone(B);expected.sessions[0].students[0].scores[0]=1;
+        assert.notEqual(assertAcceptedJournal((await persisted(p)).journal,expected),beforeRevision);
         assert.equal(JSON.parse((await persisted(p)).pult).runs.length,0,"cleanup resumes when journal becomes durable");
       }
       await p.reload();

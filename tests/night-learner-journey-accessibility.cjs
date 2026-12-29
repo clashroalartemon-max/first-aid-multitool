@@ -27,12 +27,31 @@ async function visibleTarget(p,l,label){await l.evaluate(e=>e.scrollIntoView({bl
  const [download]=await Promise.all([p.waitForEvent("download"),press(p,report)]);const receipt=JSON.parse(fs.readFileSync(await download.path(),"utf8"));assert.equal(receipt.assignmentId,assignment.assignmentId);assert.equal(receipt.studentCode,"QA-CODE");assert.deepEqual(receipt.results.map(r=>r.scenarioId),assignment.scenarioIds);assert.ok(await report.evaluate(e=>document.activeElement===e));
  await press(p,p.locator('.mission-summary a[href="learner.html"]'));await p.waitForURL(/learner\.html$/);await p.locator("#learner-history-list .learner-history-entry").waitFor();assert.ok(await save.isDisabled());assert.match(await start.innerText(),/Открыть итог/);const original=await snapshot(p);assert.ok(JSON.parse(original[0]).some(x=>x.studentCode==="QA-CODE"));
  await layout(p,"history320");await large(p);await layout(p,"history320x200");await visibleTarget(p,hc,"history-clear320x200");await normal(p);
+ // Older native engines may immediately blur a focused button on a
+ // disabled transition. Record that transition, not a fabricated storage
+ // outcome, and verify that no transient disable happens when rows remain.
+ await p.evaluate(()=>{
+   const native=Object.getOwnPropertyDescriptor(HTMLButtonElement.prototype,"disabled");
+   const clear=document.getElementById("learner-history-clear");
+   window.__qaClearDisabled=[];
+   Object.defineProperty(clear,"disabled",{configurable:true,get(){return native.get.call(this)},set(value){
+     window.__qaClearDisabled.push({value:!!value,active:document.activeElement===this});
+     native.set.call(this,value);
+     if(value&&document.activeElement===this)this.blur();
+   }});
+ });
  // Native cancel retains accepted history and focused clear.
  p.once("dialog",d=>d.dismiss());await press(p,hc);assert.deepEqual(await snapshot(p),original);assert.equal((await active(p)).id,"learner-history-clear");
  // Selective write failure leaves exact history; control should remain
  // focused or move to an explicitly useful target, not the document body.
  await p.evaluate(k=>{const native=Storage.prototype.setItem;window.__qaWrite=native;Storage.prototype.setItem=function(key,v){if(key===k)throw new DOMException("Synthetic history quota","QuotaExceededError");return native.call(this,key,v)}},H);
- p.once("dialog",d=>d.accept());await press(p,hc);assert.deepEqual(await snapshot(p),original);assert.match(await p.locator("#learner-status").innerText(),/Не удалось очистить историю/);const failedFocus=await active(p);observations.push({historyClearWriteFailureFocus:failedFocus});if(failedFocus.id!=="learner-history-clear")findings.push("history-clear-write-failure-focus-lost");await p.evaluate(()=>Storage.prototype.setItem=window.__qaWrite);
+ p.once("dialog",d=>d.accept());await press(p,hc);assert.deepEqual(await snapshot(p),original);assert.match(await p.locator("#learner-status").innerText(),/Не удалось очистить историю/);const failedFocus=await active(p);observations.push({historyClearWriteFailureFocus:failedFocus});if(failedFocus.id!=="learner-history-clear")findings.push("history-clear-write-failure-focus-lost");assert.equal(await p.evaluate(()=>window.__qaClearDisabled.some(x=>x.value)),false,"failed clear must not transiently disable the still-available control");
+ // Even when browser focus is lost independently of disabling, restore the
+ // initiating clear button only when it owned focus before the operation.
+ await p.evaluate(k=>{Storage.prototype.setItem=function(key,v){if(key===k){document.getElementById("learner-history-clear").blur();throw new DOMException("Synthetic history quota","QuotaExceededError");}return window.__qaWrite.call(this,key,v)}},H);
+ p.once("dialog",d=>d.accept());await press(p,hc);assert.deepEqual(await snapshot(p),original);assert.equal((await active(p)).id,"learner-history-clear");
+ await code.focus();p.once("dialog",d=>d.accept());await hc.evaluate(e=>e.click());assert.deepEqual(await snapshot(p),original);assert.equal((await active(p)).id,"learner-code","non-owning action must not steal focus");
+ await p.evaluate(()=>Storage.prototype.setItem=window.__qaWrite);
  // Actual history deletion, no checkpoint mutation. Button disabled,
  // keyboard should be directed to an available control or heading.
  p.once("dialog",d=>d.accept());await press(p,hc);const after=await snapshot(p);assert.equal(after[0],"[]");assert.equal(after[1],original[1]);assert.equal(await hc.isDisabled(),true);const clearFocus=await active(p);observations.push({historyClearSuccessFocus:clearFocus});if(clearFocus.id!=="learner-history-title")findings.push("history-clear-success-focus-lost");
