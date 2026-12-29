@@ -6,7 +6,7 @@ const lock="pp-local-learning-journal-v1";
 const key="pp-progress-v1",adaptive="pp-adaptive-learning-v1",gen="pp-progress-generation-v1",consent="pp-progress-consent";
 async function open(p,id){await p.goto(base+"/scenarios.html?case="+id);await p.locator("#scn-choices [data-choice]").first().waitFor();}
 async function finish(p,id){const item=bank.find(x=>x.id===id);const i=item.scenes[item.start].choices.findIndex(x=>x.correct);assert.ok(i>=0);await p.locator('[data-choice="'+i+'"]').click();await p.locator(".pp-quality").waitFor();}
-async function wait(p,f,arg){await p.waitForFunction(f,arg,{timeout:20000});}
+async function wait(p,f,arg){await p.waitForFunction(f,arg,{timeout:20000,polling:50});}
 async function all(p){return p.evaluate(([k,a,g,c])=>({p:JSON.parse(localStorage.getItem(k)||"null"),a:JSON.parse(localStorage.getItem(a)||"null"),g:localStorage.getItem(g),c:localStorage.getItem(c)}),[key,adaptive,gen,consent]);}
 async function hold(p){await p.evaluate(name=>{window.__lockReady=false;navigator.locks.request(name,()=>{window.__lockReady=true;return new Promise(resolve=>window.__releaseLock=resolve);});},lock);await wait(p,()=>window.__lockReady);}
 async function release(p){await p.evaluate(()=>window.__releaseLock());}
@@ -19,7 +19,7 @@ async function queue(p,n){await wait(p,async ([name,n])=>(await navigator.locks.
   for(const p of [holder,a,x,y])p.setDefaultTimeout(20000);
   await holder.goto(base+"/progress.html");await a.goto(base+"/progress.html");
   assert.ok(await holder.evaluate(()=>!!navigator.locks));
-  await a.locator("#pp-consent-toggle").check();await wait(a,()=>localStorage.getItem("pp-progress-consent")==="1");
+  await a.locator("#pp-consent-toggle").check();await wait(a,()=>localStorage.getItem("pp-progress-consent")==="1"&&PP_PROGRESS.enabled()&&PP_PROGRESS.pending()===0);
   await Promise.all([open(x,"s031"),open(y,"s032")]);
   await hold(holder);
   await Promise.all([finish(x,"s031"),finish(y,"s032")]);
@@ -27,6 +27,7 @@ async function queue(p,n){await wait(p,async ([name,n])=>(await navigator.locks.
   assert.equal((await all(a)).p.scn.done,0);
   assert.equal(await x.evaluate(()=>PP_PROGRESS.pending()),2);
   await release(holder);
+  await Promise.all([wait(x,()=>PP_PROGRESS.pending()===0),wait(y,()=>PP_PROGRESS.pending()===0)]);
   await wait(a,()=>JSON.parse(localStorage.getItem("pp-adaptive-learning-v1")||"{}").attempts?.length===2&&JSON.parse(localStorage.getItem("pp-progress-v1")).scn.done===2);
   let s=await all(a);assert.deepEqual(Object.keys(s.p.scn.completed).sort(),["s031","s032"]);assert.deepEqual(s.a.attempts.map(x=>x.id).sort(),["s031","s032"]);assert.equal(s.p.xp,6);assert.equal(s.p.generation,s.g);assert.equal(s.a.generation,s.g);
   console.log("Actual simultaneous completions held at same Web Lock: both journals retain both distinct records and exact XP.");

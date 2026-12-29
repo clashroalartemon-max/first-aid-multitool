@@ -22,10 +22,17 @@ const receipt=(score,title="Synthetic race fixture")=>Buffer.from(JSON.stringify
   const page=await context.newPage(),errors=[],dialogMessages=[];let dialogs=0,nextDialog="dismiss";
   page.on("pageerror",e=>errors.push(e.message));page.on("dialog",d=>{dialogs++;dialogMessages.push(d.message());const action=nextDialog;nextDialog="dismiss";return d[action]();});
   await page.goto(base+"/teachers.html");await page.locator("#pc-consent").check();
+  await page.waitForFunction(()=>document.getElementById("pp-classroom").dataset.journalPending==="false"&&localStorage.getItem("pp-classroom-consent")==="1");
   async function create(group,code){
     await page.locator("#pc-group").fill(group);await page.locator("#pc-title").fill("Synthetic fixture");await page.locator("#pc-session-form button").click();
+    await page.waitForFunction(group=>{const id=document.getElementById("pc-session").value,s=JSON.parse(localStorage.getItem("pp-classroom-v1")||"null")?.sessions.find(s=>s.id===id);return document.getElementById("pp-classroom").dataset.journalPending==="false"&&s?.group===group&&s.title==="Synthetic fixture";},group);
+    const id=await page.locator("#pc-session").inputValue();
+    await addStudent(id,code);
+    return id;
+  }
+  async function addStudent(id,code){
     await page.locator("#pc-student-code").fill(code);await page.locator("#pc-student-form button").click();
-    return page.locator("#pc-session").inputValue();
+    await page.waitForFunction(({id,code})=>{const s=JSON.parse(localStorage.getItem("pp-classroom-v1")||"null")?.sessions.find(s=>s.id===id);return document.getElementById("pp-classroom").dataset.journalPending==="false"&&s?.students.some(student=>student.code===code)&&Array.from(document.getElementById("pc-quiz-student").options).some(o=>o.value===code);},{id,code});
   }
   const one=await create("QA-ONE","QA-01"),two=await create("QA-TWO","QA-02");
   await page.selectOption("#pc-session",one);
@@ -69,7 +76,7 @@ const receipt=(score,title="Synthetic race fixture")=>Buffer.from(JSON.stringify
   const acceptedPair=await snapshot();assert.notEqual(acceptedPair,accepted);
   const pair=page.locator('section[aria-labelledby="pc-paired-title"]');
   assert.match(await pair.innerText(),/Групп совпадений \/ записей: 1 \/ 2/);
-  await page.locator("#pc-student-code").fill("QA-03");await page.locator("#pc-student-form button").click();
+  await addStudent(one,"QA-03");
   await page.selectOption("#pc-quiz-student","QA-03");await page.selectOption("#pc-quiz-stage","pre");
   const beforeOther=await snapshot();await pick(receipt(8));assert.equal(dialogs,3);assert.equal(await snapshot(),beforeOther);
   nextDialog="accept";await pick(receipt(8));assert.equal(dialogs,4);assert.match(await pair.innerText(),/Групп совпадений \/ записей: 1 \/ 3/);

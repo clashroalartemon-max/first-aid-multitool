@@ -9,9 +9,21 @@ const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,"
   const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
   await context.addInitScript(()=>{window.print=()=>{};localStorage.setItem("pp-splash","0");});
   await page.goto(base+"/teachers.html");await page.locator("#pc-consent").check();
+  await page.waitForFunction(()=>document.getElementById("pp-classroom").dataset.journalPending==="false"&&localStorage.getItem("pp-classroom-consent")==="1"&&Array.isArray(JSON.parse(localStorage.getItem("pp-classroom-v1")||"null")?.sessions));
   await page.locator("#pc-group").fill("PRIVATE-GROUP");await page.locator("#pc-title").fill("PRIVATE-LESSON");await page.locator("#pc-session-form button").click();
+  // A visible form does not imply that the preceding asynchronous Web Lock
+  // transaction has committed. Wait for the actual accepted fixture session.
+  await page.waitForFunction(()=>{
+    const id=document.getElementById("pc-session").value,session=JSON.parse(localStorage.getItem("pp-classroom-v1")||"null")?.sessions.find(s=>s.id===id);
+    return document.getElementById("pp-classroom").dataset.journalPending==="false"&&session?.group==="PRIVATE-GROUP"&&session.title==="PRIVATE-LESSON";
+  });
+  const fixtureSession=await page.locator("#pc-session").inputValue();
   async function student(code){
     await page.locator("#pc-student-code").fill(code);await page.locator("#pc-student-form button").click();
+    await page.waitForFunction(({id,code})=>{
+      const session=JSON.parse(localStorage.getItem("pp-classroom-v1")||"null")?.sessions.find(s=>s.id===id),select=document.getElementById("pc-card-code");
+      return document.getElementById("pp-classroom").dataset.journalPending==="false"&&document.getElementById("pc-session").value===id&&session?.students.some(s=>s.code===code)&&select&&Array.from(select.options).some(o=>o.value===code);
+    },{id:fixtureSession,code});
     await page.locator("#pc-card-code").selectOption(code);
   }
   async function fill(stage,value){
@@ -70,9 +82,12 @@ const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,"
     await localizedPage.waitForFunction(text=>document.getElementById("pc-analytics-content")?.textContent.includes(text),disabled);
     await localizedPage.locator("#pc-consent").check();
     await localizedPage.waitForFunction(text=>document.getElementById("pc-analytics-content")?.textContent.includes(text),empty);
+    await localizedPage.waitForFunction(()=>document.getElementById("pp-classroom").dataset.journalPending==="false"&&localStorage.getItem("pp-classroom-consent")==="1"&&Array.isArray(JSON.parse(localStorage.getItem("pp-classroom-v1")||"null")?.sessions));
     await localizedPage.locator("#pc-group").fill("PRIVATE-GROUP");
     await localizedPage.locator("#pc-title").fill("PRIVATE-LESSON");
     await localizedPage.locator("#pc-session-form button").click();
+    await localizedPage.waitForFunction(()=>{const id=document.getElementById("pc-session").value,s=JSON.parse(localStorage.getItem("pp-classroom-v1")||"null")?.sessions.find(s=>s.id===id);return document.getElementById("pp-classroom").dataset.journalPending==="false"&&s?.group==="PRIVATE-GROUP"&&s.title==="PRIVATE-LESSON";});
+    const localeSession=await localizedPage.locator("#pc-session").inputValue();
     const section=localizedPage.locator('section[aria-labelledby="pc-paired-title"]');
     await localizedPage.waitForFunction(expected=>document.getElementById("pc-analytics-aggregate")?.textContent.includes(expected),expected);
     assert.match(await section.innerText(),new RegExp(warning));
@@ -83,6 +98,7 @@ const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,"
     assert.deepEqual(await section.locator(".pc-analytics-summary strong").allTextContents(),["0 / 0","—","—","—"]);
     async function localeStudent(code,pre,post){
       await localizedPage.locator("#pc-student-code").fill(code);await localizedPage.locator("#pc-student-form button").click();
+      await localizedPage.waitForFunction(({id,code})=>{const s=JSON.parse(localStorage.getItem("pp-classroom-v1")||"null")?.sessions.find(s=>s.id===id),select=document.getElementById("pc-card-code");return document.getElementById("pp-classroom").dataset.journalPending==="false"&&document.getElementById("pc-session").value===id&&s?.students.some(student=>student.code===code)&&select&&Array.from(select.options).some(o=>o.value===code);},{id:localeSession,code});
       await localizedPage.locator("#pc-card-code").selectOption(code);
       for(const [stage,value] of [["pre",pre],["post",post]]) if(value!=null){
         const input=localizedPage.locator('[data-field="'+stage+'Test"]');await input.fill(String(value));await input.press("Tab");

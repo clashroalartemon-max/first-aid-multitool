@@ -618,6 +618,75 @@ jobs:
               node tests/glossary-npa-deeplinks.cjs
               ;;
           esac
+  night-wave10-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [teacher, study, transfer, locale, responsive, print-privacy]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium for Playwright
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Install actual PDF text verifier
+        if: matrix.suite == 'print-privacy'
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+      - name: Test tenth-wave user journeys
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -eu
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-night-http.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/ >/dev/null
+          case "$SUITE" in
+            teacher)
+              node tests/teacher-incident-draft-guard-browser.cjs
+              ;;
+            study)
+              node tests/study-resume-selection-browser.cjs
+              ;;
+            transfer)
+              node tests/transfer-checksum-focus-browser.cjs
+              node tests/group-backup-pending-cancel-browser.cjs
+              node tests/group-history-permission-browser.cjs
+              ;;
+            locale)
+              node tests/night-alg-responsive-nav.cjs
+              node tests/night-alg-static-head-locale-browser.cjs
+              node tests/night-guide-long-text-audit.cjs
+              ;;
+            responsive)
+              node tests/night-tabbar-reflow-browser.cjs .
+              node tests/night-field-large-text-browser.cjs .
+              node tests/night-tabbar-reserved-space-browser.cjs .
+              node tests/night-tabbar-landscape-top-browser.cjs .
+              ;;
+            print-privacy)
+              node tests/print-history-consent-browser.cjs
+              node tests/night-planqa-private-print.cjs
+              node tests/night-planqa-review-independent.cjs
+              ;;
+          esac
 
   night-cumulative-upgrade:
     runs-on: ubuntu-latest

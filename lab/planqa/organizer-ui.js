@@ -1,6 +1,16 @@
 (()=>{'use strict'
 const printControl=document.getElementById('include-local-print');
-if(printControl){const syncPrint=()=>{document.body.dataset.printLocal=printControl.checked?'yes':'no'};printControl.addEventListener('change',syncPrint);window.addEventListener('beforeprint',syncPrint);syncPrint()}
+if(printControl){
+ // Native form history is not a current-page print consent.
+ let printAllowed=false;
+ const syncPrint=()=>{printControl.checked=printAllowed;document.body.dataset.printLocal=printAllowed?'yes':'no'};
+ const resetPrint=()=>{printAllowed=false;syncPrint()};
+ printControl.addEventListener('change',e=>{if(e.isTrusted)printAllowed=printControl.checked;syncPrint()});
+ window.addEventListener('beforeprint',syncPrint);
+ window.addEventListener('pagehide',resetPrint);
+ window.addEventListener('pageshow',()=>{resetPrint();requestAnimationFrame(syncPrint)});
+ syncPrint();
+}
 const P=window.PlanOrganizer,$=id=>document.getElementById(id),v=id=>$(id).value;
 let state=P.empty(),epoch=0,importSequence=0;
 window.addEventListener?.('pagehide',()=>{importSequence++});

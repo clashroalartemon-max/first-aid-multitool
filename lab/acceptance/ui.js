@@ -112,9 +112,14 @@ function clearStage(){++epoch;pending=null;$('import-stage').hidden=true;$('impo
 for(const id of ['plan','scope','outcome','record-mode'])$(id).onchange=()=>draw();$('query').oninput=()=>draw();
 $('export').onclick=()=>{try{if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([C.dump(meta,[...records.values()])+'\n'],{type:'application/json'}));const a=el('a');a.href=url;a.download='FirstAid-owner-review.json';a.click();$('msg').textContent='Файл предложен для сохранения.';}catch{$('msg').textContent='Не удалось подготовить файл. Отметки сохранены в этой вкладке.';}};
 $('export-summary').onclick=()=>{try{if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([JSON.stringify(C.summary(meta,[...records.values()]),null,2)+'\n'],{type:'application/json'}));const a=el('a');a.href=url;a.download='FirstAid-owner-review-summary.json';a.click();$('msg').textContent='Сводка без заметок подготовлена. Это личные результаты, не формальная приёмка.';}catch{$('msg').textContent='Не удалось подготовить сводку; текущие отметки не менялись.';}};
-function syncPrintPreference(){document.documentElement.dataset.printPrivate=$('print-private').checked?'yes':'no'}
-$('print-private').onchange=syncPrintPreference;
+// Native form history is not a current-page print consent.
+let printPrivateAllowed=false;
+function syncPrintPreference(){$('print-private').checked=printPrivateAllowed;document.documentElement.dataset.printPrivate=printPrivateAllowed?'yes':'no'}
+function resetPrintPreference(){printPrivateAllowed=false;syncPrintPreference()}
+$('print-private').onchange=e=>{if(e.isTrusted)printPrivateAllowed=$('print-private').checked;syncPrintPreference()};
 window.addEventListener('beforeprint',syncPrintPreference);
+window.addEventListener('pagehide',resetPrintPreference);
+window.addEventListener('pageshow',()=>{resetPrintPreference();requestAnimationFrame(syncPrintPreference)});
 $('print').onclick=()=>{syncPrintPreference();window.print()};
 syncPrintPreference();
 $('import').onchange=async()=>{const f=$('import').files[0];clearStage();if(!f)return;const token=epoch;try{if(f.size>420000)throw Error('size');const b=new Uint8Array(await f.arrayBuffer());if(token!==epoch)return;pending=C.parse(meta,b);const add=pending.filter(r=>!records.has(r.id)&&!drafts.has(r.id));

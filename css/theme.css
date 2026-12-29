@@ -902,5 +902,5 @@ html:not([data-theme="dark"]) .hero .eyebrow {
 /* Keep keyboard-focused tool controls above the fixed mobile tab bar,
    including the emulated/physical safe-area inset. */
 @media (max-width: 1180px) {
-  html:has(body[data-page="tools"]) { scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  html:has(body[data-page="tools"]) { scroll-padding-bottom: max(calc(72px + env(safe-area-inset-bottom)), calc(var(--pp-tabbar-height, 0px) + 10px)); }
 }

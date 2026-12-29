@@ -133,10 +133,10 @@ html[data-theme="dark"] .search-filters label input[type="checkbox"] {
   accent-color: #6d8bff;
 }
 
-/* Search page: enlarged tab labels must fit their existing mobile tracks. */
+/* Enlarged tab labels must fit their existing mobile tracks on every page. */
 @media (max-width: 1020px) {
-  body[data-page="search"] .tabbar a,
-  body[data-page="search"] .tabbar a span {
+  body[data-page] .tabbar a,
+  body[data-page] .tabbar a span {
     min-width: 0;
     max-width: 100%;
     white-space: normal;

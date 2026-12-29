@@ -21,8 +21,9 @@ module.exports = async function checkClassroom(browser, base) {
     return { name:"work.json", mimeType:"application/json", buffer:Buffer.from(JSON.stringify(data)) };
   }
   async function readReport(payload) {
-    await teacher.click("#pc-scenario-import");
-    await teacher.setInputFiles("#pc-scenario-file", json(payload));
+    await teacher.waitForFunction(() => document.getElementById("pp-classroom")?.dataset.journalPending !== "true" && !!window.PP_CLASSROOM_APP?.isEnabled());
+    const [chooser] = await Promise.all([teacher.waitForEvent("filechooser"), teacher.click("#pc-scenario-import")]);
+    await chooser.setFiles(json(payload));
   }
   async function checkLayout(page) {
     for (const width of [320, 393, 768, 1365]) {
@@ -35,11 +36,14 @@ module.exports = async function checkClassroom(browser, base) {
   try {
     await teacher.goto(base + "/teachers.html");
     await teacher.check("#pc-consent");
+    await teacher.waitForFunction(()=>localStorage.getItem("pp-classroom-consent")==="1"&&document.getElementById("pp-classroom").dataset.journalPending!=="true"&&!!window.PP_CLASSROOM_APP?.isEnabled());
     await teacher.fill("#pc-group", "Г-10");
     await teacher.fill("#pc-title", "Контрольная работа");
     await teacher.click("#pc-session-form button");
+    await teacher.waitForFunction(()=>{const id=document.querySelector("#pc-session")?.value,s=JSON.parse(localStorage.getItem("pp-classroom-v1")||"null")?.sessions?.find(x=>x.id===id);return s?.group==="Г-10"&&s.title==="Контрольная работа"&&document.getElementById("pp-classroom").dataset.journalPending!=="true";});
     await teacher.fill("#pc-student-codes-bulk", "А-01,А-02,а-01");
     await teacher.click("#pc-student-bulk-add");
+    await teacher.waitForFunction(()=>{const id=document.querySelector("#pc-session")?.value,s=JSON.parse(localStorage.getItem("pp-classroom-v1")||"null")?.sessions?.find(x=>x.id===id);return s?.students?.length===2&&s.students.some(x=>x.code==="А-01")&&s.students.some(x=>x.code==="А-02")&&document.getElementById("pp-classroom").dataset.journalPending!=="true"&&document.querySelectorAll("#pc-quiz-student option").length===2;});
     assert.equal(await teacher.locator("#pc-quiz-student option").count(), 2);
     const lesson = await teacher.inputValue("#pc-session");
     assert.equal(await teacher.locator("#pc-live-recover").count(), 0);
@@ -70,6 +74,7 @@ module.exports = async function checkClassroom(browser, base) {
       assert.deepEqual(await download(teacher,'[data-report="assignment"]'), task);
     }
     await teacher.click("#pc-demo-load");
+    await teacher.waitForFunction(()=>JSON.parse(localStorage.getItem("pp-classroom-v1")||"null")?.sessions?.length===2&&document.getElementById("pp-classroom").dataset.journalPending!=="true"&&document.querySelectorAll("#pc-session option").length===2);
     assert.equal(await teacher.locator("#pc-session option").count(), 2);
     await teacher.selectOption("#pc-live-journal",lesson);
     assert.equal(await teacher.inputValue("#pc-session"),lesson);

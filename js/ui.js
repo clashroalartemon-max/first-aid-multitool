@@ -401,6 +401,27 @@
         })
         .join("");
     document.body.appendChild(bar2);
+    // Reserve the actually rendered bottom navigation, including enlarged
+    // text and safe-area insets. The reservation never changes the bar size.
+    var tabbarHeight = -1;
+    var measureTabbar = function () {
+      var height = Math.ceil(bar2.getBoundingClientRect().height);
+      if (height === tabbarHeight) return;
+      tabbarHeight = height;
+      document.documentElement.style.setProperty("--pp-tabbar-height", height + "px");
+    };
+    measureTabbar();
+    if (typeof ResizeObserver === "function") {
+      try {
+        var tabbarObserver = new ResizeObserver(measureTabbar);
+        try { tabbarObserver.observe(bar2, { box: "border-box" }); }
+        catch (error) { tabbarObserver.observe(bar2); }
+      } catch (error) { /* Ordinary resize/font readiness covers older engines. */ }
+    }
+    // Also cover font readiness and ordinary viewport changes in browsers
+    // without ResizeObserver. No forced scroll or periodic polling.
+    window.addEventListener("resize", measureTabbar, { passive: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureTabbar);
   }
 
   if (window.PP_KNOWLEDGE_LOCALE) {
@@ -419,6 +440,7 @@
       links[1].textContent = uiLabel("Практика", "Practice", "练习");
       links[2].textContent = uiLabel("Поиск", "Search", "搜索");
       links[3].textContent = uiLabel("Профиль", "Profile", "个人");
+      measureTabbar();
     }
     translatePalette();
     document.addEventListener("pp:knowledge-locale", function () {

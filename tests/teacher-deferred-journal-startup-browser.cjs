@@ -40,13 +40,28 @@ async function seedThroughUI(browser) {
     const page = await context.newPage();
     await opened(page);
     await page.check("#pc-consent");
+    await page.waitForFunction(keys=>document.getElementById("pp-classroom").dataset.journalPending==="false"&&localStorage.getItem(keys.consent)==="1"&&Array.isArray(JSON.parse(localStorage.getItem(keys.journal)||"null")?.sessions),keys);
     await page.fill("#pc-group", "QA-DEFER");
     await page.fill("#pc-title", "Синтетическое занятие для проверки загрузки");
     await page.click("#pc-session-form button");
+    await page.waitForFunction(keys=>{
+      const id=document.getElementById("pc-session").value,s=JSON.parse(localStorage.getItem(keys.journal)||"null")?.sessions.find(s=>s.id===id);
+      return document.getElementById("pp-classroom").dataset.journalPending==="false"&&s?.group==="QA-DEFER"&&s.title==="Синтетическое занятие для проверки загрузки";
+    },keys);
+    const fixtureSession=await page.locator("#pc-session").inputValue();
     await page.fill("#pc-student-code", code);
     await page.click("#pc-student-form button");
+    await page.waitForFunction(({keys,id,code})=>{
+      const s=JSON.parse(localStorage.getItem(keys.journal)||"null")?.sessions.find(s=>s.id===id);
+      return document.getElementById("pp-classroom").dataset.journalPending==="false"&&document.getElementById("pc-session").value===id&&s?.students.some(student=>student.code===code)&&document.querySelector("#pc-score-0-0");
+    },{keys,id:fixtureSession,code});
     await page.selectOption("#pc-score-0-0", "2");
-    await page.click("#pc-live-create");
+    await page.waitForFunction(({keys,id,code})=>{
+      const s=JSON.parse(localStorage.getItem(keys.journal)||"null")?.sessions.find(s=>s.id===id);
+      return document.getElementById("pp-classroom").dataset.journalPending==="false"&&s?.students.find(student=>student.code===code)?.scores[0]===2&&document.querySelector("#pc-score-0-0")?.value==="2";
+    },{keys,id:fixtureSession,code});
+    await page.locator("#pc-live-create:enabled").waitFor();await page.click("#pc-live-create");
+    await page.waitForFunction(({keys,id,code})=>JSON.parse(localStorage.getItem(keys.board)||"null")?.runs.some(run=>run.sessionId===id&&run.participants.some(student=>student.code===code)),{keys,id:fixtureSession,code});
     await page.fill('.pcl-event-form [name="event"]', timeline);
     await page.click(".pcl-event-form button");
     await page.getByText(timeline, { exact: true }).waitFor();

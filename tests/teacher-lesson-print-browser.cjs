@@ -12,8 +12,18 @@ const title="QA: печать плана занятия (90 минут)",student
    const page=await c.newPage();const errors=[];page.on("pageerror",error=>errors.push(error.message));page.setDefaultTimeout(10000);
    await page.goto(base+"/teachers.html",{waitUntil:"domcontentloaded"});
    await page.check("#pc-consent");
+   await page.waitForFunction(()=>document.getElementById("pp-classroom").dataset.journalPending==="false"&&localStorage.getItem("pp-classroom-consent")==="1"&&Array.isArray(JSON.parse(localStorage.getItem("pp-classroom-v1")||"null")?.sessions));
    await page.fill("#pc-group",groupMarker);await page.fill("#pc-title",courseMarker);await page.click("#pc-session-form button");
+   await page.waitForFunction(({group,title})=>{
+    const id=document.getElementById("pc-session").value,s=JSON.parse(localStorage.getItem("pp-classroom-v1")||"null")?.sessions.find(s=>s.id===id);
+    return document.getElementById("pp-classroom").dataset.journalPending==="false"&&s?.group===group&&s.title===title;
+   },{group:groupMarker,title:courseMarker});
+   const fixtureSession=await page.locator("#pc-session").inputValue();
    await page.fill("#pc-student-code",studentMarker);await page.click("#pc-student-form button");
+   await page.waitForFunction(({id,code})=>{
+    const s=JSON.parse(localStorage.getItem("pp-classroom-v1")||"null")?.sessions.find(s=>s.id===id);
+    return document.getElementById("pp-classroom").dataset.journalPending==="false"&&document.getElementById("pc-session").value===id&&s?.students.some(student=>student.code===code)&&document.getElementById("pc-roster").textContent.includes(code);
+   },{id:fixtureSession,code:studentMarker});
    assert.match(await page.locator("#pc-roster").innerText(),new RegExp(studentMarker));
    assert.match(await page.locator("#pc-current").innerText(),new RegExp(courseMarker));
    await page.selectOption("#pc-jump","tp-lesson-builder");

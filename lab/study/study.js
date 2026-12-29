@@ -284,7 +284,7 @@ function launch(code='710',teacher=false){
  ${teacher?'':`<div class="quick"><label for="code">Код от преподавателя</label><div><input id="code" inputmode="numeric" autocomplete="off" placeholder="710" maxlength="3">${btn('apply-code','Применить',false)}</div><p role="status" id="code-status"></p></div>`}
  ${control(code)}
  ${actions(btn('run',teacher?'Открыть вариант':'Начать тренировку →')+btn('go-desk',teacher?'Результаты группы':'Преподавателю',false))}
- ${teacher?'':`<details><summary>Продолжить из файла</summary><p>Загрузите файл V7-pause с последним сохранённым ответом. Файл результата принимается отдельно в кабинете преподавателя.</p><input type="file" id="resume" aria-label="Загрузить сохранённую тренировку" accept=".json"><p id="resume-status" role="alert"></p></details>`}
+ ${teacher?'':`<details><summary>Продолжить из файла</summary><p>Загрузите файл V7-pause с последним сохранённым ответом. Файл результата принимается отдельно в кабинете преподавателя.</p><input type="file" id="resume" aria-label="Загрузить сохранённую тренировку" accept=".json">${btn('cancel-resume','Отменить загрузку',false)}<p id="resume-status" role="status" aria-live="polite"></p></details>`}
  <div class="bar">${btn('old','Сверка сообщения',false)}${btn('oldgroup','Сводки по историям',false)}</div><p class="small">Только учебные примеры. Работа на этом устройстве без сети. Сохраните нужный файл перед закрытием.</p>`);
  bindControl(code);
  $('old').onclick=()=>home();$('oldgroup').onclick=collector;
@@ -295,15 +295,27 @@ function launch(code='710',teacher=false){
   drill({schema:'police-study-7.1',code:$('ticket').textContent,id,steps:[]});
  };
  if(teacher)return;
+ // A late backup read must never replace a deliberately newer assignment.
+ let resumeReading=false;
+ const cancelResume=(announce=false)=>{
+  if(resumeReading){resumeReading=false;++nav;announce=true}
+  if(announce)$('resume-status').textContent='Восстановление отменено. Выбранные настройки сохранены.';
+ };
+ for(const id of ['variant','focus'])$(id).addEventListener('change',()=>cancelResume());
+ $('code').addEventListener('input',()=>cancelResume());
+ $('resume').addEventListener('cancel',()=>cancelResume());
+ $('cancel-resume').onclick=()=>{cancelResume(true);$('resume').value='';$('resume').focus()};
  $('apply-code').onclick=()=>{
+  cancelResume();
   const v=$('code').value.trim();
   if(!/^7[1-3][0-5]$/.test(v)){$('code-status').textContent='Проверьте код. Первая цифра 7, вторая от 1 до 3, третья от 0 до 5.';return}
   bindControl(v);$('code-status').textContent=codeTitle(v);$('code').value='';
  };
  $('resume').onchange=async e=>{
-  const f=e.target.files[0],ticket=++nav;e.target.value='';if(!f)return;
-  try{const doc=readPlan(await readFileStrict(f),false);if(ticket===nav&&$('resume')===e.target)drill(doc)}
-  catch{if(ticket===nav&&$('resume')===e.target)$('resume-status').textContent='Нужен исходный файл незавершённой тренировки V7.'}
+  const f=e.target.files[0];e.target.value='';if(!f){cancelResume();return}
+  const ticket=++nav;resumeReading=true;$('resume-status').textContent='Чтение файла сохранённой тренировки…';
+  try{const doc=readPlan(await readFileStrict(f),false);if(ticket===nav&&$('resume')===e.target){resumeReading=false;drill(doc)}}
+  catch{if(ticket===nav&&$('resume')===e.target){resumeReading=false;$('resume-status').textContent='Нужен исходный файл незавершённой тренировки V7.'}}
  };
 }
 function saveDoc(d,kind){

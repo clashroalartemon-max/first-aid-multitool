@@ -11,11 +11,24 @@ assert.ok(["localhost","127.0.0.1","[::1]"].includes(base.hostname),"local synth
    await p.addInitScript(()=>localStorage.setItem("pp-splash","0"));
    await p.goto(new URL("teachers.html",base.href.endsWith("/")?base.href:base.href+"/").href);
    await p.locator("#pc-consent").check();
+   await p.waitForFunction(()=>document.getElementById("pp-classroom").dataset.journalPending==="false"&&localStorage.getItem("pp-classroom-consent")==="1"&&Array.isArray(JSON.parse(localStorage.getItem("pp-classroom-v1")||"null")?.sessions));
    await p.locator("#pc-group").fill("SYNTH");
    await p.locator("#pc-title").fill("Synthetic classroom");
    await p.locator("#pc-session-form button").click();
+   // The roster input is visible before the asynchronous session write has
+   // committed. Wait for the real accepted session before submitting a code.
+   await p.waitForFunction(()=>{
+    const id=document.getElementById("pc-session").value,s=JSON.parse(localStorage.getItem("pp-classroom-v1")||"null")?.sessions.find(s=>s.id===id);
+    return document.getElementById("pp-classroom").dataset.journalPending==="false"&&s?.group==="SYNTH"&&s.title==="Synthetic classroom";
+   });
+   const fixtureSession=await p.locator("#pc-session").inputValue();
    await p.locator("#pc-student-code").fill("S-01");await p.locator("#pc-student-form button").click();
-   await p.locator("#pc-jump").selectOption("pc-live-control");await p.locator("#pc-live-create").click();
+   await p.waitForFunction(id=>{
+    const s=JSON.parse(localStorage.getItem("pp-classroom-v1")||"null")?.sessions.find(s=>s.id===id);
+    return document.getElementById("pp-classroom").dataset.journalPending==="false"&&document.getElementById("pc-session").value===id&&s?.students.some(student=>student.code==="S-01");
+   },fixtureSession);
+   await p.locator("#pc-jump").selectOption("pc-live-control");await p.locator("#pc-live-create:enabled").waitFor();await p.locator("#pc-live-create").click();
+   await p.waitForFunction(id=>JSON.parse(localStorage.getItem("pp-live-classroom-v1")||"null")?.runs.some(run=>run.sessionId===id&&run.participants.some(student=>student.code==="S-01")),fixtureSession);
    const raw=()=>p.evaluate(()=>({journal:localStorage.getItem("pp-classroom-v1"),pult:localStorage.getItem("pp-live-classroom-v1"),consent:localStorage.getItem("pp-classroom-consent")}));
    const before=await raw();const run=JSON.parse(before.pult).runs[0];
    assert.equal(run.participants[0].code,"S-01");assert.notEqual(run.participants[0].taskStatus,"done");
