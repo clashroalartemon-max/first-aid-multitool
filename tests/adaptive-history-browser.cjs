@@ -39,7 +39,8 @@ async function finish(p,id,correct){const a=bank.find(x=>x.id===id),i=a.scenes[a
   assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await a.evaluate(()=>localStorage.setItem("pp-lang","en"));await a.reload();
   await root.getByRole("heading",{name:"Practice history"}).waitFor();
-  assert.equal(await root.getByRole("link",{name:"Retry this scenario",exact:true}).count(),1);
+  assert.equal(await root.getByRole("link",{name:/^Retry this scenario.*s032/}).count(),1);
+  assert.equal(await root.locator('[data-adaptive-focus="mistake-s032"]').innerText(),"Retry this scenario");
   await a.evaluate(()=>localStorage.setItem("pp-lang","zh"));await a.reload();
   await root.getByRole("heading",{name:"练习历史"}).waitFor();
   assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

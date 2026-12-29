@@ -23,3 +23,15 @@
 
 #verify-status{font-weight:650;color:var(--accent);min-height:2rem}#verify-digest{overflow-wrap:anywhere}
 @media print{.verification-panel{display:none!important}}
+
+/* Preserve reflow at 320 CSS px with enlarged text, including long words,
+   status/warning text, fieldset legends and native file-input controls. */
+@media screen {
+  body { overflow-wrap:anywhere; }
+  main,header,section,aside,footer,.actions,.selection,#draft-checks { min-width:0; }
+  .actions button { min-width:0; overflow-wrap:anywhere; }
+  #readiness fieldset,#readiness legend { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+  #warnings { padding-inline-start:clamp(18px,8vw,32px); }
+  input[type="file"] { min-width:0; max-width:100%; }
+  input[type="file"]::file-selector-button { font:inherit; white-space:normal; max-width:100%; }
+}

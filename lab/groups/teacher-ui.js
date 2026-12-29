@@ -6,10 +6,12 @@ const wire=id=>api.wires.find(w=>w.id===id).label;
 const mode=x=>x==='trio'?'Тройка':'Самостоятельно',help=x=>x?'справочник открыт при проверке':'справочник не отмечен при проверке';
 let epoch=0,url=null,pending=false,persist=false,preview=null;
 const storageKey='firstaid-study-group-session-v11';
+const getFilters=()=>({wire:$('wire').value,mode:$('mode').value,order:$('order').value,empty:$('empty').checked});
+function applyFilters(x){const f=api.filters(x);$('wire').value=f.wire;$('mode').value=f.mode;$('order').value=f.order;$('empty').checked=f.empty}
 function syncStorage(){
- if(!persist)return;
- try{sessionStorage.setItem(storageKey,JSON.stringify(collector.backup(),null,2));$('storage-status').textContent='Сеанс сохранён на время жизни вкладки.'}
- catch{persist=false;$('persist').checked=false;let removed=false;try{sessionStorage.removeItem(storageKey);removed=sessionStorage.getItem(storageKey)===null}catch{}$('storage-status').textContent='Автосохранение не удалось. '+(removed?'Старая копия удалена. ':'Удаление старой копии не подтверждено. ')+'Текущий сеанс сохранён в памяти; скачайте резервную копию.'}
+ if(!persist)return false;
+ try{sessionStorage.setItem(storageKey,api.localSnapshot(collector,getFilters()));$('storage-status').textContent='Сеанс и выбранные условия сохранены на время жизни вкладки.';return true}
+ catch{persist=false;$('persist').checked=false;let removed=false;try{sessionStorage.removeItem(storageKey);removed=sessionStorage.getItem(storageKey)===null}catch{}$('storage-status').textContent='Автосохранение не удалось. '+(removed?'Старая копия удалена. ':'Удаление старой копии не подтверждено. ')+'Текущий сеанс сохранён в памяти; скачайте резервную копию.';return false}
 }
 function invalidate(){preview=null;$('backup-apply').disabled=true;$('backup-cancel').disabled=true}
 function download(content,name){revoke();url=URL.createObjectURL(new Blob([content],{type:'application/json'}));const a=element('a');a.href=url;a.download=name;a.click();const captured=url;setTimeout(()=>{if(url===captured)revoke()},3000)}
@@ -44,13 +46,14 @@ function display(){
  $('backup-file').disabled=pending;$('files').disabled=pending;
 }
 function reset(){
- epoch++;pending=false;invalidate();collector.clear();$('files').value='';$('backup-file').value='';revoke();
+ epoch++;pending=false;invalidate();collector.clear();$('files').value='';$('backup-file').value='';revoke();applyFilters(api.defaults());
  let removed=false;try{sessionStorage.removeItem(storageKey);removed=sessionStorage.getItem(storageKey)===null}catch{}
  if(removed)$('storage-status').textContent='Снимок вкладки удалён.';else $('storage-status').textContent='Удаление снимка не подтверждено; очистите данные вкладки вручную.';
- persist=false;$('persist').checked=false;$('status').textContent='Данные очищены.';$('backup-status').textContent='Приём и восстановление отменены.';display()
+ persist=false;$('persist').checked=false;$('status').textContent='Данные очищены. Условия сравнения сброшены.';$('backup-status').textContent='Приём и восстановление отменены.';display()
 }
 $('clear').onclick=reset;
- for(const id of ['wire','mode','order','empty'])$(id).onchange=display;
+ for(const id of ['wire','mode','order','empty'])$(id).onchange=()=>{syncStorage();display()};
+$('filters-reset').onclick=()=>{applyFilters(api.defaults());syncStorage();display()};
 $('files').onchange=async e=>{
  const focused=document.activeElement===e.target,files=Array.from(e.target.files||[]);e.target.value='';if(!files.length)return;
  const turn=++epoch;invalidate();
@@ -92,7 +95,7 @@ $('backup-file').onchange=async e=>{
 };
 $('backup-apply').onclick=()=>{if(preview===null||pending)return;try{collector.restore(preview);invalidate();syncStorage();$('backup-status').textContent='Сеанс восстановлен; итоги пересчитаны, карантин сохранён.';display();$('report-title').focus()}catch{invalidate();$('backup-status').textContent='Восстановление отклонено; текущий сеанс сохранён.';$('backup-file').focus()}};
 $('backup-cancel').onclick=()=>{epoch++;pending=false;invalidate();$('backup-status').textContent='Восстановление отменено; текущий сеанс сохранён.';display();$('backup-file').focus()};
-try{const raw=sessionStorage.getItem(storageKey);if(raw!==null){collector.restore(raw);persist=true;$('persist').checked=true;$('storage-status').textContent='Сеанс восстановлен из снимка этой вкладки.'}}catch{let removed=false;try{sessionStorage.removeItem(storageKey);removed=sessionStorage.getItem(storageKey)===null}catch{}$('storage-status').textContent=removed?'Повреждённая копия отклонена и удалена.':'Копия не принята; удаление не подтверждено.'}
+try{const raw=sessionStorage.getItem(storageKey);if(raw!==null){const saved=api.restoreLocal(raw,collector);applyFilters(saved.filters);persist=true;$('persist').checked=true;if(syncStorage())$('storage-status').textContent=saved.filtersRecovered?'Сеанс и выбранные условия восстановлены из снимка этой вкладки.':saved.legacy?'Сеанс восстановлен из прежней копии; условия сравнения по умолчанию.':'Сеанс восстановлен; повреждённые условия сравнения сброшены.'}}catch{let removed=false;try{sessionStorage.removeItem(storageKey);removed=sessionStorage.getItem(storageKey)===null}catch{}$('storage-status').textContent=removed?'Повреждённая копия отклонена и удалена.':'Копия не принята; удаление не подтверждено.'}
 window.addEventListener('pagehide',()=>{epoch++;pending=false;invalidate();revoke();if(!persist)collector.clear()});
 window.addEventListener('pageshow',e=>{if(e.persisted){$('status').textContent='Приём незавершённых файлов отменён при уходе со страницы.';display()}});
 display();

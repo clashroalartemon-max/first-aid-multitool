@@ -29,6 +29,7 @@ $('questions').onsubmit=e=>{
  e.currentTarget.querySelectorAll('select').forEach((s,i)=>{if(!s.value)skip++;if(s.value===answers[i])correct++;s.disabled=true});
  $('score').textContent=mode+'. Верно '+correct+' из 4. Пропущено '+skip+'. Ответы по порядку — два магнита, зелёный блокнот, коробка вверху, фиолетовая кружка.';
  e.currentTarget.querySelector('button').hidden=true;
+ $('score').focus();
 };
 $('again').onclick=()=>{
  $('questions').reset();$('questions').querySelectorAll('select,button').forEach(el=>{el.disabled=false;el.hidden=false});

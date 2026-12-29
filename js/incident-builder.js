@@ -25,6 +25,8 @@
     status.classList.toggle("is-error", !!isError);
   }
 
+  function localeText(ru,en,zh){var lang=document.documentElement.lang;return lang==="en"?en:lang==="zh"?zh:ru;}
+  function restoreActionFocus(wasFocused,target){if(wasFocused&&document.activeElement===document.body&&target&&target.isConnected&&!target.disabled&&target.getClientRects().length)target.focus();}
   function scenarioTitle(id) {
     var item = scenarios.find(function (entry) { return entry.id === id; });
     return item ? item.title : "Неизвестная ситуация";
@@ -180,7 +182,7 @@
       return '<option value="' + esc(item.id) + '">' + esc(item.title) + ' · ' + esc(item.level || "1") + '</option>';
     }).join("");
     box.innerHTML = draft.casualties.map(function (casualty, index) {
-      return '<label class="ib-casualty"><span><strong>Участник ' + (index + 1) + '</strong><small>Учебная ситуация из проверенного банка</small></span><select data-casualty-index="' + index + '" aria-label="Ситуация участника ' + (index + 1) + '">' + options + '</select><button type="button" class="ib-icon-button" data-remove-casualty="' + index + '" aria-label="Удалить участника ' + (index + 1) + '">×</button></label>';
+      return '<div class="ib-casualty"><span><strong>Участник ' + (index + 1) + '</strong><small>Учебная ситуация из проверенного банка</small></span><select data-casualty-index="' + index + '" aria-label="' + localeText("Ситуация участника ","Participant scenario ","参与者情景 ") + (index + 1) + '">' + options + '</select><button type="button" class="ib-icon-button" data-remove-casualty="' + index + '" aria-label="' + localeText("Удалить участника ","Remove participant ","删除参与者 ") + (index + 1) + '">×</button></div>';
     }).join("");
     Array.prototype.forEach.call(box.querySelectorAll("[data-casualty-index]"), function (select, index) {
       select.value = draft.casualties[index].scenarioId;
@@ -229,7 +231,7 @@
     var box = $("ib-events");
     if (!box || !draft) return;
     box.innerHTML = draft.events.length ? draft.events.map(function (event, index) {
-      return '<article class="ib-event-row" data-event-row="' + index + '"><label><span>Минута от начала</span><input type="number" min="0" max="240" step="1" value="' + esc(event.minute) + '" data-event-minute="' + index + '"></label><label class="ib-event-text"><span>Вводная для преподавателя</span><input type="text" maxlength="180" value="' + esc(event.text) + '" data-event-text="' + index + '" placeholder="Например: прибыл дополнительный участник"></label><button type="button" class="ib-icon-button" data-remove-event="' + index + '" aria-label="Удалить вводную">×</button></article>';
+      return '<article class="ib-event-row" data-event-row="' + index + '"><label><span>Минута от начала</span><input type="number" min="0" max="240" step="1" value="' + esc(event.minute) + '" data-event-minute="' + index + '" aria-label="' + localeText("Минута от начала, вводная ","Event minute from start ","事件开始分钟 ") + (index + 1) + '"></label><label class="ib-event-text"><span>Вводная для преподавателя</span><input type="text" maxlength="180" value="' + esc(event.text) + '" data-event-text="' + index + '" aria-label="' + localeText("Вводная для преподавателя ","Instructor event ","教师事件 ") + (index + 1) + '" placeholder="Например: прибыл дополнительный участник"></label><button type="button" class="ib-icon-button" data-remove-event="' + index + '" aria-label="' + localeText("Удалить вводную ","Remove event ","删除事件 ") + (index + 1) + '">×</button></article>';
     }).join("") : '<p class="ib-empty-inline">Пока нет запланированных вводных. Добавьте событие, чтобы раскрывать его во время миссии.</p>';
   }
 
@@ -277,10 +279,10 @@
       box.innerHTML = '<div class="ib-empty">Сохранённых шаблонов пока нет. Создайте первый учебный сценарий выше.</div>';
       return;
     }
-    box.innerHTML = templates.slice().sort(function (a, b) { return String(b.savedAt).localeCompare(String(a.savedAt)); }).map(function (item) {
-      var safe = normalizeTemplate(item, true);
+    box.innerHTML = templates.slice().sort(function (a, b) { return String(b.savedAt).localeCompare(String(a.savedAt)); }).map(function (item,index) {
+      var safe = normalizeTemplate(item, true),label=(index+1)+": "+safe.title;
       var launch = "scenarios.html?customIncident=" + encodeURIComponent(safe.id);
-      return '<article class="ib-saved-card"><div class="ib-saved-main"><h4>' + esc(safe.title) + '</h4><p>' + esc(safe.briefing || "Без вводного описания") + '</p><small>' + safe.casualties.length + ' участников · ' + safe.events.length + ' вводных · команда ' + safe.teamSize + ' чел.</small></div><div class="ib-saved-actions"><button type="button" data-template-action="edit" data-template-id="' + esc(safe.id) + '">Изменить</button><button type="button" data-template-action="duplicate" data-template-id="' + esc(safe.id) + '">Копия</button><a class="btn" href="' + esc(launch) + '">Запустить</a><button type="button" class="ib-danger" data-template-action="delete" data-template-id="' + esc(safe.id) + '">Удалить</button></div></article>';
+      return '<article class="ib-saved-card"><div class="ib-saved-main"><h4>' + esc(safe.title) + '</h4><p>' + esc(safe.briefing || "Без вводного описания") + '</p><small>' + safe.casualties.length + ' участников · ' + safe.events.length + ' вводных · команда ' + safe.teamSize + ' чел.</small></div><div class="ib-saved-actions"><button type="button" data-template-action="edit" data-template-id="' + esc(safe.id) + '" aria-label="' + esc(localeText("Изменить шаблон ","Edit template ","编辑模板 ")+label) + '">Изменить</button><button type="button" data-template-action="duplicate" data-template-id="' + esc(safe.id) + '" aria-label="' + esc(localeText("Копия шаблона ","Copy template ","复制模板 ")+label) + '">Копия</button><a class="btn" href="' + esc(launch) + '" aria-label="' + esc(localeText("Запустить шаблон ","Launch template ","启动模板 ")+label) + '">Запустить</a><button type="button" class="ib-danger" data-template-action="delete" data-template-id="' + esc(safe.id) + '" aria-label="' + esc(localeText("Удалить шаблон ","Delete template ","删除模板 ")+label) + '">Удалить</button></div></article>';
     }).join("");
   }
 
@@ -309,7 +311,7 @@
       if (index >= 0) next[index] = normalized;
       else next.push(normalized);
     } else next.push(normalized);
-    var revision=draftRevision;
+    var revision=draftRevision,saveButton=$("ib-save"),restoreFocus=document.activeElement===saveButton;
     writeStore(next,function(){
       editingId = normalized.id;
       draft = normalizeTemplate(normalized, true);
@@ -317,7 +319,7 @@
       renderForm();
       renderSaved();
       say("Шаблон сохранён в этом браузере. Чтобы перенести его на другое устройство, скачайте JSON-копию.");
-    },function(){return revision===draftRevision;});
+    },function(){return revision===draftRevision;}).then(function(){restoreActionFocus(restoreFocus,saveButton);});
   }
 
   function reset() {
@@ -448,14 +450,18 @@
     if (draft.casualties.length >= 5) { say("В одном учебном происшествии можно связать не более пяти ситуаций.", true); return; }
     draft.casualties.push({ scenarioId: scenarios[0] ? scenarios[0].id : "" });
     renderCasualties();
+    var n=draft.casualties.length;$("ib-casualties").querySelector('[data-casualty-index="'+(n-1)+'"]').focus();
+    say(localeText("Добавлена ситуация участника ","Added participant scenario ","已添加参与者情景 ")+n+".");
   });
   $("ib-casualties").addEventListener("click", function (event) {
     var button = event.target.closest("[data-remove-casualty]");
     if (!button) return;
     syncForm();
     if (draft.casualties.length <= 2) { say("Для комплексного происшествия нужны минимум две ситуации.", true); return; }
-    draft.casualties.splice(Number(button.getAttribute("data-remove-casualty")), 1);
+    var index=Number(button.getAttribute("data-remove-casualty"));draft.casualties.splice(index, 1);
     renderCasualties();
+    $("ib-casualties").querySelector('[data-casualty-index="'+Math.min(index,draft.casualties.length-1)+'"]').focus();
+    say(localeText("Ситуация удалена. Осталось: ","Scenario removed. Remaining: ","情景已删除。剩余：")+draft.casualties.length+".");
   });
   $("ib-casualties").addEventListener("change", function (event) {
     var select = event.target.closest("[data-casualty-index]");
@@ -472,13 +478,17 @@
     if (draft.events.length >= 30) { say("Допускается не более 30 вводных событий.", true); return; }
     draft.events.push({ minute: draft.events.length ? draft.events[draft.events.length - 1].minute : 0, text: "" });
     renderEvents();
+    var n=draft.events.length;$("ib-events").querySelector('[data-event-text="'+(n-1)+'"]').focus();
+    say(localeText("Добавлена вводная ","Added event ","已添加事件 ")+n+".");
   });
   $("ib-events").addEventListener("click", function (event) {
     var button = event.target.closest("[data-remove-event]");
     if (!button) return;
     syncForm();
-    draft.events.splice(Number(button.getAttribute("data-remove-event")), 1);
+    var index=Number(button.getAttribute("data-remove-event"));draft.events.splice(index, 1);
     renderEvents();
+    (draft.events.length?$("ib-events").querySelector('[data-event-text="'+Math.min(index,draft.events.length-1)+'"]'):$("ib-add-event")).focus();
+    say(localeText("Вводная удалена. Осталось: ","Event removed. Remaining: ","事件已删除。剩余：")+draft.events.length+".");
   });
   $("ib-events").addEventListener("input", function (event) {
     var minute = event.target.closest("[data-event-minute]");
@@ -505,7 +515,11 @@
       var copy = normalizeTemplate(item, false);
       copy.title = (copy.title || "Происшествие").slice(0, 112) + " — копия";
       copy.savedAt = new Date().toISOString();
-      writeStore(templates.concat([copy]),function(){renderSaved();say("Создана отдельная копия шаблона.");});
+      var restoreFocus=document.activeElement===button;
+      writeStore(templates.concat([copy]),function(){renderSaved();say("Создана отдельная копия шаблона.");}).then(function(committed){
+        var target=committed?Array.from($("ib-saved").querySelectorAll('[data-template-action="edit"]')).find(function(el){return el.getAttribute("data-template-id")===copy.id;}):button;
+        restoreActionFocus(restoreFocus,target);
+      });
     } else if (action === "delete") {
       if (!window.confirm("Удалить сохранённый шаблон «" + item.title + "»?")) return;
       var next=templates.filter(function (entry) { return entry.id !== id; });

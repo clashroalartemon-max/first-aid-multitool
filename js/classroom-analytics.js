@@ -105,11 +105,20 @@
   function today() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function current() { return app.getActive(); }
   function setStatus(message, error) { app.say(message, error); }
+  function localText(ru,en,zh) {
+    var lang=window.PP && typeof window.PP.getLang==="function" ? window.PP.getLang() : document.documentElement.lang;
+    return ({en:en,zh:zh})[lang]||ru;
+  }
+  // Dynamic teacher UI is rendered after dictionary-based localization.
+  // Select the current locale at creation; retain explicit locale variants.
+  function tr(ru,en,zh) {
+    return '<span data-atlas-ru="' + esc(ru) + '" data-atlas-en="' + esc(en) + '" data-atlas-zh="' + esc(zh) + '">' + esc(localText(ru,en,zh)) + '</span>';
+  }
   var selectedStudent = "", lastSession = "";
   function render() {
-    if (!app.isEnabled()) { host.innerHTML = '<p class="pc-empty">Включите журнал, чтобы пользоваться аналитикой.</p>'; return; }
+    if (!app.isEnabled()) { host.innerHTML = '<p class="pc-empty">' + tr("Включите журнал, чтобы пользоваться аналитикой.","Enable the journal to use analytics.","启用日志以使用分析功能。") + '</p>'; return; }
     var session = current();
-    if (!session) { host.innerHTML = '<p class="pc-empty">Создайте занятие и добавьте участников.</p>'; return; }
+    if (!session) { host.innerHTML = '<p class="pc-empty">' + tr("Создайте занятие и добавьте участников.","Create a session and add participants.","创建课程并添加参与者。") + '</p>'; return; }
     var switched = lastSession !== session.id;
     if (switched) {
       selectedStudent = ""; lastSession = session.id;
@@ -123,10 +132,13 @@
       targetSelect.innerHTML = session.students.length ? session.students.map(function (student) { return '<option value="' + esc(student.code) + '">' + esc(student.code) + '</option>'; }).join("") : '<option value="">Сначала добавьте участника</option>';
       if (session.students.some(function (student) { return student.code === previousCode; })) targetSelect.value = previousCode;
     }
-    var html = `<h3>Аналитика обучения и повторение</h3><div class="pc-analytics-summary"><article><span>Участников</span><strong>${report.students}</strong></article><article><span>Входной тест · среднее</span><strong>${report.preAverage == null ? "—" : report.preAverage + "%"}</strong><small>${report.preCount} из ${report.students} заполнено</small></article><article><span>Итоговый тест · среднее</span><strong>${report.postAverage == null ? "—" : report.postAverage + "%"}</strong><small>${report.postCount} из ${report.students} заполнено</small></article><article><span>Динамика группы</span><strong>${report.delta == null ? "—" : (report.delta > 0 ? "+" : "") + report.delta + " п.п."}</strong><small>по участникам с двумя результатами</small></article></div>`;
+    var html = '<h3>' + tr("Аналитика обучения и повторение","Learning and review analytics","学习与复习分析") + '</h3><div class="pc-analytics-summary">' +
+      '<article>' + tr("Участников","Participants","参与者") + '<strong>' + report.students + '</strong></article>' +
+      '<article>' + tr("Входной тест · среднее","Before test · mean","前测 · 平均值") + '<strong>' + metric(report.preAverage,"%") + '</strong><small>' + report.preCount + ' / ' + report.students + ' · ' + tr("заполнено","observed","已记录") + '</small></article>' +
+      '<article>' + tr("Итоговый тест · среднее","After test · mean","后测 · 平均值") + '<strong>' + metric(report.postAverage,"%") + '</strong><small>' + report.postCount + ' / ' + report.students + ' · ' + tr("заполнено","observed","已记录") + '</small></article>' +
+      '<article>' + tr("Динамика группы","Group change","组内变化") + '<strong>' + (report.delta==null?"—":(report.delta>0?"+":"") + report.delta + " " + tr("п.п.","pp","百分点")) + '</strong><small>' + tr("по участникам с двумя результатами","participants with both scores","具有两次成绩的参与者") + '</small></article></div>';
     var pair = pairedAggregate(session, core);
     function metric(value, unit) { return value == null ? "—" : value + unit; }
-    function tr(ru, en, zh) { return '<span data-atlas-en="' + esc(en) + '" data-atlas-zh="' + esc(zh) + '">' + esc(ru) + '</span>'; }
     html += '<p class="pc-note">' + tr("Верхние показатели округлены до целых процентов; входное и итоговое средние используют все доступные оценки отдельно. Ниже — точное парное сравнение по одинаковому знаменателю.", "Top indicators use rounded whole percentages; before and after means use all available scores separately. Below is the precise paired comparison with the same denominator.", "上方指标按整数百分比取整；前测与后测平均值分别使用所有可用成绩。下方为分母相同的精确配对比较。") + '</p>';
     html += '<section class="pc-group-practice" aria-labelledby="pc-paired-title"><h4 id="pc-paired-title">' + tr("Парное сравнение записей до и после", "Matched before/after records", "配对的前测和后测记录") + '</h4><div class="pc-analytics-summary">' +
       '<article><span>' + tr("Полных пар", "Complete pairs", "完整配对") + '</span><strong>' + pair.paired + ' / ' + pair.enrolled + '</strong></article>' +
@@ -141,7 +153,7 @@
         tr("Проверьте происхождение вручную; совпадение не доказывает повтор участника и ничего не удаляет автоматически.", "Check provenance manually; matching fields do not prove a repeated participant and no data is automatically removed.", "请人工核查来源；字段匹配不证明参与者重复，数据不会自动删除。") + '</p>' : '') +
       '<p class="pc-note">' + tr("Средние по одинаковому знаменателю; импортированные баллы делятся на число вопросов до округления. Ноль — результат, прочерк — нет данных. Это журнал занятия, не подтверждение апробации или эквивалентности форм.", "Means use the same denominator; imported scores use raw question totals before rounding. Zero is observed, a dash means no data. This is a classroom journal, not pilot evidence or proof of equivalent forms.", "平均值采用相同分母；导入成绩先按原始题目总数计算，再取整。零为观测值，破折号表示无数据。本课堂日志不构成试点评估或试卷等价证据。") + '</p>' +
       (pair.small_sample_warning ? '<p class="pc-note">' + tr("Меньше пяти полных пар или есть малая подгруппа: не передавайте даже агрегаты без согласования раскрытия.", "Fewer than five complete pairs or a small subgroup: do not share even aggregates without a disclosure review.", "完整配对少于五组或存在小样本子组：未经披露审查不得分享汇总数据。") + '</p>' : '') +
-      '<div class="pc-actions"><button class="btn secondary" type="button" id="pc-analytics-aggregate">' + tr("Скачать только агрегаты (JSON)", "Download aggregates only (JSON)", "仅下载汇总（JSON）") + '</button></div><p class="pc-note">' + tr("В этой выгрузке нет кодов, дат, названия группы и отдельных результатов. Индивидуальный PDF и CSV ниже — отдельные локальные рабочие отчёты.", "This export excludes codes, dates, group names and individual records. The individual PDF and CSV below are separate local working reports.", "本导出不含代码、日期、班级名称或个人记录。下方个人 PDF 和 CSV 是独立本地工作报告。") + '</p></section>';
+      '<div class="pc-actions"><button class="btn secondary" type="button" id="pc-analytics-aggregate">' + tr("Скачать внутренние агрегаты (JSON)", "Download internal aggregates (JSON)", "下载内部汇总（JSON）") + '</button></div><p class="pc-note">' + tr("Только для внутренней работы: точные показатели, малые и дополняющие подгруппы и сравнение последовательных выгрузок могут раскрывать сведения даже без кодов. Не публикуйте без оценки раскрытия. Индивидуальный PDF и CSV ниже — отдельные локальные рабочие отчёты.", "For internal use only: exact metrics, small and complementary subgroups, and comparing sequential exports may disclose information even without codes. Do not publish without disclosure review. The individual PDF and CSV below are separate local working reports.", "仅供内部使用：精确指标、小样本及互补子组和多次导出的比较，即使没有代码也可能泄露信息。未经披露审查不得公开。下方个人 PDF 和 CSV 是独立本地工作报告。") + '</p></section>';
     var practiceResults = [], practiceStudents = 0;
     session.students.forEach(function (student) {
       var items = student.scenarioResults || [];
@@ -396,13 +408,21 @@
     var id = trigger && trigger.id;
     if (id === "pc-analytics-aggregate" && app.canExport()) {
       var session = current();
-      if (!session) return;
-      var data = pairedAggregate(session, core);
-      var aggregateUrl = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json;charset=utf-8" })), aggregateLink = document.createElement("a");
-      aggregateLink.href = aggregateUrl; aggregateLink.download = "classroom-aggregate-local.json";
-      document.body.appendChild(aggregateLink); aggregateLink.click(); aggregateLink.remove(); window.setTimeout(function () { URL.revokeObjectURL(aggregateUrl); }, 1000);
-      var lang = window.PP && window.PP.getLang ? window.PP.getLang() : "ru";
-      setStatus(({en:"Local aggregate file exported.",zh:"本地汇总文件已导出。"})[lang] || "Локальная сводка агрегатов экспортирована.");
+      if (!session) { setStatus(localText("Нет активного занятия.","No active session.","没有活动课程。"),true); return; }
+      var aggregateUrl=null, aggregateLink=null;
+      try {
+        var data = pairedAggregate(session, core);
+        aggregateUrl = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + "\n"], {type:"application/json;charset=utf-8"}));
+        aggregateLink = document.createElement("a");
+        aggregateLink.href = aggregateUrl; aggregateLink.download = "classroom-aggregate-local.json";
+        document.body.appendChild(aggregateLink); aggregateLink.click();
+        setStatus(localText("Внутренняя сводка агрегатов сохранена локально.","Internal aggregate file exported locally.","内部汇总文件已在本地导出。"));
+      } catch (_) {
+        setStatus(localText("Не удалось подготовить внутреннюю выгрузку.","Could not prepare the internal export.","无法准备内部导出。"),true);
+      } finally {
+        if(aggregateLink) aggregateLink.remove();
+        if(aggregateUrl) window.setTimeout(function(){ URL.revokeObjectURL(aggregateUrl); },1000);
+      }
     }
     if (id === "pc-analytics-print") renderReport();
     if (id === "pc-analytics-csv" && app.canExport()) { var csv = core.exportCSV({ version: 1, sessions: [current()] }); var url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })), a = document.createElement("a"); a.href = url; a.download = "analitika-obucheniya.csv"; a.click(); URL.revokeObjectURL(url); setStatus("CSV с аналитикой экспортирован."); }

@@ -527,16 +527,60 @@
           }
           var student = session.students.find(function (item) { return item.code === selectedCode; });
           if (!student) throw new Error("Выберите код курсанта для импорта.");
+          var live = window.PP_CLASSROOM_LIVE, stage = target.stage;
           if (parsed.reportId && state.sessions.some(function (sessionItem) {
             return sessionItem.students.some(function (studentItem) {
               return (studentItem.scenarioResults || []).some(function (item) { return item.reportId === parsed.reportId; });
             });
           })) {
+            // Existing journal report does not authorize a second score write.
+            // It may authorize a missing board mark ONLY when the same
+            // complete normalized result set is already durable for this
+            // exact lesson, participant, stage and issued assignment.
+            if (parsed.lessonId === session.id && parsed.assignmentId && live &&
+                typeof live.markAssignmentReport === "function" && !journalIsTemporary() && journalCurrent()) {
+              var durable = null, board = null;
+              try {
+                if (localStorage.getItem(CONSENT) === "1" && localStorage.getItem(KEY) === durableJournal) {
+                  durable = core.normalizeState(JSON.parse(durableJournal));
+                  board = JSON.parse(localStorage.getItem("pp-live-classroom-v1") || "null");
+                }
+              } catch (_) {}
+              var stored = [];
+              if (durable) durable.sessions.forEach(function (s) { s.students.forEach(function (p) {
+                (p.scenarioResults || []).forEach(function (r) {
+                  if (r.reportId === parsed.reportId) stored.push({lesson:s.id,code:p.code,row:r});
+                });
+              }); });
+              var fields = ["scenarioId","title","level","chain","correct","total","percent","timed","elapsedSeconds","completedAt"];
+              var exact = stored.length === results.length && stored.every(function (entry) {
+                var r = entry.row, incoming = results.find(function (item) { return item.scenarioId === r.scenarioId; });
+                return entry.lesson === session.id && entry.code === selectedCode && r.stage === stage &&
+                  r.assignmentId === parsed.assignmentId && r.assignmentTitle === assignmentTitle &&
+                  incoming && fields.every(function (key) { return r[key] === incoming[key]; }) &&
+                  JSON.stringify(r.decisions) === JSON.stringify(incoming.decisions);
+              });
+              var run = board && board.version === 1 && Array.isArray(board.runs) && board.runs.find(function (r) {
+                return r.id === parsed.assignmentId && r.sessionId === parsed.lessonId;
+              });
+              var person = run && Array.isArray(run.participants) && run.participants.find(function (p) {
+                return p.code === selectedCode;
+              });
+              var issuedIds = run && run.issued && run.issued.scenarioIds;
+              var issuedMatch = Array.isArray(issuedIds) && issuedIds.length === results.length &&
+                results.every(function (r,i) { return r.scenarioId === issuedIds[i]; });
+              if (exact && issuedMatch && person && !person.assignmentReportId && journalCurrent()) {
+                if (live.checkReport) live.checkReport(parsed);
+                var reconciled = live.markAssignmentReport(parsed.lessonId,parsed.assignmentId,selectedCode,parsed.reportId);
+                say(reconciled
+                  ? "Отчёт уже импортирован в журнал. Недостающая отметка задания в пульте восстановлена; результаты не начислены повторно."
+                  : "Отчёт уже импортирован в журнал. Не удалось сохранить отметку пульта. Повторите тот же файл после восстановления хранилища; результаты не начислены повторно.", !reconciled);
+                return;
+              }
+            }
             throw new Error("Этот отчёт уже импортирован в журнал. Повторно начислять результаты не нужно.");
           }
-          var live = window.PP_CLASSROOM_LIVE;
           if (live && live.checkReport) live.checkReport(parsed);
-          var stage = target.stage;
           var duplicates = results.filter(function (result) {
             return (student.scenarioResults || []).some(function (item) { return item.stage === stage && item.scenarioId === result.scenarioId; });
           });
@@ -565,13 +609,158 @@
           }
           if (window.PP_CLASSROOM_APP && window.PP_CLASSROOM_APP.render) window.PP_CLASSROOM_APP.render(); else render();
           root.dispatchEvent(new CustomEvent("pp:show-card", { detail: selectedCode }));
-          say("Импортировано ситуаций: " + results.length + " · курсант " + selectedCode + (assignmentTitle ? " · задание: " + assignmentTitle : "") + (pultUpdated ? ". Статус задания в пульте обновлён." : ". Проверьте карточку участника."));
+          say("Импортировано ситуаций: " + results.length + " · курсант " + selectedCode + (assignmentTitle ? " · задание: " + assignmentTitle : "") + (pultUpdated ? ". Статус задания в пульте обновлён." : parsed.lessonId && parsed.assignmentId ? ". Статус задания в пульте не подтверждён. Если исходный пульт доступен, повторите тот же файл после восстановления хранилища; результаты не будут начислены повторно." : ". Проверьте карточку участника."));
         } catch (error) { say(error.message || "Не удалось импортировать результат ситуации.", true); }
         finally { scenarioFileInput.value = ""; }
       };
       reader.onerror = function () { say("Не удалось прочитать файл результата.", true); scenarioFileInput.value = ""; };
       reader.readAsText(file, "utf-8");
     });
+  }
+  // Batch PREVIEW only. Existing synchronous journal writers, including
+  // analytics and consent revocation, are not a shared atomic transaction.
+  // Never use this preview to mutate the journal, memory fallback or pult.
+  var batchChoose=root.querySelector("#pc-scenario-batch-choose"),batchFile=root.querySelector("#pc-scenario-batch-file"),
+    batchCancel=root.querySelector("#pc-scenario-batch-cancel"),batchStatus=root.querySelector("#pc-scenario-batch-status"),
+    batchSummary=root.querySelector("#pc-scenario-batch-summary"),batchGeneration=0,batchContext=null;
+  function batchT(ru,en,zh){var lang=document.documentElement.lang;return lang==="en"?en:lang==="zh"?zh:ru;}
+  function batchMessage(kind){
+    var copy={
+      idle:["Отчёты ещё не выбраны.","No reports selected.","尚未选择报告。"],
+      reading:["Проверяю файлы. Журнал не изменяется.","Checking files. Journal unchanged.","正在检查文件。日志未更改。"],
+      cleared:["Проверка очищена. Журнал не изменён.","Preview cleared. Journal unchanged.","预检已清除。日志未更改。"],
+      stale:["Выбранное занятие, этап или данные изменились. Повторите проверку; журнал не изменён.","The session, stage or stored data changed. Preview again; journal unchanged.","课程、阶段或已保存数据已变化。请重新预检；日志未更改。"],
+      limit:["Выберите от 1 до 20 файлов. Журнал не изменён.","Select 1 to 20 files. Journal unchanged.","请选择 1 至 20 个文件。日志未更改。"],
+      unavailable:["Сначала откройте сохранённое занятие с кодами участников. Проверка недоступна при временном или повреждённом хранилище.","Open a stored session with participant codes first. Preview unavailable with temporary or damaged storage.","请先打开含参与者代码的已保存课程。临时或损坏的存储不支持预检。"],
+      done:["Проверка завершена. Ни одного результата не записано; пульт не изменён.","Preview finished. No results saved and the control board is unchanged.","预检已完成。未保存任何结果，课堂控制台未更改。"]
+    };
+    return batchT.apply(null,copy[kind]);
+  }
+  function clearBatch(kind){
+    if(!batchStatus)return;
+    batchGeneration++;batchContext=null;batchFile.value="";batchSummary.hidden=true;batchSummary.textContent="";
+    batchStatus.textContent=batchMessage(kind||"cleared");
+  }
+  function batchSnapshot(){
+    if(!enabled||!active()||!active().students.length||journalIsTemporary()||!journalCurrent())return null;
+    var stage=scenarioStageSelect.value;
+    if(["pre","post","practice"].indexOf(stage)===-1)return null;
+    try{
+      if(localStorage.getItem(CONSENT)!=="1"||localStorage.getItem(KEY)!==durableJournal)return null;
+      return {id:activeId,stage:stage,journal:durableJournal,accepted:acceptedJournal,consent:durableConsent,pult:localStorage.getItem("pp-live-classroom-v1")};
+    }catch(e){return null;}
+  }
+  function batchCurrent(ctx){
+    if(!ctx||ctx.generation!==batchGeneration)return false;
+    var snapshot=batchSnapshot();
+    return !!snapshot&&["id","stage","journal","accepted","consent","pult"].every(function(key){return snapshot[key]===ctx[key];});
+  }
+  function batchCounts(){return {ready:0,rows:0,duplicate:0,damaged:0,foreignGroup:0,foreignSession:0,foreignAssignment:0,unknownCode:0,overlap:0,capacity:0,individual:0};}
+  function assessBatch(files,ctx){
+    // Snapshot is a clone of accepted state. No writes, assignments, scores,
+    // pult marks or student records can be created by the preview.
+    var journal=JSON.parse(ctx.accepted),session=journal.sessions.find(function(s){return s.id===ctx.id;}),counts=batchCounts(),parsedItems=[],candidates=[],groups=new Map();
+    if(!session)throw Error("missing preview session");
+    var oldReports=new Set();
+    journal.sessions.forEach(function(s){s.students.forEach(function(student){(student.scenarioResults||[]).forEach(function(row){if(row.reportId)oldReports.add(row.reportId);});});});
+    files.forEach(function(raw){
+      if(typeof raw!=="string"){counts.damaged++;return;}
+      var probe,parsed;
+      try{
+        probe=JSON.parse(raw);
+        // Original exports are compact or pretty JSON. Reject alternate byte
+        // representations rather than silently accepting duplicate JSON keys.
+        if(raw!==JSON.stringify(probe)&&raw!==JSON.stringify(probe,null,2)&&raw!==JSON.stringify(probe,null,2)+"\n")throw Error("noncanonical");
+        if(!probe||probe.kind!=="pp-scenario-mission-result"){counts.individual++;return;}
+        parsed=core.parseScenarioMissionResult(raw);
+      }catch(e){counts.damaged++;return;}
+      if(!parsed.reportId){counts.individual++;return;}
+      if(oldReports.has(parsed.reportId)){counts.duplicate++;return;}
+      var item={parsed:parsed,skip:"",fingerprint:JSON.stringify(parsed)};
+      parsedItems.push(item);var same=groups.get(parsed.reportId)||[];same.push(item);groups.set(parsed.reportId,same);
+    });
+    groups.forEach(function(items){
+      if(items.length<2)return;
+      if(items.some(function(item){return item.fingerprint!==items[0].fingerprint;}))items.forEach(function(item){item.skip="duplicate";});
+      else items.slice(1).forEach(function(item){item.skip="duplicate";});
+    });
+    parsedItems.forEach(function(item){
+      if(item.skip){counts[item.skip]++;return;}
+      var parsed=item.parsed;
+      if(parsed.lessonId&&parsed.lessonId!==ctx.id){counts.foreignSession++;return;}
+      if(parsed.groupLabel&&parsed.groupLabel.toLocaleLowerCase()!==String(session.group||"").trim().toLocaleLowerCase()){counts.foreignGroup++;return;}
+      var student=session.students.find(function(s){return s.code.toLocaleLowerCase()===parsed.studentCode.toLocaleLowerCase();});
+      if(!student){counts.unknownCode++;return;}
+      try{var live=window.PP_CLASSROOM_LIVE;if(live&&live.checkReport)live.checkReport(parsed);}catch(e){counts.foreignAssignment++;return;}
+      item.student=student;candidates.push(item);
+    });
+    var overlaps=new Map();
+    candidates.forEach(function(item){
+      if(item.skip)return;
+      var old=item.student.scenarioResults||[];
+      if(item.parsed.results.some(function(row){return old.some(function(prior){return prior.stage===ctx.stage&&prior.scenarioId===row.scenarioId;});}))item.skip="overlap";
+      // Include already-conflicting reports in the map: a second file with
+      // an overlapping case is not silently chosen as a preferred replacement.
+      item.parsed.results.forEach(function(row){var key=item.student.code.toLocaleLowerCase()+"|"+ctx.stage+"|"+row.scenarioId;
+        var entries=overlaps.get(key)||[];entries.push(item);overlaps.set(key,entries);});
+    });
+    overlaps.forEach(function(items){if(items.length>1)items.forEach(function(item){if(!item.skip)item.skip="overlap";});});
+    var capacity=new Map();
+    candidates.forEach(function(item){if(!item.skip){var entries=capacity.get(item.student.code)||[];entries.push(item);capacity.set(item.student.code,entries);}});
+    capacity.forEach(function(items){
+      var total=(items[0].student.scenarioResults||[]).length+items.reduce(function(sum,item){return sum+item.parsed.results.length;},0);
+      if(total>30)items.forEach(function(item){item.skip="capacity";});
+    });
+    candidates.forEach(function(item){if(item.skip)counts[item.skip]++;else{counts.ready++;counts.rows+=item.parsed.results.length;}});
+    if(Object.keys(counts).filter(function(key){return key!=="rows";}).reduce(function(sum,key){return sum+counts[key];},0)!==files.length)throw Error("preview counts mismatch");
+    return counts;
+  }
+  function showBatch(counts,total){
+    var labels=[
+      ["ready","Подходят для отдельного принятия","Eligible for individual acceptance","可单独接受"],
+      ["rows","Новых строк в подходящих отчётах","New scenario rows in eligible reports","合格报告中的新情景记录"],
+      ["duplicate","Повтор или конфликт идентификатора отчёта","Duplicate or conflicting report ID","重复或冲突的报告编号"],
+      ["damaged","Повреждённые, слишком большие или изменённые файлы","Damaged, oversized or modified files","损坏、过大或已修改的文件"],
+      ["foreignGroup","Другая группа","Different group","其他组别"],
+      ["foreignSession","Другое занятие","Different session","其他课程"],
+      ["foreignAssignment","Несовпадение известного задания пульта","Known board assignment mismatch","已知课堂任务不匹配"],
+      ["unknownCode","Код отсутствует в журнале","Code not in journal","代码不在日志中"],
+      ["overlap","Пересечение результатов: требуется отдельное решение","Overlapping results: individual decision required","结果重叠：需单独决定"],
+      ["capacity","Превышен лимит результатов участника","Participant result limit exceeded","超出参与者结果上限"],
+      ["individual","Другой формат или отчёт без идентификатора: только по одному","Other format or report without ID: individual review","其他格式或缺少编号：单独审核"]
+    ];
+    batchSummary.textContent="";
+    var intro=document.createElement("p");intro.textContent=batchT("Проверено файлов: ","Files checked: ","已检查文件：")+total;batchSummary.appendChild(intro);
+    var list=document.createElement("ul");labels.forEach(function(row){var li=document.createElement("li");li.textContent=batchT(row[1],row[2],row[3])+": "+counts[row[0]];list.appendChild(li);});batchSummary.appendChild(list);
+    batchSummary.hidden=false;batchStatus.textContent=batchMessage("done");
+  }
+  if(batchChoose&&batchFile&&batchCancel&&batchStatus&&batchSummary){
+    batchStatus.textContent=batchMessage("idle");
+    batchChoose.addEventListener("click",function(){
+      var ctx=batchSnapshot();if(!ctx){clearBatch("unavailable");return;}
+      clearBatch("idle");ctx.generation=batchGeneration;batchContext=ctx;batchFile.click();
+    });
+    batchCancel.addEventListener("click",function(){clearBatch("cleared");batchChoose.focus();});
+    batchFile.addEventListener("change",async function(){
+      var files=Array.from(batchFile.files||[]),ctx=batchContext;batchFile.value="";
+      if(!batchCurrent(ctx)){clearBatch("stale");return;}
+      if(!files.length||files.length>20){clearBatch("limit");return;}
+      batchStatus.textContent=batchMessage("reading");
+      try{
+        var raws=await Promise.all(files.map(async function(file){
+          if(!file.size||file.size>150000)return null;
+          try{return new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer());}catch(e){return null;}
+        }));
+        if(!ctx||ctx.generation!==batchGeneration)return;
+        if(!batchCurrent(ctx)){clearBatch("stale");return;}
+        var counts=assessBatch(raws,ctx);
+        if(!batchCurrent(ctx)){clearBatch("stale");return;}
+        showBatch(counts,files.length);
+      }catch(e){if(ctx&&ctx.generation===batchGeneration)clearBatch("stale");}
+    });
+    root.addEventListener("change",function(event){if(batchContext&&(event.target===sessionSelect||event.target===scenarioStageSelect||event.target===consent))clearBatch("stale");});
+    root.addEventListener("pp:journal-change",function(){if(batchContext&&!batchCurrent(batchContext))clearBatch("stale");});
+    window.addEventListener("storage",function(event){if(batchContext&&(event.key===null||event.key===KEY||event.key===CONSENT||event.key==="pp-live-classroom-v1")&&!batchCurrent(batchContext))clearBatch("stale");});
   }
   root.querySelector("#pc-print").addEventListener("click", printCurrent);
   root.querySelector("#pc-delete-session").addEventListener("click", function () {

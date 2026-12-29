@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; script-src-attr 'none'">
 <meta name="referrer" content="no-referrer">
-<script src="js/site-trust.js?v=Pk1snJpt5FZijR" integrity="sha384-E/ifwAhwxQjoNUoSKHqdWYdA0kF2Htz/MSsP1oDPYsWYvQufOB0+PXPc7xAzefjL"></script>
+<script src="js/site-trust.js?v=pjw6f8DFloQlcd" integrity="sha384-5McjONer8edTwE3q4i5Ma+SeY48s6E4MsvfJoGj/cAoPTZAvhYNnGN+gG8JR+eM6"></script>
 <link rel="stylesheet" href="css/site-trust.css?v=1Foc7vXsGjryiO" integrity="sha384-xFS1mR+Ozbwho+h2LKqzow1+yXRXRrEhxgQJ+q5TLkqt3SXATMmYRWAb4TYF5jVo">
 <title>Проверка устройства — Первая помощь</title>
 <meta name="description" content="Чек-лист проверки сайта перед учебным занятием. Отметки остаются только на этом устройстве.">
@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="css/v5.css?v=9.23" integrity="sha384-N75w4Mtvqv1TFKc4CwCvbTIowd9j+7XsX7Cj0Cw2G3KCuaybt7Ao97eYDmnmLVtc">
   <link rel="stylesheet" href="css/v6.css?v=9.23" integrity="sha384-qZEtxepV0aukJzSRLCAYziWTT2O25lla+wiLLxog3Uo6oT19lwOqMVbytDpGzhLV">
 <link rel="stylesheet" href="css/mobile.css?v=9.23" integrity="sha384-gScx1Ehbx0k1d5JaOJZagodQqx7C9G2stxrlUM/JJo7FSt9eJMscUDOqu4ZGoyP5">
-  <link rel="stylesheet" href="css/theme.css?v=9.25" integrity="sha384-A+eDnAo7QTjsOaXii3OjNkmmSY//bnXb/Zj++XOBB+8wQh2dqOWErSZE/TswulUw">
+  <link rel="stylesheet" href="css/theme.css?v=9.25" integrity="sha384-T9V2ZgRc1EyafpzSVbC2L/RZkTtPWu9F1JjDJytOQXzZR/WXCcK5pIP+jX83ldz3">
 <link rel="canonical" href="https://clashroalartemon-max.github.io/first-aid-multitool/field.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Первая помощь — сотрудникам полиции">
@@ -90,10 +90,19 @@
       <p class="lead">Отметьте на том устройстве, с которого пойдёт группа. Список хранится только в этом браузере и никуда не отправляется. Это не протокол приёмки и не заменяет живой прогон.</p>
     </div>
     <form class="pp-card" id="field-form" style="padding:18px 20px">
-      <fieldset id="field-onehand" hidden><legend><span data-atlas-en="Single-hand controls" data-atlas-zh="单手操作">Управление одной рукой</span></legend><div class="hand-options"><label><input type="radio" name="field-hand-side" autocomplete="off" value="normal" checked><span data-atlas-en="Standard" data-atlas-zh="标准">Обычное</span></label><label><input type="radio" name="field-hand-side" autocomplete="off" value="left"><span data-atlas-en="Left" data-atlas-zh="左手">Левой</span></label><label><input type="radio" name="field-hand-side" autocomplete="off" value="right"><span data-atlas-en="Right" data-atlas-zh="右手">Правой</span></label></div><p data-atlas-en="Only this checklist; the setting is not saved. All actions also work with the keyboard." data-atlas-zh="仅调整本清单，不保存设置。所有操作均可使用键盘。">Только этот список; настройка не сохраняется. Все действия также доступны с клавиатуры.</p></fieldset>
-      <ul class="checklist" id="field-list" style="list-style:none;margin:0;padding:0;display:grid;gap:10px"></ul>
+      <fieldset id="field-onehand" disabled><legend><span data-atlas-en="Single-hand controls" data-atlas-zh="单手操作">Управление одной рукой</span></legend><div class="hand-options"><label><input type="radio" name="field-hand-side" autocomplete="off" value="normal" checked><span data-atlas-en="Standard" data-atlas-zh="标准">Обычное</span></label><label><input type="radio" name="field-hand-side" autocomplete="off" value="left"><span data-atlas-en="Left" data-atlas-zh="左手">Левой</span></label><label><input type="radio" name="field-hand-side" autocomplete="off" value="right"><span data-atlas-en="Right" data-atlas-zh="右手">Правой</span></label></div><p data-atlas-en="Only this checklist; the setting is not saved. All actions also work with the keyboard." data-atlas-zh="仅调整本清单，不保存设置。所有操作均可使用键盘。">Только этот список; настройка не сохраняется. Все действия также доступны с клавиатуры.</p></fieldset>
+      <ul class="checklist" id="field-list" style="list-style:none;margin:0;padding:0;display:grid;gap:10px">
+        <li><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-field-id="home" disabled><span>Главная открывается, видны три входа: на месте, учёба, занятие</span></label></li>
+        <li><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-field-id="alg" disabled><span>Алгоритм листается по шагам</span></label></li>
+        <li><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-field-id="search" disabled><span>Поиск находит «жгут» в режиме «по корню» по запросу «жгута»</span></label></li>
+        <li><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-field-id="scene" disabled><span>Открывается хотя бы одна учебная ситуация</span></label></li>
+        <li><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-field-id="tool" disabled><span>Метроном или таймер жгута запускается и останавливается</span></label></li>
+        <li><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-field-id="offline" disabled><span>После первого открытия страница алгоритма открывается без сети</span></label></li>
+        <li><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-field-id="lesson" disabled><span>Занятие на 45 минут читается и печатается</span></label></li>
+        <li><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-field-id="memo" disabled><span>Памятка помещается на один экран или один лист</span></label></li>
+      </ul>
       <p class="pp-actions" style="margin-top:16px"><button class="btn" type="button" id="field-reset">Сбросить отметки</button> <a class="btn ghost" href="teachers.html#lesson-45">К занятию на 45 минут</a></p>
-      <p class="search-meta" id="field-status" aria-live="polite"></p>
+      <p class="search-meta" id="field-status" aria-live="polite" style="min-block-size:1.5em"></p>
       <p><a href="plan2-readiness.html"><span data-atlas-en="Check lesson and offline package readiness" data-atlas-zh="检查课程及离线资源包准备状态">Готовность занятия и офлайн-комплекта</span></a></p>
       <p class="search-meta" id="field-storage-warning" role="status" hidden></p>
     </form>
@@ -110,15 +119,15 @@
 
 
 <button class="to-top" id="to-top" type="button" aria-label="Наверх">↑</button>
-<script src="js/settings.js?v=7RAqdLTP3B0GMg" integrity="sha384-WzC6u3QzTyVNudaDxDcK6PgCxs+KCn97pcwgnQ7hrgqfDTBNj0AhOEHxQQaQUA9A"></script>
+<script src="js/settings.js?v=myd5HxgHesQFTP" integrity="sha384-xGoWvj9gHc4HWTACAzdPqcFykfp3pLjgQBo48oJ6yxvloGmPDEQ1vQRx4ddzy2Tp"></script>
 <script src="js/effects.js?v=9.23" integrity="sha384-Vd+07/RvF5GJeqD5WMaMb+1YtgZQhZHpE8W9U2KQKivQTbu+nkLEVGMOmVNEOEtT"></script>
 <script src="js/common.js?v=n91NqBVBC8Tr4r" integrity="sha384-tLu0CRf1MLL6eRiYfkiRtSj/F8CQ/0TLNJe4jBU4l+G//4iP7yUb9ApD0NSGYCqt"></script>
 <script src="js/ui.js?v=10.10" integrity="sha384-bkgLGqit1DikRXhk/pC5y+zzh70c3Jeuiaic7hmlLnY4KuA6uabKlYB5pOm/bxXf"></script>
 <script src="js/extras.js?v=20261225f" integrity="sha384-WKSBX4ncoOdlF65XBggJpEDeQWF4XnIRFJPfNXEgkbaf8m2YG4mCCqSYA4uTTVd/"></script>
-<script src="js/progress.js?v=9.91" integrity="sha384-dOeHZ7IH1LS/RdSOa1BLLrvrqmIBvMXao7Rh/+IEQn2oknJtPcmN4uLUYEUChT67"></script>
+<script src="js/progress.js?v=9.91" integrity="sha384-2y9wN6luoGq5nQikfy0N8OQINARbLyO90GlIyTpMUgeLU6LoOwYJQdWuerIgSOqT"></script>
 <script src="js/pwa.js?v=50tEGypLrncIfC" integrity="sha384-busHH16hgotIdl3Q2u1b2fxy34DS+tkE+ZgA5bDOgDPFJ7UC3FAzQ2HxqMBkOho9"></script>
 <script src="js/side-rails.js?v=1" integrity="sha384-nYbg2sKDGBqehj9aeJMplSYWUcRacLx4eOPhJGBSMZAUU+NNJrFDVjICsqeZJybU"></script>
-<script src="js/lite-pages.js?v=cEUXGJ9AHiytmS" integrity="sha384-JvweaXdoGxaYVX0hXGF5IEvlRXACWMWR7quxcAbmjoaJ3GJ5NGgh14O5aDGS6cxD"></script>
-<script defer src="js/plan2-onehand.js" integrity="sha384-w0sUo196xGEGZtL+2bIn2kBxJfuG3I/FxDWv6LWAMIxijHxis7O34A3qNoHF270W"></script>
+<script src="js/lite-pages.js?v=cEUXGJ9AHiytmS" integrity="sha384-W6AckVJm5sKo8ObbV1tb+qNRpGelfCgfTLqNoKQyeaLQ6+0pYb4cB8VOe3mDtvIO"></script>
+<script defer src="js/plan2-onehand.js" integrity="sha384-Mo3eUqjF0ljrizDJoXRGazaoOdd2EDt+ZQME0I4wtRFeSn0mFsG/4sqGjrHmYDU1"></script>
 </body>
 </html>

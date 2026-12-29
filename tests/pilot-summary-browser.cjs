@@ -15,6 +15,7 @@ const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,"
   });
   await page.goto(base+"/lab/pilot/index.html");assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"),"noindex, nofollow");
   assert.equal(await page.locator("#save").isDisabled(),true);
+  assert.equal(await page.locator("#save-public-review").isDisabled(),true);
   assert.equal(await page.locator("#print").isDisabled(),true);
   async function choose(lines,title="SYNTHETIC",track="2"){
     const csv=core.template(track)+lines;
@@ -30,6 +31,12 @@ const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,"
     assert.ok(!raw.includes("SECRET")&&!raw.includes("private-local-fixture"));
     return JSON.parse(raw);
   }
+  async function exportPublicReview(){
+    const [dl]=await Promise.all([page.waitForEvent("download"),page.locator("#save-public-review").click()]);
+    const chunks=[];for await(const c of await dl.createReadStream())chunks.push(c);
+    const raw=Buffer.concat(chunks).toString();assert.equal(dl.suggestedFilename(),"pilot-2-public-review-local.json");
+    assert.ok(!raw.includes("SECRET")&&!raw.includes("pre_pct"));return JSON.parse(raw);
+  }
   let csv=await choose("SECRET1,0,5,0,5,,,SYNTHETIC\nSECRET2,,,1,2,,,SYNTHETIC\nSECRET3,1,5,,,,,SYNTHETIC\n");
   let r=await exportJson();assert.deepEqual(r,core.report("2",csv,"SYNTHETIC"));assert.equal(r.delta_pp,0);
   assert.equal(r.schema,"pp-pilot-aggregate-2");
@@ -38,6 +45,11 @@ const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,"
   assert.match(await page.locator("#warnings").innerText(),/Не вычитайте средние/);
   assert.match(await page.locator("#rows").innerText(),/0%/);
   assert.match(await page.locator("#mark").innerText(),/НЕ результаты реальной/);
+  assert.match(await page.locator("#save").innerText(),/внутренние/);
+  assert.match(await page.locator("#result").innerText(),/Только для внутренней работы/);
+  let publicReview=await exportPublicReview();
+  assert.equal(publicReview.sample_band,null);assert.equal(publicReview.anonymity_verified,false);
+  assert.equal(publicReview.manual_disclosure_review_required,true);
   await page.locator("#print").click();assert.equal(await page.evaluate(()=>window.printCalls),1);
   assert.ok(!(await page.locator("#result").innerText()).includes("SECRET"));
   // Optional flow and declarations are separate from numerical CSV aggregates.
@@ -165,6 +177,10 @@ const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,"
   await reject(Buffer.from(excelCsv+'a1;0;5;1;5;;;SYNTHETIC\r\n'),/строку 4: повтор условного кода/);
   await reject(Buffer.from("sep=;\r\n"+core.template("2")+"A1,0,5,1,5,,,SYNTHETIC\n"),/Неверные столбцы/);
   await reject(Buffer.from(core.template("2")+"SECRET1,"+" ".repeat(4096)+"1,5,1,5,,,SYNTHETIC\n"),/Слишком длинное поле CSV/);
+  const larger=await choose(Array.from({length:20},(_,i)=>`SECRET${i},1,5,1,5,,,SYNTHETIC\n`).join(""));
+  publicReview=await exportPublicReview();assert.deepEqual(publicReview,core.preparePublicReview(core.report("2",larger,"SYNTHETIC")));
+  assert.equal(publicReview.sample_band,"10–49");assert.equal(publicReview.distribution_approved,false);
+  await page.locator("#clear").click();assert.equal(await page.locator("#save-public-review").isDisabled(),true);
   assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0]);
   assert.ok(requests.every(u=>u.startsWith(base+"/lab/pilot/")||u.startsWith("blob:")));
   assert.deepEqual(errors,[]);

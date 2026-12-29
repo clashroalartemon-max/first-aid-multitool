@@ -17,7 +17,7 @@ async function inspectPlan(page, minutes) {
   await page.fill("#tl-title", title);
   await page.getByRole("button", { name: "Собрать план", exact: true }).click();
   assert.match(await page.locator("#tl-total").textContent(), new RegExp(minutes + " / " + minutes));
-  const field = page.locator(".tp-stage-card").first().getByRole("textbox", { name: "Описание этапа", exact: true });
+  const field = page.locator(".tp-stage-card").first().getByRole("textbox", { name: "Описание этапа 1", exact: true });
   await field.fill(description);
   assert.equal(await field.inputValue(), description);
 

@@ -58,6 +58,11 @@ jobs:
           node tests/relay-portable-backup.cjs
           python -B tests/night-lab-integrity.py
           node tests/relay-spreadsheet-csv.cjs
+          node tests/group-local-filters.cjs
+          node tests/group-privacy-exports.cjs
+          node tests/relay-criteria-evidence.cjs
+          node tests/pilot-public-review-test.cjs
+          node tests/classroom-workflow.cjs
   night-browser:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -198,5 +203,196 @@ jobs:
               node tests/night-pwa-first-open-browser.cjs . "$FIXTURE"
               node tests/night-pwa-scope-images-browser.cjs . "$FIXTURE"
               node tests/night-lab-sri-browser.cjs .
+              ;;
+          esac
+
+  night-wave4-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [public, search, teachers, labs, privacy]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium for Playwright
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Install PDF text validation tool
+        if: matrix.suite != 'public' && matrix.suite != 'search'
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+      - name: Test fourth-wave user journeys
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -eu
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-night-http.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/ >/dev/null
+          case "$SUITE" in
+            public)
+              node tests/night-public-title-navigation.cjs
+              node tests/night-public-text-reflow.cjs
+              ;;
+            search)
+              node tests/night-search-retrieval-benchmark.cjs
+              node tests/progress-accessibility-browser.cjs
+              ;;
+            teachers)
+              node tests/night-teacher-large-plan-browser.cjs
+              node tests/night-teacher-ax-browser.cjs
+              PWA_OFFLINE=1 node tests/group-local-filters-browser.cjs
+              PWA_OFFLINE=1 node tests/classroom-reflow-browser.cjs
+              ;;
+            labs)
+              node tests/night-lab-text-reflow.cjs
+              node tests/night-lab-ux-browser.cjs .
+              node tests/night-media-transfer-browser.cjs .
+              ;;
+            privacy)
+              node tests/pilot-summary-browser.cjs
+              node tests/pilot-text-resize-browser.cjs
+              node tests/classroom-aggregate-browser.cjs
+              node tests/night-planqa-private-print.cjs
+              node tests/night-planqa-text-reflow.cjs
+              ;;
+          esac
+
+  night-wave5-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [learner, teacher, classroom, labs]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium for Playwright
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Install PDF and QR validation tools
+        if: matrix.suite == 'classroom' || matrix.suite == 'labs'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils libzbar0
+          python3 -m venv /tmp/pp-print-venv
+          /tmp/pp-print-venv/bin/pip install --disable-pip-version-check pymupdf==1.26.6
+      - name: Test fifth-wave user journeys
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -eu
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-night-http.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/ >/dev/null
+          case "$SUITE" in
+            learner)
+              node tests/night-scenario-catalogue-filter-focus.cjs
+              node tests/personal-assignment-isolation-browser.cjs
+              node tests/personal-criterion-evidence-browser.cjs
+              node tests/night-field-static-layout.cjs
+              node tests/night-memo-action-layout.cjs
+              ;;
+            teacher)
+              node tests/night-teacher-20-submissions-browser.cjs
+              node tests/night-teacher-batch-preview-browser.cjs
+              node tests/teacher-pult-assignment-retry-browser.cjs
+              node tests/teacher-pult-journal-reconcile-browser.cjs
+              ;;
+            classroom)
+              PWA_OFFLINE=1 node tests/classroom-clock-lifecycle-browser.cjs
+              node tests/relay-practice-criteria-browser.cjs
+              PATH="/tmp/pp-print-venv/bin:$PATH" ARTIFACT_DIR=/tmp/pp-qr PWA_OFFLINE=1 node tests/classroom-station-qr-browser.cjs
+              ;;
+            labs)
+              node tests/night-bank-study-browser.cjs .
+              node tests/night-planqa-review-independent.cjs
+              ;;
+          esac
+
+  night-wave6-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [reference, tools, privacy]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium for Playwright
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Install PDF text validation tool
+        if: matrix.suite == 'privacy'
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+      - name: Test sixth-wave user journeys
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -eu
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-night-http.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/ >/dev/null
+          case "$SUITE" in
+            reference)
+              node tests/night-scenario-reference-marker.cjs
+              node tests/night-scenario-reference-notice.cjs
+              node tests/reference-activation-browser.cjs
+              node tests/night-early-static-locale.cjs
+              ;;
+            tools)
+              node tests/night-tools-mobile.cjs .
+              node tests/night-pwa-unavailable-api-browser.cjs
+              ;;
+            privacy)
+              node tests/relay-result-storage-browser.cjs
+              node tests/night-media-draft-print-browser.cjs .
               ;;
           esac

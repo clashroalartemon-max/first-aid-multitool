@@ -67,14 +67,34 @@
       } catch (error) { rejected(); }
     } else action();
   }
-  items.forEach(function (it) {
-    var li = document.createElement("li");
-    var label = document.createElement("label");
-    label.style.display = "flex";
-    label.style.gap = "10px";
-    label.style.alignItems = "flex-start";
-    var input = document.createElement("input");
-    input.type = "checkbox";
+  // The web page provides the exact same eight real controls in its initial
+  // HTML, eliminating the empty checklist's late layout shift. Keep the
+  // existing dynamic path for older bundled markup without these controls.
+  var initial = Array.from(list.querySelectorAll('input[type="checkbox"][data-field-id]'));
+  var staticReady = initial.length === items.length && items.every(function (it, index) {
+    var input = initial[index];
+    return input.getAttribute("data-field-id") === it[0] && input.parentElement.tagName === "LABEL" &&
+      input.nextElementSibling && input.nextElementSibling.textContent === it[1];
+  });
+  if (!staticReady) list.replaceChildren();
+  items.forEach(function (it, index) {
+    var input;
+    if (staticReady) input = initial[index];
+    else {
+      var li = document.createElement("li");
+      var label = document.createElement("label");
+      label.style.display = "flex";
+      label.style.gap = "10px";
+      label.style.alignItems = "flex-start";
+      input = document.createElement("input");
+      input.type = "checkbox";
+      var span = document.createElement("span");
+      span.textContent = it[1];
+      label.appendChild(input);
+      label.appendChild(span);
+      li.appendChild(label);
+      list.appendChild(li);
+    }
     controls[it[0]] = input;
     input.addEventListener("change", function () {
       var next = input.checked;
@@ -95,12 +115,6 @@
         paint();
       }, function () { saved[it[0]] = next; storageFault = true; paint(); });
     });
-    var span = document.createElement("span");
-    span.textContent = it[1];
-    label.appendChild(input);
-    label.appendChild(span);
-    li.appendChild(label);
-    list.appendChild(li);
   });
   var reset = document.getElementById("field-reset");
   if (reset) reset.addEventListener("click", function () {
@@ -117,4 +131,7 @@
   window.addEventListener("storage", function (e) { if (e.key === key || e.key === null) refresh(); });
   window.addEventListener("focus", refresh);
   refresh();
+  // A static control is enabled only once its original storage/change
+  // handler has been installed and the saved state has been painted.
+  Object.keys(controls).forEach(function (id) { controls[id].disabled = false; });
 })();

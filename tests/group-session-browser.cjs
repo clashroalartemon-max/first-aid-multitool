@@ -13,7 +13,8 @@ try{
  await loc('#files').setInputFiles([file('a.json',sample()),file('b.json',sample('b'.repeat(24))),file('conflict.json',sample('a'.repeat(24),'solo'))]);
  await until('#totals',/Принято попыток: 1 \(всего в сеансе\) · Исключено конфликтных номеров: 1/);
  await p.reload();await until('#totals',/Принято попыток: 1 \(всего в сеансе\) · Исключено конфликтных номеров: 1/);assert.equal(await loc('#persist').isChecked(),true);
- const backup=await p.evaluate(()=>sessionStorage.getItem('firstaid-study-group-session-v11'));assert.ok(backup);
+ const local=await p.evaluate(()=>sessionStorage.getItem('firstaid-study-group-session-v11'));assert.equal(JSON.parse(local).schema,'firstaid-study-group-local-v12');
+ const [download]=await Promise.all([p.waitForEvent('download'),click('#backup-save')]);const backup=require('node:fs').readFileSync(await download.path(),'utf8');assert.equal(JSON.parse(backup).schema,'plan2-v11-teacher-session-1');
  await click('#clear');await until('#totals',/Принято попыток: 0 \(всего в сеансе\) · Исключено конфликтных номеров: 0/);assert.equal(await p.evaluate(()=>sessionStorage.getItem('firstaid-study-group-session-v11')),null);
  await loc('#backup-file').setInputFiles(file('snapshot.json',backup));await until('#backup-status',/Копия проверена/);assert.match(await text('#totals'),/Принято попыток: 0/);
  await click('#backup-cancel');assert.equal(await loc('#backup-apply').isEnabled(),false);

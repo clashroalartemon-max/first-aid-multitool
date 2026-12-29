@@ -92,6 +92,9 @@
   }
   if (studyLink) studyLink.addEventListener("click", function (event) {
     if (!canOpenPracticeReference()) { event.preventDefault(); return; }
+    // Records trusted link activation only, not a successful popup, reading,
+    // assistance, or any change to the scenario's scoring.
+    if (event.isTrusted && state.referenceTracked) state.referenceOpened = true;
     studyResumeActive = true;
     var saved = saveStudyResume();
     studyStatus.textContent = saved ? missionText("Путь сохранён до следующей загрузки этой вкладки (30 минут с последнего сохранения). Цитата не сохраняется.", "Route saved for a reload in this tab (30 minutes after last save). The quotation is not saved.", "路径已保存，可在此标签页重新加载（最后保存后30分钟内）。引文不保存。") : missionText("Вернитесь в эту вкладку после чтения. Хранилище недоступно; при обновлении путь не восстановится.", "Return to this tab after reading. Storage unavailable; reloading cannot restore the route.", "阅读后请返回此标签页。存储不可用，刷新后无法恢复路径。");
@@ -695,6 +698,17 @@
     }) || null;
   }
 
+  function renderListAfterCatalogueControl(control) {
+    // A keyboard-activated catalogue filter is replaced by renderList() even
+    // when it represents the same control. Retain that focus only when it
+    // was actually on the activated control and the equivalent remains visible.
+    var restore = control && document.activeElement === control && listEl.contains(control);
+    renderList();
+    if (!restore || listPane.hidden) return;
+    var equivalent = findEquivalentCatalogueControl(control);
+    if (equivalent && getComputedStyle(equivalent).visibility === "visible") equivalent.focus();
+  }
+
   function renderList() {
     listEl.dataset.catalogState = state.catalogStatus;
     if (state.catalogStatus === "loading") {
@@ -902,6 +916,10 @@
       Object.assign(state,partial);
       delete state.mission.partial[id];
     }
+    // New trackable independent web practice only. Assigned, timed, exam,
+    // embedded and restored review-only routes have no known marker.
+    state.referenceTracked = !!(studyLink && studyResumeSupported() && canOpenPracticeReference() && !state.studyRestored);
+    state.referenceOpened = false;
     debriefEl.dataset.open="0";
     stageEl.hidden=false;
     document.getElementById("lab-player-tools").hidden=false;
@@ -1422,6 +1440,8 @@
         }
         if(!state.studyRestored)document.dispatchEvent(new CustomEvent("pp:scenario-complete", {
           detail: {
+            assigned: !!(state.mission && state.mission.assigned),
+            referenceOpened: state.referenceTracked ? state.referenceOpened : undefined,
             id: state.currentId,
             title: scn.title,
             level: levelCode(scn.level),
@@ -1643,7 +1663,7 @@
     if (incidentFinish && state.mission && state.mission.incident) { renderMissionSummary(); return; }
     var mission = e.target.closest("[data-mission]");
     var missionMode = e.target.closest("[data-mission-mode]");
-    if (missionMode) { state.missionMode = missionMode.getAttribute("data-mission-mode"); renderList(); return; }
+    if (missionMode) { state.missionMode = missionMode.getAttribute("data-mission-mode"); renderListAfterCatalogueControl(missionMode); return; }
     if (mission) { startMission(Number(mission.getAttribute("data-mission"))); return; }
     var retryMission = e.target.closest("[data-mission-retry]");
     if (retryMission) { startMission(Number(retryMission.getAttribute("data-mission-retry"))); return; }
@@ -1653,7 +1673,7 @@
     if (lvl) {
       state.level = lvl.getAttribute("data-lvl");
       state.limit = 24;
-      renderList();
+      renderListAfterCatalogueControl(lvl);
       return;
     }
     var tp = e.target.closest("[data-topic]");
@@ -1662,20 +1682,20 @@
       state.selectedTopics=key==="all"?[]:state.selectedTopics.includes(key)?
         state.selectedTopics.filter(x=>x!==key):state.selectedTopics.concat(key);
       state.limit = 24;
-      renderList();
+      renderListAfterCatalogueControl(tp);
       return;
     }
     var chOnly = e.target.closest("[data-chains]");
     if (chOnly) {
       state.chainsOnly = !state.chainsOnly;
       state.limit = 24;
-      renderList();
+      renderListAfterCatalogueControl(chOnly);
       return;
     }
     var more = e.target.closest("[data-more]");
     if (more) {
       state.limit += 24;
-      renderList();
+      renderListAfterCatalogueControl(more);
       return;
     }
     var tm = e.target.closest("[data-timed]");
@@ -1683,7 +1703,7 @@
       state.timed = !state.timed;
       if(state.timed)clearStudyResume();
       if(state.timed && !document.getElementById("lab-minutes").checkValidity()) document.getElementById("lab-minutes").value="5";
-      renderList();
+      renderListAfterCatalogueControl(tm);
       return;
     }
     var rnd = e.target.closest("[data-random]");
@@ -1699,7 +1719,7 @@
     if (srt) {
       state.sort = srt.getAttribute("data-sort");
       state.limit = 24;
-      renderList();
+      renderListAfterCatalogueControl(srt);
       return;
     }
     var opn = e.target.closest("[data-open]");

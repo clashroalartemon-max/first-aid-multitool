@@ -898,3 +898,9 @@ html:not([data-theme="dark"]) .hero .eyebrow {
   color: var(--v2-ink) !important;
   color: color-mix(in srgb, var(--v2-accent) 78%, #000) !important;
 }
+
+/* Keep keyboard-focused tool controls above the fixed mobile tab bar,
+   including the emulated/physical safe-area inset. */
+@media (max-width: 1180px) {
+  html:has(body[data-page="tools"]) { scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+}

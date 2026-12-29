@@ -97,15 +97,22 @@
     if (!currentStages.length) { planBox.innerHTML = '<div class="tp-builder-empty">Выберите параметры и соберите план.</div>'; return; }
     var plan = getPlan();
     var cards = currentStages.map(function (stage, index) {
+      var n=index+1;
       return '<article class="tp-stage-card" data-stage="' + index + '">' +
-        '<label class="tp-stage-minutes">Минуты<input type="number" min="1" max="180" data-field="minutes" value="' + esc(stage.minutes) + '"></label>' +
-        '<div class="tp-stage-fields"><p data-stage-timing class="pp-hint"></p><input type="text" maxlength="120" aria-label="Название этапа" data-field="title" value="' + esc(stage.title) + '">' +
-        '<textarea maxlength="700" aria-label="Описание этапа" data-field="description">' + esc(stage.description) + '</textarea>' +
+        '<label class="tp-stage-minutes">Минуты<input type="number" min="1" max="180" data-field="minutes" aria-label="' + assignmentText("Минуты этапа ","Stage minutes ","阶段分钟 ") + n + '" aria-describedby="tl-stage-timing-' + n + '" value="' + esc(stage.minutes) + '"></label>' +
+        '<div class="tp-stage-fields"><p data-stage-timing id="tl-stage-timing-' + n + '" class="pp-hint"></p><input type="text" maxlength="120" aria-label="' + assignmentText("Название этапа ","Stage title ","阶段标题 ") + n + '" data-field="title" value="' + esc(stage.title) + '">' +
+        '<textarea maxlength="700" aria-label="' + assignmentText("Описание этапа ","Stage description ","阶段描述 ") + n + '" data-field="description"></textarea>' +
         '<a href="' + esc(stage.href || "teachers.html") + '">' + stageLinkLabel(stage.href) + '</a></div>' +
-        '<div class="tp-stage-actions"><button type="button" data-action="up" aria-label="Переместить выше"' + (index===0?' disabled':'') + '>↑ Выше</button><button type="button" data-action="down" aria-label="Переместить ниже"' + (index===currentStages.length-1?' disabled':'') + '>↓ Ниже</button><button type="button" data-action="remove">Удалить</button></div></article>';
+        '<div class="tp-stage-actions"><button type="button" data-action="up" aria-label="' + assignmentText("Переместить выше этап ","Move up stage ","上移阶段 ") + n + '"' + (index===0?' disabled':'') + '>↑ Выше</button><button type="button" data-action="down" aria-label="' + assignmentText("Переместить ниже этап ","Move down stage ","下移阶段 ") + n + '"' + (index===currentStages.length-1?' disabled':'') + '>↓ Ниже</button><button type="button" data-action="remove" aria-label="' + assignmentText("Удалить этап ","Remove stage ","删除阶段 ") + n + '">Удалить</button></div></article>';
     }).join("");
     planBox.innerHTML = cards + '<div class="tp-builder-total"><span id="tl-plan-name">' + esc(plan.title) + (plan.group ? " · " + esc(plan.group) : "") +
       '</span><output id="tl-total" aria-live="polite">' + plan.total + " / " + plan.duration + " минут" + '</output></div><div id="tl-material-summary" class="pp-hint"></div>';
+    // HTML parsing strips one leading LF from literal textarea contents.
+    // Assign the actual editor value after creating the cards so reordering,
+    // imported plans and print all see the same exact authored text.
+    planBox.querySelectorAll('[data-stage]').forEach(function(card,index){
+      card.querySelector('[data-field="description"]').value=currentStages[index].description;
+    });
     updateTotal();
   }
   function updateTotal() {
@@ -115,8 +122,11 @@
     var cursor = 0;
     planBox.querySelectorAll("[data-stage-timing]").forEach(function (node, i) {
       var minutes = Number(currentStages[i].minutes), end = cursor + minutes;
-      node.textContent = Number.isInteger(minutes) && minutes > 0 ? cursor + "–" + end + " мин. · контрольная точка: " + end + " мин." : "Уточните целое число минут.";
-      if (Number.isInteger(minutes) && minutes > 0) cursor = end;
+      var validMinutes=Number.isInteger(minutes)&&minutes>0&&minutes<=180;
+      var field=node.closest("[data-stage]").querySelector('[data-field="minutes"]');
+      field.setAttribute("aria-invalid",String(!validMinutes));
+      node.textContent = validMinutes ? cursor + "–" + end + " мин. · контрольная точка: " + end + " мин." : "Уточните целое число минут.";
+      if (validMinutes) cursor = end;
     });
     var name = $("tl-plan-name");
     if (name) name.textContent = (title.value.trim() || "Занятие по первой помощи") + (group.value.trim() ? " · " + group.value.trim() : "");
@@ -154,7 +164,8 @@
     if (plan.version!==undefined && plan.version!==1 ||
         Object.keys(plan).some(function(key){return !legacyKeys.includes(key);}) ||
         ![45,90].includes(plan.duration) ||
-        plan.stages.some(function(stage){return Object.keys(stage).some(function(key){return !["title","description","minutes","href"].includes(key);}) || typeof stage.title!=="string" || !stage.title.trim() || stage.title.length>120 || typeof stage.description!=="string" || stage.description.length>700 || !Number.isInteger(stage.minutes) || stage.minutes<1 || stage.minutes>180;}) ||
+        ["title","group"].some(function(k){return typeof plan[k]==="string"&&/[\r\n]/.test(plan[k]);}) ||
+        plan.stages.some(function(stage){return Object.keys(stage).some(function(key){return !["title","description","minutes","href"].includes(key);}) || typeof stage.title!=="string" || !stage.title.trim() || stage.title.length>120 || /[\r\n]/.test(stage.title) || typeof stage.description!=="string" || stage.description.length>700 || /\r/.test(stage.description) || !Number.isInteger(stage.minutes) || stage.minutes<1 || stage.minutes>180;}) ||
         plan.stages.reduce(function(sum,stage){return sum+stage.minutes;},0)!==plan.duration ||
         (Object.prototype.hasOwnProperty.call(plan,"total")&&plan.total!==plan.duration)) {
       throw new Error("Некорректный файл плана.");
@@ -179,6 +190,7 @@
     if (raw !== JSON.stringify(p) && raw !== JSON.stringify(p,null,2) && raw !== JSON.stringify(p,null,2)+"\n") throw new Error("Нужен неизменённый JSON-экспорт конструктора.");
     if (p.version !== 1 || ![45,90].includes(p.duration) || ![1,2,3].includes(p.level) || p.total!==p.duration) throw new Error("Неподдерживаемая версия или длительность.");
     checkedText(p.title,120,true); checkedText(p.group,60,false); checkedText(p.topicTitle,200,true);
+    if (/[\r\n]/.test(p.title) || /[\r\n]/.test(p.group)) throw new Error("Название и код группы должны быть однострочными.");
     if (typeof p.savedAt !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(p.savedAt) || !Number.isFinite(Date.parse(p.savedAt)) || new Date(p.savedAt).toISOString()!==p.savedAt) throw new Error("Некорректная дата плана.");
     var matchingTopic = catalogs.topics.find(function(t){return t.id===p.topic;});
     if (!matchingTopic || p.topicTitle!==matchingTopic.title) throw new Error("Тема не найдена в действующем каталоге.");
@@ -189,6 +201,7 @@
     p.stages.forEach(function(stage){
       shape(stage,["title","description","minutes","href"]);
       checkedText(stage.title,120,true);checkedText(stage.description,700,false);
+      if (/[\r\n]/.test(stage.title) || /\r/.test(stage.description)) throw new Error("Название этапа должно быть однострочным, описание — с переводами строк LF.");
       if (!Number.isInteger(stage.minutes)||stage.minutes<1||stage.minutes>180) throw new Error("Минуты этапа должны быть целыми положительными числами.");
       if (typeof stage.href!=="string" || !/^(?:(?:teachers|alg|scenarios|npa|glossary)\.html|tests\.html(?:\?set=\d{1,3})?)$/.test(stage.href)) throw new Error("Недопустимая ссылка этапа.");
       if (stage.href.indexOf("tests.html?set=")===0 && (p.test==="" || stage.href!=="tests.html?set="+(catalogs.tests.findIndex(function(t){return t.file===p.test;})+1))) throw new Error("Ссылка этапа не соответствует выбранному тесту.");
@@ -228,7 +241,8 @@
     try { locks=navigator.locks; } catch(e) { locks=null; }
     if(!locks || typeof locks.request!=="function"){say("Безопасная блокировка сохранения недоступна в этом браузере. Используйте «Скачать JSON»; прежняя копия не изменена.");return;}
     var revision=editRevision, expectedKnown=baselineKnown, expected=storageBaseline;
-    saving=true; root.dataset.storagePending="true";$("tl-save").disabled=true;
+    var saveButton=$("tl-save"),restoreFocus=document.activeElement===saveButton;
+    saving=true; root.dataset.storagePending="true";saveButton.disabled=true;
     say("Ожидается безопасная блокировка сохранения. Черновик можно редактировать или скачать.");
     try {
       await locks.request(storageKey,{mode:"exclusive"},function(){
@@ -249,7 +263,7 @@
         } catch(e) { say("Браузер не разрешил сохранение. Используйте «Скачать JSON» для резервной копии."); }
       });
     } catch(e) { say("Безопасная блокировка сохранения отклонена. Прежняя копия не изменена; скачайте JSON."); }
-    finally { saving=false;root.dataset.storagePending="false";$("tl-save").disabled=false; }
+    finally { saving=false;root.dataset.storagePending="false";saveButton.disabled=false;if(restoreFocus&&document.activeElement===document.body&&saveButton.getClientRects().length)saveButton.focus(); }
   }
   function applyPlan(plan) {
     if (!plan || !Array.isArray(plan.stages) || !plan.stages.length || plan.stages.length>100) throw new Error("Некорректный файл плана.");

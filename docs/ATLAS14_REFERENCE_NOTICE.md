@@ -1,0 +1,5 @@
+# Reference-link activation transparency (UI-only overlay)
+
+The eligible ordinary practice panel now shows an existing-locale RU/EN/ZH privacy sentence **before** its reference link. This sentence explains that a recorded transition appears in personal history only when progress saving is on, and that reference text/actions are not saved. The existing temporary session-route notice is retained. The link's accessible description references both notices. No change to link destination, session storage, scoring, medical/clinical material, or producer/consumer metadata. This HTML overlay is to be integrated only together with the approved exact marker producer and opt-in personal history consumer; root re-signs SRI and release. It is not applied to shared working or production files here.
+
+Actual local Chromium: 3/3 RU/EN/ZH, note visible and localized before link, both ARIA descriptions, text 200% no clipping, exam panel hidden, trusted keyboard popup recorded, untrusted not recorded, forget preserves attempt marker, restart resets, exam unknown. This test does not independently certify the consumer storage behavior; Personal tested that separately.

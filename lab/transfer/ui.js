@@ -2,11 +2,48 @@
 const say=s=>$('status').textContent=s;
 function clearPending(){++epoch;pending=null;$('preview').textContent='';$('apply').disabled=true;}
 function update(next){state=next;clearPending();render();}
+const itemFields=['planned','issued','returned'];
+// Build input/stage controls once. Updating a quantity must not replace the
+// focused element during native Tab navigation or suppress a keyboard step.
 function render(){
- const body=$('items');body.replaceChildren();const info=K.status(state);
- K.ITEMS.forEach(([id,label],i)=>{const tr=document.createElement('tr'),heading=document.createElement('th');heading.scope='row';heading.textContent=label;tr.append(heading);for(const field of ['planned','issued','returned']){const td=document.createElement('td'),input=document.createElement('input');input.type='number';input.inputMode='numeric';input.min='0';input.max='1000';input.step='1';input.value=state.items[i][field]??'';input.setAttribute('aria-label',label+' '+({planned:'план',issued:'выдано',returned:'возвращено'})[field]);input.disabled=field==='returned'?state.steps[3].done:state.steps[0].done;input.addEventListener('change',()=>{try{const raw=input.value.trim();if((raw&&!/^\d+$/.test(raw))||(!raw&&field==='planned'))throw Error('Введите целое число');update(K.setItem(state,id,field,raw===''&&field!=='planned'?null:Number(raw)));say('Опись обновлена.');}catch(e){input.value=state.items[i][field]??'';say(e.message);}});td.append(input);tr.append(td);}
- for(const key of ['unissued','missing']){const td=document.createElement('td');td.textContent=info[i][key]===null?'Не проверено':String(info[i][key]);tr.append(td);}body.append(tr);});
- const stages=$('steps');stages.replaceChildren();state.steps.forEach((s,i)=>{const l=document.createElement('label'),x=document.createElement('input');x.type='checkbox';x.checked=s.done;x.addEventListener('change',()=>{try{update(K.setStep(state,s.id,x.checked));say('Этап обновлён.');}catch(e){x.checked=s.done;say(e.message);}});l.append(x,document.createTextNode(['Выдача по описи завершена','Площадка подготовлена','Учебное занятие завершено','Сбор и возврат по описи завершены'][i]));stages.append(l);});
+ const body=$('items'),info=K.status(state);
+ if(!body.children.length){
+  K.ITEMS.forEach(([id,label],i)=>{
+   const tr=document.createElement('tr'),heading=document.createElement('th');
+   heading.scope='row';heading.textContent=label;tr.append(heading);
+   for(const field of itemFields){
+    const td=document.createElement('td'),input=document.createElement('input');
+    input.type='number';input.inputMode='numeric';input.min='0';input.max='1000';input.step='1';
+    input.setAttribute('aria-label',label+' '+({planned:'план',issued:'выдано',returned:'возвращено'})[field]);
+    input.addEventListener('change',()=>{
+     try{
+      const raw=input.value.trim();
+      if(input.validity.badInput||(raw&&!/^\d+$/.test(raw))||(!raw&&field==='planned'))throw Error('Введите целое число');
+      update(K.setItem(state,id,field,raw===''&&field!=='planned'?null:Number(raw)));say('Опись обновлена.');
+     }catch(e){input.value=state.items[i][field]??'';say(e.message);}
+    });
+    td.append(input);tr.append(td);
+   }
+   for(const key of ['unissued','missing'])tr.append(document.createElement('td'));
+   body.append(tr);
+  });
+ }
+ K.ITEMS.forEach((_,i)=>{
+  const row=body.children[i];
+  itemFields.forEach((field,j)=>{
+   const input=row.children[j+1].firstElementChild;
+   input.value=state.items[i][field]??'';
+   input.disabled=field==='returned'?state.steps[3].done:state.steps[0].done;
+  });
+  ['unissued','missing'].forEach((key,j)=>row.children[j+4].textContent=info[i][key]===null?'Не проверено':String(info[i][key]));
+ });
+ const stages=$('steps');
+ if(!stages.children.length)state.steps.forEach((s,i)=>{
+  const l=document.createElement('label'),x=document.createElement('input');x.type='checkbox';
+  x.addEventListener('change',()=>{try{update(K.setStep(state,s.id,x.checked));say('Этап обновлён.');}catch(e){x.checked=state.steps[i].done;say(e.message);}});
+  l.append(x,document.createTextNode(['Выдача по описи завершена','Площадка подготовлена','Учебное занятие завершено','Сбор и возврат по описи завершены'][i]));stages.append(l);
+ });
+ state.steps.forEach((s,i)=>stages.children[i].firstElementChild.checked=s.done);
  const a=K.active(state);$('active').textContent=a?'Активная локальная редакция '+a.revision+': '+a.card+' '+a.rights:'Активной карточки нет.';$('withdraw').disabled=!a;$('resend').disabled=!state.history.length;$('history').textContent='Применённые редакции локально: '+state.history.map(e=>e.revision+': '+(e.action==='publish'?'выдача':'отзыв')).join('; ');
 }
 function download(name,raw){const url=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
