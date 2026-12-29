@@ -102,7 +102,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [learning, teaching, recovery]
+        suite: [learning, teaching, group, print, recovery]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -121,6 +121,9 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y poppler-utils
           fi
+      - name: Install PDF geometry validation tool
+        if: matrix.suite == 'print'
+        run: |
           python3 -m venv /tmp/pp-print-venv
           /tmp/pp-print-venv/bin/pip install --disable-pip-version-check pymupdf==1.26.6
       - name: Test independent browser journeys
@@ -163,15 +166,20 @@ jobs:
               node tests/night-teacher-dialog-tabs-browser.cjs
               node tests/night-teacher-locale-drafts-browser.cjs
               node tests/night-teacher-offline-practice-browser.cjs
+              ;;
+            group)
               node tests/classroom-telemetry-recovery-browser.cjs
               node tests/relay-portable-backup-browser.cjs
               node tests/classroom-group-stress-browser.cjs
               node tests/relay-group-stress-browser.cjs
               node tests/group-keyboard-large-text-browser.cjs
-              ARTIFACT_DIR=/tmp/pp-group-print PWA_OFFLINE=1 node tests/group-export-print-browser.cjs
-              /tmp/pp-print-venv/bin/python -B tests/group-export-print-verify.py /tmp/pp-group-print
+              node tests/workshop-wide-font-browser.cjs
               node tests/classroom-aggregate-browser.cjs
               node tests/teacher-quiz-import-race-browser.cjs
+              ;;
+            print)
+              ARTIFACT_DIR=/tmp/pp-group-print PWA_OFFLINE=1 node tests/group-export-print-browser.cjs
+              /tmp/pp-print-venv/bin/python -B tests/group-export-print-verify.py /tmp/pp-group-print
               ;;
             recovery)
               node tests/pilot-summary-browser.cjs

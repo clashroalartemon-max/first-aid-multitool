@@ -2,5 +2,5 @@
 /* Reflow at 320 CSS px with enlarged browser text; tables retain their own scroll area. */
 main,header,section,footer,.grid>*,.actions>*,.station-label>div{min-width:0}
 .station-label>div{max-width:100%}
-h1,h2,h3,p,label,button,nav a,.station-label strong{overflow-wrap:anywhere}
+h1,h2,h3,p,label,button,nav a,article a,footer,.station-label strong{overflow-wrap:anywhere}
 .table-wrap:focus-visible,h3[tabindex="-1"]:focus{outline:3px solid currentColor;outline-offset:2px}
