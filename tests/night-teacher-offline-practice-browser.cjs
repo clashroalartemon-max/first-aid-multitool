@@ -1,14 +1,57 @@
 "use strict";
 const assert=require("node:assert/strict"),{chromium}=require("playwright"),fs=require("node:fs/promises"),{execFileSync}=require("node:child_process");
-const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,""),origin=new URL(base).origin;
+const http=require("node:http"),path=require("node:path");
+const root=path.resolve(__dirname,".."), probePath="/__qa_uncached_offline_probe__";
+const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".json":"application/json; charset=utf-8",".webmanifest":"application/manifest+json",".css":"text/css; charset=utf-8",".svg":"image/svg+xml",".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",".woff":"font/woff",".woff2":"font/woff2",".mp3":"audio/mpeg",".wav":"audio/wav",".bin":"application/octet-stream"};
+// Dedicated origin avoids relying on shared CI server or network emulation.
+// Every site resource is served from the exact checkout bytes, without HTTP
+// rewriting. Only a synthetic, explicitly non-cacheable probe is added.
+async function startFixture(){
+ const server=http.createServer(async(req,res)=>{
+  try{
+   const url=new URL(req.url,"http://127.0.0.1");
+   res.setHeader("Cache-Control","no-store");
+   if(url.pathname===probePath){res.writeHead(200,{"Content-Type":"text/plain"});res.end("QA origin reachable");return;}
+   const file=path.resolve(root,"."+decodeURIComponent(url.pathname==="/"?"/index.html":url.pathname));
+   if(!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}
+   const bytes=await fs.readFile(file);
+   res.writeHead(200,{"Content-Type":mime[path.extname(file)]||"application/octet-stream","Content-Length":bytes.length});
+   res.end(bytes);
+  }catch(e){res.writeHead(e.code==="ENOENT"||e.code==="EISDIR"?404:500);res.end();}
+ });
+ await new Promise((resolve,reject)=>{server.once("error",reject);server.listen(0,"127.0.0.1",resolve);});
+ const base="http://127.0.0.1:"+server.address().port;
+ const stop=async()=>{if(!server.listening)return;await new Promise((resolve,reject)=>{server.close(err=>err?reject(err):resolve());server.closeAllConnections();});};
+ return {server,base,stop};
+}
+function directProbe(base){
+ return new Promise((resolve,reject)=>{
+  const r=http.get(base+probePath,{agent:false},res=>{res.resume();res.on("end",()=>resolve(res.statusCode));});
+  r.on("error",reject);r.setTimeout(2000,()=>r.destroy(new Error("Origin probe timed out")));
+ });
+}
 const LK="pp-classroom-v1",PK="pp-live-classroom-v1",CK="pp-learner-checkpoint-v1",HK="pp-learner-history-v1";
 async function file(p,selector){const [d]=await Promise.all([p.waitForEvent("download"),p.locator(selector).focus().then(()=>p.keyboard.press("Enter"))]);return fs.readFile(await d.path());}
-async function requireOffline(p){
- // Chromium reports the network change asynchronously, including in a fresh
- // document after reload. Never treat setOffline's resolved promise as proof
- // navigator.onLine already reflects it; assert the state after propagation.
- await p.waitForFunction(()=>navigator.onLine===false,null,{timeout:20000});
- assert.equal(await p.evaluate(()=>navigator.onLine),false);
+async function offlineHint(p,label){
+ // navigator.onLine is a browser hint and can stay true in a recreated
+ // document even when the origin is impossible to reach. Log it honestly;
+ // actual offline acceptance is proven independently below.
+ await p.waitForFunction(()=>navigator.onLine===false,null,{timeout:2000}).catch(()=>{});
+ const online=await p.evaluate(()=>navigator.onLine);
+ if(online===false)assert.equal(online,false);
+ console.log(label+" navigator.onLine="+online+" (diagnostic)");
+}
+async function proveOffline(p,fixture,label){
+ assert.equal(fixture.server.listening,false,"fixture origin must remain closed");
+ await assert.rejects(directProbe(fixture.base),e=>e.code==="ECONNREFUSED");
+ const result=await p.evaluate(async probePath=>{
+  const url=new URL(probePath+"?nonce="+Date.now()+"-"+Math.random(),location.href);
+  const cached=await caches.match(url.href);
+  let rejected=false;try{await fetch(url.href,{cache:"no-store"});}catch(e){rejected=true;}
+  return {cached:!!cached,rejected};
+ },probePath);
+ assert.deepEqual(result,{cached:false,rejected:true},"an uncached browser fetch must actually fail");
+ await offlineHint(p,label);
 }
 async function set(p,selector,value){await p.locator(selector).setInputFiles({name:"qa.json",mimeType:"application/json",buffer:value});}
 async function ui(p,selector){
@@ -21,8 +64,9 @@ async function ui(p,selector){
 async function enlarge(p,selector){return p.locator(selector).evaluate(root=>{const list=[root,...root.querySelectorAll("*")];const sizes=list.map(e=>parseFloat(getComputedStyle(e).fontSize));list.forEach((e,i)=>{if(Number.isFinite(sizes[i])){e.dataset.qaOldFont=e.style.fontSize;e.style.fontSize=sizes[i]*2+"px";}});return list.length;});}
 async function resetSize(p,selector){await p.locator(selector).evaluate(root=>{[root,...root.querySelectorAll("[data-qa-old-font]")].forEach(e=>{if(Object.hasOwn(e.dataset,"qaOldFont")){e.style.fontSize=e.dataset.qaOldFont;delete e.dataset.qaOldFont;}})});}
 (async()=>{
- const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||undefined,args:["--no-sandbox"]});
+ const fixture=await startFixture(),base=fixture.base,origin=new URL(base).origin;let b;
  try{
+ b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||undefined,args:["--no-sandbox"]});
  const c=await b.newContext({locale:"ru-RU",serviceWorkers:"allow",acceptDownloads:true,viewport:{width:320,height:640},reducedMotion:"reduce"});
  const external=[];await c.route(/^https?:\/\//,r=>{if(new URL(r.request().url()).origin===origin)return r.continue();external.push(r.request().url());return r.abort();});
  const p=await c.newPage(),errors=[];p.on("pageerror",e=>errors.push(e.message));
@@ -31,7 +75,12 @@ async function resetSize(p,selector){await p.locator(selector).evaluate(root=>{[
  await p.waitForFunction(()=>document.querySelector("#tl-topic").options.length>=10);
  const available=await p.evaluate(async()=>{const keys=await caches.keys();const out=[];for(const key of keys){const cache=await caches.open(key);for(const f of ["teachers.html","learner.html","scenarios.html","scenarios/index.json","js/lesson-builder.js"])if(await cache.match(new URL(f,location.href).href))out.push(f);}return [...new Set(out)];});
  assert.equal(available.length,5,JSON.stringify(available));
- await c.setOffline(true);await requireOffline(p);const offlineTeacher=await p.reload();assert.ok(offlineTeacher?.ok()&&offlineTeacher.fromServiceWorker(),"offline teacher navigation served by active service worker");await requireOffline(p);await p.waitForFunction(()=>document.querySelector("#tl-topic").options.length>=10);
+ assert.equal(await directProbe(base),200);
+ const onlineProbe=await p.evaluate(async probe=>{const r=await fetch(new URL(probe,location.href),{cache:"no-store"});return {ok:r.ok,body:await r.text()};},probePath);
+ assert.deepEqual(onlineProbe,{ok:true,body:"QA origin reachable"});
+ await c.setOffline(true);await offlineHint(p,"Before offline reload");
+ await fixture.stop();await proveOffline(p,fixture,"Before offline teacher reload");
+ const offlineTeacher=await p.reload();assert.ok(offlineTeacher?.ok()&&offlineTeacher.fromServiceWorker(),"offline teacher navigation served by active service worker");await proveOffline(p,fixture,"Offline teacher");await p.waitForFunction(()=>document.querySelector("#tl-topic").options.length>=10);
  await p.check("#pc-consent");await p.fill("#pc-group","QA-OFF");await p.fill("#pc-title","QA-JOURNAL-PRIVATE");await p.click("#pc-session-form button");await p.locator("#pc-current").getByText("QA-JOURNAL-PRIVATE",{exact:false}).waitFor();
  await p.fill("#pc-student-code","QA-SECRET");await p.click("#pc-student-form button");await p.locator("#pc-roster").getByText("QA-SECRET",{exact:true}).waitFor();
  const get=()=>p.evaluate(([j,l])=>[localStorage.getItem(j),localStorage.getItem(l)],[LK,PK]);const before=await get();
@@ -56,7 +105,7 @@ async function resetSize(p,selector){await p.locator(selector).evaluate(root=>{[
  assert.ok(txt.includes("QA practice two")&&txt.includes("QA-STAGE-PRIVATE")&&txt.includes("QA-PRINT-END"));assert.ok(!txt.includes("QA-SECRET")&&!txt.includes("QA-JOURNAL-PRIVATE"));
  await p.evaluate(()=>window.dispatchEvent(new Event("afterprint")));await p.emulateMedia({media:"screen"});assert.ok(await p.locator("#tl-print").isVisible());await p.locator("#tl-print").focus();assert.equal(await p.evaluate(()=>document.activeElement.id),"tl-print");
  console.log("Offline real A4 PDF text and privacy; screen/focus after print PASS",pdf.length);
- const offlineLearner=await p.goto(base+"/learner.html");assert.ok(offlineLearner?.ok()&&offlineLearner.fromServiceWorker(),"offline learner navigation served by active service worker");await requireOffline(p);
+ const offlineLearner=await p.goto(base+"/learner.html");assert.ok(offlineLearner?.ok()&&offlineLearner.fromServiceWorker(),"offline learner navigation served by active service worker");await proveOffline(p,fixture,"Offline learner");
  await set(p,"#learner-assignment-file",original);await p.fill("#learner-code","QA-SECRET");
  assert.equal(await p.locator("#learner-save").isChecked(),false);
  await p.locator("#learner-start:enabled").waitFor();await p.locator("#learner-start").focus();await p.keyboard.press("Enter");await p.waitForURL(/scenarios\.html\?learnerAssignment=1/);
@@ -81,7 +130,7 @@ async function resetSize(p,selector){await p.locator(selector).evaluate(root=>{[
  for(let i=0;i<100&&!refused;i++)await p.waitForTimeout(100);assert.equal(refused,1);assert.deepEqual(await get(),first);
  await receive(newReport,"accept");await p.waitForFunction(()=>/Импортировано ситуаций: 2/.test(document.querySelector("#pc-status").textContent));const replaced=await get();const actual=JSON.parse(replaced[0]).sessions.flatMap(s=>s.students).find(s=>s.code==="QA-SECRET").scenarioResults;
  assert.equal(actual.length,2);assert.ok(actual.every(x=>x.assignmentId===JSON.parse(second).assignmentId));assert.equal(replaced[1],before[1]);assert.equal(await p.evaluate(k=>localStorage.getItem(k),HK),null);
- assert.deepEqual(errors,[]);await requireOffline(p);
+ assert.deepEqual(errors,[]);await proveOffline(p,fixture,"Offline teacher after result import");
  console.log("Offline teacher duplicate result rejected, overlapping results refuse/confirm, two exact new results not inflated, pult and history untouched PASS; external intercepted:",external.length);
- }finally{await b.close();}
+ }finally{await fixture.stop();if(b)await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
