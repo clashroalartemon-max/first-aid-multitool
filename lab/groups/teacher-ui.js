@@ -29,14 +29,15 @@ function group(parent,title,n,fields,op,sides,issues){const section=element('art
 }
 function display(){
  const r=collector.report();$('totals').textContent='Принято попыток: '+r.acceptedAttempts+' (всего в сеансе) · Исключено конфликтных номеров: '+r.quarantinedReceipts+'.';
- $('rounds').replaceChildren();$('pairs').replaceChildren();
+ $('rounds').replaceChildren();$('pair-first').replaceChildren();$('pairs').replaceChildren();
  $('rounds').className='group-grid';$('pairs').className='group-grid';
  const match=g=>(!$('wire').value||$('wire').value===g.wire)&&(!$('mode').value||$('mode').value===g.mode)&&(!$('order').value||$('order').value===g.order)&&($('empty').checked||g.n>0);
  const rounds=r.roundGroups.filter(match),pairs=r.pairs.filter(match);
  for(const g of rounds)group($('rounds'),wire(g.wire)+' · '+mode(g.mode)+' · '+g.order+' · раунд '+g.round+' · история '+g.story+' · '+help(g.helper),g.n,g.totals,g.opportunities,null,g.issueAttempts);
- for(const p of pairs)group($('pairs'),wire(p.wire)+' · '+mode(p.mode)+' · '+p.order+' · '+help(p.firstHelper)+' → '+help(p.secondHelper),p.n,p.round2MinusRound1,p.opportunitiesPerRound,p.n?[p.round1,p.round2]:null);
+ const pairRows=[...pairs.filter(p=>p.n>0),...pairs.filter(p=>!p.n)];
+ for(const [i,p] of pairRows.entries())group($(i<2?'pair-first':'pairs'),wire(p.wire)+' · '+mode(p.mode)+' · '+p.order+' · '+help(p.firstHelper)+' → '+help(p.secondHelper),p.n,p.round2MinusRound1,p.opportunitiesPerRound,p.n?[p.round1,p.round2]:null);
  if(!rounds.length)$('rounds').append(element('p','Нет наблюдений в выбранных условиях.'));
- if(!pairs.length)$('pairs').append(element('p','Нет сопоставленных раундов в выбранных условиях.'));
+ if(!pairs.length)$('pair-first').append(element('p','Нет сопоставленных раундов в выбранных условиях.'));
  const label=($('wire').value?wire($('wire').value):'Все версии')+' · '+($('mode').value?mode($('mode').value):'Оба формата')+' · '+($('order').value||'Все порядки')+($('empty').checked?' · включая пустые':' · без пустых');
  $('filter-summary').textContent=label+'. Непустых условий: '+rounds.filter(g=>g.n).length+'; парных: '+pairs.filter(g=>g.n).length+'. Попыток в выбранных условиях: '+pairs.reduce((n,g)=>n+g.n,0)+'.';
  const hasData=r.acceptedAttempts>0||r.quarantinedReceipts>0;$('export').disabled=pending||!hasData;$('print').disabled=pending||!hasData;$('backup-save').disabled=pending||!hasData;

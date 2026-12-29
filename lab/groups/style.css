@@ -9,3 +9,7 @@ body,button,label,.row dt,.row dd{overflow-wrap:anywhere}
 #report-title:focus{outline:3px solid #ec8c07;outline-offset:3px}
 
 @media print{#report>h3,#report>h3+p{break-after:avoid-page}#report>h3+p+.group-grid{break-before:avoid-page}}
+
+/* A heading and its first print row are one bounded block; subsequent rows paginate normally. */
+#pairs:not(:empty){margin-top:.5rem}
+@media print{.pair-intro{display:block;break-inside:avoid-page;page-break-inside:avoid}}

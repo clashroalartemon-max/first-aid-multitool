@@ -180,6 +180,8 @@ jobs:
             print)
               ARTIFACT_DIR=/tmp/pp-group-print PWA_OFFLINE=1 node tests/group-export-print-browser.cjs
               /tmp/pp-print-venv/bin/python -B tests/group-export-print-verify.py /tmp/pp-group-print
+              ARTIFACT_DIR=/tmp/pp-group-print-stress node tests/group-print-orphan-browser.cjs
+              /tmp/pp-print-venv/bin/python -B tests/group-print-orphan-verify.py /tmp/pp-group-print-stress
               ;;
             recovery)
               node tests/pilot-summary-browser.cjs

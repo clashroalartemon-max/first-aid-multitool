@@ -1,0 +1,8 @@
+'use strict';
+const assert=require('node:assert/strict'),{chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path');
+const dir=process.env.ARTIFACT_DIR;fs.mkdirSync(dir,{recursive:true});const base=process.env.SMOKE_BASE_URL;
+const sample=(receipt,mode)=>JSON.stringify({schema:'plan2-v6-summary-1',exercise:'synthetic',receipt,mode,order:'AB',rounds:['A','B'].map(story=>({story,matched:4,missed:2,added:1,conflicts:0,supported:3,helper:false,updated:true}))},null,2);
+(async()=>{const b=await chromium.launch({args:[]});try{const c=await b.newContext({viewport:{width:1280,height:900},serviceWorkers:'block'}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(base+'/lab/groups/index.html');await p.locator('#files').setInputFiles([['a','trio'],['b','solo']].map(([r,m])=>({name:r+'.json',mimeType:'application/json',buffer:Buffer.from(sample(r.repeat(24),m))})));await p.getByText(/Принято попыток: 2/).waitFor();await p.locator('#mode').selectOption('trio');await p.locator('#wire').selectOption('plan2-v6-summary-1');
+ for(const empty of [false,true]){await p.locator('#empty').setChecked(empty);for(const margin of [12,14,16,18,20,22,24,26,28,30,32,34,36])await p.pdf({path:path.join(dir,(empty?'empty':'filtered')+'-'+margin+'.pdf'),format:'A4',printBackground:true,margin:{top:margin+'mm',bottom:margin+'mm',left:margin+'mm',right:margin+'mm'}});}
+ assert.deepEqual(errors,[]);console.log('Generated 26 actual PDFs, 2 selection states x 13 A4 margin widths');
+ }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
