@@ -3,6 +3,13 @@ const assert=require("node:assert/strict"),{chromium}=require("playwright"),fs=r
 const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,""),origin=new URL(base).origin;
 const LK="pp-classroom-v1",PK="pp-live-classroom-v1",CK="pp-learner-checkpoint-v1",HK="pp-learner-history-v1";
 async function file(p,selector){const [d]=await Promise.all([p.waitForEvent("download"),p.locator(selector).focus().then(()=>p.keyboard.press("Enter"))]);return fs.readFile(await d.path());}
+async function requireOffline(p){
+ // Chromium reports the network change asynchronously, including in a fresh
+ // document after reload. Never treat setOffline's resolved promise as proof
+ // navigator.onLine already reflects it; assert the state after propagation.
+ await p.waitForFunction(()=>navigator.onLine===false,null,{timeout:20000});
+ assert.equal(await p.evaluate(()=>navigator.onLine),false);
+}
 async function set(p,selector,value){await p.locator(selector).setInputFiles({name:"qa.json",mimeType:"application/json",buffer:value});}
 async function ui(p,selector){
  const info=await p.locator(selector).evaluate(e=>{const r=e.getBoundingClientRect();return{width:r.width,height:r.height,left:r.left,right:r.right,viewport:innerWidth,scroll:document.documentElement.scrollWidth,client:e.clientWidth,scrollWidth:e.scrollWidth}});
@@ -24,7 +31,7 @@ async function resetSize(p,selector){await p.locator(selector).evaluate(root=>{[
  await p.waitForFunction(()=>document.querySelector("#tl-topic").options.length>=10);
  const available=await p.evaluate(async()=>{const keys=await caches.keys();const out=[];for(const key of keys){const cache=await caches.open(key);for(const f of ["teachers.html","learner.html","scenarios.html","scenarios/index.json","js/lesson-builder.js"])if(await cache.match(new URL(f,location.href).href))out.push(f);}return [...new Set(out)];});
  assert.equal(available.length,5,JSON.stringify(available));
- await c.setOffline(true);await p.reload();assert.equal(await p.evaluate(()=>navigator.onLine),false);await p.waitForFunction(()=>document.querySelector("#tl-topic").options.length>=10);
+ await c.setOffline(true);await requireOffline(p);const offlineTeacher=await p.reload();assert.ok(offlineTeacher?.ok()&&offlineTeacher.fromServiceWorker(),"offline teacher navigation served by active service worker");await requireOffline(p);await p.waitForFunction(()=>document.querySelector("#tl-topic").options.length>=10);
  await p.check("#pc-consent");await p.fill("#pc-group","QA-OFF");await p.fill("#pc-title","QA-JOURNAL-PRIVATE");await p.click("#pc-session-form button");await p.locator("#pc-current").getByText("QA-JOURNAL-PRIVATE",{exact:false}).waitFor();
  await p.fill("#pc-student-code","QA-SECRET");await p.click("#pc-student-form button");await p.locator("#pc-roster").getByText("QA-SECRET",{exact:true}).waitFor();
  const get=()=>p.evaluate(([j,l])=>[localStorage.getItem(j),localStorage.getItem(l)],[LK,PK]);const before=await get();
@@ -49,7 +56,7 @@ async function resetSize(p,selector){await p.locator(selector).evaluate(root=>{[
  assert.ok(txt.includes("QA practice two")&&txt.includes("QA-STAGE-PRIVATE")&&txt.includes("QA-PRINT-END"));assert.ok(!txt.includes("QA-SECRET")&&!txt.includes("QA-JOURNAL-PRIVATE"));
  await p.evaluate(()=>window.dispatchEvent(new Event("afterprint")));await p.emulateMedia({media:"screen"});assert.ok(await p.locator("#tl-print").isVisible());await p.locator("#tl-print").focus();assert.equal(await p.evaluate(()=>document.activeElement.id),"tl-print");
  console.log("Offline real A4 PDF text and privacy; screen/focus after print PASS",pdf.length);
- await p.goto(base+"/learner.html");assert.equal(await p.evaluate(()=>navigator.onLine),false);
+ const offlineLearner=await p.goto(base+"/learner.html");assert.ok(offlineLearner?.ok()&&offlineLearner.fromServiceWorker(),"offline learner navigation served by active service worker");await requireOffline(p);
  await set(p,"#learner-assignment-file",original);await p.fill("#learner-code","QA-SECRET");
  assert.equal(await p.locator("#learner-save").isChecked(),false);
  await p.locator("#learner-start:enabled").waitFor();await p.locator("#learner-start").focus();await p.keyboard.press("Enter");await p.waitForURL(/scenarios\.html\?learnerAssignment=1/);
@@ -74,7 +81,7 @@ async function resetSize(p,selector){await p.locator(selector).evaluate(root=>{[
  for(let i=0;i<100&&!refused;i++)await p.waitForTimeout(100);assert.equal(refused,1);assert.deepEqual(await get(),first);
  await receive(newReport,"accept");await p.waitForFunction(()=>/Импортировано ситуаций: 2/.test(document.querySelector("#pc-status").textContent));const replaced=await get();const actual=JSON.parse(replaced[0]).sessions.flatMap(s=>s.students).find(s=>s.code==="QA-SECRET").scenarioResults;
  assert.equal(actual.length,2);assert.ok(actual.every(x=>x.assignmentId===JSON.parse(second).assignmentId));assert.equal(replaced[1],before[1]);assert.equal(await p.evaluate(k=>localStorage.getItem(k),HK),null);
- assert.deepEqual(errors,[]);assert.equal(await p.evaluate(()=>navigator.onLine),false);
+ assert.deepEqual(errors,[]);await requireOffline(p);
  console.log("Offline teacher duplicate result rejected, overlapping results refuse/confirm, two exact new results not inflated, pult and history untouched PASS; external intercepted:",external.length);
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
