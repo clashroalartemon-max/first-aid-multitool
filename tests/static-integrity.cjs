@@ -96,8 +96,44 @@ for (const file of htmlFiles) {
   if(file.startsWith(path.join(root,'lab')+path.sep)){
     assert.ok(precacheLab(file),file+" missing from lab core");
     assert.ok(source.includes('Content-Security-Policy')&&(source.includes("script-src 'self'")||(!source.includes("<script")&&source.includes("default-src 'none'")&&!source.includes("script-src"))),file);
+    // Only the room's exact, non-executable import-map JSON may be inline.
+    // It pins the two transitive ESM imports; an arbitrary inline script
+    // or wildcard CSP exception is not allowed.
+    const isRoom=path.relative(root,file).split(path.sep).join('/')==="lab/room/index.html";
+    const mapTags=[...source.matchAll(/<script type="importmap">([^<]+)<\/script>/g)];
+    if(isRoom){
+      assert.equal(mapTags.length,1,"Room dependency integrity map required");
+      const raw=mapTags[0][1], parsed=JSON.parse(raw);
+      const deps=["three.module.js","three.core.js"];
+      const expected={integrity:Object.fromEntries(deps.map(name=>{
+        const p=path.join(path.dirname(file),name);
+        assert.ok(precacheLab(p),name+" missing from lab CORE");
+        return ["./"+name,"sha384-"+crypto.createHash("sha384").update(fs.readFileSync(p)).digest("base64")];
+      }))};
+      assert.deepEqual(parsed,expected,"Only the two concrete dependency hashes are allowed");
+      assert.equal(raw,JSON.stringify(expected),"Import-map exact bytes required");
+      const sha="sha256-"+crypto.createHash("sha256").update(raw).digest("base64");
+      const csp=source.match(/<meta[^>]*http-equiv="Content-Security-Policy"[^>]*content="([^"]+)"/i)[1];
+      assert.ok(csp.split(";").some(x=>x.trim()==="script-src 'self' '"+sha+"'"),"Only exact import-map CSP hash allowed");
+      assert.ok(!csp.includes("'unsafe-inline'")&&!csp.includes("'unsafe-eval'"),"No CSP weakening");
+    }else assert.equal(mapTags.length,0,"No other inline import maps");
+    if(path.relative(root,file).split(path.sep).join('/')==="lab/speech/index.html"){
+      const library=path.join(root,"lab/speech/vosk.js"),loader=fs.readFileSync(path.join(root,"lab/speech/speech.js"),"utf8");
+      assert.ok(precacheLab(library),"Vosk library missing from signed CORE");
+      const expected="sha384-"+crypto.createHash("sha384").update(fs.readFileSync(library)).digest("base64");
+      assert.equal(loader.match(/script\.integrity='(sha384-[A-Za-z0-9+/=]+)'/)?.[1],expected,"Dynamically loaded speech library requires matching SRI");
+      assert.match(loader,/script\.integrity='[^']+';\s*script\.src='vosk\.js';[\s\S]*?document\.head\.append\(script\)/,"Set speech library integrity before src and append");
+      const worker=fs.readFileSync(path.join(root,"lab/speech/worker.js"),"utf8");
+      const digests=JSON.parse(worker.match(/const digests=(\[[^\n]+\]);/)?.[1]);
+      assert.equal(digests.length,12);
+      for(let i=0;i<digests.length;i++){
+        const segment=path.join(root,"lab/speech/ru022-"+String(i).padStart(2,"0")+".bin");
+        assert.equal(digests[i],crypto.createHash("sha256").update(fs.readFileSync(segment)).digest("base64"),"Speech model segment SHA-256 mismatch");
+      }
+    }
     for(const m of source.matchAll(/<(script|link)\b[^>]*>/gi)){
       const tag=m[0]; if(m[1]==='link'&&!tag.includes('stylesheet'))continue;
+      if(isRoom && tag==='<script type="importmap">')continue;
       const asset=tag.match(/(?:href|src)="([^"?]+)/)[1];
       const p=path.resolve(path.dirname(file),asset);
       assert.ok(p.startsWith(path.join(root,'lab')+path.sep)&&precacheLab(p),asset);

@@ -34,7 +34,9 @@ $('file').onchange=()=>{
 function loadLibrary(){
  if(window.Vosk)return Promise.resolve();
  return library ||= new Promise((ok,fail)=>{
-  const script=document.createElement('script');script.src='vosk.js';script.onload=ok;
+  const script=document.createElement('script');
+  script.integrity='sha384-YxS0Go+OYkIrOdLGhynPXgd4f0oBDrAyepOdreeHehfTMSKsmZsRvzjpElupFUqA';
+  script.src='vosk.js';script.onload=ok;
   script.onerror=()=>{library=null;fail(Error('library'))};document.head.append(script);
  });
 }

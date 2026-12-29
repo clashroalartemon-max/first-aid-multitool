@@ -5,9 +5,10 @@
     "2": ["code", "pre_correct", "pre_total", "post_correct", "post_total", "repeat_correct", "repeat_total"],
     "5": ["code", "pre_found", "pre_seconds", "post_found", "post_seconds"]
   });
-  const kinds = ["REAL", "SYNTHETIC"], maxBytes = 1024 * 1024, maxRows = 10000;
+  const kinds = ["REAL", "SYNTHETIC"], maxBytes = 1024 * 1024, maxRows = 10000, maxCellChars = 4096;
+  const trimCell = value => value.replace(/^[ \t\r\n\u00a0\u2007\u2009\u202f]+|[ \t\r\n\u00a0\u2007\u2009\u202f]+$/g,"");
   const fail = message => { throw new Error(message); };
-  const requireRow = (condition, line) => { if (!condition) fail("Проверьте строку " + line); };
+  const requireRow = (condition, line, reason) => { if (!condition) fail("Проверьте строку " + line + ": " + reason); };
   const round2 = value => (value < 0 ? -1 : 1) * Math.floor(Math.abs(value) * 100 + .5 + 1e-9) / 100 || 0;
   const mean = values => values.length ? round2(values.reduce((sum, value) => sum + value, 0) / values.length) : null;
   const median = values => {
@@ -17,24 +18,30 @@
   };
 
   // RFC-style quoted fields, doubled quotes, CRLF and LF. No data values in errors.
-  function* records(source) {
-    let line = 1, start = 1, fields = [], value = "", quoted = false, closed = false, any = false;
+  function* records(source, delimiter, lineOffset = 0) {
+    let line = 1 + lineOffset, start = 1 + lineOffset, fields = [], value = "", quoted = false, closed = false, any = false;
+    function append(text) {
+      value += text;
+      // Field content may include escaped quotes or quoted newlines. Bound
+      // actual decoded character count; valid schema fields are ASCII anyway.
+      if (value.length > maxCellChars && Array.from(value).length > maxCellChars) fail("Слишком длинное поле CSV: максимум 4096 символов");
+    }
     for (let i = 0; i < source.length; i++) {
       const c = source[i], newline = c === "\n" || c === "\r";
       if (quoted) {
         if (c === '"') {
-          if (source[i + 1] === '"') { value += '"'; i++; }
+          if (source[i + 1] === '"') { append('"'); i++; }
           else { quoted = false; closed = true; }
         } else if (newline) {
-          value += c;
-          if (c === "\r" && source[i + 1] === "\n") { value += "\n"; i++; }
+          append(c);
+          if (c === "\r" && source[i + 1] === "\n") { append("\n"); i++; }
           line++;
-        } else value += c;
+        } else append(c);
         continue;
       }
-      if (closed && c !== "," && !newline) fail("Не удалось прочитать CSV");
-      if (c === "," || newline) {
-        if (c === ",") {
+      if (closed && c !== delimiter && !newline) fail("Не удалось прочитать CSV");
+      if (c === delimiter || newline) {
+        if (c === delimiter) {
           fields.push(value); value = ""; closed = false; any = true;
         } else {
           yield {line: start, row: any || value.length || fields.length || closed ? fields.concat(value) : []};
@@ -45,7 +52,7 @@
       } else if (c === '"' && !value.length) {
         quoted = true; any = true;
       } else {
-        value += c; any = true;
+        append(c); any = true;
       }
     }
     if (quoted) fail("Не удалось прочитать CSV");
@@ -57,10 +64,19 @@
     if (!kinds.includes(kind)) fail("record_kind должен быть REAL или SYNTHETIC");
     if (typeof source !== "string" || new TextEncoder().encode(source).length > maxBytes) fail("Файл превышает 1 МиБ");
     if (source[0] === "\ufeff") source = source.slice(1);
-    if (source.includes("\x00")) fail("CSV содержит недопустимый символ");
-    const header = fields[track], expected = header.concat("record_kind"), stream = records(source);
-    const first = stream.next();
-    if (first.done || JSON.stringify(first.value.row) !== JSON.stringify(expected)) fail("Неверные столбцы; используйте шаблон с record_kind");
+    if (source.includes("\x00") || source.includes("\ufeff")) fail("CSV содержит недопустимый символ");
+    const header = fields[track], expected = header.concat("record_kind");
+    const directive = /^sep=([,;])(?:\r\n|\n|\r)/.exec(source);
+    const delimiters = directive ? [directive[1]] : [",",";"], lineOffset = directive ? 1 : 0;
+    if (directive) source = source.slice(directive[0].length);
+    let stream = null;
+    for (const delimiter of delimiters) {
+      try {
+        const candidate=records(source,delimiter,lineOffset), first=candidate.next();
+        if (!first.done && JSON.stringify(first.value.row) === JSON.stringify(expected)) { stream=candidate;break; }
+      } catch (_) { /* The other delimiter still requires an exact header. */ }
+    }
+    if (!stream) fail("Неверные столбцы; используйте шаблон с record_kind");
     const seen = new Set(), pairs = [], repeats = [], times = [], preValues = [], postValues = [], preOnlyValues = [], postOnlyValues = [];
     let preCount = 0, postCount = 0, preOnly = 0, postOnly = 0, neither = 0,
       improved = 0, unchanged = 0, worsened = 0, unequalTotals = 0,
@@ -68,22 +84,27 @@
     for (const {line, row} of stream) {
       if (!row.length) continue;
       if (seen.size >= maxRows) fail("Допустимо не более 10000 строк наблюдений");
-      requireRow(row.length === expected.length, line);
+      requireRow(row.length === expected.length, line, "ожидается " + expected.length + " столбцов");
       if (row[row.length - 1] !== kind) fail("Строка " + line + ": record_kind не совпадает с выбранной маркировкой");
-      const rawCode = row[0].trim();
-      requireRow(/^[a-zA-Z0-9_-]{2,16}$/.test(rawCode), line);
+      const rawCode = trimCell(row[0]);
+      requireRow(/^[a-zA-Z0-9_-]{2,16}$/.test(rawCode), line, "недопустимый формат условного кода");
       const code = rawCode.toUpperCase();
-      requireRow(!seen.has(code), line);
+      requireRow(!seen.has(code), line, "повтор условного кода без учёта регистра");
       seen.add(code);
-      const values = row.slice(1, header.length).map(raw => {
-        const v = raw.trim(); requireRow(v === "" || /^[0-9]{1,6}$/.test(v), line);
+      const values = row.slice(1, header.length).map((raw,index) => {
+        const v = trimCell(raw); requireRow(v === "" || /^[0-9]{1,6}$/.test(v), line, "поле " + header[index+1] + " должно быть целым неотрицательным числом или пустым");
         return v === "" ? null : Number(v);
       }), scores = [];
       for (let i = 0; i < values.length; i += 2) {
-        const a = values[i], b = values[i + 1];
+        const a = values[i], b = values[i + 1], stage = ["вход","итог","повтор"][i/2];
         if (a === null && b === null) { scores.push(null); continue; }
-        requireRow(a !== null && b !== null && b > 0 && a <= (track === "2" ? b : 1), line);
-        if (track === "5") requireRow(b <= 90 && (a === 1 || b === 90), line);
+        requireRow(a !== null && b !== null, line, "частично заполнена пара полей (" + stage + ")");
+        requireRow(b > 0, line, "знаменатель или время должно быть положительным (" + stage + ")");
+        requireRow(a <= (track === "2" ? b : 1), line, "результат превышает допустимое значение (" + stage + ")");
+        if (track === "5") {
+          requireRow(b <= 90, line, "время превышает 90 секунд (" + stage + ")");
+          requireRow(a === 1 || b === 90, line, "при неуспехе укажите 90 секунд (" + stage + ")");
+        }
         scores.push(track === "2" ? 100 * a / b : 100 * a);
       }
       const hasPre = scores[0] !== null, hasPost = scores[1] !== null;
@@ -156,7 +177,8 @@
   const coverageFields = Object.freeze(["pre_observed_pct_of_rows","post_observed_pct_of_rows","paired_pct_of_rows","all_pre_pct","all_post_pct","pre_only_pct","post_only_pct"]);
   function declaredCount(raw) {
     if (typeof raw !== "string") fail("Числа должны быть введены вручную как целые значения.");
-    const value = raw.trim();
+    if (raw.length > 64) fail("Введите целые числа от 0 до 10000 или оставьте поля пустыми.");
+    const value = trimCell(raw);
     if (!value) return null;
     if (!/^[0-9]{1,5}$/.test(value) || Number(value) > maxRows) fail("Введите целые числа от 0 до 10000 или оставьте поля пустыми.");
     return Number(value);
@@ -381,8 +403,12 @@
       scope:"LOCAL_SCHEMA_AND_ARITHMETIC_ONLY"
     });
   }
+  function template(track, excel = false) {
+    if (!Object.prototype.hasOwnProperty.call(fields,track)) fail("Ожидается номер 2 или 5");
+    return excel ? "\ufeffsep=;\r\n"+fields[track].concat("record_kind").join(";")+"\r\n" : fields[track].concat("record_kind").join(",")+"\n";
+  }
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = Object.freeze({report, prepareDraft, verifyReportJson, readinessItems, maxBytes, maxRows, maxReportBytes, template: track => fields[track].concat("record_kind").join(",") + "\n"});
+    module.exports = Object.freeze({report, prepareDraft, verifyReportJson, readinessItems, maxBytes, maxRows, maxReportBytes, template});
     return;
   }
   const doc = root.document;
@@ -499,7 +525,8 @@
   track.addEventListener("change", () => clear("Номинация изменена. Выберите файл заново."));
   kind.addEventListener("change", () => clear("Маркировка изменена. Выберите файл заново."));
   $("clear").addEventListener("click", () => clear());
-  $("template").addEventListener("click", () => download(fields[track.value].concat("record_kind").join(",") + "\n", "pilot-" + track.value + "-empty.csv", "text/csv;charset=utf-8"));
+  $("template").addEventListener("click", () => download(template(track.value), "pilot-" + track.value + "-empty.csv", "text/csv;charset=utf-8"));
+  $("template-excel").addEventListener("click", () => download(template(track.value,true), "pilot-" + track.value + "-empty-excel.csv", "text/csv;charset=utf-8"));
   $("save").addEventListener("click", () => {
     if (aggregate) download(JSON.stringify(aggregate, null, 2) + "\n", "pilot-" + aggregate.nomination + "-aggregate-local.json", "application/json;charset=utf-8");
   });
@@ -529,7 +556,7 @@
     verificationStatus.textContent="Локальная сверка структуры…";
     try {
       const bytes=await selected.arrayBuffer(); if(token!==verificationGeneration)return;
-      const source=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+      const source=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(bytes);
       const receipt=verifyReportJson(source);
       let digest=null;
       if(root.crypto&&root.crypto.subtle) {
@@ -559,13 +586,13 @@
     try {
       const bytes = await selected.arrayBuffer();
       if (token !== generation) return;
-      const source = new TextDecoder("utf-8", {fatal: true}).decode(bytes);
+      const source = new TextDecoder("utf-8", {fatal: true, ignoreBOM: true}).decode(bytes);
       const data = report(nomination, source, recordKind);
       if (token === generation) render(data);
     } catch (error) {
       if (token === generation) {
         // Only application validation errors, never platform paths or supplied field values.
-        const message = typeof error.message === "string" && /^(Файл превышает|CSV содержит|Неверные столбцы|Проверьте строку \d+$|Строка \d+: record_kind|Не удалось прочитать CSV|Допустимо не более|Пустой шаблон)/.test(error.message) ? error.message : "Не удалось прочитать CSV в UTF-8";
+        const message = typeof error.message === "string" && /^(Файл превышает|CSV содержит|Слишком длинное поле CSV|Неверные столбцы|Проверьте строку \d+:|Строка \d+: record_kind|Не удалось прочитать CSV|Допустимо не более|Пустой шаблон)/.test(error.message) ? error.message : "Не удалось прочитать CSV в UTF-8";
         status.textContent = message + ". Отчёт не создан.";
       }
     }

@@ -3,6 +3,7 @@
 
   var src = { npa: [], method: [], alg: [], glossary: [], faq: [], pages: [], scenarios: [] };
   var loaded = false;
+  var missingSources = [];
 
   var qEl = document.getElementById("site-q");
   var resEl = document.getElementById("site-results");
@@ -74,7 +75,23 @@
     { title: "Преподавателю", en: "For teachers", zh: "教师专区", text: "планы занятий 45 90 минут критерии оценивания печать теста с ключом", href: "teachers.html" },
     { title: "Мой прогресс", en: "My progress", zh: "我的进度", text: "баллы уровни достижения сохранение на устройстве", href: "progress.html" },
     { title: "Обратная связь", en: "Feedback", zh: "反馈", text: "сообщить об ошибке предложение опрос отзыв", href: "feedback.html" },
-    { title: "О ресурсе", en: "About", zh: "关于本站", text: "паспорт ресурса структура технологии информационная безопасность версии", href: "about.html" }
+    { title: "О ресурсе", en: "About", zh: "关于本站", text: "паспорт ресурса структура технологии информационная безопасность версии", href: "about.html" },
+    // Canonical labels copied from the existing public navigation. No
+    // invented descriptions or private/lab routes are included in this index.
+    { title: "Главная", en: "Home", zh: "首页", text: "", href: "index.html" },
+    { title: "Справочник", en: "Reference", zh: "参考资料", text: "", href: "reference.html" },
+    { title: "Нормативные акты", en: "Legal acts", zh: "规范性法律文件", text: "", href: "npa.html" },
+    { title: "Алгоритм первой помощи", en: "First aid algorithm", zh: "急救流程", text: "", href: "alg.html" },
+    { title: "Методичка", en: "Manual", zh: "教学材料", text: "", href: "method.html" },
+    { title: "Особые условия", en: "Special conditions", zh: "特殊环境", text: "", href: "special-conditions.html" },
+    { title: "Международные источники", en: "International sources", zh: "国际资料来源", text: "", href: "international.html" },
+    { title: "Проверь себя", en: "Test yourself", zh: "自我检测", text: "", href: "tests.html" },
+    { title: "Ситуации", en: "Scenarios", zh: "情景演练", text: "", href: "scenarios.html" },
+    { title: "Инструменты", en: "Tools", zh: "工具", text: "", href: "tools.html" },
+    { title: "Задание курсанту", en: "Assignment", zh: "学员任务", text: "", href: "learner.html" },
+    { title: "Проверка устройства", en: "Device check", zh: "设备检查", text: "", href: "field.html" },
+    { title: "Памятка", en: "One-page memo", zh: "一页备忘", text: "", href: "memo.html" },
+    { title: "Поиск по сайту", en: "Site search", zh: "站内搜索", text: "", href: "search.html" }
   ];
 
   function norm(s) {
@@ -160,6 +177,7 @@
     if (loaded) return Promise.resolve();
     // Build in isolation: a retry must never reuse a partial index.
     var next = { npa: [], method: [], alg: [], glossary: [], faq: [], pages: [], scenarios: [] };
+    var missing = [];
     return PP.loadJson("data/npa-list.json")
       .then(function (list) {
         return Promise.all(
@@ -219,8 +237,9 @@
           next.pages.push({ group: "Разделы", title: title,
             text: [title, p.title, p.text].join(" "), href: p.href });
         });
-        return PP.loadJson("scenarios/bank.json").then(function (bank) {
-          (bank.items || []).forEach(function (it) {
+        return PP.loadScenarioBankJson().then(function (bank) {
+          if (!bank || !Array.isArray(bank.items)) throw new Error("Invalid scenario catalogue");
+          bank.items.forEach(function (it) {
             next.scenarios.push({
               group: "Ситуации",
               title: it.title,
@@ -228,12 +247,14 @@
               href: "scenarios.html?case=" + encodeURIComponent(it.id)
             });
           });
-        }, function () { return null; }).then(function () {
+        }).catch(function () { missing.push("scenarios"); }).then(function () {
         return Promise.all([
           PP.loadJson("data/special-conditions.json")
-            .then(function (data) { return data.tracks || []; }, function () { return []; }),
+            .then(function (data) { if (!data || !Array.isArray(data.tracks)) throw new Error("Invalid special catalogue"); return data.tracks; })
+            .catch(function () { missing.push("special"); return []; }),
           PP.loadJson("data/international-sources.json")
-            .then(function (data) { return data.sources || []; }, function () { return []; })
+            .then(function (data) { if (!data || !Array.isArray(data.sources)) throw new Error("Invalid international catalogue"); return data.sources; })
+            .catch(function () { missing.push("international"); return []; })
         ]);
       })
       .then(function (catalogs) {
@@ -248,6 +269,7 @@
             href: "international.html#source-" + encodeURIComponent(source.id) });
         });
         src = next;
+        missingSources = missing;
         loaded = true;
         vocab = null;
       });
@@ -437,14 +459,78 @@
     return loading;
   }
 
+  var partialNotice = null, partialText = null, partialRetry = null;
+
+  function selectedMissingSources() {
+    return ["scenarios", "special", "international"].filter(function (key) {
+      return missingSources.indexOf(key) !== -1 && (key === "scenarios" ? fScn && fScn.checked : fPages && fPages.checked);
+    });
+  }
+
+  function updatePartialNotice(keys) {
+    if (!keys.length) {
+      if (partialNotice) {
+        if (document.activeElement === partialRetry) qEl.focus();
+        partialNotice.hidden = true;
+      }
+      return;
+    }
+    if (!partialNotice) {
+      partialNotice = document.createElement("div");
+      partialNotice.id = "search-partial";
+      partialNotice.className = "notice";
+      partialText = document.createElement("p");
+      partialText.id = "search-partial-message";
+      partialText.setAttribute("role", "status");
+      partialRetry = document.createElement("button");
+      partialRetry.id = "search-partial-retry";
+      partialRetry.type = "button";
+      partialRetry.className = "btn secondary";
+      partialRetry.textContent = T("Повторить загрузку поиска", "Retry search data", "重试加载搜索数据");
+      partialRetry.setAttribute("aria-controls", resEl.id);
+      partialRetry.setAttribute("aria-describedby", partialText.id);
+      partialNotice.append(partialText, partialRetry);
+      statusEl.insertAdjacentElement("afterend", partialNotice);
+      partialRetry.addEventListener("click", function () {
+        if (!loaded && loading) return;
+        partialRetry.setAttribute("aria-disabled", "true");
+        partialText.textContent = T("Повторная загрузка источников поиска…", "Retrying search sources…", "正在重试加载搜索来源…");
+        loaded = false;
+        loading = null;
+        run();
+      });
+    }
+    var names = {
+      scenarios: T("Ситуации", "Scenarios", "情景演练"),
+      special: T("Особые условия", "Special conditions", "特殊环境"),
+      international: T("Международные источники", "International sources", "国际资料来源")
+    };
+    partialNotice.hidden = false;
+    partialRetry.removeAttribute("aria-disabled");
+    partialText.textContent = T("Поиск неполный: не загрузились источники — ", "Search is incomplete: unavailable sources — ", "搜索不完整：未加载的来源 — ") +
+      keys.map(function (key) { return names[key]; }).join(", ") + ".";
+  }
+
+  function availableSuffix(partial) {
+    return partial ? T(" (только доступные источники)", " (available sources only)", "（仅可用来源）") : "";
+  }
+
   function run() {
     if (!loaded) {
-      statusEl.textContent = T("Загрузка данных…", "Loading data…");
-      ensureLoaded().then(run).catch(function (err) { statusEl.textContent = ""; PP.renderError(resEl, err); });
+      statusEl.textContent = T("Загрузка данных…", "Loading data…", "正在加载数据…");
+      ensureLoaded().then(run).catch(function (err) {
+        statusEl.textContent = "";
+        PP.renderError(resEl, err);
+        if (partialNotice && !partialNotice.hidden) {
+          partialRetry.removeAttribute("aria-disabled");
+          partialText.textContent = T("Не удалось обновить источники поиска. Повторите загрузку.", "Could not refresh search sources. Retry the load.", "无法更新搜索来源。请重试加载。");
+        }
+      });
       return;
     }
     var q = qEl.value.trim().slice(0, 120);
     if (!q || norm(q).length < 2) {
+      updatePartialNotice([]);
       resEl.innerHTML = "";
       statusEl.textContent = T("Введите не менее двух символов.", "Type at least two characters.", "输入至少两个字符。");
       return;
@@ -458,12 +544,16 @@
     if (fPages && fPages.checked) pool = pool.concat(src.pages);
     if (fScn && fScn.checked) pool = pool.concat(src.scenarios);
 
-    if (!pool.length) {
+    if (!filters.some(function (c) { return c && c.checked; })) {
+      updatePartialNotice([]);
       statusEl.textContent = PP.getLang() === "zh" ? "请选择至少一个类别。" :
         T("Выберите хотя бы один раздел.", "Select at least one category.");
       resEl.innerHTML = "";
       return;
     }
+    var unavailable = selectedMissingSources();
+    updatePartialNotice(unavailable);
+    var partial = unavailable.length > 0;
     var mode = precision();
     var exactBest = 0;
     var scored = [];
@@ -476,10 +566,22 @@
     scored.sort(function (a, b) {
       if (b.s !== a.s) return b.s - a.s;
       if (b.exact !== a.exact) return b.exact - a.exact;
+      // An exact title is more useful than an equally scored prefix match.
+      var aTitleExact = norm(a.item.title) === norm(q);
+      var bTitleExact = norm(b.item.title) === norm(q);
+      if (aTitleExact !== bTitleExact) return bTitleExact ? 1 : -1;
       return a.item.title.localeCompare(b.item.title, "ru");
     });
 
     if (!scored.length) {
+      if (partial) {
+        resEl.innerHTML = '<div class="notice"><p>' + T(
+          "В доступных источниках совпадений нет. Для полного поиска повторите загрузку.",
+          "No matches in available sources. Retry loading for a complete search.",
+          "可用来源中没有匹配项。请重试加载以完成搜索。") + '</p></div>';
+        statusEl.textContent = T("Найдено: 0", "Found: 0", "发现：0") + availableSuffix(true) + (PP.getLang() === "zh" ? "。" : ".");
+        return;
+      }
       var hint = fGloss && fGloss.checked ? suggest(q) : null;
       resEl.innerHTML = '<div class="notice"><p>' + T("По запросу «", "Nothing found for “", "未找到与“") + esc(q) +
         T("» ничего не найдено. Попробуйте изменить формулировку или проверьте написание.</p>", "”. Try different wording or check the spelling.</p>",
@@ -495,8 +597,8 @@
     if (exactBest === 0) {
       var hint = fGloss && fGloss.checked ? suggest(q) : null;
       if (hint) {
-        html += '<div class="notice"><p>' + T("Возможно, вы искали: ", "Did you mean: ") + '<a href="' + esc(hint.href) + '">' +
-          esc(hint.title) + "</a>" + T(". Показаны результаты с учётом близких формулировок.</p></div>", ". Results include close wording.</p></div>");
+        html += '<div class="notice"><p>' + T("Возможно, вы искали: ", "Did you mean: ", "您是不是要找：") + '<a href="' + esc(hint.href) + '">' +
+          esc(hint.title) + "</a>" + T(". Показаны результаты с учётом близких формулировок.</p></div>", ". Results include close wording.</p></div>", "。结果包含相近表述。</p></div>");
       }
     }
     scored.slice(0, 80).forEach(function (h) {
@@ -505,7 +607,7 @@
         '<div class="sh-ctx">' + snippet(h.item.text, q) + "</div>" + practiceLinks(h.item) + "</div>";
     });
     resEl.innerHTML = html;
-    statusEl.textContent = T("Найдено: ", "Found: ", "发现：") + scored.length + (scored.length > 80 ? T(" (показаны первые 80)", " (first 80 shown)", "（仅显示前 80 条）") : "") + (PP.getLang() === "zh" ? "。" : ".");
+    statusEl.textContent = T("Найдено: ", "Found: ", "发现：") + scored.length + (scored.length > 80 ? T(" (показаны первые 80)", " (first 80 shown)", "（仅显示前 80 条）") : "") + availableSuffix(partial) + (PP.getLang() === "zh" ? "。" : ".");
   }
 
   // Keep search state only in this browser history entry. Do not write typed
@@ -552,10 +654,18 @@
   function updatePrecisionHint() {
     if (!hintEl) return;
     var hints = {
-      exact: T("Дословно: ищется введённая фраза, без других форм слова.", "Exact: the phrase as typed, without other word forms."),
-      root: T("По корню: «жгута» находит «жгут».", "By stem: inflected forms match the root."),
-      synonym: T("Синонимы: «турникет» находит «жгут», «cpr» находит «СЛР».", "Synonyms: related terms are included."),
-      similar: T("Похожие: допускаются близкие написания и опечатки.", "Similar: close spellings and typos are included.")
+      exact: T("Дословно: совпадает введённая фраза или все слова в указанных формах, без подбора словоформ.",
+        "Exact: matches the entered phrase or all entered words as written, without stemming.",
+        "精确：匹配输入的短语或按原样输入的所有词，不扩展词形。"),
+      root: T("По корню: ищет точные совпадения и близкие словоформы; запросы с китайскими иероглифами ищутся дословно.",
+        "By stem: matches literal text and related word forms; queries containing Han characters use literal matching.",
+        "词根：匹配原文及相近词形；含汉字的查询采用原文匹配。"),
+      synonym: T("Синонимы: учитываются соответствия из встроенного поискового словаря.",
+        "Synonyms: includes equivalents from the built-in search dictionary.",
+        "同义词：包含内置搜索词典中的对应词。"),
+      similar: T("Похожие слова: использует близкие написания из указателя названий и вариантов терминов.",
+        "Similar: uses close spellings from indexed titles and term aliases.",
+        "相似词：利用索引中的标题和术语别名匹配相近拼写。")
     };
     hintEl.textContent = hints[precision()] || "";
   }
@@ -585,6 +695,6 @@
     var preset = PP.query("q");
     if (preset) qEl.value = preset.slice(0, 120);
   }
-  if (restored) updatePrecisionHint();
+  updatePrecisionHint();
   if (qEl.value.trim()) run();
 })();

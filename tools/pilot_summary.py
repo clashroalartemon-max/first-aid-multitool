@@ -15,6 +15,8 @@ FIELDS = {
 }
 MAX_BYTES = 1024 * 1024
 MAX_ROWS = 10000
+MAX_CELL_CHARS = 4096
+CELL_EDGE_SPACE = " \t\r\n\u00a0\u2007\u2009\u202f"
 
 
 def summary(track, stream):
@@ -33,6 +35,40 @@ def _mean(values):
     return _round2(sum(values) / len(values)) if values else None
 
 
+def _check_cell_lengths(content, delimiter):
+    """Bound even malformed/padded cells before csv.reader allocates them.
+
+    Keep csv.reader as syntax authority; this scanner only measures decoded
+    field length (doubled quotes count once; quoted line breaks count).
+    """
+    i = count = 0
+    quoted = False
+    at_start = True
+    while i < len(content):
+        c = content[i]
+        if quoted:
+            if c == '"':
+                if i + 1 < len(content) and content[i + 1] == '"':
+                    count += 1
+                    i += 1
+                else:
+                    quoted = False
+            else:
+                count += 1
+        elif c == delimiter or c in '\r\n':
+            count = 0
+            at_start = True
+        elif c == '"' and at_start:
+            quoted = True
+            at_start = False
+        else:
+            at_start = False
+            count += 1
+        if count > MAX_CELL_CHARS:
+            raise ValueError('Слишком длинное поле CSV: максимум 4096 символов')
+        i += 1
+
+
 def _summary(track, stream, record_kind=None):
     if track not in FIELDS:
         raise ValueError('Ожидается номер 2 или 5')
@@ -43,54 +79,78 @@ def _summary(track, stream, record_kind=None):
     content = stream.read(MAX_BYTES + 1)
     if len(content.encode('utf-8')) > MAX_BYTES:
         raise ValueError('Файл превышает 1 МиБ')
+    # We intentionally accept one optional leading UTF-8 BOM, never embedded
+    # or repeated BOMs. The caller must decode without silently stripping it.
     if content.startswith('\ufeff'):
         content = content[1:]
-    if '\x00' in content:
+    if '\x00' in content or '\ufeff' in content:
         raise ValueError('CSV содержит недопустимый символ')
-    rows = csv.reader(StringIO(content, newline=''), strict=True)
-    if next(rows, None) != expected_header:
+    # Excel locale may export semicolon-separated CSV. Only an exact known
+    # header (or an explicit Excel sep directive followed by that header)
+    # selects the delimiter; no heuristic recovery of arbitrary columns.
+    directive = re.match(r'\Asep=([,;])(?:\r\n|\n|\r)', content)
+    line_offset = 1 if directive else 0
+    delimiters = (directive.group(1),) if directive else (',', ';')
+    if directive:
+        content = content[directive.end():]
+    rows = None
+    for delimiter in delimiters:
+        candidate = csv.reader(StringIO(content, newline=''), strict=True, delimiter=delimiter)
+        try:
+            header_row = next(candidate, None)
+        except csv.Error:
+            continue
+        if header_row == expected_header:
+            rows = candidate
+            break
+    if rows is None:
         raise ValueError('Неверные столбцы; для CLI используйте шаблон с record_kind')
+    _check_cell_lengths(content, delimiter)
     seen, pairs, repeat, times = set(), [], [], []
     pre_values, post_values, pre_only_values, post_only_values = [], [], [], []
     pre_count = post_count = pre_only = post_only = neither = 0
     improved = unchanged = worsened = unequal_totals = 0
     pre_found = post_found = paired_repeat = 0
     while True:
-        i = rows.line_num + 1
+        i = rows.line_num + 1 + line_offset
         row = next(rows, None)
         if row is None:
             break
         if not row:  # A genuinely blank physical record, not a row of empty fields.
             continue
 
-        def require(condition):
+        def require(condition, reason):
             if not condition:
-                raise ValueError(f'Проверьте строку {i}')
+                # Every reason is a fixed schema label, never a supplied value.
+                raise ValueError(f'Проверьте строку {i}: {reason}')
         if len(seen) >= MAX_ROWS:
             raise ValueError('Допустимо не более 10000 строк наблюдений')
-        require(len(row) == len(expected_header))
+        require(len(row) == len(expected_header), f'ожидается {len(expected_header)} столбцов')
         if record_kind is not None and row[-1] != record_kind:
             raise ValueError(f'Строка {i}: record_kind не совпадает с --record-kind')
-        raw_code = row[0].strip()
+        raw_code = row[0].strip(CELL_EDGE_SPACE)
         # Restrict before case normalization (e.g. Unicode ß must not become SS).
-        require(re.fullmatch(r'[a-zA-Z0-9_-]{2,16}', raw_code))
+        require(re.fullmatch(r'[a-zA-Z0-9_-]{2,16}', raw_code), 'недопустимый формат условного кода')
         code = raw_code.upper()
-        require(code not in seen)
+        require(code not in seen, 'повтор условного кода без учёта регистра')
         seen.add(code)
         values = []
-        for raw in row[1:len(header)]:
-            raw = raw.strip()
-            require(not raw or re.fullmatch('[0-9]{1,6}', raw))
+        for field, raw in zip(header[1:], row[1:len(header)]):
+            raw = raw.strip(CELL_EDGE_SPACE)
+            require(not raw or re.fullmatch('[0-9]{1,6}', raw), f'поле {field} должно быть целым неотрицательным числом или пустым')
             values.append(int(raw) if raw else None)
         scores = []
-        for a, b in zip(values[::2], values[1::2]):
+        for stage, (a, b) in enumerate(zip(values[::2], values[1::2])):
+            stage_label = ('вход', 'итог', 'повтор')[stage]
             if a is None and b is None:
                 scores.append(None)
                 continue
-            require(a is not None and b is not None and b > 0)
-            require(a <= (b if track == '2' else 1))
+            require(a is not None and b is not None, f'частично заполнена пара полей ({stage_label})')
+            require(b > 0, f'знаменатель или время должно быть положительным ({stage_label})')
+            require(a <= (b if track == '2' else 1), f'результат превышает допустимое значение ({stage_label})')
             if track == '5':
-                require(b <= 90 and (a == 1 or b == 90))
+                require(b <= 90, f'время превышает 90 секунд ({stage_label})')
+                require(a == 1 or b == 90, f'при неуспехе укажите 90 секунд ({stage_label})')
             scores.append(100 * a / b if track == '2' else 100 * a)
         has_pre, has_post = scores[0] is not None, scores[1] is not None
         pre_count += has_pre
@@ -180,7 +240,7 @@ def main():
     try:
         if args.csv_path.stat().st_size > MAX_BYTES:
             raise ValueError('Файл превышает 1 МиБ')
-        with args.csv_path.open(encoding='utf-8-sig', newline='') as stream:
+        with args.csv_path.open(encoding='utf-8', newline='') as stream:
             result = report(args.track, stream, args.record_kind)
     except (OSError, UnicodeError, csv.Error):
         parser.error('Не удалось прочитать CSV')

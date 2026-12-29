@@ -8,7 +8,7 @@ const b=(label,fn)=>{const n=e('button',label,{type:'button'});n.addEventListene
 function select(parent,label,choices){const row=e('label',label,{class:'observer-field'}),s=e('select');s.append(e('option','— Выберите —',{value:''}));for(const k of choices)s.append(e('option',optionLabels[k]||k,{value:k}));row.append(s);parent.append(row);return s}
 function save(raw,id,parent,csv=false){
  try{
-  const url=URL.createObjectURL(new Blob([raw],{type:csv?'text/csv;charset=utf-8':'application/json'})),a=e('a','',{download:csv?'relay-aggregate.csv':'relay-observation-'+id+'.json',href:url});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
+  const url=URL.createObjectURL(new Blob([raw],{type:csv?'text/csv;charset=utf-8':'application/json'})),a=e('a','',{download:csv==='spreadsheet'?'relay-aggregate-spreadsheet.csv':csv?'relay-aggregate.csv':'relay-observation-'+id+'.json',href:url});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
  }catch{parent.textContent='Не удалось скачать. Скопируйте точную строку вручную.'}
 }
 function attach(parent,packet){
@@ -49,14 +49,14 @@ function attach(parent,packet){
 window.RelayObserver=Object.freeze({attach});
 const dashboard=document.getElementById('observer-app');if(!dashboard)return;
 const ledger=C.createLedger();let epoch=0,active=false;
-const paste=document.getElementById('observer-paste'),files=document.getElementById('observer-files'),pasteButton=document.getElementById('observer-add'),fileButton=document.getElementById('observer-import'),cancel=document.getElementById('observer-cancel'),clear=document.getElementById('observer-clear'),csvButton=document.getElementById('observer-csv'),live=document.getElementById('observer-status'),out=document.getElementById('observer-summary');
+const paste=document.getElementById('observer-paste'),files=document.getElementById('observer-files'),pasteButton=document.getElementById('observer-add'),fileButton=document.getElementById('observer-import'),cancel=document.getElementById('observer-cancel'),clear=document.getElementById('observer-clear'),csvButton=document.getElementById('observer-csv'),sheetButton=document.getElementById('observer-csv-sheet'),live=document.getElementById('observer-status'),out=document.getElementById('observer-summary');
 const descriptions={accepted:'новые',duplicate:'повторные',conflict:'конфликтные ID изолированы',quarantined:'ранее изолированные ID',legacy:'сводки V8 без ID (не входят в расчёт)','legacy-duplicate':'повторные V8 без ID','invalid':'отклонённые'};
 function stage(){return {records:new Map(ledger.records),conflicts:new Set(ledger.conflicts),legacy:new Set(ledger.legacy)}}
 function apply(staged){ledger.records=staged.records;ledger.conflicts=staged.conflicts;ledger.legacy=staged.legacy}
-function controls(run){active=run;pasteButton.disabled=fileButton.disabled=files.disabled=paste.disabled=clear.disabled=run;cancel.hidden=!run;csvButton.disabled=run||ledger.records.size===0}
+function controls(run){active=run;pasteButton.disabled=fileButton.disabled=files.disabled=paste.disabled=clear.disabled=run;cancel.hidden=!run;csvButton.disabled=sheetButton.disabled=run||ledger.records.size===0}
 function announce(counts){live.textContent=Object.entries(descriptions).filter(([k])=>counts[k]).map(([k,l])=>l+': '+counts[k]).join('; ')||'Нет новых листов.';}
 function summarize(){
- out.replaceChildren();const obj=C.summarize(ledger);csvButton.disabled=active||obj.accepted===0;
+ out.replaceChildren();const obj=C.summarize(ledger);csvButton.disabled=sheetButton.disabled=active||obj.accepted===0;
  out.append(e('h2','Принято листов: '+obj.accepted),e('p','Изолированных ID: '+obj.conflicts+'. Сводок V8 без ID: '+obj.legacy+'. Это листы, не число уникальных людей. Не сравнивайте разные задания между собой.'));
  for(const [code,x] of Object.entries(obj.exercises)){
   if(!x.records)continue;
@@ -99,5 +99,6 @@ cancel.addEventListener('click',()=>abort('Импорт отменён. Пред
 window.addEventListener('pagehide',()=>abort('Импорт прерван при уходе со страницы. Предыдущий журнал не изменился.'));
 clear.addEventListener('click',()=>{if(active)return;if(!window.confirm('Очистить локальный журнал? Скачанные файлы останутся.'))return;ledger.records.clear();ledger.conflicts.clear();ledger.legacy.clear();live.textContent='Журнал очищен.';summarize()});
 csvButton.addEventListener('click',()=>{if(!active&&ledger.records.size)save(C.csv(ledger),'',live,true)});
+sheetButton.addEventListener('click',()=>{if(!active&&ledger.records.size)save(C.spreadsheetCsv(ledger),'',live,'spreadsheet')});
 summarize();
 })();

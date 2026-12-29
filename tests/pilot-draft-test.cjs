@@ -27,6 +27,10 @@ for(const [a,b] of [["9","10"],["11","9"],["10","11"],["-1",""],["1.2",""],["0xB
 }
 assert.throws(()=>prepareDraft(aggregate,"","",{...choices,medical_review:"VERIFIED"}),/Недопустимое/);
 assert.throws(()=>prepareDraft(aggregate,"","",{...choices,private_notes:"SECRET"}),/Недопустимое/);
+assert.equal(prepareDraft(aggregate,"\u00a015\u202f","11",choices).coordinator_counts.invited,15);
+for(const raw of ["\ufeff15","\u008515"," ".repeat(65)+"15"]){
+ assert.throws(()=>prepareDraft(aggregate,raw,"",choices));
+}
 const empty=report("2",template("2"),"SYNTHETIC");
 d=prepareDraft(empty,"0","0",choices);
 assert.equal(d.coordinator_counts.invited,0);assert.equal(d.coordinator_counts.started,0);assert.equal(d.coordinator_counts.started_without_csv_rows,0);assert.equal(d.aggregate.pre_pct,null);

@@ -11,7 +11,7 @@
   var editingId = null;
   var draft = null;
   var catalogReady = false;
-  var storageBaseline = null, storageBlocked = false, importing = false, writePending=false, draftRevision=0;
+  var storageBaseline = null, storageBlocked = false, importing = false, writePending=false, draftRevision=0, cleanDraftRevision=0;
   var status = $("ib-status");
 
   function esc(value) {
@@ -313,6 +313,7 @@
     writeStore(next,function(){
       editingId = normalized.id;
       draft = normalizeTemplate(normalized, true);
+      cleanDraftRevision=draftRevision;
       renderForm();
       renderSaved();
       say("Шаблон сохранён в этом браузере. Чтобы перенести его на другое устройство, скачайте JSON-копию.");
@@ -323,6 +324,7 @@
     draftRevision++;
     draft = emptyDraft();
     editingId = null;
+    cleanDraftRevision=draftRevision;
     renderForm();
     say("Создан новый черновик. Предыдущие сохранённые шаблоны не изменены.");
   }
@@ -495,6 +497,7 @@
       draftRevision++;
       editingId = item.id;
       draft = normalizeTemplate(item, true);
+      cleanDraftRevision=draftRevision;
       renderForm();
       say("Шаблон открыт для редактирования. Сохраните изменения, чтобы обновить его.");
       root.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -506,7 +509,7 @@
     } else if (action === "delete") {
       if (!window.confirm("Удалить сохранённый шаблон «" + item.title + "»?")) return;
       var next=templates.filter(function (entry) { return entry.id !== id; });
-      var revision=draftRevision;
+      var revision=draftRevision, restoreFocus=document.activeElement===button;
       writeStore(next,function(){
         if (editingId === id) {
           if(revision===draftRevision)reset();
@@ -514,12 +517,25 @@
         }
         renderSaved();
         say("Шаблон удалён из локального хранилища.");
+      }).then(function(committed){
+        // Disabling the initiating button and rebuilding the cards can leave
+        // keyboard focus on body. On refusal restore the same button; after
+        // success move to a safe non-destructive action. Do not steal focus
+        // from another control selected during the asynchronous write.
+        if(!restoreFocus || document.activeElement!==document.body)return;
+        var target=committed?($("ib-saved").querySelector('[data-template-action="edit"]')||$("ib-new")):button;
+        if(target && target.isConnected && !target.disabled && target.getClientRects().length)target.focus();
       });
     }
   });
 
-  root.addEventListener("input",function(){draftRevision++;},true);
-  root.addEventListener("change",function(){draftRevision++;},true);
+  root.addEventListener("input",function(event){if(event.target.id!=="ib-import-file")draftRevision++;},true);
+  root.addEventListener("change",function(event){if(event.target.id!=="ib-import-file")draftRevision++;},true);
+  document.addEventListener("pp:teacher-draft-check",function(event){
+    if(!event.detail)return;
+    event.detail.dirty=event.detail.dirty||draftRevision!==cleanDraftRevision;
+    event.detail.pending=event.detail.pending||writePending||importing;
+  });
   root.addEventListener("click",function(event){
     if(event.target.closest("#ib-add-casualty,#ib-add-event,[data-remove-casualty],[data-remove-event]"))draftRevision++;
   },true);

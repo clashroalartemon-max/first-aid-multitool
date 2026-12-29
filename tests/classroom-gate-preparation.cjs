@@ -51,3 +51,9 @@ test('unchanged local submissions reuse the same revision, while edited readines
   assert.equal(W.gatePacket(g,'A',2,3).revision,2);
  }
 });
+test('prepared mismatch explanations name the wrong code, version, assignment, room or expected size',()=>{
+ const g=blank(),p=W.gatePacket(g,'B',4,4);
+ for(const [candidate,message] of [[{...p,room:'C'},/Комната должна быть A или B/],[{...p,schema:'foreign'},/Неизвестная версия пакета/],[{...p,scenario:'ST-K7-v0'},/нужна ST-K7-v1/],[{...p,session:'K7ABC2'},/Другой код/],[{...p,ticket:other},/Другое назначение/],[{...p,size:3,ready:3},/ожидается 4, в пакете 3/]])assert.throws(()=>W.gatePut(g,candidate),message);
+ assert.throws(()=>W.gatePut(g,W.gatePacket(W.gateBlank('K7ABC1'),'B',4,4)),/нужен пакет готовности V2/);
+ assert.deepEqual(g,blank());
+});

@@ -7,7 +7,7 @@
   var group = $("tl-group"), title = $("tl-title"), scenarioBox = $("tl-scenarios");
   var testSelect = $("tl-test"), planBox = $("tl-plan"), status = $("tl-status");
   var scenarios = [], tests = [], topics = [], currentStages = [];
-  var materialsReady = false, editRevision = 0, importing = false;
+  var materialsReady = false, editRevision = 0, cleanRevision = 0, importing = false;
   var maxPlanBytes = 512000;
   var lastStandalone = null;
   var storageKey = "pp-teacher-lesson-plan-v1";
@@ -244,7 +244,7 @@
           }
           var raw=JSON.stringify(plan);
           localStorage.setItem(storageKey,raw);
-          storageBaseline=raw;baselineKnown=true;
+          storageBaseline=raw;baselineKnown=true;cleanRevision=revision;
           say("План сохранён в локальном хранилище этого браузера.");
         } catch(e) { say("Браузер не разрешил сохранение. Используйте «Скачать JSON» для резервной копии."); }
       });
@@ -330,7 +330,7 @@
       // over data it never accepted. Validate first; ask before replacing even
       // pre-generation selections and text.
       if ((currentStages.length || editRevision>0) && !window.confirm("Заменить текущие данные редактора сохранённым планом? Несохранённые изменения будут потеряны.")) { say("Загрузка отменена. Текущий черновик и локальная копия не изменены."); return; }
-      applyPlan(saved); storageBaseline=raw;baselineKnown=true;editRevision++;
+      applyPlan(saved); storageBaseline=raw;baselineKnown=true;editRevision++;cleanRevision=editRevision;
     }
     catch (e) { say("Не удалось загрузить сохранённый план: " + e.message); }
   });
@@ -362,6 +362,52 @@
     var lang=document.documentElement.lang;
     return lang==="en"?en:lang==="zh"?zh:ru;
   }
+  // This page-local guard does not replace the global language or classroom
+  // consent policy. It prevents that picker from reloading unsaved constructor
+  // edits before the normal handler runs; other modules retain their veto.
+  var approvedLanguage=null, approvedTimer=null, draftNotice=null, noticeTimer=null;
+  function teacherDraftState() {
+    var state={dirty:editRevision!==cleanRevision,pending:saving||importing};
+    document.dispatchEvent(new CustomEvent("pp:teacher-draft-check",{detail:state}));
+    return state;
+  }
+  function draftReloadNotice(message) {
+    if(!draftNotice){draftNotice=document.createElement("div");draftNotice.className="pp-toast is-on";draftNotice.setAttribute("role","status");document.body.appendChild(draftNotice);}
+    draftNotice.hidden=false;draftNotice.textContent=message;clearTimeout(noticeTimer);
+    noticeTimer=setTimeout(function(){draftNotice.hidden=true;},8000);
+  }
+  document.addEventListener("change",function(event){
+    var picker=event.target;
+    if(!picker || !picker.matches || !picker.matches("[data-lang-select]"))return;
+    var current=document.documentElement.lang, next=picker.value;
+    if(next===current||!/^(ru|en|zh)$/.test(next))return;
+    var state=teacherDraftState();
+    var pending=state.pending, discard=state.dirty&&!pending&&window.confirm(assignmentText(
+      "Переключение языка перезагрузит страницу. Несохранённые черновики конструктора будут потеряны. Нажмите «Отмена», чтобы сохранить их или скачать JSON. Переключить язык без сохранения?",
+      "Changing language reloads the page. Unsaved constructor drafts will be lost. Cancel to save them or download JSON first. Change language without saving?",
+      "切换语言会重新加载页面，未保存的构建器草稿将丢失。请取消后保存或下载 JSON。仍不保存而切换语言吗？"));
+    if(pending||(state.dirty&&!discard)){
+      event.preventDefault();event.stopImmediatePropagation();picker.value=current;
+      draftReloadNotice(pending?assignmentText("Сначала дождитесь окончания чтения или сохранения черновика. Язык не изменён.","Wait for the draft read or save to finish. Language unchanged.","请先等待草稿读取或保存结束。语言未切换。"):
+        assignmentText("Язык не изменён. Черновики остались в редакторах.","Language unchanged. Drafts remain in the editors.","语言未切换。草稿仍在编辑器中。"));
+      return;
+    }
+    if(discard){
+      approvedLanguage=next;clearTimeout(approvedTimer);
+      approvedTimer=setTimeout(function(){approvedLanguage=null;},1500);
+    }
+  },true);
+  window.addEventListener("beforeunload",function(event){
+    var state=teacherDraftState();
+    if(!state.dirty&&!state.pending)return;
+    // Only the confirmed language change with an actually saved preference
+    // may skip the generic second confirmation. If the shared handler vetoes
+    // it (e.g. journal consent or storage denial), no preference changed.
+    if(approvedLanguage&&!state.pending){
+      try{if(localStorage.getItem("pp-lang")===approvedLanguage && document.documentElement.lang!==approvedLanguage)return;}catch(e){}
+    }
+    event.preventDefault();event.returnValue="";
+  });
   function standaloneAssignment(plan) {
     if (plan.scenarios.length<2||plan.scenarios.length>5) throw new Error(assignmentText("Выберите от двух до пяти ситуаций для самостоятельной практики.","Select two to five cases for independent practice.","请选择 2–5 个情景进行独立练习。"));
     var fields={
