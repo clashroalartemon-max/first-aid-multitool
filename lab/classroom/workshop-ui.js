@@ -5,7 +5,8 @@ const epochs={gate:0,kit:0,csv:0,wait:0};const mark=(scope)=>++epochs[scope];
 function safe(id,fn){return (...args)=>{try{return fn(...args)}catch(e){set(id,'Отклонено: '+e.message)}}}
 function download(name,data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 async function importFile(e,scope,limit,status,parse){const file=e.target.files[0];if(!file)return;const ticket=mark(scope);try{if(!Number.isSafeInteger(file.size)||file.size<1||file.size>limit)throw Error('Размер файла недопустим');const bytes=await file.arrayBuffer();if(ticket!==epochs[scope])return;if(!(bytes instanceof ArrayBuffer)||bytes.byteLength!==file.size)throw Error('Размер прочитанного файла не совпал');const raw=C.decodeStrict(bytes,limit);if(ticket===epochs[scope])parse(raw)}catch(err){if(ticket===epochs[scope])set(status,'Отклонено: '+err.message+'. Текущие данные сохранены.')}finally{if(ticket===epochs[scope]||e.target.files[0]===file)e.target.value=''}}
-const millis=start=>{if(start===null)throw Error('Таймер не работает');return Math.max(0,Math.floor(performance.now()-start))};
+const clockNow=()=>{const now=performance.now();if(!Number.isFinite(now)||now<0)throw Error('Отсчёт времени недоступен');return now};
+const millis=(start,last=0)=>{if(start===null)throw Error('Таймер не работает');const now=clockNow(),elapsed=Math.floor(now-start);if(!Number.isFinite(start)||now<start||!Number.isSafeInteger(elapsed)||elapsed<last||elapsed>C.MAX_MS)throw Error('Нарушен отсчёт времени');return elapsed};
 const waitStorageKey='firstaid-classroom-live-waits-v12';let waitPersist=false;
 function removeWaitCopy(){try{sessionStorage.removeItem(waitStorageKey);return sessionStorage.getItem(waitStorageKey)===null}catch{return false}}
 function saveWait(){
@@ -31,8 +32,8 @@ function liveRender(){
  set('liveCompare',parts.concat(r.delta?'После − до: '+r.delta.unnecessaryCount+' интервалов; '+r.delta.unnecessaryMs+' мс':'Сравнение недоступно').join('\n'));
 }
 $('liveRound').onchange=()=>{replayIndex=0;changedWait();liveRender()};
-$('liveStart').onclick=safe('liveStatus',()=>{let p=round();waits=W.liveWait(waits,p,'start',0);clocks[p]=performance.now();replayIndex=0;set('liveStatus','Таймер начат.');changedWait();liveRender()});
-function liveAction(op,row,close=false){let p=round();waits=W.liveWait(waits,p,op,millis(clocks[p]),row);if(close)clocks[p]=null;set('liveStatus',close?'Раунд завершён.':'Событие принято.');changedWait();liveRender()}
+$('liveStart').onclick=safe('liveStatus',()=>{let p=round();const start=clockNow();waits=W.liveWait(waits,p,'start',0);clocks[p]=start;replayIndex=0;set('liveStatus','Таймер начат.');changedWait();liveRender()});
+function liveAction(op,row,close=false){let p=round(),at;try{at=millis(clocks[p],waits[p].elapsed)}catch(err){if(clocks[p]===null)throw err;waits=W.waitRecover(waits);clocks[p]=null;changedWait();set('liveStatus','Отсчёт времени нарушен; раунд прерван. Сохранены только ранее записанные интервалы.');liveRender();$('liveReset').focus();return}waits=W.liveWait(waits,p,op,at,row);if(close)clocks[p]=null;set('liveStatus',close?'Раунд завершён.':'Событие принято.');changedWait();liveRender()}
 $('liveBegin').onclick=safe('liveStatus',()=>liveAction('begin',{role:v('liveRole'),needs:v('liveNeeds'),necessary:v('liveNecessary')}));
 $('liveEnd').onclick=safe('liveStatus',()=>liveAction('end',{role:v('liveRole')}));
 $('liveClose').onclick=safe('liveStatus',()=>liveAction('close',null,true));
@@ -102,16 +103,16 @@ function timedRender(){
  $('timedAfter').disabled=!trial||!trial.reviewed||active||!!stats?.after||trial.interrupted||trial.after.length>0;
  $('timedReset').disabled=!trial;$('timedExport').disabled=!trial;$('timedItem').disabled=!!trial||!map;
  const grid=$('timedGrid');grid.replaceChildren();for(let i=1;i<=9;i++){const btn=document.createElement('button');btn.type='button';btn.textContent='Ячейка '+i+(review?' • '+(map.items.find(x=>x.cell===i)?.id??'пусто'):'');btn.disabled=!active||current.some(x=>x.cell===i);btn.setAttribute('aria-pressed',String(current.some(x=>x.cell===i)));btn.onclick=safe('timedStatus',()=>{
-  if(trialClock===null)throw Error('Замер не начат');const elapsed=millis(trialClock);trial=W.trialAdd(trial,trialPhase,i,elapsed);const result=W.trialResult(trial),done=!!result[trialPhase];if(done){trialClock=null;trialPhase=null;set('timedStatus','Предмет найден. Замер '+elapsed+' мс.')}else set('timedStatus','Неверная ячейка; выберите другую.');
+  if(trialClock===null)throw Error('Замер не начат');let elapsed;try{elapsed=millis(trialClock,trial[trialPhase].at(-1)?.elapsedMs??0)}catch{trial=W.trialRecover(trial,trialPhase);trialClock=trialPhase=null;changedTimed();set('timedStatus','Отсчёт времени нарушен; замер прерван. Сохранены только ранее записанные попытки.');timedRender();$('timedReset').focus();return}trial=W.trialAdd(trial,trialPhase,i,elapsed);const result=W.trialResult(trial),done=!!result[trialPhase];if(done){trialClock=null;trialPhase=null;set('timedStatus','Предмет найден. Замер '+elapsed+' мс.')}else set('timedStatus','Неверная ячейка; выберите другую.');
   changedTimed();timedRender();if(!done){const b=[...grid.children].find(x=>!x.disabled);if(b)b.focus()}else (trial.reviewed?$('timedExport'):$('timedReview')).focus()
  });grid.append(btn)}
  set('timedTarget',trial?'Цель: '+trial.item:map?'Выберите предмет карты '+map.kit:'Карта ещё не загружена.');
  const format=s=>s?s.elapsedMs+' мс; ошибок '+s.wrong:'не измерено';
  set('timedSummary',trial?'До: '+format(stats.before)+'\nПосле: '+format(stats.after)+'\nРазница: '+(stats.delta===null?'не сопоставляется':stats.delta+' мс')+(trial.interrupted?'\nЗамер прерван; повторите от начала.':''):'Нет замеров.');
 }
-$('timedBefore').onclick=safe('timedStatus',()=>{if(trial)throw Error('Начатый замер');mark('kit');trial=W.trialBlank(map,v('timedItem'));trialPhase='before';trialClock=performance.now();set('timedStatus','Найдите предмет.');changedTimed();timedRender();$('timedGrid').children[0].focus()});
+$('timedBefore').onclick=safe('timedStatus',()=>{if(trial)throw Error('Начатый замер');const start=clockNow();mark('kit');trial=W.trialBlank(map,v('timedItem'));trialPhase='before';trialClock=start;set('timedStatus','Найдите предмет.');changedTimed();timedRender();$('timedGrid').children[0].focus()});
 $('timedReview').onclick=safe('timedStatus',()=>{trial=W.trialReview(trial);set('timedStatus','Изучите открытую карту. Второй замер скроет её.');changedTimed();timedRender();$('timedAfter').focus()});
-$('timedAfter').onclick=safe('timedStatus',()=>{if(!trial?.reviewed||trialClock!==null||trial.after.length||trial.interrupted)throw Error('Неверная последовательность');trialPhase='after';trialClock=performance.now();set('timedStatus','Макет скрыт. Найдите тот же предмет.');changedTimed();timedRender();$('timedGrid').children[0].focus()});
+$('timedAfter').onclick=safe('timedStatus',()=>{if(!trial?.reviewed||trialClock!==null||trial.after.length||trial.interrupted)throw Error('Неверная последовательность');const start=clockNow();trialPhase='after';trialClock=start;set('timedStatus','Макет скрыт. Найдите тот же предмет.');changedTimed();timedRender();$('timedGrid').children[0].focus()});
 $('timedReset').onclick=safe('timedStatus',()=>{if(!confirm('Сбросить оба замера?'))return;trial=null;trialClock=null;trialPhase=null;changedTimed();set('timedStatus','Измерения сброшены.');timedRender()});
 $('timedExport').onclick=safe('timedStatus',()=>{if(!trial)throw Error('Нет измерения');if(trialClock!==null)throw Error('Завершите или прервите текущий замер');download('classroom-kit-timed-v1.json',W.trialSnapshot(trial))});
 const csvExample='atMs,type,unit,value\n0,stage,s,0\n250,signal,count,\n500,signal,count,3\n700,stage,s,0.250\n';
@@ -136,7 +137,7 @@ $('csvMark').onclick=safe('csvStatus',()=>{const next=markers.concat({id:n('csvM
 $('csvClearMarks').onclick=()=>{markers=[];changedCsv();set('csvStatus','Метки сняты.');csvRender()};
 $('csvPacket').onclick=safe('csvStatus',()=>download('classroom-signal-v2.json',W.telemetry(rawCsv,markers).packet));
 $('csvAudit').onclick=safe('csvStatus',()=>{download('classroom-csv-audit-v1.json',W.telemetrySnapshot(rawCsv,markers))});
-function suspend(){qrEpoch++;Object.keys(epochs).forEach(mark);for(const r of ['before','after'])if(clocks[r]!==null){try{waits=W.liveWait(waits,r,'interrupt',millis(clocks[r]))}finally{clocks[r]=null}set('liveStatus','Раунд прерван: вкладка была скрыта. Сбросьте его перед новым замером.');saveWait()}if(trialClock!==null){trial=W.trialValidate({...trial,interrupted:true});trialClock=null;trialPhase=null;set('timedStatus','Замер прерван: вкладка была скрыта. Сбросьте для повтора.');saveTimed()}liveRender();timedRender()}
+function suspend(){qrEpoch++;Object.keys(epochs).forEach(mark);for(const r of ['before','after'])if(clocks[r]!==null){let message='Раунд прерван: вкладка была скрыта. Сбросьте его перед новым замером.';try{waits=W.liveWait(waits,r,'interrupt',millis(clocks[r],waits[r].elapsed))}catch{waits=W.waitRecover(waits);message='Раунд прерван: отсчёт времени нарушен. Сохранены только ранее записанные интервалы.'}finally{clocks[r]=null}set('liveStatus',message);saveWait()}if(trialClock!==null){trial=W.trialValidate({...trial,interrupted:true});trialClock=null;trialPhase=null;set('timedStatus','Замер прерван: вкладка была скрыта. Сбросьте для повтора.');saveTimed()}liveRender();timedRender()}
 window.addEventListener('pagehide',suspend);document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
 liveRender();gateRender();timedRender();csvRender();
 })();

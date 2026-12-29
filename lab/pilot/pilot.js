@@ -403,12 +403,44 @@
       scope:"LOCAL_SCHEMA_AND_ARITHMETIC_ONLY"
     });
   }
+  // This is a distinct, deliberately lossy review artifact. It never
+  // includes a count, mean, date, identifier or exact metric. Thresholds
+  // only suppress output, and do not establish anonymity or permission.
+  function preparePublicReview(data) {
+    const d = verifyAggregate(data,false).data, n=d.paired, total=d.enrolled;
+    const small = v => v > 0 && v < 5;
+    const partitionRisk = (base,values) => values.some(v => small(v) || small(base-v));
+    let suppress = n < 10 || d.small_cell_fields.length > 0 ||
+      partitionRisk(total,[n,d.incomplete,d.pre_observed,d.post_observed,d.pre_only,d.post_only,d.neither]) ||
+      partitionRisk(n,[d.improved,d.unchanged,d.worsened]);
+    if (d.nomination==="2") {
+      suppress ||= partitionRisk(total,[d.repeated]) ||
+        partitionRisk(n,[d.paired_repeated,d.unequal_pair_totals]) ||
+        partitionRisk(d.repeated,[d.paired_repeated]) ||
+        partitionRisk(d.incomplete,[d.repeated-d.paired_repeated]);
+    } else {
+      const pairedPre=d.both_found+d.worsened, pairedPost=d.both_found+d.improved;
+      suppress ||= partitionRisk(n,[d.both_found,pairedPre,pairedPost]) ||
+        partitionRisk(d.unchanged,[d.both_found]) ||
+        partitionRisk(d.pre_observed,[d.pre_found_all]) ||
+        partitionRisk(d.post_observed,[d.post_found_all]) ||
+        partitionRisk(d.pre_only,[d.pre_found_all-pairedPre]) ||
+        partitionRisk(d.post_only,[d.post_found_all-pairedPost]);
+    }
+    return Object.freeze({
+      schema:"pp-pilot-public-review-1", scope:"REDACTED_DRAFT_FOR_MANUAL_DISCLOSURE_REVIEW",
+      nomination:d.nomination, record_kind:d.record_kind, provenance_verified:false,
+      submission_ready:false, anonymity_verified:false, distribution_approved:false,
+      manual_disclosure_review_required:true, repeated_release_risk:true,
+      sample_band:suppress?null:n<50?"10–49":n<200?"50–199":"200+"
+    });
+  }
   function template(track, excel = false) {
     if (!Object.prototype.hasOwnProperty.call(fields,track)) fail("Ожидается номер 2 или 5");
     return excel ? "\ufeffsep=;\r\n"+fields[track].concat("record_kind").join(";")+"\r\n" : fields[track].concat("record_kind").join(",")+"\n";
   }
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = Object.freeze({report, prepareDraft, verifyReportJson, readinessItems, maxBytes, maxRows, maxReportBytes, template});
+    module.exports = Object.freeze({report, prepareDraft, preparePublicReview, verifyReportJson, readinessItems, maxBytes, maxRows, maxReportBytes, template});
     return;
   }
   const doc = root.document;
@@ -437,7 +469,7 @@
   }
   function clear(message) {
     generation++;
-    aggregate = null; file.value = ""; result.hidden = true; $("save").disabled = true; $("print").disabled = true;
+    aggregate = null; file.value = ""; result.hidden = true; $("save").disabled = true; $("save-public-review").disabled = true; $("print").disabled = true;
     $("rows").replaceChildren(); $("warnings").replaceChildren(); $("mark").textContent = "";
     resetDraft();
     status.textContent = message || "Нет данных. Выберите параметры и CSV.";
@@ -487,7 +519,7 @@
     if (data.small_cell_fields.length) warning("Есть наблюдаемые подгруппы меньше пяти человек, включая отдельные знаменатели: даже агрегаты могут позволить узнавание. Не передавайте без оценки раскрытия.");
     warning("Вывод описательный. Различие до/после не доказывает эффект платформы и не является медицинской аттестацией.");
     warning("Подлинность наблюдений, допуск к пилоту, протокол, формы A/B и внешнее разрешение должны подтверждаться отдельно.");
-    result.hidden = false; $("save").disabled = false; readiness.hidden = false;
+    result.hidden = false; $("save").disabled = false; $("save-public-review").disabled = false; readiness.hidden = false;
     updateDraft();
     status.textContent = "Расчёт завершён. Исходные строки и имя файла не сохраняются и не входят в выгрузку.";
   }
@@ -529,6 +561,9 @@
   $("template-excel").addEventListener("click", () => download(template(track.value,true), "pilot-" + track.value + "-empty-excel.csv", "text/csv;charset=utf-8"));
   $("save").addEventListener("click", () => {
     if (aggregate) download(JSON.stringify(aggregate, null, 2) + "\n", "pilot-" + aggregate.nomination + "-aggregate-local.json", "application/json;charset=utf-8");
+  });
+  $("save-public-review").addEventListener("click", () => {
+    if (aggregate) download(JSON.stringify(preparePublicReview(aggregate),null,2)+"\n", "pilot-"+aggregate.nomination+"-public-review-local.json", "application/json;charset=utf-8");
   });
   $("save-draft").addEventListener("click", () => {
     if (draft) download(JSON.stringify(draft, null, 2) + "\n", "pilot-" + draft.nomination + "-draft-local.json", "application/json;charset=utf-8");

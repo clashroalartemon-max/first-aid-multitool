@@ -13,12 +13,14 @@ for name in ['groups-filtered','groups-empty-conditions','observer-compare','obs
  texts=[' '.join(pg.get_text().split()) for pg in d];all_text=' '.join(texts)
  if name.startswith('groups'):
   assert 'Принято попыток: 2 (всего в сеансе)' in all_text
+  assert 'не гарантия анонимности' in all_text and 'Не публикуйте отчёт' in all_text and 'разности нескольких выгрузок' in all_text
   assert 'Попыток в выбранных условиях: 1.' in all_text
   assert 'Сохранено фактов' in all_text and '4 → 4; Δ 0' in all_text
   assert any('Парное описательное сравнение' in t and '4 → 4; Δ 0' in t for t in texts)
   assert 'Самостоятельно · AB' not in all_text # selected trio only
  elif name=='observer-compare':
   assert 'Листов: 2' in all_text and 'Сопоставимых критериев: 2; совпадения: 1 / 2' in all_text
+  assert 'не гарантия анонимности' in all_text and 'Не публикуйте результаты' in all_text
   assert 'нет листа: 16' in all_text and 'Файлы условного наблюдения JSON' not in all_text
  elif name=='observer-blank':
   assert len(d)==1 and 'D01 · наблюдатель A · первая запись' in all_text

@@ -20,7 +20,19 @@ function setFocus(id){const n=$(id);if(n)n.focus();}
 function heading2(id,txt){let h=el('h2',id,txt);h.tabIndex=-1;return h;}
 function errorMessage(e){return {'bad-record':t.corrupt,'store-read':t.unavailable,'store-write':t.write,'stale-record':t.stale,'store-lock':t.unavailable}[e&&e.message]||t.generic;}
 function statusText(txt){status.textContent=txt||'';}
-async function mutate(action){busy=true;const buttons=root.querySelectorAll('button');for(const b of buttons)b.disabled=true;try{return await J.exclusive(window.navigator.locks,action);}finally{busy=false;for(const b of buttons)b.disabled=false;}}
+async function mutate(action){
+ const focused=document.activeElement,buttons=[...root.querySelectorAll('button')].map(b=>[b,b.disabled]);
+ busy=true;for(const [b] of buttons)b.disabled=true;
+ try{return await J.exclusive(window.navigator.locks,action);}
+ finally{
+  busy=false;for(const [b,disabled] of buttons)b.disabled=disabled;
+  // Native disabling can move keyboard focus to body during a failed
+  // asynchronous commit. Restore the existing control only if the user
+  // has not moved elsewhere; successful steps focus the new heading.
+  if(focused?.isConnected&&root.contains(focused)&&!focused.disabled&&document.activeElement===document.body)
+   focused.focus({preventScroll:true});
+ }
+}
 function read(){try{rawOnError=J.readRaw(storage);hasRaw=true;snapshot={raw:rawOnError,state:J.decode(rawOnError)};}catch(e){snapshot=null;stateError=errorMessage(e);statusText(stateError);}}
 function confirmRestart(raw){view='confirm';root.replaceChildren(heading2('confirm-heading',t.confirm),button('clear-yes',t.yesClear,async()=>{try{snapshot=await mutate(()=>J.restart(storage,raw,true));draftChoice=null;draftPhase=null;stateError=null;rawOnError=snapshot.raw;hasRaw=true;view='task';statusText('');renderTask();setFocus('step-heading');}catch(e){statusText(errorMessage(e));}}),button('clear-cancel',t.cancel,()=>{view='task';renderTask();setFocus(snapshot?'step-heading':'restart');}));setFocus('confirm-heading');}
 function renderTask(){view='task';root.replaceChildren();if(!snapshot){root.append(heading2('step-heading',stateError||t.corrupt));if(hasRaw)root.append(button('restart',t.restart,()=>confirmRestart(rawOnError)));return;}

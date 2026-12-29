@@ -39,7 +39,7 @@ const title="QA: печать плана занятия (90 минут)",student
    assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).title,key),title+" updated");
    await page.fill("#tl-title",title);
    await page.click("#tl-save");await settled();
-   const screenDescription=page.locator(".tp-stage-card").first().getByRole("textbox",{name:"Описание этапа",exact:true});
+   const screenDescription=page.locator(".tp-stage-card").first().getByRole("textbox",{name:"Описание этапа 1",exact:true});
    const before="QA plain text preview\nSecond line: <not markup>";
    await screenDescription.fill(before);
    assert.equal(await page.locator(".tp-print-field").count(),0);

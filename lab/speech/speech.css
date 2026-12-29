@@ -1,3 +1,8 @@
 main,header{max-width:830px}audio,textarea,select{display:block;max-width:100%;width:100%;margin-block:12px}
 [hidden]{display:none!important}#result:not(:empty),#draft{background:#e4f3ee;border-left:4px solid #176851;padding:14px;overflow-wrap:anywhere}
 #result p{margin:6px 0}#state{color:#375368}button{margin-bottom:5px}input[type=file]{width:100%}
+/* Keep enlarged Russian headings in the viewport without clipping. */
+header h1,main h2{overflow-wrap:anywhere;hyphens:auto}
+/* A normal printout contains instructions, never an attached recording,
+   browser filename, unconfirmed transcript or derived comparison. */
+@media print{#file,label[for="file"],#player,#state,#draft,#check,#result{display:none!important}}

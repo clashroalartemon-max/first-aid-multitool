@@ -7,8 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; script-src-attr 'none'">
   <title>Аналитика апробации · Первая помощь</title>
-  <link rel="stylesheet" href="style.css" integrity="sha384-D48vZz13Y0TWRmp5+HVQFobn3rrbeS8Hp7jZDXYroRnswKbXaEU42rngcjI12Yfm">
-  <script defer src="pilot.js" integrity="sha384-V3m6nQVqLY4Bm/9ubZiGVPxAqk8aNhMb4EWJsLDu8zRurszwhZCEwzYph8qpX7Zg"></script>
+  <link rel="stylesheet" href="style.css" integrity="sha384-p3tUw4xlOvpgguwZbX0NeghKQKWa9gjVIJHQYF53fYF7DKAoewojHAb2y1hTXUPw">
+  <script defer src="pilot.js" integrity="sha384-rzGvaMpcR3CBVSUKLPPJRBzot1yGG7CVjg9h4IKNAE1vPg2JZfgPdlajvWspszHN"></script>
 </head>
 <body>
 <main>
@@ -54,12 +54,13 @@
     <p id="status" role="status" aria-live="polite">Нет данных. Выберите параметры и CSV.</p>
     <div class="actions">
       <button id="clear" type="button">Очистить и отменить чтение</button>
-      <button id="save" type="button" disabled>Скачать локальные агрегаты JSON</button>
-      <button id="print" type="button" disabled>Печать локальной сводки</button>
+      <button id="save" type="button" disabled>Скачать внутренние агрегаты JSON</button>
+      <button id="print" type="button" disabled>Печать внутренней сводки</button>
     </div>
   </section>
   <section id="result" aria-labelledby="result-title" hidden>
-    <h2 id="result-title">2. Описательная сводка</h2>
+    <h2 id="result-title">2. Внутренняя описательная сводка</h2>
+    <p><strong>Только для внутренней работы.</strong> Точные числа, малые подгруппы и сравнение последовательных отчётов могут раскрыть сведения даже без кодов. Не публикуйте эту сводку без отдельной оценки раскрытия.</p>
     <p class="mark" id="mark"></p>
     <p id="state"></p>
     <p>До, после и изменение рассчитаны только для полных пар. Все пропуски показаны отдельно. Каждый участник имеет одинаковый вес; ноль не заменяет отсутствие наблюдения.</p>
@@ -70,6 +71,8 @@
         <tbody id="rows"></tbody>
       </table>
     </div>
+    <div class="actions draft-controls"><button id="save-public-review" type="button" disabled>Скачать сокращённый черновик для оценки раскрытия</button></div>
+    <p class="fine draft-controls">Отдельный JSON для ручной оценки возможности передачи: только широкая категория числа полных пар, если нет признаков малых ячеек/дополняющих подгрупп; иначе категория тоже скрыта. Точные числа, результаты, заявленные сведения и коды не включаются. Это не гарантия анонимности, не разрешение на публикацию и не конкурсное доказательство. Сопоставление нескольких выгрузок и сторонних сведений может раскрыть данные.</p>
     <h3>Ограничения перед передачей</h3>
     <ul id="warnings"></ul>
     <p><strong>Локальный черновик.</strong> Подписи, подтверждение допуска, контроль версии, согласование раскрытия данных и вывод методиста оформляются отдельно. Не подменяет конкурсный отчёт.</p>
@@ -113,20 +116,20 @@
       <p>Даже все семь заявлений не подтверждают реальность данных, допуск к апробации или пригодность для подачи. Проверяющий оформляет внешние подтверждения и решение отдельно.</p>
     </div>
     <p class="fine">JSON черновика содержит только рассчитанные агрегаты, заявленные числа и перечислимые метки; исходные строки и код участника отсутствуют. Экспорт остаётся локальным и требует согласования перед передачей.</p>
-    <div class="actions draft-controls"><button id="save-draft" type="button" disabled>Скачать локальный черновик отчёта JSON</button></div>
+    <div class="actions draft-controls"><button id="save-draft" type="button" disabled>Скачать внутренний черновик отчёта JSON</button></div>
   </section>
   <section class="verification-panel" aria-labelledby="verify-title">
     <h2 id="verify-title">Проверка ранее скачанной сводки JSON</h2>
-    <p>Можно локально проверить формат агрегатов или черновика, обязательные предупреждения, допустимые статусы и доступные арифметические связи. Код участника, индивидуальные записи и неподдерживаемые поля отклоняются. Исходные наблюдения не восстанавливаются.</p>
+    <p>Можно локально проверить формат внутренних агрегатов или черновика (сокращённый черновик оценки раскрытия использует другую схему), обязательные предупреждения, допустимые статусы и доступные арифметические связи. Код участника, индивидуальные записи и неподдерживаемые поля отклоняются. Исходные наблюдения не восстанавливаются.</p>
     <p class="fine">До 128 КиБ, UTF-8. Проверка структуры не устанавливает происхождение файла, не доказывает подлинность данных и не подтверждает допуск. SHA-256 идентифицирует загруженные байты, но сам по себе не является подписью и не заменяет доверенную контрольную сумму.</p>
-    <label for="verify-file">Выберите ранее скачанный агрегатный JSON или черновик
+    <label for="verify-file">Выберите ранее скачанные внутренние агрегаты JSON или внутренний черновик
       <input id="verify-file" type="file" accept=".json,application/json">
     </label>
     <p id="verify-status" role="status" aria-live="polite">Нет проверенного файла.</p>
     <p id="verify-digest" class="fine"></p>
     <div class="actions">
       <button id="verify-clear" type="button">Очистить проверку</button>
-      <button id="verify-save" type="button" disabled>Скачать локальную отметку структурной сверки JSON</button>
+      <button id="verify-save" type="button" disabled>Скачать внутреннюю отметку структурной сверки JSON</button>
     </div>
   </section>
   <footer>Не медицинская рекомендация и не доказательство эффективности обучения. Рабочие записи храните отдельно по утверждённым правилам организации.</footer>

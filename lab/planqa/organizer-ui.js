@@ -1,4 +1,6 @@
 (()=>{'use strict'
+const printControl=document.getElementById('include-local-print');
+if(printControl){const syncPrint=()=>{document.body.dataset.printLocal=printControl.checked?'yes':'no'};printControl.addEventListener('change',syncPrint);window.addEventListener('beforeprint',syncPrint);syncPrint()}
 const P=window.PlanOrganizer,$=id=>document.getElementById(id),v=id=>$(id).value;
 let state=P.empty(),epoch=0,importSequence=0;
 window.addEventListener?.('pagehide',()=>{importSequence++});

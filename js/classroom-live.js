@@ -455,12 +455,43 @@
     if (!run) return false;
     var person = run.participants.find(function (item) { return String(item.code).toLocaleLowerCase() === String(studentCode).toLocaleLowerCase(); });
     if (!person) return false;
-    if (reportId && person.assignmentReportId === reportId && person.taskStatus === "done") return true;
+    if (reportId && person.assignmentReportId === reportId && person.taskStatus === "done") {
+      // A duplicate is successful only if the corresponding mark is actually
+      // durable. This does not make the journal and pult atomic across keys.
+      try {
+        var saved = JSON.parse(localStorage.getItem(KEY) || "null");
+        var savedRun = saved && saved.version === 1 && Array.isArray(saved.runs) && saved.runs.find(function (item) {
+          return item.id === assignmentId && item.sessionId === lessonId;
+        });
+        var savedPerson = savedRun && Array.isArray(savedRun.participants) && savedRun.participants.find(function (item) {
+          return String(item.code).toLocaleLowerCase() === String(studentCode).toLocaleLowerCase();
+        });
+        if (savedPerson && savedPerson.assignmentReportId === reportId && savedPerson.taskStatus === "done") return true;
+      } catch (_) {}
+      say(localizedNotice({
+        ru:"В пульте нет подтверждённой сохранённой отметки. Проверьте журнал и перезагрузите пульт.",
+        en:"The board mark is not confirmed in storage. Check the journal and reload the board.",
+        zh:"未能确认控制台标记已保存。请检查日志并重新加载控制台。"
+      }),true);
+      return false;
+    }
+    // Preserve the previous state exactly, including absent properties and
+    // the history-limit flag that log() may set. A failed durable write must
+    // not leave a phantom mark that would make the next retry appear saved.
+    var fields = ["taskStatus","assignmentReportId","assignmentCompletedAt"];
+    var previous = fields.map(function (key) { return {key:key, had:Object.prototype.hasOwnProperty.call(person,key), value:person[key]}; });
+    var eventsLength = run.events.length;
+    var hadHistoryLimit = Object.prototype.hasOwnProperty.call(run,"historyLimitReached"), historyLimit = run.historyLimitReached;
     person.taskStatus = "done";
     person.assignmentReportId = String(reportId || "").slice(0, 40);
     person.assignmentCompletedAt = Date.now();
     log(run, "Получен отчёт по назначенному заданию", person.code);
-    if (!persist()) return false;
+    if (!persist()) {
+      previous.forEach(function (entry) { if (entry.had) person[entry.key]=entry.value; else delete person[entry.key]; });
+      run.events.length = eventsLength;
+      if (hadHistoryLimit) run.historyLimitReached=historyLimit; else delete run.historyLimitReached;
+      return false;
+    }
     if (activeRunId === run.id) render();
     return true;
   }

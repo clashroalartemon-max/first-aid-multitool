@@ -56,7 +56,7 @@ function summarize(entries){
    pairs.push({wire:wire.id,mode,order,firstHelper,secondHelper,n,opportunitiesPerRound:n?opportunities(n):null,round1:n?first:null,round2:n?second:null,round2MinusRound1:n?delta:null});
   }
  }
- return {schema:'plan2-v8-teacher-aggregate-1',exercise:'synthetic',studyWires:wires.map(w=>w.id),acceptedAttempts:valid.length,quarantinedReceipts:quarantined,roundGroups,pairs,limits:{attempts:LIMIT,filesPerBatch:LIMIT},interpretation:'Descriptive only; stories and order differ; no identity, grade or causal inference. No version mixing. Empty cohorts use null; observed zero uses 0. Issue counts are counts of attempts, not individuals.'};
+ return {schema:'plan2-v8-teacher-aggregate-1',exercise:'synthetic',studyWires:wires.map(w=>w.id),acceptedAttempts:valid.length,quarantinedReceipts:quarantined,roundGroups,pairs,limits:{attempts:LIMIT,filesPerBatch:LIMIT},interpretation:'Internal technical summary of synthetic or declared exercise records; no confirmation of independent observation. Direct receipt IDs are omitted, but exact small cells and differences across repeated exports may reveal individual contributions; this is not an anonymity guarantee. Do not publish, share as a public benchmark, or use for ranking or grading. Stories and order differ; no causal inference. No version mixing. Empty cohorts use null; observed zero uses 0. Issue counts are counts of attempts, not individuals.'};
 }
 function restoreBackup(raw){
  if(typeof raw!=='string'||!raw.length||new TextEncoder().encode(raw).length>BACKUP_MAX_BYTES||raw.startsWith('\ufeff'))throw Error('backup');
@@ -90,5 +90,19 @@ function createCollector(){
   restore(raw){const next=restoreBackup(raw);entries=next;return summarize(entries)},clear(){entries=new Map()}
  });
 }
-return Object.freeze({LIMIT,MAX_BYTES,BACKUP_MAX_BYTES,BACKUP_SCHEMA,metricKeys:Object.freeze(metricKeys),issueKeys:Object.freeze(issueKeys),wires,parse,decode,createCollector});
+const LOCAL_SCHEMA='firstaid-study-group-local-v12',LOCAL_MAX_BYTES=BACKUP_MAX_BYTES*2;
+const defaults=()=>({wire:'',mode:'',order:'',empty:false});
+function filters(v){if(!keys(v,'empty,mode,order,wire')||typeof v.empty!=='boolean'||v.wire!==''&&!wires.some(w=>w.id===v.wire)||v.mode!==''&&!modes.includes(v.mode)||v.order!==''&&!wires.some(w=>w.orders.includes(v.order)))throw Error('filters');return{wire:v.wire,mode:v.mode,order:v.order,empty:v.empty}}
+function localSnapshot(collector,selection){return JSON.stringify({schema:LOCAL_SCHEMA,backup:collector.backup(),filters:filters(selection)},null,2)}
+function restoreLocal(raw,collector){
+ if(typeof raw!=='string'||!raw.length||new TextEncoder().encode(raw).length>LOCAL_MAX_BYTES||raw.startsWith('\ufeff'))throw Error('local backup');
+ const x=JSON.parse(raw);
+ if(x?.schema!==LOCAL_SCHEMA)return{report:collector.restore(raw),filters:defaults(),legacy:true,filtersRecovered:false};
+ if(JSON.stringify(x,null,2)!==raw.replace(/\r\n/g,'\n')||!keys(x,'backup,filters,schema'))throw Error('local backup');
+ let selection=defaults(),filtersRecovered=false;
+ try{selection=filters(x.filters);filtersRecovered=true}catch{}
+ const report=collector.restore(JSON.stringify(x.backup,null,2));
+ return{report,filters:selection,legacy:false,filtersRecovered}
+}
+return Object.freeze({LIMIT,MAX_BYTES,BACKUP_MAX_BYTES,BACKUP_SCHEMA,metricKeys:Object.freeze(metricKeys),issueKeys:Object.freeze(issueKeys),wires,parse,decode,createCollector,LOCAL_SCHEMA,LOCAL_MAX_BYTES,defaults,filters,localSnapshot,restoreLocal});
 });

@@ -1,0 +1,54 @@
+'use strict';
+const assert=require('node:assert/strict'),{chromium}=require('playwright'),fs=require('node:fs');
+const base=(process.env.SMOKE_BASE_URL||'http://127.0.0.1:4173').replace(/\/$/,'');
+const key='firstaid-relay-session-v11';
+(async()=>{const browser=await chromium.launch({args:[]});try{
+ const errors=[];
+ const c=await browser.newContext({serviceWorkers:'block',acceptDownloads:true,viewport:{width:320,height:780},reducedMotion:'reduce'});
+ for(const denyRemove of [false,true]){
+  const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(!r.url().startsWith(base+'/')&&!r.url().startsWith('blob:'))errors.push(r.url())});
+  const q=s=>p.locator(s),button=t=>p.getByRole('button',{name:t,exact:true}),gate=()=>q('#plan2-release-gate').waitFor({state:'hidden',timeout:45000});
+  await p.goto(base+'/plan2-relay.html');await gate();
+  await q('#relay-local-storage').check();
+  await button('Начать').click();await button('Скрыть и передать').click();
+  await p.reload();await gate();
+  assert.match(await q('#app').innerText(),/Завершено: 0. Прервано: 1/);
+  assert.match(await q('#app').innerText(),/уже предъявлялась/);
+  assert.equal(await button('Скачать синтетический JSON').count(),0);
+  let snapshot=await p.evaluate(k=>JSON.parse(sessionStorage.getItem(k)),key);
+  assert.equal(snapshot.active,null);assert.equal(snapshot.history[0].selected,null);assert.equal(snapshot.history[0].interventions,'не указано');
+  await button('Начать').click();await button('Скрыть и передать').click();await button('Передано — к ответу третьего').click();
+  await button('Проверить ответ').click();await button('Вернуться к выбору').click();await button('Прервать').click();await button('Вернуться к текущему шагу').click();
+  await q('input[value="A-f01"]').check();await button('Проверить ответ').click();
+  await p.getByLabel('Вмешательства ведущего:').selectOption('нет');
+  snapshot=await p.evaluate(k=>JSON.parse(sessionStorage.getItem(k)),key);
+  assert.equal(snapshot.history[1].familiar,true);assert.equal(snapshot.history[1].interventions,'нет');
+  // Narrow storage fault only for this relay key. Wall clock reversal is irrelevant to non-timed workflow.
+  await p.evaluate(({k,denyRemove})=>{const set=Storage.prototype.setItem,remove=Storage.prototype.removeItem;Date.now=()=>-999999;
+    Storage.prototype.setItem=function(key,value){if(key===k)throw new DOMException('fixture quota','QuotaExceededError');return set.call(this,key,value)};
+    Storage.prototype.removeItem=function(key){if(key===k&&denyRemove)throw new DOMException('fixture denial','SecurityError');return remove.call(this,key)};
+  },{k:key,denyRemove});
+  await p.getByLabel('Вмешательства ведущего:').selectOption('одно');
+  const warning=q('#app [role=status]').filter({hasText:'Сохранение не удалось'});
+  await warning.waitFor({state:'visible',timeout:2000});
+  assert.match(await warning.innerText(),denyRemove?/Удаление старой копии не подтверждено/:/Старая копия удалена/);
+  assert.match(await warning.innerText(),/остаётся в памяти страницы/);
+  const stale=await p.evaluate(k=>sessionStorage.getItem(k),key);
+  if(denyRemove)assert.equal(JSON.parse(stale).history[1].interventions,'нет');else assert.equal(stale,null);
+  assert.equal(await button('Скачать синтетический JSON').isDisabled(),true);
+  await q('input[type=checkbox]').check();
+  const [d]=await Promise.all([p.waitForEvent('download'),button('Скачать синтетический JSON').click()]);
+  const result=JSON.parse(fs.readFileSync(await d.path(),'utf8'));
+  assert.deepEqual(Object.keys(result).sort(),['condition','result','schema','selected','story','synthetic']);
+  assert.equal(result.condition,'repeat-exposure');assert.equal(result.synthetic,true);assert.deepEqual(result.result,{retained:1,omitted:5,added:0,contradictions:0});
+  await button('Завершить сессию').click();assert.match(await q('#app').innerText(),/Завершено: 1. Прервано: 1/);
+  await q('#relay-backup-consent').check();
+  const [b]=await Promise.all([p.waitForEvent('download'),button('Скачать журнал демонстрации').click()]);
+  const backup=JSON.parse(fs.readFileSync(await b.path(),'utf8'));
+  assert.equal(backup.session.active,null);assert.equal(backup.session.history[0].type,'interrupted');assert.equal(backup.session.history[0].selected,null);
+  assert.equal(backup.session.history[1].interventions,'одно');assert.equal(backup.session.history[1].familiar,true);
+  assert.deepEqual(Object.keys(backup.session.history[1]).sort(),['familiar','id','interventions','mode','selected','type']);
+  await p.close();console.log('PASS interrupted reload, familiarity, explicit completion/consent, no measured time, immediate quota warning, memory export, stale copy '+(denyRemove?'denied/reported':'removed'));
+ }
+ assert.deepEqual(errors,[]);console.log('PASS two actual signed relay UI cases; pageerror/external 0.');
+ }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

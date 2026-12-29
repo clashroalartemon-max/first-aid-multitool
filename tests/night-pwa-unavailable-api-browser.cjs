@@ -1,0 +1,19 @@
+"use strict";
+// Real browser UI with explicitly simulated absent browser capability;
+// not a claim about a particular older browser's implementation.
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),http=require("node:http");
+const {chromium}=require("playwright");
+const root=path.resolve(process.argv[2]||path.join(__dirname,"..")),m=JSON.parse(fs.readFileSync(path.join(root,"release.json"))).payload;
+const types={html:"text/html",js:"text/javascript",css:"text/css",json:"application/json",svg:"image/svg+xml",webmanifest:"application/manifest+json",woff2:"font/woff2",png:"image/png",webp:"image/webp",wav:"audio/wav",webm:"video/webm"};
+const server=http.createServer((req,res)=>{const rel=new URL(req.url,"http://localhost").pathname.slice(1)||"index.html";if(rel!=="release.json"&&!Object.hasOwn(m.files,rel)&&!Object.hasOwn(m.images,rel)&&!Object.hasOwn(m.speech||{},rel))return res.writeHead(404).end();res.writeHead(200,{"Content-Type":types[path.extname(rel).slice(1)]||"application/octet-stream","Cache-Control":"no-store","Connection":"close"}).end(fs.readFileSync(path.join(root,rel)))});
+const labels={ru:["Ручная проверка обновления недоступна","Проверить обновление","Проверить страницу","Подпись верна"],en:["Manual update checking is unavailable","Check for update","Verify this page","Signature verified"],zh:["此浏览器或副本不支持手动检查更新","检查更新","验证当前页面","签名有效"]};
+(async()=>{let b;try{await new Promise(r=>server.listen(0,"127.0.0.1",r));const base="http://127.0.0.1:"+server.address().port+"/";b=await chromium.launch({headless:true,args:["--no-sandbox"]});
+for(const lang of Object.keys(labels)){const c=await b.newContext({viewport:{width:320,height:640},serviceWorkers:"block",reducedMotion:"reduce"});await c.addInitScript(lang=>{localStorage.setItem("pp-lang",lang);delete Navigator.prototype.serviceWorker;window.__qaBoot=Math.random()},lang);const p=await c.newPage();const errors=[],external=[];p.on("pageerror",e=>errors.push(e.message));p.on("request",r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(base))external.push(r.url())});await p.goto(base+"index.html");assert.equal(await p.evaluate(()=>"serviceWorker" in navigator),false);assert.equal(await p.evaluate(()=>!!window.PP_PWA_UPDATE),false);
+ const box=p.locator("#site-update-panel"),[msg,check,verify]=labels[lang];await box.getByText(msg,{exact:false}).waitFor();assert.ok(await box.getByRole("button",{name:check}).isDisabled());assert.equal(await box.locator("button").nth(1).isVisible(),false);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ const boot=await p.evaluate(()=>window.__qaBoot),declared=await p.evaluate(async()=>(await PP_TRUST.inspectRelease()).version);assert.equal(declared,m.version);
+ await p.locator("#site-trust summary").click();await p.locator("#site-trust").getByRole("button",{name:verify}).click();await p.waitForFunction(()=>Array.from(document.querySelectorAll("#site-trust button")).every(b=>!b.disabled),null,{timeout:90000});
+ // The underlying signature verification remains functional even though
+ // update checking is unsupported. It must not claim freshness.
+ const text=await p.locator("#site-trust").innerText();assert.ok(text.includes(m.version));const counts=text.match(/(\d+)\s*\/\s*(\d+)/);assert.ok(counts&&Number(counts[1])===Number(counts[2])&&Number(counts[1])>0,text);
+ assert.ok(await box.getByRole("button",{name:check}).isDisabled());assert.equal(await p.evaluate(()=>window.__qaBoot),boot);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);await c.close();console.log("PASS",lang,"unsupported Worker API truthful disabled manual update; separate signed available copy verified, no reload");}
+}finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});

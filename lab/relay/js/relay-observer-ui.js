@@ -57,7 +57,7 @@ function controls(run){active=run;pasteButton.disabled=fileButton.disabled=files
 function announce(counts){live.textContent=Object.entries(descriptions).filter(([k])=>counts[k]).map(([k,l])=>l+': '+counts[k]).join('; ')||'Нет новых листов.';}
 function summarize(){
  out.replaceChildren();const obj=C.summarize(ledger);csvButton.disabled=sheetButton.disabled=active||obj.accepted===0;
- out.append(e('h2','Принято листов: '+obj.accepted),e('p','Изолированных ID: '+obj.conflicts+'. Сводок V8 без ID: '+obj.legacy+'. Это листы, не число уникальных людей. Не сравнивайте разные задания между собой.'));
+ out.append(e('h2','Принято листов: '+obj.accepted),e('p','Изолированных ID: '+obj.conflicts+'. Сводок V8 без ID: '+obj.legacy+'. Это условные листы и заявленные отметки ролей, не число уникальных людей. Точные малые ячейки и повторные выгрузки — внутренний материал, не анонимная публикация. Не сравнивайте разные задания между собой.'));
  for(const [code,x] of Object.entries(obj.exercises)){
   if(!x.records)continue;
   const section=e('section',null,{class:'observer-panel'});section.append(e('h3',code+' · '+names[code]),e('p','Листов: '+x.records+'. Самоотчёт: '+x.declared.self+'; другая роль: '+x.declared.other+'; не установлено: '+x.declared.unknown+'.'));

@@ -27,7 +27,9 @@ concurrency:
 jobs:
   verify-engines:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    # WebKit system package downloads can be slow on hosted runners.
+    # The complete browser installation and every test remain mandatory.
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:

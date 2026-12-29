@@ -9,6 +9,9 @@
      остаются на русском (это юридический корпус). */
   var DICT = {
     "Справочник": "Reference",
+    "Разделы базы знаний": "Knowledge base sections",
+    "Проверка перед занятием": "Check before training",
+    "Памятка на одну страницу": "One-page memo",
     "для сотрудников полиции": "for police officers",
     "Пять тестов с разбором: обязанности сотрудника, алгоритм, сердечно-легочная реанимация и АНД, кровотечения и травмы, практические решения. По умолчанию не сохраняется; включить сохранение баллов можно в «Моём прогрессе».": "Five tests with explanations: officer duties, the algorithm, CPR and AED, bleeding and injuries, practical decisions. Not stored by default; you can turn on saving points in My progress.",
     "Печать статьи": "Print article",
@@ -1101,6 +1104,14 @@
     "Не удалось скопировать автоматически — выделите текст вручную.": "Could not copy automatically — select the text manually.",
   };
 
+  // Small, explicit neutral interface labels. The shared Chinese content
+  // dictionary stays untouched; these keys identify the page/navigation only.
+  var DICT_ZH_UI = {
+    "Разделы базы знаний": "知识库分区",
+    "Проверка перед занятием": "课前检查",
+    "Памятка на одну страницу": "一页备忘"
+  };
+
   var PLACEHOLDERS = {
     "Поиск по ситуациям": "Search scenarios",
     "Раздел, пункт, тема: жгут, судороги, СЛР": "Section, item, topic: tourniquet, seizures, CPR",
@@ -1111,6 +1122,9 @@
 
   var TITLES = {
     "index.html": "First aid — for police officers",
+    "reference.html": "First aid reference",
+    "field.html": "Device check — First aid",
+    "memo.html": "One-page memo — First aid",
     "npa.html": "Legal acts — First aid",
     "alg.html": "First aid algorithm — First aid",
     "method.html": "Handbook — First aid",
@@ -1130,6 +1144,9 @@
 
   var TITLES_ZH = {
     "index.html": "急救 — 面向警察",
+    "reference.html": "急救参考资料",
+    "field.html": "设备检查 — 急救",
+    "memo.html": "一页备忘 — 急救",
     "npa.html": "规范性法律文件 — 急救",
     "alg.html": "急救流程 — 急救",
     "method.html": "教学材料 — 急救",
@@ -1403,6 +1420,7 @@
   }
 
   function lookupZh(key) {
+    if (Object.prototype.hasOwnProperty.call(DICT_ZH_UI, key)) return DICT_ZH_UI[key];
     if (Object.prototype.hasOwnProperty.call(AUTO_ZH, key)) return AUTO_ZH[key];
     return null;
   }
@@ -2292,6 +2310,33 @@
     }
     document.addEventListener("keydown", styleKeyboard, true);
     document.addEventListener("focusin", keepStyleFocus, true);
+  }
+
+  // The three explicit tab titles, and two short neutral page headings,
+  // do not require the large asynchronous language dictionary. Applying
+  // these known UI labels at script initialization avoids another late
+  // heading reflow when that dictionary arrives. Preserve original text
+  // via the same walker used by the normal translation lifecycle.
+  if (getLang() !== "ru" && /^(reference|field|memo)\.html$/.test(currentFile())) {
+    applyTitle();
+    if (currentFile() !== "reference.html") {
+      var pageHeading = document.querySelector("main h1");
+      if (pageHeading) walk(pageHeading);
+    }
+  }
+
+  // Existing static bilingual leaf labels do not depend on the asynchronous
+  // dictionary or catalogue. Keep the original source for atomic knowledge
+  // locale restores; no markup, form values, or translated prose is guessed.
+  var earlyAtlasLang = getLang();
+  if (earlyAtlasLang === "en" || earlyAtlasLang === "zh") {
+    document.querySelectorAll("[data-atlas-en][data-atlas-zh]").forEach(function (el) {
+      if (el.childElementCount || !translationAllowed(el)) return;
+      var value = el.getAttribute("data-atlas-" + earlyAtlasLang);
+      if (value === null) return;
+      if (!el.hasAttribute("data-atlas-ru")) el.setAttribute("data-atlas-ru", el.textContent);
+      if (el.textContent !== value) el.textContent = value;
+    });
   }
 
   applyStyle();

@@ -64,13 +64,14 @@ function createRuntime(initialStorage, options) {
     String,
     JSON,
     RegExp,
+    URLSearchParams,
     requestAnimationFrame(callback) { callback(); },
     setTimeout() { return 1; },
     clearTimeout() {},
     console
   };
   vm.runInNewContext(source, context, { filename: "js/progress.js" });
-  return { api: context.window.PP_PROGRESS, values, writes, document, storage };
+  return { api: context.window.PP_PROGRESS, values, writes, document, storage, window: context.window };
 }
 
 function event(runtime, type, detail) {
@@ -304,4 +305,20 @@ console.log("Progress runtime tests passed: consent, persistence, validation, de
  const root={querySelector(){return {addEventListener(){}};}};
  r.api.renderInto(root);assert.match(root.innerHTML,/проверьте дату и время/);
  console.log("Core clock rollback review retention and event completion timestamp passed.");
+})();
+
+(function assignmentClassificationPrecedesOldUrl(){
+ const r=createRuntime({"pp-progress-consent":"1"});
+ r.window.location={search:"?learnerAssignment=1"};
+ event(r,"pp:scenario-complete",{id:"s001",correct:1,total:1,assigned:true});
+ event(r,"pp:scenario-complete",{id:"s002",correct:1,total:1});
+ assert.equal(r.api.get().xp,0);
+ assert.equal(r.values.has("pp-progress-v1"),false);
+ event(r,"pp:scenario-complete",{id:"s001",correct:1,total:1,assigned:false});
+ assert.equal(r.api.get().xp,3);assert.equal(r.api.get().scn.done,1);
+ // Explicit true also protects transports without the assignment query.
+ r.window.location.search="";
+ event(r,"pp:scenario-complete",{id:"s002",correct:1,total:1,assigned:true});
+ assert.equal(r.api.get().xp,3);
+ console.log("Assignment event isolation and explicit independent practice after stale URL passed.");
 })();

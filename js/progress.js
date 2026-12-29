@@ -66,6 +66,32 @@
       return locks.request("pp-local-learning-journal-v1", function () { return work(); }).catch(failed).finally(settleWrite);
     } catch (e) { settleWrite();failed(); }
   }
+  var liveStates={core:null,adaptive:null},livePending=false,lastLive=null,lastPlanLive=null;
+  function updateLearningStatus(part,next){
+    if(!document.getElementById||!document.getElementById("pp-learning-status")||!(part==="core"||part==="adaptive"))return;
+    liveStates[part]=next;
+    if(livePending)return;
+    livePending=true;
+    Promise.resolve().then(function(){
+      livePending=false;
+      var core=liveStates.core,adaptive=liveStates.adaptive,region=document.getElementById("pp-learning-status");
+      if(!core||!adaptive||!region)return;
+      var l=window.PP&&window.PP.getLang?window.PP.getLang():"ru";
+      function tr(ru,en,zh){return l==="en"?en:l==="zh"?zh:ru;}
+      var messages=[core.enabled?tr("Сохранение включено.","Saving is on.","保存已开启。"):tr("Сохранение выключено.","Saving is off.","保存已关闭。")];
+      if(core.deletion||adaptive.deletion)messages.push(tr("Не удалось подтвердить удаление учебных данных. Проверьте хранилище и повторите сброс.","Could not confirm deletion of learning data. Check storage and retry Reset.","无法确认学习数据已删除。请检查存储并重试重置。"));
+      if(core.problem||adaptive.problem)messages.push(tr("Не удалось прочитать или записать учебный журнал. Проверьте хранилище.","Unable to read or write the learning journal. Check storage.","无法读取或写入学习记录。请检查存储。"));
+      if(core.clock||adaptive.clock)messages.push(tr("Проверьте часы устройства: сохранённые даты позже текущего времени.","Check the device clock: some saved dates are later than the current time.","请检查设备时钟：部分保存日期晚于当前时间。"));
+      var text=messages.join(" ");
+      if(text!==lastLive){lastLive=text;region.textContent=text;}
+      // Count updates must not re-announce an unchanged privacy/clock/error
+      // warning. Their independent stable region changes only if its text does.
+      var planRegion=document.getElementById("pp-learning-plan-status");
+      var planText=core.enabled&&adaptive.enabled&&!core.deletion&&!adaptive.deletion&&!core.problem&&!adaptive.problem?
+        tr("Персональный план, попыток: ","Personal plan, attempts: ","个人计划，练习次数：")+adaptive.count+".":"";
+      if(planRegion&&planText!==lastPlanLive){lastPlanLive=planText;planRegion.textContent=planText;}
+    });
+  }
   function storageWarning() {
     var l = window.PP && window.PP.getLang ? window.PP.getLang() : "ru";
     toast(l==="en"?"Learning data could not be saved. Check storage and try again.":l==="zh"?"无法保存学习数据，请检查存储设置后重试。":"Не удалось сохранить учебные данные. Проверьте хранилище и повторите попытку.");
@@ -548,7 +574,7 @@
         tr("дней до повтора","days until review","距离复习天数") + " — " + days) + '</li>';
     });
     var clockNote=files.some(function(file){return state.reviews[file].at>Date.now();})?
-      '<p role="status">'+tr("Некоторые даты позже часов устройства. Данные сохранены; проверьте дату и время.","Some saved dates are later than the device clock. Data is retained; check date and time.","部分保存日期晚于设备时钟。数据已保留；请检查日期和时间。")+'</p>':"";
+      '<p role="status" aria-live="off">'+tr("Некоторые даты позже часов устройства. Данные сохранены; проверьте дату и время.","Some saved dates are later than the device clock. Data is retained; check date and time.","部分保存日期晚于设备时钟。数据已保留；请检查日期和时间。")+'</p>':"";
     return '<section class="pp-card"><h2>' + tr("План повторения","Review plan","复习计划") +
       '</h2>'+clockNote+'<p>' + tr("По последней попытке. Ниже 80% — через сутки, 80–99% — через три дня, 100% — через неделю.",
       "Latest score. Under 80% — one day, 80–99% — three days, 100% — one week.",
@@ -587,9 +613,9 @@
       focusKey=document.activeElement.getAttribute("data-progress-focus")||"";
     }
     var deletionLabel=window.PP&&window.PP.getLang?window.PP.getLang():"ru";
-    var deletionWarning=deletionProblem||revocationBlocked ? '<div class="pp-card" role="status">'+
+    var deletionWarning=deletionProblem||revocationBlocked ?  '<div class="pp-card" role="status" aria-live="off">'+
       (deletionLabel==="en"?"Could not confirm deletion of old progress data. Check storage permissions and retry Reset.":deletionLabel==="zh"?"无法确认旧进度数据已删除。请检查存储权限后重试重置。":"Не удалось подтвердить удаление старого прогресса. Проверьте разрешения хранилища и повторите сброс.")+'</div>':"";
-    var warning=journalBlocked ? '<div class="pp-card" role="status">'+
+    var warning=journalBlocked ?  '<div class="pp-card" role="status" aria-live="off">'+
       ((window.PP&&window.PP.getLang&&window.PP.getLang())==="en"?"Learning history could not be read. Existing data was not overwritten; check browser storage or use a confirmed reset.":(window.PP&&window.PP.getLang&&window.PP.getLang())==="zh"?"无法读取学习历史，已有数据未被覆盖。请检查存储设置，或确认后重置。":"Не удалось прочитать журнал. Сохранённые данные не заменены; проверьте хранилище или подтвердите сброс.")+'</div>':"";
     root.innerHTML = deletionWarning+warning+reviewPlan() +
       '<div class="pp-card">' +
@@ -610,7 +636,7 @@
 
       '<div class="pp-section"><h2>Сохранение на устройстве</h2>' +
       '<div class="pp-consent"><p>По умолчанию сайт не сохраняет результаты. Если включить сохранение, баллы и достижения будут храниться только в этом браузере (localStorage), не покинут устройство и не будут отправлены на сервер. Отключение удаляет данные.</p>' +
-      '<label class="pp-radio-row" style="display:inline-flex"><input type="checkbox" id="pp-consent-toggle"' + (s.enabled ? " checked" : "") + "> Сохранять прогресс на этом устройстве</label>" +
+      '<label class="pp-radio-row" style="display:inline-flex"><input type="checkbox" id="pp-consent-toggle" aria-describedby="pp-learning-privacy"' + (s.enabled ? " checked" : "") + "> Сохранять прогресс на этом устройстве</label>" +
       '<div class="pp-actions" style="margin-top:12px"><button class="btn ghost" type="button" id="pp-reset">Сбросить прогресс</button></div></div></div>';
 
     var t = root.querySelector("#pp-consent-toggle");
@@ -633,6 +659,8 @@
       target.focus({preventScroll:true});
       if(target.getBoundingClientRect){var rect=target.getBoundingClientRect();if(rect.top<0||rect.bottom>window.innerHeight)target.scrollIntoView({block:"nearest",inline:"nearest"});}
     }
+    updateLearningStatus("core",{enabled:s.enabled,deletion:deletionProblem||revocationBlocked,problem:journalBlocked,
+      clock:s.enabled&&Object.keys(state.reviews).some(function(file){return state.reviews[file].at>Date.now();})});
     if (r) r.addEventListener("click", function () {
       var msg = window.PP && PP.t
         ? PP.t("Сбросить баллы, достижения и историю?", "Reset points, achievements and history?")
@@ -648,7 +676,14 @@
   }
 
   document.addEventListener("pp:test-complete", function (e) { var d=e.detail,at=Date.now();completion(function(){onTest(d,at);}); });
-  document.addEventListener("pp:scenario-complete", function (e) { var d=e.detail,at=Date.now();completion(function(){onScenario(d,at);}); });
+  document.addEventListener("pp:scenario-complete", function (e) {
+    var d=e.detail,at=Date.now();
+    // Explicit assignment results belong to the learner report/history,
+    // never to the personal journal of the browser. Old producers had no
+    // flag; protect their assignment URL as a compatibility fallback.
+    if(!d||d.assigned===true||(typeof d.assigned!=="boolean"&&window.location&&new URLSearchParams(window.location.search).has("learnerAssignment")))return;
+    completion(function(){onScenario(d,at);});
+  });
 
   load();
   if (typeof window.addEventListener === "function") {
@@ -669,6 +704,7 @@
     enabled: durableEnabled,
     journalLock: journalLock,
     storageWarning: storageWarning,
+    updateLearningStatus: updateLearningStatus,
     pending: function(){return pendingWrites;}
   };
   if(deletionProblem&&!enabled){

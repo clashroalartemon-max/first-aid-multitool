@@ -21,3 +21,5 @@
 .adaptive-history a{display:inline-flex;align-items:center;min-height:44px}
 /* Long legacy or damaged-but-textual XP titles must not widen a mobile page. */
 #pp-progress-root .pp-hist li>span{min-width:0;overflow-wrap:anywhere}
+/* Stable live region, separate from the frequently re-rendered dashboard. */
+.pp-learning-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

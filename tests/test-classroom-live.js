@@ -110,13 +110,16 @@ assert.match(sw, /"\.\/js\/classroom-live\.js"/);
 const markStart = live.indexOf("function markAssignmentReport(");
 const markEnd = live.indexOf("function distributeTeams()", markStart);
 assert.ok(markStart >= 0 && markEnd > markStart, "assignment report handler must be present");
-let persistCalls = 0, renderCalls = 0, journalInMemory = false, journalReadDenied = false;
+let persistCalls = 0, renderCalls = 0, journalInMemory = false, journalReadDenied = false, pultDenied = false, durableMark = null;
 const markContext = {
-  store: { runs: [{ id: "live-1", sessionId: "lesson-1", participants: [{ code: "K-01", taskStatus: "working" }], events: [] }] },
+  store: { version: 1, runs: [{ id: "live-1", sessionId: "lesson-1", participants: [{ code: "K-01", taskStatus: "working" }], events: [] }] },
   activeRunId: "live-1",
   journalPaused() { return journalInMemory || journalReadDenied; },
-  log(run, message, code) { run.events.push({ message, code }); },
-  persist() { persistCalls += 1; return true; },
+  KEY: "pp-live-classroom-v1",
+  localStorage: {getItem(){return durableMark;}},
+  say() {}, localizedNotice(messages){return messages.ru;},
+  log(run, message, code) { if(run.events.length>=200){run.historyLimitReached=true;return;} run.events.push({ message, code }); },
+  persist() { persistCalls += 1; if(pultDenied)return false; durableMark=JSON.stringify(markContext.store); return true; },
   render() { renderCalls += 1; }
 };
 const markAssignmentReport = vm.runInNewContext("(" + live.slice(markStart, markEnd).trim() + ")", markContext);
@@ -135,6 +138,13 @@ assert.equal(markContext.store.runs[0].participants[0].taskStatus, "working");
 assert.equal(markContext.store.runs[0].events.length, 0);
 assert.equal(persistCalls, 0);
 journalReadDenied = false;
+const preFailure = JSON.stringify(markContext.store);
+pultDenied=true;
+assert.equal(markAssignmentReport("lesson-1","live-1","k-01","r-abc123"),false);
+assert.equal(markAssignmentReport("lesson-1","live-1","k-01","r-abc123"),false);
+assert.equal(JSON.stringify(markContext.store),preFailure,"denied retry must not retain phantom fields or events");
+assert.equal(durableMark,null);
+pultDenied=false;persistCalls=0;
 assert.equal(markAssignmentReport("lesson-1", "live-1", "k-01", "r-abc123"), true);
 assert.equal(markContext.store.runs[0].participants[0].taskStatus, "done");
 assert.equal(markContext.store.runs[0].participants[0].assignmentReportId, "r-abc123");
@@ -144,4 +154,18 @@ assert.equal(renderCalls, 1);
 assert.equal(markAssignmentReport("lesson-1", "live-1", "K-01", "r-abc123"), true);
 assert.equal(markContext.store.runs[0].events.length, 1, "duplicate report must not duplicate timeline events");
 assert.equal(persistCalls, 1, "duplicate report must not rewrite storage");
+// Restore prior saved mark when a different report cannot be persisted.
+const savedBefore=JSON.stringify(markContext.store);
+pultDenied=true;
+assert.equal(markAssignmentReport("lesson-1","live-1","K-01","r-retry"),false);
+assert.equal(JSON.stringify(markContext.store),savedBefore);assert.equal(durableMark,savedBefore);
+pultDenied=false;
+// If external storage no longer contains the mark, a duplicate cannot claim success.
+durableMark=preFailure;
+assert.equal(markAssignmentReport("lesson-1","live-1","K-01","r-abc123"),false);
+// Failed mark at history cap must roll back the cap flag too.
+const run=markContext.store.runs[0];run.events=Array.from({length:200},()=>({message:"synthetic",code:""}));delete run.historyLimitReached;
+const beforeCap=JSON.stringify(markContext.store);pultDenied=true;
+assert.equal(markAssignmentReport("lesson-1","live-1","K-01","r-cap"),false);
+assert.equal(JSON.stringify(markContext.store),beforeCap);
 console.log("Live classroom control tests passed: journal integration, roster attendance, teams and roles, pult restoration after reload, JSON/CSV/print exports, CSV formula-injection safeguards, stages, timer, timeline and offline cache.");

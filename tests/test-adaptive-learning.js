@@ -218,7 +218,7 @@ console.log("Post-write revoke/reset cleanup, newer-generation preservation, and
  assert.deepEqual(Array.from(rt.api.mistakes(),x=>x.id).sort(),["s031","s032"],"identical nodes in different cases remain distinct");
  attempt("s031",3000,true);
  assert.deepEqual(Array.from(rt.api.mistakes(),x=>x.id),["s032"],"only actual correction of this case clears its mistake");
- assert.match(rt.root.innerHTML,/data-adaptive-focus="mistake-s032" href="scenarios.html\?case=s032"/);
+ assert.match(rt.root.innerHTML,/data-adaptive-focus="mistake-s032" aria-label="[^"]*s032[^"]*" href="scenarios.html\?case=s032"/);
  assert.doesNotMatch(rt.root.innerHTML,/data-adaptive-focus="mistake-s031"/);
  assert.match(rt.root.innerHTML,/История практики/);
  emit(rt,"pp:test-complete",{file:"mixed.json",score:1,total:2,elapsedSeconds:10,completedAt:4000,mix:"3-0-2-0"});
@@ -317,4 +317,40 @@ console.log("Post-write revoke/reset cleanup, newer-generation preservation, and
  const legacy=runtime({value:true},{[key]:JSON.stringify({version:1,attempts:[base]})});
  assert.equal(legacy.api.snapshot().length,1);
  console.log("Malformed persisted decisions preserve bytes; genuinely omitted legacy details remain readable.");
+})();
+
+(function assignmentClassificationPrecedesUrl(){
+ const rt=runtime({value:true});
+ rt.window.location.search="?learnerAssignment=1";
+ const detail={id:"s031",topic:"bleed",level:1,correct:1,total:1,elapsedSeconds:1,completedAt:1000};
+ emit(rt,"pp:scenario-complete",{...detail,assigned:true});
+ emit(rt,"pp:scenario-complete",{...detail});
+ assert.equal(rt.api.snapshot().length,0);
+ emit(rt,"pp:scenario-complete",{...detail,assigned:false});
+ assert.equal(rt.api.snapshot().length,1);
+ rt.window.location.search="";
+ emit(rt,"pp:scenario-complete",{...detail,assigned:true,id:"s032"});
+ assert.equal(rt.api.snapshot().length,1);
+ console.log("Explicit assignment provenance prevents mix; legacy URL fallback and independent false supported.");
+})();
+
+(function optionalNeutralReferenceActivationDoesNotAffectScores(){
+ const key="pp-adaptive-learning-v1",old={kind:"scenario",id:"s031",title:"Legacy",topic:"bleed",level:1,correct:1,total:1,elapsedSeconds:1,at:1000,decisions:[]};
+ const rt=runtime({value:true},{[key]:JSON.stringify({version:1,attempts:[old]})});
+ const control=runtime({value:true},{[key]:JSON.stringify({version:1,attempts:[old]})});
+ assert.ok(!Object.hasOwn(rt.api.snapshot()[0],"referenceOpened"));
+ const event={id:"s031",topic:"bleed",level:1,correct:1,total:1,elapsedSeconds:1,completedAt:2000};
+ emit(rt,"pp:scenario-complete",{...event,referenceOpened:true});
+ emit(rt,"pp:scenario-complete",{...event,completedAt:3000,referenceOpened:false});
+ emit(control,"pp:scenario-complete",{...event});
+ emit(control,"pp:scenario-complete",{...event,completedAt:3000});
+ assert.deepEqual(JSON.parse(JSON.stringify(rt.api.summary())),JSON.parse(JSON.stringify(control.api.summary())));
+ const saved=rt.api.snapshot();assert.deepEqual(Array.from(saved,x=>x.referenceOpened),[undefined,true,false]);
+ emit(rt,"pp:scenario-complete",{...event,assigned:true,referenceOpened:true,completedAt:4000});
+ assert.equal(rt.api.snapshot().length,3);
+ assert.match(rt.api.teacherSummary(),/зарегистрирован — 1, не зарегистрирован — 1, нет данных — 1/);
+ assert.match(rt.root.innerHTML,/Переход по ссылке справочника: зарегистрирован/);
+ const reloaded=runtime({value:true},Object.fromEntries(rt.values));
+ assert.deepEqual(Array.from(reloaded.api.snapshot(),a=>a.referenceOpened),[undefined,true,false]);
+ console.log("Neutral reference-link marker true/false/legacy unknown retained, assigned excluded, scores/due plan unchanged.");
 })();

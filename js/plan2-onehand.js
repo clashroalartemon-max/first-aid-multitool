@@ -12,5 +12,6 @@
   var standard=controls.querySelector('input[value="normal"]');
   if(standard)standard.checked=true;
   setSide('normal');
+  controls.disabled=false;
   controls.hidden=false;
 })();

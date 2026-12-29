@@ -1,4 +1,6 @@
 (()=>{'use strict'
+const printControl=document.getElementById('include-local-print');
+if(printControl){const syncPrint=()=>{document.body.dataset.printLocal=printControl.checked?'yes':'no'};printControl.addEventListener('change',syncPrint);window.addEventListener('beforeprint',syncPrint);syncPrint()}
 const P=window.PlanOrganizer,W=window.PlanWorkflow,$=id=>document.getElementById(id);
 let state=W.empty(),work=null,first=null,start=null,epoch=0,coordTicket=0,roleTicket=0;
 const wireNames={review:'Редактура',question:'Вопросы',month:'Задача месяца',mentor:'Наставник',discipline:'Дисциплина',judge:'Судейство'};

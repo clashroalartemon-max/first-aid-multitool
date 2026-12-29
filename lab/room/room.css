@@ -7,3 +7,5 @@ canvas:focus-visible{outline:4px solid #df801d;outline-offset:-5px}
 #quiz select{display:block;width:100%;margin-bottom:20px}
 #score{font-weight:600}
 @media(min-width:850px){header{padding:15px 24px}h1{font-size:2.1rem;margin:.25em 0}header p{margin:6px 0}main{padding:8px 20px}section{padding:15px 22px;margin-block:12px}h2{margin:0 0 10px}canvas{height:clamp(290px,47vh,490px)}}
+/* Long words in headings must wrap at text-only enlargement. */
+header h1,main h2{overflow-wrap:anywhere;hyphens:auto}
