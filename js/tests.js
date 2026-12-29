@@ -531,6 +531,9 @@
           title: state.current.title,
           score: score,
           total: total,
+          topicResults: Object.keys(counts).map(function (id) {
+            return {id: Number(id), correct: counts[id].right, total: counts[id].total};
+          }),
           elapsedSeconds: Math.max(0, Math.round((Date.now() - state.startedAt) / 1000)),
           completedAt: Date.now()
         }

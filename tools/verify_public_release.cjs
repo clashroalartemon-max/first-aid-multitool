@@ -2,7 +2,9 @@
 "use strict";
 
 // Post-deployment verification, independent of browser cache and local build.
-// The expected manifest blob is supplied from trusted Git, not the live site.
+// The expected manifest blob AND the explicitly provided key fingerprint must
+// come from trusted Git/release evidence, not from the live site's response.
+// The built-in pin is retained solely for backwards-compatible legacy calls.
 const assert = require("node:assert/strict");
 const {createHash, createPublicKey, generateKeyPairSync, sign, verify} = require("node:crypto");
 
@@ -59,21 +61,42 @@ async function readPublic(path) {
   return Buffer.concat(chunks, size);
 }
 
+function canonicalSpki(value) {
+  if (typeof value !== "string" || value.length > 512 ||
+      !/^[A-Za-z0-9+/]+={0,2}$/.test(value)) throw Error("Invalid manifest key encoding");
+  const bytes = Buffer.from(value, "base64");
+  if (bytes.toString("base64") !== value) throw Error("Invalid manifest key encoding");
+  let key;
+  try { key = createPublicKey({key: bytes,format:"der",type:"spki"}); }
+  catch { throw Error("Invalid manifest key encoding"); }
+  if (key.asymmetricKeyType !== "ec" || key.asymmetricKeyDetails?.namedCurve !== "prime256v1" ||
+      !key.export({format:"der",type:"spki"}).equals(bytes)) throw Error("Invalid manifest key type/encoding");
+  return {key, bytes};
+}
+
 function verifyManifest(bytes, expected, pin = PIN) {
   if (!/^[0-9a-f]{40}$/.test(expected.blob)) throw Error("Expected Git blob SHA-1 is required");
   if (!/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(expected.version)) throw Error("Expected release version is required");
+  if (expected.pinSha256 !== undefined && !/^[0-9a-f]{64}$/i.test(expected.pinSha256))
+    throw Error("Expected key SHA-256 must contain 64 hexadecimal characters");
   if (gitBlob(bytes) !== expected.blob) throw Error("Public release.json differs from expected Git blob");
   const record = JSON.parse(bytes.toString("utf8"));
   const payload = record.payload;
-  if (record.key !== pin || payload?.format !== "first-aid-release-1" ||
+  const {key, bytes: spki} = canonicalSpki(record.key);
+  // Never implicitly trust the public key embedded in the downloaded manifest.
+  const pinned = expected.pinSha256 !== undefined ?
+    sha256(spki, "hex") === expected.pinSha256.toLowerCase() : record.key === pin;
+  if (!pinned || payload?.format !== "first-aid-release-1" ||
       payload?.site !== SITE || payload?.version !== expected.version ||
       !payload.files || Object.getPrototypeOf(payload.files) !== Object.prototype ||
       !payload.images || Object.getPrototypeOf(payload.images) !== Object.prototype) {
     throw Error("Manifest identity, version or release format does not match");
   }
+  if (typeof record.signature !== "string") throw Error("Signature verification failed");
   const signature = Buffer.from(record.signature, "base64");
-  if (signature.length !== 64 || !verify("sha256", Buffer.from(JSON.stringify(payload)), {
-    key: createPublicKey({key: Buffer.from(pin, "base64"), format: "der", type: "spki"}),
+  if (signature.length !== 64 || signature.toString("base64") !== record.signature ||
+      !verify("sha256", Buffer.from(JSON.stringify(payload)), {
+    key,
     dsaEncoding: "ieee-p1363",
   }, signature)) throw Error("Signature verification failed");
   return payload;
@@ -125,6 +148,8 @@ async function verifyPublic({expected, pin = PIN, read = readPublic, routes = RO
     manifestGitBlob: gitBlob(manifest), manifestSha256: sha256(manifest, "hex"),
     signedCoreFiles: Object.keys(payload.files).length,
     signedImages: Object.keys(payload.images).length, signatureVerified: true,
+    keySha256: expected.pinSha256?.toLowerCase() ?? sha256(Buffer.from(pin,"base64"),"hex"),
+    pinSource: expected.pinSha256 !== undefined ? "explicit-trusted-fingerprint" : "legacy-pinned-key",
     mode: localized ? "localized-data" : "route-sample",
     checked: checks.length, passed: checks.filter(x => x.ok).length, checks,
     note: "HTTP byte integrity only; not a browser UX, medical or physical-device acceptance test",
@@ -168,15 +193,59 @@ async function selfTest() {
   assert.throws(() => localizedRoutes({files:{"data/test.json":"x","en/data/test.json":"x"}}), /sets differ/);
   assert.throws(() => localizedRoutes({files:{"en/data/../test.json":"x"}}), /Unexpected localized/);
   assert.throws(() => localizedRoutes({files:{"en/data/test.json":"x","zh/data/test.json":"x"}}), /Russian counterpart/);
-  console.log("15/15 post-deployment verifier scenarios passed (including localized-data gate)");
+  const fingerprint = sha256(Buffer.from(pin,"base64"),"hex");
+  const explicit = {...expected,pinSha256:fingerprint};
+  assert.equal((await verifyPublic({expected:explicit,read,routes:["","index.html"]})).passed,2);
+  const resultPinned = await verifyPublic({expected:explicit,read,routes:[""]});
+  assert.equal(resultPinned.pinSource,"explicit-trusted-fingerprint");
+  assert.equal(resultPinned.keySha256,fingerprint);
+  assert.throws(()=>verifyManifest(manifest,{...expected,pinSha256:"0".repeat(64)}),/identity/);
+  assert.throws(()=>verifyManifest(manifest,{...expected,pinSha256:"x"}),/64 hexadecimal/);
+  assert.equal(verifyManifest(manifest,{...explicit,pinSha256:fingerprint.toUpperCase()}).version,payload.version);
+  const roguePair=generateKeyPairSync("ec",{namedCurve:"prime256v1"});
+  const roguePin=roguePair.publicKey.export({format:"der",type:"spki"}).toString("base64");
+  const rogueManifest=Buffer.from(JSON.stringify({...record,key:roguePin,signature:sign("sha256",
+    Buffer.from(JSON.stringify(payload)),{key:roguePair.privateKey,dsaEncoding:"ieee-p1363"}).toString("base64")}));
+  assert.throws(()=>verifyManifest(rogueManifest,{...explicit,blob:gitBlob(rogueManifest)}),/identity/);
+  const malformed=Buffer.from(JSON.stringify({...record,key:pin+"="}));
+  assert.throws(()=>verifyManifest(malformed,{...explicit,blob:gitBlob(malformed)}),/key encoding/);
+  const rsaPair=generateKeyPairSync("rsa",{modulusLength:2048});
+  const rsaPin=rsaPair.publicKey.export({format:"der",type:"spki"});
+  const wrongType=Buffer.from(JSON.stringify({...record,key:rsaPin.toString("base64")}));
+  assert.throws(()=>verifyManifest(wrongType,{...expected,blob:gitBlob(wrongType),pinSha256:sha256(rsaPin,"hex")}),/key type/);
+  assert.deepEqual(parseArguments(["--localized","--pin-sha256",fingerprint,expected.blob,expected.version]),{localized:true,expected:explicit});
+  assert.deepEqual(parseArguments([expected.blob,expected.version]),{localized:false,expected});
+  assert.throws(()=>parseArguments(["--pin-sha256","x",expected.blob,expected.version]),/64 hexadecimal/);
+  assert.throws(()=>parseArguments(["--pin-sha256",fingerprint,"--pin-sha256",fingerprint,expected.blob,expected.version]),/Usage/);
+  assert.throws(()=>parseArguments(["--bad",expected.blob,expected.version]),/Usage/);
+  console.log("Post-deployment verifier scenarios passed: signed manifest/route/localized gates, rotated key, rogue key, malformed key, argument validation and legacy compatibility");
+}
+
+function parseArguments(args) {
+  const usage="Usage: node tools/verify_public_release.cjs [--localized] [--pin-sha256 <trusted SPKI SHA-256>] <release.json Git blob SHA-1> <expected version>";
+  let localized=false, pinSha256;
+  const positional=[];
+  for(let i=0;i<args.length;i++) {
+    const arg=args[i];
+    if(arg==="--localized"&&!localized) localized=true;
+    else if(arg==="--pin-sha256"&&pinSha256===undefined) {
+      pinSha256=args[++i];
+      if(typeof pinSha256!=="string"||!/^[0-9a-f]{64}$/i.test(pinSha256))
+        throw Error("Expected key SHA-256 must contain 64 hexadecimal characters");
+      pinSha256=pinSha256.toLowerCase();
+    } else if(arg.startsWith("--")) throw Error(usage);
+    else positional.push(arg);
+  }
+  if(positional.length!==2||!/^[0-9a-f]{40}$/.test(positional[0])||!/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(positional[1])) throw Error(usage);
+  const expected={blob:positional[0],version:positional[1]};
+  if(pinSha256!==undefined) expected.pinSha256=pinSha256;
+  return {expected,localized};
 }
 
 async function main(args) {
   if (args.length === 1 && args[0] === "--self-test") return selfTest();
-  const localized = args[0] === "--localized";
-  if (localized) args = args.slice(1);
-  if (args.length !== 2) throw Error("Usage: node tools/verify_public_release.cjs [--localized] <release.json Git blob SHA-1> <expected version>");
-  const result = await verifyPublic({expected:{blob:args[0],version:args[1]},localized});
+  const {expected,localized} = parseArguments(args);
+  const result = await verifyPublic({expected,localized});
   console.log(JSON.stringify(result,null,2));
   if (result.passed !== result.checked) process.exitCode = 1;
 }

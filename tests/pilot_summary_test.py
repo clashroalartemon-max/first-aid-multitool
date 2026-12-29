@@ -61,7 +61,9 @@ class Pilot(unittest.TestCase):
                 calculate('5',text)
 
     def test_empty(self):
-        self.assertNotIn('delta_pp',calculate('2',''))
+        r = calculate('2','')
+        self.assertIsNone(r['delta_pp'])
+        self.assertEqual(r['data_state'], 'NO_RECORDS')
 
 
 class PilotProvenanceCLI(unittest.TestCase):
@@ -79,7 +81,7 @@ class PilotProvenanceCLI(unittest.TestCase):
                     self.assertEqual(run.returncode, 0, run.stderr)
                     result = json.loads(run.stdout)
                     expected = calculate(track, row+'\n')
-                    self.assertEqual(result, dict(expected, nomination=track, record_kind=kind, provenance_verified=False))
+                    self.assertEqual(result, dict(expected, nomination=track, record_kind=kind, provenance_verified=False, report_scope='LOCAL_DESCRIPTIVE_AGGREGATES', external_approval_required=True, small_sample_warning=True))
                     self.assertNotIn('X1', run.stdout)
                     self.assertNotIn('local-dataset', run.stdout)
 

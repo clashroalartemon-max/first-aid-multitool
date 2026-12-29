@@ -7,6 +7,8 @@
   var group = $("tl-group"), title = $("tl-title"), scenarioBox = $("tl-scenarios");
   var testSelect = $("tl-test"), planBox = $("tl-plan"), status = $("tl-status");
   var scenarios = [], tests = [], topics = [], currentStages = [];
+  var materialsReady = false, editRevision = 0, importing = false;
+  var maxPlanBytes = 512000;
   var storageKey = "pp-teacher-lesson-plan-v1";
   var templates = {
     "45": [
@@ -57,7 +59,10 @@
     var test = tests.find(function (x) { return x.file === testSelect.value; });
     return source.map(function (row, index) {
       var description = row[1];
-      if (index === 3 && selected.length) description += " Задачи: " + selected.map(function (s) { return s.title; }).join("; ") + ".";
+      if (index === 3 && selected.length) {
+        var list = " Задачи: " + selected.map(function (s) { return s.title; }).join("; ") + ".";
+        description += description.length + list.length <= 700 ? list : " Задачи: " + selected.length + " (см. полный список выбранных материалов в плане).";
+      }
       if (index === 3 && !selected.length) description += " Добавьте задачи в блоке выбора материалов.";
       if (index === 4 && test) description += " Тест: " + test.title + ".";
       return { title: row[0], description: description, minutes: row[2], href: index === 4 && test ? "tests.html?set=" + (tests.indexOf(test)+1) : row[3] };
@@ -77,24 +82,40 @@
     var cards = currentStages.map(function (stage, index) {
       return '<article class="tp-stage-card" data-stage="' + index + '">' +
         '<label class="tp-stage-minutes">Минуты<input type="number" min="1" max="180" data-field="minutes" value="' + esc(stage.minutes) + '"></label>' +
-        '<div class="tp-stage-fields"><input type="text" maxlength="120" aria-label="Название этапа" data-field="title" value="' + esc(stage.title) + '">' +
+        '<div class="tp-stage-fields"><p data-stage-timing class="pp-hint"></p><input type="text" maxlength="120" aria-label="Название этапа" data-field="title" value="' + esc(stage.title) + '">' +
         '<textarea maxlength="700" aria-label="Описание этапа" data-field="description">' + esc(stage.description) + '</textarea>' +
         '<a href="' + esc(stage.href || "teachers.html") + '">' + (stage.href === "scenarios.html" ? "Открыть ситуации" : /^tests\.html\?set=\d+$/.test(stage.href) ? "Открыть выбранный тест" : stage.href === "tests.html" ? "Открыть тесты" : stage.href === "npa.html" ? "НПА" : stage.href === "alg.html" ? "Алгоритм" : "Материалы") + '</a></div>' +
         '<div class="tp-stage-actions"><button type="button" data-action="up" aria-label="Переместить выше">↑ Выше</button><button type="button" data-action="down" aria-label="Переместить ниже">↓ Ниже</button><button type="button" data-action="remove">Удалить</button></div></article>';
     }).join("");
-    planBox.innerHTML = cards + '<div class="tp-builder-total"><span>' + esc(plan.title) + (plan.group ? " · " + esc(plan.group) : "") +
-      '</span><output id="tl-total" aria-live="polite">' + plan.total + " / " + plan.duration + " минут" + '</output></div>';
+    planBox.innerHTML = cards + '<div class="tp-builder-total"><span id="tl-plan-name">' + esc(plan.title) + (plan.group ? " · " + esc(plan.group) : "") +
+      '</span><output id="tl-total" aria-live="polite">' + plan.total + " / " + plan.duration + " минут" + '</output></div><div id="tl-material-summary" class="pp-hint"></div>';
     updateTotal();
   }
   function updateTotal() {
     var total = currentStages.reduce(function (sum, s) { return sum + (Number(s.minutes) || 0); }, 0);
     var output = $("tl-total"), expected = Number(duration.value);
     if (output) output.textContent = total + " / " + expected + " минут";
-    var valid = total === expected && currentStages.every(function (s) { return Number(s.minutes) > 0 && String(s.title).trim(); });
+    var cursor = 0;
+    planBox.querySelectorAll("[data-stage-timing]").forEach(function (node, i) {
+      var minutes = Number(currentStages[i].minutes), end = cursor + minutes;
+      node.textContent = Number.isInteger(minutes) && minutes > 0 ? cursor + "–" + end + " мин. · контрольная точка: " + end + " мин." : "Уточните целое число минут.";
+      if (Number.isInteger(minutes) && minutes > 0) cursor = end;
+    });
+    var name = $("tl-plan-name");
+    if (name) name.textContent = (title.value.trim() || "Занятие по первой помощи") + (group.value.trim() ? " · " + group.value.trim() : "");
+    var summary = $("tl-material-summary");
+    if (summary) {
+      var selected = selectedScenarios().map(function(id) { return scenarios.find(function(s){return s.id===id;}); }).filter(Boolean);
+      var picked = tests.find(function(t){return t.file===testSelect.value;});
+      summary.textContent = "Материалы: " + (selected.length ? selected.map(function(s){return s.title;}).join("; ") : "ситуации не выбраны") + ". Контроль: " + (picked ? picked.title : "отдельный тест не выбран") + ".";
+    }
+    var valid = total === expected && currentStages.length > 0 && currentStages.length <= 100 && currentStages.every(function (s) { return Number.isInteger(Number(s.minutes)) && Number(s.minutes) > 0 && Number(s.minutes) <= 180 && String(s.title).trim() && String(s.title).length <= 120 && String(s.description).length <= 700; });
     if (output) output.style.color = valid ? "var(--pp-ink)" : "#c43d4b";
     return valid;
   }
   function generate() {
+    if (!materialsReady) { say("Дождитесь загрузки материалов конструктора."); return; }
+    editRevision++;
     currentStages = makeStages(Number(duration.value));
     renderPlan();
     say("План собран из выбранной темы, ситуационных задач и теста. Проверьте формулировки и распределение времени.");
@@ -105,12 +126,76 @@
         plan.stages.some(function (s) { return !s || typeof s !== "object" || Array.isArray(s); })) {
       throw new Error("Некорректный файл плана.");
     }
+    if (plan.version===1 && Object.prototype.hasOwnProperty.call(plan,"scenarios") && Object.prototype.hasOwnProperty.call(plan,"test")) {
+      return validateImportedPlan(raw,{topics:topics,tests:tests,scenarios:scenarios});
+    }
+    // Compatibility with locally stored older plans: require genuinely
+    // editable stages, while keeping the old default-selection behavior.
+    if (plan.version!==undefined && plan.version!==1 ||
+        ![45,90].includes(plan.duration) ||
+        plan.stages.some(function(stage){return typeof stage.title!=="string" || !stage.title.trim() || typeof stage.description!=="string" || !Number.isInteger(stage.minutes) || stage.minutes<1 || stage.minutes>180;})) {
+      throw new Error("Некорректный файл плана.");
+    }
     return plan;
+  }
+  // Accept only complete exports from this constructor; no results, executable URLs
+  // or implicit substitutions of topics, scenarios, tests, durations are accepted.
+  function validateImportedPlan(raw, catalogs) {
+    var bytes = new TextEncoder().encode(raw).length;
+    if (!raw || bytes > maxPlanBytes) throw new Error("Файл пуст или превышает 500 КБ.");
+    var p = JSON.parse(raw);
+    function shape(o, keys) {
+      if (!o || typeof o !== "object" || Array.isArray(o) || Object.keys(o).length !== keys.length || keys.some(function(k){return !Object.prototype.hasOwnProperty.call(o,k);})) throw new Error("Неизвестная или неполная структура плана.");
+    }
+    function checkedText(v,max,required) {
+      if (typeof v !== "string" || v.length > max || (required && !v.trim()) || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(v) || /[\ud800-\udfff]/u.test(v)) throw new Error("Недопустимое текстовое поле.");
+    }
+    shape(p,["version","title","group","duration","topic","topicTitle","level","test","scenarios","stages","total","savedAt"]);
+    // JSON.parse silently overwrites duplicate keys. Accept the two encodings
+    // emitted by this app (downloaded pretty JSON or compact browser backup).
+    if (raw !== JSON.stringify(p) && raw !== JSON.stringify(p,null,2) && raw !== JSON.stringify(p,null,2)+"\n") throw new Error("Нужен неизменённый JSON-экспорт конструктора.");
+    if (p.version !== 1 || ![45,90].includes(p.duration) || ![1,2,3].includes(p.level) || p.total!==p.duration) throw new Error("Неподдерживаемая версия или длительность.");
+    checkedText(p.title,120,true); checkedText(p.group,60,false); checkedText(p.topicTitle,200,true);
+    if (typeof p.savedAt !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(p.savedAt) || !Number.isFinite(Date.parse(p.savedAt)) || new Date(p.savedAt).toISOString()!==p.savedAt) throw new Error("Некорректная дата плана.");
+    var matchingTopic = catalogs.topics.find(function(t){return t.id===p.topic;});
+    if (!matchingTopic || p.topicTitle!==matchingTopic.title) throw new Error("Тема не найдена в действующем каталоге.");
+    if (p.test!=="" && !catalogs.tests.some(function(t){return t.file===p.test;})) throw new Error("Выбранный тест отсутствует в действующем каталоге.");
+    if (!Array.isArray(p.scenarios) || p.scenarios.length>100 || new Set(p.scenarios).size!==p.scenarios.length || p.scenarios.some(function(id){return typeof id!=="string" || !catalogs.scenarios.some(function(s){return s.id===id && s.topic===p.topic && Number(s.level||1)<=p.level;});})) throw new Error("Список ситуаций не соответствует теме и уровню.");
+    if (!Array.isArray(p.stages)||p.stages.length<1||p.stages.length>100) throw new Error("Недопустимое число этапов.");
+    var sum=0;
+    p.stages.forEach(function(stage){
+      shape(stage,["title","description","minutes","href"]);
+      checkedText(stage.title,120,true);checkedText(stage.description,700,false);
+      if (!Number.isInteger(stage.minutes)||stage.minutes<1||stage.minutes>180) throw new Error("Минуты этапа должны быть целыми положительными числами.");
+      if (typeof stage.href!=="string" || !/^(?:(?:teachers|alg|scenarios|npa|glossary)\.html|tests\.html(?:\?set=\d{1,3})?)$/.test(stage.href)) throw new Error("Недопустимая ссылка этапа.");
+      if (stage.href.indexOf("tests.html?set=")===0 && (p.test==="" || stage.href!=="tests.html?set="+(catalogs.tests.findIndex(function(t){return t.file===p.test;})+1))) throw new Error("Ссылка этапа не соответствует выбранному тесту.");
+      sum+=stage.minutes;
+    });
+    if (sum!==p.duration) throw new Error("Сумма минут этапов не совпадает с длительностью.");
+    return p;
+  }
+  async function importPlan(file) {
+    if (!file || importing) return;
+    if (!materialsReady) { say("Сначала дождитесь загрузки действующего каталога."); return; }
+    if (file.size > maxPlanBytes || !file.size) { say("Импорт отклонён: файл пуст или превышает 500 КБ."); return; }
+    importing=true;
+    var revision=editRevision;
+    try {
+      var raw=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer());
+      var plan=validateImportedPlan(raw,{topics:topics,tests:tests,scenarios:scenarios});
+      if (revision!==editRevision) throw new Error("План был изменён во время чтения. Повторите импорт.");
+      if (currentStages.length && !window.confirm("Заменить текущий план в редакторе импортированным? Сохранённый в браузере план не изменится.")) { say("Импорт отменён. Текущий план не изменён."); return; }
+      applyPlan(plan); editRevision++;
+      say("План восстановлен из JSON. Локальная сохранённая копия не изменена; сохраните отдельно при необходимости.");
+    } catch(e) { say("Импорт отклонён: "+e.message+" Текущий план не изменён."); }
+    finally { importing=false; }
   }
   function save() {
     if (!currentStages.length) { say("Сначала соберите план."); return; }
+    if (!materialsReady) { say("Сначала дождитесь загрузки каталога."); return; }
     var plan = getPlan();
     if (!updateTotal()) { say("Сумма времени должна точно совпадать с продолжительностью занятия; у каждого этапа должно быть название и не менее 1 минуты."); return; }
+    try { validateImportedPlan(JSON.stringify(plan),{topics:topics,tests:tests,scenarios:scenarios}); } catch(e) { say("Сохранение недоступно: "+e.message); return; }
     try {
       var previous = localStorage.getItem(storageKey);
       if (previous !== null) {
@@ -143,10 +228,17 @@
     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     URL.revokeObjectURL(url);
   }
-  topic.addEventListener("change", function () { renderScenarios(); });
-  level.addEventListener("change", function () { renderScenarios(); });
+  topic.addEventListener("change", function () { editRevision++; renderScenarios(); updateTotal(); });
+  level.addEventListener("change", function () { editRevision++; renderScenarios(); updateTotal(); });
+  [duration, group, title, testSelect, scenarioBox].forEach(function (control) {
+    control.addEventListener("input", function () { editRevision++; updateTotal(); if (control===testSelect && currentStages.length) say("Тест изменён. Проверьте ссылки этапов; при необходимости пересоберите план."); });
+  });
+  $("tl-import").addEventListener("click", function () { if (materialsReady) $("tl-import-file").click(); else say("Дождитесь загрузки материалов."); });
+  $("tl-import-file").addEventListener("change", function (event) { var file=event.target.files[0]; event.target.value=""; importPlan(file); });
   $("tl-generate").addEventListener("click", generate);
   $("tl-add-stage").addEventListener("click", function () {
+    if (currentStages.length>=100) { say("Максимум 100 этапов."); return; }
+    editRevision++;
     currentStages.push({ title: "Новый этап", description: "Уточните содержание и длительность.", minutes: 5, href: "teachers.html" });
     renderPlan(); say("Этап добавлен. Скорректируйте минуты так, чтобы общая сумма совпала с продолжительностью занятия.");
   });
@@ -154,12 +246,14 @@
     var card = event.target.closest("[data-stage]"); if (!card) return;
     var index = Number(card.dataset.stage), field = event.target.dataset.field;
     if (!currentStages[index] || !field) return;
+    editRevision++;
     currentStages[index][field] = field === "minutes" ? Number(event.target.value) : event.target.value;
     updateTotal();
   });
   planBox.addEventListener("click", function (event) {
     var button = event.target.closest("button[data-action]"); if (!button) return;
     var card = button.closest("[data-stage]"), index = Number(card.dataset.stage), action = button.dataset.action;
+    editRevision++;
     if (action === "remove") currentStages.splice(index, 1);
     if (action === "up" && index > 0) { var prev = currentStages[index - 1]; currentStages[index - 1] = currentStages[index]; currentStages[index] = prev; }
     if (action === "down" && index < currentStages.length - 1) { var next = currentStages[index + 1]; currentStages[index + 1] = currentStages[index]; currentStages[index] = next; }
@@ -167,13 +261,15 @@
   });
   $("tl-save").addEventListener("click", save);
   $("tl-load").addEventListener("click", function () {
-    try { var raw = localStorage.getItem(storageKey); if (raw === null) { say("В этом браузере нет сохранённого плана."); return; } applyPlan(parseSavedPlan(raw)); }
+    if (!materialsReady) { say("Сначала дождитесь загрузки каталога."); return; }
+    try { var raw = localStorage.getItem(storageKey); if (raw === null) { say("В этом браузере нет сохранённого плана."); return; } applyPlan(parseSavedPlan(raw)); editRevision++; }
     catch (e) { say("Не удалось загрузить сохранённый план: " + e.message); }
   });
   $("tl-export").addEventListener("click", function () {
     if (!currentStages.length) { say("Сначала соберите план."); return; }
     var plan = getPlan();
     if (!updateTotal()) { say("Скорректируйте минуты: сумма должна точно равняться продолжительности."); return; }
+    try { validateImportedPlan(JSON.stringify(plan),{topics:topics,tests:tests,scenarios:scenarios}); } catch(e) { say("Экспорт недоступен: "+e.message); return; }
     download("plan-pervaya-pomoshch.json", JSON.stringify(plan, null, 2), "application/json;charset=utf-8");
     say("JSON-файл плана подготовлен для скачивания.");
   });
@@ -194,6 +290,7 @@
   $("tl-print").addEventListener("click", function () {
     if (!currentStages.length) { say("Сначала соберите план."); return; }
     if (!updateTotal()) { say("Перед печатью сумма минут должна точно совпадать с продолжительностью."); return; }
+    try { validateImportedPlan(JSON.stringify(getPlan()),{topics:topics,tests:tests,scenarios:scenarios}); } catch(e) { say("Печать недоступна: "+e.message); return; }
     preparePrintFields();
     document.body.classList.add("print-lesson"); window.print();
   });
@@ -215,7 +312,7 @@
     }).join("");
     if (topics.some(function (x) { return x.id === "bleed"; })) topic.value = "bleed";
     if (tests.some(function (x) { return x.file === "test-04-krovotecheniya.json"; })) testSelect.value = "test-04-krovotecheniya.json";
-    renderScenarios(); say("Материалы загружены. Выберите тему, уровень и задачи, затем соберите план.");
+    materialsReady=true; renderScenarios(); say("Материалы загружены. Выберите тему, уровень и задачи, затем соберите план.");
     try { var saved = localStorage.getItem(storageKey); if (saved) say("Есть сохранённый план. Нажмите «Загрузить сохранённый», чтобы продолжить работу."); } catch (e) {}
   }).catch(function (error) {
     topic.innerHTML = '<option value="bleed">Кровотечения</option>';

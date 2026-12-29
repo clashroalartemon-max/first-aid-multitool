@@ -7,3 +7,10 @@
 .adaptive-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .adaptive-actions .btn{min-height:42px}
 @media(max-width:600px){.adaptive-card{padding:14px}.adaptive-actions{display:grid;grid-template-columns:1fr}.adaptive-actions .btn{width:100%;white-space:normal}}
+.adaptive-route p{margin:.35rem 0 .65rem}
+.adaptive-tag{display:inline-block;margin-left:.35rem;font-size:.8em;font-weight:normal;color:var(--v2-muted)}
+.adaptive-unmeasured{margin:1rem 0;padding:.75rem;border:1px solid var(--v2-line);border-radius:12px}
+.adaptive-unmeasured summary{font-weight:600;cursor:pointer;min-height:44px;display:list-item;align-content:center}
+.adaptive-unmeasured ul{padding-left:1.3em;margin-bottom:0}
+.adaptive-unmeasured li a{display:inline-flex;min-height:44px;align-items:center}
+.adaptive-actions .btn{min-height:44px}

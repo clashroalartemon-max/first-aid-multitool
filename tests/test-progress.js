@@ -98,6 +98,7 @@ function event(runtime, type, detail) {
 
   const restored = createRuntime({
     "pp-progress-consent": "1",
+    "pp-progress-generation-v1": runtime.values.get("pp-progress-generation-v1"),
     "pp-progress-v1": runtime.values.get("pp-progress-v1")
   });
   assert.equal(restored.api.get().xp, 26, "consented progress must survive reload");

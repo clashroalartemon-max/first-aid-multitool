@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; script-src-attr 'none'">
+  <title>Аналитика апробации · Первая помощь</title>
+  <link rel="stylesheet" href="style.css" integrity="sha384-TiAiAoWz6cniEJkGeRQe7JPgk+PLsf1OoqMJ/wrBMI7xYX0xweGjKacigttL+7s1">
+  <script defer src="pilot.js" integrity="sha384-iGmY6NrG8HuK9cwGfiNELs0X+WmZR4Fr4qjumu2vWFBul9AP1J8XqvREKSG2cy7b"></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="tag">PARA LAB / АНАЛИТИКА АПРОБАЦИИ</p>
+    <nav aria-label="Навигация"><a href="../index.html">← Учебная лаборатория</a> · <a href="../../teachers.html">Кабинет преподавателя</a></nav>
+    <h1>Апробация: до / после</h1>
+    <p class="lead">Локальный расчёт по подготовленным шаблонам двух номинаций. Только описательные агрегаты, без кодов участников в отчёте.</p>
+  </header>
+  <aside class="notice">
+    <strong>Не подтверждает реальную апробацию.</strong>
+    <p>Не вводите ФИО, номера групп, контакты или обстоятельства происшествий. Не отправляйте рабочие CSV в репозиторий. Для реального пилота необходимы допуск, независимый методист и разрешённый протокол. Маркировка REAL ничего не подтверждает сама по себе.</p>
+  </aside>
+  <section class="control-panel" aria-labelledby="import-title">
+    <h2 id="import-title">1. Загрузка</h2>
+    <div class="selection">
+      <label for="track">Номинация
+        <select id="track">
+          <option value="2">№ 2 · Практикум решений</option>
+          <option value="5">№ 5 · Справочник курсанта</option>
+        </select>
+      </label>
+      <label for="kind">Маркировка всех строк
+        <select id="kind">
+          <option value="SYNTHETIC">SYNTHETIC · тестовые строки</option>
+          <option value="REAL">REAL · заявленные наблюдения (не проверено)</option>
+        </select>
+      </label>
+    </div>
+    <details>
+      <summary>Точный формат CSV</summary>
+      <p>UTF-8 (возможен BOM), разделитель — запятая, до 1 МиБ и 10 000 строк. Пустая пара полей — пропуск, 0 — наблюдаемый результат. Коды 2–16 символов ASCII, повторные коды без учёта регистра отклоняются. Маркировка в каждой строке должна совпадать с выбранной.</p>
+      <p>№ 2: для входа, итога и повторной проверки — число верных решений и положительное общее число. № 5: успешность (0/1), время 1–90 с; неуспех — ровно 90 с. Другие причины пропусков и уверенность в эквивалентности форм фиксируются отдельно.</p>
+    </details>
+    <div class="actions">
+      <button id="template" type="button">Скачать пустой шаблон CSV</button>
+    </div>
+    <label for="file">Выберите CSV для расчёта
+      <input id="file" type="file" accept=".csv,text/csv">
+    </label>
+    <p class="fine">Файл читается в этом браузере. Нет серверной отправки, регистрации, внешних ресурсов или автоматического сохранения.</p>
+    <p id="status" role="status" aria-live="polite">Нет данных. Выберите параметры и CSV.</p>
+    <div class="actions">
+      <button id="clear" type="button">Очистить и отменить чтение</button>
+      <button id="save" type="button" disabled>Скачать локальные агрегаты JSON</button>
+      <button id="print" type="button" disabled>Печать локальной сводки</button>
+    </div>
+  </section>
+  <section id="result" aria-labelledby="result-title" hidden>
+    <h2 id="result-title">2. Описательная сводка</h2>
+    <p class="mark" id="mark"></p>
+    <p id="state"></p>
+    <p>До, после и изменение рассчитаны только для полных пар. Все пропуски показаны отдельно. Каждый участник имеет одинаковый вес; ноль не заменяет отсутствие наблюдения.</p>
+    <div class="table-wrap">
+      <table>
+        <caption>Расчёт с отдельными знаменателями</caption>
+        <thead><tr><th scope="col">Показатель</th><th scope="col">Результат</th><th scope="col">Знаменатель</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <h3>Ограничения перед передачей</h3>
+    <ul id="warnings"></ul>
+    <p><strong>Локальный черновик.</strong> Подписи, подтверждение допуска, контроль версии, согласование раскрытия данных и вывод методиста оформляются отдельно. Не подменяет конкурсный отчёт.</p>
+  </section>
+  <footer>Не медицинская рекомендация и не доказательство эффективности обучения. Рабочие записи храните отдельно по утверждённым правилам организации.</footer>
+</main>
+</body>
+</html>

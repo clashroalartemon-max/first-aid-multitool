@@ -6,17 +6,18 @@ function runtime(enabled,initial){
  const document={getElementById(){return root;},addEventListener(n,f){(events[n]||(events[n]=[])).push(f);},
   createElement(){return {click(){},remove(){},select(){}};},body:{appendChild(){}}};
  const localStorage={getItem(k){return values.has(k)?values.get(k):null;},setItem(k,v){values.set(k,String(v));},removeItem(k){values.delete(k);}};
- const window={PP_PROGRESS:{enabled:()=>enabled.value}};
- const context={window,document,localStorage,Date,Number,Math,Object,Array,String,JSON,RegExp,Blob:function(){},URL:{createObjectURL(){return"";},revokeObjectURL(){}},navigator:{},alert(){},console};
+ if(enabled.value)values.set("pp-progress-consent","1");
+ const window={PP_PROGRESS:{enabled:()=>enabled.value},location:{search:""},PP:{getLang:()=>enabled.lang||"ru"}};
+ const context={window,document,localStorage,Date,Number,Math,Object,Array,String,JSON,RegExp,Set,URLSearchParams,Blob:function(){},URL:{createObjectURL(){return"";},revokeObjectURL(){}},navigator:{},alert(){},console};
  vm.runInNewContext(source,context,{filename:"js/adaptive-learning.js"});
- return {api:window.PP_ADAPTIVE,values,events,enabled,root};
+ return {api:window.PP_ADAPTIVE,values,events,enabled,root,window,localStorage};
 }
 function emit(rt,type,detail){(rt.events[type]||[]).forEach(fn=>fn({type,detail}));}
 (function consentAndAnalysis(){
  const enabled={value:false},rt=runtime(enabled);
  emit(rt,"pp:scenario-complete",{id:"s031",topic:"bleed",title:"Кровотечение",level:2,correct:1,total:3,elapsedSeconds:30,completedAt:1000,decisions:[{sceneId:"start",correct:false,elapsedSeconds:10}]});
  assert.equal(rt.api.snapshot().length,0,"no analytics without consent");
- enabled.value=true;emit(rt,"pp:progress-update",{});
+ enabled.value=true;rt.values.set("pp-progress-consent","1");emit(rt,"pp:progress-update",{});
  emit(rt,"pp:scenario-complete",{id:"s031",topic:"bleed",title:"Кровотечение",level:2,correct:1,total:3,elapsedSeconds:30,completedAt:2000,decisions:[{sceneId:"start",correct:false,elapsedSeconds:10},{sceneId:"o1",correct:true,elapsedSeconds:20}]});
  emit(rt,"pp:scenario-complete",{id:"s032",topic:"bleed",title:"Кровотечение 2",level:2,correct:1,total:3,elapsedSeconds:24,completedAt:3000,decisions:[{sceneId:"start",correct:false,elapsedSeconds:8},{sceneId:"o2",correct:true,elapsedSeconds:16}]});
  const s=rt.api.summary();assert.equal(s.length,1);assert.equal(s[0].score,33);assert.equal(s[0].averageDecisionSeconds,14);
@@ -59,7 +60,7 @@ function emit(rt,type,detail){(rt.events[type]||[]).forEach(fn=>fn({type,detail}
  assert.equal(rt.api.snapshot().length,0,"explicit progress reset must clear adaptive attempts");
  assert.equal(rt.values.has("pp-adaptive-learning-v1"),false,"explicit progress reset must remove adaptive storage");
  emit(rt,"pp:scenario-complete",{id:"s002",topic:"pravo",level:1,correct:1,total:1,elapsedSeconds:2,completedAt:6001,decisions:[]});
- rt.enabled.value=false;emit(rt,"pp:progress-update",{});
+ rt.enabled.value=false;rt.values.delete("pp-progress-consent");emit(rt,"pp:progress-update",{});
  assert.equal(rt.api.snapshot().length,0);assert.equal(rt.values.has("pp-adaptive-learning-v1"),false);
  const bad=runtime({value:true},{"pp-adaptive-learning-v1":JSON.stringify({version:1,attempts:[{kind:"scenario",id:"../../x",topic:"bleed",correct:3,total:3,elapsedSeconds:2,at:1}]})});
  assert.equal(bad.api.snapshot().length,0);
@@ -76,3 +77,136 @@ console.log("Adaptive learning tests passed: consent, local persistence, weak-to
  assert.doesNotMatch(summary,/studentName|email|phone|userId/i);
  assert.ok(rt.api.recommendations().length<=5);
 })();
+
+(function actualTopicBreakdown(){
+ const rt=runtime({value:true});
+ emit(rt,"pp:test-complete",{file:"mixed.json",title:"Mixed",score:5,total:10,elapsedSeconds:60,completedAt:10000,topicResults:[
+  {id:3,correct:1,total:5},{id:4,correct:2,total:2},{id:5,correct:2,total:3}
+ ]});
+ const rows=rt.api.summary();
+ assert.equal(rows.length,2);
+ assert.equal(rows.find(x=>x.topic==="bleed").score,20);
+ assert.equal(rows.find(x=>x.topic==="cpr").score,80);
+ assert.equal(rows.find(x=>x.topic==="cpr").attempts,1,"two CPR subtopics within one test are one grouped attempt");
+ assert.equal(rows.find(x=>x.topic==="cpr").recommendedLevel,1,"quiz data cannot raise scenario level");
+ assert.equal(rt.api.snapshot().length,1,"one actual test remains one attempt");
+ emit(rt,"pp:test-complete",{file:"mixed.json",score:5,total:10,elapsedSeconds:60,completedAt:10001,topicResults:[{id:3,correct:5,total:9}]});
+ assert.equal(rt.api.snapshot().length,1,"reject inconsistent breakdown");
+ emit(rt,"pp:test-complete",{file:"mixed.json",score:5,total:10,elapsedSeconds:60,completedAt:10002,topicResults:[{id:3,correct:1,total:5},{id:3,correct:4,total:5}]});
+ assert.equal(rt.api.snapshot().length,1,"reject duplicate topic breakdown");
+ const copy=rt.api.snapshot();copy[0].topicResults[0].correct=99;
+ assert.equal(rt.api.snapshot()[0].topicResults[0].correct,1);
+ const reloaded=runtime({value:true},Object.fromEntries(rt.values));
+ assert.equal(reloaded.api.summary().find(x=>x.topic==="cpr").score,80);
+})();
+(function actualCoverageAndReview(){
+ const rt=runtime({value:true});
+ const t=Date.now()-1000;
+ emit(rt,"pp:scenario-complete",{id:"s031",topic:"bleed",level:1,correct:1,total:2,elapsedSeconds:20,completedAt:t,decisions:[]});
+ emit(rt,"pp:test-complete",{file:"mixed.json",score:10,total:10,elapsedSeconds:60,completedAt:t+1});
+ const p=rt.api.plan(t+2);
+ assert.equal(p.due[0].topic,"bleed","priority topic actionable now");
+ assert.equal(p.later[0].topic,"general","completed mixed set can schedule later review");
+ assert.equal(p.unmeasured.length,9,"unmeasured domains are not zeros");
+ assert.match(rt.root.innerHTML,/scenarios\.html\?level=1/);
+ assert.doesNotMatch(rt.root.innerHTML,/topic=general/);
+ assert.equal(rt.api.plan(t+8*86400000).later.length,0);
+ const en=runtime({value:true,lang:"en"}),zh=runtime({value:true,lang:"zh"});
+ assert.match(en.root.innerHTML,/Personal trainer/);
+ assert.match(zh.root.innerHTML,/个性化教练/);
+})();
+(function storageSafety(){
+ const rt=runtime({value:true});
+ function add(id,at){emit(rt,"pp:scenario-complete",{id,topic:"bleed",level:1,correct:2,total:3,elapsedSeconds:20,completedAt:at,decisions:[]});}
+ add("s031",1000);
+ var stored=JSON.parse(rt.values.get("pp-adaptive-learning-v1"));
+ stored.attempts.push({...stored.attempts[0],id:"s032",at:2000});
+ rt.values.set("pp-adaptive-learning-v1",JSON.stringify(stored)); // simulates another tab
+ add("s033",3000);
+ assert.equal(rt.api.snapshot().length,3,"re-read latest journal before adding");
+ rt.values.delete("pp-progress-consent");
+ add("s034",4000);
+ assert.equal(rt.api.snapshot().length,0,"cached consent cannot resurrect opt-out");
+ assert.equal(JSON.parse(rt.values.get("pp-adaptive-learning-v1")).attempts.length,3);
+ rt.values.set("pp-progress-consent","1");
+ rt.values.set("pp-adaptive-learning-v1","{malformed");
+ add("s035",5000);
+ assert.equal(rt.values.get("pp-adaptive-learning-v1"),"{malformed","corrupt history is not silently overwritten");
+ assert.match(rt.root.innerHTML,/не заменены/);
+ rt.values.delete("pp-adaptive-learning-v1");
+ rt.window.location.search="?learnerAssignment=1";
+ add("s031",6000);
+ assert.equal(rt.values.has("pp-adaptive-learning-v1"),false,"assigned practice stays outside personal trainer");
+ rt.window.location.search="";
+ rt.localStorage.setItem=()=>{throw Error("quota");};
+ add("s031",7000);
+ assert.match(rt.root.innerHTML,/не заменены/);
+ assert.equal(rt.api.snapshot().length,0,"failed write does not claim a saved entry");
+})();
+console.log("Adaptive growth regression: actual topic breakdown; due/unmeasured plan; locale; sequential tabs; revoked consent; retention on corrupted storage; assignment isolation; failed writes.");
+
+(function explicitGeneration(){
+ const rt=runtime({value:true});
+ function attempt(at){emit(rt,"pp:scenario-complete",{id:"s031",topic:"bleed",level:1,correct:2,total:3,completedAt:at,elapsedSeconds:10,decisions:[]});}
+ attempt(1000);
+ assert.equal(rt.api.snapshot().length,1);
+ rt.values.set("pp-progress-generation-v1","new-epoch");
+ emit(rt,"pp:progress-update",{});
+ assert.equal(rt.api.snapshot().length,0,"legacy journal must not survive an explicit generation change");
+ attempt(2000);
+ assert.equal(JSON.parse(rt.values.get("pp-adaptive-learning-v1")).generation,"new-epoch");
+ assert.equal(rt.api.snapshot().length,1);
+ const reload=runtime({value:true},Object.fromEntries(rt.values));
+ assert.equal(reload.api.snapshot().length,1,"normal same-generation reload preserves adaptive history");
+ rt.values.set("pp-progress-generation-v1","another-epoch");
+ emit(rt,"pp:progress-update",{});
+ assert.equal(rt.api.snapshot().length,0);
+ attempt(3000);
+ assert.equal(rt.api.snapshot().length,1);
+ assert.equal(rt.api.snapshot()[0].at,3000);
+})();
+console.log("Adaptive progress generation isolation and same-generation recovery passed.");
+
+(function postWritePrivacyFaults(){
+ const key="pp-adaptive-learning-v1",consent="pp-progress-consent",gen="pp-progress-generation-v1";
+ function attempt(rt,at=1000,caseId="s031"){emit(rt,"pp:scenario-complete",{id:caseId,topic:"bleed",level:1,correct:1,total:2,completedAt:at,elapsedSeconds:4,decisions:[]});}
+ function setup(){return runtime({value:true},{[gen]:"old"});}
+ // Consent removal during a stale local write: physical key must not remain.
+ const off=setup();
+ off.localStorage.setItem=(k,v)=>{if(k===key){off.values.delete(consent);off.values.delete(gen);off.values.delete(key);}off.values.set(k,v);};
+ attempt(off);
+ assert.equal(off.values.has(key),false,"post-write cleanup removes exact stale bytes after revoke");
+ assert.equal(off.api.snapshot().length,0);
+ // A simultaneous fresh generation may already have a real saved result.
+ const newer=setup();
+ newer.localStorage.setItem=(k,v)=>{
+  newer.values.set(k,v);
+  if(k===key){const data=JSON.parse(v);newer.values.set(gen,"new");data.generation="new";data.attempts[0].id="s032";data.attempts[0].at=2000;newer.values.set(key,JSON.stringify(data));}
+ };
+ attempt(newer);
+ assert.equal(JSON.parse(newer.values.get(key)).generation,"new","newer tab's exact value survives cleanup");
+ assert.equal(newer.api.snapshot()[0].id,"s032");
+ emit(newer,"pp:progress-reset",{});emit(newer,"pp:progress-update",{});
+ assert.equal(newer.api.snapshot()[0].id,"s032","reset event preserves already-written actual new generation");
+ // A physical deletion failure must remain explicit after the subsequent update.
+ const denied=setup();attempt(denied);
+ denied.localStorage.removeItem=()=>{throw Error("deletion blocked");};
+ denied.values.delete(consent);denied.values.delete(gen);
+ emit(denied,"pp:progress-update",{});
+ assert.match(denied.root.innerHTML,/Не удалось подтвердить удаление/);
+ assert.equal(denied.api.snapshot().length,0);
+ assert.equal(denied.values.has(key),true);
+ const reopen=runtime({value:false},Object.fromEntries(denied.values));
+ // A normal reopen with storage allowed physically clears the prior orphan.
+ assert.equal(reopen.values.has(key),false);
+ // Repeat fault at reset with consent still enabled; stale generation stays hidden,
+ // and the warning is not erased by a normal follow-on progress-update.
+ const reset=setup();attempt(reset);
+ reset.localStorage.removeItem=()=>{throw Error("deletion blocked");};
+ reset.values.set(gen,"next");
+ emit(reset,"pp:progress-reset",{});emit(reset,"pp:progress-update",{});
+ assert.match(reset.root.innerHTML,/Не удалось подтвердить удаление/);
+ assert.equal(reset.api.snapshot().length,0);
+ assert.equal(JSON.parse(reset.values.get(key)).generation,"old");
+})();
+console.log("Post-write revoke/reset cleanup, newer-generation preservation, and deletion-denial warning passed.");

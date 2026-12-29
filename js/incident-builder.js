@@ -11,6 +11,7 @@
   var editingId = null;
   var draft = null;
   var catalogReady = false;
+  var storageBaseline = null, storageBlocked = false, importing = false;
   var status = $("ib-status");
 
   function esc(value) {
@@ -50,23 +51,44 @@
     };
   }
 
+  function sameValue(a,b) {
+    if (a===b) return true;
+    if (!a || !b || typeof a!=="object" || typeof b!=="object" || Array.isArray(a)!==Array.isArray(b)) return false;
+    var keys=Object.keys(a), expected=Object.keys(b);
+    return keys.length===expected.length && keys.every(function(k){return Object.prototype.hasOwnProperty.call(b,k) && sameValue(a[k],b[k]);});
+  }
   function readStore() {
     try {
-      var parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      if (parsed && parsed.version === 1 && Array.isArray(parsed.templates)) {
-        return parsed.templates.filter(function (item) { return item && typeof item === "object"; }).map(function (item) { return normalizeTemplate(item, true); });
-      }
-    } catch (error) {}
-    return [];
+      storageBaseline=localStorage.getItem(STORAGE_KEY);
+      if (storageBaseline===null) return [];
+      var parsed=JSON.parse(storageBaseline);
+      if (!parsed || parsed.version!==1 || !Array.isArray(parsed.templates) || parsed.templates.some(function(item){return !item || typeof item!=="object" || Array.isArray(item) || typeof item.id!=="string" || !item.id || typeof item.title!=="string" || !Array.isArray(item.casualties);})) throw new Error("Повреждённый комплект.");
+      if(new Set(parsed.templates.map(function(item){return item.id;})).size!==parsed.templates.length)throw new Error("Повторяющиеся коды шаблонов.");
+      // Preserve any legacy byte representation that normalization would lose.
+      var normalized=parsed.templates.map(function (item) { return normalizeTemplate(item, true); });
+      if (Object.keys(parsed).some(function(k){return k!=="version" && k!=="templates";}) ||
+          parsed.templates.some(function(item,i){return Object.keys(item).some(function(k){return !Object.prototype.hasOwnProperty.call(normalized[i],k)||!sameValue(item[k],normalized[i][k]);});})) throw new Error("Комплект содержит повреждённые или неизвестные поля.");
+      return normalized;
+    } catch(error) {
+      storageBlocked=true;
+      return [];
+    }
   }
 
-  function writeStore() {
+  function writeStore(next) {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, templates: templates }));
+      if (storageBlocked) { say("Сохранённый комплект повреждён или недоступен. Исходная копия не перезаписана; скачайте текущий черновик отдельно.",true); return false; }
+      // Compare the value originally read before a write; prevent ordinary stale
+      // tab overwrites. Do not mutate the visible collection on failure.
+      if(localStorage.getItem(STORAGE_KEY)!==storageBaseline){say("Комплект изменён в другой вкладке. Скачайте черновик JSON и обновите страницу, чтобы не потерять данные.",true);return false;}
+      if(new Set(next.map(function(item){return item.id;})).size!==next.length){say("Повторился код шаблона. Повторите действие.",true);return false;}
+      var raw=JSON.stringify({version:1,templates:next});
+      localStorage.setItem(STORAGE_KEY,raw);
+      storageBaseline=raw;templates=next;
       document.dispatchEvent(new CustomEvent("pp:templates-change"));
       return true;
-    } catch (error) {
-      say("Не удалось сохранить конструктор в этом браузере. Освободите место или скачайте JSON-копию.", true);
+    } catch(error) {
+      say("Не удалось сохранить конструктор в этом браузере. Исходный комплект не заменён. Освободите место или скачайте JSON-копию.",true);
       return false;
     }
   }
@@ -219,7 +241,7 @@
       if (!draft.events[index]) return;
       var minute = row.querySelector("[data-event-minute]");
       var text = row.querySelector("[data-event-text]");
-      draft.events[index].minute = Math.max(0, Math.min(240, Math.round(Number(minute.value) || 0)));
+      draft.events[index].minute = minute.value === "" ? NaN : Number(minute.value);
       draft.events[index].text = text.value.slice(0, 180);
     });
   }
@@ -238,20 +260,32 @@
     }).join("");
   }
 
-  function save() {
+  function draftReady() {
+    if (!catalogReady || !draft) { say("Дождитесь загрузки банка ситуаций.",true); return false; }
     syncForm();
+    var errors=[];
+    draft.events.forEach(function(event,index){
+      if(!Number.isInteger(event.minute)||event.minute<0||event.minute>240)errors.push("Вводная №"+(index+1)+": укажите целую минуту от 0 до 240.");
+      if(!event.text.trim())errors.push("Вводная №"+(index+1)+": заполните текст или удалите строку.");
+    });
+    if(errors.length){say(errors.join(" "),true);return false;}
+    return true;
+  }
+  function save() {
+    if (!draftReady()) return;
     var normalized = normalizeTemplate(draft, false);
     var errors = validate(normalized);
     if (errors.length) { say(errors.join(" "), true); return; }
     var now = new Date().toISOString();
     normalized.savedAt = now;
+    var next=templates.slice();
     if (editingId) {
       normalized.id = editingId;
-      var index = templates.findIndex(function (item) { return item.id === editingId; });
-      if (index >= 0) templates[index] = normalized;
-      else templates.push(normalized);
-    } else templates.push(normalized);
-    if (!writeStore()) return;
+      var index = next.findIndex(function (item) { return item.id === editingId; });
+      if (index >= 0) next[index] = normalized;
+      else next.push(normalized);
+    } else next.push(normalized);
+    if (!writeStore(next)) return;
     editingId = normalized.id;
     draft = normalizeTemplate(normalized, true);
     renderForm();
@@ -279,7 +313,7 @@
   }
 
   function exportCurrent() {
-    syncForm();
+    if (!draftReady()) return;
     var normalized = normalizeTemplate(draft, true);
     var errors = validate(normalized);
     if (errors.length) { say(errors.join(" "), true); return; }
@@ -289,37 +323,41 @@
   }
 
   function importFile(file) {
-    if (!file) return;
-    if (file.size > 1024 * 1024) { say("Файл слишком большой. Максимальный размер — 1 МБ.", true); return; }
+    if (!file || importing) return;
+    if (!catalogReady) { say("Сначала дождитесь загрузки каталога.",true); return; }
+    if (!file.size || file.size > 1024 * 1024) { say("Файл пуст или слишком большой. Максимальный размер — 1 МБ.", true); return; }
+    importing=true;
     var reader = new FileReader();
     reader.onload = function () {
       try {
-        var data = JSON.parse(String(reader.result || ""));
-        var incoming = data && data.kind === "pp-teacher-incident-template" ? [data.template] :
-          data && data.version === 1 && Array.isArray(data.templates) ? data.templates : [];
-        if (!incoming.length) throw new Error("Это не JSON-копия конструктора комплексных происшествий.");
+        var raw=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(reader.result), data=JSON.parse(raw);
+        if(raw!==JSON.stringify(data) && raw!==JSON.stringify(data,null,2) && raw!==JSON.stringify(data,null,2)+"\n")throw new Error("Импортируйте неизменённый JSON-экспорт конструктора.");
+        var incoming = data && data.kind === "pp-teacher-incident-template" && data.version===1 && Object.keys(data).length===3 ? [data.template] :
+          data && data.version === 1 && Array.isArray(data.templates) && Object.keys(data).length===2 ? data.templates : [];
+        if (!incoming.length || incoming.length>100) throw new Error("Это не JSON-копия конструктора комплексных происшествий (до 100 шаблонов).");
         var imported = [];
         incoming.forEach(function (item) {
+          if(!item || item.version!==1 || typeof item.id!=="string" || !item.id || typeof item.savedAt!=="string" || !Number.isFinite(Date.parse(item.savedAt)))throw new Error("Неполный или неподдерживаемый шаблон.");
+          var same=normalizeTemplate(item,true);
+          if(!sameValue(item,same))throw new Error("Шаблон содержит неподдерживаемые поля или значения.");
           var normalized = normalizeTemplate(item, false);
           var errors = validate(normalized);
           if (errors.length) throw new Error(errors.join(" "));
           imported.push(normalized);
         });
-        templates = templates.concat(imported);
-        if (!writeStore()) return;
+        if(!writeStore(templates.concat(imported)))return;
         renderSaved();
         say("Импортировано шаблонов: " + imported.length + ". Исходные данные не изменены.");
       } catch (error) {
         say("Не удалось импортировать файл: " + error.message, true);
-      }
-      $("ib-import-file").value = "";
+      } finally { importing=false; $("ib-import-file").value = ""; }
     };
-    reader.onerror = function () { say("Не удалось прочитать выбранный файл.", true); };
-    reader.readAsText(file);
+    reader.onerror = reader.onabort = function () { importing=false; $("ib-import-file").value=""; say("Не удалось прочитать выбранный файл.", true); };
+    reader.readAsArrayBuffer(file);
   }
 
   function printCurrent() {
-    syncForm();
+    if (!draftReady()) return;
     var item = normalizeTemplate(draft, true);
     var errors = validate(item);
     if (errors.length) { say(errors.join(" "), true); return; }
@@ -393,7 +431,7 @@
   $("ib-events").addEventListener("input", function (event) {
     var minute = event.target.closest("[data-event-minute]");
     var text = event.target.closest("[data-event-text]");
-    if (minute) draft.events[Number(minute.getAttribute("data-event-minute"))].minute = Math.max(0, Math.min(240, Math.round(Number(minute.value) || 0)));
+    if (minute) draft.events[Number(minute.getAttribute("data-event-minute"))].minute = minute.value === "" ? NaN : Number(minute.value);
     if (text) draft.events[Number(text.getAttribute("data-event-text"))].text = text.value.slice(0, 180);
   });
   $("ib-saved").addEventListener("click", function (event) {
@@ -413,12 +451,11 @@
       var copy = normalizeTemplate(item, false);
       copy.title = (copy.title || "Происшествие").slice(0, 112) + " — копия";
       copy.savedAt = new Date().toISOString();
-      templates.push(copy);
-      if (writeStore()) { renderSaved(); say("Создана отдельная копия шаблона."); }
+      if (writeStore(templates.concat([copy]))) { renderSaved(); say("Создана отдельная копия шаблона."); }
     } else if (action === "delete") {
       if (!window.confirm("Удалить сохранённый шаблон «" + item.title + "»?")) return;
-      templates = templates.filter(function (entry) { return entry.id !== id; });
-      if (!writeStore()) return;
+      var next=templates.filter(function (entry) { return entry.id !== id; });
+      if (!writeStore(next)) return;
       if (editingId === id) reset();
       renderSaved();
       say("Шаблон удалён из локального хранилища.");
@@ -452,7 +489,7 @@
     $("ib-save").disabled = false;
     $("ib-export").disabled = false;
     $("ib-print").disabled = false;
-    say("Банк ситуаций загружен. Выберите от двух до пяти задач и составьте план происшествия.");
+    say(storageBlocked ? "Сохранённый комплект повреждён или недоступен и не будет перезаписан. Вы можете подготовить черновик и скачать JSON-копию." : "Банк ситуаций загружен. Выберите от двух до пяти задач и составьте план происшествия.",storageBlocked);
   }).catch(function (error) {
     $("ib-save").disabled = true;
     $("ib-export").disabled = true;
