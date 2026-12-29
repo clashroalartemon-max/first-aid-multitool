@@ -151,6 +151,7 @@ jobs:
             learning)
               node tests/night-atlas-retry.cjs
               node tests/night-glossary-filter-focus.cjs
+              node tests/night-glossary-selected-locale-browser.cjs
               node tests/night-search-entry-state.cjs
               node tests/night-search-localized-pages.cjs
               node tests/night-search-partial-retry.cjs

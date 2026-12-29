@@ -13,7 +13,10 @@
   var query = "";
 
   function lang() {
-    return document.documentElement.getAttribute("lang") || "ru";
+    // The catalogue loader uses the saved locale; the document's lang may be
+    // applied later when the asynchronous interface dictionary arrives.
+    return window.PP && typeof PP.getLang === "function" ? PP.getLang() :
+      document.documentElement.getAttribute("lang") || "ru";
   }
   function isEn() {
     return lang() === "en";
