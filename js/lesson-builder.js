@@ -10,6 +10,7 @@
   var materialsReady = false, editRevision = 0, importing = false;
   var maxPlanBytes = 512000;
   var storageKey = "pp-teacher-lesson-plan-v1";
+  var storageBaseline = null, baselineKnown = false, saving = false;
   var templates = {
     "45": [
       ["Организационный момент", "Цель, правила безопасности, порядок работы и критерии оценки.", 3, "teachers.html"],
@@ -121,7 +122,9 @@
     say("План собран из выбранной темы, ситуационных задач и теста. Проверьте формулировки и распределение времени.");
   }
   function parseSavedPlan(raw) {
+    if (typeof raw!=="string" || new TextEncoder().encode(raw).length>maxPlanBytes) throw new Error("Некорректный размер сохранённого плана.");
     var plan = JSON.parse(raw);
+    if (raw!==JSON.stringify(plan) && raw!==JSON.stringify(plan,null,2) && raw!==JSON.stringify(plan,null,2)+"\n") throw new Error("Неизменённый JSON сохранённого плана не распознан.");
     if (!plan || !Array.isArray(plan.stages) || !plan.stages.length || plan.stages.length > 100 ||
         plan.stages.some(function (s) { return !s || typeof s !== "object" || Array.isArray(s); })) {
       throw new Error("Некорректный файл плана.");
@@ -131,9 +134,13 @@
     }
     // Compatibility with locally stored older plans: require genuinely
     // editable stages, while keeping the old default-selection behavior.
+    var legacyKeys=["version","title","group","duration","topic","topicTitle","level","test","scenarios","stages","total","savedAt"];
     if (plan.version!==undefined && plan.version!==1 ||
+        Object.keys(plan).some(function(key){return !legacyKeys.includes(key);}) ||
         ![45,90].includes(plan.duration) ||
-        plan.stages.some(function(stage){return typeof stage.title!=="string" || !stage.title.trim() || typeof stage.description!=="string" || !Number.isInteger(stage.minutes) || stage.minutes<1 || stage.minutes>180;})) {
+        plan.stages.some(function(stage){return Object.keys(stage).some(function(key){return !["title","description","minutes","href"].includes(key);}) || typeof stage.title!=="string" || !stage.title.trim() || stage.title.length>120 || typeof stage.description!=="string" || stage.description.length>700 || !Number.isInteger(stage.minutes) || stage.minutes<1 || stage.minutes>180;}) ||
+        plan.stages.reduce(function(sum,stage){return sum+stage.minutes;},0)!==plan.duration ||
+        (Object.prototype.hasOwnProperty.call(plan,"total")&&plan.total!==plan.duration)) {
       throw new Error("Некорректный файл плана.");
     }
     return plan;
@@ -190,25 +197,43 @@
     } catch(e) { say("Импорт отклонён: "+e.message+" Текущий план не изменён."); }
     finally { importing=false; }
   }
-  function save() {
+  function save() { return saveLocked(); }
+  async function saveLocked() {
     if (!currentStages.length) { say("Сначала соберите план."); return; }
     if (!materialsReady) { say("Сначала дождитесь загрузки каталога."); return; }
+    if (saving) { say("Предыдущее сохранение ещё выполняется. Ваш черновик не изменён."); return; }
     var plan = getPlan();
     if (!updateTotal()) { say("Сумма времени должна точно совпадать с продолжительностью занятия; у каждого этапа должно быть название и не менее 1 минуты."); return; }
     try { validateImportedPlan(JSON.stringify(plan),{topics:topics,tests:tests,scenarios:scenarios}); } catch(e) { say("Сохранение недоступно: "+e.message); return; }
+    // Only this lock's critical section may compare and write the exact saved
+    // bytes. If Web Locks are unavailable or refuse, keep the editable draft
+    // and export path; a sequential CAS alone cannot promise concurrent safety.
+    var locks;
+    try { locks=navigator.locks; } catch(e) { locks=null; }
+    if(!locks || typeof locks.request!=="function"){say("Безопасная блокировка сохранения недоступна в этом браузере. Используйте «Скачать JSON»; прежняя копия не изменена.");return;}
+    var revision=editRevision, expectedKnown=baselineKnown, expected=storageBaseline;
+    saving=true; root.dataset.storagePending="true";$("tl-save").disabled=true;
+    say("Ожидается безопасная блокировка сохранения. Черновик можно редактировать или скачать.");
     try {
-      var previous = localStorage.getItem(storageKey);
-      if (previous !== null) {
-        try { parseSavedPlan(previous); }
-        catch (e) {
-          say("Сохранённый план повреждён и не перезаписан. Используйте «Скачать JSON», чтобы сохранить новый план отдельно.");
-          return;
-        }
-      }
-      localStorage.setItem(storageKey, JSON.stringify(plan));
-      say("План сохранён в локальном хранилище этого браузера.");
-    }
-    catch (e) { say("Браузер не разрешил сохранение. Используйте «Скачать JSON» для резервной копии."); }
+      await locks.request(storageKey,{mode:"exclusive"},function(){
+        if(revision!==editRevision){say("Черновик изменился во время ожидания сохранения. Повторите сохранение; прежняя копия не изменена.");return;}
+        try {
+          var previous = localStorage.getItem(storageKey);
+          if (previous !== null) {
+            try { parseSavedPlan(previous); }
+            catch (e) { say("Сохранённый план повреждён и не перезаписан. Используйте «Скачать JSON», чтобы сохранить новый план отдельно."); return; }
+          }
+          if((expectedKnown&&previous!==expected)||(!expectedKnown&&previous!==null)){
+            say("Сохранённый план изменён в другой вкладке или не прочитан. Скачайте текущий план JSON, затем загрузите сохранённый или обновите страницу. Исходная копия не перезаписана.");return;
+          }
+          var raw=JSON.stringify(plan);
+          localStorage.setItem(storageKey,raw);
+          storageBaseline=raw;baselineKnown=true;
+          say("План сохранён в локальном хранилище этого браузера.");
+        } catch(e) { say("Браузер не разрешил сохранение. Используйте «Скачать JSON» для резервной копии."); }
+      });
+    } catch(e) { say("Безопасная блокировка сохранения отклонена. Прежняя копия не изменена; скачайте JSON."); }
+    finally { saving=false;root.dataset.storagePending="false";$("tl-save").disabled=false; }
   }
   function applyPlan(plan) {
     if (!plan || !Array.isArray(plan.stages) || !plan.stages.length || plan.stages.length>100) throw new Error("Некорректный файл плана.");
@@ -262,7 +287,13 @@
   $("tl-save").addEventListener("click", save);
   $("tl-load").addEventListener("click", function () {
     if (!materialsReady) { say("Сначала дождитесь загрузки каталога."); return; }
-    try { var raw = localStorage.getItem(storageKey); if (raw === null) { say("В этом браузере нет сохранённого плана."); return; } applyPlan(parseSavedPlan(raw)); editRevision++; }
+    if(saving){say("Дождитесь окончания сохранения; черновик не изменён.");return;}
+    try {
+      var raw = localStorage.getItem(storageKey);
+      if (raw === null) { storageBaseline=null;baselineKnown=true;say("В этом браузере нет сохранённого плана."); return; }
+      var saved=parseSavedPlan(raw);
+      applyPlan(saved); storageBaseline=raw;baselineKnown=true;editRevision++;
+    }
     catch (e) { say("Не удалось загрузить сохранённый план: " + e.message); }
   });
   $("tl-export").addEventListener("click", function () {
@@ -313,7 +344,8 @@
     if (topics.some(function (x) { return x.id === "bleed"; })) topic.value = "bleed";
     if (tests.some(function (x) { return x.file === "test-04-krovotecheniya.json"; })) testSelect.value = "test-04-krovotecheniya.json";
     materialsReady=true; renderScenarios(); say("Материалы загружены. Выберите тему, уровень и задачи, затем соберите план.");
-    try { var saved = localStorage.getItem(storageKey); if (saved) say("Есть сохранённый план. Нажмите «Загрузить сохранённый», чтобы продолжить работу."); } catch (e) {}
+    try { storageBaseline=localStorage.getItem(storageKey);baselineKnown=true;if(storageBaseline!==null)say("Есть сохранённый план. Нажмите «Загрузить сохранённый», чтобы продолжить работу."); }
+    catch(e){baselineKnown=false;say("Не удалось прочитать сохранённый план. Черновик можно скачать в JSON; перед заменой существующей копии восстановите доступ.");}
   }).catch(function (error) {
     topic.innerHTML = '<option value="bleed">Кровотечения</option>';
     scenarioBox.textContent = "Не удалось загрузить банк ситуаций. Проверьте соединение и обновите страницу.";

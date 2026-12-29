@@ -49,6 +49,37 @@
   var state = blank();
   var toastShown = false;
   var storageErrorShown = false;
+  var readFault = false, journalBlocked = false, pendingWrites=0;
+  function beforeUnload(e){if(pendingWrites){e.preventDefault();e.returnValue="";}}
+  function settleWrite(){if(--pendingWrites===0 && window.removeEventListener)window.removeEventListener("beforeunload",beforeUnload);}
+  // A single origin-scoped lock serializes both journals and consent changes.
+  // Unsupported browsers keep the existing best-effort synchronous behavior.
+  // A rejected lock request is NOT permission to write without the lock.
+  function journalLock(work, onError) {
+    var locks = window.navigator && window.navigator.locks;
+    if (!locks || typeof locks.request !== "function") return work();
+    if(pendingWrites++===0&&window.addEventListener)window.addEventListener("beforeunload",beforeUnload);
+    function failed(){if(onError)onError();else storageWarning();}
+    try {
+      return locks.request("pp-local-learning-journal-v1", function () { return work(); }).catch(failed).finally(settleWrite);
+    } catch (e) { settleWrite();failed(); }
+  }
+  function storageWarning() {
+    var l = window.PP && window.PP.getLang ? window.PP.getLang() : "ru";
+    toast(l==="en"?"Learning data could not be saved. Check storage and try again.":l==="zh"?"无法保存学习数据，请检查存储设置后重试。":"Не удалось сохранить учебные данные. Проверьте хранилище и повторите попытку.");
+  }
+  function completion(work) {
+    readFault=false;
+    var wasEnabled=durableEnabled(), epoch=safeGet(GENERATION);
+    if(readFault){storageWarning();return;}
+    return journalLock(function(){
+      readFault=false;
+      var now=durableEnabled(), current=safeGet(GENERATION);
+      if(readFault){storageWarning();return;}
+      if(now!==wasEnabled||current!==epoch)return;
+      return work();
+    });
+  }
 
   function blank() {
     return {
@@ -62,7 +93,7 @@
   }
 
   function safeGet(key) {
-    try { return localStorage.getItem(key); } catch (e) { return null; }
+    try { return localStorage.getItem(key); } catch (e) { readFault=true; return null; }
   }
 
   function safeSet(key, val) {
@@ -99,16 +130,17 @@
   }
 
   function load() {
+    readFault=false; journalBlocked=false;
     enabled = durableEnabled();
     generation = enabled ? safeGet(GENERATION) : null;
     if (!enabled) { state = blank(); return; }
     var raw = safeGet(KEY);
+    if(readFault){journalBlocked=true;state=blank();return;}
     if (!raw) { state = blank(); return; }
     try {
       var d = JSON.parse(raw);
       if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("Invalid progress data");
-      if ((d.generation === undefined ? null : d.generation) !== generation)
-        throw new Error("Obsolete progress generation");
+      if ((d.generation === undefined ? null : d.generation) !== generation) { state=blank();return; }
       var scn = d.scn && typeof d.scn === "object" && !Array.isArray(d.scn) ? d.scn : {};
       var history = Array.isArray(d.history) ? d.history.slice(0, MAX_HISTORY).filter(function (h) {
         return h && typeof h === "object" && !Array.isArray(h) && typeof h.t === "number" && Number.isFinite(h.t) && h.t > 0;
@@ -168,12 +200,13 @@
         }
       };
     } catch (e) {
-      state = blank();
+      journalBlocked=true; state = blank();
     }
   }
 
   function save() {
     if (!enabled) return false;
+    if(journalBlocked){storageWarning();return false;}
     if (!durableEnabled() || safeGet(GENERATION) !== generation) {
       load();
       return false;
@@ -184,7 +217,7 @@
     // write. Keep the new generation; only remove the exact stale value
     // we wrote. Readers also reject any obsolete generation.
     if (ok && (!durableEnabled() || safeGet(GENERATION) !== generation)) {
-      if (safeGet(KEY) === raw) safeRemove(KEY);
+      if (safeGet(KEY) === raw && !safeRemove(KEY)) storageWarning();
       load();
       return false;
     }
@@ -272,7 +305,7 @@
     state.history = state.history.slice(0, MAX_HISTORY);
     var unlocked = [];
     if (state.xp >= 300) { var a = unlock("xp_300"); if (a) unlocked.push(a); }
-    save();
+    if (!save() && enabled) { load(); document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() })); return; }
     announce(xp, unlocked);
     document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() }));
   }
@@ -284,6 +317,7 @@
     var file = typeof d.file === "string" ? d.file.trim().slice(0, 100) : "";
     if (!total || TEST_FILES.indexOf(file) === -1 || score > total) return;
     syncBeforeMutation();
+    if(journalBlocked){storageWarning();return;}
     var pct = Math.round((score / total) * 100);
     var firstAttempt = !Object.prototype.hasOwnProperty.call(state.tests, file);
     var prev = state.tests[file] || 0;
@@ -302,7 +336,7 @@
       state.history = state.history.slice(0, MAX_HISTORY);
     }
     if (state.xp >= 300) { a = unlock("xp_300"); if (a) unlocked.push(a); }
-    save();
+    if (!save() && enabled) { load(); document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() })); return; }
     if (xp > 0 || unlocked.length) announce(xp, unlocked);
     document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() }));
   }
@@ -315,6 +349,7 @@
     var id = typeof d.id === "string" ? d.id.trim().slice(0, 120) : "";
     if (!total || correct > total || !/^(?:s(?:00[1-9]|0[1-9][0-9]|100)|k0[1-8]|r(?:00[1-9]|0[1-9]\d|[12]\d{2}|3[0-8]\d|39[0-2]))$/.test(id)) return;
     syncBeforeMutation();
+    if(journalBlocked){storageWarning();return;}
     if (Object.prototype.hasOwnProperty.call(state.scn.completed, id)) return;
     state.scn.completed[id] = Date.now();
     state.scn.done += 1;
@@ -330,7 +365,7 @@
     state.history.unshift({ t: Date.now(), type: "scenario", title: (typeof d.title === "string" ? d.title : (typeof d.id === "string" ? d.id : "Ситуация")).slice(0, 160), xp: xp });
     state.history = state.history.slice(0, MAX_HISTORY);
     if (state.xp >= 300) { a = unlock("xp_300"); if (a) unlocked.push(a); }
-    save();
+    if (!save() && enabled) { load(); document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() })); return; }
     announce(xp, unlocked);
     document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() }));
   }
@@ -356,6 +391,7 @@
     // Revoke consent first, before removing the journal, to close the gate
     // for other tabs. A blocked removal must never be reported as a success.
     var consentRemoved = safeRemove(CONSENT);
+    if(!consentRemoved) consentRemoved=safeSet(CONSENT,"0");
     var dataRemoved = safeRemove(KEY);
     var generationRemoved = safeRemove(GENERATION);
     revocationBlocked = !(consentRemoved && dataRemoved && generationRemoved);
@@ -369,7 +405,7 @@
     return true;
   }
 
-  function setEnabled(on) {
+  function setEnabledNow(on) {
     if (on) {
       var wasEnabled = durableEnabled();
       syncBeforeMutation();
@@ -393,16 +429,25 @@
     document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() }));
   }
 
-  function reset() {
+  function resetNow() {
     syncBeforeMutation();
-    state = blank();
-    if (enabled) {
-      if (rotateGeneration()) save();
-      else discardSavedProgress();
+    if(enabled){
+      // A failed generation rotation cannot invalidate the old journal.
+      if(!rotateGeneration()){storageWarning();document.dispatchEvent(new CustomEvent("pp:progress-update",{detail:snapshot()}));return;}
     }
+    state=blank();journalBlocked=false;
+    if(enabled && !save()) storageWarning();
     document.dispatchEvent(new CustomEvent("pp:progress-reset", { detail: snapshot() }));
     document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() }));
   }
+
+  function setEnabled(on){return journalLock(function(){setEnabledNow(on);},function(){
+    // Privacy revocation is allowed even when the lock service fails.
+    // The generation checks prevent obsolete cooperating writers restoring it.
+    if(!on)setEnabledNow(false);
+    else{storageWarning();document.dispatchEvent(new CustomEvent("pp:progress-update",{detail:snapshot()}));}
+  });}
+  function reset(){return journalLock(resetNow);}
 
   // Latest attempt drives review, best score remains the achievement metric.
   function reviewPlan() {
@@ -509,14 +554,13 @@
         lang === "zh" ? "删除已保存的学习进度和复习计划？" : "Удалить сохранённый прогресс и план повторения?";
       if (!t.checked && !window.confirm(msg)) { t.checked = true; return; }
       setEnabled(t.checked);
-      renderInto(root);
     });
     var r = root.querySelector("#pp-reset");
     if (r) r.addEventListener("click", function () {
       var msg = window.PP && PP.t
         ? PP.t("Сбросить баллы, достижения и историю?", "Reset points, achievements and history?")
         : "Сбросить баллы, достижения и историю?";
-      if (window.confirm(msg)) { reset(); renderInto(root); }
+      if (window.confirm(msg)) reset();
     });
   }
 
@@ -526,8 +570,8 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
-  document.addEventListener("pp:test-complete", function (e) { onTest(e.detail); });
-  document.addEventListener("pp:scenario-complete", function (e) { onScenario(e.detail); });
+  document.addEventListener("pp:test-complete", function (e) { var d=e.detail;completion(function(){onTest(d);}); });
+  document.addEventListener("pp:scenario-complete", function (e) { var d=e.detail;completion(function(){onScenario(d);}); });
 
   load();
   if (typeof window.addEventListener === "function") {
@@ -545,6 +589,8 @@
     renderInto: renderInto,
     levels: LEVELS,
     achievements: ACHIEVEMENTS,
-    enabled: durableEnabled
+    enabled: durableEnabled,
+    journalLock: journalLock,
+    pending: function(){return pendingWrites;}
   };
 })();

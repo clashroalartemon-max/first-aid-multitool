@@ -1,0 +1,92 @@
+name: Night upgrade acceptance
+on:
+  pull_request:
+    paths:
+      - "**.html"
+      - "js/**"
+      - "lab/**"
+      - "css/**"
+      - "tests/**"
+      - "tools/**"
+      - "sw.js"
+      - "release.json"
+      - ".github/workflows/night-acceptance.yml"
+  push:
+    branches: [main]
+    paths:
+      - "**.html"
+      - "js/**"
+      - "lab/**"
+      - "css/**"
+      - "tests/**"
+      - "tools/**"
+      - "sw.js"
+      - "release.json"
+      - ".github/workflows/night-acceptance.yml"
+permissions:
+  contents: read
+jobs:
+  night-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Verify signed release, old and new contracts
+        run: |
+          set -eu
+          node tools/release.cjs --verify
+          node tests/static-integrity.cjs
+          node tests/test-progress.js
+          node tests/test-adaptive-learning.js
+          node tests/test-lesson-builder.js
+          node tests/test-incident-builder.js
+          node tests/classroom-gate-preparation.cjs
+          node tests/classroom-timed-recovery.cjs
+          node tests/night-pwa-state.cjs
+          node tests/pilot-draft-test.cjs
+          python -B tests/pilot_summary_test.py
+          node tests/pilot-summary-parity.cjs
+          node tests/classroom-aggregate-test.cjs
+  night-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium for Playwright
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Test real user flows
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: |
+          set -eu
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-night-http.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/ >/dev/null
+          node tests/night-atlas-locale-cls.cjs
+          node tests/night-atlas-text-enlargement.cjs
+          node tests/night-atlas-source-language.cjs
+          node tests/progress-concurrent-browser.cjs
+          node tests/night-teacher-lock-browser.cjs
+          node tests/classroom-gate-preparation-browser.cjs
+          node tests/classroom-wait-recovery-browser.cjs
+          node tests/classroom-timed-recovery-browser.cjs
+          node tests/night-owner-review-session.cjs

@@ -24,8 +24,10 @@ const key="pp-adaptive-learning-v1";
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null);
   await page.goto(base+"/progress.html");
   await page.locator("#pp-consent-toggle").click();
+  await page.waitForFunction(()=>localStorage.getItem("pp-progress-consent")==="1");
   assert.equal(await page.evaluate(()=>localStorage.getItem("pp-progress-consent")),"1");
   await completeScenario();
+  await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||"{}").attempts?.length===1,key);
   assert.equal(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).attempts.length,key),1);
   // Real quiz completion yields per-question thematic counts, not one aggregate.
   await page.goto(base+"/tests.html");
@@ -38,6 +40,7 @@ const key="pp-adaptive-learning-v1";
    if(await page.locator(".q-opt input:disabled,#q-input:disabled").count())await page.locator("#q-next").click();
   }
   await page.locator(".review-item").first().waitFor();
+  await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||"{}").attempts?.length===2,key);
   const stored=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).attempts,key);
   assert.equal(stored.length,2);
   const quiz=stored.find(x=>x.kind==="test");
@@ -66,6 +69,7 @@ const key="pp-adaptive-learning-v1";
   await page.evaluate(()=>localStorage.setItem("pp-lang","ru"));await page.reload();
   page.once("dialog",d=>d.accept());
   await page.locator("#pp-consent-toggle").click();
+  await page.waitForFunction(k=>localStorage.getItem(k)===null&&localStorage.getItem("pp-progress-consent")===null,key);
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null);
   await completeScenario();
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null);

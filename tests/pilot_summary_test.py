@@ -81,9 +81,26 @@ class PilotProvenanceCLI(unittest.TestCase):
                     self.assertEqual(run.returncode, 0, run.stderr)
                     result = json.loads(run.stdout)
                     expected = calculate(track, row+'\n')
-                    self.assertEqual(result, dict(expected, nomination=track, record_kind=kind, provenance_verified=False, report_scope='LOCAL_DESCRIPTIVE_AGGREGATES', external_approval_required=True, small_sample_warning=True))
+                    small_cells = sorted(k for k, v in expected.items()
+                                         if k in ('enrolled','pre_observed','post_observed','paired','incomplete',
+                                                  'pre_only','post_only','neither','improved','unchanged','worsened',
+                                                  'repeated','paired_repeated','unequal_pair_totals','pre_found_all',
+                                                  'post_found_all','pre_not_found_all','post_not_found_all','both_found')
+                                         and 0 < v < 5)
+                    self.assertEqual(result, dict(expected, nomination=track, record_kind=kind, provenance_verified=False, report_scope='LOCAL_DESCRIPTIVE_AGGREGATES', external_approval_required=True, small_sample_warning=True, small_cell_fields=small_cells))
                     self.assertNotIn('X1', run.stdout)
                     self.assertNotIn('local-dataset', run.stdout)
+
+    def test_small_subgroup_with_large_pair_count(self):
+        lines = ''.join(f'Q{i},1,4,1,4,{("0,4" if i == 0 else ",")},SYNTHETIC\n'
+                        for i in range(10))
+        run = run_cli('2', lines, '--record-kind', 'SYNTHETIC')
+        self.assertEqual(run.returncode, 0, run.stderr)
+        result = json.loads(run.stdout)
+        self.assertEqual(result['paired'], 10)
+        self.assertTrue(result['small_sample_warning'])
+        self.assertEqual(result['small_cell_fields'], ['paired_repeated', 'repeated'])
+        self.assertNotIn('Q0', run.stdout)
 
     def test_cli_rejects_noncanonical_failed_search_time(self):
         self.assert_rejected(

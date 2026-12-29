@@ -124,25 +124,112 @@
     });
     const measured = preCount || postCount || (track === "2" && repeats.length);
     out.data_state = !seen.size ? "NO_RECORDS" : !measured ? "NO_MEASUREMENTS" : pairs.length ? "PAIRED_AVAILABLE" : "NO_COMPLETE_PAIRS";
+    const counts = ["enrolled", "pre_observed", "post_observed", "paired", "incomplete", "pre_only", "post_only", "neither", "improved", "unchanged", "worsened"].concat(track === "2" ?
+      ["repeated", "paired_repeated", "unequal_pair_totals"] : ["pre_found_all", "post_found_all", "pre_not_found_all", "post_not_found_all", "both_found"]);
+    out.small_cell_fields = Object.freeze(counts.filter(field => out[field] > 0 && out[field] < 5).sort());
+    out.small_sample_warning = out.small_sample_warning || out.small_cell_fields.length > 0;
     return Object.freeze(out);
   }
 
+  // A declaration records only what a coordinator states, never acceptance.
+  // These seven requirements mirror the prepared pilot protocol, not a claim
+  // that an organizer has adopted it.
+  const readinessItems = Object.freeze([
+    ["medical_review", "Письменное медицинское заключение по отобранным заданиям"],
+    ["legal_review", "Письменное юридическое заключение по содержанию и обработке данных"],
+    ["institution_decision", "Решение уполномоченного подразделения и порядок участия"],
+    ["privacy_and_consent", "Утверждённое основание обработки, информационный лист и согласие при необходимости"],
+    ["version_freeze", "Фиксация версии, хешей контента и форм до сбора"],
+    ["independent_methodist", "Независимый методист, критерии и эквивалентность форм A/B"],
+    ["safe_storage", "Согласованный порядок доступа, хранения и удаления рабочих файлов"]
+  ].map(item => Object.freeze(item)));
+  const statuses = Object.freeze(["NOT_PROVIDED", "DECLARED_AVAILABLE"]);
+  function declaredCount(raw) {
+    if (typeof raw !== "string") fail("Числа должны быть введены вручную как целые значения.");
+    const value = raw.trim();
+    if (!value) return null;
+    if (!/^[0-9]{1,5}$/.test(value) || Number(value) > maxRows) fail("Введите целые числа от 0 до 10000 или оставьте поля пустыми.");
+    return Number(value);
+  }
+  function prepareDraft(data, invitedRaw, startedRaw, selections) {
+    if (!data || !Object.prototype.hasOwnProperty.call(fields, data.nomination) || !kinds.includes(data.record_kind) ||
+        !Number.isInteger(data.enrolled) || data.enrolled < 0 || data.enrolled > maxRows ||
+        !Number.isInteger(data.paired) || data.paired < 0 || data.paired > data.enrolled) fail("Нет проверенной локальным калькулятором сводки.");
+    const invited = declaredCount(invitedRaw), started = declaredCount(startedRaw);
+    if (invited !== null && invited < data.enrolled) fail("Приглашённых не может быть меньше числа строк наблюдений.");
+    if (started !== null && started < data.enrolled) fail("Начавших не может быть меньше числа строк наблюдений.");
+    if (invited !== null && started !== null && started > invited) fail("Начавших не может быть больше приглашённых.");
+    const ids = readinessItems.map(item => item[0]);
+    if (!selections || typeof selections !== "object" || Object.keys(selections).length !== ids.length ||
+        ids.some(id => !Object.prototype.hasOwnProperty.call(selections,id) || !statuses.includes(selections[id]))) fail("Недопустимое состояние деклараций.");
+    const declarations = ids.map(id => ({id, status: selections[id], independently_verified: false}));
+    const declared = declarations.filter(item => item.status === "DECLARED_AVAILABLE").length;
+    // Rebuild aggregate with only the calculator's known schema. No arbitrary
+    // extra keys, free-form statements, codes, record arrays or file metadata.
+    const numeric = ["enrolled","paired","incomplete","pre_observed","post_observed","pre_only","post_only","neither","pre_pct","post_pct","delta_pp","improved","unchanged","worsened"].concat(data.nomination === "2" ?
+      ["repeated","repeat_pct","paired_repeated","unequal_pair_totals"] :
+      ["pre_found_all","post_found_all","pre_not_found_all","post_not_found_all","both_found","median_seconds_saved"]);
+    const aggregate = {
+      nomination: data.nomination, record_kind: data.record_kind, provenance_verified: false,
+      report_scope: "LOCAL_DESCRIPTIVE_AGGREGATES", external_approval_required: true
+    };
+    for (const name of numeric) {
+      const value = data[name];
+      if (value !== null && (typeof value !== "number" || !Number.isFinite(value))) fail("Неверное числовое поле сводки.");
+      aggregate[name] = value;
+    }
+    if (!["NO_RECORDS","NO_MEASUREMENTS","NO_COMPLETE_PAIRS","PAIRED_AVAILABLE"].includes(data.data_state)) fail("Неверное состояние наблюдений.");
+    aggregate.data_state = data.data_state;
+    aggregate.small_cell_fields = Array.isArray(data.small_cell_fields) ? data.small_cell_fields.filter(name => numeric.includes(name) && Number.isInteger(data[name]) && data[name] > 0 && data[name] < 5) : [];
+    aggregate.small_sample_warning = data.paired < 5 || aggregate.small_cell_fields.length > 0;
+    const coordinatorCounts = {
+      source: "COORDINATOR_DECLARATION_UNVERIFIED",
+      invited, started, rows_in_csv: data.enrolled, complete_pairs: data.paired,
+      started_without_csv_rows: started === null ? null : started - data.enrolled
+    };
+    const declarationSmallCells = ["invited","started","started_without_csv_rows"].filter(name => coordinatorCounts[name] !== null && coordinatorCounts[name] > 0 && coordinatorCounts[name] < 5);
+    return Object.freeze({
+      schema: "pp-pilot-local-draft-1", report_scope: "LOCAL_DRAFT_NOT_SUBMISSION_EVIDENCE",
+      nomination: data.nomination, record_kind: data.record_kind,
+      provenance_verified: false, external_approval_required: true, submission_ready: false, disclosure_review_required: true,
+      declaration_state: declared === 0 ? "NO_DECLARATIONS" : declared === ids.length ? "ALL_DECLARED_UNVERIFIED" : "SOME_DECLARED_UNVERIFIED",
+      coordinator_counts: coordinatorCounts, declaration_small_cells: declarationSmallCells,
+      declaration_count: declared, declarations, aggregate
+    });
+  }
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = Object.freeze({report, maxBytes, maxRows, template: track => fields[track].concat("record_kind").join(",") + "\n"});
+    module.exports = Object.freeze({report, prepareDraft, readinessItems, maxBytes, maxRows, template: track => fields[track].concat("record_kind").join(",") + "\n"});
     return;
   }
   const doc = root.document;
   if (!doc) return;
   const $ = id => doc.getElementById(id);
   const file = $("file"), track = $("track"), kind = $("kind"), result = $("result"), status = $("status");
-  let aggregate = null, generation = 0;
+  let aggregate = null, draft = null, generation = 0;
   const names = { "2": "№ 2 — Практикум решений", "5": "№ 5 — Справочник курсанта" };
   const states = { NO_RECORDS: "Строк наблюдений нет", NO_MEASUREMENTS: "Есть строки, но нет измерений", NO_COMPLETE_PAIRS: "Измерения есть, полных пар нет", PAIRED_AVAILABLE: "Есть полные пары до/после" };
   const formatted = (value, unit = "") => value == null ? "Нет данных" : String(value).replace(".", ",") + unit;
+  const readiness = $("readiness"), draftControls = $("draft-checks");
+  readinessItems.forEach(([id, title]) => {
+    const label = doc.createElement("label"), select = doc.createElement("select");
+    select.id = "declaration-" + id; label.htmlFor = select.id; label.textContent = title;
+    for (const [value, text] of [["NOT_PROVIDED", "Не заявлено"], ["DECLARED_AVAILABLE", "Заявлено наличие · не проверено"]]) {
+      const opt = doc.createElement("option"); opt.value = value; opt.textContent = text; select.append(opt);
+    }
+    label.append(select); draftControls.append(label);
+  });
+  function resetDraft() {
+    draft = null; readiness.hidden = true; $("save-draft").disabled = true;
+    $("invited").value = ""; $("started").value = "";
+    readinessItems.forEach(([id]) => { $("declaration-" + id).value = "NOT_PROVIDED"; });
+    $("draft-flow-rows").replaceChildren(); $("draft-declaration-rows").replaceChildren();
+    $("draft-status").textContent = ""; $("draft-preview").hidden = true;
+  }
   function clear(message) {
     generation++;
     aggregate = null; file.value = ""; result.hidden = true; $("save").disabled = true; $("print").disabled = true;
     $("rows").replaceChildren(); $("warnings").replaceChildren(); $("mark").textContent = "";
+    resetDraft();
     status.textContent = message || "Нет данных. Выберите параметры и CSV.";
   }
   function addRow(label, value, denominator = "") {
@@ -181,11 +268,39 @@
       addRow("Медиана экономии времени", formatted(data.median_seconds_saved, " с"), String(data.both_found));
       warning("Неуспех фиксируется как 90 секунд. По одной успешной попытке экономия времени не вычисляется. Причины неуспеха и технические отклонения фиксируются отдельно.");
     }
-    if (data.small_sample_warning) warning("Меньше пяти полных пар: даже агрегаты могут позволить узнавание человека. Не передавайте без независимой оценки раскрытия.");
+    if (data.paired < 5) warning("Меньше пяти полных пар: сравнительная сводка ограничена; не передавайте без независимой оценки раскрытия.");
+    if (data.small_cell_fields.length) warning("Есть наблюдаемые подгруппы меньше пяти человек, включая отдельные знаменатели: даже агрегаты могут позволить узнавание. Не передавайте без оценки раскрытия.");
     warning("Вывод описательный. Различие до/после не доказывает эффект платформы и не является медицинской аттестацией.");
     warning("Подлинность наблюдений, допуск к пилоту, протокол, формы A/B и внешнее разрешение должны подтверждаться отдельно.");
-    result.hidden = false; $("save").disabled = false; $("print").disabled = false;
+    result.hidden = false; $("save").disabled = false; readiness.hidden = false;
+    updateDraft();
     status.textContent = "Расчёт завершён. Исходные строки и имя файла не сохраняются и не входят в выгрузку.";
+  }
+  function draftRow(host, label, value) {
+    const row = doc.createElement("tr"), th = doc.createElement("th"), td = doc.createElement("td");
+    th.scope = "row"; th.textContent = label; td.textContent = value; row.append(th, td); host.append(row);
+  }
+  function updateDraft() {
+    draft = null; $("save-draft").disabled = true; $("print").disabled = true;
+    $("draft-preview").hidden = true;
+    $("draft-flow-rows").replaceChildren(); $("draft-declaration-rows").replaceChildren();
+    if (!aggregate) return;
+    const choices = Object.fromEntries(readinessItems.map(([id]) => [id, $("declaration-" + id).value]));
+    try {
+      draft = prepareDraft(aggregate, $("invited").value, $("started").value, choices);
+      const counts = draft.coordinator_counts, rows = $("draft-flow-rows");
+      draftRow(rows, "Приглашено · заявлено", formatted(counts.invited));
+      draftRow(rows, "Начало участие · заявлено", formatted(counts.started));
+      draftRow(rows, "Строк CSV · рассчитано", counts.rows_in_csv);
+      draftRow(rows, "Полных пар · рассчитано", counts.complete_pairs);
+      draftRow(rows, "Начавшие, для которых нет строки CSV · расчёт от декларации", formatted(counts.started_without_csv_rows));
+      const decls = $("draft-declaration-rows");
+      readinessItems.forEach(([id,label]) => draftRow(decls, label, choices[id] === "DECLARED_AVAILABLE" ? "Заявлено наличие · независимо не проверено" : "Не заявлено"));
+      $("draft-status").textContent = "Заявлено наличие условий: " + draft.declaration_count + " из " + readinessItems.length + ". Подтверждений в калькуляторе нет. Допуск и готовность к подаче не установлены." + (draft.declaration_small_cells.length ? " Есть малые заявленные подгруппы: требуется оценка раскрытия перед передачей." : "");
+      $("draft-preview").hidden = false; $("save-draft").disabled = false; $("print").disabled = false;
+    } catch (error) {
+      $("draft-status").textContent = error.message + " Черновик отчёта не сформирован; сводка CSV доступна отдельно.";
+    }
   }
   function download(text, filename, mime) {
     const url = URL.createObjectURL(new Blob([text], {type: mime}));
@@ -199,7 +314,13 @@
   $("save").addEventListener("click", () => {
     if (aggregate) download(JSON.stringify(aggregate, null, 2) + "\n", "pilot-" + aggregate.nomination + "-aggregate-local.json", "application/json;charset=utf-8");
   });
-  $("print").addEventListener("click", () => { if (aggregate) root.print(); });
+  $("save-draft").addEventListener("click", () => {
+    if (draft) download(JSON.stringify(draft, null, 2) + "\n", "pilot-" + draft.nomination + "-draft-local.json", "application/json;charset=utf-8");
+  });
+  $("invited").addEventListener("input", updateDraft);
+  $("started").addEventListener("input", updateDraft);
+  draftControls.addEventListener("change", updateDraft);
+  $("print").addEventListener("click", () => { if (draft) root.print(); });
   file.addEventListener("change", async () => {
     const selected = file.files && file.files[0], nomination = track.value, recordKind = kind.value;
     clear();
