@@ -36,7 +36,7 @@ try{
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);console.log('PASS classroom gate, local reload, manual packet exchange, revision, stale conflict, quota and explicit reset');
  if(process.env.GROUP_ONLY!=='1'){
   await p.goto(base+'/plan2-relay.html');await loc('#plan2-release-gate').waitFor({state:'hidden',timeout:30000});
-  assert.match(await text('#app'),/A читает/);await loc('#app input[type=checkbox]').check();
+  assert.match(await text('#app'),/A читает/);await loc('#relay-local-storage').check();
   await p.getByRole('button',{name:'Начать',exact:true}).click();assert.match(await text('#app'),/Участник A читает/);
   await p.getByRole('button',{name:'Скрыть и передать'}).click();assert.match(await text('#app'),/Участник B передаёт/);assert.equal((await text('#app')).includes('В 10:20 я был'),false);
   await p.getByRole('button',{name:'Передано — к ответу третьего'}).click();assert.match(await text('#app'),/Ответ участника C/);

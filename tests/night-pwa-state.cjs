@@ -99,3 +99,15 @@ test("subscriber exception cannot break native check; subscriptions can be remov
  await f.api.check();assert.equal(f.phase(),"unchanged");assert.equal(counter,2);
  off();await f.api.check();assert.equal(counter,2);
 });
+
+test("a failed initial worker with an empty registration re-registers on the very next retry",async()=>{
+ const f=fixture({controller:false});
+ const rejected=worker("installing");f.reg.installing=rejected;
+ await f.api.check();assert.equal(f.phase(),"installing");assert.deepEqual(f.count(),[1,0]);
+ f.reg.installing=null;rejected.change("redundant");assert.equal(f.phase(),"error");
+ const replacement=worker("installing"),newReg=target({active:null,installing:replacement,waiting:null});
+ f.registrationResponse(()=>Promise.resolve(newReg));
+ await f.api.check();assert.equal(f.phase(),"installing");assert.deepEqual(f.count(),[2,0]);
+ newReg.installing=null;newReg.active=replacement;replacement.change("activated");f.control(replacement);
+ assert.equal(f.phase(),"unchanged");assert.ok(!f.phases.includes("available"));
+});

@@ -1,15 +1,43 @@
 /* Teacher analytics: diagnostics, individual tasks, review intervals and lesson timer. */
 (function () {
   "use strict";
+  // Receipt equality is only a local duplicate signal, not proof that two
+  // observations belong to the same participant. Never export this value.
+  function receiptFingerprint(r) {
+    if (!r || typeof r.file !== "string" || typeof r.title !== "string" ||
+        !Number.isSafeInteger(r.score) || !Number.isSafeInteger(r.total) || r.total <= 0 ||
+        r.score < 0 || r.score > r.total || !Number.isSafeInteger(r.completedAt)) return null;
+    return JSON.stringify([r.file, r.title, r.score, r.total, r.completedAt]);
+  }
   // Aggregates for the current teaching session: no identifiers, dates, labels,
   // input rows or per-participant data. This is not the contest pilot dataset.
   function pairedAggregate(session, core) {
     var students = session && Array.isArray(session.students) ? session.students : [];
     var preCount = 0, postCount = 0, paired = [], preOnly = 0, postOnly = 0, neither = 0;
-    var importedBoth = 0, manualOrMixed = 0, differentTestSets = 0;
-    function score(student, stage) {
-      var n = core.stagePercent(student, stage);
-      return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null;
+    var importedBoth = 0, manualBoth = 0, mixed = 0, differentTestSets = 0, differentTotals = 0, invalidStages = 0;
+    // Calculate from integer receipt numerators/denominators, not from rounded
+    // percentage labels. An invalid imported stage must never revive an old
+    // manual score as if the import did not exist.
+    function observation(student, stage) {
+      var missing = {percent:null, source:"missing", files:[], total:null};
+      if (!student || typeof student !== "object") return {percent:null, source:"invalid", files:[], total:null};
+      if (student.quizResults != null && !Array.isArray(student.quizResults)) return {percent:null, source:"invalid", files:[], total:null};
+      var entries = (student.quizResults || []).filter(function (r) { return r && r.stage === stage; });
+      if (entries.length) {
+        var score = 0, total = 0, seen = new Set();
+        for (var i = 0; i < entries.length; i++) {
+          var r = entries[i];
+          if (typeof r.file !== "string" || !r.file || seen.has(r.file) ||
+              !Number.isSafeInteger(r.score) || !Number.isSafeInteger(r.total) ||
+              r.total <= 0 || r.score < 0 || r.score > r.total) return {percent:null, source:"invalid", files:[], total:null};
+          seen.add(r.file); score += r.score; total += r.total;
+          if (!Number.isSafeInteger(score) || !Number.isSafeInteger(total)) return {percent:null, source:"invalid", files:[], total:null};
+        }
+        return {percent:score / total * 100, source:"imported", files:Array.from(seen).sort(), total:total};
+      }
+      var n = stage === "pre" ? student.preTest : student.postTest;
+      if (n == null) return missing;
+      return Number.isInteger(n) && n >= 0 && n <= 100 ? {percent:n, source:"manual", files:[], total:null} : {percent:null, source:"invalid", files:[], total:null};
     }
     function average(values) {
       if (!values.length) return null;
@@ -18,7 +46,10 @@
       return x < 0 && magnitude ? -magnitude : magnitude;
     }
     students.forEach(function (student) {
-      var before = score(student, "pre"), after = score(student, "post");
+      var pre = observation(student, "pre"), post = observation(student, "post");
+      var before = pre.percent, after = post.percent;
+      if (pre.source === "invalid") invalidStages++;
+      if (post.source === "invalid") invalidStages++;
       if (before !== null) preCount++;
       if (after !== null) postCount++;
       if (before === null || after === null) {
@@ -26,32 +57,43 @@
         return;
       }
       paired.push([before, after]);
-      var preTests = (student.quizResults || []).filter(function (r) { return r.stage === "pre"; }).map(function (r) { return r.file; }).sort();
-      var postTests = (student.quizResults || []).filter(function (r) { return r.stage === "post"; }).map(function (r) { return r.file; }).sort();
-      if (preTests.length && postTests.length) {
+      if (pre.source === "imported" && post.source === "imported") {
         importedBoth++;
-        if (preTests.join("\n") !== postTests.join("\n")) differentTestSets++;
-      } else manualOrMixed++;
+        if (JSON.stringify(pre.files) !== JSON.stringify(post.files)) differentTestSets++;
+        if (pre.total !== post.total) differentTotals++;
+      } else if (pre.source === "manual" && post.source === "manual") manualBoth++;
+      else mixed++;
     });
+    var receiptCounts = new Map();
+    students.forEach(function (student) {
+      if (!student || !Array.isArray(student.quizResults)) return;
+      student.quizResults.forEach(function (receipt) {
+        if (!receipt || !["pre","post"].includes(receipt.stage)) return;
+        var fp = receiptFingerprint(receipt);
+        if (fp !== null) receiptCounts.set(fp, (receiptCounts.get(fp) || 0) + 1);
+      });
+    });
+    var duplicateGroups = 0, duplicateEntries = 0;
+    receiptCounts.forEach(function (count) { if (count > 1) { duplicateGroups++; duplicateEntries += count; } });
     var measures = {enrolled:students.length, pre_observed:preCount, post_observed:postCount,
       paired:paired.length, incomplete:students.length-paired.length, pre_only:preOnly,post_only:postOnly,neither:neither,
-      paired_imported_both:importedBoth, paired_manual_or_mixed:manualOrMixed, imported_pairs_with_different_test_sets:differentTestSets};
+      paired_imported_both:importedBoth, paired_manual_both:manualBoth, paired_mixed:mixed,
+      paired_manual_or_mixed:manualBoth+mixed, imported_pairs_with_different_test_sets:differentTestSets,
+      imported_pairs_with_different_question_totals:differentTotals, invalid_stage_observations:invalidStages,
+      potential_duplicate_receipt_groups:duplicateGroups, potential_duplicate_receipt_entries:duplicateEntries};
     var smallCells = Object.keys(measures).filter(function (name) { return measures[name] > 0 && measures[name] < 5; }).sort();
-    return {
-      schema: "pp-classroom-paired-aggregate-1", report_scope: "LOCAL_TEACHING_DESCRIPTIVE_AGGREGATES",
+    return Object.assign({
+      schema: "pp-classroom-paired-aggregate-2", report_scope: "LOCAL_TEACHING_DESCRIPTIVE_AGGREGATES",
       provenance_verified: false, external_approval_required: true,
+      stage_precision: "RAW_RECEIPT_RATIO_OR_MANUAL_PERCENT",
+      comparison_basis: "EQUAL_WEIGHT_COMPLETE_PAIRS_UNVERIFIED_FORM_EQUIVALENCE",
       small_sample_warning: paired.length < 5 || smallCells.length > 0,
       small_cell_fields: smallCells,
-      enrolled: students.length, pre_observed: preCount, post_observed: postCount,
-      paired: paired.length, incomplete: students.length - paired.length,
-      pre_only: preOnly, post_only: postOnly, neither: neither,
       pre_pct: average(paired.map(function (p) { return p[0]; })),
       post_pct: average(paired.map(function (p) { return p[1]; })),
       delta_pp: average(paired.map(function (p) { return p[1] - p[0]; })),
-      paired_imported_both: importedBoth, paired_manual_or_mixed: manualOrMixed,
-      imported_pairs_with_different_test_sets: differentTestSets,
       data_state: !students.length ? "NO_RECORDS" : !preCount && !postCount ? "NO_MEASUREMENTS" : paired.length ? "PAIRED_AVAILABLE" : "NO_COMPLETE_PAIRS"
-    };
+    }, measures);
   }
   if (typeof module !== "undefined" && module.exports) { module.exports = { pairedAggregate: pairedAggregate }; return; }
   var root = document.getElementById("pp-classroom"), core = window.PP_CLASSROOM_CORE;
@@ -85,15 +127,19 @@
     var pair = pairedAggregate(session, core);
     function metric(value, unit) { return value == null ? "—" : value + unit; }
     function tr(ru, en, zh) { return '<span data-atlas-en="' + esc(en) + '" data-atlas-zh="' + esc(zh) + '">' + esc(ru) + '</span>'; }
+    html += '<p class="pc-note">' + tr("Верхние показатели округлены до целых процентов; входное и итоговое средние используют все доступные оценки отдельно. Ниже — точное парное сравнение по одинаковому знаменателю.", "Top indicators use rounded whole percentages; before and after means use all available scores separately. Below is the precise paired comparison with the same denominator.", "上方指标按整数百分比取整；前测与后测平均值分别使用所有可用成绩。下方为分母相同的精确配对比较。") + '</p>';
     html += '<section class="pc-group-practice" aria-labelledby="pc-paired-title"><h4 id="pc-paired-title">' + tr("Парное сравнение записей до и после", "Matched before/after records", "配对的前测和后测记录") + '</h4><div class="pc-analytics-summary">' +
       '<article><span>' + tr("Полных пар", "Complete pairs", "完整配对") + '</span><strong>' + pair.paired + ' / ' + pair.enrolled + '</strong></article>' +
       '<article><span>' + tr("До · только пары", "Before · matched only", "前测 · 仅配对") + '</span><strong>' + metric(pair.pre_pct, "%") + '</strong></article>' +
       '<article><span>' + tr("После · только пары", "After · matched only", "后测 · 仅配对") + '</span><strong>' + metric(pair.post_pct, "%") + '</strong></article>' +
       '<article><span>' + tr("Изменение · только пары", "Change · matched only", "变化 · 仅配对") + '</span><strong>' + (pair.delta_pp == null ? "—" : pair.delta_pp + " " + tr("п.п.", "pp", "百分点")) + '</strong></article></div>' +
       '<p class="pc-note">' + tr("Только до / только после / нет обоих:", "Only before / only after / neither:", "仅前测 / 仅后测 / 均无：") + ' ' + pair.pre_only + ' / ' + pair.post_only + ' / ' + pair.neither + '. ' +
-      tr("Пары с импортом на обоих этапах / с ручным вводом или смешанные:", "Pairs imported at both stages / manual or mixed:", "两阶段均导入 / 手动或混合配对：") + ' ' + pair.paired_imported_both + ' / ' + pair.paired_manual_or_mixed + '. ' +
-      tr("Различающиеся наборы импортированных тестов:", "Different imported test sets:", "导入测试集不同：") + ' ' + pair.imported_pairs_with_different_test_sets + '.</p>' +
-      '<p class="pc-note">' + tr("Средние по одинаковому знаменателю; ноль — результат, прочерк — нет данных. Это журнал занятия, не подтверждение апробации. Разные наборы тестов не подтверждают эквивалентность форм.", "Means use the same denominator; zero is observed, a dash means no data. This is a classroom journal, not pilot evidence. Different test sets do not establish form equivalence.", "平均值采用相同分母；零是观测值，破折号表示无数据。本课堂日志不构成试点评估证据；不同测试集不能证明试卷等价。") + '</p>' +
+      tr("Пары: импорт обоих этапов / ручной ввод обоих / смешанные:", "Pairs: both imported / both manual / mixed:", "配对：两阶段均导入 / 均手动 / 混合：") + ' ' + pair.paired_imported_both + ' / ' + pair.paired_manual_both + ' / ' + pair.paired_mixed + '. ' +
+      tr("Различаются наборы тестов / количество вопросов:", "Different test sets / question totals:", "测试集不同 / 题目总数不同：") + ' ' + pair.imported_pairs_with_different_test_sets + ' / ' + pair.imported_pairs_with_different_question_totals + '.</p>' +
+      (pair.invalid_stage_observations ? '<p class="pc-note">' + tr("Недопустимые показатели этапов исключены из расчёта; не заменены старыми ручными оценками:", "Invalid stage observations excluded; not replaced with stale manual scores:", "无效阶段观测已排除，未用旧手动成绩替代：") + ' ' + pair.invalid_stage_observations + '.</p>' : '') +
+      (pair.potential_duplicate_receipt_entries ? '<p class="pc-note">' + tr("Возможные повторные файлы: совпадающие поля в нескольких записях. Групп совпадений / записей:", "Possible repeated files: matching receipt fields in multiple records. Matching groups / entries:", "可能重复文件：多条记录字段相同。匹配组 / 记录：") + ' ' + pair.potential_duplicate_receipt_groups + ' / ' + pair.potential_duplicate_receipt_entries + '. ' +
+        tr("Проверьте происхождение вручную; совпадение не доказывает повтор участника и ничего не удаляет автоматически.", "Check provenance manually; matching fields do not prove a repeated participant and no data is automatically removed.", "请人工核查来源；字段匹配不证明参与者重复，数据不会自动删除。") + '</p>' : '') +
+      '<p class="pc-note">' + tr("Средние по одинаковому знаменателю; импортированные баллы делятся на число вопросов до округления. Ноль — результат, прочерк — нет данных. Это журнал занятия, не подтверждение апробации или эквивалентности форм.", "Means use the same denominator; imported scores use raw question totals before rounding. Zero is observed, a dash means no data. This is a classroom journal, not pilot evidence or proof of equivalent forms.", "平均值采用相同分母；导入成绩先按原始题目总数计算，再取整。零为观测值，破折号表示无数据。本课堂日志不构成试点评估或试卷等价证据。") + '</p>' +
       (pair.small_sample_warning ? '<p class="pc-note">' + tr("Меньше пяти полных пар или есть малая подгруппа: не передавайте даже агрегаты без согласования раскрытия.", "Fewer than five complete pairs or a small subgroup: do not share even aggregates without a disclosure review.", "完整配对少于五组或存在小样本子组：未经披露审查不得分享汇总数据。") + '</p>' : '') +
       '<div class="pc-actions"><button class="btn secondary" type="button" id="pc-analytics-aggregate">' + tr("Скачать только агрегаты (JSON)", "Download aggregates only (JSON)", "仅下载汇总（JSON）") + '</button></div><p class="pc-note">' + tr("В этой выгрузке нет кодов, дат, названия группы и отдельных результатов. Индивидуальный PDF и CSV ниже — отдельные локальные рабочие отчёты.", "This export excludes codes, dates, group names and individual records. The individual PDF and CSV below are separate local working reports.", "本导出不含代码、日期、班级名称或个人记录。下方个人 PDF 和 CSV 是独立本地工作报告。") + '</p></section>';
     var practiceResults = [], practiceStudents = 0;
@@ -189,44 +235,102 @@
   }
   function findStudent(code) { var s = current(); return s && s.students.find(function (x) { return x.code === code; }); }
   function saveChange(message) { if (app.save()) { render(); setStatus(message || "Аналитика сохранена локально."); } else render(); }
-  var quizImportButton = root.querySelector("#pc-quiz-import"), quizFileInput = root.querySelector("#pc-quiz-file"), pendingQuizImport = null;
+  var quizImportButton = root.querySelector("#pc-quiz-import"), quizFileInput = root.querySelector("#pc-quiz-file");
+  var pendingQuizImport = null, activeQuizReader = null, quizImportGeneration = 0;
+  function invalidateQuizImport(message) {
+    var wasPending = !!(pendingQuizImport || activeQuizReader);
+    quizImportGeneration++;
+    pendingQuizImport = null;
+    var reader = activeQuizReader; activeQuizReader = null;
+    if (reader && reader.readyState === 1) { try { reader.abort(); } catch (_) {} }
+    if (quizFileInput) quizFileInput.value = "";
+    if (wasPending && message && app.isEnabled()) setStatus(message, true);
+  }
+  function quizContextCurrent(context) {
+    if (!context || context.token !== quizImportGeneration || !app.isEnabled()) return false;
+    var session = current();
+    return !!(session && session === context.session && session.id === context.sessionId &&
+      session.students.some(function (student) { return student === context.student && student.code === context.studentCode; }) &&
+      root.querySelector("#pc-quiz-student").value === context.studentCode && root.querySelector("#pc-quiz-stage").value === context.stage);
+  }
   if (quizImportButton && quizFileInput) {
     quizImportButton.addEventListener("click", function () {
+      // Starting another chooser invalidates even a reader that cannot be
+      // aborted by this browser. Its late callback must not prompt or save.
+      invalidateQuizImport();
       var session = current(), code = root.querySelector("#pc-quiz-student").value, stage = root.querySelector("#pc-quiz-stage").value;
-      if (!app.isEnabled() || !session || !session.students.some(function (student) { return student.code === code; }) || (stage !== "pre" && stage !== "post")) { setStatus("Сначала выберите занятие, код участника и этап тестирования.", true); return; }
+      var student = session && session.students.find(function (s) { return s.code === code; });
+      if (!app.isEnabled() || !session || !student || (stage !== "pre" && stage !== "post")) { setStatus("Сначала выберите занятие, код участника и этап тестирования.", true); return; }
       if (!app.canEdit()) return;
-      pendingQuizImport = { sessionId: session.id, studentCode: code, stage: stage };
+      pendingQuizImport = { sessionId: session.id, studentCode: code, stage: stage, token: quizImportGeneration, session: session, student: student };
       quizFileInput.click();
     });
+    quizFileInput.addEventListener("cancel", function () { invalidateQuizImport(); });
     quizFileInput.addEventListener("change", function () {
       var file = quizFileInput.files && quizFileInput.files[0], importContext = pendingQuizImport;
       pendingQuizImport = null;
       if (!file || !app.isEnabled()) return;
-      if (!importContext) { setStatus("Контекст импорта устарел. Повторите выбор файла.", true); quizFileInput.value = ""; return; }
+      if (!quizContextCurrent(importContext)) { setStatus("Контекст импорта устарел. Повторите выбор файла.", true); quizFileInput.value = ""; return; }
       if (file.size > 20000) { setStatus("Файл результата превышает 20 КБ.", true); quizFileInput.value = ""; return; }
-      var reader = new FileReader();
+      var reader = new FileReader(); activeQuizReader = reader;
+      function currentReader() { return activeQuizReader === reader && quizContextCurrent(importContext); }
+      function finish() {
+        if (activeQuizReader === reader && importContext.token === quizImportGeneration) {
+          activeQuizReader = null; quizFileInput.value = "";
+        }
+      }
       reader.onload = function () {
         try {
-          if (!app.canEdit()) return;
-          var result = core.parseQuizResult(String(reader.result || ""));
+          if (!currentReader() || !app.canEdit() || !currentReader()) return;
+          var raw;
+          try { raw = new TextDecoder("utf-8", {fatal:true}).decode(reader.result); }
+          catch (_) { throw new Error("Не удалось прочитать файл результата в UTF-8."); }
+          var result = core.parseQuizResult(raw);
           var activeSession = current();
           var target = core.resolveImportTarget(app.getState().sessions, activeSession && activeSession.id, importContext, importContext.studentCode);
           var stage = target.stage, code = target.student.code, student = target.student;
+          if (student !== importContext.student || !currentReader()) return;
           if (stage !== "pre" && stage !== "post") throw new Error("Выберите участника и этап тестирования.");
           var entries = student.quizResults || [];
           var existing = entries.findIndex(function (item) { return item.file === result.file && item.stage === stage; });
           if (existing < 0 && entries.length >= 100) throw new Error("В журнале участника уже 100 результатов тестов.");
-          if (existing >= 0 && !window.confirm("Результат этого теста на выбранном этапе уже есть. Заменить его новым?")) return;
-          if (!app.canEdit()) return;
+          var fingerprint = receiptFingerprint(result);
+          function message(ru,en,zh) {
+            var lang = window.PP && window.PP.getLang ? window.PP.getLang() : document.documentElement.lang;
+            return ({ru:ru,en:en,zh:zh})[lang] || ru;
+          }
+          if (existing >= 0 && fingerprint !== null && receiptFingerprint(entries[existing]) === fingerprint) {
+            setStatus(message("Такой же результат уже сохранён. Повторный импорт ничего не изменил.", "The identical result is already saved. Reimport made no changes.", "相同结果已保存。重复导入未做任何更改。"));
+            return;
+          }
+          var duplicateElsewhere = fingerprint !== null && activeSession.students.some(function (candidate) {
+            return (candidate.quizResults || []).some(function (item, index) {
+              return !(candidate === student && index === existing) && receiptFingerprint(item) === fingerprint;
+            });
+          });
+          var prompt = existing >= 0 ? message("Результат этого теста на выбранном этапе уже есть. Заменить его новым?", "This test result already exists for the selected stage. Replace it?", "所选阶段已有该测试结果。替换为新结果吗？") : "";
+          if (duplicateElsewhere) prompt += (prompt ? "\n\n" : "") + message(
+            "Совпадающие поля результата уже сохранены в другой записи этого занятия. Это может быть повторный файл. Проверьте участника и этап. Принять запись?",
+            "Matching result fields are already saved in another record of this session. This may be a repeated file. Check the participant and stage. Accept this record?",
+            "本次课程的另一条记录已保存相同结果字段。这可能是重复文件。请核对参与者和阶段。接受这条记录吗？");
+          if (prompt && !window.confirm(prompt)) return;
+          if (!currentReader() || !app.canEdit() || !currentReader()) return;
           student.quizResults = entries;
           var entry = { file: result.file, title: result.title, score: result.score, total: result.total, percent: result.percent, completedAt: result.completedAt, stage: stage };
           if (existing >= 0) student.quizResults[existing] = entry; else student.quizResults.push(entry);
           if (app.save()) { selectedStudent = code; render(); setStatus("Результат теста импортирован для кода " + code + ". Средний балл этапа пересчитан."); }
-        } catch (error) { setStatus(error.message || "Не удалось импортировать результат.", true); }
-        finally { quizFileInput.value = ""; }
+        } catch (error) { if (currentReader()) setStatus(error.message || "Не удалось импортировать результат.", true); }
+        finally { finish(); }
       };
-      reader.onerror = function () { setStatus("Не удалось прочитать файл результата.", true); quizFileInput.value = ""; };
-      reader.readAsText(file, "utf-8");
+      reader.onerror = function () { if (currentReader()) setStatus("Не удалось прочитать файл результата.", true); finish(); };
+      reader.onabort = function () { finish(); };
+      try { reader.readAsArrayBuffer(file); }
+      catch (_) { if (currentReader()) setStatus("Не удалось прочитать файл результата.", true); finish(); }
+    });
+    ["#pc-quiz-student", "#pc-quiz-stage"].forEach(function (selector) {
+      root.querySelector(selector).addEventListener("change", function () {
+        invalidateQuizImport("Участник или этап изменён. Повторите выбор файла результата.");
+      });
     });
   }
   host.addEventListener("change", function (event) {
@@ -257,7 +361,7 @@
     var report = core.groupAnalytics(session);
     var html = '<h1>Отчёт об учебном прогрессе</h1><p>' + esc(session.date) + " · " + esc(session.group) + " · " + esc(session.title) + "</p><p>Участников: " + report.students + ". Входной тест: " + (report.preAverage == null ? "нет данных" : report.preAverage + "%") + ". Итоговый тест: " + (report.postAverage == null ? "нет данных" : report.postAverage + "%") + ". Средняя динамика: " + (report.delta == null ? "нет данных" : report.delta + " п.п.") + ".</p>";
     var pair = pairedAggregate(session, core);
-    html += '<p>Полных пар: ' + pair.paired + ' из ' + pair.enrolled + '. Только до / только после / нет обоих: ' + pair.pre_only + ' / ' + pair.post_only + ' / ' + pair.neither + '. До / после по полным парам: ' + (pair.pre_pct == null ? "нет данных" : pair.pre_pct + "%") + ' / ' + (pair.post_pct == null ? "нет данных" : pair.post_pct + "%") + '. Это индивидуальный рабочий отчёт, не подтверждение апробации.</p>';
+    html += '<p>Полных пар (точные импортированные доли): ' + pair.paired + ' из ' + pair.enrolled + '. Только до / только после / нет обоих: ' + pair.pre_only + ' / ' + pair.post_only + ' / ' + pair.neither + '. До / после по полным парам: ' + (pair.pre_pct == null ? "нет данных" : pair.pre_pct + "%") + ' / ' + (pair.post_pct == null ? "нет данных" : pair.post_pct + "%") + '. Пары: оба этапа импортированы / оба введены вручную / смешанные: ' + pair.paired_imported_both + ' / ' + pair.paired_manual_both + ' / ' + pair.paired_mixed + '. Различия наборов / общего числа вопросов: ' + pair.imported_pairs_with_different_test_sets + ' / ' + pair.imported_pairs_with_different_question_totals + '. Это индивидуальный рабочий отчёт, не подтверждение апробации.</p>';
     html += '<h2>Пробелы по темам</h2><table><thead><tr><th>Тема</th><th>Оценено</th><th>Средний уровень</th><th>Нужно повторить</th><th>Рекомендованная работа</th></tr></thead><tbody>';
     report.topics.forEach(function (t) { html += "<tr><td>" + esc(t.label) + "</td><td>" + t.assessed + "</td><td>" + (t.average == null ? "—" : t.average) + "</td><td>" + t.weak + "</td><td>" + esc(t.task) + "</td></tr>"; });
     html += '</tbody></table><h2>Индивидуальная динамика</h2><table><thead><tr><th>Код</th><th>Входной тест</th><th>Итоговый тест</th><th>Динамика</th><th>Слабые темы</th><th>Достижения</th></tr></thead><tbody>';
@@ -315,13 +419,14 @@
   });
   window.addEventListener("afterprint", function () { document.body.classList.remove("print-classroom"); });
   root.addEventListener("pp:journal-change", function () {
+    invalidateQuizImport();
     if (!current() || !app.isEnabled()) {
       stopTimer(); lastSession = ""; selectedStudent = "";
       root.querySelector("#pc-quiz-student").innerHTML = '<option value="">Сначала добавьте участника</option>';
     }
     render();
   });
-  root.addEventListener("pp:grades-change", render);
+  root.addEventListener("pp:grades-change", function () { invalidateQuizImport(); render(); });
   root.addEventListener("pp:show-card", function (event) { selectedStudent = event.detail; render(); });
   render();
 })();

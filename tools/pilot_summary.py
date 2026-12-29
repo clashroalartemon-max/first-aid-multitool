@@ -51,6 +51,7 @@ def _summary(track, stream, record_kind=None):
     if next(rows, None) != expected_header:
         raise ValueError('Неверные столбцы; для CLI используйте шаблон с record_kind')
     seen, pairs, repeat, times = set(), [], [], []
+    pre_values, post_values, pre_only_values, post_only_values = [], [], [], []
     pre_count = post_count = pre_only = post_only = neither = 0
     improved = unchanged = worsened = unequal_totals = 0
     pre_found = post_found = paired_repeat = 0
@@ -97,6 +98,14 @@ def _summary(track, stream, record_kind=None):
         pre_only += has_pre and not has_post
         post_only += has_post and not has_pre
         neither += not has_pre and not has_post
+        if has_pre:
+            pre_values.append(scores[0])
+            if not has_post:
+                pre_only_values.append(scores[0])
+        if has_post:
+            post_values.append(scores[1])
+            if not has_pre:
+                post_only_values.append(scores[1])
         if track == '2' and scores[2] is not None:
             repeat.append(scores[2])
         if track == '5':
@@ -129,6 +138,15 @@ def _summary(track, stream, record_kind=None):
         out.update(pre_found_all=pre_found, post_found_all=post_found,
                    pre_not_found_all=pre_count-pre_found, post_not_found_all=post_count-post_found,
                    both_found=len(times), median_seconds_saved=median(times) if times else None)
+    # These descriptive means identify missingness patterns; they are not a
+    # comparable group change and must never be subtracted as an effect.
+    out['coverage'] = {
+        'pre_observed_pct_of_rows': _round2(100 * pre_count / len(seen)) if seen else None,
+        'post_observed_pct_of_rows': _round2(100 * post_count / len(seen)) if seen else None,
+        'paired_pct_of_rows': _round2(100 * len(pairs) / len(seen)) if seen else None,
+        'all_pre_pct': _mean(pre_values), 'all_post_pct': _mean(post_values),
+        'pre_only_pct': _mean(pre_only_values), 'post_only_pct': _mean(post_only_values),
+    }
     measured = pre_count or post_count or (len(repeat) if track == '2' else 0)
     out['data_state'] = ('NO_RECORDS' if not seen else 'NO_MEASUREMENTS' if not measured
                          else 'PAIRED_AVAILABLE' if pairs else 'NO_COMPLETE_PAIRS')
@@ -147,7 +165,7 @@ def report(track, stream, kind):
                else ('pre_found_all', 'post_found_all', 'pre_not_found_all',
                      'post_not_found_all', 'both_found'))
     small_cells = sorted(field for field in counts if 0 < result[field] < 5)
-    return dict(nomination=track, record_kind=kind, provenance_verified=False,
+    return dict(schema='pp-pilot-aggregate-2', nomination=track, record_kind=kind, provenance_verified=False,
                 report_scope='LOCAL_DESCRIPTIVE_AGGREGATES', external_approval_required=True,
                 small_sample_warning=(result['paired'] < 5 or bool(small_cells)),
                 small_cell_fields=small_cells, **result)

@@ -43,3 +43,11 @@ test('live snapshot recovery retains completed intervals; open timers cannot cla
  const closed=W.liveWait(W.liveWait(W.blankWait(),'before','start',0),'before','close',100,{zero:true});
  assert.deepEqual(W.waitImport(W.waitSnapshot(closed)),closed);
 });
+test('unchanged local submissions reuse the same revision, while edited readiness increments it',()=>{
+ for(const initial of [W.gateBlank('K7ABC1'),blank()]){
+  const p=W.gatePacket(initial,'A',1,3),g=W.gatePut(initial,p).state;
+  assert.deepEqual(W.gatePacket(g,'A',1,3),p);
+  const again=W.gatePut(g,W.gatePacket(g,'A',1,3));assert.equal(again.status,'duplicate');assert.deepEqual(again.state,g);
+  assert.equal(W.gatePacket(g,'A',2,3).revision,2);
+ }
+});

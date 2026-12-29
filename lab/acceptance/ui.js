@@ -81,8 +81,8 @@ function updateSummary(){
  $('baseline-summary').textContent='Историческая техническая классификация '+meta.baseline+' (не состояние текущего релиза и не формальная приёмка): '+plans.map(snapshot).join(' | ');
  $('summary').textContent='Личные отметки владельца: '+(plan==='all'?'План II — '+summarize('II')+' | План-90 — '+summarize('90'):summarize(plan));
 }
-function draw(focusId){const root=$('rows'),q=$('query').value.trim().toLocaleLowerCase('ru'),plan=$('plan').value,filter=$('scope').value,by=$('outcome').value;root.replaceChildren();draftCount();let visible=0;updateSummary();
- for(const task of meta.tasks){const r=records.get(task.id),s=r?.outcome||'pending';if(plan!=='all'&&task.plan!==plan)continue;if(filter==='remaining'&&['PROTOTYPE_TESTED','TECHNICAL_CRITERION_VERIFIED'].includes(task.baseline))continue;if(by!=='all'&&by!==s)continue;if(q&&!([task.id,task.title,task.task,task.criterion,needs[task.id]||""].join(' ').toLocaleLowerCase('ru').includes(q)))continue;visible++;
+function draw(focusId){const root=$('rows'),q=$('query').value.trim().toLocaleLowerCase('ru'),plan=$('plan').value,filter=$('scope').value,by=$('outcome').value,byMode=$('record-mode').value;root.replaceChildren();draftCount();let visible=0;updateSummary();
+ for(const task of meta.tasks){const r=records.get(task.id),s=r?.outcome||'pending';if(plan!=='all'&&task.plan!==plan)continue;if(filter==='remaining'&&['PROTOTYPE_TESTED','TECHNICAL_CRITERION_VERIFIED'].includes(task.baseline))continue;if(by!=='all'&&by!==s)continue;if(byMode!=='all'&&byMode!==(r?.mode||'pending'))continue;if(q&&!([task.id,task.title,task.task,task.criterion,needs[task.id]||""].join(' ').toLocaleLowerCase('ru').includes(q)))continue;visible++;
  const a=el('article');a.id=task.id;a.dataset.state=s;const h=el('h2',task.id+' · '+task.title);h.tabIndex=-1;a.append(h);const b=el('p',base[task.baseline]||task.baseline);b.className='baseline';a.append(b,el('p',task.task),el('p','Критерий проверки: '+task.criterion));if(needs[task.id]){
   const next=el('p');next.className='next';next.append(el('strong','Для приёмки · '),document.createTextNode(needs[task.id]));a.append(next);
  }
@@ -100,12 +100,20 @@ function draw(focusId){const root=$('rows'),q=$('query').value.trim().toLocaleLo
  a.append(controls);root.append(a);
  }
  $('shown').textContent='Показано '+visible+' критериев. Это исходная техническая классификация и ваш журнал, не общий процент выполнения.';
+ const labels=['plan','scope','outcome','record-mode'].map(id=>$(id).selectedOptions[0]?.textContent||'—');
+ $('print-context').textContent='Фильтры печатного списка: '+labels.join(' · ')+' · '+visible+' критериев.'+(q?' Поиск применён.':'');
+
  if(focusId){const h=document.getElementById(focusId)?.querySelector('h2');if(h)h.focus();else $('outcome').focus();}
 }
 function clearStage(){++epoch;pending=null;$('import-stage').hidden=true;$('import-note').textContent='';$('import').value='';}
-for(const id of ['plan','scope','outcome'])$(id).onchange=()=>draw();$('query').oninput=()=>draw();
+for(const id of ['plan','scope','outcome','record-mode'])$(id).onchange=()=>draw();$('query').oninput=()=>draw();
 $('export').onclick=()=>{try{if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([C.dump(meta,[...records.values()])+'\n'],{type:'application/json'}));const a=el('a');a.href=url;a.download='FirstAid-owner-review.json';a.click();$('msg').textContent='Файл предложен для сохранения.';}catch{$('msg').textContent='Не удалось подготовить файл. Отметки сохранены в этой вкладке.';}};
-$('print').onclick=()=>window.print();
+$('export-summary').onclick=()=>{try{if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([JSON.stringify(C.summary(meta,[...records.values()]),null,2)+'\n'],{type:'application/json'}));const a=el('a');a.href=url;a.download='FirstAid-owner-review-summary.json';a.click();$('msg').textContent='Сводка без заметок подготовлена. Это личные результаты, не формальная приёмка.';}catch{$('msg').textContent='Не удалось подготовить сводку; текущие отметки не менялись.';}};
+function syncPrintPreference(){document.documentElement.dataset.printPrivate=$('print-private').checked?'yes':'no'}
+$('print-private').onchange=syncPrintPreference;
+window.addEventListener('beforeprint',syncPrintPreference);
+$('print').onclick=()=>{syncPrintPreference();window.print()};
+syncPrintPreference();
 $('import').onchange=async()=>{const f=$('import').files[0];clearStage();if(!f)return;const token=epoch;try{if(f.size>420000)throw Error('size');const b=new Uint8Array(await f.arrayBuffer());if(token!==epoch)return;pending=C.parse(meta,b);const add=pending.filter(r=>!records.has(r.id)&&!drafts.has(r.id));
  const conflict=pending.filter(r=>drafts.has(r.id)||(records.has(r.id)&&JSON.stringify(records.get(r.id))!==JSON.stringify(r)));
  $('import-note').textContent='В файле отметок — '+pending.length+'. В журнале — '+records.size+'. Новых — '+add.length+'. Конфликты с записями или черновиками — '+(conflict.map(r=>r.id).join(', ')||'нет')+'. При добавлении новых конфликтующие записи пропускаются. Полная замена удаляет прежние отметки и черновики.';

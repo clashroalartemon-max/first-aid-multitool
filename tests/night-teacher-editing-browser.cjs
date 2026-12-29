@@ -1,0 +1,46 @@
+"use strict";
+const assert=require("node:assert/strict"),{chromium}=require("playwright"),fs=require("node:fs/promises");
+const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,""),catalog=require("../scenarios/index.json"),testCatalog=require("../tests/index.json").tests;
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||undefined,args:["--no-sandbox"]});
+ try{
+ const c=await browser.newContext({locale:"ru-RU",serviceWorkers:"block",acceptDownloads:true,viewport:{width:390,height:844}});
+ const p=await c.newPage(),errors=[];p.on("pageerror",e=>errors.push(e.message));
+ await p.goto(base+"/teachers.html");await p.selectOption("#pc-jump","tp-lesson-builder");await p.waitForFunction(()=>document.querySelector("#tl-test").options.length>1);
+ await p.selectOption("#tl-topic","pravo");await p.selectOption("#tl-level","3");
+ const level3=catalog.items.find(x=>x.topic==="pravo"&&x.level===3);assert.ok(level3);
+ const inputs=()=>p.locator("#tl-scenarios input");
+ const selected=()=>inputs().evaluateAll(rows=>rows.filter(r=>r.checked).map(r=>r.value));
+ await p.locator('#tl-scenarios input[value="'+level3.id+'"]').check();
+ assert.deepEqual(await selected(),["s001","s002",level3.id]);
+ await p.click("#tl-generate");
+ const stages=()=>p.locator(".tp-stage-card"),stage=(i)=>stages().nth(i);
+ await stage(0).locator('[data-field="title"]').fill("QA heading");
+ await stage(0).locator('[data-field="description"]').fill("QA custom description");
+ const prior=await stage(4).locator('[data-field="description"]').inputValue();assert.match(prior,/список материалов/);
+ await p.selectOption("#tl-level","1");assert.deepEqual(await selected(),["s001"]);assert.match(await p.locator("#tl-status").innerText(),/исключены.*2/);
+ await p.selectOption("#tl-level","3");assert.deepEqual(await selected(),["s001"]);
+ await p.locator('#tl-scenarios input[value="s001"]').uncheck();await p.selectOption("#tl-level","2");assert.deepEqual(await selected(),[],"explicit empty selection must not create default checkmarks");
+ await p.locator('#tl-scenarios input[value="s001"]').check();await p.locator('#tl-scenarios input[value="s002"]').check();
+ assert.equal(await stage(0).locator('[data-field="description"]').inputValue(),"QA custom description");
+ const newTest="test-03-slr-and.json",href="tests.html?set="+(testCatalog.findIndex(t=>t.file===newTest)+1);
+ await p.selectOption("#tl-test",newTest);assert.equal(await stage(4).locator("a").getAttribute("href"),href);assert.equal(await stage(4).locator('[data-field="description"]').inputValue(),prior);
+ await p.click("#tl-save");await p.waitForFunction(()=>document.querySelector("#tp-lesson-builder").dataset.storagePending!=="true");
+ const saved=JSON.parse(await p.evaluate(()=>localStorage.getItem("pp-teacher-lesson-plan-v1")));assert.equal(saved.test,newTest);assert.equal(saved.stages[4].href,href);assert.equal(saved.stages[0].description,"QA custom description");
+ await p.selectOption("#tl-test","");assert.equal(await stage(4).locator("a").getAttribute("href"),"tests.html");
+ const [download]=await Promise.all([p.waitForEvent("download"),p.click("#tl-export")]);
+ const plan=JSON.parse(await fs.readFile(await download.path()));assert.equal(plan.test,"");assert.equal(plan.stages[4].href,"tests.html");
+ await p.selectOption("#tl-topic","bleed");assert.ok((await selected()).length>0);assert.equal(await stage(0).locator('[data-field="description"]').inputValue(),"QA custom description");
+ assert.ok(await stage(0).locator('[data-action="up"]').isDisabled());assert.ok(await stage(5).locator('[data-action="down"]').isDisabled());
+ await stage(0).locator('[data-action="down"]').press("Enter");assert.equal(await stage(1).locator('[data-field="title"]').inputValue(),"QA heading");
+ const focused=()=>p.evaluate(()=>({stage:document.activeElement.closest("[data-stage]")?.dataset.stage,action:document.activeElement.dataset.action,field:document.activeElement.dataset.field}));
+ assert.deepEqual(await focused(),{stage:"1",action:"down",field:undefined});
+ await stage(1).locator('[data-action="up"]').press("Enter");assert.equal(await stage(0).locator('[data-field="title"]').inputValue(),"QA heading");
+ assert.deepEqual(await focused(),{stage:"0",action:undefined,field:"title"});
+ await stage(0).locator('[data-action="remove"]').press("Enter");assert.equal(await stages().count(),5);assert.deepEqual(await focused(),{stage:"0",action:undefined,field:"title"});
+ await p.locator("#tl-add-stage").press("Enter");assert.equal(await stages().count(),6);assert.deepEqual(await focused(),{stage:"5",action:undefined,field:"title"});
+ await p.setViewportSize({width:320,height:640});await stage(5).locator('[data-field="title"]').scrollIntoViewIfNeeded();assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth<=1));
+ assert.deepEqual(errors,[]);
+ console.log("Lesson editing: explicit selections survive difficulty changes (no silent substitution), changed test links remain valid for save/export without rebuilding, edited text survives theme/material changes, keyboard reorder/remove/add keeps focus, 320px PASS.");
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

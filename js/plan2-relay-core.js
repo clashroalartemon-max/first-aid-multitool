@@ -40,5 +40,12 @@ function recoverSession(raw){
  if(d.active){d.history.push({type:'interrupted',id:d.active.id,mode:d.active.mode,familiar:d.history.some(r=>r.id===d.active.id),selected:null,interventions:'не указано'});d.active=null}
  return {mode:d.mode,history:d.history};
 }
-return Object.freeze({stories,story,score,shuffle,syntheticExport,SESSION_LIMIT,roles,serializeSession,recoverSession});
+const BACKUP_SCHEMA='firstaid-relay.synthetic-backup.v1',EXERCISE_VERSION='neutral-relay-AB-v1';
+function backupSession(history,mode){return JSON.stringify({schema:BACKUP_SCHEMA,exercise:EXERCISE_VERSION,synthetic:true,session:JSON.parse(serializeSession(history,mode,null))})}
+function importBackup(raw){
+ if(typeof raw!=='string'||!raw.length||new TextEncoder().encode(raw).length>65536)throw Error('Недопустимый размер копии');
+ const x=JSON.parse(raw);if(JSON.stringify(x)!==raw||!exact(x,'exercise,schema,session,synthetic')||x.schema!==BACKUP_SCHEMA||x.exercise!==EXERCISE_VERSION||x.synthetic!==true||x.session?.active!==null)throw Error('Неизвестная версия или неподходящая копия');
+ return recoverSession(JSON.stringify(x.session))
+}
+return Object.freeze({stories,story,score,shuffle,syntheticExport,SESSION_LIMIT,roles,serializeSession,recoverSession,backupSession,importBackup});
 });

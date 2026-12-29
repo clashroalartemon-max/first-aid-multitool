@@ -120,7 +120,7 @@ console.log("Adaptive learning tests passed: consent, local persistence, weak-to
  function add(id,at){emit(rt,"pp:scenario-complete",{id,topic:"bleed",level:1,correct:2,total:3,elapsedSeconds:20,completedAt:at,decisions:[]});}
  add("s031",1000);
  var stored=JSON.parse(rt.values.get("pp-adaptive-learning-v1"));
- stored.attempts.push({...stored.attempts[0],id:"s032",at:2000});
+ stored.attempts.push({...stored.attempts[0],id:"s032",at:2000,attemptId:"synthetic-second-tab-attempt"});
  rt.values.set("pp-adaptive-learning-v1",JSON.stringify(stored)); // simulates another tab
  add("s033",3000);
  assert.equal(rt.api.snapshot().length,3,"re-read latest journal before adding");
@@ -210,3 +210,96 @@ console.log("Adaptive progress generation isolation and same-generation recovery
  assert.equal(JSON.parse(reset.values.get(key)).generation,"old");
 })();
 console.log("Post-write revoke/reset cleanup, newer-generation preservation, and deletion-denial warning passed.");
+
+(function concreteMistakeRoutesAndHistory(){
+ const rt=runtime({value:true});
+ const attempt=(id,at,correct)=>emit(rt,"pp:scenario-complete",{id,topic:"bleed",title:"Synthetic exercise",level:1,correct:correct?1:0,total:1,elapsedSeconds:3,completedAt:at,decisions:[{sceneId:"start",correct,elapsedSeconds:3}]});
+ attempt("s031",1000,false);attempt("s032",2000,false);
+ assert.deepEqual(Array.from(rt.api.mistakes(),x=>x.id).sort(),["s031","s032"],"identical nodes in different cases remain distinct");
+ attempt("s031",3000,true);
+ assert.deepEqual(Array.from(rt.api.mistakes(),x=>x.id),["s032"],"only actual correction of this case clears its mistake");
+ assert.match(rt.root.innerHTML,/data-adaptive-focus="mistake-s032" href="scenarios.html\?case=s032"/);
+ assert.doesNotMatch(rt.root.innerHTML,/data-adaptive-focus="mistake-s031"/);
+ assert.match(rt.root.innerHTML,/История практики/);
+ emit(rt,"pp:test-complete",{file:"mixed.json",score:1,total:2,elapsedSeconds:10,completedAt:4000,mix:"3-0-2-0"});
+ assert.match(rt.root.innerHTML,/tests.html\?mix=3-0-2-0/);
+ assert.equal(rt.api.snapshot().find(x=>x.kind==="test").mix,"3-0-2-0");
+ for(let i=5;i<20;i++)attempt("s032",i*1000,true);
+ assert.match(rt.root.innerHTML,/data-adaptive-details="history"/);
+ assert.equal(rt.api.mistakes().length,0);
+ console.log("Concrete scenario correction, repeat history, preserved custom quiz settings and archive pass.");
+})();
+
+(function unreadableConsentIsNotRevocation(){
+ const enabled={value:true},rt=runtime(enabled);
+ emit(rt,"pp:scenario-complete",{id:"s031",topic:"bleed",level:1,correct:1,total:1,elapsedSeconds:1,completedAt:1000});
+ const key="pp-adaptive-learning-v1",old=rt.values.get(key);
+ const read=rt.localStorage.getItem;
+ rt.localStorage.getItem=function(k){if(k==="pp-progress-consent")throw Error("consent temporarily unreadable");return read.call(this,k);};
+ emit(rt,"pp:progress-update",{});
+ assert.equal(rt.values.get(key),old);
+ assert.equal(rt.api.snapshot().length,0);
+ rt.localStorage.getItem=read;
+ emit(rt,"pp:progress-update",{});
+ assert.equal(rt.api.snapshot().length,1);
+ console.log("Adaptive unreadable consent hides but does not delete saved entries, recovers on retry.");
+})();
+
+(function allDueThemesRemainReachable(){
+ const rt=runtime({value:true});
+ const topics=["pravo","safety","call","bleed","cpr","choke","trauma","burn","poison","water"];
+ topics.forEach((topic,i)=>emit(rt,"pp:scenario-complete",{id:"s"+String(i+1).padStart(3,"0"),topic,level:1,correct:0,total:1,elapsedSeconds:3,completedAt:1000+i}));
+ emit(rt,"pp:test-complete",{file:"mixed.json",score:0,total:1,elapsedSeconds:3,completedAt:2000});
+ assert.equal(rt.api.plan().due.length,11);
+ assert.match(rt.root.innerHTML,/data-adaptive-details="due"/);
+ assert.match(rt.root.innerHTML,/Ещё тем: 6/);
+ assert.equal((rt.root.innerHTML.match(/data-adaptive-focus="plan-/g)||[]).length,11);
+ console.log("All 11 due themes available, including general practice, beyond five initially visible.");
+})();
+
+(function equalMillisecondDistinctRetakes(){
+ const rt=runtime({value:true});
+ const detail={id:"s031",topic:"bleed",level:1,correct:1,total:1,elapsedSeconds:0,completedAt:1234,decisions:[]};
+ emit(rt,"pp:scenario-complete",detail);
+ emit(rt,"pp:scenario-complete",detail);
+ assert.equal(rt.api.snapshot().length,1,"same event detail object must not create a duplicate record");
+ emit(rt,"pp:scenario-complete",{...detail});
+ assert.equal(rt.api.snapshot().length,2,"distinct events at same timestamp remain distinct");
+ assert.notEqual(rt.api.snapshot()[0].attemptId,rt.api.snapshot()[1].attemptId);
+ const reload=runtime({value:true},Object.fromEntries(rt.values));
+ assert.equal(reload.api.snapshot().length,2,"distinct same-ms attempts survive reload");
+ const legacy=JSON.parse(rt.values.get("pp-adaptive-learning-v1"));
+ delete legacy.attempts[0].attemptId;legacy.attempts=legacy.attempts.slice(0,1);
+ const old=runtime({value:true},{"pp-adaptive-learning-v1":JSON.stringify(legacy)});
+ assert.equal(old.api.snapshot().length,1,"legacy schema without attempt ID preserved");
+ emit(old,"pp:scenario-complete",{...detail});
+ assert.equal(old.api.snapshot().length,2);
+ console.log("Distinct same-millisecond records persist with local IDs; event replay and legacy format covered.");
+})();
+
+(function snapshotChecksGenerationWithoutStorageEvent(){
+ const rt=runtime({value:true},{"pp-progress-generation-v1":"old"});
+ emit(rt,"pp:scenario-complete",{id:"s031",topic:"bleed",level:1,correct:1,total:1,elapsedSeconds:4,completedAt:1000});
+ assert.equal(rt.api.snapshot().length,1);
+ rt.values.set("pp-progress-generation-v1","new");
+ assert.equal(rt.api.snapshot().length,0,"old generation hidden even before storage event");
+ assert.equal(rt.api.summary().length,0);
+})();
+
+(function clockRollbackDoesNotEvictLatestAttempt(){
+ const now=Date.now(),future=now+2*86400000;
+ const old=Array.from({length:120},(_,i)=>({kind:"scenario",id:"s031",title:"Synthetic fixture",topic:"bleed",level:1,correct:1,total:1,elapsedSeconds:1,at:future+i,attemptId:"future-fixture-"+i,decisions:[]}));
+ const key="pp-adaptive-learning-v1";
+ const rt=runtime({value:true},{[key]:JSON.stringify({version:1,generation:null,attempts:old})});
+ assert.equal(rt.api.snapshot().length,120);
+ assert.match(rt.root.innerHTML,/даты позже текущего времени устройства/);
+ emit(rt,"pp:scenario-complete",{id:"s032",topic:"bleed",level:1,correct:0,total:1,elapsedSeconds:2,completedAt:now});
+ const saved=rt.api.snapshot();assert.equal(saved.length,120);
+ assert.equal(saved[0].attemptId,"future-fixture-1");
+ assert.equal(saved.at(-1).id,"s032");assert.equal(saved.at(-1).at,now);
+ assert.equal(rt.api.summary()[0].lastAt,now,"new completion remains latest despite earlier wall clock");
+ assert.equal(rt.api.summary()[0].lastScore,0);
+ const reload=runtime({value:true},Object.fromEntries(rt.values));
+ assert.equal(reload.api.snapshot().at(-1).id,"s032");
+ console.log("Clock rollback: prior valid 120 records retained until normal capacity eviction; actual new completion is last.");
+})();

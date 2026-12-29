@@ -14,3 +14,8 @@
 .adaptive-unmeasured ul{padding-left:1.3em;margin-bottom:0}
 .adaptive-unmeasured li a{display:inline-flex;min-height:44px;align-items:center}
 .adaptive-actions .btn{min-height:44px}
+.adaptive-history{list-style:none;padding:0;display:grid;gap:.65rem}
+.adaptive-history li{padding:.75rem 1rem;border:1px solid var(--v2-line);border-radius:12px;min-width:0;overflow-wrap:anywhere}
+.adaptive-history p{margin:.35rem 0}
+.adaptive-history time{color:var(--v2-muted);font-size:.9em}
+.adaptive-history a{display:inline-flex;align-items:center;min-height:44px}

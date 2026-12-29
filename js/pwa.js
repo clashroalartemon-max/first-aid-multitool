@@ -72,6 +72,11 @@
     setPhase("checking");
     failedWorker = false;
     try {
+      // A first install that fails can leave an empty, unregistered object.
+      // Re-register on the very next explicit retry rather than attempting
+      // update() on that dead object (which fails before requesting bytes).
+      if (registration && !registration.active && !registration.installing && !registration.waiting)
+        registration = null;
       if (!registration) registration = await sw.register("sw.js", { updateViaCache: "none" });
       watch(registration);
       if (pendingWorker || registration.installing || registration.waiting || registration.active?.state === "activating") {

@@ -25,5 +25,16 @@ function parse(meta,bytes){
  return pack(meta,parsed.records).records;
 }
 function totals(tasks,records,plan){const count={pending:0,pass:0,fail:0,blocked:0,skip:0},map=new Map(records.map(r=>[r.id,r]));for(const t of tasks){if(plan!=='all'&&t.plan!==plan)continue;const r=map.get(t.id);count[r?r.outcome:'pending']++;}return count;}
-return Object.freeze({pack,dump,parse,totals});
+function summary(meta,records){
+ const normalized=pack(meta,records).records,map=new Map(normalized.map(r=>[r.id,r]));
+ const plans=['II','90'].map(plan=>{
+  const tasks=meta.tasks.filter(t=>t.plan===plan),classification={};
+  for(const task of tasks)classification[task.baseline]=(classification[task.baseline]||0)+1;
+  return {plan,total:tasks.length,baselineClassification:classification,personalOutcomes:totals(meta.tasks,normalized,plan),
+   marked:tasks.filter(t=>map.has(t.id)).map(t=>{const r=map.get(t.id);return {id:t.id,outcome:r.outcome,mode:r.mode};})};
+ });
+ return {schema:'fa-owner-review-summary-1',baseline:meta.baseline,digest:meta.digest,formalAcceptance:false,
+  provenance:'PERSONAL_SELF_REPORTED_MARKS_NOT_FORMAL_ACCEPTANCE',plans};
+}
+return Object.freeze({pack,dump,parse,totals,summary});
 });

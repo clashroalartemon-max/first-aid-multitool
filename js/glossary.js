@@ -97,10 +97,10 @@
       var ch = (lang() !== "ru" ? tr(it.term) : it.term).charAt(0).toUpperCase();
       present[ch] = true;
     });
-    azEl.innerHTML = '<button type="button" data-l="all" class="' + (letter === "all" ? "is-on" : "") + '">' + (isEn() ? "All" : "Все") + "</button>" +
+    azEl.innerHTML = '<button type="button" data-l="all" aria-pressed="' + String(letter === "all") + '" class="' + (letter === "all" ? "is-on" : "") + '">' + (isEn() ? "All" : "Все") + "</button>" +
       alpha.map(function (l) {
         return '<button type="button" data-l="' + l + '"' + (present[l] ? "" : " disabled") +
-          ' class="' + (letter === l ? "is-on" : "") + '">' + l + "</button>";
+          ' aria-pressed="' + String(letter === l) + '" class="' + (letter === l ? "is-on" : "") + '">' + l + "</button>";
       }).join("");
   }
 
@@ -138,7 +138,14 @@
     var b = e.target.closest("[data-l]");
     if (!b || b.disabled) return;
     letter = b.getAttribute("data-l");
-    render();
+    // Keep the native buttons in place: replacing the focused control after
+    // Enter or Space drops keyboard focus and restarts the tab sequence.
+    azEl.querySelectorAll("[data-l]").forEach(function (button) {
+      var selected = button.getAttribute("data-l") === letter;
+      button.classList.toggle("is-on", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+    renderList();
   });
 
   if (searchEl) {

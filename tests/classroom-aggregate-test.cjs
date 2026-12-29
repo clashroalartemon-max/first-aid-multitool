@@ -31,4 +31,34 @@ r=pairedAggregate(large,core);
 assert.equal(r.paired,9);
 assert.equal(r.small_sample_warning,true);
 assert.deepEqual(r.small_cell_fields,["incomplete","pre_only"]);
+// Receipt ratios must not be rounded at the participant level: 1/3 to 2/3
+// is +33.33 pp even though legacy display labels are 33% and 67%.
+r=pairedAggregate({students:[{code:"PRIVATE-RATIO",preTest:100,postTest:0,
+  quizResults:[receipt("test-01-obiazannosti.json","pre",1,3),receipt("test-01-obiazannosti.json","post",2,3)]}]},core);
+assert.equal(r.schema,"pp-classroom-paired-aggregate-2");
+assert.deepEqual([r.pre_pct,r.post_pct,r.delta_pp],[33.33,66.67,33.33]);
+assert.equal(r.stage_precision,"RAW_RECEIPT_RATIO_OR_MANUAL_PERCENT");
+assert.deepEqual([r.paired_imported_both,r.paired_manual_both,r.paired_mixed],[1,0,0]);
+r=pairedAggregate({students:[
+  {code:"PRIVATE-MIX",preTest:25,postTest:99,quizResults:[receipt("test-01-obiazannosti.json","post",2,3)]},
+  {code:"PRIVATE-MAN",preTest:0,postTest:100},
+  {code:"PRIVATE-TOTAL",quizResults:[receipt("test-01-obiazannosti.json","pre",1,3),receipt("test-01-obiazannosti.json","post",1,6)]},
+  {code:"PRIVATE-INVALID",preTest:100,postTest:60,quizResults:[receipt("test-01-obiazannosti.json","pre",2,1)]},
+  {code:"PRIVATE-DUP",preTest:100,postTest:60,quizResults:[receipt("test-01-obiazannosti.json","pre",1,3),receipt("test-01-obiazannosti.json","pre",1,3)]}
+]},core);
+assert.deepEqual([r.paired,r.pre_only,r.post_only,r.invalid_stage_observations],[3,0,2,2]);
+assert.deepEqual([r.paired_imported_both,r.paired_manual_both,r.paired_mixed,r.imported_pairs_with_different_test_sets,r.imported_pairs_with_different_question_totals],[1,1,1,0,1]);
+assert.equal(r.paired_manual_or_mixed,2);
+assert.ok(!JSON.stringify(r).includes("PRIVATE"));
+const sameReceipt=receipt("test-01-obiazannosti.json","pre",1,3);
+r=pairedAggregate({students:[
+  {code:"SECRET-DUP-A",quizResults:[sameReceipt,{...sameReceipt,stage:"post"}]},
+  {code:"SECRET-DUP-B",quizResults:[sameReceipt]},
+  {code:"SECRET-NORMAL",quizResults:[{...sameReceipt,completedAt:sameReceipt.completedAt+1}]}
+]},core);
+assert.deepEqual([r.potential_duplicate_receipt_groups,r.potential_duplicate_receipt_entries],[1,3]);
+assert.equal(r.paired,1);assert.equal(r.pre_pct,33.33); // observations are flagged, not silently discarded.
+assert.ok(!JSON.stringify(r).includes("SECRET")&&!JSON.stringify(r).includes("private-fixture")&&!JSON.stringify(r).includes(sameReceipt.file));
+console.log("PASS duplicate receipt signal: matching locations counted without fingerprints/codes; no automatic removal.");
+console.log("PASS exact imported ratios, separate source types and question totals, invalid/duplicate receipts never resurrect stale manual score.");
 console.log("PASS classroom aggregate: paired denominator, imported vs manual, differing test sets, zero/null states, no identifiers, provenance/privacy boundary.");

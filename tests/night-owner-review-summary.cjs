@@ -1,0 +1,14 @@
+"use strict";
+const assert=require("node:assert/strict"),{chromium}=require("playwright"),fs=require("node:fs/promises");
+const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,"");
+global.window={};require("../lab/acceptance/data.js");const meta=global.window.FA_REVIEW_DATA,C=require("../lab/acceptance/core.js");
+const sample={id:meta.tasks[0].id,outcome:"fail",mode:"owner",at:"2026-12-29T19:00:00.000Z",note:"SYNTHETIC-PRIVATE-TEXT"};
+const expected=C.summary(meta,[sample]);assert.equal(expected.formalAcceptance,false);assert.equal(expected.plans[0].total,120);assert.equal(expected.plans[0].personalOutcomes.fail,1);assert.equal(expected.plans[1].total,90);assert.equal(expected.plans[1].personalOutcomes.pending,90);
+assert(!JSON.stringify(expected).includes(sample.note));assert(!JSON.stringify(expected).includes(sample.at));assert.throws(()=>C.parse(meta,new TextEncoder().encode(JSON.stringify(expected))));
+(async()=>{const b=await chromium.launch({headless:true,args:["--no-sandbox"],executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||undefined});try{
+ const c=await b.newContext({viewport:{width:320,height:820},serviceWorkers:"block",acceptDownloads:true});const p=await c.newPage(),errors=[];p.on("pageerror",e=>errors.push(e.message));await p.goto(base+"/lab/acceptance/index.html");
+ const row=p.locator("#rows article").first();const id=await row.getAttribute("id");await row.locator("select").first().selectOption("fail");await row.locator("input[type=text]").fill(sample.note);await row.getByRole("button",{name:"Записать",exact:true}).click();
+ const [f]=await Promise.all([p.waitForEvent("download"),p.locator("#export-summary").click()]);const raw=await fs.readFile(await f.path(),"utf8");const report=JSON.parse(raw);
+ assert.equal(report.formalAcceptance,false);assert.equal(report.provenance,"PERSONAL_SELF_REPORTED_MARKS_NOT_FORMAL_ACCEPTANCE");
+ assert.equal(report.plans[0].personalOutcomes.fail,1);assert.deepEqual(report.plans[0].marked,[{id,outcome:"fail",mode:"owner"}]);assert(!raw.includes(sample.note));assert(!raw.includes('"at"'));assert(!raw.includes('"note"'));assert.deepEqual(errors,[]);assert.ok((await p.locator("#rows").innerText()).includes(sample.note),"local note not removed");await p.locator('#record-mode').selectOption('expert');assert.equal(await p.locator('#rows article').count(),0);await p.locator('#record-mode').selectOption('owner');assert.equal(await p.locator('#rows article').count(),1);await p.locator('#record-mode').selectOption('all');assert.ok(await p.locator('#rows article').count()>1);await c.close();console.log("PASS owner summary: separate plans, correct counts, explicit nonformal status, download excludes explanations/timestamps, rejects as raw recovery, personal record retained");
+ }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

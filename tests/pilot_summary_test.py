@@ -35,6 +35,15 @@ class Pilot(unittest.TestCase):
         self.assertEqual((r['paired'], r['delta_pp'], r['repeat_pct']), (2,0,25))
         self.assertNotIn('X1',str(r))
 
+    def test_coverage_separates_unpaired_from_paired_means(self):
+        r = calculate('2', 'X1,1,3,2,3,,\nX2,0,4,,,,\nX3,,,1,2,,\n')
+        self.assertEqual(r['delta_pp'], 33.33)
+        self.assertEqual(r['coverage'], {
+            'pre_observed_pct_of_rows': 66.67, 'post_observed_pct_of_rows': 66.67,
+            'paired_pct_of_rows': 33.33, 'all_pre_pct': 16.67, 'all_post_pct': 58.33,
+            'pre_only_pct': 0, 'post_only_pct': 50,
+        })
+
     def test_repeat_without_complete_pair(self):
         r = calculate('2', 'X1,0,4,1,2,1,4\nX2,1,1,,,3,4\nX3,,,1,2,,\n')
         self.assertEqual((r['enrolled'], r['paired'], r['incomplete']), (3,1,2))
@@ -87,7 +96,7 @@ class PilotProvenanceCLI(unittest.TestCase):
                                                   'repeated','paired_repeated','unequal_pair_totals','pre_found_all',
                                                   'post_found_all','pre_not_found_all','post_not_found_all','both_found')
                                          and 0 < v < 5)
-                    self.assertEqual(result, dict(expected, nomination=track, record_kind=kind, provenance_verified=False, report_scope='LOCAL_DESCRIPTIVE_AGGREGATES', external_approval_required=True, small_sample_warning=True, small_cell_fields=small_cells))
+                    self.assertEqual(result, dict(expected, schema="pp-pilot-aggregate-2", nomination=track, record_kind=kind, provenance_verified=False, report_scope='LOCAL_DESCRIPTIVE_AGGREGATES', external_approval_required=True, small_sample_warning=True, small_cell_fields=small_cells))
                     self.assertNotIn('X1', run.stdout)
                     self.assertNotIn('local-dataset', run.stdout)
 

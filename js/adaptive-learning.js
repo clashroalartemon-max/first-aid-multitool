@@ -1,7 +1,7 @@
 /* Адаптивное обучение: локальная аналитика попыток и персональные рекомендации. */
 (function () {
   "use strict";
-  var KEY = "pp-adaptive-learning-v1", CONSENT = "pp-progress-consent", GENERATION = "pp-progress-generation-v1", MAX_ATTEMPTS = 120, DAY = 86400000;
+  var KEY = "pp-adaptive-learning-v1", CONSENT = "pp-progress-consent", GENERATION = "pp-progress-generation-v1", MAX_ATTEMPTS = 120, DAY = 86400000, MAX_TIMESTAMP=253402300799999-7*86400000;
   var TOPICS = {
     pravo:"Право и обязанности", safety:"Безопасность на месте", call:"Вызов скорой и передача", general:"Ситуации и комплексные задачи",
     bleed:"Кровотечения", cpr:"Реанимация и АНД", choke:"Удушье и инородное тело",
@@ -25,7 +25,7 @@
     TEST_TOPICS["topic-" + suffix] = TEST_TOPICS["builder-" + suffix] = topic;
   });
   TEST_TOPICS["mixed.json"] = TEST_TOPICS["course.json"] = "general";
-  var attempts = [], storageProblem = false, deletionProblem = false, root = document.getElementById("pp-adaptive-root");
+  var attempts = [], loadedEpoch=null, eventDetails=new WeakSet(), nextSequence=0, storageProblem = false, deletionProblem = false, root = document.getElementById("pp-adaptive-root");
   function consented() {
     // PP_PROGRESS is an in-memory flag: read the durable consent as well to
     // respect an opt-out performed in a different tab.
@@ -34,6 +34,7 @@
   }
   function generation(){return localStorage.getItem(GENERATION);}
   function safeSet(raw) { try { localStorage.setItem(KEY,raw); return true; } catch (e) { return false; } }
+  function notifyProblem(){if(!root&&window.PP_PROGRESS&&typeof window.PP_PROGRESS.storageWarning==="function")window.PP_PROGRESS.storageWarning();}
   function removeExact(raw){
     try{
       // Do not erase a fresh journal from a concurrently updated tab.
@@ -49,7 +50,9 @@
     try{
       var raw=localStorage.getItem(KEY);
       if(raw===null){deletionProblem=false;return;}
-      if(consented()){
+      // An unreadable consent flag is not proof of revocation. Only a
+      // durable off flag or a confirmed generation reset permits deletion.
+      if(localStorage.getItem(CONSENT)==="1"){
         if(!reset)return;
         var epoch=generation();
         if(epoch!==null){
@@ -78,14 +81,26 @@
     if(all!==total||right!==correct)return null;
     return result.sort(function(a,b){return a.id-b.id;});
   }
-  function normalize(item) {
+  // Distinct real completions may share a millisecond and scenario ID across
+  // tabs. A random ID per event disambiguates; it is not a user identifier
+  // and is not exported. Legacy journal entries keep their original key.
+  function freshAttemptId(){
+    if(window.crypto&&typeof window.crypto.randomUUID==="function")return window.crypto.randomUUID();
+    return Date.now().toString(36)+"-"+Math.random().toString(36).slice(2)+"-"+(++nextSequence).toString(36);
+  }
+  function attemptKey(a){return a.attemptId?"new:"+a.attemptId:"legacy:"+a.kind+"|"+a.id+"|"+a.at;}
+  function once(detail){
+    if(!detail||typeof detail!=="object"||eventDetails.has(detail))return false;
+    eventDetails.add(detail);return true;
+  }
+  function normalize(item,persisted) {
     if (!item || typeof item !== "object" || Array.isArray(item)) return null;
     var kind=item.kind, id=clean(item.id,100), topic=clean(item.topic,24), total=item.total, correct=item.correct, at=item.at, elapsed=item.elapsedSeconds;
     if (kind!=="scenario" && kind!=="test") return null;
     if (kind==="scenario" && !validId(id)) return null;
     if (kind==="test" && !Object.prototype.hasOwnProperty.call(TEST_TOPICS,id)) return null;
     if (!Object.prototype.hasOwnProperty.call(TOPICS,topic) || !integer(total,1,1000) || !integer(correct,0,total) ||
-        !integer(at,1,Date.now()) || !integer(elapsed,0,86400)) return null;
+        !integer(at,1,persisted?MAX_TIMESTAMP:Math.min(MAX_TIMESTAMP,Date.now())) || !integer(elapsed,0,86400)) return null;
     if (kind==="test" && topic!==TEST_TOPICS[id]) return null;
     var decisions=[];
     if (kind==="scenario" && Array.isArray(item.decisions)) item.decisions.slice(0,20).forEach(function(d) {
@@ -99,11 +114,16 @@
     var result={kind:kind,id:id,title:clean(item.title,180)||id,topic:topic,
       level:kind==="scenario"&&integer(item.level,1,3)?item.level:0,
       correct:correct,total:total,elapsedSeconds:elapsed,at:at,decisions:decisions};
+    if(item.attemptId!==undefined){
+      if(typeof item.attemptId!=="string"||! /^[a-zA-Z0-9_-]{1,100}$/.test(item.attemptId))return null;
+      result.attemptId=item.attemptId;
+    }
     if(details.length)result.topicResults=details;
+    if(kind==="test"&&typeof item.mix==="string"&&/^[1-9a-f][0-9a-f]{0,3}-[0-3]-[1-9]\d{0,2}-[01]$/.test(item.mix))result.mix=item.mix;
     return result;
   }
   function load() {
-    attempts=[];storageProblem=false;
+    attempts=[];loadedEpoch=null;storageProblem=false;
     if (!consented()) {
       // An off-consent tab must not present previous records. Confirm that
       // the old journal was removed when durable consent has been revoked.
@@ -111,6 +131,7 @@
       return false;
     }
     try {
+      loadedEpoch=generation();
       var raw=localStorage.getItem(KEY);
       if(raw===null){deletionProblem=false;return true;}
       var parsed=JSON.parse(raw);
@@ -121,43 +142,50 @@
       if(savedGeneration!==null&&typeof savedGeneration!=="string")throw Error("Invalid adaptive generation");
       if(savedGeneration!==generation()){removeExact(raw);return true;}
       deletionProblem=false;
-      var loaded=parsed.attempts.map(normalize);
+      var loaded=parsed.attempts.map(function(item){return normalize(item,true);});
       // Never silently overwrite malformed history with a partial journal.
       if(loaded.some(function(x){return !x;}))throw Error("Invalid adaptive attempt");
       var seen=new Set();
-      loaded.forEach(function(a){var id=a.kind+"|"+a.id+"|"+a.at;if(seen.has(id))throw Error("Duplicate adaptive attempt");seen.add(id);});
-      attempts=loaded.sort(function(a,b){return a.at-b.at;});
+      loaded.forEach(function(a){var id=attemptKey(a);if(seen.has(id))throw Error("Duplicate adaptive attempt");seen.add(id);});
+      // Persisted array order is completion/commit order. The system clock
+      // may move backward; sorting by wall-clock time would hide newer
+      // attempts or evict them from a full journal.
+      attempts=loaded;
       return true;
     } catch(e) { attempts=[];storageProblem=true;return false; }
   }
   function add(raw) {
     if (!consented()) return;
+    raw.attemptId=freshAttemptId();
     var item=normalize(raw); if (!item) return;
     var epoch;try{epoch=generation();}catch(e){storageProblem=true;render();return;}
     function commit(){
-      if(!consented()||!load()){render();return;}
-      if(attempts.some(function(old){return old.kind===item.kind&&old.id===item.id&&old.at===item.at;})){render();return;}
-      var next=attempts.concat(item).sort(function(a,b){return a.at-b.at;}).slice(-MAX_ATTEMPTS);
+      if(!consented())return;
+      if(!load()){notifyProblem();render();return;}
+      if(attempts.some(function(old){return attemptKey(old)===attemptKey(item);})){render();return;}
+      var next=attempts.concat(item).slice(-MAX_ATTEMPTS);
       try{
         if(!consented()||generation()!==epoch){load();render();return;}
         var written=JSON.stringify({version:1,generation:epoch,attempts:next});
-        if(!safeSet(written)){storageProblem=true;render();return;}
+        if(!safeSet(written)){storageProblem=true;notifyProblem();render();return;}
         // Consent/reset can change while a different tab is writing. Delete
         // only this exact obsolete value, never the new tab's generation.
-        if(!consented()||generation()!==epoch){
+        if(localStorage.getItem(CONSENT)!=="1"||generation()!==epoch){
           removeExact(written);load();render();return;
         }
-      }catch(e){storageProblem=true;render();return;}
+        if(!consented()){load();storageProblem=true;notifyProblem();render();return;}
+        if(localStorage.getItem(KEY)!==written){load();storageProblem=true;notifyProblem();render();return;}
+      }catch(e){storageProblem=true;notifyProblem();render();return;}
       attempts=next;render();
     }
     // Share the progress/consent lock; the callback rechecks the generation.
     // Older browsers use the prior synchronous, best-effort fallback.
     if(window.PP_PROGRESS&&typeof window.PP_PROGRESS.journalLock==="function")
-      window.PP_PROGRESS.journalLock(commit,function(){storageProblem=true;render();});
+      window.PP_PROGRESS.journalLock(commit,function(){storageProblem=true;notifyProblem();render();});
     else commit();
   }
   function onScenario(e) {
-    var d=e&&e.detail; if(!d)return;
+    var d=e&&e.detail; if(!once(d))return;
     // Classroom/learner assignments have their own history; do not include
     // assigned results from a shared device in an independent-study plan.
     if(window.location && new URLSearchParams(window.location.search).has("learnerAssignment"))return;
@@ -165,16 +193,20 @@
       elapsedSeconds:d.elapsedSeconds,at:d.completedAt||Date.now(),decisions:d.decisions});
   }
   function onTest(e) {
-    var d=e&&e.detail; if(!d)return;
+    var d=e&&e.detail; if(!once(d))return;
     add({kind:"test",id:d.file,title:d.title,topic:TEST_TOPICS[d.file],correct:d.score,total:d.total,
-      elapsedSeconds:d.elapsedSeconds,at:d.completedAt||Date.now(),topicResults:d.topicResults});
+      elapsedSeconds:d.elapsedSeconds,at:d.completedAt||Date.now(),topicResults:d.topicResults,mix:d.mix});
+  }
+  function visibleJournal(){
+    if(!consented())return false;
+    try{if(generation()!==loadedEpoch)return load();return true;}catch(e){return false;}
   }
   function snapshot() {
-    if(!consented())return [];
+    if(!visibleJournal())return [];
     return attempts.map(function(a){var copy=Object.assign({},a,{decisions:a.decisions.map(function(d){return Object.assign({},d);})});if(a.topicResults)copy.topicResults=a.topicResults.map(function(d){return Object.assign({},d);});return copy;});
   }
   function summarize() {
-    if(!consented())return [];
+    if(!visibleJournal())return [];
     var groups=Object.create(null);
     function record(topic,a){
       var g=groups[topic]||(groups[topic]={topic:topic,title:topicTitle(topic),attempts:[],wrong:Object.create(null),times:[],levels:[]});
@@ -212,6 +244,35 @@
         scenarioCount:g.levels.length,answers:recent.reduce(function(sum,a){return sum+a.total;},0)};
     }).sort(function(a,b){return a.score-b.score||b.attempts-a.attempts||a.topic.localeCompare(b.topic);});
   }
+  // Node names such as "start" are reused in different scenarios. Never
+  // treat them as a unique error or send a learner to an unrelated case.
+  function mistakes(){
+    if(!visibleJournal())return [];
+    var byCase=Object.create(null);
+    attempts.forEach(function(a){
+      if(a.kind!=="scenario")return;
+      var group=byCase[a.id]||(byCase[a.id]={id:a.id,topic:a.topic,title:a.title,nodes:Object.create(null)});
+      group.topic=a.topic;group.title=a.title;
+      a.decisions.forEach(function(d){
+        var node=group.nodes[d.sceneId]||(group.nodes[d.sceneId]={sceneId:d.sceneId,wrong:0,lastWrong:false,at:0});
+        if(!d.correct)node.wrong++;
+        node.lastWrong=!d.correct;node.at=a.at;
+      });
+    });
+    return Object.keys(byCase).map(function(id){
+      var g=byCase[id], unresolved=Object.values(g.nodes).filter(function(n){return n.lastWrong;});
+      return {id:g.id,topic:g.topic,title:g.title,errors:unresolved.length,
+        count:unresolved.reduce(function(n,x){return n+x.wrong;},0),
+        lastAt:unresolved.reduce(function(n,x){return Math.max(n,x.at);},0)};
+    }).filter(function(x){return x.errors;}).sort(function(a,b){return b.count-a.count||b.lastAt-a.lastAt||a.id.localeCompare(b.id);});
+  }
+  function attemptHref(a){
+    if(a.kind==="scenario")return "scenarios.html?case="+encodeURIComponent(a.id);
+    if(a.mix)return "tests.html?mix="+encodeURIComponent(a.mix);
+    var ready=["test-01-obiazannosti.json","test-02-algoritm.json","test-03-slr-and.json","test-04-krovotecheniya.json","test-05-situacii.json"].indexOf(a.id);
+    var topic=/^(?:topic|builder)-(\d\d)\.json$/.exec(a.id);
+    return "tests.html"+(ready>=0?"?set="+(ready+1):topic?"?set="+(5+Number(topic[1])):a.id==="course.json"?"?mix=ffff-0-32-0":"");
+  }
   function recommendations(){return summarize().filter(function(x){return x.score<80;}).slice(0,5);}
   function routeHref(topic,level){
     return "scenarios.html?"+(topic==="general"?"":"topic="+encodeURIComponent(topic)+"&")+"level="+level;
@@ -233,7 +294,8 @@
       lines.push(x.title+": "+x.score+tr("% по последним ","% over the last ","% 最近 ")+x.recentCount+tr(" попыткам; всего попыток: "," attempts; total: "," 次；累计：")+x.attempts+
         tr(". Рекомендуемая сложность: ",". Recommended level: ","。建议难度：")+levelName(x.recommendedLevel)+".");
       if(x.averageDecisionSeconds!==null)lines.push("  "+tr("Среднее время решения: ","Mean decision time: ","平均决策时间：")+x.averageDecisionSeconds+tr(" с (описательная статистика, не норматив)."," s (descriptive, not a standard)."," 秒（描述性统计，并非标准）。"));
-      if(x.errors.length)lines.push("  "+tr("Повторить узлы сценариев: ","Review scenario nodes: ","复习情景节点：")+x.errors.slice(0,3).map(function(e){return e.sceneId;}).join(", ")+".");
+      var cases=mistakes().filter(function(m){return m.topic===x.topic;});
+      if(cases.length)lines.push("  "+tr("Повторить ситуации: ","Review scenarios: ","复习情景：")+cases.slice(0,3).map(function(m){return m.id;}).join(", ")+".");
     });
     lines.push("",tr("Учебная аналитика не является оценкой клинической компетентности.","Learning analytics is not an assessment of clinical competence.","学习分析不代表临床能力评估。"));
     return lines.join("\n");
@@ -257,7 +319,7 @@
     }
     var rows=summarize(), schedule=plan();
     function action(x){
-      return '<a href="'+routeHref(x.topic,x.recommendedLevel||1)+'">'+
+      return '<a data-adaptive-focus="plan-'+esc(x.topic)+'" href="'+routeHref(x.topic,x.recommendedLevel||1)+'">'+
         (x.topic==="general"?tr("Открыть практику всех тем","Open all-topic practice","打开综合练习"):tr("Открыть ситуации по теме","Practice this topic","练习本主题"))+'</a>';
     }
     function entry(x,when){
@@ -265,37 +327,77 @@
       return '<li><strong>'+esc(x.title)+' — '+x.score+'%</strong> <span class="adaptive-tag">'+when+'</span><p>'+
         tr("Сложность: ","Level: ","难度：")+levelName(x.recommendedLevel)+'. '+evidence+' '+action(x)+'</p></li>';
     }
-    var next=rows.length?schedule.due.slice(0,5).map(function(x){return entry(x,tr("На сегодня","Today","今天"));}).join(""):"";
-    var upcoming=schedule.later.slice(0,5).map(function(x){
+    function fullPlan(list,key,formatter){
+      var first=list.slice(0,5).map(formatter).join("");
+      return first?'<ol class="adaptive-route">'+first+'</ol>'+
+        (list.length>5?'<details class="adaptive-unmeasured" data-adaptive-details="'+key+'"><summary data-adaptive-focus="'+key+'-details">'+
+          tr("Ещё тем: ","More topics: ","更多主题：")+(list.length-5)+'</summary><ol class="adaptive-route" start="6">'+list.slice(5).map(formatter).join("")+'</ol></details>':""):"";
+    }
+    var next=fullPlan(schedule.due,"due",function(x){return entry(x,x.status==="priority"?tr("Приоритет сейчас","Priority now","立即优先"):tr("На сегодня","Today","今天"));});
+    var upcoming=fullPlan(schedule.later,"later",function(x){
       var days=Math.max(1,Math.ceil((x.dueAt-Date.now())/DAY));
       return entry(x,tr("Через ","In ","还需 ")+days+tr(" дн."," day(s)"," 天"));
-    }).join("");
-    var unmeasured=schedule.unmeasured.map(function(x){return '<li><a href="'+x.href+'">'+esc(x.title)+'</a></li>';}).join("");
+    });
+    var unmeasured=schedule.unmeasured.map(function(x){return '<li><a data-adaptive-focus="topic-'+esc(x.topic)+'" href="'+x.href+'">'+esc(x.title)+'</a></li>';}).join("");
     var table=rows.map(function(x){
       var status=x.status==="priority"?tr("Приоритетный повтор","Priority review","优先复习"):x.status==="practice"?tr("Доп. практика","More practice","增加练习"):tr("Устойчивый результат","Steady result","稳定结果");
       return '<tr><th scope="row">'+esc(x.title)+'</th><td>'+x.score+'%'+(x.recentCount<2?' *':'')+'</td><td>'+x.attempts+'</td><td>'+
         (x.averageDecisionSeconds===null?"—":x.averageDecisionSeconds+tr(" с"," s"," 秒"))+'</td><td>'+levelName(x.recommendedLevel)+'</td><td>'+status+'</td></tr>';
     }).join("");
-    var errorRows=rows.filter(function(x){return x.errors.length;}).map(function(x){
-      return '<li><strong>'+esc(x.title)+":</strong> "+x.errors.slice(0,4).map(function(e){return esc(e.sceneId)+" ("+e.count+")";}).join(", ")+"</li>";
+    var errorRows=mistakes().map(function(x){
+      return '<li><strong>'+esc(x.title)+'</strong><p>'+esc(topicTitle(x.topic))+' · '+esc(x.id)+'</p><p>'+
+        tr("Неверные решения в последней встрече с узлом: ","Latest unresolved wrong decisions: ","最近未纠正的错误决定：")+x.errors+
+        ' · '+tr("Ошибок в этих узлах за сохранённые попытки: ","Mistakes at these nodes in saved attempts: ","这些节点在已保存练习中的错误：")+x.count+
+        '</p><a data-adaptive-focus="mistake-'+esc(x.id)+'" href="scenarios.html?case='+encodeURIComponent(x.id)+'">'+tr("Пройти эту ситуацию снова","Retry this scenario","重新练习此情景")+'</a></li>';
     }).join("");
-    root.innerHTML='<section class="pp-card adaptive-card"><div class="adaptive-head"><div><span class="pp-kicker">'+tr("Личное обучение","Personal learning","个人学习")+'</span><h2>'+heading+'</h2></div><span class="pp-badge ok">'+attempts.length+tr(" попыток"," attempts"," 次尝试")+'</span></div>'+
-      '<p>'+tr("План опирается на последние пять попыток по каждой теме. Одна попытка — предварительный результат (*). Сложность меняется только после двух ситуаций одного уровня.","The plan uses up to five recent attempts per topic. One attempt is preliminary (*). Level changes require two scenarios at the same level.","计划基于每个主题最近五次以内的练习。一次练习为初步结果（*）。同一难度完成两次情景练习后才调整难度。")+'</p>'+
+    function formatTime(at){
+      try{return new Intl.DateTimeFormat(lang()==="zh"?"zh-CN":lang()==="en"?"en-GB":"ru-RU",{dateStyle:"short",timeStyle:"short"}).format(new Date(at));}
+      catch(e){return new Date(at).toISOString().slice(0,16).replace("T"," ");}
+    }
+    function historyRow(a,i){
+      var scenario=a.kind==="scenario",label=scenario?tr("Ситуация","Scenario","情景"):tr("Тест","Quiz","测验");
+      var actionLabel=scenario?tr("Пройти заново","Retry scenario","重新练习"):a.mix?tr("Новый вариант с теми же настройками","New quiz with same settings","使用同一设置生成新测验"):
+        /^builder-/.test(a.id)?tr("Обычный тест по теме (старые настройки не сохранены)","Topic quiz (old settings unavailable)","主题测验（旧设置不可用）"):
+        a.id==="mixed.json"||a.id==="course.json"?tr("Новый тест (старые настройки не сохранены)","New quiz (old settings unavailable)","新测验（旧设置不可用）"):
+        tr("Открыть новый тест","Open a new quiz","打开新测验");
+      return '<li><div><time datetime="'+new Date(a.at).toISOString()+'">'+esc(formatTime(a.at))+'</time> · '+label+'</div><strong>'+
+        esc(a.title)+'</strong><p>'+esc(topicTitle(a.topic))+(scenario?' · '+esc(a.id):'')+'</p><p>'+
+        a.correct+'/'+a.total+' · '+Math.round(a.correct/a.total*100)+'%'+
+        (scenario&&a.level?' · '+levelName(a.level):'')+'</p><a data-adaptive-focus="history-'+esc(a.kind+"-"+a.id+"-"+a.at+(a.attemptId?"-"+a.attemptId:""))+'" href="'+attemptHref(a)+'">'+actionLabel+'</a></li>';
+    }
+    var newest=attempts.slice().reverse();
+    var history=newest.length?'<h3>'+tr("История практики","Practice history","练习历史")+'</h3><p>'+
+      tr("Последние 120 попыток на этом устройстве, включая повторные. Открытие ссылки начинает новую попытку.","Up to 120 recent attempts on this device, including retries. A link starts a new attempt.","本设备最近最多120次练习，包括重试。打开链接开始新练习。")+
+      '</p><ol class="adaptive-history">'+newest.slice(0,10).map(historyRow).join("")+'</ol>'+
+      (newest.length>10?'<details class="adaptive-unmeasured" data-adaptive-details="history"><summary data-adaptive-focus="history-details">'+tr("Архив попыток: ","Older attempts: ","较早练习：")+(newest.length-10)+'</summary><ol class="adaptive-history" start="11">'+newest.slice(10).map(function(a,i){return historyRow(a,i+10);}).join("")+'</ol></details>':''):"";
+    var expanded=[], focus="";
+    if(root.querySelectorAll){
+      expanded=Array.from(root.querySelectorAll("details[data-adaptive-details][open]")).map(function(d){return d.getAttribute("data-adaptive-details");});
+      var active=document.activeElement;
+      if(active&&root.contains(active))focus=active.getAttribute("data-adaptive-focus")||"";
+    }
+    root.innerHTML='<section class="pp-card adaptive-card"><div class="adaptive-head"><div><span class="pp-kicker">'+tr("Личное обучение","Personal learning","个人学习")+'</span><h2 tabindex="-1" data-adaptive-focus="heading">'+heading+'</h2></div><span class="pp-badge ok">'+attempts.length+tr(" попыток"," attempts"," 次尝试")+'</span></div>'+
+      (attempts.some(function(a){return a.at>Date.now();})?'<p role="status">'+tr("Некоторые сохранённые даты позже текущего времени устройства. Проверьте часы: история сохранена, но сроки повторения могут быть смещены.","Some saved dates are later than the device clock. Check the clock: history is retained, but review dates may be shifted.","部分保存日期晚于设备当前时间。请检查时钟：历史记录已保留，但复习日期可能偏移。")+'</p>':"")+
+      '<p>'+tr("План опирается на последние пять попыток по каждой теме. Одна попытка — предварительный результат (*). Сложность меняется только после двух ситуаций одного уровня. Темы со средней оценкой ниже 60% доступны для приоритетного повтора сейчас.","The plan uses up to five recent attempts per topic. One attempt is preliminary (*). Level changes require two scenarios at the same level. Topics averaging below 60% are priority reviews now.","计划基于每个主题最近五次以内的练习。一次练习为初步结果（*）。同一难度完成两次情景练习后才调整难度。平均成绩低于60%的主题立即优先复习。")+'</p>'+
       '<h3>'+tr("На сегодня","Today","今日练习")+'</h3>'+
-      (next?'<ol class="adaptive-route">'+next+'</ol>':'<p>'+tr("Нет обязательных повторов. Выберите новую тему или начните диагностику.","No reviews due. Choose a new topic or start an assessment.","暂无到期复习。请选择新主题或开始测评。")+'</p><a class="btn secondary" href="tests.html?set=2">'+tr("Диагностика по алгоритму","Algorithm assessment","流程测评")+'</a>')+
-      (upcoming?'<h3>'+tr("Следующие повторы","Upcoming reviews","后续复习")+'</h3><ol class="adaptive-route">'+upcoming+'</ol>':'')+
-      (unmeasured?'<details class="adaptive-unmeasured"><summary>'+tr("Темы без данных: ","Topics without data: ","尚无数据的主题：")+schedule.unmeasured.length+'</summary><p>'+tr("Отсутствие попыток не означает слабый навык. Выберите базовую ситуацию для диагностики.","No attempts does not imply low skill. Choose a basic scenario for assessment.","没有练习记录不代表能力不足。请选择基础情景进行测评。")+'</p><ul>'+unmeasured+'</ul></details>':'')+
+      (next?next:'<p>'+tr("Нет обязательных повторов. Выберите новую тему или начните диагностику.","No reviews due. Choose a new topic or start an assessment.","暂无到期复习。请选择新主题或开始测评。")+'</p><a class="btn secondary" href="tests.html?set=2">'+tr("Диагностика по алгоритму","Algorithm assessment","流程测评")+'</a>')+
+      (upcoming?'<h3>'+tr("Следующие повторы","Upcoming reviews","后续复习")+'</h3>'+upcoming:'')+
+      (unmeasured?'<details class="adaptive-unmeasured" data-adaptive-details="unmeasured"><summary data-adaptive-focus="unmeasured-details">'+tr("Темы без данных: ","Topics without data: ","尚无数据的主题：")+schedule.unmeasured.length+'</summary><p>'+tr("Отсутствие попыток не означает слабый навык. Выберите базовую ситуацию для диагностики.","No attempts does not imply low skill. Choose a basic scenario for assessment.","没有练习记录不代表能力不足。请选择基础情景进行测评。")+'</p><ul>'+unmeasured+'</ul></details>':'')+
       (table?'<h3>'+tr("Динамика по темам","Topic results","主题成绩")+'</h3><div class="pp-table-wrap" role="region" tabindex="0" aria-label="'+tr("Результаты по темам","Topic results","主题成绩")+'"><table class="pp-table adaptive-table"><thead><tr><th>'+tr("Тема","Topic","主题")+'</th><th>'+tr("Результат","Score","成绩")+'</th><th>'+tr("Попытки","Attempts","尝试次数")+'</th><th>'+tr("Среднее время решения","Mean decision time","平均决策时间")+'</th><th>'+tr("Следующая сложность","Next level","下次难度")+'</th><th>'+tr("Вывод","Status","状态")+'</th></tr></thead><tbody>'+table+'</tbody></table></div>':'')+
-      (errorRows?'<h3>'+tr("Ошибки для повторения","Mistakes to review","待复习错题")+'</h3><ul>'+errorRows+'</ul>':'')+
-      (rows.length?'<div class="adaptive-actions"><button type="button" class="btn secondary" data-adaptive-action="copy">'+tr("Скопировать рекомендации преподавателю","Copy recommendations for instructor","复制教师建议")+'</button><button type="button" class="btn secondary" data-adaptive-action="json">'+tr("Экспортировать отчёт JSON","Export JSON report","导出 JSON 报告")+'</button><button type="button" class="btn ghost" data-adaptive-action="print">'+tr("Печать сводки","Print summary","打印摘要")+'</button></div>':'')+
+      (errorRows?'<h3>'+tr("Ошибки для повторения","Mistakes to review","待复习错题")+'</h3><p>'+tr("Только ошибки, не исправленные при более позднем выборе в том же узле той же ситуации.","Only mistakes not corrected by a later choice at the same node of the same case.","仅显示同一情景的同一节点中尚未通过后续选择纠正的错误。")+'</p><ul class="adaptive-history">'+errorRows+'</ul>':'')+history+
+      (rows.length?'<div class="adaptive-actions"><button type="button" class="btn secondary" data-adaptive-action="copy" data-adaptive-focus="copy">'+tr("Скопировать рекомендации преподавателю","Copy recommendations for instructor","复制教师建议")+'</button><button type="button" class="btn secondary" data-adaptive-action="json" data-adaptive-focus="json">'+tr("Экспортировать отчёт JSON","Export JSON report","导出 JSON 报告")+'</button><button type="button" class="btn ghost" data-adaptive-action="print" data-adaptive-focus="print">'+tr("Печать сводки","Print summary","打印摘要")+'</button></div>':'')+
       '<p class="pp-hint">'+tr("Учебная аналитика, не оценка медицинской компетентности. Записи только в этом браузере; отчёт создаётся вручную и содержит результаты и даты попыток.","Learning analytics, not a clinical competence assessment. Browser-only data; reports are created manually and contain scores and attempt dates.","这是学习分析，不是医学能力评估。数据仅在本浏览器；报告由用户手动生成，包含成绩与练习日期。")+'</p></section>';
+    if(root.querySelectorAll){
+      Array.from(root.querySelectorAll("details[data-adaptive-details]")).forEach(function(d){if(expanded.indexOf(d.getAttribute("data-adaptive-details"))!==-1)d.open=true;});
+      if(focus){var target=Array.from(root.querySelectorAll("[data-adaptive-focus]")).find(function(d){return d.getAttribute("data-adaptive-focus")===focus;});if(!target)target=root.querySelector("[data-adaptive-focus=heading]");if(target){var details=target.closest("details");if(details&&target.tagName!=="SUMMARY")details.open=true;target.focus({preventScroll:true});}}
+    }
   }
   function download(name,content,type){
     var blob=new Blob([content],{type:type}),url=URL.createObjectURL(blob),link=document.createElement("a");
     link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
   }
   function exportReport(){
-    var report={version:1,generatedAt:new Date().toISOString(),disclaimer:tr("Учебная аналитика, не оценка клинической компетентности.","Learning analytics, not a clinical competence assessment.","学习分析不代表临床能力评估。"),summary:summarize(),attempts:snapshot().map(function(a){delete a.title;return a;})};
+    var report={version:1,generatedAt:new Date().toISOString(),disclaimer:tr("Учебная аналитика, не оценка клинической компетентности.","Learning analytics, not a clinical competence assessment.","学习分析不代表临床能力评估。"),summary:summarize(),mistakes:mistakes().map(function(m){delete m.title;return m;}),attempts:snapshot().map(function(a){delete a.title;delete a.mix;delete a.attemptId;return a;})};
     download("first-aid-learning-report.json",JSON.stringify(report,null,2),"application/json;charset=utf-8");
   }
   function copyReport(){
@@ -328,6 +430,6 @@
   }
   if(root)root.addEventListener("click",onRootClick);
   load();
-  window.PP_ADAPTIVE={snapshot:snapshot,summary:summarize,recommendations:recommendations,plan:plan,teacherSummary:teacherSummary,render:render};
+  window.PP_ADAPTIVE={snapshot:snapshot,summary:summarize,recommendations:recommendations,plan:plan,mistakes:mistakes,teacherSummary:teacherSummary,render:render};
   render();
 })();

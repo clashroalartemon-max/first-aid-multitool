@@ -53,6 +53,9 @@ jobs:
           python -B tests/pilot_summary_test.py
           node tests/pilot-summary-parity.cjs
           node tests/classroom-aggregate-test.cjs
+          node tests/pilot-json-verify-test.cjs
+          node tests/classroom-telemetry-recovery.cjs
+          node tests/relay-portable-backup.cjs
   night-browser:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -90,3 +93,84 @@ jobs:
           node tests/classroom-wait-recovery-browser.cjs
           node tests/classroom-timed-recovery-browser.cjs
           node tests/night-owner-review-session.cjs
+
+  night-wave2-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [learning, teaching, recovery]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium for Playwright
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Install PDF text validation tool
+        if: matrix.suite == 'teaching'
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+      - name: Test independent browser journeys
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -eu
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-night-http.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/ >/dev/null
+          case "$SUITE" in
+            learning)
+              node tests/night-atlas-retry.cjs
+              node tests/night-glossary-filter-focus.cjs
+              node tests/night-search-entry-state.cjs
+              node tests/night-search-localized-pages.cjs
+              node tests/progress-reset-deletion-browser.cjs
+              node tests/progress-fallback-browser.cjs
+              node tests/adaptive-history-browser.cjs
+              node tests/adaptive-plan-links-browser.cjs
+              node tests/adaptive-same-millisecond-browser.cjs
+              node tests/progress-update-clock-browser.cjs
+              ;;
+            teaching)
+              node tests/night-teacher-assignment-browser.cjs
+              node tests/night-teacher-editing-browser.cjs
+              node tests/night-teacher-backup-browser.cjs
+              node tests/night-teacher-recovery-browser.cjs
+              node tests/night-teacher-offline-practice-browser.cjs
+              node tests/classroom-telemetry-recovery-browser.cjs
+              node tests/relay-portable-backup-browser.cjs
+              node tests/classroom-group-stress-browser.cjs
+              node tests/relay-group-stress-browser.cjs
+              node tests/classroom-aggregate-browser.cjs
+              node tests/teacher-quiz-import-race-browser.cjs
+              ;;
+            recovery)
+              node tests/pilot-summary-browser.cjs
+              node tests/night-owner-review-summary.cjs
+              node tests/night-owner-review-print.cjs
+              node tests/night-pwa-panel-browser.cjs
+              # A disposable independently signed fixture tests key rotation and
+              # fault recovery without using real deployment or learner data.
+              FIXTURE=$(mktemp -d)
+              git archive HEAD | tar -x -C "$FIXTURE"
+              (cd "$FIXTURE" && node tools/release.cjs --sign 2099.01.01.1)
+              node tests/night-pwa-install-integrity-browser.cjs . "$FIXTURE"
+              node tests/night-pwa-first-open-browser.cjs . "$FIXTURE"
+              ;;
+          esac
