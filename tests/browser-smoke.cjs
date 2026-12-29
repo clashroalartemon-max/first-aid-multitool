@@ -529,13 +529,25 @@ const pageTimings = [];
     assert.equal(await page.evaluate(() => localStorage.getItem("pp-tourniquet-start-v1")), null);
     assert.equal((await page.locator("#tq-clock").innerText()).trim(), "00:00", "сброс таймера должен возвращать 00:00");
     const checklist = page.locator("#checklist input[type=checkbox]").first();
+    // A DOM toggle is immediate. The shared write runs after the Web Lock is granted.
+    // Verify durable state in both directions before testing restoration on reload.
+    const checklistId = await checklist.getAttribute("data-check");
+    assert.ok(checklistId);
+    const waitForChecklistWrite = checked => page.waitForFunction(({id,checked}) => {
+      const value = JSON.parse(localStorage.getItem("pp-first-aid-checklist-v1"));
+      return Array.isArray(value) && value.includes(id) === checked;
+    }, {id:checklistId,checked}, {timeout:5000});
     await checklist.press("Space");
     assert.ok(await checklist.isChecked(), "пункт чек-листа должен отмечаться с клавиатуры");
+    await waitForChecklistWrite(true);
     await page.reload({waitUntil:"networkidle"});
     assert.ok(await checklist.isChecked(), "отметка должна восстановиться при перезагрузке");
     await checklist.evaluate(el => el.scrollIntoView({block:"center", behavior:"instant"}));
     await checklist.uncheck();
     assert.equal(await checklist.isChecked(), false, "щелчок мыши снимает отметку");
+    await waitForChecklistWrite(false);
+    await page.reload({waitUntil:"networkidle"});
+    assert.equal(await checklist.isChecked(), false, "снятая отметка не должна появиться после перезагрузки");
 
     await visit("method.html", 1365, 900);
     await page.locator("#method-list a[data-art]").first().waitFor();
