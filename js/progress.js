@@ -4,6 +4,9 @@
 
   var KEY = "pp-progress-v1";
   var CONSENT = "pp-progress-consent";
+  // The generation is an opaque local reset boundary, never a user identity.
+  // Legacy consent=1 and journals without this field remain readable.
+  var GENERATION = "pp-progress-generation-v1";
   var MAX_HISTORY = 60;
   var TEST_FILES = [
     "test-01-obiazannosti.json",
@@ -41,6 +44,8 @@
   ];
 
   var enabled = false;
+  var generation = null;
+  var revocationBlocked = false;
   var state = blank();
   var toastShown = false;
   var storageErrorShown = false;
@@ -65,7 +70,25 @@
   }
 
   function safeRemove(key) {
-    try { localStorage.removeItem(key); } catch (e) {}
+    try { localStorage.removeItem(key); return true; } catch (e) { return false; }
+  }
+
+  function durableEnabled() {
+    return !revocationBlocked && safeGet(CONSENT) === "1";
+  }
+
+  function freshGeneration() {
+    // This value only prevents obsolete local writes crossing a reset boundary.
+    // It is not an authentication token and is never transmitted.
+    if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+    return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2) + "-" + Math.random().toString(36).slice(2);
+  }
+
+  function syncBeforeMutation() {
+    // Reload the most recent saved journal so a pre-opened tab cannot revive
+    // deleted history or overwrite a previously saved result from another tab.
+    if (durableEnabled()) load();
+    else if (enabled) { enabled = false; generation = null; state = blank(); }
   }
 
   function safeCount(value, max) {
@@ -76,13 +99,16 @@
   }
 
   function load() {
-    enabled = safeGet(CONSENT) === "1";
+    enabled = durableEnabled();
+    generation = enabled ? safeGet(GENERATION) : null;
     if (!enabled) { state = blank(); return; }
     var raw = safeGet(KEY);
     if (!raw) { state = blank(); return; }
     try {
       var d = JSON.parse(raw);
       if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("Invalid progress data");
+      if ((d.generation === undefined ? null : d.generation) !== generation)
+        throw new Error("Obsolete progress generation");
       var scn = d.scn && typeof d.scn === "object" && !Array.isArray(d.scn) ? d.scn : {};
       var history = Array.isArray(d.history) ? d.history.slice(0, MAX_HISTORY).filter(function (h) {
         return h && typeof h === "object" && !Array.isArray(h) && typeof h.t === "number" && Number.isFinite(h.t) && h.t > 0;
@@ -148,7 +174,20 @@
 
   function save() {
     if (!enabled) return false;
-    var ok = safeSet(KEY, JSON.stringify(state));
+    if (!durableEnabled() || safeGet(GENERATION) !== generation) {
+      load();
+      return false;
+    }
+    var raw = JSON.stringify(generation === null ? state : Object.assign({},state,{generation:generation}));
+    var ok = safeSet(KEY, raw);
+    // A reset or opt-out may have occurred in another document during the
+    // write. Keep the new generation; only remove the exact stale value
+    // we wrote. Readers also reject any obsolete generation.
+    if (ok && (!durableEnabled() || safeGet(GENERATION) !== generation)) {
+      if (safeGet(KEY) === raw) safeRemove(KEY);
+      load();
+      return false;
+    }
     if (!ok && !storageErrorShown) {
       storageErrorShown = true;
       toast("Не удалось сохранить прогресс на устройстве. Проверьте свободное место и настройки хранения браузера.");
@@ -244,6 +283,7 @@
     var score = safeCount(d.score, total);
     var file = typeof d.file === "string" ? d.file.trim().slice(0, 100) : "";
     if (!total || TEST_FILES.indexOf(file) === -1 || score > total) return;
+    syncBeforeMutation();
     var pct = Math.round((score / total) * 100);
     var firstAttempt = !Object.prototype.hasOwnProperty.call(state.tests, file);
     var prev = state.tests[file] || 0;
@@ -274,6 +314,7 @@
     var chain = d.chain === true;
     var id = typeof d.id === "string" ? d.id.trim().slice(0, 120) : "";
     if (!total || correct > total || !/^(?:s(?:00[1-9]|0[1-9][0-9]|100)|k0[1-8]|r(?:00[1-9]|0[1-9]\d|[12]\d{2}|3[0-8]\d|39[0-2]))$/.test(id)) return;
+    syncBeforeMutation();
     if (Object.prototype.hasOwnProperty.call(state.scn.completed, id)) return;
     state.scn.completed[id] = Date.now();
     state.scn.done += 1;
@@ -295,6 +336,7 @@
   }
 
   function snapshot() {
+    if (enabled && !durableEnabled()) { enabled=false; generation=null; state=blank(); }
     return {
       enabled: enabled,
       xp: state.xp,
@@ -307,30 +349,57 @@
     };
   }
 
+  function discardSavedProgress() {
+    enabled = false;
+    generation = null;
+    state = blank();
+    // Revoke consent first, before removing the journal, to close the gate
+    // for other tabs. A blocked removal must never be reported as a success.
+    var consentRemoved = safeRemove(CONSENT);
+    var dataRemoved = safeRemove(KEY);
+    var generationRemoved = safeRemove(GENERATION);
+    revocationBlocked = !(consentRemoved && dataRemoved && generationRemoved);
+    if (revocationBlocked) toast("Не удалось удалить сохранённый прогресс полностью. Проверьте настройки хранения браузера.");
+  }
+
+  function rotateGeneration() {
+    var next = freshGeneration();
+    if (!safeSet(GENERATION,next)) return false;
+    generation = next;
+    return true;
+  }
+
   function setEnabled(on) {
-    enabled = !!on;
-    if (enabled) {
-      if (!safeSet(CONSENT, "1")) {
-        enabled = false;
+    if (on) {
+      var wasEnabled = durableEnabled();
+      syncBeforeMutation();
+      revocationBlocked = false;
+      if (wasEnabled) {
+        enabled = true;
+      } else if (!rotateGeneration() || !safeSet(CONSENT,"1")) {
+        discardSavedProgress();
         if (!storageErrorShown) {
           storageErrorShown = true;
           toast("Браузер запретил сохранение. Разрешите локальное хранилище и повторите попытку.");
         }
       } else {
+        enabled = true;
         storageErrorShown = false;
         save();
       }
     } else {
-      safeRemove(CONSENT);
-      safeRemove(KEY);
-      state = blank();
+      discardSavedProgress();
     }
     document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() }));
   }
 
   function reset() {
+    syncBeforeMutation();
     state = blank();
-    save();
+    if (enabled) {
+      if (rotateGeneration()) save();
+      else discardSavedProgress();
+    }
     document.dispatchEvent(new CustomEvent("pp:progress-reset", { detail: snapshot() }));
     document.dispatchEvent(new CustomEvent("pp:progress-update", { detail: snapshot() }));
   }
@@ -461,6 +530,13 @@
   document.addEventListener("pp:scenario-complete", function (e) { onScenario(e.detail); });
 
   load();
+  if (typeof window.addEventListener === "function") {
+    window.addEventListener("storage", function (e) {
+      if (e.key !== null && e.key !== KEY && e.key !== CONSENT && e.key !== GENERATION) return;
+      syncBeforeMutation();
+      document.dispatchEvent(new CustomEvent("pp:progress-update", {detail:snapshot()}));
+    });
+  }
 
   window.PP_PROGRESS = {
     get: snapshot,
@@ -469,6 +545,6 @@
     renderInto: renderInto,
     levels: LEVELS,
     achievements: ACHIEVEMENTS,
-    enabled: function () { return enabled; }
+    enabled: durableEnabled
   };
 })();

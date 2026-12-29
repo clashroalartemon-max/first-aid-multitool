@@ -4,7 +4,16 @@ const labels={matched:'Сохранено фактов',missed:'Пропущен
 const issueLabels={missed:'Пропущены факты',added:'Добавлены сведения',conflicts:'Есть противоречия',unsupported:'Ошибки классификации утверждений',notUpdated:'Не учтено уточнение'};
 const wire=id=>api.wires.find(w=>w.id===id).label;
 const mode=x=>x==='trio'?'Тройка':'Самостоятельно',help=x=>x?'справочник открыт при проверке':'справочник не отмечен при проверке';
-let epoch=0,url=null,pending=false;
+let epoch=0,url=null,pending=false,persist=false,preview=null;
+const storageKey='firstaid-study-group-session-v11';
+function syncStorage(){
+ if(!persist)return;
+ try{sessionStorage.setItem(storageKey,JSON.stringify(collector.backup(),null,2));$('storage-status').textContent='Сеанс сохранён на время жизни вкладки.'}
+ catch{persist=false;$('persist').checked=false;let removed=false;try{sessionStorage.removeItem(storageKey);removed=sessionStorage.getItem(storageKey)===null}catch{}$('storage-status').textContent='Автосохранение не удалось. '+(removed?'Старая копия удалена. ':'Удаление старой копии не подтверждено. ')+'Текущий сеанс сохранён в памяти; скачайте резервную копию.'}
+}
+function invalidate(){preview=null;$('backup-apply').disabled=true;$('backup-cancel').disabled=true}
+function download(content,name){revoke();url=URL.createObjectURL(new Blob([content],{type:'application/json'}));const a=element('a');a.href=url;a.download=name;a.click();const captured=url;setTimeout(()=>{if(url===captured)revoke()},3000)}
+
 function element(tag,text,cls){const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(cls)node.className=cls;return node;}
 function revoke(){if(url!==null){URL.revokeObjectURL(url);url=null}}
 function group(parent,title,n,fields,op,sides,issues){const section=element('article',undefined,'row'+(n===0?' missing':''));section.append(element('h4',title),element('p',n?'Попыток: '+n:'Нет данных · 0 попыток'));
@@ -30,28 +39,60 @@ function display(){
  if(!pairs.length)$('pairs').append(element('p','Нет сопоставленных раундов в выбранных условиях.'));
  const label=($('wire').value?wire($('wire').value):'Все версии')+' · '+($('mode').value?mode($('mode').value):'Оба формата')+' · '+($('order').value||'Все порядки')+($('empty').checked?' · включая пустые':' · без пустых');
  $('filter-summary').textContent=label+'. Непустых условий: '+rounds.filter(g=>g.n).length+'; парных: '+pairs.filter(g=>g.n).length+'.';
- const hasData=r.acceptedAttempts>0||r.quarantinedReceipts>0;$('export').disabled=pending||!hasData;$('print').disabled=pending||!hasData;
+ const hasData=r.acceptedAttempts>0||r.quarantinedReceipts>0;$('export').disabled=pending||!hasData;$('print').disabled=pending||!hasData;$('backup-save').disabled=pending||!hasData;
+ $('backup-file').disabled=pending;$('files').disabled=pending;
 }
-function reset(){epoch++;pending=false;collector.clear();$('files').value='';$('files').disabled=false;revoke();$('status').textContent='Данные очищены.';display()}
+function reset(){
+ epoch++;pending=false;invalidate();collector.clear();$('files').value='';$('backup-file').value='';revoke();
+ let removed=false;try{sessionStorage.removeItem(storageKey);removed=sessionStorage.getItem(storageKey)===null}catch{}
+ if(removed)$('storage-status').textContent='Снимок вкладки удалён.';else $('storage-status').textContent='Удаление снимка не подтверждено; очистите данные вкладки вручную.';
+ persist=false;$('persist').checked=false;$('status').textContent='Данные очищены.';$('backup-status').textContent='Приём и восстановление отменены.';display()
+}
 $('clear').onclick=reset;
  for(const id of ['wire','mode','order','empty'])$(id).onchange=display;
 $('files').onchange=async e=>{
  const files=Array.from(e.target.files||[]);e.target.value='';if(!files.length)return;
- const turn=++epoch;
+ const turn=++epoch;invalidate();
  if(files.length>api.LIMIT){pending=false;$('files').disabled=false;$('status').textContent='Не более 50 файлов. Данные не изменены.';display();return}
  pending=true;$('files').disabled=true;$('export').disabled=true;$('print').disabled=true;$('status').textContent='Чтение файлов…';
  const raw=[];
  for(const file of files){try{if(!Number.isSafeInteger(file.size)||file.size<=0||file.size>api.MAX_BYTES)throw Error('limit');const buf=await file.arrayBuffer();if(!(buf instanceof ArrayBuffer)||buf.byteLength!==file.size)throw Error('length');raw.push(buf);}catch{raw.push(null)}if(turn!==epoch)return}
  if(turn!==epoch)return;
- const result=collector.ingest(raw);pending=false;$('files').disabled=false;
+ const result=collector.ingest(raw);if(result.committed)syncStorage();pending=false;$('files').disabled=false;
  $('status').textContent=result.committed?'Новых номеров: '+result.fresh+'. Повторов: '+result.repeat+'. Новых конфликтов: '+result.conflict+'. Неверных: '+result.bad+' (чужое упражнение или схема: '+result.wrongExercise+'; повреждение/поля: '+result.badFormat+'). Всего номеров с карантином: '+result.known+'.':'Превышен общий лимит номеров. Вся пачка отклонена; ранее принятые данные не изменены.';
  display();
 };
 $('export').onclick=()=>{
  if($('export').disabled)return;
- revoke();const content=JSON.stringify(collector.report(),null,2);url=URL.createObjectURL(new Blob([content],{type:'application/json'}));const a=element('a');a.href=url;a.download='FirstAid-V8-study-aggregate.json';a.click();const captured=url;setTimeout(()=>{if(url===captured)revoke()},3000);
+ download(JSON.stringify(collector.report(),null,2),'FirstAid-study-aggregate.json');
 };
 $('print').onclick=()=>{if(!$('print').disabled)window.print()};
-window.addEventListener('pagehide',reset);
+$('persist').onchange=()=>{
+ persist=$('persist').checked;
+ if(persist){syncStorage();return}
+ let removed=false;try{sessionStorage.removeItem(storageKey);removed=sessionStorage.getItem(storageKey)===null}catch{}
+ $('storage-status').textContent=removed?'Автосохранение выключено; снимок удалён.':'Автосохранение выключено; удаление снимка не подтверждено. Очистите данные вкладки вручную.';
+};
+$('backup-save').onclick=()=>{if(!$('backup-save').disabled)download(JSON.stringify(collector.backup(),null,2),'FirstAid-study-session.json')};
+$('backup-file').onchange=async e=>{
+ const file=e.target.files?.[0];e.target.value='';if(!file)return;
+ const turn=++epoch;invalidate();pending=true;$('backup-status').textContent='Проверка копии…';display();
+ try{
+  if(!Number.isSafeInteger(file.size)||file.size<=0||file.size>api.BACKUP_MAX_BYTES)throw Error('size');
+  const bytes=await file.arrayBuffer();if(turn!==epoch)return;
+  if(!(bytes instanceof ArrayBuffer)||bytes.byteLength!==file.size)throw Error('length');
+  const v=new Uint8Array(bytes);if(v.length>=3&&v[0]===239&&v[1]===187&&v[2]===191)throw Error('BOM');
+  const raw=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(v);
+  const shadow=api.createCollector(),report=shadow.restore(raw);
+  preview=raw;$('backup-apply').disabled=false;$('backup-cancel').disabled=false;
+  $('backup-status').textContent='Копия проверена: '+report.acceptedAttempts+' попыток, '+report.quarantinedReceipts+' конфликтных номеров. Текущий сеанс пока не изменён.';
+ }catch{if(turn===epoch)$('backup-status').textContent='Копия отклонена; текущий сеанс сохранён.'}
+ finally{if(turn===epoch){pending=false;display()}}
+};
+$('backup-apply').onclick=()=>{if(preview===null||pending)return;try{collector.restore(preview);invalidate();syncStorage();$('backup-status').textContent='Сеанс восстановлен; итоги пересчитаны, карантин сохранён.';display()}catch{invalidate();$('backup-status').textContent='Восстановление отклонено; текущий сеанс сохранён.'}};
+$('backup-cancel').onclick=()=>{epoch++;pending=false;invalidate();$('backup-status').textContent='Восстановление отменено; текущий сеанс сохранён.';display()};
+try{const raw=sessionStorage.getItem(storageKey);if(raw!==null){collector.restore(raw);persist=true;$('persist').checked=true;$('storage-status').textContent='Сеанс восстановлен из снимка этой вкладки.'}}catch{let removed=false;try{sessionStorage.removeItem(storageKey);removed=sessionStorage.getItem(storageKey)===null}catch{}$('storage-status').textContent=removed?'Повреждённая копия отклонена и удалена.':'Копия не принята; удаление не подтверждено.'}
+window.addEventListener('pagehide',()=>{epoch++;pending=false;invalidate();revoke();if(!persist)collector.clear()});
+window.addEventListener('pageshow',e=>{if(e.persisted){$('status').textContent='Приём незавершённых файлов отменён при уходе со страницы.';display()}});
 display();
 })();

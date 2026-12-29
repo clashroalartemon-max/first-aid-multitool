@@ -267,7 +267,13 @@
   }
 
   var lastFocus;
+  function appearanceOpen() {
+    return !!document.querySelector(".pp-style-modal:not([hidden])");
+  }
+
   function open() {
+    // A second aria-modal dialog must not compete for focus with Appearance.
+    if (!overlay.hidden || appearanceOpen()) return;
     var menuButton = document.querySelector('.nav-toggle[aria-expanded="true"]');
     if (menuButton) menuButton.click();
     lastFocus = menuButton || document.activeElement;
@@ -282,10 +288,34 @@
   }
 
   function close() {
+    if (overlay.hidden) return;
     overlay.hidden = true;
     document.body.classList.remove("cmdk-open");
-    if (lastFocus) lastFocus.focus({ preventScroll: true });
+    if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
+    lastFocus = null;
   }
+
+  // Results use the input's aria-activedescendant and Up/Down keys. The
+  // input is the only ordinary tab stop in this modal; both directions
+  // must remain there instead of escaping to the obscured document.
+  function lockPaletteKeys(event) {
+    if (overlay.hidden || appearanceOpen()) return;
+    if (event.key === "Tab") {
+      event.preventDefault();
+      input.focus({ preventScroll: true });
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      close();
+    }
+  }
+
+  document.addEventListener("keydown", lockPaletteKeys, true);
+  document.addEventListener("focusin", function (event) {
+    if (!overlay.hidden && !appearanceOpen() && !overlay.contains(event.target)) {
+      input.focus({ preventScroll: true });
+    }
+  }, true);
 
   function go(i) {
     var r = results[i];
@@ -322,8 +352,6 @@
     } else if (e.key === "Enter") {
       e.preventDefault();
       go(current);
-    } else if (e.key === "Escape") {
-      close();
     }
   });
 
@@ -339,10 +367,6 @@
       e.preventDefault();
       if (overlay.hidden) open();
       else close();
-      return;
-    }
-    if (e.key === "Escape" && !overlay.hidden) {
-      close();
       return;
     }
     var tag = (document.activeElement && document.activeElement.tagName) || "";

@@ -1,6 +1,54 @@
 /* Teacher analytics: diagnostics, individual tasks, review intervals and lesson timer. */
 (function () {
   "use strict";
+  // Aggregates for the current teaching session: no identifiers, dates, labels,
+  // input rows or per-participant data. This is not the contest pilot dataset.
+  function pairedAggregate(session, core) {
+    var students = session && Array.isArray(session.students) ? session.students : [];
+    var preCount = 0, postCount = 0, paired = [], preOnly = 0, postOnly = 0, neither = 0;
+    var importedBoth = 0, manualOrMixed = 0, differentTestSets = 0;
+    function score(student, stage) {
+      var n = core.stagePercent(student, stage);
+      return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null;
+    }
+    function average(values) {
+      if (!values.length) return null;
+      var x = values.reduce(function (a, b) { return a + b; }, 0) / values.length;
+      var magnitude = Math.floor(Math.abs(x) * 100 + .5 + 1e-9) / 100;
+      return x < 0 && magnitude ? -magnitude : magnitude;
+    }
+    students.forEach(function (student) {
+      var before = score(student, "pre"), after = score(student, "post");
+      if (before !== null) preCount++;
+      if (after !== null) postCount++;
+      if (before === null || after === null) {
+        if (before !== null) preOnly++; else if (after !== null) postOnly++; else neither++;
+        return;
+      }
+      paired.push([before, after]);
+      var preTests = (student.quizResults || []).filter(function (r) { return r.stage === "pre"; }).map(function (r) { return r.file; }).sort();
+      var postTests = (student.quizResults || []).filter(function (r) { return r.stage === "post"; }).map(function (r) { return r.file; }).sort();
+      if (preTests.length && postTests.length) {
+        importedBoth++;
+        if (preTests.join("\n") !== postTests.join("\n")) differentTestSets++;
+      } else manualOrMixed++;
+    });
+    return {
+      schema: "pp-classroom-paired-aggregate-1", report_scope: "LOCAL_TEACHING_DESCRIPTIVE_AGGREGATES",
+      provenance_verified: false, external_approval_required: true,
+      small_sample_warning: paired.length < 5,
+      enrolled: students.length, pre_observed: preCount, post_observed: postCount,
+      paired: paired.length, incomplete: students.length - paired.length,
+      pre_only: preOnly, post_only: postOnly, neither: neither,
+      pre_pct: average(paired.map(function (p) { return p[0]; })),
+      post_pct: average(paired.map(function (p) { return p[1]; })),
+      delta_pp: average(paired.map(function (p) { return p[1] - p[0]; })),
+      paired_imported_both: importedBoth, paired_manual_or_mixed: manualOrMixed,
+      imported_pairs_with_different_test_sets: differentTestSets,
+      data_state: !students.length ? "NO_RECORDS" : !preCount && !postCount ? "NO_MEASUREMENTS" : paired.length ? "PAIRED_AVAILABLE" : "NO_COMPLETE_PAIRS"
+    };
+  }
+  if (typeof module !== "undefined" && module.exports) { module.exports = { pairedAggregate: pairedAggregate }; return; }
   var root = document.getElementById("pp-classroom"), core = window.PP_CLASSROOM_CORE;
   if (!root || !core) return;
   var host = root.querySelector("#pc-analytics-content"), app = window.PP_CLASSROOM_APP;
@@ -29,6 +77,20 @@
       if (session.students.some(function (student) { return student.code === previousCode; })) targetSelect.value = previousCode;
     }
     var html = `<h3>Аналитика обучения и повторение</h3><div class="pc-analytics-summary"><article><span>Участников</span><strong>${report.students}</strong></article><article><span>Входной тест · среднее</span><strong>${report.preAverage == null ? "—" : report.preAverage + "%"}</strong><small>${report.preCount} из ${report.students} заполнено</small></article><article><span>Итоговый тест · среднее</span><strong>${report.postAverage == null ? "—" : report.postAverage + "%"}</strong><small>${report.postCount} из ${report.students} заполнено</small></article><article><span>Динамика группы</span><strong>${report.delta == null ? "—" : (report.delta > 0 ? "+" : "") + report.delta + " п.п."}</strong><small>по участникам с двумя результатами</small></article></div>`;
+    var pair = pairedAggregate(session, core);
+    function metric(value, unit) { return value == null ? "—" : value + unit; }
+    function tr(ru, en, zh) { return '<span data-atlas-en="' + esc(en) + '" data-atlas-zh="' + esc(zh) + '">' + esc(ru) + '</span>'; }
+    html += '<section class="pc-group-practice" aria-labelledby="pc-paired-title"><h4 id="pc-paired-title">' + tr("Парное сравнение записей до и после", "Matched before/after records", "配对的前测和后测记录") + '</h4><div class="pc-analytics-summary">' +
+      '<article><span>' + tr("Полных пар", "Complete pairs", "完整配对") + '</span><strong>' + pair.paired + ' / ' + pair.enrolled + '</strong></article>' +
+      '<article><span>' + tr("До · только пары", "Before · matched only", "前测 · 仅配对") + '</span><strong>' + metric(pair.pre_pct, "%") + '</strong></article>' +
+      '<article><span>' + tr("После · только пары", "After · matched only", "后测 · 仅配对") + '</span><strong>' + metric(pair.post_pct, "%") + '</strong></article>' +
+      '<article><span>' + tr("Изменение · только пары", "Change · matched only", "变化 · 仅配对") + '</span><strong>' + (pair.delta_pp == null ? "—" : pair.delta_pp + " " + tr("п.п.", "pp", "百分点")) + '</strong></article></div>' +
+      '<p class="pc-note">' + tr("Только до / только после / нет обоих:", "Only before / only after / neither:", "仅前测 / 仅后测 / 均无：") + ' ' + pair.pre_only + ' / ' + pair.post_only + ' / ' + pair.neither + '. ' +
+      tr("Пары с импортом на обоих этапах / с ручным вводом или смешанные:", "Pairs imported at both stages / manual or mixed:", "两阶段均导入 / 手动或混合配对：") + ' ' + pair.paired_imported_both + ' / ' + pair.paired_manual_or_mixed + '. ' +
+      tr("Различающиеся наборы импортированных тестов:", "Different imported test sets:", "导入测试集不同：") + ' ' + pair.imported_pairs_with_different_test_sets + '.</p>' +
+      '<p class="pc-note">' + tr("Средние по одинаковому знаменателю; ноль — результат, прочерк — нет данных. Это журнал занятия, не подтверждение апробации. Разные наборы тестов не подтверждают эквивалентность форм.", "Means use the same denominator; zero is observed, a dash means no data. This is a classroom journal, not pilot evidence. Different test sets do not establish form equivalence.", "平均值采用相同分母；零是观测值，破折号表示无数据。本课堂日志不构成试点评估证据；不同测试集不能证明试卷等价。") + '</p>' +
+      (pair.small_sample_warning ? '<p class="pc-note">' + tr("Меньше пяти полных пар: не передавайте даже агрегаты без согласования раскрытия.", "Fewer than five complete pairs: do not share even aggregates without a disclosure review.", "完整配对少于五组：未经披露审查不得分享汇总数据。") + '</p>' : '') +
+      '<div class="pc-actions"><button class="btn secondary" type="button" id="pc-analytics-aggregate">' + tr("Скачать только агрегаты (JSON)", "Download aggregates only (JSON)", "仅下载汇总（JSON）") + '</button></div><p class="pc-note">' + tr("В этой выгрузке нет кодов, дат, названия группы и отдельных результатов. Индивидуальный PDF и CSV ниже — отдельные локальные рабочие отчёты.", "This export excludes codes, dates, group names and individual records. The individual PDF and CSV below are separate local working reports.", "本导出不含代码、日期、班级名称或个人记录。下方个人 PDF 和 CSV 是独立本地工作报告。") + '</p></section>';
     var practiceResults = [], practiceStudents = 0;
     session.students.forEach(function (student) {
       var items = student.scenarioResults || [];
@@ -42,8 +104,8 @@
     html += '<section class="pc-group-practice" aria-labelledby="pc-group-practice-title"><h4 id="pc-group-practice-title">Практика по ситуационным задачам</h4><div class="pc-analytics-summary"><article><span>Импортировано ситуаций</span><strong>' + practiceResults.length + '</strong></article><article><span>Участников с результатами</span><strong>' + practiceStudents + ' / ' + report.students + '</strong></article><article><span>Средний результат</span><strong>' + (practiceAverage == null ? "—" : practiceAverage + "%") + '</strong></article><article><span>По этапам</span><strong>' + practicePre + ' / ' + practicePost + ' / ' + practiceTraining + '</strong><small>входная / итоговая / тренировка</small></article></div><p class="pc-note">Сводка учитывает только импортированные отчёты. Повторный импорт одного отчёта не увеличивает показатели.</p></section>';
     html += '<div class="pc-analytics-tools"><div><h4>Слабые темы группы</h4><p class="pc-note">Количество участников, которым по теме требуется повторение (оценка 0 или 1).</p><div class="pc-topic-bars">';
     report.topics.forEach(function (topic) {
-      var pct = report.students ? Math.round(topic.weak / report.students * 100) : 0;
-      html += '<div class="pc-topic-bar"><div><strong>' + esc(topic.label) + '</strong><span>' + topic.weak + " / " + report.students + " · оценено: " + topic.assessed + '</span></div><div class="pc-track"><i style="width:' + pct + '%"></i></div></div>';
+      var pct = topic.assessed ? Math.round(topic.weak / topic.assessed * 100) : null;
+      html += '<div class="pc-topic-bar"><div><strong>' + esc(topic.label) + '</strong><span>' + (pct == null ? tr("Нет оценок", "No assessments", "无评估") : topic.weak + " / " + topic.assessed) + " · " + tr("оценено:", "assessed:", "已评估：") + " " + topic.assessed + " / " + report.students + '</span></div>' + (pct == null ? "" : '<div class="pc-track"><i style="width:' + pct + '%"></i></div>') + '</div>';
     });
     html += '</div></div><div><h4>Контрольное занятие</h4><p class="pc-note">Таймер для организации учебного этапа. Он не измеряет время оказания реальной помощи.</p><label class="pc-field" for="pc-timer-preset">Лимит времени<select id="pc-timer-preset"><option value="600">10 минут</option><option value="900" selected>15 минут</option><option value="1200">20 минут</option><option value="1800">30 минут</option></select></label><div class="pc-timer" id="pc-timer-display" aria-live="off">15:00</div><div class="pc-actions"><button class="btn" type="button" id="pc-timer-start">Старт</button><button class="btn secondary" type="button" id="pc-timer-pause">Пауза</button><button class="btn ghost" type="button" id="pc-timer-reset">Сброс</button></div><p class="pc-note" id="pc-timer-status" role="status" aria-live="polite">Готов к запуску.</p></div></div>';
     html += '<div class="pc-actions"><button class="btn" type="button" id="pc-analytics-print">Отчёт группы / PDF</button><button class="btn secondary" type="button" id="pc-analytics-csv">Экспорт аналитики CSV</button></div>';
@@ -189,6 +251,8 @@
     var session = current(); if (!session) return;
     var report = core.groupAnalytics(session);
     var html = '<h1>Отчёт об учебном прогрессе</h1><p>' + esc(session.date) + " · " + esc(session.group) + " · " + esc(session.title) + "</p><p>Участников: " + report.students + ". Входной тест: " + (report.preAverage == null ? "нет данных" : report.preAverage + "%") + ". Итоговый тест: " + (report.postAverage == null ? "нет данных" : report.postAverage + "%") + ". Средняя динамика: " + (report.delta == null ? "нет данных" : report.delta + " п.п.") + ".</p>";
+    var pair = pairedAggregate(session, core);
+    html += '<p>Полных пар: ' + pair.paired + ' из ' + pair.enrolled + '. Только до / только после / нет обоих: ' + pair.pre_only + ' / ' + pair.post_only + ' / ' + pair.neither + '. До / после по полным парам: ' + (pair.pre_pct == null ? "нет данных" : pair.pre_pct + "%") + ' / ' + (pair.post_pct == null ? "нет данных" : pair.post_pct + "%") + '. Это индивидуальный рабочий отчёт, не подтверждение апробации.</p>';
     html += '<h2>Пробелы по темам</h2><table><thead><tr><th>Тема</th><th>Оценено</th><th>Средний уровень</th><th>Нужно повторить</th><th>Рекомендованная работа</th></tr></thead><tbody>';
     report.topics.forEach(function (t) { html += "<tr><td>" + esc(t.label) + "</td><td>" + t.assessed + "</td><td>" + (t.average == null ? "—" : t.average) + "</td><td>" + t.weak + "</td><td>" + esc(t.task) + "</td></tr>"; });
     html += '</tbody></table><h2>Индивидуальная динамика</h2><table><thead><tr><th>Код</th><th>Входной тест</th><th>Итоговый тест</th><th>Динамика</th><th>Слабые темы</th><th>Достижения</th></tr></thead><tbody>';
@@ -219,7 +283,18 @@
     if (timer.remaining <= 0) { stopTimer(); var label = host.querySelector("#pc-timer-status"); if (label) label.textContent = "Время этапа завершено. Перейдите к разбору."; }
   }
   host.addEventListener("click", function (event) {
-    var id = event.target.id;
+    var trigger = event.target.closest ? event.target.closest("button") : event.target;
+    var id = trigger && trigger.id;
+    if (id === "pc-analytics-aggregate" && app.canExport()) {
+      var session = current();
+      if (!session) return;
+      var data = pairedAggregate(session, core);
+      var aggregateUrl = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json;charset=utf-8" })), aggregateLink = document.createElement("a");
+      aggregateLink.href = aggregateUrl; aggregateLink.download = "classroom-aggregate-local.json";
+      document.body.appendChild(aggregateLink); aggregateLink.click(); aggregateLink.remove(); window.setTimeout(function () { URL.revokeObjectURL(aggregateUrl); }, 1000);
+      var lang = window.PP && window.PP.getLang ? window.PP.getLang() : "ru";
+      setStatus(({en:"Local aggregate file exported.",zh:"本地汇总文件已导出。"})[lang] || "Локальная сводка агрегатов экспортирована.");
+    }
     if (id === "pc-analytics-print") renderReport();
     if (id === "pc-analytics-csv" && app.canExport()) { var csv = core.exportCSV({ version: 1, sessions: [current()] }); var url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })), a = document.createElement("a"); a.href = url; a.download = "analitika-obucheniya.csv"; a.click(); URL.revokeObjectURL(url); setStatus("CSV с аналитикой экспортирован."); }
     if (id === "pc-timer-start" && !timer.running) {

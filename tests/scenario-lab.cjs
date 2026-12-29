@@ -99,11 +99,77 @@ const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173")+"/scenarios.htm
   await page.evaluate(()=>{const now=Date.now();Date.now=()=>now+61000;document.querySelector("[data-choice]").click();});
   assert.equal(await el("[data-choice]").count(),0);
   assert.match(await el("#scn-title").innerText(),/истекло/);
+  // Visibility checks must distinguish ordinary self-study from timed and
+  // controlled practice. Trigger a synthetic visibility event deterministically
+  // and restore the original document state after each interruption.
+  const hideForTest=()=>page.evaluate(()=>{
+    const own=Object.getOwnPropertyDescriptor(document,"hidden");
+    Object.defineProperty(document,"hidden",{value:true,configurable:true});
+    try{document.dispatchEvent(new Event("visibilitychange"));}
+    finally{if(own)Object.defineProperty(document,"hidden",own);else Reflect.deleteProperty(document,"hidden");}
+  });
+  const routeKey="pp-study-reference-route-v1";
+  const choiceOrder=()=>el("[data-choice]").evaluateAll(nodes=>nodes.map(node=>node.dataset.choice));
   await page.goto(base+"?case=r001");
   await el("[data-choice]").first().waitFor();
-  await page.evaluate(()=>{Object.defineProperty(document,"hidden",{value:true,configurable:true});document.dispatchEvent(new Event("visibilitychange"));});
+  const practiceChoices=await choiceOrder();
+  const practiceTitle=await el("#scn-title").innerText();
+  const practiceCaption=await el("#scn-caption").innerText();
+  await el("#scn-study-reference").waitFor();
+  const [reference]=await Promise.all([page.waitForEvent("popup"),click("#scn-study-link")]);
+  await reference.waitForURL(/reference\.html\?study=1$/);
+  await reference.close();
+  assert.match(await el("#scn-study-status").innerText(),/Путь сохранён/);
+  const checkpoint=await page.evaluate(key=>sessionStorage.getItem(key),routeKey);
+  assert.ok(checkpoint,"opening reference saves an explicit ordinary-practice route");
+  assert.equal(JSON.parse(checkpoint).id,"r001");
+  await hideForTest();
+  assert.deepEqual(await choiceOrder(),practiceChoices,"ordinary practice keeps the same answers and order after a reference-tab hide");
+  assert.equal(await el("#scn-title").innerText(),practiceTitle);
+  assert.equal(await el("#scn-caption").innerText(),practiceCaption);
+  assert.equal(await page.evaluate(key=>sessionStorage.getItem(key),routeKey),checkpoint);
+  // A reload restores the same scene/choice permutation only for review.
+  // Finish that restored route to verify it cannot produce a scored event.
+  await page.reload();
+  await el("[data-choice]").first().waitFor();
+  assert.deepEqual(await choiceOrder(),practiceChoices);
+  assert.equal(await el("#scn-caption").innerText(),practiceCaption);
+  assert.match(await el("#scn-study-status").innerText(),/только для разбора/);
+  await page.evaluate(()=>{window.__qaRestoredCompletions=0;document.addEventListener("pp:scenario-complete",()=>window.__qaRestoredCompletions++);});
+  for(let n=0;n<3;n++){
+    await el("[data-choice]").first().press("Enter");
+    while(await el("[data-correct-step]:enabled").count())await el("[data-correct-step]:enabled").first().press("Enter");
+    if(n<2)await el("#scn-next").press("Enter");
+  }
+  assert.equal(await el(".pp-quality,#scn-export").count(),0,"review-only route must not expose scored report");
+  assert.equal(await page.evaluate(()=>window.__qaRestoredCompletions),0);
+  assert.equal(await page.evaluate(key=>sessionStorage.getItem(key),routeKey),null,"finished review must not leave a stale checkpoint");
+  console.log("Ordinary practice survives reference-tab hide; reload restores the same route only for review, no scored event or export.");
+
+  // A timed series still voids on hide before its deadline, independently
+  // from the timeout case above. The practice-only reference is unavailable.
+  await page.goto(base);
+  await button("size").fill("2");
+  await button("minutes").fill("1");
+  await button("run").click();
+  await el("#scn-timer").waitFor();
+  await el("[data-choice]").first().waitFor();
+  assert.equal(await el("#scn-study-reference").isVisible(),false);
+  await hideForTest();
   assert.equal(await el("[data-choice]").count(),0);
   assert.match(await el("#scn-title").innerText(),/сброшена/);
+  assert.equal(await page.evaluate(key=>sessionStorage.getItem(key),routeKey),null);
+  // Controlled exam mission is also interrupted on hide.
+  await page.goto(base);
+  await click('[data-mission-mode="exam"]');
+  await click('[data-mission="3"]');
+  await el("[data-choice]").first().waitFor();
+  assert.equal(await el("#scn-study-reference").isVisible(),false);
+  await hideForTest();
+  assert.equal(await el("[data-choice]").count(),0);
+  assert.match(await el("#scn-title").innerText(),/сброшена/);
+  assert.equal(await page.evaluate(key=>sessionStorage.getItem(key),routeKey),null);
+  console.log("Timed series and controlled exam are voided on visibility hide; no self-study checkpoint.");
   for(const lang of ["en","zh","ru"]){
     await page.goto(base);
     await Promise.all([page.waitForEvent("load"),el("[data-lang-select]").selectOption(lang)]);

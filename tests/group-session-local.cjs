@@ -1,0 +1,24 @@
+'use strict';
+const assert=require('node:assert/strict'),path=require('node:path');
+const G=require('../lab/groups/teacher-core.js'), R=require('../js/plan2-relay-core.js');
+let tests=0;function test(name,fn){fn();tests++;console.log('PASS',name)}
+const mk=(receipt='a'.repeat(24),opts={})=>JSON.stringify({schema:'plan2-v6-summary-1',exercise:'synthetic',receipt,mode:'trio',order:'AB',rounds:['A','B'].map(story=>({story,matched:4,missed:2,added:1,conflicts:0,supported:3,helper:false,updated:true})),...opts},null,2);
+const sample=mk(),other=mk('b'.repeat(24)),conflict=mk('a'.repeat(24),{mode:'solo'});
+const fresh=()=>G.createCollector(),backup=c=>JSON.stringify(c.backup(),null,2),report=c=>c.report();
+test('group backup roundtrip incl quarantine, repeated/conflicting attempt',()=>{
+ const a=fresh();assert.equal(a.ingest([sample,other,sample,conflict]).committed,true);
+ const b=fresh();b.restore(backup(a));assert.deepEqual(report(b),report(a));
+ assert.equal(b.ingest([sample]).fresh,0);assert.equal(report(b).quarantinedReceipts,1);assert.equal(report(b).acceptedAttempts,1);
+});
+test('group reports not treated as raw backup',()=>{const a=fresh();a.ingest([sample]);assert.throws(()=>a.restore(JSON.stringify(report(a),null,2)));assert.equal(report(a).acceptedAttempts,1)});
+test('group backup rejects malformed and duplicate keys atomically',()=>{const a=fresh();a.ingest([sample]);const original=backup(a);
+ for(const v of ['{}','\ufeff'+original,original.replace('"schema":','"schema":"other","schema":'),original.replace('"receipt":','"identity":"x","receipt":'),original.replace(/a{24}/,'b'.repeat(24)),JSON.stringify({schema:G.BACKUP_SCHEMA,entries:[a.backup().entries[0],a.backup().entries[0]]},null,2)]){assert.throws(()=>a.restore(v));assert.equal(backup(a),original)}
+});
+test('group cap and absent data',()=>{const a=fresh();a.ingest(Array.from({length:50},(_,i)=>mk(i.toString(16).padStart(24,'0'))));const old=backup(a);assert.equal(a.ingest([sample]).committed,false);assert.equal(backup(a),old);const b=fresh();b.restore(old);assert.equal(report(b).acceptedAttempts,50);b.clear();assert.equal(report(b).acceptedAttempts,0);assert.ok(report(b).roundGroups.every(r=>r.totals===null))});
+const entry=(id,mode,familiar,selected=null)=>({type:selected===null?'interrupted':'completed',id,mode,familiar,selected,interventions:'не указано'});
+test('relay rotation ignores solo/interrupted and rotates three ways',()=>{const a=[];assert.deepEqual(R.roles(a),{source:'A',relay:'B',receiver:'C'});a.push(entry('A','trio',false,[]));assert.equal(R.roles(a).source,'B');a.push(entry('B','solo',false,[]),entry('A','trio',true));assert.equal(R.roles(a).source,'B');a.push(entry('A','trio',true,[]));assert.equal(R.roles(a).source,'C');a.push(entry('B','trio',true,[]));assert.equal(R.roles(a).source,'A')});
+test('relay in-progress recovery converted to interrupted once with correct familiarity',()=>{const h=[entry('A','trio',false,['A-f01'])];const first=R.recoverSession(R.serializeSession(h,'trio',{id:'A',mode:'trio'}));assert.equal(first.history.length,2);assert.equal(first.history[1].type,'interrupted');assert.equal(first.history[1].familiar,true);assert.equal(first.history[1].selected,null);assert.deepEqual(R.recoverSession(R.serializeSession(first.history,'trio',null)),first);assert.equal(R.roles(first.history).source,'B')});
+test('relay presented source after interrupted recovery remains familiar',()=>{const h=R.recoverSession(R.serializeSession([],'solo',{id:'B',mode:'solo'})).history;assert.equal(h[0].familiar,false);assert.throws(()=>R.serializeSession([...h,entry('B','trio',false,[])],'trio',null));assert.equal(R.recoverSession(R.serializeSession([...h,entry('B','trio',true,[])],'trio',null)).history.length,2)});
+test('relay strict rejection of noncanonical and unsupported data',()=>{const raw=R.serializeSession([entry('A','trio',false,['A-f02','A-f01'])],'trio',null);assert.throws(()=>R.recoverSession(raw+'\n'));assert.throws(()=>R.recoverSession(raw.replace('"mode":','"mode":"solo","mode":')));assert.throws(()=>R.serializeSession([entry('A','trio',false,['B-f01'])],'trio',null));assert.throws(()=>R.serializeSession([entry('A','trio',false,['A-f01','A-f01'])],'trio',null));assert.throws(()=>R.serializeSession([],'solo',{id:'A',mode:'trio'}));assert.throws(()=>R.serializeSession([{...entry('A','trio',false,[]),name:'x'}],'trio',null));assert.deepEqual(R.recoverSession(raw).history[0].selected,['A-f01','A-f02'])});
+test('relay cap prevents unbounded history and new active at cap',()=>{const h=Array.from({length:R.SESSION_LIMIT},(_,i)=>entry('A','trio',i>0,[]));assert.equal(R.recoverSession(R.serializeSession(h,'trio',null)).history.length,R.SESSION_LIMIT);assert.throws(()=>R.serializeSession(h,'trio',{id:'A',mode:'trio'}));assert.throws(()=>R.serializeSession([...h,entry('A','trio',true,[])],'trio',null))});
+console.log(tests+'/'+tests+' group local tests passed');

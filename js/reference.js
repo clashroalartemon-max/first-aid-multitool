@@ -1,6 +1,66 @@
 /* Единый каталог знаний: связывает существующие материалы и показывает открытые пункты экспертной проверки. */
 (function () {
   "use strict";
+  // Explicit study-topic crosswalk. It only groups records already published
+  // in method-index.json and the scenario bank; it is not a decision tree or
+  // a clinical recommendation. Stable IDs are shared by all three languages.
+  var atlasCrosswalk = Object.freeze({
+    pravo:["m01"], safety:["m02"], call:["m14"], bleed:["m03"],
+    cpr:["m04","m05","m06"], choke:["m07"], trauma:["m11"],
+    burn:["m08","m09"], poison:["m10"], water:["m12","m13"]
+  });
+  function buildAtlasModel(methods,glossary,bank) {
+    function uniqueById(items,pattern) {
+      var byId = new Map(), duplicated = new Set();
+      (Array.isArray(items) ? items : []).forEach(function(item){
+        if(!item || typeof item.id!=="string" || !pattern.test(item.id)) return;
+        if(byId.has(item.id)) duplicated.add(item.id);
+        else byId.set(item.id,item);
+      });
+      duplicated.forEach(function(id){byId.delete(id);});
+      return byId;
+    }
+    var methodById=uniqueById(methods,/^m\d{2}$/);
+    var termById=uniqueById(glossary,/^[a-z0-9-]{1,80}$/);
+    var cases=uniqueById(bank.items,/^(?:[sr]\d{3}|k\d{2})$/);
+    var topics=uniqueById(bank.topics,/^[a-z]+$/);
+    var model=[];
+    topics.forEach(function(topic,id){
+      if(!Object.hasOwnProperty.call(atlasCrosswalk,id) || typeof topic.title!=="string" || !topic.title.trim()) return;
+      var articles=atlasCrosswalk[id].map(function(methodId){return methodById.get(methodId);}).filter(function(item){
+        return item && typeof item.title==="string" && item.title.trim() &&
+          typeof item.file==="string" && new RegExp("^data/method/"+item.id+"-[a-z0-9-]+\\.json$").test(item.file);
+      });
+      var accepted = new Set(articles.map(function(item){return "method.html#"+item.id;}));
+      accepted.add("scenarios.html?topic="+id);
+      var terms=Array.from(termById.values()).filter(function(term){
+        return typeof term.term==="string" && term.term.trim() && Array.isArray(term.links) &&
+          term.links.some(function(link){return link && accepted.has(link.href);});
+      });
+      var allCases=Array.from(cases.values()).filter(function(item){
+        return item.topic===id && typeof item.title==="string" && item.title.trim();
+      });
+      var examples=allCases.filter(function(item){return /^s\d{3}$/.test(item.id);}).concat(
+        allCases.filter(function(item){return !/^s\d{3}$/.test(item.id);})
+      ).slice(0,3);
+      model.push({id:id,title:topic.title,articles:articles,terms:terms,examples:examples,count:allCases.length});
+    });
+    return model;
+  }
+  function sourceHrefAllowed(href) {
+    if(typeof href!=="string" || href.length>2048 || /[\s\\]/.test(href)) return false;
+    if(/^(?:npa|alg)\.html#[a-z0-9./-]+$/i.test(href)) return true;
+    if(!href.startsWith("https://")) return false;
+    try {
+      var url=new URL(href);
+      return url.protocol==="https:" && !!url.hostname && !url.username && !url.password;
+    } catch(e) {return false;}
+  }
+  // Tests exercise the same pure grouping and URL guards as the browser.
+  if(typeof module==="object" && module.exports && typeof document==="undefined") {
+    module.exports={buildAtlasModel:buildAtlasModel,sourceHrefAllowed:sourceHrefAllowed};
+    return;
+  }
   var root = document.getElementById("reference-catalog");
   var search = document.getElementById("reference-search");
   var typeSelect = document.getElementById("reference-type");
@@ -8,6 +68,15 @@
   var reviewRoot = document.getElementById("reference-review");
   var versionRoot = document.getElementById("reference-version");
   var records = [];
+  var atlasModel = [];
+  // Reserve the thematic grid in the initial HTML. Rendering late data must
+  // not shift all controls/results underneath. Embedded Android stays unchanged.
+  var atlasSection = document.getElementById("reference-atlas");
+  var atlasStatus = document.getElementById("reference-atlas-status");
+  var atlasTopics = document.getElementById("reference-atlas-topics");
+  var atlasEmbedded = !!window.PP_EMBEDDED || location.pathname.startsWith("/assets/www/");
+  if(atlasSection && atlasEmbedded)atlasSection.hidden=true;
+  if(atlasStatus && !atlasEmbedded)atlasStatus.textContent=label("Загрузка тем атласа…","Loading atlas topics…","正在加载图册主题…");
   var catalogReady = false;
   var catalogLoading = false;
   var retryButton = null;
@@ -413,6 +482,7 @@
     var methods = data[0].articles || [];
     var glossary = data[1].items || [];
     var bank = PP_ROUTES.expand(data[2],PP.getLang());
+    atlasModel=buildAtlasModel(methods,glossary,bank);
     if (!retryButton) renderReview(data[3], methods);
     var nextRecords = [];
     methods.forEach(function (item) {
@@ -448,6 +518,157 @@
       });
     });
     return nextRecords;
+  }
+
+  function setupAtlas() {
+    var section=document.getElementById("reference-atlas");
+    if (!section || atlasEmbedded) return;
+    var buttons=document.getElementById("reference-atlas-topics"),
+      output=document.getElementById("reference-atlas-selection"),
+      notice=document.getElementById("reference-atlas-status");
+    if(!buttons||!output||!notice)return;
+    if(!atlasModel.length){
+      buttons.setAttribute("aria-busy","false");
+      notice.textContent=label("Темы атласа недоступны. Используйте поиск ниже.","Atlas topics unavailable. Use the search below.","图册主题不可用。请使用下方搜索。");
+      return;
+    }
+    var chosen=null, generation=0;
+    function element(tag,content,parent) {
+      var node=document.createElement(tag);
+      if(content)node.textContent=content;
+      if(parent)parent.appendChild(node);
+      return node;
+    }
+    function link(parent,caption,href) {
+      var a=element("a",caption,parent); a.href=href;
+      a.style.overflowWrap="anywhere";
+      a.setAttribute("translate","no");
+      return a;
+    }
+    function heading(name) {return element("h3",name,output);}
+    function methodSources(parent,item,turn) {
+      var panel=element("details","",parent);
+      var summary=element("summary",label("Источники статьи","Article sources","文章来源"),panel);
+      panel.dataset.methodSources=item.id;
+      var status=element("p","",panel);status.setAttribute("role","status");
+      var list=element("ul","",panel);
+      var retry=element("button",label("Повторить загрузку","Retry load","重新加载"),panel);
+      retry.type="button";retry.className="btn secondary";retry.hidden=true;
+      retry.style.minHeight="44px";
+      var busy=false, hasLoaded=false, requestId=0;
+      function read(){
+        if(busy || hasLoaded || turn!==generation)return;
+        busy=true;retry.setAttribute("aria-disabled","true");panel.setAttribute("aria-busy","true");
+        var request=++requestId;
+        list.replaceChildren();
+        status.textContent=label("Загрузка ссылок статьи…","Loading article links…","正在加载文章链接…");
+        var lang=PP.getLang();
+        // Read only existing links from the resolved language asset. Never fall
+        // back silently to a different language or show the instructional text.
+        var path=(lang==="en"||lang==="zh" ? lang+"/" : "")+item.file;
+        Promise.resolve().then(function(){return PP.fetchText(path);}).then(function(raw){
+          var article=JSON.parse(raw);
+          if(!article || article.id!==item.id || article.title!==item.title || !Array.isArray(article.sources) ||
+            !article.sources.every(function(s){return s && typeof s.label==="string" && s.label.trim() && sourceHrefAllowed(s.href);})) {
+            throw new Error("Unexpected article or source");
+          }
+          if(turn!==generation || request!==requestId)return;
+          article.sources.forEach(function(s){link(element("li","",list),s.label,s.href);});
+          status.textContent=article.sources.length?label(
+            "Ссылки из текущей статьи. Наличие ссылки не означает новую экспертную проверку.",
+            "Links from the current article. A link does not establish a new expert review.",
+            "当前文章中的链接，并不代表新的专家审核。"):
+            label("В статье нет отдельных ссылок.","No separate links in this article.","文章未列出单独链接。");
+          hasLoaded=true;
+          if(document.activeElement===retry)summary.focus();
+          retry.hidden=true;
+        }).catch(function(){
+          if(turn!==generation || request!==requestId)return;
+          list.replaceChildren();
+          status.textContent=label("Источники не загрузились; сверяйтесь с полной статьёй.",
+            "Sources could not be loaded; consult the full article.","无法加载来源；请查阅完整文章。");
+          retry.hidden=false;
+        }).then(function(){
+          if(turn!==generation || request!==requestId)return;
+          busy=false;retry.setAttribute("aria-disabled","false");panel.setAttribute("aria-busy","false");
+        });
+      }
+      panel.addEventListener("toggle",function(){
+        if(panel.open){read();return;}
+        // Never let a response from a collapsed panel reappear on a new request.
+        if(busy){requestId++;busy=false;retry.setAttribute("aria-disabled","false");panel.setAttribute("aria-busy","false");
+          status.textContent="";retry.hidden=true;}
+      });
+      retry.addEventListener("click",read);
+    }
+    function select(topic) {
+      chosen=topic.id;var turn=++generation;
+      Array.from(buttons.children).forEach(function(b){
+        b.setAttribute("aria-pressed",String(b.dataset.topic===chosen));
+        b.className=b.dataset.topic===chosen?"btn":"btn secondary";
+      });
+      output.replaceChildren();
+      var title=element("h3",topic.title,output);title.setAttribute("translate","no");
+      notice.textContent=topic.title+" · "+label("Учебных ситуаций: ","Learning cases: ","学习情景：")+topic.count;
+      // Remember only the public topic identifier in the URL; no searches,
+      // progress or personal data. A pasted link reopens the same route.
+      try {
+        var currentUrl=new URL(location.href);
+        currentUrl.searchParams.set("atlas",topic.id);
+        history.replaceState(history.state,"",currentUrl.href);
+      } catch(e) {}
+      link(element("p","",output),label("Постоянная ссылка на тему","Link to this topic","此主题链接"),
+        "reference.html?atlas="+topic.id+"#reference-atlas").removeAttribute("translate");
+      heading(label("Статьи и их источники","Articles and their sources","文章及其来源"));
+      if(!topic.articles.length)element("p",label("Связанные статьи недоступны.","Linked articles unavailable.","相关文章不可用。"),output);
+      topic.articles.forEach(function(item){
+        var card=element("article","",output);card.className="pp-term";
+        var name=element("h4","",card);link(name,item.title,"method.html#"+item.id);
+        methodSources(card,item,turn);
+      });
+      heading(label("Термины со связью из глоссария","Terms linked in the glossary","术语表中的关联术语"));
+      if(!topic.terms.length)element("p",label("Прямых ссылок из терминов на этот раздел нет.","No direct links from glossary entries to this topic.","术语条目未直接链接此主题。"),output);
+      else {
+        var terms=element("ul","",output);
+        topic.terms.forEach(function(item){link(element("li","",terms),item.term,"glossary.html#g-"+item.id);});
+      }
+      heading(label("Учебные ситуации по выбранной теме","Practice cases for the selected topic","所选主题的练习情景"));
+      if(!topic.examples.length)element("p",label("Ситуации недоступны.","Cases unavailable.","情景不可用。"),output);
+      else {
+        var cases=element("ol","",output);
+        topic.examples.forEach(function(item){link(element("li","",cases),item.title,"scenarios.html?case="+item.id);});
+        var all=link(element("p","",output),label("Все ситуации по теме","All cases for this topic","该主题全部情景")+" ("+topic.count+")","scenarios.html?topic="+topic.id);
+        all.className="btn secondary";
+        all.style.cssText="max-width:100%;white-space:normal;min-height:44px";
+      }
+    }
+    var nextButtons=document.createDocumentFragment();
+    output.replaceChildren();
+    atlasModel.forEach(function(topic){
+      var btn=element("button",topic.title+" · "+topic.count,nextButtons);
+      btn.type="button";btn.className="btn secondary";btn.dataset.topic=topic.id;
+      btn.style.cssText="box-sizing:border-box;height:68px;min-height:68px;margin:0;padding:6px 8px;font-size:.95rem;line-height:1.25;white-space:normal;overflow-wrap:anywhere;min-width:0";
+      btn.setAttribute("aria-pressed","false");
+      btn.setAttribute("aria-controls",output.id);
+      btn.setAttribute("translate","no");
+      btn.addEventListener("click",function(){if(chosen!==topic.id)select(topic);});
+    });
+    // Replace placeholders in one paint; the fixed-height grid prevents CLS.
+    buttons.replaceChildren(nextButtons);
+    buttons.setAttribute("aria-busy","false");
+    // The route is enabled only after the corresponding signed catalogue loads.
+    notice.textContent=label("Выберите тему.","Choose a topic.","请选择主题。");
+    section.hidden=false;
+    var preset=PP.query("atlas");
+    var initial=atlasModel.find(function(topic){return topic.id===preset;});
+    if(initial) {
+      select(initial);
+      if(location.hash==="#reference-atlas") {
+        section.tabIndex=-1;
+        section.focus({preventScroll:true});
+        section.scrollIntoView({block:"start",behavior:"instant"});
+      }
+    }
   }
 
   function setupCompare() {
@@ -819,6 +1040,10 @@
 
   function loadCatalog(methods) {
     catalogLoading = true;
+    if (!atlasEmbedded && atlasTopics && atlasStatus) {
+      atlasTopics.setAttribute("aria-busy","true");
+      atlasStatus.textContent=label("Загрузка тем атласа…","Loading atlas topics…","正在加载图册主题…");
+    }
     if (retryButton) root.setAttribute("aria-busy", "true");
     if (retryButton && !retryButton.hidden) {
       retryButton.setAttribute("aria-disabled", "true");
@@ -835,6 +1060,7 @@
       render();
       setupCompare();
       setupParallel();
+      setupAtlas();
       addLearningTools();
       if (retryButton) {
         if (document.activeElement === retryButton && search) search.focus();
@@ -842,6 +1068,10 @@
       }
     }).catch(function (error) {
       catalogReady = false;
+      if(!atlasEmbedded && atlasTopics && atlasStatus){
+        atlasTopics.setAttribute("aria-busy","false");
+        atlasStatus.textContent=label("Темы атласа не загрузились. Повторите загрузку каталога ниже.","Atlas topics could not load. Retry the catalogue below.","无法加载图册主题。请在下方重试目录。");
+      }
       if (!retryButton && reviewRoot) reviewRoot.innerHTML = '<div class="notice" role="note"><p><strong>' +
       esc(label("Не удалось загрузить данные справочника и реестр экспертной проверки.", "Could not load the reference catalogue and expert review register.", "无法加载参考目录和专家审核登记表。")) +
       '</strong></p><p>' + esc(label("Не считайте материалы полностью проверенными до восстановления загрузки.",

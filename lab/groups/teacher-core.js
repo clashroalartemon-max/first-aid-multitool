@@ -1,8 +1,8 @@
 /* Neutral V5.1/V6 study summaries: exact wire import, order-independent conflict quarantine,
- * no assessment, identity, persistence, network or mixed-format decoding. */
+ * no assessment, identity, network or mixed-format decoding. Explicit backup snapshots preserve quarantine. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.StudyTeacher=api;})(typeof globalThis==='object'?globalThis:this,()=>{
 'use strict';
-const LIMIT=50, MAX_BYTES=4096;
+const LIMIT=50, MAX_BYTES=4096, BACKUP_MAX_BYTES=262144, BACKUP_SCHEMA='plan2-v11-teacher-session-1';
 const modes=['solo','trio'],flags=[false,true];
 const wires=[{id:'plan2-v5-summary-1',label:'V5.1',orders:['AB','BA']},{id:'plan2-v6-summary-1',label:'V6',orders:['AB','BA','CD','DC','EF','FE','GH','HG']}];
 for(const w of wires){Object.freeze(w.orders);Object.freeze(w)}Object.freeze(wires);
@@ -58,6 +58,20 @@ function summarize(entries){
  }
  return {schema:'plan2-v8-teacher-aggregate-1',exercise:'synthetic',studyWires:wires.map(w=>w.id),acceptedAttempts:valid.length,quarantinedReceipts:quarantined,roundGroups,pairs,limits:{attempts:LIMIT,filesPerBatch:LIMIT},interpretation:'Descriptive only; stories and order differ; no identity, grade or causal inference. No version mixing. Empty cohorts use null; observed zero uses 0. Issue counts are counts of attempts, not individuals.'};
 }
+function restoreBackup(raw){
+ if(typeof raw!=='string'||!raw.length||new TextEncoder().encode(raw).length>BACKUP_MAX_BYTES||raw.startsWith('\ufeff'))throw Error('backup');
+ const d=JSON.parse(raw);
+ if(JSON.stringify(d,null,2)!==raw.replace(/\r\n/g,'\n')||!keys(d,'entries,schema')||d.schema!==BACKUP_SCHEMA||!Array.isArray(d.entries)||d.entries.length>LIMIT)throw Error('backup');
+ const entries=new Map();
+ for(const row of d.entries){
+  if(!keys(row,'receipt,record')||typeof row.receipt!=='string'||!/^[a-f0-9]{24}$/.test(row.receipt)||entries.has(row.receipt))throw Error('backup');
+  const value=row.record===null?null:parse(JSON.stringify(row.record,null,2));
+  if(value!==null&&value.receipt!==row.receipt)throw Error('backup');
+  entries.set(row.receipt,value);
+ }
+ return entries;
+}
+function backupOf(entries){return{schema:BACKUP_SCHEMA,entries:[...entries.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([receipt,record])=>({receipt,record}))}}
 function createCollector(){
  let entries=new Map();
  return Object.freeze({
@@ -72,8 +86,9 @@ function createCollector(){
    if(next.size>LIMIT)return {committed:false,fresh:0,repeat:0,conflict:0,bad,wrongExercise,badFormat:bad-wrongExercise,known:entries.size};
    entries=next;
    return {committed:true,fresh,repeat,conflict,bad,wrongExercise,badFormat:bad-wrongExercise,known:entries.size};
-  },report(){return summarize(entries)},clear(){entries=new Map()}
+  },report(){return summarize(entries)},backup(){return backupOf(entries)},
+  restore(raw){const next=restoreBackup(raw);entries=next;return summarize(entries)},clear(){entries=new Map()}
  });
 }
-return Object.freeze({LIMIT,MAX_BYTES,metricKeys:Object.freeze(metricKeys),issueKeys:Object.freeze(issueKeys),wires,parse,decode,createCollector});
+return Object.freeze({LIMIT,MAX_BYTES,BACKUP_MAX_BYTES,BACKUP_SCHEMA,metricKeys:Object.freeze(metricKeys),issueKeys:Object.freeze(issueKeys),wires,parse,decode,createCollector});
 });
