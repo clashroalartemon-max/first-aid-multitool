@@ -14,3 +14,11 @@
 #trust-alert{background:#79220f;color:white;font:700 16px/1.5 sans-serif;padding:14px 5%;overflow-wrap:anywhere}
 #trust-alert a{color:white;text-decoration:underline}
 @media print{#site-trust{display:none}}
+/* The current-copy label and update status are distinct from signature audit. */
+#site-update-panel{padding-top:12px;padding-bottom:12px;overflow-wrap:anywhere}
+#site-update-panel h2{font-size:1rem;margin:0 0 8px}
+#site-update-panel p{margin:6px 0;line-height:1.45}
+#site-update-panel .site-update-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+#site-update-panel button{min-height:44px;max-width:100%;white-space:normal}
+#site-update-panel button[hidden]{display:none!important}
+@media print{#site-update-panel{display:none!important}}

@@ -7,8 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; script-src-attr 'none'">
   <title>Аналитика апробации · Первая помощь</title>
-  <link rel="stylesheet" href="style.css" integrity="sha384-TiAiAoWz6cniEJkGeRQe7JPgk+PLsf1OoqMJ/wrBMI7xYX0xweGjKacigttL+7s1">
-  <script defer src="pilot.js" integrity="sha384-iGmY6NrG8HuK9cwGfiNELs0X+WmZR4Fr4qjumu2vWFBul9AP1J8XqvREKSG2cy7b"></script>
+  <link rel="stylesheet" href="style.css" integrity="sha384-I8OMAM1+RmHIcnXZ0W2sjJ5daVQXoSQgfwrxqGg34y5Fk0bGR4aPrvN9VNp90dx0">
+  <script defer src="pilot.js" integrity="sha384-EyrclBfCq6O6YVJuRexNP593AqXQpLt/mb2tuibqDxIIISjXy5nu/+qbSfsLoQP1"></script>
 </head>
 <body>
 <main>
@@ -72,6 +72,47 @@
     <h3>Ограничения перед передачей</h3>
     <ul id="warnings"></ul>
     <p><strong>Локальный черновик.</strong> Подписи, подтверждение допуска, контроль версии, согласование раскрытия данных и вывод методиста оформляются отдельно. Не подменяет конкурсный отчёт.</p>
+  </section>
+  <section id="readiness" aria-labelledby="readiness-title" hidden>
+    <h2 id="readiness-title">3. Локальный черновик конкурсного отчёта</h2>
+    <p><strong>Не подтверждение допуска.</strong> Агрегаты рассчитаны по файлу; следующие сведения лишь заявляются координатором. Не вводите имена, подписи, номера документов или обстоятельства реальных происшествий. При новой загрузке декларации сбрасываются.</p>
+    <div class="draft-controls">
+      <fieldset>
+        <legend>Поток участников · заявленные числа (необязательно)</legend>
+        <div class="selection">
+          <label for="invited">Приглашено
+            <input id="invited" type="text" inputmode="numeric" pattern="[0-9]{1,5}" maxlength="5" autocomplete="off" placeholder="Нет данных">
+          </label>
+          <label for="started">Начало участие
+            <input id="started" type="text" inputmode="numeric" pattern="[0-9]{1,5}" maxlength="5" autocomplete="off" placeholder="Нет данных">
+          </label>
+        </div>
+        <p class="fine">Пропуск не равен нулю. Начавших не может быть больше приглашённых; оба заявленных числа не могут быть меньше числа строк CSV. Число полных пар берётся из расчёта, а не декларации.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Условия допуска из подготовленного протокола</legend>
+        <p class="fine">Можно отметить только заявленное наличие. Калькулятор не видит документы, не проверяет подписи и не принимает решение о допуске.</p>
+        <div id="draft-checks"></div>
+      </fieldset>
+    </div>
+    <p id="draft-status" role="status" aria-live="polite"></p>
+    <div id="draft-preview" hidden>
+      <h3>Поток участников и знаменатели</h3>
+      <table>
+        <caption>Декларации отделены от расчётов</caption>
+        <thead><tr><th scope="col">Показатель</th><th scope="col">Значение</th></tr></thead>
+        <tbody id="draft-flow-rows"></tbody>
+      </table>
+      <h3>Декларации готовности (не верифицированы)</h3>
+      <table>
+        <caption>Условия протокола, не результаты внешней приёмки</caption>
+        <thead><tr><th scope="col">Условие</th><th scope="col">Статус заявления</th></tr></thead>
+        <tbody id="draft-declaration-rows"></tbody>
+      </table>
+      <p>Даже все семь заявлений не подтверждают реальность данных, допуск к апробации или пригодность для подачи. Проверяющий оформляет внешние подтверждения и решение отдельно.</p>
+    </div>
+    <p class="fine">JSON черновика содержит только рассчитанные агрегаты, заявленные числа и перечислимые метки; исходные строки и код участника отсутствуют. Экспорт остаётся локальным и требует согласования перед передачей.</p>
+    <div class="actions draft-controls"><button id="save-draft" type="button" disabled>Скачать локальный черновик отчёта JSON</button></div>
   </section>
   <footer>Не медицинская рекомендация и не доказательство эффективности обучения. Рабочие записи храните отдельно по утверждённым правилам организации.</footer>
 </main>

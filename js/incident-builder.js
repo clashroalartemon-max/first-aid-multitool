@@ -11,7 +11,7 @@
   var editingId = null;
   var draft = null;
   var catalogReady = false;
-  var storageBaseline = null, storageBlocked = false, importing = false;
+  var storageBaseline = null, storageBlocked = false, importing = false, writePending=false, draftRevision=0;
   var status = $("ib-status");
 
   function esc(value) {
@@ -62,6 +62,7 @@
       storageBaseline=localStorage.getItem(STORAGE_KEY);
       if (storageBaseline===null) return [];
       var parsed=JSON.parse(storageBaseline);
+      if(storageBaseline!==JSON.stringify(parsed)&&storageBaseline!==JSON.stringify(parsed,null,2)&&storageBaseline!==JSON.stringify(parsed,null,2)+"\n")throw new Error("Неизменённый JSON комплекта не распознан.");
       if (!parsed || parsed.version!==1 || !Array.isArray(parsed.templates) || parsed.templates.some(function(item){return !item || typeof item!=="object" || Array.isArray(item) || typeof item.id!=="string" || !item.id || typeof item.title!=="string" || !Array.isArray(item.casualties);})) throw new Error("Повреждённый комплект.");
       if(new Set(parsed.templates.map(function(item){return item.id;})).size!==parsed.templates.length)throw new Error("Повторяющиеся коды шаблонов.");
       // Preserve any legacy byte representation that normalization would lose.
@@ -75,22 +76,42 @@
     }
   }
 
-  function writeStore(next) {
-    try {
-      if (storageBlocked) { say("Сохранённый комплект повреждён или недоступен. Исходная копия не перезаписана; скачайте текущий черновик отдельно.",true); return false; }
-      // Compare the value originally read before a write; prevent ordinary stale
-      // tab overwrites. Do not mutate the visible collection on failure.
-      if(localStorage.getItem(STORAGE_KEY)!==storageBaseline){say("Комплект изменён в другой вкладке. Скачайте черновик JSON и обновите страницу, чтобы не потерять данные.",true);return false;}
-      if(new Set(next.map(function(item){return item.id;})).size!==next.length){say("Повторился код шаблона. Повторите действие.",true);return false;}
-      var raw=JSON.stringify({version:1,templates:next});
-      localStorage.setItem(STORAGE_KEY,raw);
-      storageBaseline=raw;templates=next;
-      document.dispatchEvent(new CustomEvent("pp:templates-change"));
-      return true;
-    } catch(error) {
-      say("Не удалось сохранить конструктор в этом браузере. Исходный комплект не заменён. Освободите место или скачайте JSON-копию.",true);
-      return false;
-    }
+  async function writeStore(next, committed, guard) {
+    if(storagePending())return false;
+    if (storageBlocked) { say("Сохранённый комплект повреждён или недоступен. Исходная копия не перезаписана; скачайте текущий черновик отдельно.",true); return false; }
+    var locks;
+    try { locks=navigator.locks; } catch(e){ locks=null; }
+    if(!locks||typeof locks.request!=="function"){say("Безопасная блокировка сохранения недоступна. Исходная копия не изменена; скачайте текущий черновик JSON.",true);return false;}
+    var expected=storageBaseline;
+    setStoragePending(true);
+    say("Ожидается безопасная блокировка сохранения. Черновик можно скачать.");
+    try{
+      return await locks.request(STORAGE_KEY,{mode:"exclusive"},function(){
+        // Check the exact observed bytes inside the inter-tab lock. Older tabs
+        // that do not use the lock cannot be claimed to participate.
+        if(guard&&!guard()){say("Черновик изменился во время ожидания сохранения. Повторите действие.",true);return false;}
+        try {
+          if(localStorage.getItem(STORAGE_KEY)!==expected||storageBaseline!==expected){say("Комплект изменён в другой вкладке. Скачайте черновик JSON и обновите страницу, чтобы не потерять данные.",true);return false;}
+          if(new Set(next.map(function(item){return item.id;})).size!==next.length){say("Повторился код шаблона. Повторите действие.",true);return false;}
+          var raw=JSON.stringify({version:1,templates:next});
+          localStorage.setItem(STORAGE_KEY,raw);
+          storageBaseline=raw;templates=next;
+        } catch(error) {say("Не удалось сохранить конструктор в этом браузере. Исходный комплект не заменён. Освободите место или скачайте JSON-копию.",true);return false;}
+        document.dispatchEvent(new CustomEvent("pp:templates-change"));
+        if(committed)committed();
+        return true;
+      });
+    }catch(error){say("Безопасная блокировка сохранения отклонена. Исходный комплект не заменён; скачайте JSON.",true);return false;}
+    finally{setStoragePending(false);}
+  }
+  function setStoragePending(value){
+    writePending=value;root.dataset.storagePending=String(value);
+    $("ib-save").disabled=value||!catalogReady;$("ib-import").disabled=value;
+    root.querySelectorAll('[data-template-action="duplicate"],[data-template-action="delete"]').forEach(function(button){button.disabled=value;});
+  }
+  function storagePending(){
+    if(!writePending)return false;
+    say("Предыдущее сохранение ещё выполняется. Черновик не изменён.",true);return true;
   }
 
   function normalizeTemplate(source, preserveId) {
@@ -272,7 +293,7 @@
     return true;
   }
   function save() {
-    if (!draftReady()) return;
+    if (storagePending() || !draftReady()) return;
     var normalized = normalizeTemplate(draft, false);
     var errors = validate(normalized);
     if (errors.length) { say(errors.join(" "), true); return; }
@@ -285,15 +306,18 @@
       if (index >= 0) next[index] = normalized;
       else next.push(normalized);
     } else next.push(normalized);
-    if (!writeStore(next)) return;
-    editingId = normalized.id;
-    draft = normalizeTemplate(normalized, true);
-    renderForm();
-    renderSaved();
-    say("Шаблон сохранён в этом браузере. Чтобы перенести его на другое устройство, скачайте JSON-копию.");
+    var revision=draftRevision;
+    writeStore(next,function(){
+      editingId = normalized.id;
+      draft = normalizeTemplate(normalized, true);
+      renderForm();
+      renderSaved();
+      say("Шаблон сохранён в этом браузере. Чтобы перенести его на другое устройство, скачайте JSON-копию.");
+    },function(){return revision===draftRevision;});
   }
 
   function reset() {
+    draftRevision++;
     draft = emptyDraft();
     editingId = null;
     renderForm();
@@ -323,12 +347,12 @@
   }
 
   function importFile(file) {
-    if (!file || importing) return;
+    if (!file || importing || storagePending()) return;
     if (!catalogReady) { say("Сначала дождитесь загрузки каталога.",true); return; }
     if (!file.size || file.size > 1024 * 1024) { say("Файл пуст или слишком большой. Максимальный размер — 1 МБ.", true); return; }
     importing=true;
     var reader = new FileReader();
-    reader.onload = function () {
+    reader.onload = async function () {
       try {
         var raw=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(reader.result), data=JSON.parse(raw);
         if(raw!==JSON.stringify(data) && raw!==JSON.stringify(data,null,2) && raw!==JSON.stringify(data,null,2)+"\n")throw new Error("Импортируйте неизменённый JSON-экспорт конструктора.");
@@ -345,9 +369,10 @@
           if (errors.length) throw new Error(errors.join(" "));
           imported.push(normalized);
         });
-        if(!writeStore(templates.concat(imported)))return;
-        renderSaved();
-        say("Импортировано шаблонов: " + imported.length + ". Исходные данные не изменены.");
+        await writeStore(templates.concat(imported),function(){
+          renderSaved();
+          say("Импортировано шаблонов: " + imported.length + ". Исходные данные не изменены.");
+        });
       } catch (error) {
         say("Не удалось импортировать файл: " + error.message, true);
       } finally { importing=false; $("ib-import-file").value = ""; }
@@ -442,6 +467,7 @@
     if (!item) return;
     var action = button.getAttribute("data-template-action");
     if (action === "edit") {
+      draftRevision++;
       editingId = item.id;
       draft = normalizeTemplate(item, true);
       renderForm();
@@ -451,17 +477,27 @@
       var copy = normalizeTemplate(item, false);
       copy.title = (copy.title || "Происшествие").slice(0, 112) + " — копия";
       copy.savedAt = new Date().toISOString();
-      if (writeStore(templates.concat([copy]))) { renderSaved(); say("Создана отдельная копия шаблона."); }
+      writeStore(templates.concat([copy]),function(){renderSaved();say("Создана отдельная копия шаблона.");});
     } else if (action === "delete") {
       if (!window.confirm("Удалить сохранённый шаблон «" + item.title + "»?")) return;
       var next=templates.filter(function (entry) { return entry.id !== id; });
-      if (!writeStore(next)) return;
-      if (editingId === id) reset();
-      renderSaved();
-      say("Шаблон удалён из локального хранилища.");
+      var revision=draftRevision;
+      writeStore(next,function(){
+        if (editingId === id) {
+          if(revision===draftRevision)reset();
+          else { editingId=null;draft.id="";$("ib-editing-label").textContent="Новый шаблон"; }
+        }
+        renderSaved();
+        say("Шаблон удалён из локального хранилища.");
+      });
     }
   });
 
+  root.addEventListener("input",function(){draftRevision++;},true);
+  root.addEventListener("change",function(){draftRevision++;},true);
+  root.addEventListener("click",function(event){
+    if(event.target.closest("#ib-add-casualty,#ib-add-event,[data-remove-casualty],[data-remove-event]"))draftRevision++;
+  },true);
   $("ib-title").addEventListener("input", function () { if (draft) draft.title = this.value.slice(0, 120); });
   $("ib-briefing").addEventListener("input", function () { if (draft) draft.briefing = this.value.slice(0, 600); });
   $("ib-roles").addEventListener("change", function (event) {

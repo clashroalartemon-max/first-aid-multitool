@@ -3,19 +3,19 @@
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <title>Ручная проверка двух планов · Первая помощь</title>
-<link rel="stylesheet" href="style.css" integrity="sha384-BcD7vd309Bh0SKipVuSjY5mKacSd6ym0af4sT3SzQ3y3OKvWOR/PeMFaGaNoRspJ"><script defer src="data.js" integrity="sha384-AcGIaHd2Xw9c92CkPZX6CzOhiwH7cbIgpJ0/bmgz4WuMav8sfr3Cqmx5xUTpmiT3"></script><script defer src="core.js" integrity="sha384-4GJakFxUiDlr2BXxg+T+f8MblFjC2bjY/1kVXIolmxuII0zHz59iCw7cwqGGgd2P"></script><script defer src="ui.js" integrity="sha384-Dn1XygsBwvcIG39zK+dHZVGLjU2qS0dj/U/oF71QlDU2Uv+xoZx/z0k2XWLOkBOx"></script>
+<link rel="stylesheet" href="style.css" integrity="sha384-BcD7vd309Bh0SKipVuSjY5mKacSd6ym0af4sT3SzQ3y3OKvWOR/PeMFaGaNoRspJ"><script defer src="data.js" integrity="sha384-AcGIaHd2Xw9c92CkPZX6CzOhiwH7cbIgpJ0/bmgz4WuMav8sfr3Cqmx5xUTpmiT3"></script><script defer src="core.js" integrity="sha384-4GJakFxUiDlr2BXxg+T+f8MblFjC2bjY/1kVXIolmxuII0zHz59iCw7cwqGGgd2P"></script><script defer src="ui.js" integrity="sha384-LAZOW4ICJ11XA7PTpgZgYDG8A0lfRUc8OpS2gHwTdnO+y6BN24oG09H7KAvLIlN+"></script>
 </head><body><main id="main">
 <a href="../index.html">← Все занятия</a>
 <h1>Ручная проверка проекта</h1>
 <p>Здесь собраны все исходные критерии двух планов. Технический прототип не является доказательством реального учебного результата. Отметки владельца — личный журнал проверки, не официальная приёмка.</p>
-<p class="notice">Не вводите ФИО, служебные сведения или данные курсантов. Записи хранятся только в этой вкладке. Для продолжения сохраните JSON. Чтение файла не меняет записи, пока вы не подтвердите импорт. Можно добавить отсутствующие отметки без замены собственных. Черновики в файл не входят.</p>
+<p class="notice">Не вводите ФИО, служебные сведения или данные курсантов. По умолчанию записи живут только до перезагрузки. Можно отдельно включить снимок текущей вкладки. Для переноса или закрытия вкладки сохраните JSON. Чтение файла не меняет записи, пока вы не подтвердите импорт. Можно добавить отсутствующие отметки без замены собственных. Черновики в файл не входят.</p>
 <div class="filters"><label>План<select id="plan"><option value="II">План II · 120</option><option value="90">План-90 · 90</option><option value="all">Оба (раздельные критерии)</option></select></label>
 <label>Показать<select id="scope"><option value="remaining">С исходными ограничениями</option><option value="all">Все задачи</option></select></label>
 <label>Ваша отметка<select id="outcome"><option value="all">Все отметки</option><option value="pending">Не проверено</option><option value="pass">У владельца прошло</option><option value="fail">Не прошло</option><option value="blocked">Нужны условия</option><option value="skip">Отложено</option></select></label>
 <label>Найти<input id="query" type="search" maxlength="120" placeholder="Например, 11.4 или словарь"></label></div>
-<p id="summary" class="summary" role="status" aria-live="polite"></p><p id="shown"></p>
+<p id="baseline-summary" class="summary" aria-label="Исходная техническая классификация"></p><p id="summary" class="summary" role="status" aria-live="polite"></p><p id="shown"></p>
 <div class="actions"><button id="export" type="button">Скачать отметки JSON</button><button id="print" type="button">Печатный чек-лист</button><label class="upload">Открыть ранее сохранённые отметки <input id="import" type="file" accept=".json,application/json"></label></div>
 <div id="import-stage" hidden><p id="import-note"></p><button id="merge" type="button">Добавить только новые</button> <button id="apply" type="button">Заменить текущие отметки</button><button id="cancel" type="button">Отмена</button></div>
-<p id="draftCount" role="status"></p><p id="msg" role="status"></p><div id="rows"></div>
+<section class="notice" aria-label="Восстановление личного журнала"><label><input type="checkbox" id="review-persist"> Сохранять записанные отметки до закрытия этой вкладки</label><p id="review-storage-status" role="status" aria-live="polite">Сохранение выключено. Черновики не сохраняются.</p><div id="review-restore" hidden><button type="button" id="review-restore-apply">Восстановить снимок</button> <button type="button" id="review-restore-delete">Удалить снимок</button></div></section><p id="draftCount" role="status"></p><p id="msg" role="status"></p><div id="rows"></div>
 <noscript>Для личных отметок нужен JavaScript; официальная приёмка не производится этой страницей.</noscript>
 </main></body></html>

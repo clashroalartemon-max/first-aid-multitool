@@ -5,6 +5,63 @@ const drafts=new Map();
 const routes={'II-14.6':'../room/index.html','II-18.6':'../speech/index.html','II-18.5':'../planqa/index.html#questions','II-19.4':'../planqa/index.html#mentor','II-20.1':'../planqa/index.html#discipline','II-20.2':'../planqa/index.html#tournament'};
 function draftCount(){$('draftCount').textContent=drafts.size?'Черновиков без записи — '+drafts.size+'. Чтобы включить их в файл, нажмите «Записать» в карточке.':''}
 let records=new Map(),pending=null,epoch=0,url=null;
+const sessionKey='fa-owner-review-session-v1';
+let persistReview=false, recoveredRaw=null, recoveredRows=null;
+const recoverBox=$('review-restore'),persistControl=$('review-persist'),storageStatus=$('review-storage-status');
+function clearStoredReview(){
+ try{sessionStorage.removeItem(sessionKey);return sessionStorage.getItem(sessionKey)===null}catch{return false}
+}
+function refreshRecovery(){
+ recoveredRows=null;recoveredRaw=null;recoverBox.hidden=true;persistControl.checked=false;persistReview=false;
+ try{
+  const raw=sessionStorage.getItem(sessionKey);if(raw===null)return;
+  recoveredRaw=raw;recoverBox.hidden=false;
+  try{recoveredRows=C.parse(meta,new TextEncoder().encode(raw));$('review-restore-apply').disabled=false;storageStatus.textContent='Найден снимок этой вкладки: '+recoveredRows.length+' отметок. Восстановление только по подтверждению.'}
+  catch{$('review-restore-apply').disabled=true;storageStatus.textContent='Снимок другой версии или повреждён. Текущие отметки не менялись. Можно удалить снимок.'}
+ }catch{storageStatus.textContent='Хранилище вкладки недоступно. Скачайте JSON для сохранения.'}
+}
+function syncReview(){
+ if(!persistReview)return;
+ try{
+  const raw=C.dump(meta,[...records.values()]);
+  sessionStorage.setItem(sessionKey,raw);
+  if(sessionStorage.getItem(sessionKey)!==raw)throw Error('write');
+  storageStatus.textContent='Записанные отметки сохранены до закрытия вкладки. Черновики — нет. Для переноса скачайте JSON.';
+ }catch{
+  persistReview=false;persistControl.checked=false;
+  const cleared=clearStoredReview();
+  storageStatus.textContent=cleared?'Снимок не удалось обновить, старый удалён. Записи остаются в открытой вкладке; скачайте JSON.':'Снимок не удалось обновить или удалить. Не полагайтесь на него; скачайте JSON. При необходимости очистите данные сайта самостоятельно.';
+  if(!cleared){recoverBox.hidden=false;$('review-restore-apply').disabled=true}
+ }
+}
+persistControl.onchange=()=>{
+ if(!persistControl.checked){
+  persistReview=false;const cleared=clearStoredReview();
+  recoveredRaw=null;recoveredRows=null;recoverBox.hidden=cleared;$('review-restore-apply').disabled=true;
+  storageStatus.textContent=cleared?'Сохранение выключено, снимок удалён.':'Сохранение выключено, удаление снимка не подтверждено. Записи остаются только в памяти; скачайте JSON.';
+  return
+ }
+ try{
+  // Never replace an unreviewed recovered snapshot without a decision.
+  if(sessionStorage.getItem(sessionKey)!==null&&!persistReview){refreshRecovery();return}
+  persistReview=true;syncReview()
+ }catch{persistControl.checked=false;persistReview=false;storageStatus.textContent='Хранилище вкладки недоступно. Скачайте JSON.'}
+};
+$('review-restore-delete').onclick=()=>{
+ persistReview=false;persistControl.checked=false;
+ if(clearStoredReview()){recoverBox.hidden=true;recoveredRaw=null;recoveredRows=null;storageStatus.textContent='Снимок удалён. Сохранение выключено.'}
+ else{storageStatus.textContent='Удаление снимка не подтверждено.';$('review-restore-apply').disabled=true}
+};
+$('review-restore-apply').onclick=()=>{
+ if(!recoveredRows||recoveredRaw===null)return;
+ try{if(sessionStorage.getItem(sessionKey)!==recoveredRaw){refreshRecovery();return}}
+ catch{storageStatus.textContent='Не удалось прочитать снимок. Текущий журнал сохранён.';return}
+ if((records.size||drafts.size)&&!window.confirm('Восстановить снимок и заменить текущие отметки и черновики?'))return;
+ clearStage();records=new Map(recoveredRows.map(r=>[r.id,r]));drafts.clear();
+ recoveredRows=null;recoveredRaw=null;recoverBox.hidden=true;persistReview=true;persistControl.checked=true;
+ syncReview();draw();$('msg').textContent='Снимок вкладки восстановлен.';
+};
+
 const status={pending:'Не проверено',pass:'У владельца прошло',fail:'Не прошло',blocked:'Нужны условия',skip:'Отложено'};
 const modes={owner:'Самопроверка владельца',physical:'Реальное устройство (со слов проверяющего)',independent:'Независимый участник (со слов проверяющего)',expert:'Профильный эксперт (со слов проверяющего)'};
 const base={PROTOTYPE_TESTED:'Технический прототип проверен',PARTIAL_PROTOTYPE:'Частичный прототип',SEPARATE_PROJECT:'Отдельный проект / внешние условия',TECHNICAL_CRITERION_VERIFIED:'Точный технический критерий',PARTIAL_EVIDENCE:'Частичное доказательство',EXTERNAL_NO_RESULT:'Внешнее условие',NOT_VERIFIED:'Нет подтверждённого результата'};
@@ -12,7 +69,18 @@ function el(tag,txt){let e=document.createElement(tag);if(txt!==undefined)e.text
 function select(values,selected,label){let s=el('select');s.setAttribute('aria-label',label);for(const [v,t] of Object.entries(values)){let o=el('option',t);o.value=v;s.append(o);}s.value=selected;return s;}
 function label(t,control,cls){let l=el('label',t);if(cls)l.className=cls;l.append(control);return l;}
 function btn(t,fn,secondary=false){let b=el('button',t);b.type='button';if(secondary)b.className='secondary';b.onclick=fn;return b;}
-function updateSummary(){let plan=$('plan').value;let summarize=p=>{const t=C.totals(meta.tasks,[...records.values()],p);return Object.entries(t).map(([k,v])=>status[k]+': '+v).join(' · ');};$('summary').textContent=plan==='all'?'План II — '+summarize('II')+' | План-90 — '+summarize('90'):summarize(plan);}
+function updateSummary(){
+ let plan=$('plan').value;
+ const summarize=p=>{const t=C.totals(meta.tasks,[...records.values()],p);return Object.entries(t).map(([k,v])=>status[k]+': '+v).join(' · ');};
+ const snapshot=p=>{
+  const selected=meta.tasks.filter(t=>t.plan===p),totals=new Map();
+  for(const t of selected)totals.set(t.baseline,(totals.get(t.baseline)||0)+1);
+  return (p==='II'?'План II':'План-90')+' ('+selected.length+'): '+[...totals].map(([k,v])=>(base[k]||k)+' — '+v).join(' · ');
+ };
+ const plans=plan==='all'?['II','90']:[plan];
+ $('baseline-summary').textContent='Историческая техническая классификация '+meta.baseline+' (не состояние текущего релиза и не формальная приёмка): '+plans.map(snapshot).join(' | ');
+ $('summary').textContent='Личные отметки владельца: '+(plan==='all'?'План II — '+summarize('II')+' | План-90 — '+summarize('90'):summarize(plan));
+}
 function draw(focusId){const root=$('rows'),q=$('query').value.trim().toLocaleLowerCase('ru'),plan=$('plan').value,filter=$('scope').value,by=$('outcome').value;root.replaceChildren();draftCount();let visible=0;updateSummary();
  for(const task of meta.tasks){const r=records.get(task.id),s=r?.outcome||'pending';if(plan!=='all'&&task.plan!==plan)continue;if(filter==='remaining'&&['PROTOTYPE_TESTED','TECHNICAL_CRITERION_VERIFIED'].includes(task.baseline))continue;if(by!=='all'&&by!==s)continue;if(q&&!([task.id,task.title,task.task,task.criterion,needs[task.id]||""].join(' ').toLocaleLowerCase('ru').includes(q)))continue;visible++;
  const a=el('article');a.id=task.id;a.dataset.state=s;const h=el('h2',task.id+' · '+task.title);h.tabIndex=-1;a.append(h);const b=el('p',base[task.baseline]||task.baseline);b.className='baseline';a.append(b,el('p',task.task),el('p','Критерий проверки: '+task.criterion));if(needs[task.id]){
@@ -26,9 +94,9 @@ function draw(focusId){const root=$('rows'),q=$('query').value.trim().toLocaleLo
  if(d){note.value=d.note;mode.value=d.mode;result.value=d.outcome;a.dataset.draft='yes'}
  const changed=()=>{drafts.set(task.id,{note:note.value,mode:mode.value,outcome:result.value});a.dataset.draft='yes';draftCount();clearStage()};
  note.oninput=mode.onchange=result.onchange=changed;
- controls.append(label('Результат',result),label('Тип проверки',mode),label('Краткое объяснение (необязательно)',note,'note'),btn('Записать',()=>{try{const rec={id:task.id,outcome:result.value,mode:mode.value,at:new Date().toISOString(),note:note.value.trim()};C.pack(meta,[rec]);clearStage();records.set(task.id,rec);drafts.delete(task.id);$('msg').textContent='Личная отметка записана. Не забудьте сохранить файл.';draw(task.id);}catch{$('msg').textContent='Проверьте поля и длину пояснения.';}}));
+ controls.append(label('Результат',result),label('Тип проверки',mode),label('Краткое объяснение (необязательно)',note,'note'),btn('Записать',()=>{try{const rec={id:task.id,outcome:result.value,mode:mode.value,at:new Date().toISOString(),note:note.value.trim()};C.pack(meta,[rec]);clearStage();records.set(task.id,rec);drafts.delete(task.id);syncReview();$('msg').textContent='Личная отметка записана. Не забудьте сохранить файл.';draw(task.id);}catch{$('msg').textContent='Проверьте поля и длину пояснения.';}}));
  if(d)controls.append(btn('Отменить правки',()=>{drafts.delete(task.id);draw(task.id)},true));
- if(r)controls.append(btn('Удалить отметку',()=>{clearStage();records.delete(task.id);drafts.delete(task.id);$('msg').textContent='Личная отметка удалена.';draw(task.id);},true));
+ if(r)controls.append(btn('Удалить отметку',()=>{clearStage();records.delete(task.id);drafts.delete(task.id);syncReview();$('msg').textContent='Личная отметка удалена.';draw(task.id);},true));
  a.append(controls);root.append(a);
  }
  $('shown').textContent='Показано '+visible+' критериев. Это исходная техническая классификация и ваш журнал, не общий процент выполнения.';
@@ -47,11 +115,11 @@ $('merge').onclick=()=>{
  if(!pending)return;
  let n=0;
  for(const r of pending)if(!records.has(r.id)&&!drafts.has(r.id)){records.set(r.id,r);n++}
- clearStage();$('msg').textContent='Добавлено отметок — '+n+'. Ваши записи и черновики сохранены.';draw();$('import').focus()
+ clearStage();syncReview();$('msg').textContent='Добавлено отметок — '+n+'. Ваши записи и черновики сохранены.';draw();$('import').focus()
 };
 $('apply').onclick=()=>{if(!pending)return;
  if((records.size||drafts.size)&&!window.confirm('Заменить весь журнал и сбросить черновики?'))return;
- drafts.clear();records=new Map(pending.map(r=>[r.id,r]));clearStage();$('msg').textContent='Отметки из файла открыты.';draw();$('import').focus();};
+ drafts.clear();records=new Map(pending.map(r=>[r.id,r]));clearStage();syncReview();$('msg').textContent='Отметки из файла открыты.';draw();$('import').focus();};
 window.addEventListener('pagehide',()=>{clearStage();if(url){URL.revokeObjectURL(url);url=null;}});
-draw();
+refreshRecovery();draw();
 })();

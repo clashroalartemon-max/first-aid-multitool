@@ -150,10 +150,11 @@
       }catch(e){storageProblem=true;render();return;}
       attempts=next;render();
     }
-    // Commit synchronously before a learner can leave the result page.
-    // Each write re-reads the latest journal so sequential cross-tab
-    // completions do not overwrite each other.
-    commit();
+    // Share the progress/consent lock; the callback rechecks the generation.
+    // Older browsers use the prior synchronous, best-effort fallback.
+    if(window.PP_PROGRESS&&typeof window.PP_PROGRESS.journalLock==="function")
+      window.PP_PROGRESS.journalLock(commit,function(){storageProblem=true;render();});
+    else commit();
   }
   function onScenario(e) {
     var d=e&&e.detail; if(!d)return;

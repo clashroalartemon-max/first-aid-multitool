@@ -343,9 +343,10 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
 .knowledge-warning{padding:16px;border-left:4px solid #b7791f;background:var(--v2-panel);border-radius:8px;margin:16px 0}
 /* Keep the same tab row geometry while a delayed locale catalogue loads. */
 @media(max-width:550px){
-  body:is([data-page="international"],[data-page="special-conditions"]) .knowledge-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  body:is([data-page="international"],[data-page="special-conditions"]) .knowledge-tabs a{min-inline-size:0;min-block-size:3.25rem;padding-inline:.5rem;overflow-wrap:anywhere;justify-content:center;text-align:center}
-  body:is([data-page="international"],[data-page="special-conditions"]) .knowledge-tabs [data-tab="international"]{grid-column:1/-1}
+  body:is([data-page="international"],[data-page="special-conditions"],[data-page="reference"]) .knowledge-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  body:is([data-page="international"],[data-page="special-conditions"],[data-page="reference"]) .knowledge-tabs a{min-inline-size:0;min-block-size:3.25rem;padding-inline:.5rem;overflow-wrap:anywhere;justify-content:center;text-align:center}
+  body:is([data-page="international"],[data-page="special-conditions"],[data-page="reference"]) .knowledge-tabs [data-tab="international"]{grid-column:1/-1}
+  body[data-page="reference"] .pp-page-head h1{min-block-size:2.38em}
 }
 /* Reserve the initial rows while signed catalogues are being read. */
 @media screen {
@@ -468,3 +469,9 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
   .pp-splash, html.pp-splash-pending::before { display: none !important; }
 }
 
+/* Topic rows reserve the existing loading footprint at normal text size,
+   but expand with enlarged text instead of clipping fixed 68px labels. */
+@media screen {
+  #reference-atlas-topics{grid-auto-rows:minmax(max(68px,4.25rem),auto)}
+  #reference-atlas-topics > :is(button,span){height:auto!important;min-height:max(68px,4.25rem)!important}
+}

@@ -33,10 +33,15 @@
         if (preTests.join("\n") !== postTests.join("\n")) differentTestSets++;
       } else manualOrMixed++;
     });
+    var measures = {enrolled:students.length, pre_observed:preCount, post_observed:postCount,
+      paired:paired.length, incomplete:students.length-paired.length, pre_only:preOnly,post_only:postOnly,neither:neither,
+      paired_imported_both:importedBoth, paired_manual_or_mixed:manualOrMixed, imported_pairs_with_different_test_sets:differentTestSets};
+    var smallCells = Object.keys(measures).filter(function (name) { return measures[name] > 0 && measures[name] < 5; }).sort();
     return {
       schema: "pp-classroom-paired-aggregate-1", report_scope: "LOCAL_TEACHING_DESCRIPTIVE_AGGREGATES",
       provenance_verified: false, external_approval_required: true,
-      small_sample_warning: paired.length < 5,
+      small_sample_warning: paired.length < 5 || smallCells.length > 0,
+      small_cell_fields: smallCells,
       enrolled: students.length, pre_observed: preCount, post_observed: postCount,
       paired: paired.length, incomplete: students.length - paired.length,
       pre_only: preOnly, post_only: postOnly, neither: neither,
@@ -89,7 +94,7 @@
       tr("Пары с импортом на обоих этапах / с ручным вводом или смешанные:", "Pairs imported at both stages / manual or mixed:", "两阶段均导入 / 手动或混合配对：") + ' ' + pair.paired_imported_both + ' / ' + pair.paired_manual_or_mixed + '. ' +
       tr("Различающиеся наборы импортированных тестов:", "Different imported test sets:", "导入测试集不同：") + ' ' + pair.imported_pairs_with_different_test_sets + '.</p>' +
       '<p class="pc-note">' + tr("Средние по одинаковому знаменателю; ноль — результат, прочерк — нет данных. Это журнал занятия, не подтверждение апробации. Разные наборы тестов не подтверждают эквивалентность форм.", "Means use the same denominator; zero is observed, a dash means no data. This is a classroom journal, not pilot evidence. Different test sets do not establish form equivalence.", "平均值采用相同分母；零是观测值，破折号表示无数据。本课堂日志不构成试点评估证据；不同测试集不能证明试卷等价。") + '</p>' +
-      (pair.small_sample_warning ? '<p class="pc-note">' + tr("Меньше пяти полных пар: не передавайте даже агрегаты без согласования раскрытия.", "Fewer than five complete pairs: do not share even aggregates without a disclosure review.", "完整配对少于五组：未经披露审查不得分享汇总数据。") + '</p>' : '') +
+      (pair.small_sample_warning ? '<p class="pc-note">' + tr("Меньше пяти полных пар или есть малая подгруппа: не передавайте даже агрегаты без согласования раскрытия.", "Fewer than five complete pairs or a small subgroup: do not share even aggregates without a disclosure review.", "完整配对少于五组或存在小样本子组：未经披露审查不得分享汇总数据。") + '</p>' : '') +
       '<div class="pc-actions"><button class="btn secondary" type="button" id="pc-analytics-aggregate">' + tr("Скачать только агрегаты (JSON)", "Download aggregates only (JSON)", "仅下载汇总（JSON）") + '</button></div><p class="pc-note">' + tr("В этой выгрузке нет кодов, дат, названия группы и отдельных результатов. Индивидуальный PDF и CSV ниже — отдельные локальные рабочие отчёты.", "This export excludes codes, dates, group names and individual records. The individual PDF and CSV below are separate local working reports.", "本导出不含代码、日期、班级名称或个人记录。下方个人 PDF 和 CSV 是独立本地工作报告。") + '</p></section>';
     var practiceResults = [], practiceStudents = 0;
     session.students.forEach(function (student) {

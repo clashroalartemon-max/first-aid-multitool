@@ -40,7 +40,7 @@ function pageWithIntegrity(page){
     if(type==="link" && !tag.includes('rel="stylesheet"')) return tag;
     const asset=tag.match(/\b(?:src|href)="([^"?]+)/)?.[1];
     assert.ok(names.includes(asset),page+" unknown resource "+asset);
-    if(["js/site-trust.js","css/site-trust.css","js/settings.js","js/common.js","js/scenario-lab.js","js/scenario-keys.js",
+    if(["js/site-trust.js","css/site-trust.css","js/pwa.js","js/settings.js","js/common.js","js/scenario-lab.js","js/scenario-keys.js",
         "js/lesson-builder.js","js/incident-builder.js","js/learner.js"].includes(asset)){
       const rev=hash(asset).replace(/[^a-zA-Z0-9]/g,"").slice(0,14);
       tag=tag.replace(/((?:src|href)=")[^"]+"/,'$1'+asset+'?v='+rev+'"');
@@ -51,7 +51,11 @@ function pageWithIntegrity(page){
 function apply(key,sign,version) {
   for(const file of [trust,"sw.js"]){
     let source=read(file).replace(/const publicKey = "[^"]*";/,'const publicKey = "'+key+'";');
-    if(file===trust) source=source.replace(/const hashes = \{[^\n]*\};/,"const hashes = "+JSON.stringify(hashes)+";");
+    if(file===trust){
+      source=source.replace(/const hashes = \{[^\n]*\};/,"const hashes = "+JSON.stringify(hashes)+";");
+      assert.equal((source.match(/const declaredVersion = "[^"]*";/g)||[]).length,1,"Expected exactly one declared version marker");
+      source=source.replace(/const declaredVersion = "[^"]*";/,'const declaredVersion = "'+version+'";');
+    }
     assert.ok(source.includes('const publicKey = "'+key+'";'));
     if(sign) write(file,source);
     else assert.equal(source===read(file),true,"Incorrect release pin or data hashes in "+file);

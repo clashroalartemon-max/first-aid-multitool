@@ -139,9 +139,18 @@ def report(track, stream, kind):
     result = _summary(track, stream, kind)
     if kind == 'REAL' and not result['enrolled']:
         raise ValueError('Пустой шаблон нельзя представить как реальную апробацию')
+    # A large overall cohort can still contain a revealing small subgroup.
+    # Zero is not a small observed cell; it remains explicitly visible as zero.
+    counts = ('enrolled', 'pre_observed', 'post_observed', 'paired', 'incomplete',
+              'pre_only', 'post_only', 'neither', 'improved', 'unchanged', 'worsened')
+    counts += (('repeated', 'paired_repeated', 'unequal_pair_totals') if track == '2'
+               else ('pre_found_all', 'post_found_all', 'pre_not_found_all',
+                     'post_not_found_all', 'both_found'))
+    small_cells = sorted(field for field in counts if 0 < result[field] < 5)
     return dict(nomination=track, record_kind=kind, provenance_verified=False,
                 report_scope='LOCAL_DESCRIPTIVE_AGGREGATES', external_approval_required=True,
-                small_sample_warning=(result['paired'] < 5), **result)
+                small_sample_warning=(result['paired'] < 5 or bool(small_cells)),
+                small_cell_fields=small_cells, **result)
 
 
 def main():
