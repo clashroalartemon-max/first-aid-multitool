@@ -7,7 +7,12 @@ function compare(track, lines, kind="SYNTHETIC", transform=s=>s){
   const p=spawnSync("python3",["-B","-c","import sys,json; from tools.pilot_summary import report; print(json.dumps(report(sys.argv[1],sys.stdin,sys.argv[2])))",track,kind],{input:csv,encoding:"utf8",maxBuffer:1024*1024});
   let js=null,error;
   try{js=core.report(track,csv,kind);}catch(e){error=e.message;}
-  if(p.status!==0){assert.equal(js,null,"Python rejected but JS accepted");assert.ok(error,"JS reject");return {rejected:true,error};}
+  if(p.status!==0){assert.equal(js,null,"Python rejected but JS accepted");assert.ok(error,"JS reject");
+    if(error.startsWith("Проверьте строку ")){
+      const py=p.stderr.trim().split("\n").at(-1).replace(/^ValueError: /,"");
+      assert.equal(error,py,"privacy-safe fixed row diagnostics agree");
+    }
+    return {rejected:true,error};}
   assert.equal(error,undefined,"JS rejected valid Python input");assert.deepEqual(js,JSON.parse(p.stdout));return js;
 }
 const R="SYNTHETIC";
@@ -43,5 +48,29 @@ assert.equal(run("2",`A1,0,4000,1,4000,,,${R}\n`).delta_pp,.03);
 assert.equal(run("2",`A1,1,4000,0,4000,,,${R}\n`).delta_pp,-.03);
 assert.equal(run("5",Array.from({length:10001},(_,i)=>`U${i},1,1,1,1,${R}\n`).join("")).rejected,true);
 assert.equal(run("5",`A1,1,1,1,1,${R}\n`,R,s=>s+" ".repeat(1024*1024)).rejected,true);
+const reason=run("5",`SECRET1,1,1,1,1,${R}\nsecret1,1,1,1,1,${R}\n`);
+assert.match(reason.error,/повтор условного кода/);assert.ok(!reason.error.toLowerCase().includes("secret"));
+assert.match(run("5",`SECRET1,PRIVATE,1,1,1,${R}\n`).error,/поле pre_found/);
+assert.match(run("2",`SECRET1,2,,1,2,,,${R}\n`).error,/частично заполнена пара/);
+const semicolon=run("5",`" A1\u00a0","1","\u202f10\u2009","1","20","${R}"\n`,R,s=>"\ufeffsep=;\r\n"+s.replace(/,/g,";").replace(/\n/g,"\r\n"));
+assert.equal(semicolon.enrolled,1);assert.equal(semicolon.median_seconds_saved,-10);
+assert.equal(run("5",`A1,1,10,1,20,${R}\n`,R,s=>s.replace(/,/g,";").replace(/\n/g,"\r\n")).enrolled,1);
+assert.equal(run("5",`A1,1,10,1,20,${R}\n`,R,s=>"sep=,\n"+s).enrolled,1);
+assert.equal(run("5",`A1,1,10,1,20,${R}\n`,R,s=>"sep=;\n"+s).rejected,true);
+assert.equal(run("5",`A1,1,10,1,20,${R}\n`,R,s=>"\ufeff\ufeff"+s).rejected,true);
+assert.equal(run("5",`A\ufeff1,1,10,1,20,${R}\n`).rejected,true);
+assert.equal(run("5",`A1,1,\u008510,1,20,${R}\n`).rejected,true);
+assert.equal(run("5",`A1,1,1\u00a0000,1,20,${R}\n`).rejected,true);
+const dExcel=run("5",`A1,1,10,1,20,${R}\na1,1,10,1,20,${R}\n`,R,s=>"sep=;\r\n"+s.replace(/,/g,";").replace(/\n/g,"\r\n"));
+assert.match(dExcel.error,/строку 4: повтор условного кода/);
+assert.equal(run("5",Array.from({length:10000},(_,i)=>`U${i},1,1,1,1,${R}\n`).join("")).enrolled,10000);
+assert.match(core.template("5",true),/^\ufeffsep=;\r\ncode;pre_found;/);
+assert.equal(run("5",`A1,1,"${" ".repeat(4095)}1",1,20,${R}\n`).enrolled,1);
+for(const size of [4096,150000]){
+ const bad=run("5",`SECRET1,1,"${" ".repeat(size)}1",1,20,${R}\n`);
+ assert.match(bad.error,/Слишком длинное поле CSV/);assert.ok(!bad.error.includes("SECRET1"));
+}
+assert.equal(run("5",`A1,1,"\r\n10",1,20,${R}\n`).enrolled,1);
+assert.match(run("5",`A1,1,"\r\n10",1,20,${R}\na1,1,10,1,20,${R}\n`).error,/строку 4: повтор условного кода/);
 const serial=JSON.stringify(x);assert.ok(!serial.includes("A1"));assert.equal(x.provenance_verified,false);
 console.log("PASS",tests,"Python/JS parity cases, including missing vs zero, exact direction, UTF-8/CSV validation, bounded import, duplicate and provenance gates.");

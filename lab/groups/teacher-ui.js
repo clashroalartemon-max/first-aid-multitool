@@ -28,7 +28,7 @@ function group(parent,title,n,fields,op,sides,issues){const section=element('art
  parent.append(section);
 }
 function display(){
- const r=collector.report();$('totals').textContent='Принято попыток: '+r.acceptedAttempts+' · Исключено конфликтных номеров: '+r.quarantinedReceipts+'.';
+ const r=collector.report();$('totals').textContent='Принято попыток: '+r.acceptedAttempts+' (всего в сеансе) · Исключено конфликтных номеров: '+r.quarantinedReceipts+'.';
  $('rounds').replaceChildren();$('pairs').replaceChildren();
  $('rounds').className='group-grid';$('pairs').className='group-grid';
  const match=g=>(!$('wire').value||$('wire').value===g.wire)&&(!$('mode').value||$('mode').value===g.mode)&&(!$('order').value||$('order').value===g.order)&&($('empty').checked||g.n>0);
@@ -38,7 +38,7 @@ function display(){
  if(!rounds.length)$('rounds').append(element('p','Нет наблюдений в выбранных условиях.'));
  if(!pairs.length)$('pairs').append(element('p','Нет сопоставленных раундов в выбранных условиях.'));
  const label=($('wire').value?wire($('wire').value):'Все версии')+' · '+($('mode').value?mode($('mode').value):'Оба формата')+' · '+($('order').value||'Все порядки')+($('empty').checked?' · включая пустые':' · без пустых');
- $('filter-summary').textContent=label+'. Непустых условий: '+rounds.filter(g=>g.n).length+'; парных: '+pairs.filter(g=>g.n).length+'.';
+ $('filter-summary').textContent=label+'. Непустых условий: '+rounds.filter(g=>g.n).length+'; парных: '+pairs.filter(g=>g.n).length+'. Попыток в выбранных условиях: '+pairs.reduce((n,g)=>n+g.n,0)+'.';
  const hasData=r.acceptedAttempts>0||r.quarantinedReceipts>0;$('export').disabled=pending||!hasData;$('print').disabled=pending||!hasData;$('backup-save').disabled=pending||!hasData;
  $('backup-file').disabled=pending;$('files').disabled=pending;
 }
@@ -51,7 +51,7 @@ function reset(){
 $('clear').onclick=reset;
  for(const id of ['wire','mode','order','empty'])$(id).onchange=display;
 $('files').onchange=async e=>{
- const files=Array.from(e.target.files||[]);e.target.value='';if(!files.length)return;
+ const focused=document.activeElement===e.target,files=Array.from(e.target.files||[]);e.target.value='';if(!files.length)return;
  const turn=++epoch;invalidate();
  if(files.length>api.LIMIT){pending=false;$('files').disabled=false;$('status').textContent='Не более 50 файлов. Данные не изменены.';display();return}
  pending=true;$('files').disabled=true;$('export').disabled=true;$('print').disabled=true;$('status').textContent='Чтение файлов…';
@@ -60,7 +60,7 @@ $('files').onchange=async e=>{
  if(turn!==epoch)return;
  const result=collector.ingest(raw);if(result.committed)syncStorage();pending=false;$('files').disabled=false;
  $('status').textContent=result.committed?'Новых номеров: '+result.fresh+'. Повторов: '+result.repeat+'. Новых конфликтов: '+result.conflict+'. Неверных: '+result.bad+' (чужое упражнение или схема: '+result.wrongExercise+'; повреждение/поля: '+result.badFormat+'). Всего номеров с карантином: '+result.known+'.':'Превышен общий лимит номеров. Вся пачка отклонена; ранее принятые данные не изменены.';
- display();
+ display();if(focused&&document.activeElement===document.body)$('files').focus();
 };
 $('export').onclick=()=>{
  if($('export').disabled)return;
@@ -75,7 +75,7 @@ $('persist').onchange=()=>{
 };
 $('backup-save').onclick=()=>{if(!$('backup-save').disabled)download(JSON.stringify(collector.backup(),null,2),'FirstAid-study-session.json')};
 $('backup-file').onchange=async e=>{
- const file=e.target.files?.[0];e.target.value='';if(!file)return;
+ const focused=document.activeElement===e.target,file=e.target.files?.[0];e.target.value='';if(!file)return;
  const turn=++epoch;invalidate();pending=true;$('backup-status').textContent='Проверка копии…';display();
  try{
   if(!Number.isSafeInteger(file.size)||file.size<=0||file.size>api.BACKUP_MAX_BYTES)throw Error('size');
@@ -87,10 +87,10 @@ $('backup-file').onchange=async e=>{
   preview=raw;$('backup-apply').disabled=false;$('backup-cancel').disabled=false;
   $('backup-status').textContent='Копия проверена: '+report.acceptedAttempts+' попыток, '+report.quarantinedReceipts+' конфликтных номеров. Текущий сеанс пока не изменён.';
  }catch{if(turn===epoch)$('backup-status').textContent='Копия отклонена; текущий сеанс сохранён.'}
- finally{if(turn===epoch){pending=false;display()}}
+ finally{if(turn===epoch){pending=false;display();if(focused&&document.activeElement===document.body)$('backup-file').focus()}}
 };
-$('backup-apply').onclick=()=>{if(preview===null||pending)return;try{collector.restore(preview);invalidate();syncStorage();$('backup-status').textContent='Сеанс восстановлен; итоги пересчитаны, карантин сохранён.';display()}catch{invalidate();$('backup-status').textContent='Восстановление отклонено; текущий сеанс сохранён.'}};
-$('backup-cancel').onclick=()=>{epoch++;pending=false;invalidate();$('backup-status').textContent='Восстановление отменено; текущий сеанс сохранён.';display()};
+$('backup-apply').onclick=()=>{if(preview===null||pending)return;try{collector.restore(preview);invalidate();syncStorage();$('backup-status').textContent='Сеанс восстановлен; итоги пересчитаны, карантин сохранён.';display();$('report-title').focus()}catch{invalidate();$('backup-status').textContent='Восстановление отклонено; текущий сеанс сохранён.';$('backup-file').focus()}};
+$('backup-cancel').onclick=()=>{epoch++;pending=false;invalidate();$('backup-status').textContent='Восстановление отменено; текущий сеанс сохранён.';display();$('backup-file').focus()};
 try{const raw=sessionStorage.getItem(storageKey);if(raw!==null){collector.restore(raw);persist=true;$('persist').checked=true;$('storage-status').textContent='Сеанс восстановлен из снимка этой вкладки.'}}catch{let removed=false;try{sessionStorage.removeItem(storageKey);removed=sessionStorage.getItem(storageKey)===null}catch{}$('storage-status').textContent=removed?'Повреждённая копия отклонена и удалена.':'Копия не принята; удаление не подтверждено.'}
 window.addEventListener('pagehide',()=>{epoch++;pending=false;invalidate();revoke();if(!persist)collector.clear()});
 window.addEventListener('pageshow',e=>{if(e.persisted){$('status').textContent='Приём незавершённых файлов отменён при уходе со страницы.';display()}});

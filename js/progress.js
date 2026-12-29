@@ -505,7 +505,7 @@
     var lang = window.PP ? window.PP.getLang() : "ru";
     function tr(ru, en, zh) { return lang === "en" ? en : lang === "zh" ? zh : ru; }
     var files = TEST_FILES.filter(function (file) { return state.reviews[file]; });
-    if (!files.length) return '<div class="pp-card"><a href="tests.html?set=2">' +
+    if (!files.length) return '<div class="pp-card"><a data-progress-focus="diagnostic" href="tests.html?set=2">' +
       tr("Начать диагностику по алгоритму", "Start algorithm assessment", "开始流程测评") + '</a></div>';
     function due(file) {
       var r = state.reviews[file];
@@ -543,7 +543,7 @@
       var builder=/^builder-(\d\d)\.json$/.exec(file);
       var query=mix?"mix="+mix:i<21?"set="+(i+1):builder?"set="+(5+Number(builder[1])):file==="course.json"?"mix=ffff-0-32-0":"";
       var suffix=missingSettings?" · "+tr("старые настройки не сохранены","old settings unavailable","旧设置不可用"):"";
-      return '<li><a href="tests.html' + (query?"?"+query:"") + '">' + topics[i] + '</a>'+suffix+' · ' +
+      return '<li><a data-progress-focus="review-'+file+'" href="tests.html' + (query?"?"+query:"") + '">' + topics[i] + '</a>'+suffix+' · ' +
         state.reviews[file].pct + '% · ' + (days <= 0 ? tr("повторить сегодня","review today","今天复习") :
         tr("дней до повтора","days until review","距离复习天数") + " — " + days) + '</li>';
     });
@@ -581,8 +581,11 @@
         }).join("")
       : '<li class="pp-empty">Пока нет записей. Пройдите тест или ситуацию.</li>';
 
-    var focusId="";
-    if(root.contains&&document.activeElement&&root.contains(document.activeElement))focusId=document.activeElement.id;
+    var focusId="",focusKey="";
+    if(root.contains&&document.activeElement&&root.contains(document.activeElement)){
+      focusId=document.activeElement.id;
+      focusKey=document.activeElement.getAttribute("data-progress-focus")||"";
+    }
     var deletionLabel=window.PP&&window.PP.getLang?window.PP.getLang():"ru";
     var deletionWarning=deletionProblem||revocationBlocked ? '<div class="pp-card" role="status">'+
       (deletionLabel==="en"?"Could not confirm deletion of old progress data. Check storage permissions and retry Reset.":deletionLabel==="zh"?"无法确认旧进度数据已删除。请检查存储权限后重试重置。":"Не удалось подтвердить удаление старого прогресса. Проверьте разрешения хранилища и повторите сброс.")+'</div>':"";
@@ -619,8 +622,17 @@
       setEnabled(t.checked);
     });
     var r = root.querySelector("#pp-reset");
-    if(focusId===(t&&t.id)&&t.focus)t.focus({preventScroll:true});
-    if(focusId===(r&&r.id)&&r.focus)r.focus({preventScroll:true});
+    var target=null;
+    if(focusId===(t&&t.id))target=t;
+    else if(focusId===(r&&r.id))target=r;
+    else if(focusKey&&root.querySelectorAll){
+      var links=Array.from(root.querySelectorAll("[data-progress-focus]"));
+      target=links.find(function(a){return a.getAttribute("data-progress-focus")===focusKey;})||links[0]||t;
+    }
+    if(target&&target.focus){
+      target.focus({preventScroll:true});
+      if(target.getBoundingClientRect){var rect=target.getBoundingClientRect();if(rect.top<0||rect.bottom>window.innerHeight)target.scrollIntoView({block:"nearest",inline:"nearest"});}
+    }
     if (r) r.addEventListener("click", function () {
       var msg = window.PP && PP.t
         ? PP.t("Сбросить баллы, достижения и историю?", "Reset points, achievements and history?")

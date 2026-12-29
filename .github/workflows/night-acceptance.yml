@@ -56,6 +56,8 @@ jobs:
           node tests/pilot-json-verify-test.cjs
           node tests/classroom-telemetry-recovery.cjs
           node tests/relay-portable-backup.cjs
+          python -B tests/night-lab-integrity.py
+          node tests/relay-spreadsheet-csv.cjs
   night-browser:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -119,6 +121,8 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y poppler-utils
           fi
+          python3 -m venv /tmp/pp-print-venv
+          /tmp/pp-print-venv/bin/pip install --disable-pip-version-check pymupdf==1.26.6
       - name: Test independent browser journeys
         env:
           NODE_PATH: /tmp/pp-night-browser/node_modules
@@ -140,23 +144,32 @@ jobs:
               node tests/night-glossary-filter-focus.cjs
               node tests/night-search-entry-state.cjs
               node tests/night-search-localized-pages.cjs
+              node tests/night-search-partial-retry.cjs
+              node tests/night-search-precision-hints.cjs
+              node tests/night-search-public-navigation.cjs
               node tests/progress-reset-deletion-browser.cjs
               node tests/progress-fallback-browser.cjs
               node tests/adaptive-history-browser.cjs
               node tests/adaptive-plan-links-browser.cjs
               node tests/adaptive-same-millisecond-browser.cjs
               node tests/progress-update-clock-browser.cjs
+              node tests/adaptive-capacity-browser.cjs
               ;;
             teaching)
               node tests/night-teacher-assignment-browser.cjs
               node tests/night-teacher-editing-browser.cjs
               node tests/night-teacher-backup-browser.cjs
               node tests/night-teacher-recovery-browser.cjs
+              node tests/night-teacher-dialog-tabs-browser.cjs
+              node tests/night-teacher-locale-drafts-browser.cjs
               node tests/night-teacher-offline-practice-browser.cjs
               node tests/classroom-telemetry-recovery-browser.cjs
               node tests/relay-portable-backup-browser.cjs
               node tests/classroom-group-stress-browser.cjs
               node tests/relay-group-stress-browser.cjs
+              node tests/group-keyboard-large-text-browser.cjs
+              ARTIFACT_DIR=/tmp/pp-group-print PWA_OFFLINE=1 node tests/group-export-print-browser.cjs
+              /tmp/pp-print-venv/bin/python -B tests/group-export-print-verify.py /tmp/pp-group-print
               node tests/classroom-aggregate-browser.cjs
               node tests/teacher-quiz-import-race-browser.cjs
               ;;
@@ -164,6 +177,7 @@ jobs:
               node tests/pilot-summary-browser.cjs
               node tests/night-owner-review-summary.cjs
               node tests/night-owner-review-print.cjs
+              node tests/night-owner-review-routes.cjs
               node tests/night-pwa-panel-browser.cjs
               # A disposable independently signed fixture tests key rotation and
               # fault recovery without using real deployment or learner data.
@@ -172,5 +186,7 @@ jobs:
               (cd "$FIXTURE" && node tools/release.cjs --sign 2099.01.01.1)
               node tests/night-pwa-install-integrity-browser.cjs . "$FIXTURE"
               node tests/night-pwa-first-open-browser.cjs . "$FIXTURE"
+              node tests/night-pwa-scope-images-browser.cjs . "$FIXTURE"
+              node tests/night-lab-sri-browser.cjs .
               ;;
           esac

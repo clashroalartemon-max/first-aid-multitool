@@ -126,15 +126,17 @@ function tally(records){
  return bins;
 }
 function summarize(ledger){return {accepted:ledger.records.size,conflicts:ledger.conflicts.size,legacy:ledger.legacy.size,exercises:tally(Array.from(ledger.records.values(),decode))}}
-function csv(ledger){
+function csvRows(ledger){
  const {accepted,conflicts,legacy,exercises}=summarize(ledger);
- const q=x=>'"'+String(x).replace(/"/g,'""')+'"';
  const rows=[['exercise','metric','label','numerator','denominator','not_observed','sheets','self_reported','other_role_reported','unknown_role','accepted_sheets','quarantined_ids','legacy_excluded']];
  for(const code of IDS){
   const x=exercises[code];if(!x.records)continue;
   for(const [k,m] of Object.entries(x.metrics))rows.push([code,k,m.label,m.denominator?m.numerator:'',m.denominator,m.missing,x.records,x.declared.self,x.declared.other,x.declared.unknown,accepted,conflicts,legacy]);
  }
- return rows.map(r=>r.map(q).join(',')).join('\r\n')+'\r\n';
+ return rows;
 }
-return Object.freeze({SCHEMA,MAX,MAX_ROWS,IDS,generateId,expectedDetail,create,encode,decode,createLedger,ingest,summarize,csv});
+const quoteCell=x=>'"'+String(x).replace(/"/g,'""')+'"';
+function csv(ledger){return csvRows(ledger).map(r=>r.map(quoteCell).join(',')).join('\r\n')+'\r\n'}
+function spreadsheetCsv(ledger){return '\ufeff'+csvRows(ledger).map((row,i)=>row.map((cell,j)=>quoteCell(i&&j===0?'ID '+cell:cell)).join(';')).join('\r\n')+'\r\n'}
+return Object.freeze({SCHEMA,MAX,MAX_ROWS,IDS,generateId,expectedDetail,create,encode,decode,createLedger,ingest,summarize,csv,spreadsheetCsv});
 });

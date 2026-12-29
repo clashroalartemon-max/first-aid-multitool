@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; script-src-attr 'none'">
   <title>Аналитика апробации · Первая помощь</title>
   <link rel="stylesheet" href="style.css" integrity="sha384-D48vZz13Y0TWRmp5+HVQFobn3rrbeS8Hp7jZDXYroRnswKbXaEU42rngcjI12Yfm">
-  <script defer src="pilot.js" integrity="sha384-graPUArOLVicYhaQss38gTPm/uu/vpRoLdQyL0tsdL4VxD/yFM9A1iaqu0hVRF9I"></script>
+  <script defer src="pilot.js" integrity="sha384-V3m6nQVqLY4Bm/9ubZiGVPxAqk8aNhMb4EWJsLDu8zRurszwhZCEwzYph8qpX7Zg"></script>
 </head>
 <body>
 <main>
@@ -40,11 +40,12 @@
     </div>
     <details>
       <summary>Точный формат CSV</summary>
-      <p>UTF-8 (возможен BOM), разделитель — запятая, до 1 МиБ и 10 000 строк. Пустая пара полей — пропуск, 0 — наблюдаемый результат. Коды 2–16 символов ASCII, повторные коды без учёта регистра отклоняются. Маркировка в каждой строке должна совпадать с выбранной.</p>
+      <p>UTF-8 (один необязательный BOM в начале), разделитель — запятая или точка с запятой по точному заголовку CSV; допускается строка Excel sep=; или sep=, перед заголовком. До 1 МиБ, 10 000 строк и 4096 символов в одной ячейке. Обычные и распространённые неразрывные пробелы по краям полей допустимы, разделители внутри числа — нет. Пустая пара полей — пропуск, 0 — наблюдаемый результат. Коды 2–16 символов ASCII, повторные коды без учёта регистра отклоняются. Маркировка в каждой строке должна совпадать с выбранной.</p>
       <p>№ 2: для входа, итога и повторной проверки — число верных решений и положительное общее число. № 5: успешность (0/1), время 1–90 с; неуспех — ровно 90 с. Другие причины пропусков и уверенность в эквивалентности форм фиксируются отдельно.</p>
     </details>
     <div class="actions">
       <button id="template" type="button">Скачать пустой шаблон CSV</button>
+      <button id="template-excel" type="button">Пустой шаблон для Excel (;, UTF-8)</button>
     </div>
     <label for="file">Выберите CSV для расчёта
       <input id="file" type="file" accept=".csv,text/csv">

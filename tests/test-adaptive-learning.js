@@ -303,3 +303,18 @@ console.log("Post-write revoke/reset cleanup, newer-generation preservation, and
  assert.equal(reload.api.snapshot().at(-1).id,"s032");
  console.log("Clock rollback: prior valid 120 records retained until normal capacity eviction; actual new completion is last.");
 })();
+
+(function malformedPersistedDecisionCannotBeSilentlyDropped(){
+ const key="pp-adaptive-learning-v1",base={kind:"scenario",id:"s031",title:"Legacy",topic:"bleed",level:1,correct:0,total:1,elapsedSeconds:1,at:1000};
+ for(const decisions of [{sceneId:"start"},[{sceneId:"start",correct:"false",elapsedSeconds:1}],[{sceneId:"start\u0000",correct:false,elapsedSeconds:1}],Array.from({length:21},()=>({sceneId:"start",correct:false,elapsedSeconds:1}))]){
+  const raw=JSON.stringify({version:1,attempts:[{...base,decisions}]});
+  const rt=runtime({value:true},{[key]:raw});
+  assert.equal(rt.api.snapshot().length,0);
+  emit(rt,"pp:scenario-complete",{id:"s032",topic:"bleed",level:1,correct:1,total:1,elapsedSeconds:1,completedAt:2000});
+  assert.equal(rt.values.get(key),raw);
+  assert.match(rt.root.innerHTML,/не заменены/);
+ }
+ const legacy=runtime({value:true},{[key]:JSON.stringify({version:1,attempts:[base]})});
+ assert.equal(legacy.api.snapshot().length,1);
+ console.log("Malformed persisted decisions preserve bytes; genuinely omitted legacy details remain readable.");
+})();

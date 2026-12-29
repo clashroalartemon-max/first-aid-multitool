@@ -19,3 +19,5 @@
 .adaptive-history p{margin:.35rem 0}
 .adaptive-history time{color:var(--v2-muted);font-size:.9em}
 .adaptive-history a{display:inline-flex;align-items:center;min-height:44px}
+/* Long legacy or damaged-but-textual XP titles must not widen a mobile page. */
+#pp-progress-root .pp-hist li>span{min-width:0;overflow-wrap:anywhere}

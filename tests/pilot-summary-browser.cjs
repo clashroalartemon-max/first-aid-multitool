@@ -121,7 +121,9 @@ const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,"
     assert.equal(await page.locator("#result").isVisible(),false);
     assert.ok(!(await page.locator("#status").innerText()).includes("SECRET"));
   }
-  await reject(Buffer.from(core.template("2")+"SECRET1,0,5,0,5,,,SYNTHETIC\nsecret1,0,5,0,5,,,SYNTHETIC\n"),/строку 3/);
+  await reject(Buffer.from(core.template("2")+"SECRET1,0,5,0,5,,,SYNTHETIC\nsecret1,0,5,0,5,,,SYNTHETIC\n"),/строку 3: повтор условного кода/);
+  await reject(Buffer.from(core.template("2")+"SECRET1,PRIVATE,5,1,2,,,SYNTHETIC\n"),/поле pre_correct/);
+  assert.ok(!(await page.locator("#status").innerText()).includes("PRIVATE"));
   // Prior successful result must never survive malformed, oversized, mismatched, or invalid UTF-8 import.
   await reject(Buffer.from([0xff,0xfe,0xfa]),/UTF-8/);
   await reject(Buffer.alloc(core.maxBytes+1,65),/1 МиБ/);
@@ -139,9 +141,33 @@ const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,"
   const [template]=await Promise.all([page.waitForEvent("download"),page.locator("#template").click()]);
   const chunks=[];for await(const c of await template.createReadStream())chunks.push(c);
   assert.equal(Buffer.concat(chunks).toString(),core.template("2"));
+  await page.selectOption("#kind","SYNTHETIC");
+  const [excel]=await Promise.all([page.waitForEvent("download"),page.locator("#template-excel").click()]);
+  const excelChunks=[];for await(const c of await excel.createReadStream())excelChunks.push(c);
+  const excelBytes=Buffer.concat(excelChunks);
+  assert.equal(excel.suggestedFilename(),"pilot-2-empty-excel.csv");
+  assert.equal(excelBytes.subarray(0,3).toString("hex"),"efbbbf");
+  assert.equal(excelBytes.toString(),core.template("2",true));
+  const excelCsv=excelBytes.toString()+'" A1\u00a0";"0";"5";"1";"5";;;SYNTHETIC\r\n';
+  await page.locator("#file").setInputFiles({name:"excel-fixture.csv",mimeType:"text/csv",buffer:Buffer.from(excelCsv)});
+  await page.waitForFunction(()=>document.getElementById("status").textContent.includes("Расчёт завершён"));
+  const excelResult=await exportJson();assert.deepEqual(excelResult,core.report("2",excelCsv,"SYNTHETIC"));
+  assert.equal(excelResult.delta_pp,20);
+  // One intentional BOM in JSON is accepted; a repeated BOM must not be
+  // silently stripped by both the browser decoder and the parser.
+  const reportText=JSON.stringify(excelResult);
+  await page.locator("#verify-file").setInputFiles({name:"bom-fixture.json",mimeType:"application/json",buffer:Buffer.from("\ufeff"+reportText)});
+  await page.waitForFunction(()=>document.getElementById("verify-status").textContent.includes("Структура и доступные арифметические связи согласованы"));
+  await page.locator("#verify-file").setInputFiles({name:"double-bom-fixture.json",mimeType:"application/json",buffer:Buffer.from("\ufeff\ufeff"+reportText)});
+  await page.waitForFunction(()=>document.getElementById("verify-status").textContent.includes("Некорректный JSON"));
+  assert.equal(await page.locator("#verify-save").isDisabled(),true);
+  await reject(Buffer.from("\ufeff"+excelCsv),/недопустимый символ/);
+  await reject(Buffer.from(excelCsv+'a1;0;5;1;5;;;SYNTHETIC\r\n'),/строку 4: повтор условного кода/);
+  await reject(Buffer.from("sep=;\r\n"+core.template("2")+"A1,0,5,1,5,,,SYNTHETIC\n"),/Неверные столбцы/);
+  await reject(Buffer.from(core.template("2")+"SECRET1,"+" ".repeat(4096)+"1,5,1,5,,,SYNTHETIC\n"),/Слишком длинное поле CSV/);
   assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0]);
   assert.ok(requests.every(u=>u.startsWith(base+"/lab/pilot/")||u.startsWith("blob:")));
   assert.deepEqual(errors,[]);
-  console.log("PASS browser pilot: file import/clear, 4 viewport widths, zero/null, aggregate-only export, print trigger / draft declaration and count gates / print CSS, strict JSON verification digest/receipt, legacy shape and race, 5 rejection paths, stale-read invalidation, empty template, no storage/external requests.");
+  console.log("PASS browser pilot: file import/clear, 4 viewport widths, zero/null, aggregate-only export, print trigger / draft declaration and count gates / print CSS, strict JSON verification digest/receipt, legacy shape and race, 6+ privacy-safe rejection paths, stale-read invalidation, both empty templates, Excel BOM/CRLF/semicolon import, double-BOM rejection, no storage/external requests.");
  } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

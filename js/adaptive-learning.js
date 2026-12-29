@@ -103,12 +103,20 @@
         !integer(at,1,persisted?MAX_TIMESTAMP:Math.min(MAX_TIMESTAMP,Date.now())) || !integer(elapsed,0,86400)) return null;
     if (kind==="test" && topic!==TEST_TOPICS[id]) return null;
     var decisions=[];
-    if (kind==="scenario" && Array.isArray(item.decisions)) item.decisions.slice(0,20).forEach(function(d) {
-      if (!d || typeof d!=="object" || typeof d.correct!=="boolean") return;
-      var sceneId=clean(d.sceneId,48);
-      if (/^[a-z0-9_-]{1,48}$/i.test(sceneId) && integer(d.elapsedSeconds,0,86400))
-        decisions.push({sceneId:sceneId,correct:d.correct,elapsedSeconds:d.elapsedSeconds});
-    });
+    // Legacy records may omit decision details. If a persisted record does
+    // contain them, however, silently dropping malformed rows would erase
+    // evidence and could hide a mistake on the next ordinary save.
+    if(persisted&&item.decisions!==undefined&&(!Array.isArray(item.decisions)||item.decisions.length>20||
+      (kind==="test"&&item.decisions.length!==0)))return null;
+    if (kind==="scenario" && Array.isArray(item.decisions)) {
+      for(var j=0;j<Math.min(20,item.decisions.length);j++){
+        var d=item.decisions[j], sceneId=d&&typeof d==="object"?(persisted?d.sceneId:clean(d.sceneId,48)):"";
+        if(d&&typeof d==="object"&&typeof d.correct==="boolean"&&typeof sceneId==="string"&&
+          /^[a-z0-9_-]{1,48}$/i.test(sceneId)&&integer(d.elapsedSeconds,0,86400)){
+          decisions.push({sceneId:sceneId,correct:d.correct,elapsedSeconds:d.elapsedSeconds});
+        }else if(persisted)return null;
+      }
+    }
     var details=kind==="test"?breakdown(item.topicResults,total,correct):[];
     if(details===null)return null;
     var result={kind:kind,id:id,title:clean(item.title,180)||id,topic:topic,
@@ -304,18 +312,41 @@
   function levelName(v){return ["",tr("Базовый","Basic","基础"),tr("Средний","Intermediate","中级"),tr("Сложный","Advanced","高级")][v]||tr("Базовый","Basic","基础");}
   function render(){
     if(!root)return;
-    var heading=tr("Персональный тренер","Personal trainer","个性化教练");
+    var heading=tr("Персональный тренер","Personal trainer","个性化教练"),expanded=[],focus="";
+    if(root.querySelectorAll){
+      expanded=Array.from(root.querySelectorAll("details[data-adaptive-details][open]")).map(function(d){return d.getAttribute("data-adaptive-details");});
+      var active=document.activeElement;
+      if(active&&root.contains(active))focus=active.getAttribute("data-adaptive-focus")||"";
+    }
+    function restoreFocus(){
+      if(!root.querySelectorAll)return;
+      Array.from(root.querySelectorAll("details[data-adaptive-details]")).forEach(function(d){if(expanded.indexOf(d.getAttribute("data-adaptive-details"))!==-1)d.open=true;});
+      if(!focus)return;
+      var target=Array.from(root.querySelectorAll("[data-adaptive-focus]")).find(function(d){return d.getAttribute("data-adaptive-focus")===focus;});
+      // When a capacity eviction removes the focused record, keep the
+      // learner at the neighbouring oldest record rather than jumping to an
+      // offscreen heading with preventScroll.
+      if(!target&&(focus.indexOf("history-scenario-")===0||focus.indexOf("history-test-")===0))
+        target=root.querySelector('details[data-adaptive-details="history"] li:last-child a');
+      if(!target)target=root.querySelector("[data-adaptive-focus=heading]");
+      if(target){
+        var details=target.closest("details");if(details&&target.tagName!=="SUMMARY")details.open=true;
+        target.focus({preventScroll:true});
+        var rect=target.getBoundingClientRect();
+        if(rect.top<0||rect.bottom>window.innerHeight)target.scrollIntoView({block:"nearest",inline:"nearest"});
+      }
+    }
     if(deletionProblem){
-      root.innerHTML='<section class="pp-card adaptive-card"><h2>'+heading+'</h2><p role="status">'+tr("Не удалось подтвердить удаление личного учебного журнала. Проверьте разрешения хранилища и снова выполните отключение сохранения или сброс прогресса.","Could not confirm deletion of your learning journal. Check browser storage permissions, then turn saving off or reset progress again.","无法确认个人学习记录已删除。请检查浏览器存储权限，然后再次关闭保存或重置进度。")+'</p></section>';
-      return;
+      root.innerHTML= '<section class="pp-card adaptive-card"><h2 tabindex="-1" data-adaptive-focus="heading">'+heading+'</h2><p role="status">'+tr("Не удалось подтвердить удаление личного учебного журнала. Проверьте разрешения хранилища и снова выполните отключение сохранения или сброс прогресса.","Could not confirm deletion of your learning journal. Check browser storage permissions, then turn saving off or reset progress again.","无法确认个人学习记录已删除。请检查浏览器存储权限，然后再次关闭保存或重置进度。")+'</p></section>';
+      restoreFocus();return;
     }
     if(!consented()){
-      root.innerHTML='<section class="pp-card adaptive-card"><h2>'+heading+'</h2><p>'+tr("Чтобы составить личный план, включите сохранение прогресса выше. Данные останутся в этом браузере.","Enable progress saving above to create your personal plan. Data stays in this browser.","请在上方启用进度保存以生成个人计划。数据仅保存在此浏览器。")+'</p></section>';
-      return;
+      root.innerHTML= '<section class="pp-card adaptive-card"><h2 tabindex="-1" data-adaptive-focus="heading">'+heading+'</h2><p>'+tr("Чтобы составить личный план, включите сохранение прогресса выше. Данные останутся в этом браузере.","Enable progress saving above to create your personal plan. Data stays in this browser.","请在上方启用进度保存以生成个人计划。数据仅保存在此浏览器。")+'</p></section>';
+      restoreFocus();return;
     }
     if(storageProblem){
-      root.innerHTML='<section class="pp-card adaptive-card"><h2>'+heading+'</h2><p role="status">'+tr("Не удалось прочитать или записать журнал. Сохранённые записи не заменены. Проверьте настройки хранения; если журнал повреждён, подтвердите общий сброс прогресса.","Unable to read or write the history. Saved entries were not replaced. Check storage settings; if the history is damaged, use the confirmed progress reset.","无法读取或写入记录。已保存的记录未被覆盖。请检查存储设置；如记录损坏，请确认后重置进度。")+'</p><button type="button" class="btn secondary" data-adaptive-action="reload">'+tr("Проверить ещё раз","Try again","重试")+'</button></section>';
-      return;
+      root.innerHTML= '<section class="pp-card adaptive-card"><h2 tabindex="-1" data-adaptive-focus="heading">'+heading+'</h2><p role="status">'+tr("Не удалось прочитать или записать журнал. Сохранённые записи не заменены. Проверьте настройки хранения; если журнал повреждён, подтвердите общий сброс прогресса.","Unable to read or write the history. Saved entries were not replaced. Check storage settings; if the history is damaged, use the confirmed progress reset.","无法读取或写入记录。已保存的记录未被覆盖。请检查存储设置；如记录损坏，请确认后重置进度。")+'</p><button type="button" class="btn secondary" data-adaptive-action="reload" data-adaptive-focus="reload">'+tr("Проверить ещё раз","Try again","重试")+'</button></section>';
+      restoreFocus();return;
     }
     var rows=summarize(), schedule=plan();
     function action(x){
@@ -349,10 +380,16 @@
         tr("Неверные решения в последней встрече с узлом: ","Latest unresolved wrong decisions: ","最近未纠正的错误决定：")+x.errors+
         ' · '+tr("Ошибок в этих узлах за сохранённые попытки: ","Mistakes at these nodes in saved attempts: ","这些节点在已保存练习中的错误：")+x.count+
         '</p><a data-adaptive-focus="mistake-'+esc(x.id)+'" href="scenarios.html?case='+encodeURIComponent(x.id)+'">'+tr("Пройти эту ситуацию снова","Retry this scenario","重新练习此情景")+'</a></li>';
-    }).join("");
+    });
+    var errorList=errorRows.length?'<ul class="adaptive-history">'+errorRows.slice(0,5).join("")+'</ul>'+
+      (errorRows.length>5?'<details class="adaptive-unmeasured" data-adaptive-details="mistakes"><summary data-adaptive-focus="mistakes-details">'+
+        tr("Ещё ситуаций: ","More scenarios: ","更多情景：")+(errorRows.length-5)+'</summary><ul class="adaptive-history">'+errorRows.slice(5).join("")+'</ul></details>':""):"";
+    // Construct the locale formatter once per render, not once per attempt.
+    var formatter=null;
+    try{formatter=new Intl.DateTimeFormat(lang()==="zh"?"zh-CN":lang()==="en"?"en-GB":"ru-RU",{dateStyle:"short",timeStyle:"short"});}catch(e){}
     function formatTime(at){
-      try{return new Intl.DateTimeFormat(lang()==="zh"?"zh-CN":lang()==="en"?"en-GB":"ru-RU",{dateStyle:"short",timeStyle:"short"}).format(new Date(at));}
-      catch(e){return new Date(at).toISOString().slice(0,16).replace("T"," ");}
+      try{if(formatter)return formatter.format(new Date(at));}catch(e){}
+      return new Date(at).toISOString().slice(0,16).replace("T"," ");
     }
     function historyRow(a,i){
       var scenario=a.kind==="scenario",label=scenario?tr("Ситуация","Scenario","情景"):tr("Тест","Quiz","测验");
@@ -370,27 +407,18 @@
       tr("Последние 120 попыток на этом устройстве, включая повторные. Открытие ссылки начинает новую попытку.","Up to 120 recent attempts on this device, including retries. A link starts a new attempt.","本设备最近最多120次练习，包括重试。打开链接开始新练习。")+
       '</p><ol class="adaptive-history">'+newest.slice(0,10).map(historyRow).join("")+'</ol>'+
       (newest.length>10?'<details class="adaptive-unmeasured" data-adaptive-details="history"><summary data-adaptive-focus="history-details">'+tr("Архив попыток: ","Older attempts: ","较早练习：")+(newest.length-10)+'</summary><ol class="adaptive-history" start="11">'+newest.slice(10).map(function(a,i){return historyRow(a,i+10);}).join("")+'</ol></details>':''):"";
-    var expanded=[], focus="";
-    if(root.querySelectorAll){
-      expanded=Array.from(root.querySelectorAll("details[data-adaptive-details][open]")).map(function(d){return d.getAttribute("data-adaptive-details");});
-      var active=document.activeElement;
-      if(active&&root.contains(active))focus=active.getAttribute("data-adaptive-focus")||"";
-    }
     root.innerHTML='<section class="pp-card adaptive-card"><div class="adaptive-head"><div><span class="pp-kicker">'+tr("Личное обучение","Personal learning","个人学习")+'</span><h2 tabindex="-1" data-adaptive-focus="heading">'+heading+'</h2></div><span class="pp-badge ok">'+attempts.length+tr(" попыток"," attempts"," 次尝试")+'</span></div>'+
       (attempts.some(function(a){return a.at>Date.now();})?'<p role="status">'+tr("Некоторые сохранённые даты позже текущего времени устройства. Проверьте часы: история сохранена, но сроки повторения могут быть смещены.","Some saved dates are later than the device clock. Check the clock: history is retained, but review dates may be shifted.","部分保存日期晚于设备当前时间。请检查时钟：历史记录已保留，但复习日期可能偏移。")+'</p>':"")+
       '<p>'+tr("План опирается на последние пять попыток по каждой теме. Одна попытка — предварительный результат (*). Сложность меняется только после двух ситуаций одного уровня. Темы со средней оценкой ниже 60% доступны для приоритетного повтора сейчас.","The plan uses up to five recent attempts per topic. One attempt is preliminary (*). Level changes require two scenarios at the same level. Topics averaging below 60% are priority reviews now.","计划基于每个主题最近五次以内的练习。一次练习为初步结果（*）。同一难度完成两次情景练习后才调整难度。平均成绩低于60%的主题立即优先复习。")+'</p>'+
       '<h3>'+tr("На сегодня","Today","今日练习")+'</h3>'+
-      (next?next:'<p>'+tr("Нет обязательных повторов. Выберите новую тему или начните диагностику.","No reviews due. Choose a new topic or start an assessment.","暂无到期复习。请选择新主题或开始测评。")+'</p><a class="btn secondary" href="tests.html?set=2">'+tr("Диагностика по алгоритму","Algorithm assessment","流程测评")+'</a>')+
+      (next?next:'<p>'+tr("Нет обязательных повторов. Выберите новую тему или начните диагностику.","No reviews due. Choose a new topic or start an assessment.","暂无到期复习。请选择新主题或开始测评。")+'</p><a class="btn secondary" data-adaptive-focus="diagnostic" href="tests.html?set=2">'+tr("Диагностика по алгоритму","Algorithm assessment","流程测评")+'</a>')+
       (upcoming?'<h3>'+tr("Следующие повторы","Upcoming reviews","后续复习")+'</h3>'+upcoming:'')+
       (unmeasured?'<details class="adaptive-unmeasured" data-adaptive-details="unmeasured"><summary data-adaptive-focus="unmeasured-details">'+tr("Темы без данных: ","Topics without data: ","尚无数据的主题：")+schedule.unmeasured.length+'</summary><p>'+tr("Отсутствие попыток не означает слабый навык. Выберите базовую ситуацию для диагностики.","No attempts does not imply low skill. Choose a basic scenario for assessment.","没有练习记录不代表能力不足。请选择基础情景进行测评。")+'</p><ul>'+unmeasured+'</ul></details>':'')+
-      (table?'<h3>'+tr("Динамика по темам","Topic results","主题成绩")+'</h3><div class="pp-table-wrap" role="region" tabindex="0" aria-label="'+tr("Результаты по темам","Topic results","主题成绩")+'"><table class="pp-table adaptive-table"><thead><tr><th>'+tr("Тема","Topic","主题")+'</th><th>'+tr("Результат","Score","成绩")+'</th><th>'+tr("Попытки","Attempts","尝试次数")+'</th><th>'+tr("Среднее время решения","Mean decision time","平均决策时间")+'</th><th>'+tr("Следующая сложность","Next level","下次难度")+'</th><th>'+tr("Вывод","Status","状态")+'</th></tr></thead><tbody>'+table+'</tbody></table></div>':'')+
-      (errorRows?'<h3>'+tr("Ошибки для повторения","Mistakes to review","待复习错题")+'</h3><p>'+tr("Только ошибки, не исправленные при более позднем выборе в том же узле той же ситуации.","Only mistakes not corrected by a later choice at the same node of the same case.","仅显示同一情景的同一节点中尚未通过后续选择纠正的错误。")+'</p><ul class="adaptive-history">'+errorRows+'</ul>':'')+history+
+      (table?'<h3>'+tr("Динамика по темам","Topic results","主题成绩")+'</h3><div class="pp-table-wrap" data-adaptive-focus="topic-results" role="region" tabindex="0" aria-label="'+tr("Результаты по темам","Topic results","主题成绩")+'"><table class="pp-table adaptive-table"><thead><tr><th>'+tr("Тема","Topic","主题")+'</th><th>'+tr("Результат","Score","成绩")+'</th><th>'+tr("Попытки","Attempts","尝试次数")+'</th><th>'+tr("Среднее время решения","Mean decision time","平均决策时间")+'</th><th>'+tr("Следующая сложность","Next level","下次难度")+'</th><th>'+tr("Вывод","Status","状态")+'</th></tr></thead><tbody>'+table+'</tbody></table></div>':'')+
+      (errorRows.length?'<h3>'+tr("Ошибки для повторения","Mistakes to review","待复习错题")+'</h3><p>'+tr("Только ошибки, не исправленные при более позднем выборе в том же узле той же ситуации.","Only mistakes not corrected by a later choice at the same node of the same case.","仅显示同一情景的同一节点中尚未通过后续选择纠正的错误。")+'</p>'+errorList:'')+history+
       (rows.length?'<div class="adaptive-actions"><button type="button" class="btn secondary" data-adaptive-action="copy" data-adaptive-focus="copy">'+tr("Скопировать рекомендации преподавателю","Copy recommendations for instructor","复制教师建议")+'</button><button type="button" class="btn secondary" data-adaptive-action="json" data-adaptive-focus="json">'+tr("Экспортировать отчёт JSON","Export JSON report","导出 JSON 报告")+'</button><button type="button" class="btn ghost" data-adaptive-action="print" data-adaptive-focus="print">'+tr("Печать сводки","Print summary","打印摘要")+'</button></div>':'')+
       '<p class="pp-hint">'+tr("Учебная аналитика, не оценка медицинской компетентности. Записи только в этом браузере; отчёт создаётся вручную и содержит результаты и даты попыток.","Learning analytics, not a clinical competence assessment. Browser-only data; reports are created manually and contain scores and attempt dates.","这是学习分析，不是医学能力评估。数据仅在本浏览器；报告由用户手动生成，包含成绩与练习日期。")+'</p></section>';
-    if(root.querySelectorAll){
-      Array.from(root.querySelectorAll("details[data-adaptive-details]")).forEach(function(d){if(expanded.indexOf(d.getAttribute("data-adaptive-details"))!==-1)d.open=true;});
-      if(focus){var target=Array.from(root.querySelectorAll("[data-adaptive-focus]")).find(function(d){return d.getAttribute("data-adaptive-focus")===focus;});if(!target)target=root.querySelector("[data-adaptive-focus=heading]");if(target){var details=target.closest("details");if(details&&target.tagName!=="SUMMARY")details.open=true;target.focus({preventScroll:true});}}
-    }
+    restoreFocus();
   }
   function download(name,content,type){
     var blob=new Blob([content],{type:type}),url=URL.createObjectURL(blob),link=document.createElement("a");

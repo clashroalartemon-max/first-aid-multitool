@@ -9,7 +9,7 @@ import unittest
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root / 'tools'))
-from pilot_summary import FIELDS, summary
+from pilot_summary import FIELDS, summary, report
 
 
 def calculate(track, text):
@@ -30,6 +30,20 @@ def run_cli(track, lines, *args, legacy=False):
 
 
 class Pilot(unittest.TestCase):
+    def test_csv_field_limits_and_multiline(self):
+        header = ','.join(FIELDS['5']) + ',record_kind\r'
+        row = 'A1,1,"' + (' ' * 4095) + '1",1,20,SYNTHETIC\r'
+        self.assertEqual(report('5', StringIO(header + row), 'SYNTHETIC')['enrolled'], 1)
+        for size in (4096, 150000):
+            bad = 'SECRET1,1,"' + (' ' * size) + '1",1,20,SYNTHETIC\r'
+            with self.assertRaisesRegex(ValueError, 'Слишком длинное поле CSV') as e:
+                report('5', StringIO(header + bad), 'SYNTHETIC')
+            self.assertNotIn('SECRET1', str(e.exception))
+        row = 'A1,1,"\r\n10",1,20,SYNTHETIC\r'
+        self.assertEqual(report('5', StringIO(header + row), 'SYNTHETIC')['enrolled'], 1)
+        with self.assertRaisesRegex(ValueError, 'строку 4: повтор условного кода'):
+            report('5', StringIO(header+row+'a1,1,10,1,20,SYNTHETIC\r'), 'SYNTHETIC')
+
     def test_paired(self):
         r = calculate('2','X1,0,4,1,2,1,4\nX2,1,1,1,2,,\nX3,1,1,,,,\n')
         self.assertEqual((r['paired'], r['delta_pp'], r['repeat_pct']), (2,0,25))
@@ -63,6 +77,50 @@ class Pilot(unittest.TestCase):
         self.assertEqual((r['enrolled'], r['paired'], r['incomplete']), (5, 4, 1))
         self.assertEqual((r['pre_pct'], r['post_pct'], r['delta_pp']), (50, 75, 25))
         self.assertEqual((r['both_found'], r['median_seconds_saved']), (2, 0))
+
+    def test_excel_semicolon_bom_crlf_and_edge_whitespace(self):
+        header = ';'.join(f'"{name}"' for name in FIELDS['5']+['record_kind'])
+        text = '\ufeffsep=;\r\n' + header + '\r\n" A1\u00a0";"1";"\u202f10\u2009";"1";"20";"SYNTHETIC"\r\n'
+        result = report('5', StringIO(text), 'SYNTHETIC')
+        self.assertEqual(result['enrolled'],1)
+        self.assertEqual(result['median_seconds_saved'],-10)
+        for bad in ('\ufeff'+text, text.replace('A1','A\ufeff1'), text.replace('\u202f10\u2009','\u008510'), text.replace('\u202f10\u2009','1\u00a0000')):
+            with self.assertRaises(ValueError):
+                report('5',StringIO(bad),'SYNTHETIC')
+        duplicate = text + 'a1;1;30;1;20;SYNTHETIC\r\n'
+        with self.assertRaisesRegex(ValueError, 'строку 4: повтор условного кода'):
+            report('5',StringIO(duplicate),'SYNTHETIC')
+
+    def test_cli_bom_is_not_silently_double_stripped(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)/'excel-fixture.csv'
+            header=';'.join(FIELDS['5']+['record_kind'])
+            cmd=[sys.executable,'-B',str(root/'tools/pilot_summary.py'),'5',str(path),'--record-kind','SYNTHETIC']
+            text='\ufeffsep=;\r\n'+header+'\r\nA1;1;10;1;20;SYNTHETIC\r\n'
+            path.write_bytes(text.encode('utf-8'))
+            ok=subprocess.run(cmd,capture_output=True,text=True)
+            self.assertEqual(ok.returncode,0,ok.stderr);self.assertEqual(json.loads(ok.stdout)['enrolled'],1)
+            path.write_bytes(('\ufeff'+text).encode('utf-8'))
+            bad=subprocess.run(cmd,capture_output=True,text=True)
+            self.assertEqual(bad.returncode,2);self.assertIn('недопустимый символ',bad.stderr);self.assertEqual(bad.stdout,'')
+
+    def test_privacy_safe_specific_diagnostics(self):
+        cases = (
+            ('5', 'SECRET1,1,5,1,6\nsecret1,1,5,1,6\n', 'повтор условного кода'),
+            ('5', 'SECRET1,1,5,1\n', 'ожидается 5 столбцов'),
+            ('5', 'SECRET1,PRIVATE,5,1,6\n', 'поле pre_found'),
+            ('5', 'SECRET1,1,,1,6\n', 'частично заполнена пара'),
+            ('5', 'SECRET1,0,20,1,6\n', 'при неуспехе укажите 90 секунд'),
+            ('5', 'SECRET1,1,0,1,6\n', 'знаменатель или время должно быть положительным'),
+            ('2', 'SECRET1,3,2,1,2,,\n', 'результат превышает допустимое значение'),
+        )
+        for track, text, message in cases:
+            with self.subTest(message=message), self.assertRaises(ValueError) as ctx:
+                calculate(track,text)
+            detail = str(ctx.exception)
+            self.assertIn(message,detail)
+            self.assertNotIn('SECRET',detail.upper())
+            self.assertNotIn('PRIVATE',detail.upper())
 
     def test_reject(self):
         for text in ['X1,1,2,1,2\nx1,0,10,1,2','X1,2,20,1,9','X1,1,,1,5','X1,1,5,0,0','X1,1,91,1,5']:
