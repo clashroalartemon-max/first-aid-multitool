@@ -69,6 +69,14 @@
   var versionRoot = document.getElementById("reference-version");
   var records = [];
   var atlasModel = [];
+  // Reserve the thematic grid in the initial HTML. Rendering late data must
+  // not shift all controls/results underneath. Embedded Android stays unchanged.
+  var atlasSection = document.getElementById("reference-atlas");
+  var atlasStatus = document.getElementById("reference-atlas-status");
+  var atlasTopics = document.getElementById("reference-atlas-topics");
+  var atlasEmbedded = !!window.PP_EMBEDDED || location.pathname.startsWith("/assets/www/");
+  if(atlasSection && atlasEmbedded)atlasSection.hidden=true;
+  if(atlasStatus && !atlasEmbedded)atlasStatus.textContent=label("Загрузка тем атласа…","Loading atlas topics…","正在加载图册主题…");
   var catalogReady = false;
   var catalogLoading = false;
   var retryButton = null;
@@ -514,11 +522,16 @@
 
   function setupAtlas() {
     var section=document.getElementById("reference-atlas");
-    if (!section || window.PP_EMBEDDED || location.pathname.startsWith("/assets/www/") || !atlasModel.length) return;
+    if (!section || atlasEmbedded) return;
     var buttons=document.getElementById("reference-atlas-topics"),
       output=document.getElementById("reference-atlas-selection"),
       notice=document.getElementById("reference-atlas-status");
     if(!buttons||!output||!notice)return;
+    if(!atlasModel.length){
+      buttons.setAttribute("aria-busy","false");
+      notice.textContent=label("Темы атласа недоступны. Используйте поиск ниже.","Atlas topics unavailable. Use the search below.","图册主题不可用。请使用下方搜索。");
+      return;
+    }
     var chosen=null, generation=0;
     function element(tag,content,parent) {
       var node=document.createElement(tag);
@@ -629,16 +642,20 @@
         all.style.cssText="max-width:100%;white-space:normal;min-height:44px";
       }
     }
-    buttons.replaceChildren();output.replaceChildren();
+    var nextButtons=document.createDocumentFragment();
+    output.replaceChildren();
     atlasModel.forEach(function(topic){
-      var btn=element("button",topic.title+" · "+topic.count,buttons);
+      var btn=element("button",topic.title+" · "+topic.count,nextButtons);
       btn.type="button";btn.className="btn secondary";btn.dataset.topic=topic.id;
-      btn.style.cssText="min-height:44px;white-space:normal;overflow-wrap:anywhere;min-width:0";
+      btn.style.cssText="box-sizing:border-box;height:68px;min-height:68px;margin:0;padding:6px 8px;font-size:.95rem;line-height:1.25;white-space:normal;overflow-wrap:anywhere;min-width:0";
       btn.setAttribute("aria-pressed","false");
       btn.setAttribute("aria-controls",output.id);
       btn.setAttribute("translate","no");
       btn.addEventListener("click",function(){if(chosen!==topic.id)select(topic);});
     });
+    // Replace placeholders in one paint; the fixed-height grid prevents CLS.
+    buttons.replaceChildren(nextButtons);
+    buttons.setAttribute("aria-busy","false");
     // The route is enabled only after the corresponding signed catalogue loads.
     notice.textContent=label("Выберите тему.","Choose a topic.","请选择主题。");
     section.hidden=false;
@@ -1023,6 +1040,10 @@
 
   function loadCatalog(methods) {
     catalogLoading = true;
+    if (!atlasEmbedded && atlasTopics && atlasStatus) {
+      atlasTopics.setAttribute("aria-busy","true");
+      atlasStatus.textContent=label("Загрузка тем атласа…","Loading atlas topics…","正在加载图册主题…");
+    }
     if (retryButton) root.setAttribute("aria-busy", "true");
     if (retryButton && !retryButton.hidden) {
       retryButton.setAttribute("aria-disabled", "true");
@@ -1047,6 +1068,10 @@
       }
     }).catch(function (error) {
       catalogReady = false;
+      if(!atlasEmbedded && atlasTopics && atlasStatus){
+        atlasTopics.setAttribute("aria-busy","false");
+        atlasStatus.textContent=label("Темы атласа не загрузились. Повторите загрузку каталога ниже.","Atlas topics could not load. Retry the catalogue below.","无法加载图册主题。请在下方重试目录。");
+      }
       if (!retryButton && reviewRoot) reviewRoot.innerHTML = '<div class="notice" role="note"><p><strong>' +
       esc(label("Не удалось загрузить данные справочника и реестр экспертной проверки.", "Could not load the reference catalogue and expert review register.", "无法加载参考目录和专家审核登记表。")) +
       '</strong></p><p>' + esc(label("Не считайте материалы полностью проверенными до восстановления загрузки.",

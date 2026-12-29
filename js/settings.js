@@ -1923,6 +1923,62 @@
     if (styleLastFocus && styleLastFocus.focus) styleLastFocus.focus();
   }
 
+  // Appearance is an aria-modal dialog, not part of the surrounding tab order.
+  // Recompute the visible/enabled controls because changing an accent can
+  // enable or disable its reset button while this dialog remains open.
+  function activeStyleDialog() {
+    return styleModal && !styleModal.hidden
+      ? styleModal.querySelector('[role="dialog"][aria-modal="true"]') : null;
+  }
+
+  function styleTabStops(dialog) {
+    return Array.prototype.filter.call(
+      dialog.querySelectorAll('a[href],button,input,select,textarea,[tabindex]'),
+      function (node) {
+        return node.tabIndex >= 0 && !node.matches(":disabled") &&
+          !node.closest("[inert],[hidden]") && node.getClientRects().length > 0 &&
+          getComputedStyle(node).visibility === "visible";
+      }
+    );
+  }
+
+  function styleKeyboard(event) {
+    var dialog = activeStyleDialog();
+    if (!dialog) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      // Do not close a background navigation menu or other page control.
+      event.stopImmediatePropagation();
+      closeStylePanel();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    var stops = styleTabStops(dialog);
+    if (!stops.length) {
+      event.preventDefault();
+      dialog.tabIndex = -1;
+      dialog.focus();
+      return;
+    }
+    var first = stops[0], last = stops[stops.length - 1], active = document.activeElement;
+    if (stops.indexOf(active) === -1 || (!event.shiftKey && active === last) ||
+        (event.shiftKey && active === first)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  }
+
+  function keepStyleFocus(event) {
+    var dialog = activeStyleDialog();
+    if (!dialog || dialog.contains(event.target)) return;
+    var first = styleTabStops(dialog)[0];
+    if (first) first.focus({ preventScroll: true });
+    else {
+      dialog.tabIndex = -1;
+      dialog.focus({ preventScroll: true });
+    }
+  }
+
   function ensureControls() {
     var topbar = document.querySelector(".topbar-inner");
     if (!topbar) return;
@@ -2234,9 +2290,8 @@
       if (mq.addEventListener) mq.addEventListener("change", onScheme);
       else if (mq.addListener) mq.addListener(onScheme);
     }
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") closeStylePanel();
-    });
+    document.addEventListener("keydown", styleKeyboard, true);
+    document.addEventListener("focusin", keepStyleFocus, true);
   }
 
   applyStyle();

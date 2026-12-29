@@ -31,6 +31,7 @@ const texts={ru:"Источники статьи",en:"Article sources",zh:"文�
    await page.goto(base+"/reference.html",{waitUntil:"domcontentloaded"});
    const atlas=page.locator("#reference-atlas"), panel=atlas.locator("#reference-atlas-selection"), topics=atlas.locator("#reference-atlas-topics button");
    await atlas.waitFor({state:"visible"});
+   await atlas.locator('#reference-atlas-topics[aria-busy="false"]').waitFor();
    assert.equal(await topics.count(),10);assert.equal(await panel.locator("a").count(),0);
    assert.equal(await sourceHits,0,"sources load only on demand");
    const bleed=atlas.locator('[data-topic="bleed"]');
@@ -78,6 +79,7 @@ const texts={ru:"Источники статьи",en:"Article sources",zh:"文�
    assert.equal(await panel.locator('[data-method-sources]').count(),3);
    await page.goto(base+"/reference.html?atlas=unknown");
    await atlas.waitFor({state:"visible"});
+   await atlas.locator('#reference-atlas-topics[aria-busy="false"]').waitFor();
    assert.equal(await atlas.locator('[aria-pressed="true"]').count(),0);
    assert.deepEqual(errors,[]);
    await page.close();

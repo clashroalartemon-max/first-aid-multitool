@@ -43,6 +43,7 @@ jobs:
           node tools/release.cjs --verify
           node tests/static-integrity.cjs
           node tools/verify_public_release.cjs --self-test
+          node tests/site-update-notice-vm.cjs
           node tests/test-adaptive-learning.js
           node tests/growth-progress-tabs.cjs
           node tests/group-session-local.cjs
@@ -65,6 +66,7 @@ jobs:
           cd /tmp/pp-growth-browser
           npm install --no-audit --no-fund playwright@1.62.1
           npx playwright install --with-deps chromium
+          if ! command -v pdfinfo >/dev/null || ! command -v pdftotext >/dev/null; then sudo apt-get update -q && sudo apt-get install -y poppler-utils; fi
       - name: Exercise actual entry points
         env:
           NODE_PATH: /tmp/pp-growth-browser/node_modules
@@ -84,6 +86,10 @@ jobs:
           node tests/teacher-lesson-import-browser.cjs
           node tests/teacher-incident-storage-browser.cjs
           node tests/reference-atlas-browser.cjs
+          node tests/appearance-modal-focus-browser.cjs
+          node tests/quick-search-modal-focus-browser.cjs
+          node tests/memo-print-acceptance-browser.cjs
+          node tests/scenario-lab.cjs
           node tests/pilot-summary-browser.cjs
           node tests/growth-integration-browser.cjs
           node tests/classroom-aggregate-browser.cjs
