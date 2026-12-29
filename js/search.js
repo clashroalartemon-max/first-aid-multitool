@@ -68,13 +68,13 @@
   };
 
   var PAGES = [
-    { title: "Как пользоваться", text: "карта разделов режимы горячие клавиши офлайн печать", href: "guide.html" },
-    { title: "Глоссарий", text: "термины определения первая помощь жгут слр анд", href: "glossary.html" },
-    { title: "Вопросы и ответы", text: "частые вопросы сохранение результатов актуальность норм", href: "faq.html" },
-    { title: "Преподавателю", text: "планы занятий 45 90 минут критерии оценивания печать теста с ключом", href: "teachers.html" },
-    { title: "Мой прогресс", text: "баллы уровни достижения сохранение на устройстве", href: "progress.html" },
-    { title: "Обратная связь", text: "сообщить об ошибке предложение опрос отзыв", href: "feedback.html" },
-    { title: "О ресурсе", text: "паспорт ресурса структура технологии информационная безопасность версии", href: "about.html" }
+    { title: "Как пользоваться", en: "Guide", zh: "使用说明", text: "карта разделов режимы горячие клавиши офлайн печать", href: "guide.html" },
+    { title: "Глоссарий", en: "Glossary", zh: "术语表", text: "термины определения первая помощь жгут слр анд", href: "glossary.html" },
+    { title: "Вопросы и ответы", en: "FAQ", zh: "问答", text: "частые вопросы сохранение результатов актуальность норм", href: "faq.html" },
+    { title: "Преподавателю", en: "For teachers", zh: "教师专区", text: "планы занятий 45 90 минут критерии оценивания печать теста с ключом", href: "teachers.html" },
+    { title: "Мой прогресс", en: "My progress", zh: "我的进度", text: "баллы уровни достижения сохранение на устройстве", href: "progress.html" },
+    { title: "Обратная связь", en: "Feedback", zh: "反馈", text: "сообщить об ошибке предложение опрос отзыв", href: "feedback.html" },
+    { title: "О ресурсе", en: "About", zh: "关于本站", text: "паспорт ресурса структура технологии информационная безопасность версии", href: "about.html" }
   ];
 
   function norm(s) {
@@ -213,7 +213,11 @@
           });
         });
         PAGES.forEach(function (p) {
-          next.pages.push({ group: "Разделы", title: p.title, text: p.text, href: p.href });
+          // These are the same translated labels already visible in the site's
+          // navigation. Keep the Russian keywords for existing queries.
+          var title = T(p.title, p.en, p.zh);
+          next.pages.push({ group: "Разделы", title: title,
+            text: [title, p.title, p.text].join(" "), href: p.href });
         });
         return PP.loadJson("scenarios/bank.json").then(function (bank) {
           (bank.items || []).forEach(function (it) {
@@ -358,20 +362,23 @@
       return 0;
     }
     if (mode === "root") {
+      var literal = score(item, [q]);
+      // Han text is not a Cyrillic/Latin inflected word. Use the same exact
+      // substring matcher as short queries; never discard a literal hit.
+      if (/[\u3400-\u9fff]/.test(qn)) return literal;
       var stems = wordsOf(q).map(stemWord).filter(function (s) { return s && s.length >= 3; });
-      // Chinese and other short non-inflected queries have no Cyrillic/Latin stem.
-      if (!stems.length) return score(item, [q]);
+      if (!stems.length) return literal;
       var titleHits = 0;
       var bodyHits = 0;
       stems.forEach(function (s) {
         if (stemHit(title, s)) titleHits += 1;
         else if (stemHit(body, s)) bodyHits += 1;
       });
-      if (titleHits === stems.length) return 4;
-      if (titleHits) return 3;
-      if (bodyHits === stems.length) return 2;
-      if (bodyHits) return 1;
-      return 0;
+      if (titleHits === stems.length) return Math.max(4, literal);
+      if (titleHits) return Math.max(3, literal);
+      if (bodyHits === stems.length) return Math.max(2, literal);
+      if (bodyHits) return Math.max(1, literal);
+      return literal;
     }
     if (mode === "synonym") return score(item, expand(q));
     var sims = similarWords(q);
@@ -501,36 +508,83 @@
     statusEl.textContent = T("Найдено: ", "Found: ", "发现：") + scored.length + (scored.length > 80 ? T(" (показаны первые 80)", " (first 80 shown)", "（仅显示前 80 条）") : "") + (PP.getLang() === "zh" ? "。" : ".");
   }
 
+  // Keep search state only in this browser history entry. Do not write typed
+  // queries to URLs, persistent application storage or network requests.
+  var filters = [fNpa, fMethod, fAlg, fGloss, fFaq, fPages, fScn];
+  var precisionModes = ["exact", "root", "synonym", "similar"];
+  var entryKey = "ppSearchV1";
+
+  function rememberSearch() {
+    try {
+      var previous = history.state;
+      if (previous !== null && (typeof previous !== "object" || Array.isArray(previous))) return;
+      var next = Object.assign({}, previous || {});
+      var entry = { filters: filters.map(function (c) { return !!(c && c.checked); }), mode: precision() };
+      var query = qEl.value.slice(0, 120);
+      if (query.trim()) entry.query = query;
+      next[entryKey] = entry;
+      // Clearing a preset query must also clear the already-present URL value;
+      // a manually typed query is never copied into the URL.
+      var url = new URL(location.href);
+      if (!query.trim() && url.searchParams.has("q")) {
+        url.searchParams.delete("q");
+        history.replaceState(next, "", url.href);
+      } else history.replaceState(next, "");
+    } catch (error) { /* Search still works if history storage is unavailable. */ }
+  }
+
+  function restoreSearch() {
+    var state;
+    try { state = history.state && history.state[entryKey]; } catch (error) {}
+    if (!state || typeof state !== "object" ||
+        !Array.isArray(state.filters) || state.filters.length !== filters.length ||
+        !state.filters.every(function (v) { return typeof v === "boolean"; }) ||
+        precisionModes.indexOf(state.mode) === -1 ||
+        (state.query !== undefined && (typeof state.query !== "string" || state.query.length > 120))) return false;
+    qEl.value = state.query || "";
+    filters.forEach(function (c, i) { if (c) c.checked = state.filters[i]; });
+    document.querySelectorAll('input[name="search-precision"]').forEach(function (c) {
+      c.checked = c.value === state.mode;
+    });
+    return true;
+  }
+
+  function updatePrecisionHint() {
+    if (!hintEl) return;
+    var hints = {
+      exact: T("Дословно: ищется введённая фраза, без других форм слова.", "Exact: the phrase as typed, without other word forms."),
+      root: T("По корню: «жгута» находит «жгут».", "By stem: inflected forms match the root."),
+      synonym: T("Синонимы: «турникет» находит «жгут», «cpr» находит «СЛР».", "Synonyms: related terms are included."),
+      similar: T("Похожие: допускаются близкие написания и опечатки.", "Similar: close spellings and typos are included.")
+    };
+    hintEl.textContent = hints[precision()] || "";
+  }
+
   // Bound query length to keep typo suggestions and scoring predictable on mobile.
   qEl.maxLength = 120;
-
   var t;
   qEl.addEventListener("input", function () {
+    rememberSearch();
     clearTimeout(t);
     t = setTimeout(run, 200);
   });
-  [fNpa, fMethod, fAlg, fGloss, fFaq, fPages, fScn].forEach(function (c) {
-    if (c) c.addEventListener("change", run);
+  filters.forEach(function (c) {
+    if (c) c.addEventListener("change", function () { rememberSearch(); run(); });
   });
-  Array.prototype.forEach.call(document.querySelectorAll('input[name="search-precision"]'), function (c) {
+  document.querySelectorAll('input[name="search-precision"]').forEach(function (c) {
     c.addEventListener("change", function () {
-      if (hintEl) {
-        var hints = {
-          exact: T("Дословно: ищется введённая фраза, без других форм слова.", "Exact: the phrase as typed, without other word forms."),
-          root: T("По корню: «жгута» находит «жгут».", "By stem: inflected forms match the root."),
-          synonym: T("Синонимы: «турникет» находит «жгут», «cpr» находит «СЛР».", "Synonyms: related terms are included."),
-          similar: T("Похожие: допускаются близкие написания и опечатки.", "Similar: close spellings and typos are included.")
-        };
-        hintEl.textContent = hints[precision()] || "";
-      }
+      rememberSearch();
+      updatePrecisionHint();
       run();
     });
   });
 
   statusEl.textContent = T("Введите не менее двух символов.", "Type at least two characters.", "输入至少两个字符。");
-  var preset = PP.query("q");
-  if (preset) {
-    qEl.value = preset;
-    run();
+  var restored = restoreSearch();
+  if (!restored) {
+    var preset = PP.query("q");
+    if (preset) qEl.value = preset.slice(0, 120);
   }
+  if (restored) updatePrecisionHint();
+  if (qEl.value.trim()) run();
 })();

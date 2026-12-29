@@ -41,7 +41,7 @@ function gatePut(g,p){g=gateValidate(g);p=packet(p);requireMatching(g,p);const c
 if(p.stage!==current)fail('Пауза закрыта или ещё не открыта');
 if(old&&(p.revision<=old.revision||p.size!==old.size))fail('Устаревший/противоречивый пакет или изменённый состав комнаты');
 let next=gateValidate({...g,packets:g.packets.filter(x=>x!==old).concat(p)});return{state:next,status:stageOf(next.packets)>current?'advanced':'accepted'}}
-function gatePacket(g,room,ready,size){g=gateValidate(g);const stage=stageOf(g.packets);if(stage===5)fail('Все паузы завершены');const old=g.packets.find(p=>p.stage===stage&&p.room===room);const p=packet({schema:g.setup?gateSchema2:gateSchema,scenario:C.SCENE,session:g.session,stage,room,revision:old?old.revision+1:1,ready,size,...(g.setup?{ticket:g.setup.ticket}:{})});requireMatching(g,p);return p}
+function gatePacket(g,room,ready,size){g=gateValidate(g);const stage=stageOf(g.packets);if(stage===5)fail('Все паузы завершены');const old=g.packets.find(p=>p.stage===stage&&p.room===room);if(old&&old.ready===ready&&old.size===size)return old;const p=packet({schema:g.setup?gateSchema2:gateSchema,scenario:C.SCENE,session:g.session,stage,room,revision:old?old.revision+1:1,ready,size,...(g.setup?{ticket:g.setup.ticket}:{})});requireMatching(g,p);return p}
 const prompts=['Прочитайте лист роли. Не показывайте запись второй аудитории. Отметьте готовность перейти дальше.','Сопоставьте сведения трёх ролей по условной маркировке. Отметьте готовность; решение не отправляйте.','Выделите факт и предположение. Запишите своё объяснение отдельно от этого интерфейса.','Подготовьте общий пересказ. Каждая аудитория отдельно подтверждает, что все участники дошли до конца.'];
 function gateInfo(g){g=gateValidate(g);const stage=stageOf(g.packets),done=stage===5;return{stage,done,prompt:done?'Все четыре паузы подтверждены обеими аудиториями. Ведущий может открыть исходные листы и провести совместный разбор.':prompts[stage-1],rows:[1,2,3,4].map(n=>({stage:n,roomA:g.packets.find(p=>p.stage===n&&p.room==='A')||null,roomB:g.packets.find(p=>p.stage===n&&p.room==='B')||null,closed:n<stage}))}}
 function trialBlank(map,item){map=C.kitMap(map);if(!map.items.some(x=>x.id===item))fail('Неизвестный предмет');return{schema:'classroom-kit-timed-v1',scope,map,item,before:[],after:[],reviewed:false,interrupted:false}}
@@ -61,6 +61,8 @@ const entries=lines.map((l,i)=>{const a=l.split(',');if(a.length!==4)fail('Ст�
 const packet=C.signalPacket({schema:'classroom-signal-v2',synthetic:true,events:entries.map(x=>x.event)});return{entries,packet}}
 function telemetry(raw,markers=[]){const parsed=csvDemo(raw),result=C.signalResult({packet:parsed.packet,markers});return{packet:parsed.packet,sourceRows:parsed.entries.map((x,i)=>({line:x.sourceLine,timeText:x.timeText,valueText:x.valueText,...result.events[i]})),counts:result.counts}}
 
+function telemetrySnapshot(raw,markers){const r=telemetry(raw,markers),valid=C.signalState({packet:r.packet,markers});return{schema:'classroom-csv-audit-v1',synthetic:true,source:raw,markers:valid.markers,rows:r.sourceRows,counts:r.counts}}
+function telemetryImport(x){exact(x,['schema','synthetic','source','markers','rows','counts']);if(x.schema!=='classroom-csv-audit-v1'||x.synthetic!==true)fail('Неизвестный синтетический аудит');return telemetrySnapshot(x.source,x.markers)}
 // Validate bounded image dimensions before invoking a browser image decoder.
 function photoBounds(bytes,mime){
  if(!(bytes instanceof ArrayBuffer)&&!ArrayBuffer.isView(bytes))fail('Неверные байты фото');
@@ -94,5 +96,5 @@ function photoBounds(bytes,mime){
  }
  fail('Неизвестный тип фото')
 }
-return{blankWait,waitValidate,liveWait,cycles,replay,waitResult,waitRecover,waitSnapshot,waitImport,gatePrepare,gateSetup,gateBlank,gateValidate,gatePut,gatePacket,gateInfo,packet,trialBlank,trialValidate,trialAdd,trialReview,trialResult,trialRecover,trialSnapshot,trialImport,csvDemo,telemetry,photoBounds};
+return{blankWait,waitValidate,liveWait,cycles,replay,waitResult,waitRecover,waitSnapshot,waitImport,gatePrepare,gateSetup,gateBlank,gateValidate,gatePut,gatePacket,gateInfo,packet,trialBlank,trialValidate,trialAdd,trialReview,trialResult,trialRecover,trialSnapshot,trialImport,csvDemo,telemetry,telemetrySnapshot,telemetryImport,photoBounds};
 });

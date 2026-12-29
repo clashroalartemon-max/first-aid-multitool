@@ -70,7 +70,7 @@ function createRuntime(initialStorage, options) {
     console
   };
   vm.runInNewContext(source, context, { filename: "js/progress.js" });
-  return { api: context.window.PP_PROGRESS, values, writes, document };
+  return { api: context.window.PP_PROGRESS, values, writes, document, storage };
 }
 
 function event(runtime, type, detail) {
@@ -208,4 +208,100 @@ console.log("Progress runtime tests passed: consent, persistence, validation, de
   restored.api.renderInto(root);
   assert.match(root.innerHTML,/tests\.html\?mix=810-3-2-0/);
   assert.match(root.innerHTML,/tests\.html\?set=21/);
+})();
+
+(function unreadableOrDamagedJournalMustNotBeReplaced(){
+ const generation="existing-epoch",consent="pp-progress-consent",g="pp-progress-generation-v1",key="pp-progress-v1";
+ const damaged='{"malformed"';
+ const r=createRuntime({[consent]:"1",[g]:generation,[key]:damaged});
+ event(r,"pp:scenario-complete",{id:"s031",correct:1,total:1});
+ assert.equal(r.values.get(key),damaged);
+ assert.equal(r.api.get().xp,0);
+ const old=JSON.stringify({generation,xp:12});
+ const x=createRuntime({[consent]:"1",[g]:generation,[key]:old});
+ const get=x.storage.getItem;
+ x.storage.getItem=function(k){if(k===consent)throw Error("consent read denied");return get.call(this,k);};
+ x.api.setEnabled(true);
+ event(x,"pp:scenario-complete",{id:"s031",correct:1,total:1});
+ assert.equal(x.values.get(g),generation);
+ assert.equal(x.values.get(key),old,"read denial must not imply absence or revoke data");
+ x.storage.getItem=get;
+ event(x,"pp:scenario-complete",{id:"s031",correct:1,total:1});
+ assert.equal(JSON.parse(x.values.get(key)).xp,15,"reading again recovers prior progress");
+ console.log("Progress corrupt/read-denied journal preservation and recovery passed.");
+})();
+
+(function legacyCustomReviewLinksAreHonest(){
+ const r=createRuntime({"pp-progress-consent":"1"});
+ for(const file of ["builder-09.json","course.json","mixed.json"])event(r,"pp:test-complete",{file,score:1,total:1});
+ const root={querySelector(){return {addEventListener(){}};}};
+ r.api.renderInto(root);
+ assert.match(root.innerHTML,/tests\.html\?set=14/);
+ assert.match(root.innerHTML,/tests\.html\?mix=ffff-0-32-0/);
+ assert.match(root.innerHTML,/href="tests\.html">По темам/);
+ assert.doesNotMatch(root.innerHTML,/tests\.html\?set=(?:2[2-9]|3\d)/);
+ assert.match(root.innerHTML,/старые настройки не сохранены/);
+ console.log("Legacy custom review links have valid destinations without claiming exact settings.");
+})();
+
+(function resetMustPhysicallyDeleteOldBytesOrWarn(){
+ const consent="pp-progress-consent",gen="pp-progress-generation-v1",key="pp-progress-v1";
+ const old=JSON.stringify({generation:"old",xp:20});
+ const initial={[consent]:"1",[gen]:"old",[key]:old};
+ const setup=()=>createRuntime(initial);
+ const r=setup(),set=r.storage.setItem;
+ r.storage.setItem=function(k,v){if(k===key)throw Error("blank write denied");return set.call(this,k,v);};
+ r.api.reset();
+ assert.notEqual(r.values.get(gen),"old");assert.equal(r.values.has(key),false);assert.equal(r.api.get().xp,0);assert.equal(r.api.get().enabled,true);
+ const denied=setup(),set2=denied.storage.setItem,remove=denied.storage.removeItem;
+ denied.storage.setItem=function(k,v){if(k===key)throw Error("blank write denied");return set2.call(this,k,v);};
+ denied.storage.removeItem=function(k){if(k===key)throw Error("delete denied");return remove.call(this,k);};
+ denied.api.reset();
+ assert.equal(denied.values.get(key),old);assert.equal(denied.api.get().xp,0);
+ const root={querySelector(){return {addEventListener(){}};}};
+ denied.api.renderInto(root);assert.match(root.innerHTML,/Не удалось подтвердить удаление старого прогресса/);
+ const recovered=createRuntime(Object.fromEntries(denied.values));
+ recovered.api.renderInto(root);assert.match(root.innerHTML,/Не удалось подтвердить удаление старого прогресса/);
+ recovered.api.reset();assert.equal(recovered.api.get().xp,0);assert.notEqual(recovered.values.get(key),old);
+ // A newer writer's bytes are never removed by the fallback deletion.
+ const newer=setup(),realSet=newer.storage.setItem;
+ newer.storage.setItem=function(k,v){
+  if(k===key){newer.values.set(key,JSON.stringify({generation:newer.values.get(gen),xp:99}));throw Error("concurrent change");}
+  return realSet.call(this,k,v);
+ };
+ newer.api.reset();assert.equal(JSON.parse(newer.values.get(key)).xp,99);
+ const orphan=createRuntime({[gen]:"old",[key]:old});
+ assert.equal(orphan.values.has(key),false);assert.equal(orphan.values.has(gen),false);
+ const unknown=createRuntime(initial,{throwOnRead:true});
+ assert.equal(unknown.values.get(key),old);
+ console.log("Core reset fallback exact deletion, deletion-denial warning on reopen, fresh value preservation and orphan cleanup passed.");
+})();
+
+(function snapshotChecksResetBeforeStorageEvent(){
+ const gen="pp-progress-generation-v1",key="pp-progress-v1";
+ const r=createRuntime({"pp-progress-consent":"1",[gen]:"old",[key]:JSON.stringify({generation:"old",xp:42})});
+ assert.equal(r.api.get().xp,42);
+ r.values.set(gen,"new");
+ assert.equal(r.api.get().xp,0,"old generation cannot appear before a storage event");
+ r.values.set(key,JSON.stringify({generation:"new",xp:5}));
+ // An actual subsequent storage event or completion will refresh same epoch.
+ event(r,"pp:scenario-complete",{id:"s031",correct:1,total:1});
+ assert.equal(r.api.get().xp,8);
+})();
+
+(function clockRollbackRetainsReviewsAndUsesCompletionTime(){
+ const key="pp-progress-v1",future=Date.now()+2*86400000;
+ const oldReview={pct:100,at:future};
+ const r=createRuntime({"pp-progress-consent":"1",[key]:JSON.stringify({reviews:{"test-02-algoritm.json":oldReview}})});
+ const at=Date.now()-60*60*1000;
+ event(r,"pp:scenario-complete",{id:"s031",correct:1,total:1,completedAt:at});
+ let saved=JSON.parse(r.values.get(key));
+ assert.deepEqual(saved.reviews["test-02-algoritm.json"],oldReview);
+ assert.equal(saved.history[0].t,at);assert.equal(saved.scn.completed.s031,at);
+ event(r,"pp:test-complete",{file:"topic-01.json",total:1,score:1,completedAt:at});
+ saved=JSON.parse(r.values.get(key));assert.equal(saved.reviews["topic-01.json"].at,at);
+ assert.deepEqual(saved.reviews["test-02-algoritm.json"],oldReview);
+ const root={querySelector(){return {addEventListener(){}};}};
+ r.api.renderInto(root);assert.match(root.innerHTML,/проверьте дату и время/);
+ console.log("Core clock rollback review retention and event completion timestamp passed.");
 })();

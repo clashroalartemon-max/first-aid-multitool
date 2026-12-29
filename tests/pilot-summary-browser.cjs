@@ -32,6 +32,10 @@ const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,"
   }
   let csv=await choose("SECRET1,0,5,0,5,,,SYNTHETIC\nSECRET2,,,1,2,,,SYNTHETIC\nSECRET3,1,5,,,,,SYNTHETIC\n");
   let r=await exportJson();assert.deepEqual(r,core.report("2",csv,"SYNTHETIC"));assert.equal(r.delta_pp,0);
+  assert.equal(r.schema,"pp-pilot-aggregate-2");
+  assert.deepEqual(r.coverage,{pre_observed_pct_of_rows:66.67,post_observed_pct_of_rows:66.67,paired_pct_of_rows:33.33,all_pre_pct:10,all_post_pct:25,pre_only_pct:20,post_only_pct:50});
+  assert.match(await page.locator("#rows").innerText(),/Охват до \/ после \/ полные пары/);
+  assert.match(await page.locator("#warnings").innerText(),/Не вычитайте средние/);
   assert.match(await page.locator("#rows").innerText(),/0%/);
   assert.match(await page.locator("#mark").innerText(),/НЕ результаты реальной/);
   await page.locator("#print").click();assert.equal(await page.evaluate(()=>window.printCalls),1);
@@ -58,6 +62,45 @@ const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,"
   const draft=JSON.parse(draftRaw);
   assert.equal(draft.submission_ready,false);assert.equal(draft.provenance_verified,false);
   assert.equal(draft.declaration_count,7);assert.equal(draft.coordinator_counts.started_without_csv_rows,1);
+  // A second independent input accepts only the exact aggregate/draft schemas.
+  await page.locator("#verify-file").setInputFiles({name:"PRIVATE-VERIFY.json",mimeType:"application/json",buffer:Buffer.from(draftRaw)});
+  await page.waitForFunction(()=>document.getElementById("verify-status").textContent.includes("Структура и доступные арифметические связи согласованы"));
+  const digest=require("node:crypto").createHash("sha256").update(draftRaw).digest("hex");
+  assert.match(await page.locator("#verify-digest").innerText(),new RegExp(digest));
+  const [receiptDownload]=await Promise.all([page.waitForEvent("download"),page.locator("#verify-save").click()]);
+  const receiptChunks=[];for await(const c of await receiptDownload.createReadStream())receiptChunks.push(c);
+  const receiptRaw=Buffer.concat(receiptChunks).toString(),receipt=JSON.parse(receiptRaw);
+  assert.equal(receipt.file_sha256,digest);assert.equal(receipt.structural_consistency,true);
+  assert.equal(receipt.provenance_verified,false);assert.equal(receipt.submission_ready,false);
+  assert.ok(!receiptRaw.includes("PRIVATE")&&!receiptRaw.includes("SECRET")&&!receiptRaw.includes("coordinator_counts"));
+  await page.locator("#verify-file").setInputFiles({name:"PRIVATE-VERIFY.json",mimeType:"application/json",buffer:Buffer.from('{"secret":"SECRET-VALUE","secret":"x"}')});
+  await page.waitForFunction(()=>document.getElementById("verify-status").textContent.includes("повторяющийся ключ"));
+  assert.equal(await page.locator("#verify-save").isDisabled(),true);
+  assert.ok(!(await page.locator("#verify-status").innerText()).includes("SECRET-VALUE"));
+  assert.equal(await page.locator("#verify-digest").innerText(),"");
+  await page.locator("#verify-file").setInputFiles({name:"PRIVATE-VERIFY.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({...draft,submission_ready:true}))});
+  await page.waitForFunction(()=>document.getElementById("verify-status").textContent.includes("Черновик не согласован"));
+  assert.equal(await page.locator("#verify-save").isDisabled(),true);
+  // Known published .8 aggregate shape lacked the small-cell list. A large
+  // paired cohort with only one repeat remains structurally valid, but receives
+  // a recomputed disclosure warning. It is never asserted to come from .8.
+  const oldReport={...core.report("2",core.template("2")+Array.from({length:10},(_,i)=>`COMPAT${i},1,4,1,4,${i===0?"1,4":","},SYNTHETIC\n`).join(""),"SYNTHETIC")};
+  delete oldReport.schema;delete oldReport.coverage;delete oldReport.small_cell_fields;oldReport.small_sample_warning=false;
+  await page.locator("#verify-file").setInputFiles({name:"PRIVATE-COMPAT.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(oldReport))});
+  await page.waitForFunction(()=>document.getElementById("verify-status").textContent.includes("прежняя схема"));
+  assert.match(await page.locator("#verify-status").innerText(),/малые подгруппы/);
+  assert.match(await page.locator("#verify-status").innerText(),/релиза не установлено/);
+  const [legacyReceipt]=await Promise.all([page.waitForEvent("download"),page.locator("#verify-save").click()]);
+  const legacyChunks=[];for await(const c of await legacyReceipt.createReadStream())legacyChunks.push(c);
+  const legacyCheck=JSON.parse(Buffer.concat(legacyChunks).toString());assert.equal(legacyCheck.schema_variant,"AGGREGATE_LEGACY_8_SHAPE");
+  assert.equal(legacyCheck.small_cell_review_required,true);assert.equal(legacyCheck.provenance_verified,false);
+  await page.evaluate(()=>{window.delayFileRead=true;window.releaseFileRead=null;});
+  await page.locator("#verify-file").setInputFiles({name:"PRIVATE-VERIFY.json",mimeType:"application/json",buffer:Buffer.from(draftRaw)});
+  await page.waitForFunction(()=>typeof window.releaseFileRead==="function");
+  await page.locator("#verify-clear").click();await page.evaluate(()=>{window.delayFileRead=false;window.releaseFileRead();window.releaseFileRead=null;});
+  await page.waitForTimeout(100);assert.equal(await page.locator("#verify-save").isDisabled(),true);
+  assert.match(await page.locator("#verify-status").innerText(),/Нет проверенного файла/);
+  assert.equal(await page.locator("#save-draft").isEnabled(),true); // verification never imports or modifies draft
   await page.emulateMedia({media:"print"});
   assert.equal(await page.locator("#draft-preview").isVisible(),true);
   assert.equal(await page.locator(".draft-controls").first().isVisible(),false);
@@ -99,6 +142,6 @@ const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,"
   assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0]);
   assert.ok(requests.every(u=>u.startsWith(base+"/lab/pilot/")||u.startsWith("blob:")));
   assert.deepEqual(errors,[]);
-  console.log("PASS browser pilot: file import/clear, 4 viewport widths, zero/null, aggregate-only export, print trigger / draft declaration and count gates / print CSS, 5 rejection paths, stale-read invalidation, empty template, no storage/external requests.");
+  console.log("PASS browser pilot: file import/clear, 4 viewport widths, zero/null, aggregate-only export, print trigger / draft declaration and count gates / print CSS, strict JSON verification digest/receipt, legacy shape and race, 5 rejection paths, stale-read invalidation, empty template, no storage/external requests.");
  } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

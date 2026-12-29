@@ -20,3 +20,6 @@
   #draft-preview table{table-layout:fixed}
   table thead{display:table-header-group}
 }
+
+#verify-status{font-weight:650;color:var(--accent);min-height:2rem}#verify-digest{overflow-wrap:anywhere}
+@media print{.verification-panel{display:none!important}}

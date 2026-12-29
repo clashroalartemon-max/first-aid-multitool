@@ -1,0 +1,20 @@
+"use strict";
+const assert=require("node:assert/strict"),{chromium}=require("playwright");
+const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,"");
+(async()=>{const b=await chromium.launch({headless:true,args:["--no-sandbox"]});try{
+ const p=await b.newPage({viewport:{width:320,height:820},serviceWorkers:"block"});const errors=[];
+ p.on("pageerror",e=>errors.push(e.message));await p.goto(base+"/lab/acceptance/index.html");
+ const row=p.locator("#rows article").first();
+ await row.locator("select").first().selectOption("fail");await row.locator('input[type=text]').fill("SYNTHETIC PRIVATE NOTE");await row.getByRole("button",{name:"Записать",exact:true}).click();
+ await p.locator("#outcome").selectOption("fail");assert.equal(await p.locator("#rows article").count(),1);
+ assert.equal(await p.locator("#print-context").isVisible(),false);
+ assert.ok(await p.locator(".detail").isVisible());
+ await p.emulateMedia({media:"print"});assert.ok(await p.locator("#print-context").isVisible());
+ assert.match(await p.locator("#print-context").innerText(),/Не прошло.*1 критериев/);assert.equal(await p.locator(".detail").isVisible(),false);
+ await p.emulateMedia({media:"screen"});await p.locator("#print-private").check();
+ await p.emulateMedia({media:"print"});assert.ok(await p.locator(".detail").isVisible());
+ await p.emulateMedia({media:"screen"});await p.locator("#print-private").uncheck();
+ await p.emulateMedia({media:"print"});assert.equal(await p.locator(".detail").isVisible(),false);
+ assert.ok(await p.locator("article .current").isVisible());assert.deepEqual(errors,[]);
+ console.log("PASS printed checklist: filters explicit, private date/note hidden by default, opt-in reversible, on-screen note retained, no JS errors.");
+ }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

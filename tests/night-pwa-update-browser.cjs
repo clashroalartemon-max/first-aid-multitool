@@ -4,6 +4,7 @@
 // are isolated local files and have independently signed, rotated keys.
 const assert=require("node:assert/strict"),http=require("node:http"),fs=require("node:fs"),path=require("node:path");
 const {chromium}=require("playwright");
+const training=require("./night-pwa-consented-fixture.cjs");
 const roots=process.argv.slice(2).map(x=>path.resolve(x));
 assert.equal(roots.length,3);
 const records=roots.map(x=>JSON.parse(fs.readFileSync(path.join(x,"release.json"))));
@@ -40,13 +41,14 @@ const defer=()=>{let resolve;const promise=new Promise(r=>resolve=r);return{reso
   const controller=p=>p.waitForFunction(()=>window.__qaControllerChanges>0,null,{timeout:90000});
   const check=p=>p.locator(panelId).getByRole("button",{name:"Check for update"});
   const reload=p=>p.locator(panelId).getByRole("button",{name:"Reload page"});
-  const savedJournal=JSON.stringify({version:1,sessions:[{id:"night-audit",date:"2026-12-19",group:"QA",title:"Synthetic saved class",createdAt:1,students:[{code:"QA-01",scores:[2,null,null,null,null],preTest:null,postTest:null,topicScores:{},quizResults:[],scenarioResults:[]}]}]});
   await page.goto(base);
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:90000});await page.reload();
   assert.equal(await version(page),records[0].payload.version);
   assert.equal(await page.locator(panelId).count(),0);
-  await page.evaluate(j=>{localStorage.setItem("pp-classroom-consent","1");localStorage.setItem("pp-classroom-v1",j);localStorage.setItem("pp-progress-consent","1");localStorage.setItem("pp-progress-v1",'{"xp":12}');localStorage.setItem("pp-lang","en")},savedJournal);
-  const durable=p=>p.evaluate(()=>Object.fromEntries(["pp-classroom-consent","pp-classroom-v1","pp-progress-consent","pp-progress-v1","pp-lang"].map(k=>[k,localStorage.getItem(k)])));
+  await training.create(page,base);
+  await page.evaluate(()=>localStorage.setItem("pp-lang","en"));
+  await page.goto(base);
+  const durable=async p=>({...await training.snapshot(p),language:await p.evaluate(()=>localStorage.getItem("pp-lang"))});
   const storage=await durable(page);
   serving=1;await page.reload({waitUntil:"domcontentloaded"});await controller(page);
   await page.reload();assert.equal(await version(page),records[1].payload.version);assert.deepEqual(await durable(page),storage);

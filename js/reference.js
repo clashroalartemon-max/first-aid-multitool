@@ -80,6 +80,7 @@
   var catalogReady = false;
   var catalogLoading = false;
   var retryButton = null;
+  var atlasRetryButton = null;
   var metadataState = null; // Only the web path uses paired release/register evidence.
   var studyReturn = document.getElementById("reference-study-return");
   if (studyReturn && PP.query("study") === "1") studyReturn.hidden = false;
@@ -528,6 +529,8 @@
       notice=document.getElementById("reference-atlas-status");
     if(!buttons||!output||!notice)return;
     if(!atlasModel.length){
+      if(atlasRetryButton && document.activeElement===atlasRetryButton && search)search.focus();
+      buttons.replaceChildren();
       buttons.setAttribute("aria-busy","false");
       notice.textContent=label("Темы атласа недоступны. Используйте поиск ниже.","Atlas topics unavailable. Use the search below.","图册主题不可用。请使用下方搜索。");
       return;
@@ -654,6 +657,7 @@
       btn.addEventListener("click",function(){if(chosen!==topic.id)select(topic);});
     });
     // Replace placeholders in one paint; the fixed-height grid prevents CLS.
+    var returnAtlasFocus=atlasRetryButton && document.activeElement===atlasRetryButton;
     buttons.replaceChildren(nextButtons);
     buttons.setAttribute("aria-busy","false");
     // The route is enabled only after the corresponding signed catalogue loads.
@@ -663,12 +667,13 @@
     var initial=atlasModel.find(function(topic){return topic.id===preset;});
     if(initial) {
       select(initial);
-      if(location.hash==="#reference-atlas") {
+      if(location.hash==="#reference-atlas" && !atlasRetryButton) {
         section.tabIndex=-1;
         section.focus({preventScroll:true});
         section.scrollIntoView({block:"start",behavior:"instant"});
       }
     }
+    if(returnAtlasFocus) (buttons.querySelector('[aria-pressed="true"]') || buttons.firstElementChild).focus();
   }
 
   function setupCompare() {
@@ -1038,10 +1043,25 @@
     showPart();
   }
 
+  function showAtlasRetry() {
+    if (!atlasRetryButton) {
+      atlasRetryButton=document.createElement("button");
+      atlasRetryButton.type="button";
+      atlasRetryButton.className="btn secondary";
+      atlasRetryButton.id="reference-atlas-retry";
+      atlasRetryButton.textContent=label("Повторить загрузку атласа","Retry atlas load","重试加载图册");
+      atlasRetryButton.setAttribute("aria-controls",atlasTopics.id+" "+root.id);
+      atlasRetryButton.setAttribute("aria-describedby",atlasStatus.id);
+      atlasRetryButton.addEventListener("click",function(){if(!catalogLoading&&!catalogReady)loadCatalog();});
+    }
+    if(atlasRetryButton.parentElement!==atlasTopics)atlasTopics.replaceChildren(atlasRetryButton);
+  }
+
   function loadCatalog(methods) {
     catalogLoading = true;
     if (!atlasEmbedded && atlasTopics && atlasStatus) {
       atlasTopics.setAttribute("aria-busy","true");
+      if(atlasRetryButton)atlasRetryButton.setAttribute("aria-disabled","true");
       atlasStatus.textContent=label("Загрузка тем атласа…","Loading atlas topics…","正在加载图册主题…");
     }
     if (retryButton) root.setAttribute("aria-busy", "true");
@@ -1070,7 +1090,8 @@
       catalogReady = false;
       if(!atlasEmbedded && atlasTopics && atlasStatus){
         atlasTopics.setAttribute("aria-busy","false");
-        atlasStatus.textContent=label("Темы атласа не загрузились. Повторите загрузку каталога ниже.","Atlas topics could not load. Retry the catalogue below.","无法加载图册主题。请在下方重试目录。");
+        atlasStatus.textContent=label("Темы атласа не загрузились. Повторите загрузку.","Atlas topics could not load. Retry the load.","无法加载图册主题。请重试加载。");
+        showAtlasRetry();
       }
       if (!retryButton && reviewRoot) reviewRoot.innerHTML = '<div class="notice" role="note"><p><strong>' +
       esc(label("Не удалось загрузить данные справочника и реестр экспертной проверки.", "Could not load the reference catalogue and expert review register.", "无法加载参考目录和专家审核登记表。")) +
@@ -1082,6 +1103,7 @@
         "Could not load the catalogue. Check your connection or try again.", "无法加载目录，请检查网络连接或重试。");
     }).then(function () {
       catalogLoading = false;
+      if(atlasRetryButton)atlasRetryButton.removeAttribute("aria-disabled");
       if (retryButton) {
         root.removeAttribute("aria-busy");
         retryButton.removeAttribute("aria-disabled");

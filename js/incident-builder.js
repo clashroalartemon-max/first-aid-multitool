@@ -57,12 +57,10 @@
     var keys=Object.keys(a), expected=Object.keys(b);
     return keys.length===expected.length && keys.every(function(k){return Object.prototype.hasOwnProperty.call(b,k) && sameValue(a[k],b[k]);});
   }
-  function readStore() {
-    try {
-      storageBaseline=localStorage.getItem(STORAGE_KEY);
-      if (storageBaseline===null) return [];
-      var parsed=JSON.parse(storageBaseline);
-      if(storageBaseline!==JSON.stringify(parsed)&&storageBaseline!==JSON.stringify(parsed,null,2)&&storageBaseline!==JSON.stringify(parsed,null,2)+"\n")throw new Error("Неизменённый JSON комплекта не распознан.");
+  function parseStoredTemplates(raw) {
+      if(raw===null)return [];
+      var parsed=JSON.parse(raw);
+      if(raw!==JSON.stringify(parsed)&&raw!==JSON.stringify(parsed,null,2)&&raw!==JSON.stringify(parsed,null,2)+"\n")throw new Error("Неизменённый JSON комплекта не распознан.");
       if (!parsed || parsed.version!==1 || !Array.isArray(parsed.templates) || parsed.templates.some(function(item){return !item || typeof item!=="object" || Array.isArray(item) || typeof item.id!=="string" || !item.id || typeof item.title!=="string" || !Array.isArray(item.casualties);})) throw new Error("Повреждённый комплект.");
       if(new Set(parsed.templates.map(function(item){return item.id;})).size!==parsed.templates.length)throw new Error("Повторяющиеся коды шаблонов.");
       // Preserve any legacy byte representation that normalization would lose.
@@ -70,6 +68,11 @@
       if (Object.keys(parsed).some(function(k){return k!=="version" && k!=="templates";}) ||
           parsed.templates.some(function(item,i){return Object.keys(item).some(function(k){return !Object.prototype.hasOwnProperty.call(normalized[i],k)||!sameValue(item[k],normalized[i][k]);});})) throw new Error("Комплект содержит повреждённые или неизвестные поля.");
       return normalized;
+  }
+  function readStore() {
+    try {
+      storageBaseline=localStorage.getItem(STORAGE_KEY);
+      return parseStoredTemplates(storageBaseline);
     } catch(error) {
       storageBlocked=true;
       return [];
@@ -346,6 +349,27 @@
     say("JSON-копия шаблона подготовлена.");
   }
 
+  function exportSavedTemplates(){
+    try{
+      var raw=localStorage.getItem(STORAGE_KEY);
+      if(raw===null){say("Сохранённых шаблонов нет. Текущий черновик можно скачать отдельно.");return;}
+      if(/[\ud800-\udfff]/u.test(raw)){
+        download("incident-store-recovery.json",JSON.stringify({kind:"pp-teacher-raw-recovery",storageKey:STORAGE_KEY,raw:raw},null,2),"application/json;charset=utf-8");
+        say("Сохранённая строка содержит повреждённые символы. Скачан контейнер восстановления JSON с исходной строкой. Хранилище не изменено.",true);return;
+      }
+      var compatible=false;
+      if(catalogReady){
+        try{
+          var normalized=parseStoredTemplates(raw),originals=JSON.parse(raw).templates;
+          compatible=normalized.length>0&&normalized.length<=100&&new TextEncoder().encode(raw).length<=1024*1024&&normalized.every(function(item,i){
+            return sameValue(item,originals[i])&&item.version===1&&typeof item.savedAt==="string"&&Number.isFinite(Date.parse(item.savedAt))&&validate(item).length===0;
+          });
+        }catch(e){}
+      }
+      download(compatible?"uchebnye-proisshestviya-backup.json":"incident-store-recovery.txt",raw,compatible?"application/json;charset=utf-8":"text/plain;charset=utf-8");
+      say(compatible?"Скачана копия всех сохранённых шаблонов на момент чтения. Импорт этого файла добавит отдельные копии, не заменяя старые шаблоны.":"Скачан исходный сохранённый текст для восстановления. Автоматический импорт может быть недоступен (формат, каталог или размер комплекта). Хранилище не изменено.",!compatible);
+    }catch(e){say("Не удалось прочитать сохранённый комплект. Текущий черновик можно скачать отдельно.",true);}
+  }
   function importFile(file) {
     if (!file || importing || storagePending()) return;
     if (!catalogReady) { say("Сначала дождитесь загрузки каталога.",true); return; }
@@ -413,6 +437,7 @@
   $("ib-save").addEventListener("click", save);
   $("ib-new").addEventListener("click", reset);
   $("ib-export").addEventListener("click", exportCurrent);
+  $("ib-export-all").addEventListener("click", exportSavedTemplates);
   $("ib-print").addEventListener("click", printCurrent);
   $("ib-import").addEventListener("click", function () { $("ib-import-file").click(); });
   $("ib-import-file").addEventListener("change", function () { importFile(this.files && this.files[0]); });

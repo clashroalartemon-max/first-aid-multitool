@@ -7,8 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; script-src-attr 'none'">
   <title>Аналитика апробации · Первая помощь</title>
-  <link rel="stylesheet" href="style.css" integrity="sha384-I8OMAM1+RmHIcnXZ0W2sjJ5daVQXoSQgfwrxqGg34y5Fk0bGR4aPrvN9VNp90dx0">
-  <script defer src="pilot.js" integrity="sha384-EyrclBfCq6O6YVJuRexNP593AqXQpLt/mb2tuibqDxIIISjXy5nu/+qbSfsLoQP1"></script>
+  <link rel="stylesheet" href="style.css" integrity="sha384-D48vZz13Y0TWRmp5+HVQFobn3rrbeS8Hp7jZDXYroRnswKbXaEU42rngcjI12Yfm">
+  <script defer src="pilot.js" integrity="sha384-graPUArOLVicYhaQss38gTPm/uu/vpRoLdQyL0tsdL4VxD/yFM9A1iaqu0hVRF9I"></script>
 </head>
 <body>
 <main>
@@ -113,6 +113,20 @@
     </div>
     <p class="fine">JSON черновика содержит только рассчитанные агрегаты, заявленные числа и перечислимые метки; исходные строки и код участника отсутствуют. Экспорт остаётся локальным и требует согласования перед передачей.</p>
     <div class="actions draft-controls"><button id="save-draft" type="button" disabled>Скачать локальный черновик отчёта JSON</button></div>
+  </section>
+  <section class="verification-panel" aria-labelledby="verify-title">
+    <h2 id="verify-title">Проверка ранее скачанной сводки JSON</h2>
+    <p>Можно локально проверить формат агрегатов или черновика, обязательные предупреждения, допустимые статусы и доступные арифметические связи. Код участника, индивидуальные записи и неподдерживаемые поля отклоняются. Исходные наблюдения не восстанавливаются.</p>
+    <p class="fine">До 128 КиБ, UTF-8. Проверка структуры не устанавливает происхождение файла, не доказывает подлинность данных и не подтверждает допуск. SHA-256 идентифицирует загруженные байты, но сам по себе не является подписью и не заменяет доверенную контрольную сумму.</p>
+    <label for="verify-file">Выберите ранее скачанный агрегатный JSON или черновик
+      <input id="verify-file" type="file" accept=".json,application/json">
+    </label>
+    <p id="verify-status" role="status" aria-live="polite">Нет проверенного файла.</p>
+    <p id="verify-digest" class="fine"></p>
+    <div class="actions">
+      <button id="verify-clear" type="button">Очистить проверку</button>
+      <button id="verify-save" type="button" disabled>Скачать локальную отметку структурной сверки JSON</button>
+    </div>
   </section>
   <footer>Не медицинская рекомендация и не доказательство эффективности обучения. Рабочие записи храните отдельно по утверждённым правилам организации.</footer>
 </main>

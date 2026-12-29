@@ -61,7 +61,7 @@
     const header = fields[track], expected = header.concat("record_kind"), stream = records(source);
     const first = stream.next();
     if (first.done || JSON.stringify(first.value.row) !== JSON.stringify(expected)) fail("Неверные столбцы; используйте шаблон с record_kind");
-    const seen = new Set(), pairs = [], repeats = [], times = [];
+    const seen = new Set(), pairs = [], repeats = [], times = [], preValues = [], postValues = [], preOnlyValues = [], postOnlyValues = [];
     let preCount = 0, postCount = 0, preOnly = 0, postOnly = 0, neither = 0,
       improved = 0, unchanged = 0, worsened = 0, unequalTotals = 0,
       preFound = 0, postFound = 0, pairedRepeat = 0;
@@ -92,6 +92,8 @@
       if (hasPre && !hasPost) preOnly++;
       if (hasPost && !hasPre) postOnly++;
       if (!hasPre && !hasPost) neither++;
+      if (hasPre) { preValues.push(scores[0]); if (!hasPost) preOnlyValues.push(scores[0]); }
+      if (hasPost) { postValues.push(scores[1]); if (!hasPre) postOnlyValues.push(scores[1]); }
       if (track === "2" && scores[2] !== null) repeats.push(scores[2]);
       if (track === "5") { if (values[0] === 1) preFound++; if (values[2] === 1) postFound++; }
       if (!hasPre || !hasPost) continue;
@@ -105,7 +107,7 @@
     }
     if (kind === "REAL" && !seen.size) fail("Пустой шаблон нельзя представить как реальную апробацию");
     const out = {
-      nomination: track, record_kind: kind, provenance_verified: false,
+      schema: "pp-pilot-aggregate-2", nomination: track, record_kind: kind, provenance_verified: false,
       report_scope: "LOCAL_DESCRIPTIVE_AGGREGATES", external_approval_required: true,
       small_sample_warning: pairs.length < 5,
       enrolled: seen.size, paired: pairs.length, incomplete: seen.size - pairs.length,
@@ -121,6 +123,13 @@
       pre_found_all: preFound, post_found_all: postFound,
       pre_not_found_all: preCount - preFound, post_not_found_all: postCount - postFound,
       both_found: times.length, median_seconds_saved: median(times)
+    });
+    out.coverage = Object.freeze({
+      pre_observed_pct_of_rows: seen.size ? round2(100 * preCount / seen.size) : null,
+      post_observed_pct_of_rows: seen.size ? round2(100 * postCount / seen.size) : null,
+      paired_pct_of_rows: seen.size ? round2(100 * pairs.length / seen.size) : null,
+      all_pre_pct: mean(preValues), all_post_pct: mean(postValues),
+      pre_only_pct: mean(preOnlyValues), post_only_pct: mean(postOnlyValues)
     });
     const measured = preCount || postCount || (track === "2" && repeats.length);
     out.data_state = !seen.size ? "NO_RECORDS" : !measured ? "NO_MEASUREMENTS" : pairs.length ? "PAIRED_AVAILABLE" : "NO_COMPLETE_PAIRS";
@@ -144,6 +153,7 @@
     ["safe_storage", "Согласованный порядок доступа, хранения и удаления рабочих файлов"]
   ].map(item => Object.freeze(item)));
   const statuses = Object.freeze(["NOT_PROVIDED", "DECLARED_AVAILABLE"]);
+  const coverageFields = Object.freeze(["pre_observed_pct_of_rows","post_observed_pct_of_rows","paired_pct_of_rows","all_pre_pct","all_post_pct","pre_only_pct","post_only_pct"]);
   function declaredCount(raw) {
     if (typeof raw !== "string") fail("Числа должны быть введены вручную как целые значения.");
     const value = raw.trim();
@@ -182,6 +192,12 @@
     aggregate.data_state = data.data_state;
     aggregate.small_cell_fields = Array.isArray(data.small_cell_fields) ? data.small_cell_fields.filter(name => numeric.includes(name) && Number.isInteger(data[name]) && data[name] > 0 && data[name] < 5) : [];
     aggregate.small_sample_warning = data.paired < 5 || aggregate.small_cell_fields.length > 0;
+    if (data.schema !== undefined) {
+      if (data.schema !== "pp-pilot-aggregate-2" || !sameKeys(data.coverage,coverageFields)) fail("Неверная версия охвата наблюдений.");
+      aggregate.schema = data.schema;
+      aggregate.coverage = Object.fromEntries(coverageFields.map(name=>[name,data.coverage[name]]));
+    }
+    verifyAggregate(aggregate,false);
     const coordinatorCounts = {
       source: "COORDINATOR_DECLARATION_UNVERIFIED",
       invited, started, rows_in_csv: data.enrolled, complete_pairs: data.paired,
@@ -197,8 +213,176 @@
       declaration_count: declared, declarations, aggregate
     });
   }
+  const maxReportBytes = 128 * 1024;
+  // JSON.parse alone accepts duplicate object keys (last value wins). Scan JSON
+  // syntax and reject duplicate decoded key names before parsing, with hard
+  // complexity limits. Never return untrusted text in a diagnostic.
+  function strictJson(source) {
+    if (typeof source !== "string" || new TextEncoder().encode(source).length > maxReportBytes) fail("JSON превышает 128 КиБ.");
+    if (source[0] === "\ufeff") source = source.slice(1);
+    let i = 0, tokens = 0;
+    const bad = () => fail("Некорректный JSON.");
+    const space = () => { while (i < source.length && /[ \t\r\n]/.test(source[i])) i++; };
+    function string() {
+      if (source[i++] !== '"') bad();
+      const start = i - 1;
+      while (i < source.length) {
+        const ch = source[i++];
+        if (ch === "\\") { if (i >= source.length) bad(); i++; continue; }
+        if (ch === '"') {
+          try { return JSON.parse(source.slice(start, i)); } catch (_) { bad(); }
+        }
+        if (ch.charCodeAt(0) < 32) bad();
+      }
+      bad();
+    }
+    function value(depth) {
+      if (depth > 16 || ++tokens > 10000) fail("Слишком сложная структура JSON.");
+      space();
+      if (source[i] === "{") {
+        i++; space(); const keys = new Set();
+        if (source[i] === "}") { i++; return; }
+        while (true) {
+          space(); const key = string();
+          if (keys.has(key)) fail("JSON содержит повторяющийся ключ.");
+          keys.add(key); space(); if (source[i++] !== ":") bad();
+          value(depth+1); space();
+          if (source[i] === "}") { i++; return; }
+          if (source[i++] !== ",") bad();
+        }
+      }
+      if (source[i] === "[") {
+        i++; space(); if (source[i] === "]") {i++; return;}
+        while (true) { value(depth+1); space(); if (source[i] === "]") { i++; return; } if (source[i++] !== ",") bad(); }
+      }
+      if (source[i] === '"') { string(); return; }
+      const atom = /^(?:true|false|null|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[Ee][+-]?[0-9]+)?)/.exec(source.slice(i));
+      if (!atom) bad(); i += atom[0].length;
+    }
+    value(0); space(); if (i !== source.length) bad();
+    try { return JSON.parse(source); } catch (_) { bad(); }
+  }
+  const sameKeys = (obj, keys) => obj && Object.getPrototypeOf(obj) === Object.prototype &&
+    Object.keys(obj).length === keys.length && keys.every(k => Object.prototype.hasOwnProperty.call(obj, k));
+  function canonical(value) {
+    if (Array.isArray(value)) return "[" + value.map(canonical).join(",") + "]";
+    if (value && typeof value === "object") return "{" + Object.keys(value).sort().map(k=>JSON.stringify(k)+":"+canonical(value[k])).join(",") + "}";
+    return JSON.stringify(value);
+  }
+  function verifyAggregate(data, allowLegacy) {
+    const bad = () => fail("Структура агрегатов не соответствует схеме.");
+    const inconsistent = () => fail("Показатели агрегатов не согласованы.");
+    const baseFields = ["nomination","record_kind","provenance_verified","report_scope","external_approval_required","small_sample_warning","small_cell_fields","enrolled","paired","incomplete","pre_observed","post_observed","pre_only","post_only","neither","pre_pct","post_pct","delta_pp","improved","unchanged","worsened","data_state"];
+    const track = data && data.nomination, extra = track === "2" ? ["repeated","repeat_pct","paired_repeated","unequal_pair_totals"] : ["pre_found_all","post_found_all","pre_not_found_all","post_not_found_all","both_found","median_seconds_saved"];
+    // Public .8 exported the exact same numerical fields but had only a
+    // total-pair small-sample flag. Accept this known legacy shape only for
+    // standalone aggregates, never for modern draft envelopes. Recompute
+    // subgroup warnings; the shape does not prove which release wrote it.
+    const legacy = Boolean(allowLegacy && sameKeys(data,baseFields.filter(k=>k!=="small_cell_fields").concat(extra)));
+    const coverageShape = Boolean(data && data.schema==="pp-pilot-aggregate-2");
+    const expectedKeys = baseFields.concat(extra, coverageShape?["schema","coverage"]:[]);
+    if (!["2","5"].includes(track) || (!legacy && !sameKeys(data,expectedKeys)) ||
+        !kinds.includes(data.record_kind) || data.provenance_verified !== false || data.external_approval_required !== true ||
+        data.report_scope !== "LOCAL_DESCRIPTIVE_AGGREGATES" || typeof data.small_sample_warning !== "boolean" ||
+        (!legacy && !Array.isArray(data.small_cell_fields))) bad();
+    const counts = ["enrolled","paired","incomplete","pre_observed","post_observed","pre_only","post_only","neither","improved","unchanged","worsened"].concat(track === "2" ?
+      ["repeated","paired_repeated","unequal_pair_totals"] : ["pre_found_all","post_found_all","pre_not_found_all","post_not_found_all","both_found"]);
+    if (counts.some(k => !Number.isInteger(data[k]) || data[k] < 0 || data[k] > maxRows)) bad();
+    const small = counts.filter(k=>data[k]>0&&data[k]<5).sort();
+    if (legacy ? data.small_sample_warning!==(data.paired < 5) :
+        (canonical(data.small_cell_fields)!==canonical(small) || data.small_sample_warning!==(data.paired < 5 || small.length>0))) inconsistent();
+    if (data.record_kind==="REAL" && !data.enrolled) inconsistent();
+    const d=data, n=d.paired;
+    if (d.paired+d.pre_only+d.post_only+d.neither!==d.enrolled || d.incomplete!==d.enrolled-n ||
+        d.pre_observed!==n+d.pre_only || d.post_observed!==n+d.post_only || d.improved+d.unchanged+d.worsened!==n) inconsistent();
+    function metric(v,min,max,denom) {
+      if (!denom) { if (v!==null) inconsistent(); return; }
+      if (typeof v!=="number" || !Number.isFinite(v) || v<min || v>max || Math.abs(round2(v)-v)>1e-8) bad();
+    }
+    metric(d.pre_pct,0,100,n); metric(d.post_pct,0,100,n); metric(d.delta_pp,-100,100,n);
+    if (n && (Math.abs(d.post_pct-d.pre_pct-d.delta_pp)>.0200001 ||
+        (!d.improved&&d.delta_pp>0) || (!d.worsened&&d.delta_pp<0) || (d.unchanged===n&&d.delta_pp!==0))) inconsistent();
+    if (track === "2") {
+      if (d.repeated>d.enrolled || d.paired_repeated>Math.min(d.repeated,n) ||
+          d.paired_repeated<Math.max(0,d.repeated+n-d.enrolled) || d.unequal_pair_totals>n) inconsistent();
+      metric(d.repeat_pct,0,100,d.repeated);
+    } else {
+      if (d.pre_found_all+d.pre_not_found_all!==d.pre_observed || d.post_found_all+d.post_not_found_all!==d.post_observed ||
+          d.both_found>d.unchanged) inconsistent();
+      const pairedPre=d.both_found+d.worsened,pairedPost=d.both_found+d.improved;
+      if (pairedPre>d.pre_found_all || d.pre_found_all-pairedPre>d.pre_only ||
+          pairedPost>d.post_found_all || d.post_found_all-pairedPost>d.post_only ||
+          pairedPre>n || pairedPost>n) inconsistent();
+      if (n && (d.pre_pct!==round2(pairedPre/n*100) || d.post_pct!==round2(pairedPost/n*100) ||
+                d.delta_pp!==round2((pairedPost-pairedPre)/n*100))) inconsistent();
+      metric(d.median_seconds_saved,-89,89,d.both_found);
+      if (d.both_found && (Math.abs(d.median_seconds_saved*2-Math.round(d.median_seconds_saved*2))>1e-8 ||
+          d.both_found%2===1 && !Number.isInteger(d.median_seconds_saved))) inconsistent();
+    }
+    if (coverageShape) {
+      const c=d.coverage;
+      if (!sameKeys(c,coverageFields)) bad();
+      metric(c.pre_observed_pct_of_rows,0,100,d.enrolled); metric(c.post_observed_pct_of_rows,0,100,d.enrolled);
+      metric(c.paired_pct_of_rows,0,100,d.enrolled);
+      if (d.enrolled && (c.pre_observed_pct_of_rows!==round2(100*d.pre_observed/d.enrolled) ||
+          c.post_observed_pct_of_rows!==round2(100*d.post_observed/d.enrolled) ||
+          c.paired_pct_of_rows!==round2(100*n/d.enrolled))) inconsistent();
+      metric(c.all_pre_pct,0,100,d.pre_observed); metric(c.all_post_pct,0,100,d.post_observed);
+      metric(c.pre_only_pct,0,100,d.pre_only); metric(c.post_only_pct,0,100,d.post_only);
+      if (track==="5") {
+        const pairedPre=d.both_found+d.worsened, pairedPost=d.both_found+d.improved;
+        if (d.pre_observed&&c.all_pre_pct!==round2(100*d.pre_found_all/d.pre_observed) ||
+            d.post_observed&&c.all_post_pct!==round2(100*d.post_found_all/d.post_observed) ||
+            d.pre_only&&c.pre_only_pct!==round2(100*(d.pre_found_all-pairedPre)/d.pre_only) ||
+            d.post_only&&c.post_only_pct!==round2(100*(d.post_found_all-pairedPost)/d.post_only)) inconsistent();
+      } else {
+        // Reconstructed mixture uses already rounded displayed means. At most
+        // 0.01 pp is lost by rounding constituent and overall means separately.
+        function mixture(all,matched,only,unpaired) {
+          if (!n&&!unpaired) return;
+          if (!n) { if(all!==only) inconsistent(); return; }
+          if (!unpaired) { if(all!==matched) inconsistent(); return; }
+          if (Math.abs(all-(matched*n+only*unpaired)/(n+unpaired))>.0100001) inconsistent();
+        }
+        mixture(c.all_pre_pct,d.pre_pct,c.pre_only_pct,d.pre_only);
+        mixture(c.all_post_pct,d.post_pct,c.post_only_pct,d.post_only);
+      }
+    }
+    const measured=d.pre_observed||d.post_observed||(track==="2"&&d.repeated);
+    const state=!d.enrolled?"NO_RECORDS":!measured?"NO_MEASUREMENTS":n?"PAIRED_AVAILABLE":"NO_COMPLETE_PAIRS";
+    if (d.data_state!==state) inconsistent();
+    return {data:d, legacy, coverageShape, smallCellReviewRequired:(d.paired<5||small.length>0)};
+  }
+  function verifyReportJson(source) {
+    const document = strictJson(source);
+    let verified, aggregate, kind;
+    if (document && document.schema === "pp-pilot-local-draft-1") {
+      kind="DRAFT";
+      verified=verifyAggregate(document.aggregate,false);
+      aggregate=verified.data;
+      const counts=document.coordinator_counts;
+      if (!counts || !Array.isArray(document.declarations)) fail("Структура черновика не соответствует схеме.");
+      const countText = n => n===null?"":Number.isInteger(n)&&n>=0&&n<=maxRows?String(n):fail("Некорректные заявленные числа.");
+      const selections=Object.create(null);
+      for (const item of document.declarations) {
+        if (!item || typeof item.id!=="string" || Object.prototype.hasOwnProperty.call(selections,item.id)) fail("Некорректные декларации.");
+        selections[item.id]=item.status;
+      }
+      const expected=prepareDraft(aggregate,countText(counts.invited),countText(counts.started),selections);
+      if (canonical(document)!==canonical(expected)) fail("Черновик не согласован или содержит неподдерживаемые поля.");
+    } else { kind="AGGREGATE"; verified=verifyAggregate(document,true); aggregate=verified.data; }
+    return Object.freeze({
+      schema:"pp-pilot-json-structure-check-1", report_kind:kind, nomination:aggregate.nomination, record_kind:aggregate.record_kind,
+      schema_variant:kind==="DRAFT"?"DRAFT_1":verified.legacy?"AGGREGATE_LEGACY_8_SHAPE":verified.coverageShape?"AGGREGATE_COVERAGE_2":"AGGREGATE_SMALL_CELLS_1",
+      aggregate_schema_variant:verified.legacy?"AGGREGATE_LEGACY_8_SHAPE":verified.coverageShape?"AGGREGATE_COVERAGE_2":"AGGREGATE_SMALL_CELLS_1",
+      small_cell_review_required:verified.smallCellReviewRequired,
+      legacy_small_cell_warning_recomputed:verified.legacy,
+      structural_consistency:true, provenance_verified:false, submission_ready:false, external_approval_required:true,
+      scope:"LOCAL_SCHEMA_AND_ARITHMETIC_ONLY"
+    });
+  }
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = Object.freeze({report, prepareDraft, readinessItems, maxBytes, maxRows, template: track => fields[track].concat("record_kind").join(",") + "\n"});
+    module.exports = Object.freeze({report, prepareDraft, verifyReportJson, readinessItems, maxBytes, maxRows, maxReportBytes, template: track => fields[track].concat("record_kind").join(",") + "\n"});
     return;
   }
   const doc = root.document;
@@ -255,6 +439,11 @@
     addRow("Средняя доля результата после", formatted(data.post_pct, "%"), String(paired));
     addRow("Среднее изменение", formatted(data.delta_pp, " п.п."), String(paired));
     addRow("Рост / без изменения / снижение", paired ? data.improved + " / " + data.unchanged + " / " + data.worsened : "Нет данных", String(paired));
+    const c=data.coverage;
+    addRow("Охват до / после / полные пары", [c.pre_observed_pct_of_rows,c.post_observed_pct_of_rows,c.paired_pct_of_rows].map(v=>formatted(v,"%")).join(" / "),String(enrolled));
+    addRow("Все доступные измерения до / после (не пары)", formatted(c.all_pre_pct,"%")+" / "+formatted(c.all_post_pct,"%"), data.pre_observed+" / "+data.post_observed);
+    addRow("Только до / только после (вне пар)", formatted(c.pre_only_pct,"%")+" / "+formatted(c.post_only_pct,"%"), data.pre_only+" / "+data.post_only);
+    warning("Охват и средние неполных наблюдений помогают оценить пропуски. Не вычитайте средние всех доступных результатов до и после: знаменатели могут различаться.");
     if (data.nomination === "2") {
       addRow("Отложенный контроль (все повторы)", data.repeated, String(enrolled));
       addRow("Среднее отложенного результата", formatted(data.repeat_pct, "%"), String(data.repeated));
@@ -321,6 +510,45 @@
   $("started").addEventListener("input", updateDraft);
   draftControls.addEventListener("change", updateDraft);
   $("print").addEventListener("click", () => { if (draft) root.print(); });
+  const verificationFile=$("verify-file"), verificationStatus=$("verify-status");
+  let verificationGeneration=0, verificationReceipt=null;
+  function resetVerification(message) {
+    verificationGeneration++; verificationReceipt=null; verificationFile.value="";
+    $("verify-save").disabled=true; $("verify-digest").textContent="";
+    verificationStatus.textContent=message||"Нет проверенного файла.";
+  }
+  $("verify-clear").addEventListener("click",()=>resetVerification());
+  $("verify-save").addEventListener("click",()=>{
+    if (verificationReceipt) download(JSON.stringify(verificationReceipt,null,2)+"\n","pilot-json-structure-check-local.json","application/json;charset=utf-8");
+  });
+  verificationFile.addEventListener("change",async()=>{
+    const selected=verificationFile.files&&verificationFile.files[0];
+    resetVerification(); if (!selected) return;
+    const token=verificationGeneration;
+    if (selected.size>maxReportBytes) {verificationStatus.textContent="JSON превышает 128 КиБ.";return;}
+    verificationStatus.textContent="Локальная сверка структуры…";
+    try {
+      const bytes=await selected.arrayBuffer(); if(token!==verificationGeneration)return;
+      const source=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+      const receipt=verifyReportJson(source);
+      let digest=null;
+      if(root.crypto&&root.crypto.subtle) {
+        try {const hashed=await root.crypto.subtle.digest("SHA-256",bytes);digest=Array.from(new Uint8Array(hashed),x=>x.toString(16).padStart(2,"0")).join("");}catch(_){}
+      }
+      if(token!==verificationGeneration)return;
+      verificationReceipt=Object.freeze(Object.assign({},receipt,{file_sha256:digest}));
+      verificationStatus.textContent="Структура и доступные арифметические связи согласованы. Это не проверка происхождения, подлинности, допуска или готовности к подаче." +
+        (receipt.legacy_small_cell_warning_recomputed?" Распознана прежняя схема без отдельного поля малых подгрупп; предупреждение пересчитано. Происхождение из конкретного релиза не установлено.":"") +
+        (receipt.small_cell_review_required?" Меньше пяти полных пар или наблюдаемые малые подгруппы: требуется оценка раскрытия.":"");
+      $("verify-digest").textContent=digest?"SHA-256 загруженного файла: "+digest:"SHA-256 недоступен в этом окружении.";
+      $("verify-save").disabled=false;
+    } catch (error) {
+      if(token!==verificationGeneration)return;
+      const allowed=/^(JSON превышает|Некорректный JSON|JSON содержит повторяющийся ключ|Слишком сложная структура JSON|Структура агрегатов|Показатели агрегатов|Структура черновика|Некорректные заявленные числа|Некорректные декларации|Черновик не согласован|Приглашённых не может|Начавших не может|Недопустимое состояние)/;
+      verificationStatus.textContent=allowed.test(error.message||"")?error.message:"Не удалось проверить JSON в UTF-8 или его схему.";
+      $("verify-save").disabled=true;
+    }
+  });
   file.addEventListener("change", async () => {
     const selected = file.files && file.files[0], nomination = track.value, recordKind = kind.value;
     clear();
