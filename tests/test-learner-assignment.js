@@ -123,7 +123,14 @@ assert.match(scenariosJs, /groupLabel: String\(assignment\.groupLabel/);
 assert.match(scenariosJs, /lessonId: mission\.lessonId \|\| ""/);
 assert.match(classroomJs, /parsed\.lessonId !== session\.id/);
 assert.match(classroomJs, /parsed\.groupLabel/);
-assert.match(classroomJs, /PP_CLASSROOM_LIVE\.markAssignmentReport/);
+// The durable transaction replaced the old synchronous direct pult call.
+// Check the stronger contract: verified journal first, separately serialized
+// pult persistence, with prior consent and exact-report reconciliation.
+assert.match(classroomJs, /if\(outcome\.durable&&parsed\.lessonId&&parsed\.assignmentId&&live&&typeof live\.markAssignmentReportDurable==="function"\)/);
+assert.match(classroomJs, /await live\.markAssignmentReportDurable\(lessonId,assignmentId,studentCode,reportId\)/);
+assert.match(liveJs, /navigator\.locks\.request\("pp-classroom-journal-mutation-v2"/);
+assert.match(liveJs, /window\.PP_CLASSROOM_LIVE\.markAssignmentReportDurable = markAssignmentReportDurable/);
+assert.match(liveJs, /localStorage\.getItem\("pp-classroom-consent"\)===?"1"/);
 assert.match(classroomJs, /pultUpdated/);
 assert.match(scenariosJs, /function startAssignedMission/);
 assert.match(scenariosJs, /function exportAssignedMissionResult/);

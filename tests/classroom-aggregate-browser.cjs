@@ -16,6 +16,8 @@ const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,"
   }
   async function fill(stage,value){
     const input=page.locator('[data-field="'+stage+'Test"]');await input.fill(String(value));await input.press("Tab");
+    await page.waitForFunction(()=>document.getElementById("pp-classroom").dataset.journalPending==="false");
+    await page.waitForFunction(field=>!document.querySelector('[data-field="'+field+'Test"]').disabled,stage);
   }
   await student("SECRET1");await fill("pre",0);await fill("post",0);
   await student("SECRET2");await fill("pre",100);
@@ -84,6 +86,7 @@ const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,"
       await localizedPage.locator("#pc-card-code").selectOption(code);
       for(const [stage,value] of [["pre",pre],["post",post]]) if(value!=null){
         const input=localizedPage.locator('[data-field="'+stage+'Test"]');await input.fill(String(value));await input.press("Tab");
+        await localizedPage.waitForFunction(field=>document.getElementById("pp-classroom").dataset.journalPending==="false"&&!document.querySelector('[data-field="'+field+'Test"]').disabled,stage);
       }
     }
     await localeStudent("SECRET1",0,0);

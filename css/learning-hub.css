@@ -49,3 +49,10 @@
 .learner-history-review{border-left:3px solid var(--pp-warning,#c58a27)}
 .learner-history-good{border-left:3px solid var(--pp-success,#23845b)}
 @media(max-width:560px){.learner-history{padding:12px}.learner-history-entry{padding:10px}}
+
+/* Learner history: long valid titles must not widen either grid track. */
+body.learner-page .learner-history,
+body.learner-page .learner-history-entry { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+body.learner-page #learner-history-list,
+body.learner-page .learner-history-entry-head { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+body.learner-page .learner-history-entry-head > strong { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }

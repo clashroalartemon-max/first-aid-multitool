@@ -1,0 +1,18 @@
+"use strict";
+const assert=require("node:assert/strict"),{chromium}=require("playwright");
+const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,""),at=Date.now()-1000;
+(async()=>{const b=await chromium.launch({headless:true,args:["--no-sandbox"]});try{const c=await b.newContext({serviceWorkers:"block"}),p=await c.newPage(),other=await c.newPage();await p.goto(base+"/progress.html");await p.locator("#pp-consent-toggle").check();await p.waitForFunction(()=>localStorage.getItem("pp-progress-consent")==="1");await other.goto(base+"/progress.html");
+const entry={kind:"scenario",id:"s031",title:"Synthetic",topic:"bleed",level:1,correct:1,total:1,elapsedSeconds:1,at,decisions:[]};
+const raw=JSON.stringify({format:"pp-adaptive-private-backup",version:1,attempts:[entry]});
+await p.locator("#pp-backup-file").setInputFiles({name:"private.json",mimeType:"application/json",buffer:Buffer.from(raw)});await p.waitForFunction(()=>document.getElementById("pp-backup-status").textContent.includes("Предпросмотр готов"));
+await p.evaluate(()=>{let wrote=false;const set=Storage.prototype.setItem,get=Storage.prototype.getItem;Storage.prototype.setItem=function(k,v){set.call(this,k,v);if(k==="pp-adaptive-learning-v1")wrote=true;};Storage.prototype.getItem=function(k){if(wrote&&k==="pp-progress-consent")throw Error("Consent read denied after write");return get.call(this,k);};});
+p.once("dialog",d=>d.accept());await p.locator("#pp-backup-restore").click();
+await other.waitForFunction(()=>JSON.parse(localStorage.getItem("pp-adaptive-learning-v1")||"{}").attempts?.length===1);
+await p.waitForFunction(()=>PP_PROGRESS.pending()===0);
+const status=await p.evaluate(()=>({visible:!document.getElementById("pp-adaptive-backup-root").hidden,text:document.getElementById("pp-backup-status")?.textContent||""}));
+console.log(JSON.stringify(status));
+assert.ok(status.visible&&status.text.includes("Исход записи неизвестен"),"explicit uncertain status must stay visible when consent read is denied");
+assert.equal(await p.locator("#pp-backup-file").count(),0);assert.equal(await p.locator("#pp-backup-export").count(),0);
+await p.reload();await p.locator("#pp-backup-export").waitFor();assert.equal(await p.evaluate(()=>PP_ADAPTIVE.snapshot().length),1);
+console.log("Consent-key postwrite read denial: visible uncertain status, no backup data/controls, actual reload verifies stored row PASS.");
+await c.close();}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

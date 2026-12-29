@@ -16,6 +16,7 @@ async function importFile(page, data) {
   await Promise.all([confirm, file.setFiles({ name:"synthetic.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(data)) })]);
   await page.waitForFunction(id => document.querySelector("#pc-session").value===id,data.sessions[0].id);
 }
+function normalized(raw){const value=JSON.parse(raw);delete value._ppMutationRevision;return value;}
 async function rawJournal(page) { return page.evaluate(key=>localStorage.getItem(key),key); }
 async function readStatus(page) {
   return page.locator("#pc-status").evaluate(node=>({ message:node.textContent,state:node.dataset.state,aria:node.getAttribute("aria-live") }));
@@ -30,7 +31,7 @@ async function readStatus(page) {
         const p=await c.newPage();p.setDefaultTimeout(20000);
         await p.goto(base+"/teachers.html"); await p.locator("#pc-consent").check();
         await p.locator("#pc-jump").selectOption("pc-files");
-        await importFile(p,original); assert.equal(await rawJournal(p),JSON.stringify(original));
+        await importFile(p,original);const acceptedRaw=await rawJournal(p);assert.deepEqual(normalized(acceptedRaw),original);assert.match(JSON.parse(acceptedRaw)._ppMutationRevision,/^tx-[a-f0-9]{32}$/);
         const first=await readStatus(p); assert.equal(first.state,"ok");
         await p.evaluate(failKey=>{
           const setItem=Storage.prototype.setItem;
@@ -43,7 +44,7 @@ async function readStatus(page) {
         const status=await readStatus(p);
         assert.equal(status.aria,"polite");
         const journalFailed=failKey===key;
-        assert.equal(await rawJournal(p),JSON.stringify(journalFailed ? original : next));
+        const afterRaw=await rawJournal(p);if(journalFailed)assert.equal(afterRaw,acceptedRaw);else{assert.deepEqual(normalized(afterRaw),next);assert.notEqual(JSON.parse(afterRaw)._ppMutationRevision,JSON.parse(acceptedRaw)._ppMutationRevision);}
         if (mode==="baseline" || journalFailed) {
           assert.equal(status.state,"warning");
           assert.match(status.message,/^Резервная копия импортирована\. ВНИМАНИЕ: временное хранение/);
@@ -55,7 +56,7 @@ async function readStatus(page) {
         assert.deepEqual(JSON.parse(await fs.readFile(await download.path(),"utf8")),next,"copy remains recoverable from this tab");
         await p.reload(); await p.waitForFunction(id=>document.querySelector("#pc-session").value===id,
           (journalFailed?original:next).sessions[0].id);
-        assert.equal(await rawJournal(p),JSON.stringify(journalFailed ? original : next));
+        assert.equal(await rawJournal(p),afterRaw);
         console.log(failKey,status.state,JSON.stringify(status.message));
       } finally { await c.close(); }
     }

@@ -23,3 +23,10 @@
 #pp-progress-root .pp-hist li>span{min-width:0;overflow-wrap:anywhere}
 /* Stable live region, separate from the frequently re-rendered dashboard. */
 .pp-learning-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.adaptive-experiment{display:flex;align-items:center;gap:.6rem;min-height:44px;cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+.adaptive-experiment input{flex:none;accent-color:currentColor}
+.adaptive-route li{overflow-wrap:anywhere}
+#pp-adaptive-backup-root input[type=file]{max-width:100%;min-height:44px}
+#pp-adaptive-backup-root p{overflow-wrap:anywhere}
+#pp-core-backup-root input[type=file]{max-width:100%;min-height:44px}
+#pp-core-backup-root p{overflow-wrap:anywhere}

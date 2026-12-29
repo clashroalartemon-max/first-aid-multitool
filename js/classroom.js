@@ -1,3 +1,201 @@
+/* Integrated private candidate: common journal/consent transaction helper.
+ * All cooperating journal/consent writers would need to call this API.
+ * It cannot protect against older non-cooperating localStorage writers.
+ */
+(function(root){
+ "use strict";
+ var KEY="pp-classroom-v1",CONSENT="pp-classroom-consent",LOCK="pp-classroom-journal-mutation-v2",REV="_ppMutationRevision";
+ function stable(v){
+  if(v===null||typeof v!=="object")return JSON.stringify(v);
+  if(Array.isArray(v))return "["+v.map(stable).join(",")+"]";
+  return "{"+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+":"+stable(v[k]);}).join(",")+"}";
+ }
+ function clone(x){return JSON.parse(JSON.stringify(x));}
+ function fail(reason,extra){return Object.assign({ok:false,durable:false,changed:false,reason:reason},extra||{});}
+ function create(deps){
+  var storage=deps.storage,locks=deps.locks,core=deps.core,random=deps.randomRevision;
+  function bytes(){
+   try{return {ok:true,raw:storage.getItem(KEY),consent:storage.getItem(CONSENT)};}
+   catch(e){return fail("read-denied");}
+  }
+  function inspect(){
+   var observed=bytes();
+   if(!observed.ok)return observed;
+   var raw=observed.raw,consent=observed.consent,state,revision=null,legacy=false;
+   if(consent!==null&&consent!=="1")return fail("invalid-consent",observedFields(observed));
+   if(consent===null&&raw!==null)return fail("orphaned-after-revocation",observedFields(observed));
+   if(raw===null)return {ok:true,raw:raw,consent:consent,revision:null,legacy:true,state:core.blank()};
+   try{
+    var wire=JSON.parse(raw);
+    if(!wire||typeof wire!=="object"||Array.isArray(wire)||Object.keys(wire).some(function(k){return k!=="version"&&k!=="sessions"&&k!==REV;}))throw Error("unknown shape");
+    if(Object.hasOwn(wire,REV)){
+     if(typeof wire[REV]!=="string"||!/^tx-[a-f0-9]{32}$/.test(wire[REV]))throw Error("revision");
+     revision=wire[REV];delete wire[REV];
+    }else legacy=true;
+    state=core.normalizeState(wire);
+    if(stable(wire)!==stable(state))return fail("migration-required",Object.assign(observedFields(observed),{revision:revision}));
+   }catch(e){return fail("corrupt-or-unknown-journal",observedFields(observed));}
+   return {ok:true,raw:raw,consent:consent,revision:revision,legacy:legacy,state:clone(state)};
+  }
+  function observedFields(x){return {raw:x.raw,consent:x.consent};}
+  function same(a,b){return !!a&&!!b&&Object.hasOwn(a,"raw")&&Object.hasOwn(a,"consent")&&a.raw===b.raw&&a.consent===b.consent;}
+  function currentCheck(opts){try{return !opts.contextCheck||opts.contextCheck()===true;}catch(e){return false;}}
+  function lock(fn){
+   if(!locks||typeof locks.request!=="function")return Promise.resolve(fail("lock-unavailable"));
+   try{return Promise.resolve(locks.request(LOCK,{mode:"exclusive"},fn)).catch(function(){return fail("lock-denied");});}
+   catch(e){return Promise.resolve(fail("lock-denied"));}
+  }
+  function check(opts,allowInvalid){
+   if(!opts||!opts.expected||!currentCheck(opts))return fail("stale-context");
+   var now=inspect();
+   if(!Object.hasOwn(now,"raw"))return now;
+   if(!same(opts.expected,now))return fail("stale-bytes");
+   if(opts.expected.revision!==undefined&&now.revision!==undefined&&opts.expected.revision!==now.revision)return fail("stale-revision");
+   if(!allowInvalid&&!now.ok)return now;
+   return {ok:true,now:now};
+  }
+  function select(draft,opts){
+   var session=null,student=null;
+   if(opts.sessionId!=null){
+    session=draft.sessions.find(function(s){return s.id===opts.sessionId;});
+    if(!session)throw Error("stale-session");
+   }
+   if(opts.studentCode!=null){
+    if(!session)throw Error("stale-student");
+    student=session.students.find(function(s){return s.code.toLocaleLowerCase()===String(opts.studentCode).toLocaleLowerCase();});
+    if(!student)throw Error("stale-student");
+   }
+   if(opts.stage!=null&&["pre","post","practice"].indexOf(opts.stage)===-1)throw Error("invalid-stage");
+   return {session:session,student:student,stage:opts.stage||null};
+  }
+  function encode(state){
+   var token=random();
+   if(typeof token!=="string"||!/^tx-[a-f0-9]{32}$/.test(token))throw Error("invalid revision token");
+   return {revision:token,raw:JSON.stringify(Object.assign({},state,{[REV]:token}))};
+  }
+  function verifiedCommit(raw,consent,metadata){
+   var read=bytes();
+   if(!read.ok)return fail("verification-unavailable",{mayHaveCommitted:true});
+   if(read.raw!==raw||read.consent!==consent)return fail("changed-by-noncooperating-writer",{mayHaveCommitted:true});
+   var snap=inspect();
+   if(!snap.ok||!same(read,snap))return fail("verification-unavailable",{mayHaveCommitted:true});
+   return {ok:true,durable:true,changed:true,reason:"committed",snapshot:snap,metadata:metadata};
+  }
+  function mutate(opts,mutator){
+   if(typeof mutator!=="function")return Promise.resolve(fail("invalid-mutator"));
+   return lock(function(){
+    var checked=check(opts,false);if(!checked.ok)return checked;
+    var now=checked.now;if(now.consent!=="1")return fail("consent-required");
+    var draft=clone(now.state),ctx,metadata,next,wire;
+    try{ctx=select(draft,opts);}catch(e){return fail(e.message);}
+    try{
+     metadata=mutator(draft,ctx);
+     // Do not await prompts, file I/O or user interaction while holding lock.
+     if(metadata&&typeof metadata.then==="function"){Promise.resolve(metadata).catch(function(){});return fail("async-mutator-not-supported");}
+     next=core.normalizeState(draft);
+     if(stable(draft)!==stable(next))return fail("normalization-would-change-draft");
+    }catch(e){return fail("invalid-candidate");}
+    if(!currentCheck(opts))return fail("stale-context");
+    var before=bytes();if(!before.ok)return before;
+    if(!same(now,before))return fail("stale-before-write");
+    if(stable(now.state)===stable(next))return {ok:true,durable:true,changed:false,reason:"no-op",snapshot:now,metadata:metadata};
+    try{wire=encode(next);if(wire.revision===now.revision)return fail("revision-collision");storage.setItem(KEY,wire.raw);}
+    catch(e){return fail("durable-write-failed",opts.allowTemporary?{temporaryCandidate:clone(next),temporaryBaseline:now,metadata:metadata}:null);}
+    return verifiedCommit(wire.raw,"1",metadata);
+   });
+  }
+  function enable(opts){
+   return lock(function(){
+    var checked=check(opts,true);if(!checked.ok)return checked;
+    var now=checked.now;
+    if(opts.confirmed!==true)return fail("confirmation-required");
+    // A residual after revoked/failed consent is never silently revived.
+    // A new, explicit consent confirmation may restore exactly valid bytes.
+    if(now.raw!==null&&now.consent===null&&opts.restoreOrphan===true&&now.reason==="orphaned-after-revocation"){
+     var restored;
+     try{
+      var source=JSON.parse(now.raw);
+      if(!source||typeof source!=="object"||Array.isArray(source)||Object.keys(source).some(function(k){return k!=="version"&&k!=="sessions"&&k!==REV;}))throw Error("shape");
+      if(Object.hasOwn(source,REV)){if(typeof source[REV]!=="string"||!/^tx-[a-f0-9]{32}$/.test(source[REV]))throw Error("revision");delete source[REV];}
+      restored=core.normalizeState(source);if(stable(source)!==stable(restored))return fail("migration-required");
+     }catch(e){return fail("corrupt-or-unknown-journal");}
+     if(!currentCheck(opts))return fail("stale-context");
+     var observed=bytes();if(!observed.ok)return observed;if(!same(now,observed))return fail("stale-before-write");
+     try{storage.setItem(CONSENT,"1");}catch(e){return fail("consent-write-failed",opts.allowTemporary?{temporaryCandidate:clone(restored),temporaryBaseline:now}:null);}
+     return verifiedCommit(now.raw,"1",{enabled:true,recovered:true});
+    }
+    if(!now.ok)return now;
+    if(now.raw!==null||now.consent!==null)return fail("already-enabled-or-residual");
+    var wire,initial;try{initial=core.normalizeState(opts.initialState||core.blank());wire=encode(initial);}catch(e){return fail("invalid-revision");}
+    if(!currentCheck(opts))return fail("stale-context");
+    var before=bytes();if(!before.ok)return before;if(!same(now,before))return fail("stale-before-write");
+    try{storage.setItem(CONSENT,"1");}catch(e){return fail("consent-write-failed",opts.allowTemporary?{temporaryCandidate:clone(initial),temporaryBaseline:now}:null);}
+    try{storage.setItem(KEY,wire.raw);}
+    catch(e){
+     // User chose to enable, but journal was not saved. Compensate only
+     // when exact newly written marker and absent journal remain observed.
+     var observed=bytes();
+     if(opts.allowTemporary&&observed.ok&&observed.raw===null&&observed.consent==="1")return fail("enable-journal-write-failed",{temporaryCandidate:clone(initial),temporaryBaseline:inspect(),partial:false});
+     if(observed.ok&&observed.raw===null&&observed.consent==="1"){
+      try{storage.removeItem(CONSENT);}catch(err){}
+     }
+     var final=bytes();
+     return fail("enable-journal-write-failed",{partial:!final.ok||final.consent!==null||final.raw!==null});
+    }
+    return verifiedCommit(wire.raw,"1",{enabled:true});
+   });
+  }
+  function temporaryMutate(opts,mutator){
+   return lock(function(){
+    if(!opts||!opts.expected||!currentCheck(opts))return fail("stale-context");
+    var now=bytes();if(!now.ok)return now;
+    if(!same(opts.expected,now))return fail("stale-bytes");
+    var draft,ctx,metadata,next;
+    try{
+     draft=clone(opts.expected.state);ctx=select(draft,opts);metadata=mutator(draft,ctx);
+     if(metadata&&typeof metadata.then==="function")return fail("async-mutator-not-supported");
+     next=core.normalizeState(draft);if(stable(draft)!==stable(next))return fail("normalization-would-change-draft");
+    }catch(e){return fail("invalid-candidate");}
+    if(!currentCheck(opts))return fail("stale-context");
+    var after=bytes();if(!after.ok)return after;if(!same(now,after))return fail("stale-before-write");
+    function temporary(baseline){return {ok:true,durable:false,temporary:true,changed:stable(opts.expected.state)!==stable(next),reason:"temporary",state:next,temporaryBaseline:baseline,metadata:metadata};}
+    // Ordinary user-initiated edits may retry the previously confirmed
+    // temporary draft on the same observed baseline. Batch never uses this.
+    if(opts.allowTemporary!==true)return temporary(now);
+    var wire;try{wire=encode(next);if(wire.revision===opts.expected.revision)return fail("revision-collision");}catch(e){return fail("invalid-revision");}
+    if(now.consent===null){try{storage.setItem(CONSENT,"1");}catch(e){return temporary(now);}}
+    else if(now.consent!=="1")return fail("consent-required");
+    var baseline=bytes();if(!baseline.ok)return fail("verification-unavailable",{mayHaveCommitted:true});
+    if(baseline.raw!==now.raw||baseline.consent!=="1")return fail("stale-before-write");
+    try{storage.setItem(KEY,wire.raw);}catch(e){var observed=bytes();if(observed.ok&&same(observed,baseline))return temporary(baseline);return fail("verification-unavailable",{mayHaveCommitted:true});}
+    return verifiedCommit(wire.raw,"1",metadata);
+   });
+  }
+  function revoke(opts){
+   return lock(function(){
+    // Explicit revocation may remove corrupt or orphaned bytes; never parse
+    // them into usable state. Confirmation and captured bytes are required.
+    var checked=check(opts,true);if(!checked.ok)return checked;
+    var now=checked.now;
+    if(opts.confirmed!==true)return fail("confirmation-required");
+    if(!currentCheck(opts))return fail("stale-context");
+    var before=bytes();if(!before.ok)return before;if(!same(now,before))return fail("stale-before-write");
+    try{if(now.consent!==null)storage.removeItem(CONSENT);}catch(e){return fail("consent-removal-failed");}
+    var marker=bytes();
+    if(!marker.ok||marker.consent!==null)return fail("consent-removal-unverified",{mayHaveCommitted:true});
+    // A noncooperating old tab might have changed the journal independently.
+    if(marker.raw!==now.raw)return fail("revoked-journal-changed",{revoked:true,residual:marker.raw!==null});
+    try{if(marker.raw!==null)storage.removeItem(KEY);}catch(e){return fail("revoked-journal-removal-failed",{revoked:true,residual:true});}
+    var after=bytes();
+    if(!after.ok||after.consent!==null||after.raw!==null)return fail("revocation-unverified",{revoked:true,residual:!after.ok||after.raw!==null});
+    return {ok:true,durable:true,changed:now.raw!==null||now.consent!==null,reason:"revoked",revoked:true,residual:false};
+   });
+  }
+  return {snapshot:inspect,mutate:mutate,temporaryMutate:temporaryMutate,enable:enable,revoke:revoke,lockName:LOCK,journalKey:KEY,consentKey:CONSENT,revisionKey:REV};
+ }
+ root.PP_JOURNAL_TX_PROTOTYPE={create:create};
+})(typeof window!=="undefined"?window:globalThis);
+
 /* Local-only classroom register. No names, accounts, network requests or server storage. */
 (function () {
   "use strict";
@@ -11,6 +209,14 @@
   var KEY = "pp-classroom-v1", CONSENT = "pp-classroom-consent", state = core.blank(), activeId = "", enabled = false;
   var memoryStore = Object.create(null), pendingScenarioImport = null, readBlock = "";
   var durableJournal = null, durableConsent = null, acceptedJournal = JSON.stringify(state), conflict = "";
+  var stateEpoch=0,selectionEpoch=0,scenarioRequestEpoch=0,restoreRequestEpoch=0,pendingMutations=0;
+  root.dataset.journalPending="false";
+  function pendingDelta(delta){pendingMutations+=delta;root.dataset.journalPending=String(pendingMutations>0);root.setAttribute("aria-busy",String(pendingMutations>0));}
+  var txLocks;try{txLocks=navigator.locks;}catch(e){}
+  var tx=window.PP_JOURNAL_TX_PROTOTYPE.create({
+    storage:{getItem:function(k){return localStorage.getItem(k);},setItem:function(k,v){localStorage.setItem(k,v);},removeItem:function(k){localStorage.removeItem(k);}},
+    locks:txLocks,core:core,randomRevision:function(){return "tx-"+Array.from(crypto.getRandomValues(new Uint8Array(16)),function(b){return b.toString(16).padStart(2,"0");}).join("");}
+  });
   var conflictNotice = document.createElement("p"), revokedFromFocus = null, removalFailed = false;
   conflictNotice.id = "pc-conflict-status";
   conflictNotice.hidden = true;
@@ -64,9 +270,9 @@
     zh: "浏览器不允许关闭存储。日志未被删除。"
   };
   var journalRemovalErrors = {
-    ru: "Сохранение отключено, но журнал остался в хранилище браузера. Чтобы удалить его, восстановите доступ к хранилищу, обновите страницу, снова включите журнал, а затем отключите его и подтвердите удаление. Само обновление ничего не удаляет.",
-    en: "Storage was turned off, but the journal is still in the browser. To delete it, restore storage access, reload, turn the journal back on, then turn it off and confirm deletion. Reloading alone does not delete anything.",
-    zh: "存储已关闭，但日志仍在浏览器中。要删除日志，请恢复存储访问权限，重新加载，重新启用日志，然后关闭并确认删除。仅重新加载不会删除任何数据。"
+    ru: "Сохранение отключено, но журнал остался в хранилище браузера. Чтобы удалить его, восстановите доступ к хранилищу, обновите страницу и нажмите «Удалить остаток журнала». Само обновление ничего не удаляет.",
+    en: "Storage was turned off, but the journal is still in the browser. To delete it, restore storage access, reload and choose Delete residual journal. Reloading alone does not delete anything.",
+    zh: "存储已关闭，但日志仍在浏览器中。要删除日志，请恢复存储访问权限，重新加载并选择删除残留日志。仅重新加载不会删除任何数据。"
   };
   function localJournalMessage(messages) {
     var lang = window.PP && typeof window.PP.getLang === "function" ? window.PP.getLang() : document.documentElement.lang;
@@ -85,7 +291,7 @@
     if (previousFocus && (workspace.contains(previousFocus) || (liveWorkspace && liveWorkspace.contains(previousFocus)))) revokedFromFocus = previousFocus;
     conflict = "revoked"; enabled = false; activeId = "";
     delete memoryStore[KEY]; delete memoryStore[CONSENT];
-    state = core.blank(); acceptedJournal = JSON.stringify(state);
+    state = core.blank(); acceptedJournal = JSON.stringify(state);stateEpoch++;selectionEpoch++;
     consent.checked = false; consent.disabled = true;
     workspace.hidden = true;
     root.dispatchEvent(new CustomEvent("pp:journal-change"));
@@ -116,7 +322,11 @@
     return false;
   }
   function journalCanExport(backup) {
-    if (journalCurrent()) return enabled;
+    if(journalCurrent()){
+      if(!enabled)return false;
+      if(pendingMutations&&backup!==true){say(localJournalMessage({ru:"Дождитесь завершения операции с журналом перед экспортом или печатью.",en:"Wait for the journal operation to finish before exporting or printing.",zh:"请等待日志操作完成后再导出或打印。"}),true);return false;}
+      return true;
+    }
     if (backup !== true || !enabled || (conflict !== "stale" && conflict !== "unreadable")) return false;
     // Keep writes frozen, but let the user salvage accepted temporary records
     // once durable consent and journal reads are available again.
@@ -136,34 +346,113 @@
     try { return rawGet(key); }
     catch (e) { return null; }
   }
-  function safeSet(key, value) {
-    try { localStorage.setItem(key, value); if (key === CONSENT) durableConsent = String(value); delete memoryStore[key]; return true; }
-    catch (e) { memoryStore[key] = String(value); return true; }
+  // Only the independent active-selection preference uses synchronous
+  // storage. Journal and consent writes are owned by the common lock API.
+  function safeSet(key,value){if(key===KEY||key===CONSENT)return false;try{localStorage.setItem(key,value);delete memoryStore[key];return true;}catch(e){memoryStore[key]=String(value);return true;}}
+  function safeRemove(key){if(key===KEY||key===CONSENT)return;try{localStorage.removeItem(key);}catch(e){}delete memoryStore[key];}
+  function copyState(x){return JSON.parse(JSON.stringify(x));}
+  // Page-local guard before the shared settings picker reloads. Do not
+  // promise that OS/browser can always prevent closing an in-flight page.
+  document.addEventListener("change",function(event){
+    var picker=event.target;
+    if(!pendingMutations||!picker||!picker.matches||!picker.matches("[data-lang-select]"))return;
+    var current=document.documentElement.lang;
+    if(picker.value===current)return;
+    event.preventDefault();event.stopImmediatePropagation();picker.value=current;
+    say(localJournalMessage({ru:"Язык не изменён. Дождитесь завершения операции журнала или проверки пульта.",en:"Language unchanged. Wait for the journal operation or control-board verification to finish.",zh:"语言未切换。请等待日志操作或课堂控制台核验完成。"}),true);
+  },true);
+  window.addEventListener("beforeunload",function(event){if(pendingMutations>0){event.preventDefault();event.returnValue="";}});
+  async function markPultAfterJournal(live,lessonId,assignmentId,studentCode,reportId){
+    pendingDelta(1);
+    try{return await live.markAssignmentReportDurable(lessonId,assignmentId,studentCode,reportId);}
+    catch(e){return false;}finally{pendingDelta(-1);}
   }
-  function safeRemove(key) {
-    try { localStorage.removeItem(key); if (key === CONSENT) durableConsent = null; }
-    catch (e) {}
-    delete memoryStore[key];
+  function observedSame(snapshot){
+    try{return snapshot&&localStorage.getItem(KEY)===snapshot.raw&&localStorage.getItem(CONSENT)===snapshot.consent;}catch(e){return false;}
   }
-  function save() {
-    if (!enabled || !journalCurrent()) {
-      state = JSON.parse(acceptedJournal);
-      return false;
+  function txFail(reason,extra){return Object.assign({ok:false,durable:false,changed:false,reason:reason},extra||{});}
+  function capture(){
+    if(!enabled||!journalCurrent())return txFail("stale-context");
+    var snap=tx.snapshot(),temporary=journalIsTemporary();
+    if(temporary){
+      var expected={raw:durableJournal,consent:durableConsent};
+      if(!observedSame(expected))return txFail("stale-bytes");
+      return {ok:true,raw:durableJournal,consent:durableConsent,revision:snap.revision||null,state:copyState(state),temporary:true,epoch:stateEpoch,selectionEpoch:selectionEpoch};
     }
-    var wasTemporary = journalIsTemporary();
-    var raw = JSON.stringify(state);
-    // Retry an explicitly enabled but unsaved consent before writing the journal.
-    if (Object.hasOwn(memoryStore, CONSENT)) safeSet(CONSENT, memoryStore[CONSENT]);
-    if (Object.hasOwn(memoryStore, CONSENT)) memoryStore[KEY] = raw;
-    else safeSet(KEY, raw);
-    if (!Object.hasOwn(memoryStore, KEY)) durableJournal = raw;
-    acceptedJournal = raw;
-    // Some journal saves only render the scores/analytics, not the live board.
-    if (wasTemporary !== journalIsTemporary()) {
-      Promise.resolve().then(function () { if (!conflict) root.dispatchEvent(new CustomEvent("pp:journal-change")); });
-    }
-    return true;
+    if(!snap.ok||snap.raw!==durableJournal||snap.consent!==durableConsent)return txFail(snap.reason||"stale-bytes");
+    return Object.assign({},snap,{state:copyState(state),temporary:false,epoch:stateEpoch,selectionEpoch:selectionEpoch});
   }
+  function adoptDurable(outcome){
+    var wasTemporary=journalIsTemporary(),now=tx.snapshot();
+    if(!now.ok||!outcome.snapshot||now.raw!==outcome.snapshot.raw||now.consent!==outcome.snapshot.consent||now.revision!==outcome.snapshot.revision){
+      journalCurrent();return txFail("committed-but-newer-data",{mayHaveCommitted:true});
+    }
+    state=copyState(now.state);durableJournal=now.raw;durableConsent=now.consent;acceptedJournal=JSON.stringify(state);
+    delete memoryStore[KEY];delete memoryStore[CONSENT];enabled=now.consent==="1";stateEpoch++;
+    if(wasTemporary!==journalIsTemporary())root.dispatchEvent(new CustomEvent("pp:journal-change"));
+    return outcome;
+  }
+  function adoptTemporary(candidate,baseline,metadata){
+    var wasTemporary=journalIsTemporary();
+    if(!candidate||!observedSame(baseline))return txFail("stale-bytes");
+    state=copyState(candidate);durableJournal=baseline.raw;durableConsent=baseline.consent;
+    memoryStore[KEY]=JSON.stringify(state);if(baseline.consent===null)memoryStore[CONSENT]="1";else delete memoryStore[CONSENT];
+    acceptedJournal=JSON.stringify(state);enabled=true;stateEpoch++;
+    if(wasTemporary!==journalIsTemporary())root.dispatchEvent(new CustomEvent("pp:journal-change"));
+    return {ok:true,durable:false,temporary:true,changed:true,reason:"temporary",metadata:metadata};
+  }
+  function mutationNotice(result){
+    if(result.ok){if(result.temporary)say("Изменение принято во временной копии.",false);return;}
+    if(result.mayHaveCommitted){conflict="stale";say("Не удалось подтвердить текущее сохранение. Возможно, запись уже была сохранена. Обновите страницу перед повторной попыткой.",true);return;}
+    if(/^stale|changed-by/.test(result.reason)){journalCurrent();say("Занятие, этап или данные изменились. Действие не сохранено; повторите его после проверки журнала.",true);return;}
+    if(result.reason==="lock-unavailable"||result.reason==="lock-denied"){say("Безопасная блокировка журнала недоступна. Изменение не записано.",true);return;}
+    if(result.reason==="migration-required"||result.reason==="corrupt-or-unknown-journal"){say("Формат сохранённой копии требует восстановления. Данные не перезаписаны.",true);return;}
+    say("Не удалось сохранить изменение журнала. Исходные данные не заменены.",true);
+  }
+  async function mutate(options,callback){
+    var expected=options&&options.expected;
+    function notify(result){
+      // A superseded file operation that provably did not commit must not
+      // overwrite the status of the newer selected file. Storage conflicts
+      // and potentially committed outcomes remain visible.
+      if(result.reason==="stale-context"&&!result.mayHaveCommitted&&options&&options.noticeCurrent&&options.noticeCurrent()===false){journalCurrent(true);return;}
+      mutationNotice(result);
+    }
+    if(!expected||!expected.ok||!enabled||!journalCurrent()){var bad=txFail("stale-context");notify(bad);return bad;}
+    var ownCheck=options.contextCheck,target=options.sessionId;
+    function current(){return enabled&&!conflict&&!readBlock&&expected.epoch===stateEpoch&&expected.selectionEpoch===selectionEpoch&&
+      (!target||activeId===target)&&(!ownCheck||ownCheck()===true);}
+    var opts=Object.assign({},options,{contextCheck:current});
+    if(!current()){var stale=txFail("stale-context");notify(stale);return stale;}
+    var outcome;pendingDelta(1);try{
+    if(expected.temporary){
+      if(!options.allowTemporary){outcome=txFail("temporary-not-allowed");notify(outcome);return outcome;}
+      outcome=await tx.temporaryMutate(opts,callback);
+      if(outcome.ok&&outcome.durable)outcome=adoptDurable(outcome);
+      else if(outcome.ok&&current())outcome=adoptTemporary(outcome.state,outcome.temporaryBaseline,outcome.metadata);
+      else if(outcome.ok)outcome=txFail("stale-context");
+    }else{
+      outcome=await tx.mutate(opts,callback);
+      if(outcome.ok){outcome=adoptDurable(outcome);}
+      else if(options.allowTemporary&&outcome.temporaryCandidate&&current())outcome=adoptTemporary(outcome.temporaryCandidate,outcome.temporaryBaseline,outcome.metadata);
+    }
+    notify(outcome);return outcome;
+    }finally{pendingDelta(-1);}
+  }
+  async function changeJournal(callback,options){
+    var opts=Object.assign({expected:capture(),allowTemporary:true},options||{});
+    return (await mutate(opts,callback)).ok;
+  }
+  async function enableJournal(initialState,restoreOrphan){
+    var snapshot=tx.snapshot(),epoch=selectionEpoch;pendingDelta(1);try{
+    var outcome=await tx.enable({expected:snapshot,confirmed:true,initialState:initialState,restoreOrphan:restoreOrphan===true,allowTemporary:true,contextCheck:function(){return !enabled&&epoch===selectionEpoch;}});
+    if(outcome.ok)outcome=adoptDurable(outcome);
+    else if(outcome.temporaryCandidate&&epoch===selectionEpoch&&!enabled)outcome=adoptTemporary(outcome.temporaryCandidate,outcome.temporaryBaseline);
+    mutationNotice(outcome);return outcome.ok;
+    }finally{pendingDelta(-1);}
+  }
+  // Explicit fail closed for any old synchronous caller that was not migrated.
+  function save(){state=JSON.parse(acceptedJournal);say("Синхронная запись отключена. Повторите действие через защищённый журнал.",true);return false;}
   function active() { return state.sessions.find(function (s) { return s.id === activeId; }) || null; }
   function createId() { return "lesson-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8); }
   function renderSessions() {
@@ -179,7 +468,7 @@
     var visibleStudents = session.students.map(function (student, index) { return { student: student, index: index }; }).filter(function (item) { return !query || item.student.code.toLocaleLowerCase().indexOf(query) !== -1; });
     if (rosterCount) rosterCount.textContent = query ? "Показано " + visibleStudents.length + " из " + session.students.length + " участников" : "Участников: " + session.students.length;
     root.querySelector("#pc-session-summary").textContent = session.students.length + " участников · оценено " + summary.assessed + " из " + summary.possible + " критериев" + (summary.percent == null ? "" : " · средний результат по оценённым критериям: " + summary.percent + "%");
-    var html = '<div class="pc-table-wrap" role="region" tabindex="0" aria-label="Таблица оценок участников; прокручиваемая область"><table class="pc-table"><thead><tr><th scope="col">Код</th>';
+    var html = '<div class="pc-table-wrap" role="region" tabindex="0" aria-label="Таблица оценок участников; прокручиваемая область"><table class="pc-table" aria-labelledby="pc-grades"><thead><tr><th scope="col">Код</th>';
     core.rubric.forEach(function (criterion) { html += '<th scope="col">' + esc(criterion.label) + "</th>"; });
     html += '<th scope="col">Баллы</th><th scope="col">Действие</th></tr></thead><tbody>';
     visibleStudents.forEach(function (entry) {
@@ -196,6 +485,27 @@
     if (!session.students.length) html += '<p class="pc-empty">Добавьте коды участников. Не вводите ФИО, телефоны, табельные номера и другие персональные данные.</p>';
     else if (!visibleStudents.length) html += '<p class="pc-empty">По этому коду участники не найдены. Проверьте запрос или очистите поиск.</p>';
     roster.innerHTML = html;
+  }
+  // Roster rows are replaced after durable operations. Remember the currently
+  // focused control by stable participant code (not a row index that may move
+  // after deletion). Never move focus away from an unrelated field.
+  function rememberRosterFocus(session){
+    var el=document.activeElement;if(!session||!el||!roster.contains(el))return null;
+    if(el.matches(".pc-table-wrap"))return {kind:"region"};
+    var kind=el.matches("select[data-student]")?"score":el.matches("[data-card]")?"card":el.matches("[data-remove]")?"remove":"";
+    if(!kind)return null;
+    var index=Number(el.dataset[kind==="score"?"student":kind]),student=session.students[index];
+    return student?{kind:kind,code:student.code,criterion:el.dataset.criterion}:null;
+  }
+  function restoreRosterFocus(view){
+    if(!view)return;
+    var session=active(),index=session?session.students.findIndex(function(s){return s.code===view.code;}):-1,target;
+    if(view.kind==="region")target=roster.querySelector(".pc-table-wrap");
+    else if(index>=0){
+      if(view.kind==="score")target=document.getElementById("pc-score-"+index+"-"+view.criterion);
+      else target=roster.querySelector("[data-"+view.kind+'="'+index+'"]');
+    }
+    (target||rosterSearch).focus({preventScroll:true});
   }
   function renderScenarioImporter() {
     if (!scenarioStudentSelect) return;
@@ -293,65 +603,69 @@
     printArea.innerHTML = html + "</tbody></table><p>Учебная форма. Не является документом о квалификации или медицинской аттестации.</p>";
     document.body.classList.add("print-classroom"); window.print();
   }
-  consent.addEventListener("change", function () {
-    if (readBlock || !journalCurrent()) { consent.checked = enabled; return; }
-    if (consent.checked) {
-      if (!readJournal()) { render(); return; }
-      safeSet(CONSENT, "1");
-      if (!save()) return;
-      render();
-      say(journalIsTemporary() ? "Журнал включён во временном режиме: браузер запретил постоянное сохранение. Скачивайте резервную копию перед закрытием вкладки." : "Локальный журнал включён. Данные остаются в этом браузере.");
-    } else {
-      if (state.sessions.length && !window.confirm("Отключение удалит журнал со всеми занятиями. Скачайте резервную копию перед удалением. Удалить журнал?")) {
-        consent.checked = true;
-        return;
-      }
-      if (!journalCurrent()) { consent.checked = enabled; return; }
-      // Revoke permission first. A failed consent removal must not delete the
-      // journal; a failed journal removal must not be reported as deletion.
-      try { localStorage.removeItem(CONSENT); }
-      catch (error) { consent.checked = true; say(localJournalMessage(consentRemovalErrors), true); return; }
-      durableConsent = null; delete memoryStore[CONSENT];
-      try { localStorage.removeItem(KEY); }
-      catch (error) {
-        removalFailed = true;
-        hideJournalAfterRevocation();
-        journalCurrent();
-        return;
-      }
-      delete memoryStore[KEY]; durableJournal = null;
-      enabled = false;
-      state = core.blank(); acceptedJournal = JSON.stringify(state); activeId = "";
-      render(); say("Сохранение выключено; локальный журнал удалён с этого устройства.");
+  function pultDeletionConfirmed(sessionId,all){
+    try{var raw=localStorage.getItem("pp-live-classroom-v1");if(raw===null)return true;var board=JSON.parse(raw);return !!board&&Array.isArray(board.runs)&&(all?board.runs.length===0:!board.runs.some(function(run){return run.sessionId===sessionId;}));}catch(e){return false;}
+  }
+  function deletionNotice(message,sessionId,all){
+    var confirmed=pultDeletionConfirmed(sessionId,all);
+    say(message+(confirmed?"":" Удаление связанных данных пульта не подтверждено. Проверьте хранилище."),!confirmed);
+  }
+  consent.addEventListener("change",async function(){
+    if(readBlock||!journalCurrent()){consent.checked=enabled;return;}
+    selectionEpoch++;
+    if(consent.checked){
+      var recover=durableConsent===null&&durableJournal!==null;
+      if(recover&&!window.confirm(localJournalMessage({ru:"В браузере остался ранее отключённый журнал. Снова предоставить согласие на доступ к этим сохранённым данным?",en:"A previously disabled journal remains in this browser. Grant consent again to access those saved records?",zh:"此浏览器仍保存先前关闭的日志。是否重新授权访问这些已保存的记录？"}))){consent.checked=false;return;}
+      if(!await enableJournal(null,recover)){consent.checked=enabled;return;}
+      var residual=root.querySelector("#pc-delete-residual");if(residual)residual.remove();
+      render();say(journalIsTemporary()?"Журнал включён во временном режиме: браузер запретил постоянное сохранение. Скачивайте резервную копию перед закрытием вкладки.":"Локальный журнал включён. Данные остаются в этом браузере.");
+      return;
     }
+    var expected=tx.snapshot(),epoch=selectionEpoch;
+    if(state.sessions.length&&!window.confirm("Отключение удалит журнал со всеми занятиями. Скачайте резервную копию перед удалением. Удалить журнал?")){consent.checked=true;return;}
+    if(!journalCurrent()){consent.checked=enabled;return;}
+    var outcome;pendingDelta(1);try{outcome=await tx.revoke({expected:expected,confirmed:true,contextCheck:function(){return enabled&&epoch===selectionEpoch;}});}finally{pendingDelta(-1);}
+    if(!outcome.ok){
+      if(outcome.revoked){removalFailed=!!outcome.residual;durableConsent=null;hideJournalAfterRevocation();journalCurrent();return;}
+      consent.checked=enabled;say(outcome.reason==="consent-removal-failed"?localJournalMessage(consentRemovalErrors):"Не удалось безопасно отключить журнал; данные не подтверждены как удалённые.",true);return;
+    }
+    delete memoryStore[KEY];delete memoryStore[CONSENT];durableConsent=null;durableJournal=null;
+    enabled=false;state=core.blank();acceptedJournal=JSON.stringify(state);stateEpoch++;activeId="";render();deletionNotice("Сохранение выключено; локальный журнал удалён с этого устройства.",null,true);
   });
-  sessionForm.addEventListener("submit", function (event) {
+  sessionForm.addEventListener("submit", async function (event) {
     event.preventDefault(); if (!enabled || !journalCurrent()) return;
     if (state.sessions.length >= core.limits.sessions) { say("Достигнут лимит в 100 занятий. Экспортируйте архив.", true); return; }
-    var date = root.querySelector("#pc-date").value, group = root.querySelector("#pc-group").value.trim(), title = root.querySelector("#pc-title").value.trim();
+    var dateField=root.querySelector("#pc-date"),groupField=root.querySelector("#pc-group"),titleField=root.querySelector("#pc-title");
+    var submitted=[dateField.value,groupField.value,titleField.value];
+    var date=submitted[0],group=submitted[1].trim(),title=submitted[2].trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !group || !title) { say("Заполните дату, условное обозначение группы и тему занятия.", true); return; }
     var item = { id: createId(), date: date, group: group, title: title, createdAt: Date.now(), students: [] };
-    state.sessions.unshift(item); if (!save()) return;
-    activeId = item.id; sessionForm.reset(); root.querySelector("#pc-date").value = localDate(); render(); say("Занятие создано.");
+    var expected=capture();if(!await changeJournal(function(draft){draft.sessions.unshift(item);},{expected:expected}))return;
+    if(expected.selectionEpoch===selectionEpoch)activeId = item.id;
+    // A delayed durable save must not erase a new draft typed while waiting.
+    if([dateField.value,groupField.value,titleField.value].every(function(value,i){return value===submitted[i];})){sessionForm.reset();dateField.value=localDate();}
+    render(); say("Занятие создано.");
   });
-  studentForm.addEventListener("submit", function (event) {
+  studentForm.addEventListener("submit", async function (event) {
     event.preventDefault(); var session = active(); if (!enabled || !session) { say("Сначала включите журнал и создайте занятие.", true); return; }
     if (!journalCurrent()) return;
     if (session.students.length >= core.limits.students) { say("В одном занятии допускается не более 60 кодов.", true); return; }
-    var input = root.querySelector("#pc-student-code"), code = input.value.trim();
+    var input = root.querySelector("#pc-student-code"), submitted=input.value, code=submitted.trim(), searchBefore=rosterSearch.value;
     try { core.normalizeState({ version: 1, sessions: [{ id: "check", date: localDate(), group: "", title: "", students: [{ code: code, scores: [null, null, null, null, null] }] }] }); }
     catch (e) { say(e.message, true); return; }
     if (session.students.some(function (s) { return s.code.toLocaleLowerCase() === code.toLocaleLowerCase(); })) { say("Такой код уже есть в занятии.", true); return; }
-    session.students.push({ code: code, scores: [null, null, null, null, null], preTest: null, postTest: null, topicScores: {}, quizResults: [], scenarioResults: [] });
-    if (!save()) return;
-    input.value = ""; rosterSearch.value = ""; render(); input.focus(); say("Код участника добавлен.");
+    if(!await changeJournal(function(draft,ctx){ctx.session.students.push({code:code,scores:[null,null,null,null,null],preTest:null,postTest:null,topicScores:{},quizResults:[],scenarioResults:[]});},{sessionId:session.id}))return;
+    var focusOwned=studentForm.contains(document.activeElement);
+    if(input.value===submitted)input.value="";
+    if(rosterSearch.value===searchBefore)rosterSearch.value="";
+    render();if(focusOwned)input.focus({preventScroll:true});say("Код участника добавлен.");
   });
   var bulkAddButton = root.querySelector("#pc-student-bulk-add");
-  if (bulkAddButton) bulkAddButton.addEventListener("click", function () {
+  if (bulkAddButton) bulkAddButton.addEventListener("click", async function () {
     var session = active(), field = root.querySelector("#pc-student-codes-bulk");
     if (!enabled || !session) { say("Сначала включите журнал и создайте занятие.", true); return; }
     if (!journalCurrent()) return;
-    var raw = field ? field.value : "";
+    var raw = field ? field.value : "", searchBefore=rosterSearch.value;
     var codes = raw.split(/[\n,;]+/).map(function (value) { return value.trim(); }).filter(Boolean);
     if (!codes.length) { say("Вставьте хотя бы один условный код.", true); return; }
     var existing = Object.create(null), batch = Object.create(null), additions = [];
@@ -364,30 +678,33 @@
     }
     if (!additions.length) { say("Новых кодов нет: все уже присутствуют в журнале или повторяются в списке."); return; }
     if (session.students.length + additions.length > core.limits.students) { say("Можно добавить " + (core.limits.students - session.students.length) + " кодов; сократите список. Журнал не изменён.", true); return; }
-    additions.forEach(function (code) { session.students.push({ code: code, scores: [null, null, null, null, null], preTest: null, postTest: null, topicScores: {}, quizResults: [], scenarioResults: [] }); });
-    if (!save()) return;
-    if (field) field.value = "";
-    rosterSearch.value = "";
+    if(!await changeJournal(function(draft,ctx){additions.forEach(function(code){ctx.session.students.push({code:code,scores:[null,null,null,null,null],preTest:null,postTest:null,topicScores:{},quizResults:[],scenarioResults:[]});});},{sessionId:session.id}))return;
+    if(field&&field.value===raw)field.value="";
+    if(rosterSearch.value===searchBefore)rosterSearch.value="";
     render(); say("Добавлено кодов: " + additions.length + ". Повторы и уже существующие коды пропущены.");
   });
-  sessionSelect.addEventListener("change", function () { activeId = sessionSelect.value; render(); });
+  sessionSelect.addEventListener("change", function () { selectionEpoch++;scenarioRequestEpoch++;restoreRequestEpoch++;activeId = sessionSelect.value; render(); });
+  scenarioStageSelect.addEventListener("change",function(){selectionEpoch++;scenarioRequestEpoch++;});
+  scenarioStudentSelect.addEventListener("change",function(){scenarioRequestEpoch++;});
   if (rosterSearch) rosterSearch.addEventListener("input", renderRoster);
-  roster.addEventListener("change", function (event) {
+  roster.addEventListener("change", async function (event) {
     var select = event.target.closest("select[data-student]"), session = active(); if (!enabled || !select || !session) return;
     var i = Number(select.dataset.student), k = Number(select.dataset.criterion);
     if (!Number.isInteger(i) || !Number.isInteger(k) || !session.students[i] || k < 0 || k >= core.rubric.length) return;
     var previous = session.students[i].scores[k];
     if (!journalCurrent()) { select.value = previous == null ? "" : previous; return; }
-    session.students[i].scores[k] = select.value === "" ? null : Number(select.value);
-    if (!save()) { select.value = previous == null ? "" : previous; return; }
-    var wrap = roster.querySelector(".pc-table-wrap"), left = wrap.scrollLeft, top = wrap.scrollTop;
+    var nextValue=select.value===""?null:Number(select.value),code=session.students[i].code;
+    if(!await changeJournal(function(draft,ctx){ctx.student.scores[k]=nextValue;},{sessionId:session.id,studentCode:code})){if(select.isConnected)select.value=previous==null?"":previous;return;}
+    if(activeId!==session.id){render();return;}
+    var wrap = roster.querySelector(".pc-table-wrap");if(!wrap){render();return;}var left=wrap.scrollLeft,top=wrap.scrollTop;
+    var focused=rememberRosterFocus(session);
     renderRoster();
-    roster.querySelector(".pc-table-wrap").scrollLeft = left;
-    roster.querySelector(".pc-table-wrap").scrollTop = top;
-    document.getElementById(select.id).focus({ preventScroll: true });
+    var restoredWrap=roster.querySelector(".pc-table-wrap");if(restoredWrap){restoredWrap.scrollLeft=left;restoredWrap.scrollTop=top;}
+    restoreRosterFocus(focused);
     root.dispatchEvent(new CustomEvent("pp:grades-change"));
+    say(journalIsTemporary()?"Оценка принята во временной копии.":"Оценка сохранена локально.");
   });
-  roster.addEventListener("click", function (event) {
+  roster.addEventListener("click", async function (event) {
     var link = event.target.closest("[data-card]");
     if (link && active()) {
       var code = active().students[Number(link.dataset.card)].code;
@@ -397,12 +714,14 @@
     }
     var button = event.target.closest("button[data-remove]"), session = active(); if (!enabled || !button || !session) return;
     var index = Number(button.dataset.remove); if (!Number.isInteger(index) || !session.students[index]) return;
-    if (!journalCurrent() || !window.confirm("Удалить код участника и все его результаты из занятия?") || !journalCurrent()) return;
-    session.students.splice(index, 1); if (!save()) return;
-    render(); say("Код участника удалён.");
+    var expected=capture(),code=session.students[index].code;
+    if(!expected.ok||!window.confirm("Удалить код участника и все его результаты из занятия?")||!journalCurrent())return;
+    if(!await changeJournal(function(draft,ctx){ctx.session.students=ctx.session.students.filter(function(s){return s.code!==ctx.student.code;});},{expected:expected,sessionId:session.id,studentCode:code}))return;
+    var focused=rememberRosterFocus(session);
+    render();restoreRosterFocus(focused);say("Код участника удалён.");
   });
   function isDemo(session) { return session.id === "demo-training-90" && session.group === "DEMO-TRAINING"; }
-  function loadDemoJournal() {
+  async function loadDemoJournal() {
     if (!journalCurrent()) return;
     if (!enabled) {
       var raw;
@@ -418,10 +737,6 @@
     if (state.sessions.length >= core.limits.sessions || state.sessions.some(function (item) { return item.id === "demo-training-90"; })) {
       say("Для примера нет свободного места или его идентификатор занят.", true); return;
     }
-    if (!enabled) {
-      if (!safeSet(CONSENT, "1")) { say("Не удалось включить локальное хранилище.", true); return; }
-      enabled = true;
-    }
     var now = Date.now(), today = localDate();
     var demo = core.normalizeState({ version: core.version, sessions: [{
       id: "demo-training-90", date: today, group: "DEMO-TRAINING", title: "Демонстрационное занятие — первая помощь", createdAt: now,
@@ -434,16 +749,14 @@
         { code: "DEMO-04", scores: [2,2,2,2,2], preTest: 70, postTest: 90, topicScores: { bleeding: { score: 2, reviewedAt: today } }, quizResults: [], scenarioResults: [] }
       ]
     }] });
-    state.sessions.unshift(demo.sessions[0]); if (!save()) return;
+    if(!enabled){if(!await enableJournal(demo))return;}else if(!await changeJournal(function(draft){draft.sessions.unshift(demo.sessions[0]);}))return;
     activeId = demo.sessions[0].id; render();
     say(journalIsTemporary() ? "Демонстрационный пример загружен во временный режим. Он исчезнет после закрытия вкладки; экспортируйте резервную копию." : "Демонстрационный пример загружен. Посмотрите таблицу, аналитику и карточки. Удалите пример перед реальной работой.");
   }
-  function clearDemoJournal() {
+  async function clearDemoJournal() {
     if (!enabled || !journalCurrent()) return;
-    var before = state.sessions.length;
-    state.sessions = state.sessions.filter(function (session) { return !isDemo(session); });
-    if (state.sessions.length === before) { say("Демонстрационных занятий не найдено."); return; }
-    if (!save()) return;
+    if(!state.sessions.some(isDemo)){say("Демонстрационных занятий не найдено.");return;}
+    if(!await changeJournal(function(draft){draft.sessions=draft.sessions.filter(function(session){return !isDemo(session);});}))return;
     if (!active()) activeId = "";
     render(); say("Демонстрационные данные удалены. Реальные занятия не затронуты.");
   }
@@ -467,48 +780,77 @@
       }
     }
     download("zhurnal-praktiki-backup.json", "application/json;charset=utf-8", body);
-    say("Резервная копия JSON подготовлена.");
+    say(pendingMutations?localJournalMessage({ru:"Резервная копия JSON подготовлена из уже принятых данных. Ожидающие операции могут не входить в копию; после их завершения скачайте новую.",en:"JSON backup prepared from already accepted data. Pending operations may be missing; download a new copy after they finish.",zh:"已从当前接受的数据生成 JSON 备份。可能不包括待处理操作；完成后请重新下载。"}):"Резервная копия JSON подготовлена.");
   });
-  root.querySelector("#pc-import-json").addEventListener("click", function () { if (journalCurrent()) fileInput.click(); });
+  function decodeJournalFile(bytes){
+    try{return new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(bytes);}catch(e){throw new Error("Файл не является корректным UTF-8.");}
+  }
+  // File ownership is independent of the context epoch: a late reader may
+  // finish after a session switch or a newer chooser. It can clear only its
+  // own input, never the newer selection or status.
+  var pendingRestore=null,restoreInputOwner=null,scenarioInputOwner=null;
+  function clearRestoreInput(token){if(restoreInputOwner===token){fileInput.value="";restoreInputOwner=null;}}
+  function clearScenarioInput(token){if(scenarioInputOwner===token){scenarioFileInput.value="";scenarioInputOwner=null;}}
+  function expectedStillCurrent(expected){
+    var now=capture();return !!expected&&expected.ok&&now.ok&&["raw","consent","revision","temporary","epoch","selectionEpoch"].every(function(key){return now[key]===expected[key];});
+  }
+  function hasUnsubmittedCodes(){return !!(root.querySelector("#pc-student-code").value.trim()||root.querySelector("#pc-student-codes-bulk").value.trim());}
+  function replacementDraftNotice(){say(localJournalMessage({ru:"Операция с журналом не выполнена: остались несохранённые коды участников. Добавьте их или очистите поля, затем повторите действие.",en:"Journal operation not performed: unsubmitted participant codes remain. Add or clear them, then try again.",zh:"日志操作未执行：仍有未提交的参与者代码。请添加或清空字段，然后重试。"}),true);}
+  function noUnsubmittedCodes(){if(hasUnsubmittedCodes()){replacementDraftNotice();return false;}return true;}
+  async function changeJournalWithoutDraft(callback,options){
+    if(!noUnsubmittedCodes())return false;
+    var changedDraft=false,ownCheck=options.contextCheck;
+    var result=await mutate(Object.assign({allowTemporary:true},options,{contextCheck:function(){if(ownCheck&&ownCheck()!==true)return false;if(hasUnsubmittedCodes()){changedDraft=true;return false;}return true;}}),callback);
+    if(!result.ok&&changedDraft&&!result.mayHaveCommitted&&(!options.noticeCurrent||options.noticeCurrent()===true))replacementDraftNotice();
+    return result.ok;
+  }
+  root.querySelector("#pc-import-json").addEventListener("click",function(){if(journalCurrent()&&noUnsubmittedCodes()){fileInput.value="";restoreInputOwner=null;pendingRestore={expected:capture(),token:++restoreRequestEpoch};fileInput.click();}});
+  fileInput.addEventListener("cancel",function(){if(pendingRestore){pendingRestore=null;restoreRequestEpoch++;}});
   fileInput.addEventListener("change", function () {
-    var file = fileInput.files && fileInput.files[0]; if (!enabled || !file) return;
-    if (file.size > 1000000) { say("Файл превышает 1 МБ.", true); fileInput.value = ""; return; }
+    var file=fileInput.files&&fileInput.files[0],restore=pendingRestore;pendingRestore=null;if(!enabled||!file||!restore){fileInput.value="";return;}
+    restoreInputOwner=restore.token;
+    if (file.size > 1000000) { say("Файл превышает 1 МБ.", true); clearRestoreInput(restore.token); return; }
     var reader = new FileReader();
-    reader.onload = function () {
-      if (!enabled) return;
+    reader.onload = async function () {
       try {
-        if (!journalCurrent()) return;
-        var imported = core.parseImport(String(reader.result || ""));
+        if(!enabled||restore.token!==restoreRequestEpoch||!journalCurrent())return;
+        if(!expectedStillCurrent(restore.expected)){say("Контекст импорта изменился. Повторите выбор файла.",true);return;}
+        var imported = core.parseImport(decodeJournalFile(reader.result));
+        if(!noUnsubmittedCodes())return;
         if (!window.confirm("Заменить локальный журнал резервной копией? Пульты занятий, которых нет в копии, будут удалены.") || !journalCurrent()) return;
-        state = imported; if (!save()) return;
+        if(!await changeJournalWithoutDraft(function(draft){draft.sessions=imported.sessions;},{expected:restore.expected,contextCheck:function(){return restore.token===restoreRequestEpoch;},noticeCurrent:function(){return restore.token===restoreRequestEpoch;}}))return;
         activeId = ""; render(); say("Резервная копия импортирована.");
       }
-      catch (e) { say(e.message || "Не удалось импортировать файл.", true); }
-      finally { fileInput.value = ""; }
+      catch (e) { if(enabled&&restore.token===restoreRequestEpoch)say(e.message || "Не удалось импортировать файл.", true); }
+      finally { clearRestoreInput(restore.token); }
     };
-    reader.onerror = function () { say("Не удалось прочитать файл.", true); fileInput.value = ""; }; reader.readAsText(file, "utf-8");
+    reader.onerror = function () { if(enabled&&restore.token===restoreRequestEpoch&&journalCurrent())say("Не удалось прочитать файл.", true);clearRestoreInput(restore.token); };
+    reader.onabort = function(){clearRestoreInput(restore.token);};reader.readAsArrayBuffer(file);
   });
   if (scenarioImportButton && scenarioFileInput) {
     scenarioImportButton.addEventListener("click", function () {
       var session = active(), code = scenarioStudentSelect.value, stage = scenarioStageSelect.value;
       if (!enabled || !session || !session.students.length || !session.students.some(function (student) { return student.code === code; }) || ["pre", "post", "practice"].indexOf(stage) === -1) { say("Сначала включите журнал и выберите занятие, код курсанта и этап практики.", true); return; }
       if (!journalCurrent()) return;
-      pendingScenarioImport = { sessionId: session.id, studentCode: code, stage: stage };
+      scenarioFileInput.value="";scenarioInputOwner=null;
+      pendingScenarioImport = { sessionId: session.id, studentCode: code, stage: stage, expected:capture(), token:++scenarioRequestEpoch };
       scenarioFileInput.click();
     });
+    scenarioFileInput.addEventListener("cancel",function(){if(pendingScenarioImport){pendingScenarioImport=null;scenarioRequestEpoch++;}});
     scenarioFileInput.addEventListener("change", function () {
       var file = scenarioFileInput.files && scenarioFileInput.files[0], importContext = pendingScenarioImport;
       pendingScenarioImport = null;
-      if (!enabled || !file) return;
+      if (!enabled || !file){scenarioFileInput.value="";return;}
       if (!importContext) { say("Контекст импорта устарел. Повторите выбор файла.", true); scenarioFileInput.value = ""; return; }
-      if (file.size > 150000) { say("Файл результата превышает 150 КБ.", true); scenarioFileInput.value = ""; return; }
+      scenarioInputOwner=importContext.token;
+      if (file.size > 150000) { say("Файл результата превышает 150 КБ.", true);clearScenarioInput(importContext.token);return; }
       var reader = new FileReader();
-      reader.onload = function () {
+      reader.onload = async function () {
         try {
-          if (!journalCurrent()) return;
-          var raw = String(reader.result || ""), parsed, results, code, assignmentTitle = "";
-          var probe;
-          try { probe = JSON.parse(raw); } catch (error) { throw new Error("Файл не является корректным JSON."); }
+          if (!journalCurrent()||importContext.token!==scenarioRequestEpoch||scenarioStageSelect.value!==importContext.stage||!importContext.expected.ok)return;
+          if(!expectedStillCurrent(importContext.expected)){say("Контекст импорта изменился. Повторите выбор файла.",true);return;}
+          var raw = decodeJournalFile(reader.result), parsed, results, code, assignmentTitle = "";
+          var probe=core.parseStrictJson(raw,150000,"Файл результата превышает 150 КБ.","Файл не является корректным JSON.");
           if (probe && probe.kind === "pp-scenario-mission-result") {
             parsed = core.parseScenarioMissionResult(raw); results = parsed.results; code = parsed.studentCode; assignmentTitle = parsed.assignmentTitle;
           } else {
@@ -538,7 +880,7 @@
             // complete normalized result set is already durable for this
             // exact lesson, participant, stage and issued assignment.
             if (parsed.lessonId === session.id && parsed.assignmentId && live &&
-                typeof live.markAssignmentReport === "function" && !journalIsTemporary() && journalCurrent()) {
+                typeof live.markAssignmentReportDurable === "function" && !journalIsTemporary() && journalCurrent()) {
               var durable = null, board = null;
               try {
                 if (localStorage.getItem(CONSENT) === "1" && localStorage.getItem(KEY) === durableJournal) {
@@ -571,7 +913,8 @@
                 results.every(function (r,i) { return r.scenarioId === issuedIds[i]; });
               if (exact && issuedMatch && person && !person.assignmentReportId && journalCurrent()) {
                 if (live.checkReport) live.checkReport(parsed);
-                var reconciled = live.markAssignmentReport(parsed.lessonId,parsed.assignmentId,selectedCode,parsed.reportId);
+                var reconciled = await markPultAfterJournal(live,parsed.lessonId,parsed.assignmentId,selectedCode,parsed.reportId);
+                if(importContext.token!==scenarioRequestEpoch)return;
                 say(reconciled
                   ? "Отчёт уже импортирован в журнал. Недостающая отметка задания в пульте восстановлена; результаты не начислены повторно."
                   : "Отчёт уже импортирован в журнал. Не удалось сохранить отметку пульта. Повторите тот же файл после восстановления хранилища; результаты не начислены повторно.", !reconciled);
@@ -596,33 +939,42 @@
             });
           });
           if (nextResults.length > 30) throw new Error("Участник достиг лимита в 30 ситуаций. Сохраните журнал и создайте новое занятие.");
-          if (!journalCurrent()) return;
-          var previous = student.scenarioResults;
-          student.scenarioResults = nextResults;
-          try { state = core.normalizeState(state); }
-          catch (error) { student.scenarioResults = previous; throw error; }
-          if (!save()) return;
+          if (!journalCurrent()||importContext.token!==scenarioRequestEpoch) return;
+          var boardBaseline=null;
+          if(parsed.lessonId&&parsed.assignmentId){try{boardBaseline=localStorage.getItem("pp-live-classroom-v1");}catch(e){say("Не удалось проверить исходное задание.",true);return;}}
+          function sameImportContext(){
+            if(importContext.token!==scenarioRequestEpoch||scenarioStageSelect.value!==stage)return false;
+            if(parsed.lessonId&&parsed.assignmentId){try{return localStorage.getItem("pp-live-classroom-v1")===boardBaseline;}catch(e){return false;}}
+            return true;
+          }
+          var outcome=await mutate({expected:importContext.expected,sessionId:session.id,studentCode:selectedCode,stage:stage,allowTemporary:true,contextCheck:sameImportContext,noticeCurrent:function(){return importContext.token===scenarioRequestEpoch;}},function(draft,ctx){
+            if(live&&live.checkReport)live.checkReport(parsed);
+            ctx.student.scenarioResults=nextResults;
+            var normalized=core.normalizeState(draft);draft.sessions=normalized.sessions;
+          });
+          if(!outcome.ok)return;
           scenarioStudentSelect.value = selectedCode;
           var pultUpdated = false;
-          if (parsed.lessonId && parsed.assignmentId && window.PP_CLASSROOM_LIVE && typeof window.PP_CLASSROOM_LIVE.markAssignmentReport === "function") {
-            pultUpdated = window.PP_CLASSROOM_LIVE.markAssignmentReport(parsed.lessonId, parsed.assignmentId, selectedCode, parsed.reportId || "");
+          if(outcome.durable&&parsed.lessonId&&parsed.assignmentId&&live&&typeof live.markAssignmentReportDurable==="function"){
+            pultUpdated=await markPultAfterJournal(live,parsed.lessonId,parsed.assignmentId,selectedCode,parsed.reportId||"");
           }
+          if(importContext.token!==scenarioRequestEpoch){render();return;}
           if (window.PP_CLASSROOM_APP && window.PP_CLASSROOM_APP.render) window.PP_CLASSROOM_APP.render(); else render();
           root.dispatchEvent(new CustomEvent("pp:show-card", { detail: selectedCode }));
           say("Импортировано ситуаций: " + results.length + " · курсант " + selectedCode + (assignmentTitle ? " · задание: " + assignmentTitle : "") + (pultUpdated ? ". Статус задания в пульте обновлён." : parsed.lessonId && parsed.assignmentId ? ". Статус задания в пульте не подтверждён. Если исходный пульт доступен, повторите тот же файл после восстановления хранилища; результаты не будут начислены повторно." : ". Проверьте карточку участника."));
-        } catch (error) { say(error.message || "Не удалось импортировать результат ситуации.", true); }
-        finally { scenarioFileInput.value = ""; }
+        } catch (error) { if(enabled&&importContext.token===scenarioRequestEpoch)say(error.message || "Не удалось импортировать результат ситуации.", true); }
+        finally { clearScenarioInput(importContext.token); }
       };
-      reader.onerror = function () { say("Не удалось прочитать файл результата.", true); scenarioFileInput.value = ""; };
-      reader.readAsText(file, "utf-8");
+      reader.onerror = function () { if(enabled&&importContext.token===scenarioRequestEpoch&&journalCurrent())say("Не удалось прочитать файл результата.", true);clearScenarioInput(importContext.token); };
+      reader.onabort=function(){clearScenarioInput(importContext.token);};reader.readAsArrayBuffer(file);
     });
   }
-  // Batch PREVIEW only. Existing synchronous journal writers, including
-  // analytics and consent revocation, are not a shared atomic transaction.
-  // Never use this preview to mutate the journal, memory fallback or pult.
+  // Read-only preview and explicit durable-only acceptance of independent
+  // reports. Pult-bound reports and replacements remain individual; batch
+  // never marks the separate board key. Current cooperating writers lock.
   var batchChoose=root.querySelector("#pc-scenario-batch-choose"),batchFile=root.querySelector("#pc-scenario-batch-file"),
     batchCancel=root.querySelector("#pc-scenario-batch-cancel"),batchStatus=root.querySelector("#pc-scenario-batch-status"),
-    batchSummary=root.querySelector("#pc-scenario-batch-summary"),batchGeneration=0,batchContext=null;
+    batchSummary=root.querySelector("#pc-scenario-batch-summary"),batchCommit=root.querySelector("#pc-scenario-batch-commit"),batchGeneration=0,batchContext=null,batchOperation=null;
   function batchT(ru,en,zh){var lang=document.documentElement.lang;return lang==="en"?en:lang==="zh"?zh:ru;}
   function batchMessage(kind){
     var copy={
@@ -632,14 +984,24 @@
       stale:["Выбранное занятие, этап или данные изменились. Повторите проверку; журнал не изменён.","The session, stage or stored data changed. Preview again; journal unchanged.","课程、阶段或已保存数据已变化。请重新预检；日志未更改。"],
       limit:["Выберите от 1 до 20 файлов. Журнал не изменён.","Select 1 to 20 files. Journal unchanged.","请选择 1 至 20 个文件。日志未更改。"],
       unavailable:["Сначала откройте сохранённое занятие с кодами участников. Проверка недоступна при временном или повреждённом хранилище.","Open a stored session with participant codes first. Preview unavailable with temporary or damaged storage.","请先打开含参与者代码的已保存课程。临时或损坏的存储不支持预检。"],
-      done:["Проверка завершена. Ни одного результата не записано; пульт не изменён.","Preview finished. No results saved and the control board is unchanged.","预检已完成。未保存任何结果，课堂控制台未更改。"]
+      done:["Проверка завершена. Ни одного результата не записано; пульт не изменён.","Preview finished. No results saved and the control board is unchanged.","预检已完成。未保存任何结果，课堂控制台未更改。"],
+      cancelled:["Принятие отменено. Ни одного результата не записано.","Acceptance cancelled. No results saved.","已取消接受。未保存任何结果。"],
+      failed:["Пакет не подтверждён как сохранённый. Проверьте журнал перед повтором.","Batch not verified as saved. Check the journal before retrying.","未确认批量保存成功。重试前请检查日志。"],
+      cancelling:["Отмена запрошена; проверяю исход операции.","Cancellation requested; checking the outcome.","已请求取消，正在核实操作结果。"]
     };
     return batchT.apply(null,copy[kind]);
   }
+  function protectBatchFocus(){
+    // Disabling or hiding the focused confirm control drops browser focus to
+    // BODY. Transfer only if this operation owns focus; never steal focus
+    // from another control while asynchronous storage work is pending.
+    if(document.activeElement===batchCommit&&batchChoose&&!batchChoose.disabled)batchChoose.focus();
+  }
   function clearBatch(kind){
     if(!batchStatus)return;
-    batchGeneration++;batchContext=null;batchFile.value="";batchSummary.hidden=true;batchSummary.textContent="";
-    batchStatus.textContent=batchMessage(kind||"cleared");
+    protectBatchFocus();
+    batchGeneration++;batchContext=null;batchFile.value="";batchSummary.hidden=true;batchSummary.textContent="";if(batchCommit){batchCommit.disabled=true;batchCommit.hidden=true;}
+    batchStatus.textContent=batchMessage(batchOperation?"cancelling":(kind||"cleared"));
   }
   function batchSnapshot(){
     if(!enabled||!active()||!active().students.length||journalIsTemporary()||!journalCurrent())return null;
@@ -647,13 +1009,14 @@
     if(["pre","post","practice"].indexOf(stage)===-1)return null;
     try{
       if(localStorage.getItem(CONSENT)!=="1"||localStorage.getItem(KEY)!==durableJournal)return null;
-      return {id:activeId,stage:stage,journal:durableJournal,accepted:acceptedJournal,consent:durableConsent,pult:localStorage.getItem("pp-live-classroom-v1")};
+      var captured=capture();if(!captured.ok||captured.temporary)return null;
+      return {id:activeId,stage:stage,journal:durableJournal,accepted:acceptedJournal,consent:durableConsent,pult:localStorage.getItem("pp-live-classroom-v1"),expected:captured,epoch:captured.epoch,selectionEpoch:captured.selectionEpoch};
     }catch(e){return null;}
   }
   function batchCurrent(ctx){
     if(!ctx||ctx.generation!==batchGeneration)return false;
     var snapshot=batchSnapshot();
-    return !!snapshot&&["id","stage","journal","accepted","consent","pult"].every(function(key){return snapshot[key]===ctx[key];});
+    return !!snapshot&&["id","stage","journal","accepted","consent","pult","epoch","selectionEpoch"].every(function(key){return snapshot[key]===ctx[key];});
   }
   function batchCounts(){return {ready:0,rows:0,duplicate:0,damaged:0,foreignGroup:0,foreignSession:0,foreignAssignment:0,unknownCode:0,overlap:0,capacity:0,individual:0};}
   function assessBatch(files,ctx){
@@ -667,10 +1030,9 @@
       if(typeof raw!=="string"){counts.damaged++;return;}
       var probe,parsed;
       try{
-        probe=JSON.parse(raw);
-        // Original exports are compact or pretty JSON. Reject alternate byte
-        // representations rather than silently accepting duplicate JSON keys.
-        if(raw!==JSON.stringify(probe)&&raw!==JSON.stringify(probe,null,2)&&raw!==JSON.stringify(probe,null,2)+"\n")throw Error("noncanonical");
+        // Strict schema dispatch rejects ambiguous JSON keys while preserving
+        // valid formatting, object member order and one UTF-8 BOM.
+        probe=core.parseStrictJson(raw,150000);
         if(!probe||probe.kind!=="pp-scenario-mission-result"){counts.individual++;return;}
         parsed=core.parseScenarioMissionResult(raw);
       }catch(e){counts.damaged++;return;}
@@ -692,6 +1054,7 @@
       var student=session.students.find(function(s){return s.code.toLocaleLowerCase()===parsed.studentCode.toLocaleLowerCase();});
       if(!student){counts.unknownCode++;return;}
       try{var live=window.PP_CLASSROOM_LIVE;if(live&&live.checkReport)live.checkReport(parsed);}catch(e){counts.foreignAssignment++;return;}
+      if(parsed.lessonId){counts.individual++;return;}
       item.student=student;candidates.push(item);
     });
     var overlaps=new Map();
@@ -711,32 +1074,33 @@
       var total=(items[0].student.scenarioResults||[]).length+items.reduce(function(sum,item){return sum+item.parsed.results.length;},0);
       if(total>30)items.forEach(function(item){item.skip="capacity";});
     });
-    candidates.forEach(function(item){if(item.skip)counts[item.skip]++;else{counts.ready++;counts.rows+=item.parsed.results.length;}});
+    var eligible=[];candidates.forEach(function(item){if(item.skip)counts[item.skip]++;else{counts.ready++;counts.rows+=item.parsed.results.length;eligible.push({studentCode:item.student.code,parsed:item.parsed});}});
     if(Object.keys(counts).filter(function(key){return key!=="rows";}).reduce(function(sum,key){return sum+counts[key];},0)!==files.length)throw Error("preview counts mismatch");
-    return counts;
+    return {counts:counts,eligible:eligible};
   }
   function showBatch(counts,total){
     var labels=[
-      ["ready","Подходят для отдельного принятия","Eligible for individual acceptance","可单独接受"],
+      ["ready","Подходят для принятия пакетом без замены","Eligible for batch acceptance without replacement","可批量接受且不会替换"],
       ["rows","Новых строк в подходящих отчётах","New scenario rows in eligible reports","合格报告中的新情景记录"],
       ["duplicate","Повтор или конфликт идентификатора отчёта","Duplicate or conflicting report ID","重复或冲突的报告编号"],
-      ["damaged","Повреждённые, слишком большие или изменённые файлы","Damaged, oversized or modified files","损坏、过大或已修改的文件"],
+      ["damaged","Повреждённые, неоднозначные или слишком большие файлы","Damaged, ambiguous or oversized files","损坏、有歧义或过大的文件"],
       ["foreignGroup","Другая группа","Different group","其他组别"],
       ["foreignSession","Другое занятие","Different session","其他课程"],
       ["foreignAssignment","Несовпадение известного задания пульта","Known board assignment mismatch","已知课堂任务不匹配"],
       ["unknownCode","Код отсутствует в журнале","Code not in journal","代码不在日志中"],
       ["overlap","Пересечение результатов: требуется отдельное решение","Overlapping results: individual decision required","结果重叠：需单独决定"],
       ["capacity","Превышен лимит результатов участника","Participant result limit exceeded","超出参与者结果上限"],
-      ["individual","Другой формат или отчёт без идентификатора: только по одному","Other format or report without ID: individual review","其他格式或缺少编号：单独审核"]
+      ["individual","Другой формат, отчёт без идентификатора или привязанный к пульту: только по одному","Other format, report without ID or board-bound report: individual review","其他格式、缺少编号或绑定课堂控制台的报告：单独审核"]
     ];
     batchSummary.textContent="";
     var intro=document.createElement("p");intro.textContent=batchT("Проверено файлов: ","Files checked: ","已检查文件：")+total;batchSummary.appendChild(intro);
     var list=document.createElement("ul");labels.forEach(function(row){var li=document.createElement("li");li.textContent=batchT(row[1],row[2],row[3])+": "+counts[row[0]];list.appendChild(li);});batchSummary.appendChild(list);
-    batchSummary.hidden=false;batchStatus.textContent=batchMessage("done");
+    batchSummary.hidden=false;batchStatus.textContent=batchMessage("done");if(batchCommit){var unavailable=!txLocks||typeof txLocks.request!=="function";batchCommit.hidden=counts.ready===0||unavailable;batchCommit.disabled=counts.ready===0||unavailable;if(unavailable)batchStatus.textContent=batchT("Проверка завершена. Безопасная блокировка недоступна; пакет не может быть сохранён.","Preview finished. Safe locking unavailable; batch cannot be saved.","预检已完成。安全锁不可用，无法保存批量报告。");}
   }
-  if(batchChoose&&batchFile&&batchCancel&&batchStatus&&batchSummary){
+  if(batchChoose&&batchFile&&batchCancel&&batchStatus&&batchSummary&&batchCommit){
     batchStatus.textContent=batchMessage("idle");
     batchChoose.addEventListener("click",function(){
+      if(batchOperation){batchStatus.textContent=batchMessage("cancelling");return;}
       var ctx=batchSnapshot();if(!ctx){clearBatch("unavailable");return;}
       clearBatch("idle");ctx.generation=batchGeneration;batchContext=ctx;batchFile.click();
     });
@@ -753,25 +1117,56 @@
         }));
         if(!ctx||ctx.generation!==batchGeneration)return;
         if(!batchCurrent(ctx)){clearBatch("stale");return;}
-        var counts=assessBatch(raws,ctx);
+        var assessed=assessBatch(raws,ctx);
         if(!batchCurrent(ctx)){clearBatch("stale");return;}
-        showBatch(counts,files.length);
+        ctx.raws=raws;ctx.counts=assessed.counts;
+        showBatch(assessed.counts,files.length);
       }catch(e){if(ctx&&ctx.generation===batchGeneration)clearBatch("stale");}
+    });
+    batchCommit.addEventListener("click",async function(){
+      var ctx=batchContext;
+      if(!ctx||ctx.committing||!ctx.counts||!ctx.counts.ready||!batchCurrent(ctx)){clearBatch("stale");return;}
+      if(!window.confirm(batchT(
+        "Принять только новые независимые отчёты без замены: ","Accept only new independent reports without replacing results: ","仅接受新的独立报告，不替换结果：")+ctx.counts.ready+batchT(" файлов, строк: "," files, rows: "," 个文件，记录：")+ctx.counts.rows+batchT(". Старые версии вкладок должны быть закрыты или обновлены. Продолжить?",". Close or reload older-version tabs first. Continue?","。请先关闭或刷新旧版本标签页。继续吗？"))){
+        batchStatus.textContent=batchMessage("cancelled");return;
+      }
+      if(!batchCurrent(ctx)){clearBatch("stale");return;}
+      ctx.committing=true;batchOperation=ctx;protectBatchFocus();batchCommit.disabled=true;
+      var result=await mutate({expected:ctx.expected,sessionId:ctx.id,stage:ctx.stage,allowTemporary:false,contextCheck:function(){return batchContext===ctx&&batchCurrent(ctx);}},function(draft,context){
+        var assessed=assessBatch(ctx.raws,ctx);
+        if(JSON.stringify(assessed.counts)!==JSON.stringify(ctx.counts))throw Error("changed preview");
+        assessed.eligible.forEach(function(item){
+          var parsed=item.parsed,student=context.session.students.find(function(s){return s.code===item.studentCode;});
+          if(!student||parsed.lessonId)throw Error("batch binding");
+          if(student.scenarioResults.length+parsed.results.length>30)throw Error("capacity");
+          parsed.results.forEach(function(r){
+            if(student.scenarioResults.some(function(old){return old.stage===ctx.stage&&old.scenarioId===r.scenarioId;}))throw Error("overlap");
+            student.scenarioResults.push({scenarioId:r.scenarioId,title:r.title,stage:ctx.stage,level:r.level,chain:r.chain,correct:r.correct,total:r.total,percent:r.percent,timed:r.timed,elapsedSeconds:r.elapsedSeconds,completedAt:r.completedAt,decisions:r.decisions,reportId:parsed.reportId,assignmentId:parsed.assignmentId,assignmentTitle:parsed.assignmentTitle});
+          });
+        });
+        var normalized=core.normalizeState(draft);draft.sessions=normalized.sessions;
+        return {files:assessed.counts.ready,rows:assessed.counts.rows};
+      });
+      var wasCancelled=batchContext!==ctx;batchOperation=null;
+      if(!result.ok||!result.durable){clearBatch(wasCancelled&&!result.mayHaveCommitted&&/^stale/.test(result.reason)?"cancelled":"failed");return;}
+      clearBatch("cleared");render();
+      batchStatus.textContent=batchT("Пакет сохранён в журнале: ","Batch durably saved in the journal: ","批量报告已持久保存到日志：")+result.metadata.files+batchT(" файлов, строк: "," files, rows: "," 个文件，记录：")+result.metadata.rows+batchT(". Пульт не изменён.",". The control board is unchanged.","。课堂控制台未更改。")+
+        (wasCancelled?batchT(" Отмена поступила после записи."," Cancellation came after the write.","取消发生在写入之后。"):"");
     });
     root.addEventListener("change",function(event){if(batchContext&&(event.target===sessionSelect||event.target===scenarioStageSelect||event.target===consent))clearBatch("stale");});
     root.addEventListener("pp:journal-change",function(){if(batchContext&&!batchCurrent(batchContext))clearBatch("stale");});
     window.addEventListener("storage",function(event){if(batchContext&&(event.key===null||event.key===KEY||event.key===CONSENT||event.key==="pp-live-classroom-v1")&&!batchCurrent(batchContext))clearBatch("stale");});
   }
   root.querySelector("#pc-print").addEventListener("click", printCurrent);
-  root.querySelector("#pc-delete-session").addEventListener("click", function () {
-    if (!enabled || !active() || !journalCurrent() || !window.confirm("Удалить выбранное занятие, его пульты и все оценки?") || !journalCurrent()) return;
-    state.sessions = state.sessions.filter(function (s) { return s.id !== activeId; }); if (!save()) return;
-    activeId = ""; render(); say("Занятие удалено.");
+  root.querySelector("#pc-delete-session").addEventListener("click",async function(){
+    var session=active(),expected=capture();if(!enabled||!session||!expected.ok||!noUnsubmittedCodes()||!window.confirm("Удалить выбранное занятие, его пульты и все оценки?")||!journalCurrent())return;
+    if(!await changeJournalWithoutDraft(function(draft){draft.sessions=draft.sessions.filter(function(s){return s.id!==session.id;});},{expected:expected,sessionId:session.id}))return;
+    activeId = ""; render(); deletionNotice("Занятие удалено.",session.id,false);
   });
-  root.querySelector("#pc-delete-all").addEventListener("click", function () {
-    if (!enabled || !journalCurrent() || !window.confirm("Удалить весь локальный журнал и все пульты на этом устройстве?") || !journalCurrent()) return;
-    state = core.blank(); if (!save()) return;
-    activeId = ""; render(); say("Локальный журнал очищен.");
+  root.querySelector("#pc-delete-all").addEventListener("click",async function(){
+    var expected=capture();if(!enabled||!expected.ok||!noUnsubmittedCodes()||!window.confirm("Удалить весь локальный журнал и все пульты на этом устройстве?")||!journalCurrent())return;
+    if(!await changeJournalWithoutDraft(function(draft){draft.sessions=[];},{expected:expected}))return;
+    activeId = ""; render(); deletionNotice("Локальный журнал очищен.",null,true);
   });
   window.addEventListener("afterprint", function () { document.body.classList.remove("print-classroom"); printArea.innerHTML = ""; });
   function readJournal() {
@@ -813,12 +1208,30 @@
       durableJournal = rawGet(KEY);
     }
   } catch (error) { blockJournalRead(); }
+  // A revoked residual is not ordinary usable state. Offer an explicit
+  // deletion path without showing its prior records or re-enabling consent.
+  if(!enabled&&!readBlock&&durableConsent===null&&durableJournal!==null){
+    var residualButton=document.createElement("button");
+    residualButton.type="button";residualButton.className="btn secondary";residualButton.id="pc-delete-residual";
+    residualButton.textContent=localJournalMessage({ru:"Удалить остаток журнала",en:"Delete residual journal",zh:"删除残留日志"});
+    status.insertAdjacentElement("afterend",residualButton);say(localJournalMessage(journalRemovalErrors),true);
+    residualButton.addEventListener("click",async function(){
+      var expected=tx.snapshot();
+      if(!window.confirm(localJournalMessage({ru:"Удалить оставшиеся данные журнала из этого браузера?",en:"Delete the remaining journal data from this browser?",zh:"确认删除此浏览器中残留的日志数据？"})))return;
+      if(residualButton.disabled)return;residualButton.disabled=true;pendingDelta(1);
+      var outcome;try{outcome=await tx.revoke({expected:expected,confirmed:true,contextCheck:function(){return !enabled;}});}finally{pendingDelta(-1);}
+      if(!outcome.ok){residualButton.disabled=false;say(localJournalMessage(journalRemovalErrors),true);return;}
+      durableJournal=null;durableConsent=null;readBlock="";conflict="";removalFailed=false;state=core.blank();acceptedJournal=JSON.stringify(state);stateEpoch++;activeId="";
+      residualButton.remove();render();deletionNotice(localJournalMessage({ru:"Остаток журнала удалён.",en:"Residual journal deleted.",zh:"残留日志已删除。"}),null,true);
+    });
+  }
   window.PP_CLASSROOM_APP = root.PP_CLASSROOM_APP = {
-    getState: function () { return state; },
-    getActive: function () { return active(); },
+    getState: function(){return copyState(state);},
+    getActive: function(){var session=active();return session?copyState(session):null;},
+    capture:capture,mutate:mutate,lockName:tx.lockName,
     isEnabled: function () { return enabled; },
     isTemporary: journalIsTemporary,
-    isReadBlocked: function () { return !!(readBlock || conflict); },
+    isReadBlocked:function(){return !!(readBlock||conflict||(!enabled&&durableConsent===null&&durableJournal!==null));},
     canEdit: journalCurrent,
     canExport: journalCanExport,
     save: save,
@@ -826,7 +1239,7 @@
     renderRoster: renderRoster,
     say: say,
     showNotice: showNotice,
-    setActive: function (id) { if (state.sessions.some(function (s) { return s.id === id; })) { activeId = id; render(); return true; } return false; }
+    setActive:function(id){if(state.sessions.some(function(s){return s.id===id;})){if(activeId!==id){selectionEpoch++;scenarioRequestEpoch++;restoreRequestEpoch++;}activeId=id;render();return true;}return false;}
   };
   root.querySelector("#pc-date").value = localDate(); render();
   function followHash() {
@@ -834,6 +1247,7 @@
     if (target && (target.closest(".tool-folded") || target.closest("#pc-workspace"))) jumpTo(target.id);
   }
   window.addEventListener("storage", function (event) {
+    if(enabled&&durableConsent==="1"&&event.key===CONSENT&&event.newValue!=="1"){hideJournalAfterRevocation();journalCurrent(true);return;}
     if (enabled && (event.key === null || event.key === KEY || event.key === CONSENT)) journalCurrent(true);
   });
   window.addEventListener("hashchange", followHash);

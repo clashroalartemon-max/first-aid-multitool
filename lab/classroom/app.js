@@ -1,15 +1,20 @@
 'use strict';
 (function(){
-const C=ClassroomV5,$=id=>document.getElementById(id),key='firstaid-classroom-neutral-v5';let state=C.blank(),persist=false,preview=null,epoch=0;
+const C=ClassroomV5,$=id=>document.getElementById(id),key='firstaid-classroom-neutral-v5';let state=C.blank(),persist=false,preview=null,backupReading=false,epoch=0;
 const out=(id,text)=>{$(id).textContent=text}, val=id=>$(id).value, num=id=>{const x=val(id);return x===''?NaN:Number(x)};
 const sampleMap={schema:'classroom-kit-v1',kit:'NEUTRAL-01',items:[{id:'OBJ-A',cell:1},{id:'OBJ-B',cell:5},{id:'OBJ-C',cell:9}]};
 const sampleSignal={schema:'classroom-signal-v2',synthetic:true,events:[{type:'stage',atMs:0,unit:'s',value:0},{type:'signal',atMs:250,unit:'count',value:null},{type:'signal',atMs:500,unit:'count',value:3}]};
 function storageWrite(){if(!persist)return;try{sessionStorage.setItem(key,JSON.stringify(state));out('storageStatus','Снимок этой вкладки обновлён. Для переноса скачайте JSON.')}catch(e){try{sessionStorage.removeItem(key)}catch{}persist=false;$('persist').checked=false;out('storageStatus','Сохранение не удалось; старая копия удалена по возможности. Скачайте JSON. Текущий сеанс не потерян.')}}
-function invalidate(){preview=null;epoch++;$('backupApply').disabled=true}
-function commit(next){state=C.validate(next);invalidate();storageWrite();render()}
+function invalidate(message='Предпросмотр снимка отменён: текущий сеанс не заменён. Выберите снимок снова.',restoreFocus=true){
+ const pending=preview!==null||backupReading;
+ if(restoreFocus&&document.activeElement===$('backupApply'))$('backupFile').focus();
+ preview=null;backupReading=false;epoch++;$('backupApply').disabled=true;
+ if(pending&&message)out('backupStatus',message);
+}
+function commit(next,restoring=false){state=C.validate(next);invalidate(restoring?null:undefined);storageWrite();render()}
 function safe(id,fn){return (...args)=>{try{return fn(...args)}catch(e){out(id,'Отклонено: '+e.message)}}}
 function download(name,data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
-async function importFile(e,limit,id,accept){const file=e.target.files[0];if(!file)return;const ticket=++epoch;preview=null;$('backupApply').disabled=true;try{if(!Number.isSafeInteger(file.size)||file.size<=0||file.size>limit)throw Error('Файл недопустимого размера');const bytes=await file.arrayBuffer();if(ticket!==epoch)return;if(!(bytes instanceof ArrayBuffer)||bytes.byteLength!==file.size)throw Error('Размер прочитанного файла не совпал');const raw=C.decodeStrict(bytes,limit);const x=C.parseStrict(raw,limit);if(ticket===epoch)accept(x)}catch(err){if(ticket===epoch)out(id,'Отклонено: '+err.message+'. Принятый сеанс сохранён.')}finally{if(ticket===epoch||e.target.files[0]===file)e.target.value=''}}
+async function importFile(e,limit,id,accept){const file=e.target.files[0];if(!file)return;invalidate();const ticket=epoch;if(id==='backupStatus'){backupReading=true;out(id,'Проверка снимка… Текущий сеанс не изменён.')}try{if(!Number.isSafeInteger(file.size)||file.size<=0||file.size>limit)throw Error('Файл недопустимого размера');const bytes=await file.arrayBuffer();if(ticket!==epoch)return;if(!(bytes instanceof ArrayBuffer)||bytes.byteLength!==file.size)throw Error('Размер прочитанного файла не совпал');const raw=C.decodeStrict(bytes,limit);const x=C.parseStrict(raw,limit);if(ticket===epoch)accept(x)}catch(err){if(ticket===epoch)out(id,'Отклонено: '+err.message+'. Принятый сеанс сохранён.')}finally{if(ticket===epoch&&id==='backupStatus')backupReading=false;if(ticket===epoch||e.target.files[0]===file)e.target.value=''}}
 function roomInput(){return C.roomPacket({schema:'classroom-pause-k7-v1',scenario:C.SCENE,room:val('room'),pause:num('pause'),ready:num('ready'),size:num('roomSize')})}
 function roomAccept(x){const r=C.putRoom(state,x);commit(r.state);out('roomStatus',r.status==='duplicate'?'Повтор: статистика не изменена.':'Пакет принят.') }
 function kitLoad(map){commit(C.transition(state,s=>{s.kit={map:C.kitMap(map),before:null,after:null}}));$('kitLayout').hidden=true;out('kitStatus','Условная карта принята; старые измерения не смешиваются.')}
@@ -28,8 +33,8 @@ try{const raw=sessionStorage.getItem(key);if(raw!==null){state=C.validate(C.pars
 $('persist').onchange=()=>{persist=$('persist').checked;if(persist)storageWrite();else{try{sessionStorage.removeItem(key);out('storageStatus','Автовосстановление выключено; снимок вкладки удалён.')}catch(e){out('storageStatus','Удаление снимка не подтверждено; очистите данные этой вкладки вручную.')}}};
 $('backupSave').onclick=()=>download('classroom-neutral-v5.json',C.validate(state));
 $('backupFile').onchange=e=>importFile(e,1048576,'backupStatus',x=>{preview=C.validate(x);$('backupApply').disabled=false;out('backupStatus','Снимок проверен: '+preview.rooms.length+' пакетов комнат; '+(preview.signal?preview.signal.packet.events.length:0)+' синтетических измерений. Для замены нажмите подтверждение. Текущий сеанс пока не изменён.')});
-$('backupApply').onclick=safe('backupStatus',()=>{if(!preview)throw Error('Нет проверенного снимка');commit(preview);$('kitLayout').hidden=true;out('backupStatus','Снимок восстановлен. Производные итоги пересчитаны.')});
-$('backupCancel').onclick=()=>{invalidate();$('backupFile').value='';out('backupStatus','Импорт отменён. Текущий сеанс сохранён.')};
+$('backupApply').onclick=safe('backupStatus',()=>{if(!preview)throw Error('Нет проверенного снимка');commit(preview,true);$('kitLayout').hidden=true;out('backupStatus','Снимок восстановлен. Производные итоги пересчитаны.')});
+$('backupCancel').onclick=()=>{invalidate(null);$('backupFile').value='';out('backupStatus','Импорт отменён. Текущий сеанс сохранён.')};
 $('reset').onclick=()=>{if(confirm('Очистить нейтральный сеанс? Скачанные файлы сохранятся.')){commit(C.blank());out('backupStatus','Сеанс очищен.')}};
 $('waitAdd').onclick=safe('waitStatus',()=>{commit(C.addWait(state,val('waitPhase'),{role:val('waitRole'),needs:val('waitNeeds'),necessary:val('waitNecessary'),start:num('waitStart'),end:num('waitEnd')}));out('waitStatus','Интервал принят.')});
 $('waitClose').onclick=safe('waitStatus',()=>{commit(C.closeWait(state,val('waitPhase'),false));out('waitStatus','Раунд закрыт.')});
@@ -45,7 +50,7 @@ for(const p of ['before','after'])$('kit'+(p==='before'?'Before':'After')).oncli
 $('signalSample').onclick=safe('signalStatus',()=>signalLoad(sampleSignal));$('signalFile').onchange=e=>importFile(e,100000,'signalStatus',signalLoad);
 $('signalClear').onclick=()=>{commit(C.transition(state,s=>{s.signal=null}));out('signalStatus','Буфер очищен.')};
 $('markerAdd').onclick=safe('signalStatus',()=>{commit(C.transition(state,s=>{if(!s.signal)throw Error('Нет пакета');s.signal.markers.push({id:num('markerId'),atMs:num('markerMs')})}));out('signalStatus','Метка принята.')});
-window.addEventListener('pagehide',()=>{invalidate();for(const id of ['backupFile','roomFile','kitFile','signalFile'])$(id).value=''});
+window.addEventListener('pagehide',()=>{invalidate(null,false);for(const id of ['backupFile','roomFile','kitFile','signalFile'])$(id).value=''});
 window.addEventListener('pageshow',event=>{if(event.persisted){out('backupStatus','Незавершённый импорт отменён при переходе. Текущий сеанс сохранён.');render()}});
 render();
 if(location.hash==='#station-ST-K7'){$('stationInput').value='ST-K7';if(!state.station.opened)station();else out('stationStatus','Паспорт восстановлен; перезагрузка не считается новым сканированием.')}

@@ -33,10 +33,66 @@
     return !!mix && Number(mix[1]) === total && total <= 200;
   }
   var QUIZ_FILES = ["test-01-obiazannosti.json", "test-02-algoritm.json", "test-03-slr-and.json", "test-04-krovotecheniya.json", "test-05-situacii.json"];
+  // Strict duplicate-key detection for imported JSON. Retain normal JSON
+  // whitespace, key order, escaped Unicode and one intentional leading BOM.
+  // File reads must decode strict UTF-8 before calling this parser.
+  function fitsUtf8(raw,maxBytes) {
+    if(typeof raw!=="string"||!Number.isSafeInteger(maxBytes)||maxBytes<=0||raw.length>maxBytes)return false;
+    var bytes=0;
+    for(var i=0;i<raw.length;i++){
+      var c=raw.charCodeAt(i);
+      if(c<0x80)bytes++;
+      else if(c<0x800)bytes+=2;
+      else if(c>=0xd800&&c<=0xdbff&&i+1<raw.length&&raw.charCodeAt(i+1)>=0xdc00&&raw.charCodeAt(i+1)<=0xdfff){bytes+=4;i++;}
+      else bytes+=3; // UTF-8 replacement for any lone surrogate, as TextEncoder
+      if(bytes>maxBytes)return false;
+    }
+    return true;
+  }
+  function parseStrictJson(raw, maxBytes, oversizedMessage, malformedMessage) {
+    var badText=malformedMessage||"Файл не является корректным JSON.";
+    if(!fitsUtf8(raw,maxBytes))throw new Error(oversizedMessage||"Файл пуст или превышает допустимый размер.");
+    if(raw.charAt(0)==="\ufeff")raw=raw.slice(1);
+    var i=0,tokens=0,limit=Math.min(250000,maxBytes),atom=/(?:true|false|null|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[Ee][+-]?[0-9]+)?)/y;
+    function bad(){throw new Error(badText);}
+    function tick(){if(++tokens>limit)throw new Error("Слишком сложная структура JSON.");}
+    function space(){while(i<raw.length&&(raw[i]===" "||raw[i]==="\t"||raw[i]==="\r"||raw[i]==="\n"))i++;}
+    function string(){
+      if(raw[i++]!=='"')bad();
+      var start=i-1;
+      while(i<raw.length){
+        var c=raw[i++];
+        if(c==="\\"){if(i>=raw.length)bad();i++;continue;}
+        if(c==='"'){try{return JSON.parse(raw.slice(start,i));}catch(_){bad();}}
+        if(c.charCodeAt(0)<32)bad();
+      }
+      bad();
+    }
+    function value(depth){
+      if(depth>48)throw new Error("Слишком сложная структура JSON.");
+      tick();space();
+      if(raw[i]==="{"){
+        i++;space();var names=new Set();
+        if(raw[i]==="}"){i++;return;}
+        while(true){
+          space();tick();var name=string();
+          if(names.has(name))throw new Error("Файл JSON содержит повторяющееся имя поля.");
+          names.add(name);space();if(raw[i++]!==":")bad();
+          value(depth+1);space();if(raw[i]==="}"){i++;return;}if(raw[i++]!==",")bad();
+        }
+      }
+      if(raw[i]==="["){
+        i++;space();if(raw[i]==="]"){i++;return;}
+        while(true){value(depth+1);space();if(raw[i]==="]"){i++;return;}if(raw[i++]!==",")bad();}
+      }
+      if(raw[i]==='"'){string();return;}
+      atom.lastIndex=i;var match=atom.exec(raw);if(!match)bad();i=atom.lastIndex;
+    }
+    value(0);space();if(i!==raw.length)bad();
+    try{return JSON.parse(raw);}catch(_){bad();}
+  }
   function parseScenarioResult(raw) {
-    if (typeof raw !== "string" || raw.length > 40000) throw new Error("Файл результата ситуации пуст или превышает 40 КБ.");
-    var data;
-    try { data = JSON.parse(raw); } catch (e) { throw new Error("Файл результата ситуации не является корректным JSON."); }
+    var data=parseStrictJson(raw,40000,"Файл результата ситуации пуст или превышает 40 КБ.","Файл результата ситуации не является корректным JSON.");
     if (!data || typeof data !== "object" || Array.isArray(data) || data.kind !== "pp-scenario-result" || data.version !== 1) throw new Error("Это не файл результата ситуации First Aid Multitool.");
     var allowed = ["kind", "version", "scenarioId", "title", "level", "chain", "correct", "total", "timed", "elapsedSeconds", "completedAt", "decisions", "assignmentId", "assignmentTitle", "studentCode"];
     if (Object.keys(data).some(function (key) { return allowed.indexOf(key) === -1; })) throw new Error("Файл содержит неподдерживаемые поля. Скачайте результат ситуации повторно.");
@@ -72,9 +128,7 @@
     return { scenarioId: data.scenarioId, title: data.title.trim(), level: data.level, chain: data.chain, correct: data.correct, total: data.total, percent: Math.round(data.correct / data.total * 100), timed: data.timed, elapsedSeconds: data.elapsedSeconds, completedAt: data.completedAt, decisions: decisions, assignmentId: assignmentId, assignmentTitle: assignmentTitle, studentCode: studentCode };
   }
   function parseScenarioMissionResult(raw) {
-    if (typeof raw !== "string" || raw.length > 150000) throw new Error("Файл миссии пуст или превышает 150 КБ.");
-    var data;
-    try { data = JSON.parse(raw); } catch (e) { throw new Error("Файл миссии не является корректным JSON."); }
+    var data=parseStrictJson(raw,150000,"Файл миссии пуст или превышает 150 КБ.","Файл миссии не является корректным JSON.");
     if (!data || typeof data !== "object" || Array.isArray(data) || data.kind !== "pp-scenario-mission-result" || data.version !== 1 ||
         Object.keys(data).some(function (key) { return ["kind", "version", "reportId", "assignmentId", "lessonId", "groupLabel", "assignmentTitle", "studentCode", "startedAt", "completedAt", "elapsedSeconds", "results"].indexOf(key) === -1; }) ||
         typeof data.assignmentId !== "string" || !/^[a-z0-9_-]{1,64}$/i.test(data.assignmentId) ||
@@ -192,9 +246,7 @@
     var d = new Date(date + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10);
   }
   function parseQuizResult(raw) {
-    if (typeof raw !== "string" || raw.length > 20000) throw new Error("Файл результата пуст или превышает 20 КБ.");
-    var data;
-    try { data = JSON.parse(raw); } catch (e) { throw new Error("Файл результата не является корректным JSON."); }
+    var data=parseStrictJson(raw,20000,"Файл результата пуст или превышает 20 КБ.","Файл результата не является корректным JSON.");
     if (!data || typeof data !== "object" || Array.isArray(data) || data.kind !== "pp-quiz-result" || data.version !== 1) throw new Error("Это не файл результата теста First Aid Multitool.");
     var allowed = ["kind", "version", "file", "title", "score", "total", "completedAt"];
     if (Object.keys(data).some(function (key) { return allowed.indexOf(key) === -1; })) throw new Error("Файл содержит неподдерживаемые поля. Экспортируйте результат повторно со страницы теста.");
@@ -275,10 +327,8 @@
     return { session: session, student: student, stage: context.stage };
   }
   function parseImport(raw) {
-    if (typeof raw !== "string" || raw.length > 1000000) throw new Error("Файл пуст или превышает 1 МБ.");
-    var parsed;
-    try { parsed = JSON.parse(raw); } catch (e) { throw new Error("Файл не является корректным JSON."); }
+    var parsed=parseStrictJson(raw,1000000,"Файл пуст или превышает 1 МБ.","Файл не является корректным JSON.");
     return normalizeState(parsed);
   }
-  root.PP_CLASSROOM_CORE = { version: VERSION, rubric: RUBRIC, topics: TOPICS, blank: blank, normalizeState: normalizeState, stats: stats, studentAnalytics: studentAnalytics, groupAnalytics: groupAnalytics, stagePercent: stagePercent, quizResultsSummary: quizResultsSummary, parseQuizResult: parseQuizResult, parseScenarioResult: parseScenarioResult, parseScenarioMissionResult: parseScenarioMissionResult, resolveImportTarget: resolveImportTarget, csvCell: csvCell, exportCSV: exportCSV, parseImport: parseImport, limits: { sessions: MAX_SESSIONS, students: MAX_STUDENTS } };
+  root.PP_CLASSROOM_CORE = { version: VERSION, rubric: RUBRIC, topics: TOPICS, blank: blank, normalizeState: normalizeState, stats: stats, studentAnalytics: studentAnalytics, groupAnalytics: groupAnalytics, stagePercent: stagePercent, quizResultsSummary: quizResultsSummary, parseQuizResult: parseQuizResult, parseScenarioResult: parseScenarioResult, parseScenarioMissionResult: parseScenarioMissionResult, resolveImportTarget: resolveImportTarget, csvCell: csvCell, exportCSV: exportCSV, parseImport: parseImport, parseStrictJson:parseStrictJson, limits: { sessions: MAX_SESSIONS, students: MAX_STUDENTS } };
 })(typeof window !== "undefined" ? window : globalThis);

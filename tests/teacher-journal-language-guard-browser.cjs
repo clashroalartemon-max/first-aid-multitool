@@ -13,6 +13,7 @@ const fixtures = [
   { lang: "en", next: "zh", deny: languageKey, records: true, blocked: true, warning: /would not save the setting/ }
 ];
 
+async function settled(page){await page.waitForFunction(()=>document.querySelector("#pp-classroom").dataset.journalPending!=="true");}
 async function summary(page) {
   return page.evaluate(([journal, consent, language]) => {
     const app = window.PP_CLASSROOM_APP;
@@ -55,14 +56,14 @@ async function summary(page) {
         page.on("pageerror", error => errors.push(error.message));
         await page.goto(base + "/teachers.html", { waitUntil: "load" });
         await page.waitForFunction(lang => window.PP_CLASSROOM_APP && document.documentElement.lang === lang, fixture.lang);
-        await page.check("#pc-consent");
+        await page.check("#pc-consent");await settled(page);
         if (fixture.records) {
           await page.fill("#pc-group", "QA");
           await page.fill("#pc-title", "Синтетическое занятие");
-          await page.click("#pc-session-form button");
+          await page.click("#pc-session-form button");await settled(page);
           await page.fill("#pc-student-code", "QA-LANG-01");
-          await page.click("#pc-student-form button");
-          await page.selectOption("#pc-score-0-0", "2");
+          await page.click("#pc-student-form button");await settled(page);
+          await page.selectOption("#pc-score-0-0", "2");await settled(page);
         }
         const before = await summary(page);
         assert.equal(before.records, fixture.records ? 1 : 0);

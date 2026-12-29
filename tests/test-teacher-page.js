@@ -35,7 +35,8 @@ assert.match(classroom, /parsed\.lessonId !== session\.id/);
 assert.match(classroom, /parsed\.groupLabel/);
 assert.match(classroom, /pendingScenarioImport/);
 assert.match(classroom, /core\.resolveImportTarget\(state\.sessions, activeSession && activeSession\.id, importContext/);
-assert.match(classroom, /PP_CLASSROOM_LIVE\.markAssignmentReport/);
+assert.match(classroom, /outcome\.durable&&parsed\.lessonId&&parsed\.assignmentId/);
+assert.match(classroom, /await live\.markAssignmentReportDurable\(lessonId,assignmentId,studentCode,reportId\)/);
 assert.match(classroom, /bulkAddButton.addEventListener\("click"/);
 assert.match(classroom, /Повторы и уже существующие коды пропущены/);
 assert.match(classroom, /Список не изменён/);
@@ -43,7 +44,13 @@ assert.match(classroom, /rosterSearch.addEventListener\("input", renderRoster\)/
 assert.match(classroom, /участники не найдены/);
 assert.match(analytics, /function sessionHistory\(student, currentSession\)/);
 assert.match(analytics, /pendingQuizImport/);
-assert.match(analytics, /core\.resolveImportTarget\(app\.getState\(\)\.sessions, activeSession && activeSession\.id, importContext/);
+// The transactional import now binds session, participant, stage and
+// captured journal revision/consent to the durable operation.
+assert.match(analytics, /session\.id === context\.sessionId/);
+assert.match(analytics, /student\.code === context\.studentCode/);
+assert.match(analytics, /value === context\.stage/);
+assert.match(analytics, /sameCapture\(importContext\.expected,capture\(\)\)/);
+assert.match(analytics, /app\.mutate\(\{expected:importContext\.expected,sessionId:importContext\.sessionId,studentCode:importContext\.studentCode,stage:importContext\.stage/);
 assert.match(analytics, /История обучения/);
 assert.match(analytics, /Практика по ситуационным задачам/);
 assert.match(analytics, /Импортировано ситуаций/);

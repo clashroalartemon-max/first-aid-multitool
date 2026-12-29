@@ -7,7 +7,7 @@
 <title>Мой прогресс — Первая помощь</title>
 <meta name="description" content="Баллы, уровни и достижения по тестам и ситуациям. Сохранение на устройстве включается пользователем; данные не покидают браузер.">
 <meta name="referrer" content="no-referrer">
-<script src="js/site-trust.js?v=pjw6f8DFloQlcd" integrity="sha384-5McjONer8edTwE3q4i5Ma+SeY48s6E4MsvfJoGj/cAoPTZAvhYNnGN+gG8JR+eM6"></script>
+<script src="js/site-trust.js?v=ZMaEgJ1AXAp5tS" integrity="sha384-DFNo0m2IWdGlVDcBjOsjn6yQBFsW7D2l1iXFLl+tt2hgipG4K4Wmso9lKnz9VhdY"></script>
 <link rel="stylesheet" href="css/site-trust.css?v=1Foc7vXsGjryiO" integrity="sha384-xFS1mR+Ozbwho+h2LKqzow1+yXRXRrEhxgQJ+q5TLkqt3SXATMmYRWAb4TYF5jVo">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="favicon.svg">
@@ -22,11 +22,11 @@
 <link rel="stylesheet" href="css/v2-mobile.css?v=9.23" integrity="sha384-TUD1jYsDIaZlJsFDc0wRWV0TtdUB/MlwjZMu1X/GsgEoM4HwmptiutL/7iXeiMNM">
 <link rel="stylesheet" href="css/v3.css?v=9.23" integrity="sha384-/LrcB+6GtsGYA0Sz4/+zK4i5lQvxffp4xR/kPwBwOX1ALafCRQTPiiWaPJzhx/x6">
 <link rel="stylesheet" href="css/v4.css?v=9.23" integrity="sha384-JE4icE8eLIAqTTbFNZinqxjCEEOqliI8iQMXJMsgYdU4miD32btuXE1ZN8PkBOhH">
-  <link rel="stylesheet" href="css/v5.css?v=9.23" integrity="sha384-N75w4Mtvqv1TFKc4CwCvbTIowd9j+7XsX7Cj0Cw2G3KCuaybt7Ao97eYDmnmLVtc">
+  <link rel="stylesheet" href="css/v5.css?v=9.23" integrity="sha384-G88BJju8R69T1ztnBweIGj+fD1ljSH4kcZAH5hxxWVMljRm2wfsEiZufOHMIH8gQ">
   <link rel="stylesheet" href="css/v6.css?v=9.23" integrity="sha384-qZEtxepV0aukJzSRLCAYziWTT2O25lla+wiLLxog3Uo6oT19lwOqMVbytDpGzhLV">
 <link rel="stylesheet" href="css/mobile.css?v=9.23" integrity="sha384-gScx1Ehbx0k1d5JaOJZagodQqx7C9G2stxrlUM/JJo7FSt9eJMscUDOqu4ZGoyP5">
   <link rel="stylesheet" href="css/theme.css?v=9.25" integrity="sha384-T9V2ZgRc1EyafpzSVbC2L/RZkTtPWu9F1JjDJytOQXzZR/WXCcK5pIP+jX83ldz3">
-<link rel="stylesheet" href="css/adaptive-learning.css?v=2.0" integrity="sha384-mw7gb7y8DlpkjvIqlSCpueDNoeC5g00pWffER3mpNj+DOBagSaqN9Rpr0AVtkl/i">
+<link rel="stylesheet" href="css/adaptive-learning.css?v=2.0" integrity="sha384-yZ4k0RIWFE1kQ81FC5fGEoS0TDTQIZqXutLS4d8mEJXbCbBKfgku8AozPMADIXAC">
 <link rel="canonical" href="https://clashroalartemon-max.github.io/first-aid-multitool/progress.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Первая помощь — сотрудникам полиции">
@@ -85,10 +85,10 @@
 <main id="main">
   <div class="container">
     <div class="pp-page-head">
-      <div class="crumbs"><a href="index.html">Главная</a> / Мой прогресс</div>
-      <span class="pp-kicker">Баллы и достижения</span>
-      <h1>Мой прогресс</h1>
-      <p class="pp-lead">Баллы начисляются за правильные ответы в тестах и ситуациях, достижения — за результаты. По умолчанию ничего не сохраняется; хранение включается вручную и работает только в этом браузере.</p>
+      <div class="crumbs"><a href="index.html" data-atlas-en="Home" data-atlas-zh="首页">Главная</a><span data-atlas-en=" / My progress" data-atlas-zh=" / 我的进步"> / Мой прогресс</span></div>
+      <span class="pp-kicker" data-atlas-en="Points and achievements" data-atlas-zh="积分和成就">Баллы и достижения</span>
+      <h1 data-atlas-en="My progress" data-atlas-zh="我的进度">Мой прогресс</h1>
+      <p class="pp-lead" data-atlas-en="Points are awarded for correct answers in tests and scenarios, achievements for results. Nothing is saved by default; storage is enabled manually and works only in this browser." data-atlas-zh="在测试和情境中正确回答即可获得分数，根据结果获得成就。默认情况下，不保存任何内容；存储是手动启用的，并且仅在此浏览器中有效。">Баллы начисляются за правильные ответы в тестах и ситуациях, достижения — за результаты. По умолчанию ничего не сохраняется; хранение включается вручную и работает только в этом браузере.</p>
     </div>
 
     <div class="notice">
@@ -100,6 +100,8 @@
     </div>
 
     <div id="pp-adaptive-root"></div>
+    <div id="pp-adaptive-backup-root" hidden></div>
+    <div id="pp-core-backup-root" hidden></div>
     <div id="pp-learning-status" class="pp-learning-status" role="status" aria-live="polite" aria-atomic="true"></div>
     <div id="pp-learning-plan-status" class="pp-learning-status" role="status" aria-live="polite" aria-atomic="true"></div>
     <p class="pp-hint"><a href="docs/adaptive-learning-methodology.md">Как рассчитываются рекомендации и ограничения аналитики</a></p>
@@ -173,8 +175,8 @@
 <script src="js/common.js?v=n91NqBVBC8Tr4r" integrity="sha384-tLu0CRf1MLL6eRiYfkiRtSj/F8CQ/0TLNJe4jBU4l+G//4iP7yUb9ApD0NSGYCqt"></script>
 <script src="js/ui.js?v=10.10" integrity="sha384-bkgLGqit1DikRXhk/pC5y+zzh70c3Jeuiaic7hmlLnY4KuA6uabKlYB5pOm/bxXf"></script>
 <script src="js/extras.js?v=20261225f" integrity="sha384-WKSBX4ncoOdlF65XBggJpEDeQWF4XnIRFJPfNXEgkbaf8m2YG4mCCqSYA4uTTVd/"></script>
-<script src="js/progress.js?v=9.91" integrity="sha384-2y9wN6luoGq5nQikfy0N8OQINARbLyO90GlIyTpMUgeLU6LoOwYJQdWuerIgSOqT"></script>
-<script src="js/adaptive-learning.js?v=2.0" integrity="sha384-l0H3zjD4abcJbQqY8v0qFDKCd3iQX3x839dXjW7SOyx38DhaufwSgv/KR831YD7G"></script>
+<script src="js/progress.js?v=9.91" integrity="sha384-EEqsScv3w/NFfWw6DaNcONfRGkZMgZ3iHdCmkH0DCyjw/ZQrPwePdjxNIrqqtguD"></script>
+<script src="js/adaptive-learning.js?v=2.0" integrity="sha384-bQFS9LJiqJxPyIJKhNZRLTrLvxQHlGqsr5mzxdqnZ7RVboB53WeDTbqt0v7c0wJ+"></script>
 <script src="js/progress-page.js?v=9.23" integrity="sha384-YZlIMQv7eIcbMZHdF6mVo8cyBYL/tBO57iOJxsVNeywwqVe9ZLiWCiV25PdZ2pMp"></script>
 <script src="js/pwa.js?v=50tEGypLrncIfC" integrity="sha384-busHH16hgotIdl3Q2u1b2fxy34DS+tkE+ZgA5bDOgDPFJ7UC3FAzQ2HxqMBkOho9"></script>
 <script src="js/side-rails.js?v=1" integrity="sha384-nYbg2sKDGBqehj9aeJMplSYWUcRacLx4eOPhJGBSMZAUU+NNJrFDVjICsqeZJybU"></script>

@@ -7,7 +7,7 @@
 <title>Преподавателю — Первая помощь</title>
 <meta name="description" content="Планы занятий на 45 и 90 минут, контрольные точки, критерии оценивания и печать теста с ключом по первой помощи.">
 <meta name="referrer" content="no-referrer">
-<script src="js/site-trust.js?v=pjw6f8DFloQlcd" integrity="sha384-5McjONer8edTwE3q4i5Ma+SeY48s6E4MsvfJoGj/cAoPTZAvhYNnGN+gG8JR+eM6"></script>
+<script src="js/site-trust.js?v=ZMaEgJ1AXAp5tS" integrity="sha384-DFNo0m2IWdGlVDcBjOsjn6yQBFsW7D2l1iXFLl+tt2hgipG4K4Wmso9lKnz9VhdY"></script>
 <link rel="stylesheet" href="css/site-trust.css?v=1Foc7vXsGjryiO" integrity="sha384-xFS1mR+Ozbwho+h2LKqzow1+yXRXRrEhxgQJ+q5TLkqt3SXATMmYRWAb4TYF5jVo">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="favicon.svg">
@@ -22,13 +22,13 @@
 <link rel="stylesheet" href="css/v2-mobile.css?v=9.23" integrity="sha384-TUD1jYsDIaZlJsFDc0wRWV0TtdUB/MlwjZMu1X/GsgEoM4HwmptiutL/7iXeiMNM">
 <link rel="stylesheet" href="css/v3.css?v=9.23" integrity="sha384-/LrcB+6GtsGYA0Sz4/+zK4i5lQvxffp4xR/kPwBwOX1ALafCRQTPiiWaPJzhx/x6">
 <link rel="stylesheet" href="css/v4.css?v=9.23" integrity="sha384-JE4icE8eLIAqTTbFNZinqxjCEEOqliI8iQMXJMsgYdU4miD32btuXE1ZN8PkBOhH">
-  <link rel="stylesheet" href="css/v5.css?v=9.23" integrity="sha384-N75w4Mtvqv1TFKc4CwCvbTIowd9j+7XsX7Cj0Cw2G3KCuaybt7Ao97eYDmnmLVtc">
+  <link rel="stylesheet" href="css/v5.css?v=9.23" integrity="sha384-G88BJju8R69T1ztnBweIGj+fD1ljSH4kcZAH5hxxWVMljRm2wfsEiZufOHMIH8gQ">
   <link rel="stylesheet" href="css/v6.css?v=9.23" integrity="sha384-qZEtxepV0aukJzSRLCAYziWTT2O25lla+wiLLxog3Uo6oT19lwOqMVbytDpGzhLV">
 <link rel="stylesheet" href="css/mobile.css?v=9.23" integrity="sha384-gScx1Ehbx0k1d5JaOJZagodQqx7C9G2stxrlUM/JJo7FSt9eJMscUDOqu4ZGoyP5">
   <link rel="stylesheet" href="css/theme.css?v=9.25" integrity="sha384-T9V2ZgRc1EyafpzSVbC2L/RZkTtPWu9F1JjDJytOQXzZR/WXCcK5pIP+jX83ldz3">
-  <link rel="stylesheet" href="css/classroom.css?v=1.7" integrity="sha384-C/ITuJ4eLpgI1GC/vno1WF9UQJ59HtmXv/vgT0Au6fNFH5C+YgAGgH464aGmPSDz">
+  <link rel="stylesheet" href="css/classroom.css?v=1.7" integrity="sha384-gdsvKaAmJjYMScxOrOaxswuSWoqjCYtDkEnGI95qRQ9fE/09bnzNYwNQ76tKXWRL">
 <link rel="stylesheet" href="css/teacher-page.css?v=1.5" integrity="sha384-rXrwtygsJCkaA2JToCLVcmi0fR41Q02+8QiB2Dja1i4/e1Bs0xUTEuUJFZd1J0nu">
-<link rel="stylesheet" href="css/learning-hub.css?v=1.0" integrity="sha384-/jtS/I/kNy/FImzrd+3q/aEVm15AIJGEBcIQYAO49TTPnU8ojl4NVuQm+tYtGAFY">
+<link rel="stylesheet" href="css/learning-hub.css?v=1.0" integrity="sha384-8QQB8aLmtSPc6n49iwanKNT7Is9E0mdZzuGrBiqQkhK3hiIFC0cjftvJ+64pwNg7">
 <link rel="canonical" href="https://clashroalartemon-max.github.io/first-aid-multitool/teachers.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Первая помощь — сотрудникам полиции">
@@ -147,7 +147,7 @@
         <p class="pc-intro">Журнал хранится в этом браузере. Для переноса на другое устройство скачайте резервную копию.</p>
         <div class="pc-consent"><input type="checkbox" id="pc-consent"><label for="pc-consent"><strong>Включить локальный журнал на этом устройстве.</strong><br><span class="pc-note">При отключении удаляются журнал и пульты занятий. Используйте только псевдонимные коды: не вводите ФИО, телефоны, табельные номера или сведения о здоровье.</span></label></div>
         <div class="pc-demo-tools"><div><strong>Первый раз в журнале?</strong><p class="pc-note">Откройте пробное занятие с четырьмя участниками. Ваши занятия сохранятся.</p></div><div class="pc-actions"><button class="btn secondary" type="button" id="pc-demo-load">Показать пример журнала</button><button class="btn ghost" type="button" id="pc-demo-clear">Удалить пример</button></div></div>
-        <p id="pc-status" role="status" aria-live="polite"></p>
+        <p id="pc-status" role="status" aria-live="polite" aria-atomic="true"></p>
         <p id="pc-disabled" class="pc-note">Журнал выключен. Для начала работы включите локальное сохранение.</p>
         <div id="pc-workspace" hidden>
           <form id="pc-session-form"><h3>Новое занятие</h3><div class="pc-fields">
@@ -166,12 +166,12 @@
             <div class="pc-quiz-import pc-scenario-import"><h4>Задание или отдельная ситуация</h4><div class="pc-fields"><label class="pc-field" for="pc-scenario-student">Код для отдельной ситуации<select id="pc-scenario-student" data-requires-consent><option value="">Сначала добавьте участника</option></select></label><label class="pc-field" for="pc-scenario-stage">Этап практики<select id="pc-scenario-stage" data-requires-consent><option value="pre">Входная практика</option><option value="post">Итоговая практика</option><option value="practice" selected>Тренировка</option></select></label></div><div class="pc-actions"><button class="btn secondary" type="button" id="pc-scenario-import" data-requires-consent>Принять отчёт по ситуациям</button><input id="pc-scenario-file" type="file" accept="application/json,.json" hidden></div><p class="pc-note">Результаты ситуаций не смешиваются с процентами тестов. В карточке участника появится балл и последовательность решений.</p>
                 <div class="pc-batch-preview" id="pc-scenario-batch">
                   <h4 data-atlas-en="Preview several mission reports" data-atlas-zh="预检多个任务报告">Проверка нескольких отчётов миссии</h4>
-                  <p class="pc-note" data-atlas-en="Select up to 20 unchanged mission JSON exports. This is a read-only preview for the selected session and practice stage, not an import. It does not save results or change the control board. Use the individual import above to accept reports." data-atlas-zh="选择最多 20 个未修改的任务 JSON 导出。此功能仅预检当前课程及练习阶段，不是导入，不保存结果或修改课堂控制台。请使用上方单个导入接受报告。">Выберите до 20 неизменённых JSON-отчётов миссии. Это предварительная проверка для выбранного занятия и этапа практики, не импорт: результаты и пульт не изменяются. Для принятия отчётов используйте обычный импорт выше.</p>
-                  <div class="pc-actions"><button type="button" class="btn secondary" id="pc-scenario-batch-choose" data-requires-consent data-atlas-en="Preview up to 20 JSON files" data-atlas-zh="预检最多 20 个 JSON 文件">Проверить до 20 JSON</button><button type="button" class="btn ghost" id="pc-scenario-batch-cancel" data-atlas-en="Clear preview" data-atlas-zh="清除预检">Очистить проверку</button><input type="file" id="pc-scenario-batch-file" accept="application/json,.json" multiple hidden></div>
+                  <p class="pc-note" data-atlas-en="Select up to 20 mission JSON exports. Valid JSON formatting differences are accepted; authorship and authenticity are not verified. Preview never changes the journal. Confirm to durably accept only new independent reports without replacement. Board-bound and conflicting reports must be reviewed individually. Close or reload older-version tabs; concurrent writes are protected only between cooperating current versions." data-atlas-zh="选择最多 20 个任务 JSON 导出文件。接受有效的 JSON 格式差异；不验证作者身份或真实性。预检不会更改日志。确认后只持久保存不需要替换的独立新报告。绑定课堂控制台或冲突的报告须单独审核。请关闭或刷新旧版本标签页；仅协同当前版本之间支持并发保护。">Выберите до 20 JSON-отчётов миссий. Допустимы корректные различия форматирования JSON; авторство и подлинность не проверяются. Предварительная проверка не меняет журнал. После подтверждения сохраняются только новые независимые отчёты без замены. Назначенные пультом и конфликтующие отчёты принимаются по одному. Закройте или обновите старые версии вкладок: защита одновременной записи действует между сотрудничающими актуальными версиями.</p>
+                  <div class="pc-actions"><button type="button" class="btn secondary" id="pc-scenario-batch-choose" data-requires-consent data-atlas-en="Preview up to 20 JSON files" data-atlas-zh="预检最多 20 个 JSON 文件">Проверить до 20 JSON</button><button type="button" class="btn ghost" id="pc-scenario-batch-cancel" data-atlas-en="Clear preview" data-atlas-zh="清除预检">Очистить проверку</button><button type="button" class="btn" id="pc-scenario-batch-commit" data-atlas-en="Confirm and save eligible new reports" data-atlas-zh="确认并保存合格的新报告" hidden disabled>Подтвердить и сохранить подходящие</button><input type="file" id="pc-scenario-batch-file" accept="application/json,.json" multiple hidden></div>
                   <p id="pc-scenario-batch-status" class="pc-note" role="status" aria-live="polite" aria-atomic="true">Отчёты ещё не выбраны.</p>
                   <div id="pc-scenario-batch-summary" hidden></div>
                 </div></div>
-            </div><p id="pc-import-status" role="status"></p>
+            </div><p id="pc-import-status"></p>
             <div id="pc-analytics-content"></div></section>
           <h3 id="pc-files">Экспорт и резервные копии</h3><p class="pc-note">Копия журнала включает все занятия и оценки. Отчёт пульта с командами и хронологией скачивается отдельно.</p><div class="pc-actions">
             <button class="btn" type="button" id="pc-export-csv" data-requires-consent>Экспорт CSV</button><button class="btn secondary" type="button" id="pc-export-json" data-requires-consent>Резервная копия JSON</button>
@@ -592,18 +592,18 @@
 <script defer src="js/common.js?v=n91NqBVBC8Tr4r" integrity="sha384-tLu0CRf1MLL6eRiYfkiRtSj/F8CQ/0TLNJe4jBU4l+G//4iP7yUb9ApD0NSGYCqt"></script>
 <script defer src="js/ui.js?v=10.10" integrity="sha384-bkgLGqit1DikRXhk/pC5y+zzh70c3Jeuiaic7hmlLnY4KuA6uabKlYB5pOm/bxXf"></script>
 <script defer src="js/extras.js?v=20261225f" integrity="sha384-WKSBX4ncoOdlF65XBggJpEDeQWF4XnIRFJPfNXEgkbaf8m2YG4mCCqSYA4uTTVd/"></script>
-<script defer src="js/progress.js?v=9.91" integrity="sha384-2y9wN6luoGq5nQikfy0N8OQINARbLyO90GlIyTpMUgeLU6LoOwYJQdWuerIgSOqT"></script>
+<script defer src="js/progress.js?v=9.91" integrity="sha384-EEqsScv3w/NFfWw6DaNcONfRGkZMgZ3iHdCmkH0DCyjw/ZQrPwePdjxNIrqqtguD"></script>
 <script defer src="js/pwa.js?v=50tEGypLrncIfC" integrity="sha384-busHH16hgotIdl3Q2u1b2fxy34DS+tkE+ZgA5bDOgDPFJ7UC3FAzQ2HxqMBkOho9"></script>
-<script defer src="js/lesson-builder.js?v=S81LfWwbw38uUa" integrity="sha384-hppBn3U9GmhMDrfKPPZ+/+LxXkWgRF5kX4K88slu8uQvajDfd+KDVDx7EEAOH9ph"></script>
+<script defer src="js/lesson-builder.js?v=TvljoVbrzgoTgB" integrity="sha384-jb0ONwAdoyBW/g33ZoOnjJxDEC83dXLMTrTEQ7qjUluLLUJ8ks4kHPqhlwaN/dDE"></script>
 <script defer src="js/question-bank.js?v=1.0" integrity="sha384-rPezQFPUhEobL6bGCmADXmp1Xx9ThXrJ92hkzcDXcXBOPhSTnyVPQuYVn4HvsO5h"></script>
 <script defer src="js/incident-builder.js?v=8YkeVaU7REjGPc" integrity="sha384-885PNhUtXBylTPJsrtUwIEEpH6Gr1IviLjXznlKZissxn1hjx4JSZp7DzKRyQY0G"></script>
 <script defer src="js/teachers.js?v=9.27" integrity="sha384-QpyMohXym0O/C4Zvx9ZyaOHjBq1BPABQyYfr7IdACZvTLIVO/T+FuX6dyyG0+rdp"></script>
-<script defer src="js/classroom-core.js?v=1.8" integrity="sha384-96YZJqfmieXwXotzAlhKq9Sh2jPWSYZVkVfrgYLwR0XOOqrybZEYlc7eaadkEHdq"></script>
-<script defer src="js/classroom.js?v=2.5" integrity="sha384-GUvtXISuVJLsYFvPD++o/77wPHcw9KJqmsYXnTIC64/1a+1uvw1Zlghm292AI4fs"></script>
-<script defer src="js/classroom-analytics.js?v=1.7" integrity="sha384-iEqKe5+GvZgYUu/o/6P8hAuIDnqQ6JQCZUlt6BpSMBYeZTxQ5V1tqsvrZypFd2xe"></script>
+<script defer src="js/classroom-core.js?v=1.8" integrity="sha384-2w66SJf3EZoF/FDbvCrSotmHIpCLKfJCWKU1wUmhSMj54YRvX+9rNecOmwzh2FVT"></script>
+<script defer src="js/classroom.js?v=2.5" integrity="sha384-YEr01jxSXzSzLoYV7EXTsRExD0uRGC5BVpkGpaZCQlRGLHtRpJ1JQDdtTBp6gl8A"></script>
+<script defer src="js/classroom-analytics.js?v=1.7" integrity="sha384-x95/JjjlYT+rFs20R7Sb+ycNRJYvnb5vY1qC4JHZyREhTp66HieGR5tjhSE+J4f4"></script>
 <script defer src="js/classroom-teams.js?v=1.0" integrity="sha384-cZlDZQC5qhT2yolzvDctjVy+seH1G5sRThjPhxoqrOz3zzksgpznyH/Lk6bePNL7"></script>
 <script defer src="js/classroom-export.js?v=1.0" integrity="sha384-3cDvxbb4VWWCZga7NAhgNgaOSQcI2FFqupG6Z8YGh7IP5acft3Uc/LG88XSsiOw3"></script>
-<script defer src="js/classroom-live.js?v=2.0" integrity="sha384-FGVincYVCcVRbrHJKUXljZsfJmIgUVDvXaHjv7TstJ7r4xd42eUbZY+1XEQ57vM5"></script>
+<script defer src="js/classroom-live.js?v=2.0" integrity="sha384-WKOT555U4dNDOWEj9kvbMzAWe8kFzffyvyVV6NZ5AHEjU2qIz/uSzWnY+LVUCuMM"></script>
 <script defer src="js/custom-assessment-core.js" integrity="sha384-qI7FtcrQrXPYuXLXPYHkZ5PtseeAjalAOQTJz8cQq8XRU5VA7/rOWKZLvN3xenLg"></script>
 <script defer src="js/custom-assessment-teacher.js" integrity="sha384-ulw8QIZx4u/nlCUosIRmtEmJtLUxkjg/Bx+m1sKGe5Cw1NEFcXyjkudrN7LO54TB"></script>
 <script src="js/side-rails.js?v=1" integrity="sha384-nYbg2sKDGBqehj9aeJMplSYWUcRacLx4eOPhJGBSMZAUU+NNJrFDVjICsqeZJybU"></script>

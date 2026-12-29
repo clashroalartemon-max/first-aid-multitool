@@ -8,6 +8,11 @@
   };
 
   var navEl = document.getElementById("npa-nav");
+  var navContents = document.getElementById("npa-contents");
+  var navState = document.getElementById("npa-nav-state");
+  // The native disclosure avoids moving the legal text below an asynchronously
+  // populated mobile contents list. The overview is open by default on wide screens.
+  if (navContents && window.matchMedia && !window.matchMedia("(max-width: 980px)").matches) navContents.open = true;
   var contentEl = document.getElementById("npa-content");
   var statusEl = document.getElementById("npa-status");
   var searchEl = document.getElementById("npa-search");
@@ -230,11 +235,13 @@
     .then(function (docs) {
       state.docs = docs;
       renderNav();
+      if (navState) navState.hidden = true;
       renderContent();
       goToHash();
       trackActive();
     })
     .catch(function (err) {
+      if (navState) navState.textContent = t("Не удалось загрузить данные.", "Failed to load data.", "无法加载数据。");
       PP.renderError(contentEl, err);
     });
 

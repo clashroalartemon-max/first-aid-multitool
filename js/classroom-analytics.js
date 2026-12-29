@@ -225,6 +225,7 @@
     });
     if (!session.students.length) html += '<p class="pc-empty">Добавьте участников, чтобы сформировать индивидуальные карточки.</p>';
     host.innerHTML = html;
+    manualBusy();
     if (!switched && preset) host.querySelector("#pc-timer-preset").value = preset.value;
     if (!switched && timerStatus) host.querySelector("#pc-timer-status").textContent = timerStatus.textContent;
     host.querySelector("#pc-timer-preset").disabled = timer.running;
@@ -246,9 +247,12 @@
     }).sort(function (left, right) { return right.date.localeCompare(left.date) || right.id.localeCompare(left.id); });
   }
   function findStudent(code) { var s = current(); return s && s.students.find(function (x) { return x.code === code; }); }
-  function saveChange(message) { if (app.save()) { render(); setStatus(message || "Аналитика сохранена локально."); } else render(); }
+  // Private integrated migration: all analytics mutations use the common
+  // journal transaction API; reads are cloned and never mutated in place.
   var quizImportButton = root.querySelector("#pc-quiz-import"), quizFileInput = root.querySelector("#pc-quiz-file");
-  var pendingQuizImport = null, activeQuizReader = null, quizImportGeneration = 0;
+  var pendingQuizImport = null, activeQuizReader = null, quizImportGeneration = 0, quizMutationPending = null;
+  var manualGeneration = 0, manualPending = null;
+  function manualBusy(){host.querySelectorAll("input[data-field], select[data-topic]").forEach(function(el){el.disabled=manualPending!==null;});}
   function invalidateQuizImport(message) {
     var wasPending = !!(pendingQuizImport || activeQuizReader);
     quizImportGeneration++;
@@ -261,111 +265,155 @@
   function quizContextCurrent(context) {
     if (!context || context.token !== quizImportGeneration || !app.isEnabled()) return false;
     var session = current();
-    return !!(session && session === context.session && session.id === context.sessionId &&
-      session.students.some(function (student) { return student === context.student && student.code === context.studentCode; }) &&
+    return !!(session && session.id === context.sessionId &&
+      session.students.some(function (student) { return student.code === context.studentCode; }) &&
       root.querySelector("#pc-quiz-student").value === context.studentCode && root.querySelector("#pc-quiz-stage").value === context.stage);
+  }
+  function reportMutationFailure(result) {
+    if (result && (result.mayHaveCommitted || result.historical || result.adopted === false && result.ok)) {
+      setStatus(localText("Состояние журнала изменилось или запись не подтверждена. Перечитайте журнал перед повтором.", "The journal changed or the write is unverified. Reload the journal before retrying.", "日志已更改或写入未得到确认。请先重新读取日志。"),true);return;
+    }
+    if(result&&String(result.reason||"").indexOf("stale")===0) {
+      setStatus(localText("Состояние журнала или выбранная запись изменилось. Повторите действие.", "The journal or selected record changed. Repeat the action.", "日志或所选记录已更改。请重新操作。"),true);return;
+    }
+    setStatus(localText("Не удалось сохранить изменение журнала. Данные повторно не начислены.", "The journal change could not be saved. No result was counted again.", "无法保存日志更改。未重复计算结果。"),true);
+  }
+  function mutationConfirmed(result) {
+    return !!(result&&result.ok===true&&!result.mayHaveCommitted&&!result.historical&&result.adopted!==false&&
+      (result.durable===true||result.temporary===true&&result.durable===false));
+  }
+  function temporaryNotice() {
+    setStatus(localText("Изменение принято только во временной памяти. Постоянное сохранение не подтверждено.", "The change was accepted temporarily in memory only. Durable storage is not confirmed.", "更改仅临时保存在内存中。持久化存储未确认。"),true);
+  }
+  function capture() {
+    try { return typeof app.capture==="function"?app.capture():null; } catch (_) {return null;}
+  }
+  function sameCapture(expected,now) {
+    return !!(expected&&expected.ok&&now&&now.ok&&expected.raw===now.raw&&expected.consent===now.consent&&
+      expected.revision===now.revision&&expected.epoch===now.epoch&&expected.selectionEpoch===now.selectionEpoch&&
+      JSON.stringify(expected.state)===JSON.stringify(now.state));
+  }
+  function receiptDecision(session,student,stage,result) {
+    var entries = student.quizResults || [], index = entries.findIndex(function (item) { return item.file === result.file && item.stage === stage; });
+    var fp=receiptFingerprint(result), same=index>=0&&fp!==null&&receiptFingerprint(entries[index])===fp;
+    var elsewhere=!same&&fp!==null&&session.students.some(function (candidate) {
+      return (candidate.quizResults||[]).some(function(item,i){return !(candidate===student&&i===index)&&receiptFingerprint(item)===fp;});
+    });
+    return {index:index,same:same,elsewhere:elsewhere,replace:index>=0&&!same,capacity:index<0&&entries.length>=100};
   }
   if (quizImportButton && quizFileInput) {
     quizImportButton.addEventListener("click", function () {
-      // Starting another chooser invalidates even a reader that cannot be
-      // aborted by this browser. Its late callback must not prompt or save.
       invalidateQuizImport();
       var session = current(), code = root.querySelector("#pc-quiz-student").value, stage = root.querySelector("#pc-quiz-stage").value;
-      var student = session && session.students.find(function (s) { return s.code === code; });
-      if (!app.isEnabled() || !session || !student || (stage !== "pre" && stage !== "post")) { setStatus("Сначала выберите занятие, код участника и этап тестирования.", true); return; }
-      if (!app.canEdit()) return;
-      pendingQuizImport = { sessionId: session.id, studentCode: code, stage: stage, token: quizImportGeneration, session: session, student: student };
+      if(!app.isEnabled()||!session||!session.students.some(function(s){return s.code===code;})||(stage!=="pre"&&stage!=="post")){
+        setStatus(localText("Сначала выберите занятие, код участника и этап тестирования.","Select a session, participant and test stage first.","请先选择课程、参与者和测验阶段。"),true);return;
+      }
+      if(!app.canEdit())return;
+      var expected=capture();
+      if(!expected||!expected.ok){reportMutationFailure(expected);return;}
+      pendingQuizImport={sessionId:session.id,studentCode:code,stage:stage,token:quizImportGeneration,expected:expected};
       quizFileInput.click();
     });
-    quizFileInput.addEventListener("cancel", function () { invalidateQuizImport(); });
-    quizFileInput.addEventListener("change", function () {
-      var file = quizFileInput.files && quizFileInput.files[0], importContext = pendingQuizImport;
-      pendingQuizImport = null;
-      if (!file || !app.isEnabled()) return;
-      if (!quizContextCurrent(importContext)) { setStatus("Контекст импорта устарел. Повторите выбор файла.", true); quizFileInput.value = ""; return; }
-      if (file.size > 20000) { setStatus("Файл результата превышает 20 КБ.", true); quizFileInput.value = ""; return; }
-      var reader = new FileReader(); activeQuizReader = reader;
-      function currentReader() { return activeQuizReader === reader && quizContextCurrent(importContext); }
-      function finish() {
-        if (activeQuizReader === reader && importContext.token === quizImportGeneration) {
-          activeQuizReader = null; quizFileInput.value = "";
-        }
+    quizFileInput.addEventListener("cancel",function(){invalidateQuizImport();});
+    quizFileInput.addEventListener("change",function(){
+      var file=quizFileInput.files&&quizFileInput.files[0], importContext=pendingQuizImport;
+      pendingQuizImport=null;
+      if(!file||!app.isEnabled())return;
+      if(!quizContextCurrent(importContext)){setStatus(localText("Контекст импорта устарел. Повторите выбор файла.","Import context changed. Select the file again.","导入上下文已失效。请重新选择文件。"),true);quizFileInput.value="";return;}
+      if(file.size>20000){setStatus(localText("Файл результата превышает 20 КБ.","Result file exceeds 20 KB.","结果文件超过 20 KB。"),true);quizFileInput.value="";return;}
+      var reader=new FileReader();activeQuizReader=reader;
+      function currentReader(){return activeQuizReader===reader&&quizContextCurrent(importContext);}
+      function finish(){
+        if(activeQuizReader===reader&&importContext.token===quizImportGeneration){activeQuizReader=null;quizFileInput.value="";}
       }
-      reader.onload = function () {
+      reader.onload=async function(){
         try {
-          if (!currentReader() || !app.canEdit() || !currentReader()) return;
-          var raw;
-          try { raw = new TextDecoder("utf-8", {fatal:true}).decode(reader.result); }
-          catch (_) { throw new Error("Не удалось прочитать файл результата в UTF-8."); }
-          var result = core.parseQuizResult(raw);
-          var activeSession = current();
-          var target = core.resolveImportTarget(app.getState().sessions, activeSession && activeSession.id, importContext, importContext.studentCode);
-          var stage = target.stage, code = target.student.code, student = target.student;
-          if (student !== importContext.student || !currentReader()) return;
-          if (stage !== "pre" && stage !== "post") throw new Error("Выберите участника и этап тестирования.");
-          var entries = student.quizResults || [];
-          var existing = entries.findIndex(function (item) { return item.file === result.file && item.stage === stage; });
-          if (existing < 0 && entries.length >= 100) throw new Error("В журнале участника уже 100 результатов тестов.");
-          var fingerprint = receiptFingerprint(result);
-          function message(ru,en,zh) {
-            var lang = window.PP && window.PP.getLang ? window.PP.getLang() : document.documentElement.lang;
-            return ({ru:ru,en:en,zh:zh})[lang] || ru;
-          }
-          if (existing >= 0 && fingerprint !== null && receiptFingerprint(entries[existing]) === fingerprint) {
-            setStatus(message("Такой же результат уже сохранён. Повторный импорт ничего не изменил.", "The identical result is already saved. Reimport made no changes.", "相同结果已保存。重复导入未做任何更改。"));
+          if(!currentReader()||!app.canEdit()||!currentReader())return;
+          if(!sameCapture(importContext.expected,capture())){reportMutationFailure({reason:"stale-context"});return;}
+          var raw;try{raw=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(reader.result);}
+          catch(_){setStatus(localText("Не удалось прочитать файл результата в UTF-8.","Could not read the UTF-8 result file.","无法读取 UTF-8 结果文件。"),true);return;}
+          var result;try{result=core.parseQuizResult(raw);}
+          catch(error){
+            if(error&&error.message==="Файл JSON содержит повторяющееся имя поля.")
+              setStatus(localText("Файл JSON содержит повторяющиеся поля. Импорт отменён.","The JSON file contains duplicate field names. Import cancelled.","JSON 文件包含重复字段名。已取消导入。"),true);
+            else if(error&&error.message==="Слишком сложная структура JSON.")
+              setStatus(localText("Слишком сложная структура JSON. Импорт отменён.","JSON structure is too complex. Import cancelled.","JSON 结构过于复杂。已取消导入。"),true);
+            else setStatus(localText("Не удалось проверить файл результата теста.","Could not validate the quiz result file.","无法验证测验结果文件。"),true);
             return;
           }
-          var duplicateElsewhere = fingerprint !== null && activeSession.students.some(function (candidate) {
-            return (candidate.quizResults || []).some(function (item, index) {
-              return !(candidate === student && index === existing) && receiptFingerprint(item) === fingerprint;
-            });
+          var expectedSession=importContext.expected.state.sessions.find(function(s){return s.id===importContext.sessionId;});
+          var expectedStudent=expectedSession&&expectedSession.students.find(function(p){return p.code===importContext.studentCode;});
+          if(!expectedStudent||!currentReader())return;
+          var decision=receiptDecision(expectedSession,expectedStudent,importContext.stage,result);
+          if(decision.capacity){setStatus(localText("В журнале участника уже 100 результатов тестов.","The participant already has 100 quiz results.","参与者已有 100 条测验结果。"),true);return;}
+          var prompt=decision.replace&&decision.elsewhere?localText("Результат этого теста уже есть на выбранном этапе; совпадающие поля также найдены в другой записи занятия. Проверьте участника и этап. Заменить выбранную запись?","This stage already has a result, and matching fields exist in another record. Check the participant and stage. Replace the selected record?","此阶段已有结果，且另一条记录存在相同字段。请核对参与者和阶段。是否替换选中的记录？"):
+            decision.replace?localText("Результат этого теста на выбранном этапе уже есть. Заменить его новым?","This test result already exists for the selected stage. Replace it?","此阶段已有该测验结果。是否替换？"):
+            decision.elsewhere?localText("Совпадающие поля результата уже есть в другой записи занятия. Это может быть повтор файла. Проверьте участника и этап. Принять запись?","Matching receipt fields already exist in another record. Check the participant and stage. Accept this record?","本次课程的另一条记录已保存相同结果字段。请核对参与者和阶段。接受这条记录吗？"):null;
+          if(prompt&&!window.confirm(prompt))return;
+          if(!currentReader()||!app.canEdit()||!sameCapture(importContext.expected,capture())){if(currentReader())reportMutationFailure({reason:"stale-context"});return;}
+          quizMutationPending=importContext.token;
+          var outcome=await app.mutate({expected:importContext.expected,sessionId:importContext.sessionId,studentCode:importContext.studentCode,stage:importContext.stage,allowTemporary:true,contextCheck:currentReader},function(draft,ctx){
+            var next=receiptDecision(ctx.session,ctx.student,ctx.stage,result);
+            if(next.capacity||next.replace&&!decision.replace||next.elsewhere&&!decision.elsewhere)throw Error("receipt revalidation");
+            if(next.same)return {duplicate:true};
+            var entry={file:result.file,title:result.title,score:result.score,total:result.total,percent:result.percent,completedAt:result.completedAt,stage:ctx.stage};
+            if(next.index>=0)ctx.student.quizResults[next.index]=entry;else ctx.student.quizResults.push(entry);
+            return {duplicate:false};
           });
-          var prompt = existing >= 0 ? message("Результат этого теста на выбранном этапе уже есть. Заменить его новым?", "This test result already exists for the selected stage. Replace it?", "所选阶段已有该测试结果。替换为新结果吗？") : "";
-          if (duplicateElsewhere) prompt += (prompt ? "\n\n" : "") + message(
-            "Совпадающие поля результата уже сохранены в другой записи этого занятия. Это может быть повторный файл. Проверьте участника и этап. Принять запись?",
-            "Matching result fields are already saved in another record of this session. This may be a repeated file. Check the participant and stage. Accept this record?",
-            "本次课程的另一条记录已保存相同结果字段。这可能是重复文件。请核对参与者和阶段。接受这条记录吗？");
-          if (prompt && !window.confirm(prompt)) return;
-          if (!currentReader() || !app.canEdit() || !currentReader()) return;
-          student.quizResults = entries;
-          var entry = { file: result.file, title: result.title, score: result.score, total: result.total, percent: result.percent, completedAt: result.completedAt, stage: stage };
-          if (existing >= 0) student.quizResults[existing] = entry; else student.quizResults.push(entry);
-          if (app.save()) { selectedStudent = code; render(); setStatus("Результат теста импортирован для кода " + code + ". Средний балл этапа пересчитан."); }
-        } catch (error) { if (currentReader()) setStatus(error.message || "Не удалось импортировать результат.", true); }
-        finally { finish(); }
+          if(quizMutationPending===importContext.token)quizMutationPending=null;
+          if(!currentReader())return;
+          if(!mutationConfirmed(outcome)){reportMutationFailure(outcome);render();return;}
+          selectedStudent=importContext.studentCode;render();
+          if(outcome.temporary){temporaryNotice();return;}
+          if(outcome.metadata&&outcome.metadata.duplicate){
+            setStatus(localText("Такой же результат уже сохранён. Повторный импорт ничего не изменил.","The identical result is already saved. Reimport made no changes.","相同结果已保存。重复导入未做任何更改。"));return;
+          }
+          setStatus(localText("Результат теста импортирован. Средний балл этапа пересчитан.","Quiz result imported. The stage mean was recalculated.","测验结果已导入。阶段平均值已重新计算。"));
+        } catch(_) {if(currentReader())reportMutationFailure(null);}
+        finally {if(quizMutationPending===importContext.token)quizMutationPending=null;finish();}
       };
-      reader.onerror = function () { if (currentReader()) setStatus("Не удалось прочитать файл результата.", true); finish(); };
-      reader.onabort = function () { finish(); };
-      try { reader.readAsArrayBuffer(file); }
-      catch (_) { if (currentReader()) setStatus("Не удалось прочитать файл результата.", true); finish(); }
+      reader.onerror=function(){if(currentReader())setStatus(localText("Не удалось прочитать файл результата.","Could not read the result file.","无法读取结果文件。"),true);finish();};
+      reader.onabort=function(){finish();};
+      try{reader.readAsArrayBuffer(file);}catch(_){if(currentReader())reportMutationFailure(null);finish();}
     });
-    ["#pc-quiz-student", "#pc-quiz-stage"].forEach(function (selector) {
-      root.querySelector(selector).addEventListener("change", function () {
-        invalidateQuizImport("Участник или этап изменён. Повторите выбор файла результата.");
+    ["#pc-quiz-student","#pc-quiz-stage"].forEach(function(selector){
+      root.querySelector(selector).addEventListener("change",function(){
+        invalidateQuizImport(localText("Участник или этап изменён. Повторите выбор файла результата.","Participant or stage changed. Select the result file again.","参与者或阶段已更改。请重新选择结果文件。"));
       });
     });
   }
-  host.addEventListener("change", function (event) {
-    if (event.target.id === "pc-card-code") {
-      selectedStudent = event.target.value; render(); host.querySelector("#pc-card-code").focus({preventScroll:true}); return;
-    }
-    var el = event.target, student = el.dataset.code ? findStudent(el.dataset.code) : null;
-    if (!student) return;
-    if (!app.canEdit()) {
-      if (el.dataset.field === "preTest" || el.dataset.field === "postTest") el.value = student[el.dataset.field] == null ? "" : student[el.dataset.field];
-      else if (el.dataset.topic) el.value = student.topicScores[el.dataset.topic]?.score ?? "";
-      return;
-    }
-    if (el.dataset.field === "preTest" || el.dataset.field === "postTest") {
-      var value = el.value === "" ? null : Number(el.value);
-      if (el.validity.badInput || (value !== null && (!Number.isInteger(value) || value < 0 || value > 100))) { el.value = student[el.dataset.field] == null ? "" : student[el.dataset.field]; setStatus("Введите целое число от 0 до 100.", true); return; }
-      student[el.dataset.field] = value; saveChange("Результат тестирования сохранён.");
-    } else if (el.dataset.topic) {
-      var score = el.value === "" ? null : Number(el.value), topicId = el.dataset.topic;
-      if (score === null) delete student.topicScores[topicId];
-      else student.topicScores[topicId] = { score: score, reviewedAt: today() };
-      saveChange("Тематическая оценка и график повторения обновлены.");
-    }
+  host.addEventListener("change",async function(event){
+    if(event.target.id==="pc-card-code"){manualGeneration++;selectedStudent=event.target.value;render();host.querySelector("#pc-card-code").focus({preventScroll:true});return;}
+    var el=event.target,session=current(),student=el.dataset.code?findStudent(el.dataset.code):null;
+    if(!student||!session)return;
+    if(manualPending!==null){render();setStatus(localText("Предыдущее изменение ещё сохраняется. Дождитесь результата.","The previous edit is still being saved. Wait for its result.","上一项更改仍在保存。请等待结果。"),true);return;}
+    if(!app.canEdit()){render();return;}
+    var field=el.dataset.field,topicId=el.dataset.topic,value=null,reviewDate=today();
+    if(field==="preTest"||field==="postTest"){
+      value=el.value===""?null:Number(el.value);
+      if(el.validity.badInput||value!==null&&(!Number.isInteger(value)||value<0||value>100)){render();setStatus(localText("Введите целое число от 0 до 100 или оставьте поле пустым.","Enter an integer from 0 to 100 or leave the field blank.","请输入 0 至 100 的整数或留空。"),true);return;}
+    } else if(topicId&&core.topics.some(function(t){return t.id===topicId;})){
+      value=el.value===""?null:Number(el.value);
+      if(value!==null&&[0,1,2].indexOf(value)===-1){render();setStatus(localText("Недопустимая тематическая оценка.","Invalid topic score.","无效的主题评分。"),true);return;}
+    } else return;
+    var token=++manualGeneration, sessionId=session.id, code=student.code, expected=capture();
+    function contextCurrent(){var active=current();return token===manualGeneration&&app.isEnabled()&&active&&active.id===sessionId&&selectedStudent===code;}
+    if(!expected||!expected.ok){render();reportMutationFailure(expected);return;}
+    manualPending=token;manualBusy();
+    try{
+      var outcome=await app.mutate({expected:expected,sessionId:sessionId,studentCode:code,allowTemporary:true,contextCheck:contextCurrent},function(draft,ctx){
+        if(field==="preTest"||field==="postTest")ctx.student[field]=value;
+        else if(value===null)delete ctx.student.topicScores[topicId];
+        else ctx.student.topicScores[topicId]={score:value,reviewedAt:reviewDate};
+        return {operation:field?"manual":"topic"};
+      });
+      if(!contextCurrent())return;
+      render();
+      if(!mutationConfirmed(outcome)){reportMutationFailure(outcome);return;}
+      if(outcome.temporary){temporaryNotice();return;}
+      setStatus(field?localText("Результат тестирования сохранён.","Test score saved.","测验成绩已保存。"):localText("Тематическая оценка и график повторения обновлены.","Topic score and review schedule updated.","主题评分和复习计划已更新。"));
+    }catch(_){if(contextCurrent()){render();reportMutationFailure(null);}}
+    finally{if(manualPending===token){manualPending=null;manualBusy();}}
   });
   function renderReport() {
     if (!app.canExport()) return;
@@ -439,14 +487,16 @@
   });
   window.addEventListener("afterprint", function () { document.body.classList.remove("print-classroom"); });
   root.addEventListener("pp:journal-change", function () {
-    invalidateQuizImport();
-    if (!current() || !app.isEnabled()) {
+    var active=current();
+    if(!active||!app.isEnabled()||active.id!==lastSession){manualGeneration++;invalidateQuizImport();}
+    else if(quizMutationPending===null)invalidateQuizImport();
+    if (!active || !app.isEnabled()) {
       stopTimer(); lastSession = ""; selectedStudent = "";
       root.querySelector("#pc-quiz-student").innerHTML = '<option value="">Сначала добавьте участника</option>';
     }
     render();
   });
-  root.addEventListener("pp:grades-change", function () { invalidateQuizImport(); render(); });
-  root.addEventListener("pp:show-card", function (event) { selectedStudent = event.detail; render(); });
+  root.addEventListener("pp:grades-change", function () { if(quizMutationPending===null)invalidateQuizImport(); render(); });
+  root.addEventListener("pp:show-card", function (event) { if(selectedStudent!==event.detail)manualGeneration++; selectedStudent = event.detail; render(); });
   render();
 })();

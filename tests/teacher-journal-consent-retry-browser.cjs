@@ -7,6 +7,7 @@ const journal = "pp-classroom-v1", consent = "pp-classroom-consent";
 const original = { version:1,sessions:[{id:"lesson-consent-retry",date:"2026-12-20",group:"SYNTH",title:"Synthetic consent retry",createdAt:1,
   students:[{code:"S-01",scores:[1,null,null,null,null],preTest:null,postTest:null,topicScores:{},quizResults:[],scenarioResults:[]}]}] };
 const backupScore = (state) => state.sessions[0].students[0].scores[0];
+async function settled(page){await page.waitForFunction(()=>document.querySelector("#pp-classroom").dataset.journalPending!=="true");}
 async function read(page) {
   return page.evaluate(([j,c]) => ({
     journal:localStorage.getItem(j), consent:localStorage.getItem(c), attempts:window.__consentAttempts || [],
@@ -36,8 +37,9 @@ async function read(page) {
         const page=await context.newPage(); page.setDefaultTimeout(15000);
         await page.goto(base+"/teachers.html");
         assert.equal(await page.locator("#pc-consent").isChecked(),false);
-        await page.locator("#pc-consent").check();
-        await page.locator("#pc-score-0-0").selectOption("2");
+        page.once("dialog",async d=>{assert.match(d.message(),/остался ранее отключённый журнал/);await d.accept();});
+        await page.locator("#pc-consent").check();await settled(page);
+        await page.locator("#pc-score-0-0").selectOption("2");await settled(page);
         const interim=await read(page);
         if (fail) {
           assert.equal(interim.journal,JSON.stringify(original),"failed consent must not overwrite previously durable journal");
@@ -48,7 +50,7 @@ async function read(page) {
           const [download]=await Promise.all([page.waitForEvent("download"),page.locator("#pc-export-json").click()]);
           assert.equal(backupScore(JSON.parse(await fs.readFile(await download.path(),"utf8"))),2,"tab backup contains the unsaved score");
           await page.evaluate(()=>{window.__consentFail=false;window.__consentAttempts=[];});
-          await page.locator("#pc-score-0-0").selectOption("0");
+          await page.locator("#pc-score-0-0").selectOption("0");await settled(page);
         }
         const recovered=await read(page);
         assert.equal(recovered.consent,"1");

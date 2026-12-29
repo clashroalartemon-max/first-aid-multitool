@@ -6,6 +6,8 @@ const base = (process.env.SMOKE_BASE_URL || "http://127.0.0.1:4173").replace(/\/
 const journalKey = "pp-classroom-v1", boardKey = "pp-live-classroom-v1";
 const title = "Синтетическое занятие для проверки двух вкладок";
 
+async function settled(page){await page.waitForFunction(()=>document.getElementById("pp-classroom").dataset.journalPending!=="true");}
+
 async function durable(page) {
   return page.evaluate(([journal, board]) => ({
     journal: localStorage.getItem(journal),
@@ -44,20 +46,20 @@ async function backupAfterRestoredRead(browser, temporaryConsent) {
 
     const page = await context.newPage();
     await page.goto(base + "/teachers.html", { waitUntil: "domcontentloaded" });
-    await page.check("#pc-consent");
+    await page.check("#pc-consent"); await settled(page);
     await page.fill("#pc-group", "QA");
     await page.fill("#pc-title", "Временная запись для проверки восстановления");
-    await page.click("#pc-session-form button");
+    await page.click("#pc-session-form button"); await settled(page);
     await page.fill("#pc-student-code", "QA-03");
-    await page.click("#pc-student-form button");
-    await page.selectOption("#pc-score-0-0", "2");
+    await page.click("#pc-student-form button"); await settled(page);
+    await page.selectOption("#pc-score-0-0", "2"); await settled(page);
     assert.equal(await page.inputValue("#pc-score-0-0"), "2");
     assert.equal((await durable(page)).journal, null);
     assert.equal(await page.evaluate(() => localStorage.getItem("pp-classroom-consent")), temporaryConsent ? null : "1");
     assert.equal(await page.evaluate(() => window.PP_CLASSROOM_APP.isTemporary()), true);
 
     await page.evaluate(() => { window.__quotaFixture.denyRead = true; });
-    await page.selectOption("#pc-score-0-1", "1");
+    await page.selectOption("#pc-score-0-1", "1"); await settled(page);
     assert.equal(await page.inputValue("#pc-score-0-1"), "");
     await page.click("#pc-export-json");
     assert.equal(await page.evaluate(() => window.__quotaFixture.anchorDownloads), 0);
@@ -70,7 +72,7 @@ async function backupAfterRestoredRead(browser, temporaryConsent) {
     const copy = JSON.parse(Buffer.concat(chunks).toString("utf8"));
     assert.deepEqual(copy.sessions[0].students[0].scores, [2, null, null, null, null]);
     assert.equal((await durable(page)).journal, null);
-    await page.selectOption("#pc-score-0-1", "1");
+    await page.selectOption("#pc-score-0-1", "1"); await settled(page);
     assert.equal(await page.inputValue("#pc-score-0-1"), "", "restored reads permit backup, not stale writes");
     console.log("Restored reads recover the accepted temporary JSON backup without enabling writes:", temporaryConsent ? "temporary consent" : "durable consent");
   } finally { await context.close(); }
@@ -90,12 +92,12 @@ async function backupAfterRestoredRead(browser, temporaryConsent) {
         page.on("pageerror", error => errors.push(error.message));
       }
       await a.goto(base + "/teachers.html", { waitUntil: "domcontentloaded" });
-      await a.check("#pc-consent");
+      await a.check("#pc-consent"); await settled(a);
       await a.fill("#pc-group", "QA");
       await a.fill("#pc-title", title);
-      await a.click("#pc-session-form button");
+      await a.click("#pc-session-form button"); await settled(a);
       await a.fill("#pc-student-code", "QA-01");
-      await a.click("#pc-student-form button");
+      await a.click("#pc-student-form button"); await settled(a);
       await a.click("#pc-live-create");
       assert.ok(JSON.parse((await durable(a)).board).runs.length > 0, "linked board must be durable");
 
@@ -104,15 +106,16 @@ async function backupAfterRestoredRead(browser, temporaryConsent) {
       assert.match(await b.locator("#pc-current").innerText(), /Синтетическое занятие/);
       assert.deepEqual(scores(await durable(a)), [null, null, null, null, null]);
 
-      await a.selectOption("#pc-score-0-0", "2");
+      await a.selectOption("#pc-score-0-0", "2"); await settled(a);
       await a.fill("#pc-student-code", "QA-02");
-      await a.click("#pc-student-form button");
+      await a.click("#pc-student-form button"); await settled(a);
+      await a.waitForFunction(k=>(localStorage.getItem(k)||"").includes("QA-02"),boardKey);
       const latest = await durable(a);
       assert.deepEqual(scores(latest), [2, null, null, null, null]);
       assert.match(latest.board, /QA-02/, "new participant must reach the linked board");
       assert.equal(await b.inputValue("#pc-score-0-0"), "", "second tab has the stale course snapshot");
 
-      await b.selectOption("#pc-score-0-1", "1");
+      await b.selectOption("#pc-score-0-1", "1"); await settled(b);
       assert.deepEqual(await durable(b), latest, "stale grade must not overwrite journal or linked board bytes");
       assert.equal(await b.inputValue("#pc-score-0-1"), "", "unsaved grade must not appear accepted");
       const warning = b.locator("#pc-conflict-status");
@@ -120,12 +123,12 @@ async function backupAfterRestoredRead(browser, temporaryConsent) {
       assert.match(await warning.innerText(), /Изменение не сохранено.*Обновите страницу/);
 
       await b.fill("#pc-student-code", "QA-DRAFT");
-      await b.click("#pc-student-form button");
+      await b.click("#pc-student-form button"); await settled(b);
       assert.equal(await b.inputValue("#pc-student-code"), "QA-DRAFT", "retain the unsubmitted form draft");
       let staleDialogs = 0;
       b.on("dialog", async dialog => { staleDialogs++; await dialog.dismiss(); });
-      await b.click("#pc-delete-session");
-      await b.click("#pc-consent");
+      await b.click("#pc-delete-session"); await settled(b);
+      await b.click("#pc-consent"); await settled(b);
       assert.equal(staleDialogs, 0, "stale destructive actions are blocked before confirmation");
       assert.equal(await b.isChecked("#pc-consent"), true, "stale opt-out is rejected without side effects");
       assert.deepEqual(await durable(b), latest, "stale delete and opt-out must retain exact journal and board bytes");
@@ -134,14 +137,14 @@ async function backupAfterRestoredRead(browser, temporaryConsent) {
       await b.reload({ waitUntil: "domcontentloaded" });
       assert.equal(await b.inputValue("#pc-score-0-0"), "2");
       assert.match(await b.locator("#pc-roster").innerText(), /QA-02/);
-      await b.selectOption("#pc-score-0-1", "1");
+      await b.selectOption("#pc-score-0-1", "1"); await settled(b);
       assert.deepEqual(scores(await durable(b)), [2, 1, null, null, null]);
       // Revocation in a refreshed tab must hide the old view in the other tab.
       await a.reload({ waitUntil: "domcontentloaded" });
       await a.locator("#pc-score-0-0").waitFor();
       await b.focus("#pc-score-0-1");
       const confirmation = a.waitForEvent("dialog").then(dialog => dialog.accept());
-      await Promise.all([confirmation, a.click("#pc-consent")]);
+      await Promise.all([confirmation, a.click("#pc-consent")]);await settled(a);
       await b.locator("#pc-conflict-status").waitFor();
       assert.match(await b.locator("#pc-conflict-status").innerText(), /Сохранение журнала отключено/);
       assert.equal(await b.locator("#pc-workspace").isVisible(), false);
@@ -152,12 +155,12 @@ async function backupAfterRestoredRead(browser, temporaryConsent) {
       assert.deepEqual(await durable(b), { journal: null, board: null });
       // If browser deletion fails, do not claim success or delete the linked board.
       await a.reload({ waitUntil: "domcontentloaded" });
-      await a.check("#pc-consent");
+      await a.check("#pc-consent"); await settled(a);
       await a.fill("#pc-group", "QA");
       await a.fill("#pc-title", title);
-      await a.click("#pc-session-form button");
+      await a.click("#pc-session-form button"); await settled(a);
       await a.fill("#pc-student-code", "QA-02");
-      await a.click("#pc-student-form button");
+      await a.click("#pc-student-form button"); await settled(a);
       await a.click("#pc-live-create");
       const deletionBefore = await durable(a);
       async function denyRemoval(key) {
@@ -170,7 +173,7 @@ async function backupAfterRestoredRead(browser, temporaryConsent) {
           };
         }, key);
         const confirmDelete = a.waitForEvent("dialog").then(dialog => dialog.accept());
-        await Promise.all([confirmDelete, a.click("#pc-consent")]);
+        await Promise.all([confirmDelete, a.click("#pc-consent")]);await settled(a);
       }
       await denyRemoval("pp-classroom-consent");
       assert.deepEqual(await durable(a), deletionBefore);

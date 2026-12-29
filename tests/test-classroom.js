@@ -109,7 +109,7 @@ function syntheticBackup(count, quiz) {
     }))
   })) });
 }
-function exportJournal(state, lang, enabled = true) {
+function exportJournal(state, lang, enabled = true, pendingMutations = 0) {
   const downloads = [], notices = [];
   let click;
   const root = { querySelector(selector) {
@@ -118,7 +118,7 @@ function exportJournal(state, lang, enabled = true) {
   } };
   const before = JSON.stringify(state);
   vm.runInNewContext(classroomSource.slice(exportStart, exportEnd),
-    { root, journalCanExport: () => enabled, state, Blob, document: { documentElement: { lang } },
+    { root, journalCanExport: () => enabled, state, Blob, pendingMutations, localJournalMessage: messages => messages[lang] || messages.ru, document: { documentElement: { lang } },
       download: (...args) => downloads.push(args), say: (message, error) => notices.push({ message, error: !!error }) });
   click();
   assert.equal(JSON.stringify(state), before, "export cannot mutate the journal");
@@ -128,6 +128,12 @@ const smallBackup = syntheticBackup(1, false);
 assert.deepEqual(exportJournal(smallBackup, "ru").downloads,
   [["zhurnal-praktiki-backup.json", "application/json;charset=utf-8", JSON.stringify(smallBackup, null, 2)]]);
 assert.deepEqual(exportJournal(smallBackup, "ru", false), { downloads: [], notices: [] });
+for (const [lang, pattern] of [["ru", /Ожидающие операции могут не входить/], ["en", /Pending operations may be missing/], ["zh", /可能不包括待处理操作/]]) {
+  const pending = exportJournal(smallBackup, lang, true, 1);
+  assert.deepEqual(pending.downloads, exportJournal(smallBackup, lang).downloads, "pending export remains exact accepted state");
+  assert.equal(pending.notices.length, 1);
+  assert.match(pending.notices[0].message, pattern);
+}
 const largeBackup = syntheticBackup(60, false);
 assert.ok(new Blob([JSON.stringify(largeBackup, null, 2)]).size > 1000000);
 const largeDownload = exportJournal(largeBackup, "ru").downloads;

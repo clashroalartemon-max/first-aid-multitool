@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const {chromium} = require("playwright");
 const base = (process.env.SMOKE_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/, "");
 (async () => {
-  const browser = await chromium.launch({args:["--no-sandbox"]});
+  const browser = await chromium.launch({args:["--no-sandbox"],...(process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}:{})});
   try {
     for (const [lang, width] of [["ru",1280],["en",390],["zh",320]]) {
       const c = await browser.newContext({serviceWorkers:"block",viewport:{width,height:844},reducedMotion:"reduce"});
@@ -28,6 +28,9 @@ const base = (process.env.SMOKE_BASE_URL || "http://127.0.0.1:4173").replace(/\/
         const sidebarLink = page.locator("#npa-nav a[data-target='fz-323/st-31']");
         const articleHeading = page.locator("#art-fz-323-st-31 > h3");
         await page.goto(base+"/npa.html#prikaz-220n");
+        const contents=page.locator("#npa-contents");
+        assert.equal(await contents.evaluate(e=>e.open),width>980);
+        if(width<=980) await contents.locator("summary").click();
         await sidebarLink.click();
         await page.waitForURL(u => u.hash === "#fz-323/st-31");
         assert.equal(await articleHeading.evaluate(h => document.activeElement === h), false,
@@ -35,6 +38,8 @@ const base = (process.env.SMOKE_BASE_URL || "http://127.0.0.1:4173").replace(/\/
 
         await page.goto("about:blank");
         await page.goto(base+"/npa.html#prikaz-220n");
+        assert.equal(await contents.evaluate(e=>e.open),width>980);
+        if(width<=980){await contents.locator("summary").focus();await page.keyboard.press("Enter");}
         await sidebarLink.focus();
         await page.keyboard.press("Enter");
         await page.waitForURL(u => u.hash === "#fz-323/st-31");

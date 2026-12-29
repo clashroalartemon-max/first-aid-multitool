@@ -45,7 +45,7 @@ async function storage(page) {
       await page.locator("#pc-live-run .pcl-event-list").getByText(sentinel,{exact:true}).waitFor();
       const before=await storage(page);
       assert.equal(before.consent,"1");
-      assert.equal(before.journal,JSON.stringify(original));
+      const normalized=JSON.parse(before.journal);assert.match(normalized._ppMutationRevision,/^tx-[a-f0-9]{32}$/);delete normalized._ppMutationRevision;assert.deepEqual(normalized,original);
       assert.ok(JSON.parse(before.pult).runs[0].events.some(e=>e.text===sentinel));
 
       if (mode==="corrupt") {
