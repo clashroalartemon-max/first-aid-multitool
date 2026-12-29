@@ -97,18 +97,34 @@ const base = (process.env.PWA_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/
     await capture("catalog", "#reference-status");
     await page.goto(base + "/progress.html");
     await page.locator("#pp-consent-toggle").press("Space");
+    // Consent and both learning journals now serialize on the origin Web Lock.
+    // Wait for durable opt-in before dispatching the completion event.
+    await page.waitForFunction(() => localStorage.getItem("pp-progress-consent") === "1" &&
+      !!localStorage.getItem("pp-progress-generation-v1") &&
+      !!localStorage.getItem("pp-progress-v1"));
     await page.evaluate(() => {
       document.dispatchEvent(new CustomEvent("pp:scenario-complete", {detail: {
         id:"s031", topic:"bleed", level:2, correct:1, total:2, elapsedSeconds:12, completedAt:Date.now(), decisions:[]
       }}));
     });
+    await page.waitForFunction(() => {
+      const progress = JSON.parse(localStorage.getItem("pp-progress-v1") || "null");
+      const adaptive = JSON.parse(localStorage.getItem("pp-adaptive-learning-v1") || "null");
+      return progress?.history?.length > 0 && adaptive?.attempts?.some(item => item.id === "s031");
+    });
     await page.reload();
+    await page.waitForFunction(() => !!window.PP_ADAPTIVE);
     assert.equal(await page.evaluate(() => window.PP_ADAPTIVE.summary()[0]?.score), 50);
     await capture("adaptive", "#pp-adaptive-root");
     await capture("consent", "#pp-consent-toggle");
     page.once("dialog", dialog => dialog.accept());
     await page.locator("#pp-consent-toggle").press("Space");
+    await page.waitForFunction(() => localStorage.getItem("pp-progress-consent") === null &&
+      localStorage.getItem("pp-progress-generation-v1") === null &&
+      localStorage.getItem("pp-progress-v1") === null &&
+      localStorage.getItem("pp-adaptive-learning-v1") === null);
     await page.reload();
+    await page.waitForFunction(() => !!window.PP_ADAPTIVE);
     assert.equal(await page.evaluate(() => window.PP_ADAPTIVE.snapshot().length), 0);
     await capture("removed", "#pp-adaptive-root");
     for (const key of ["pp-progress-v1", "pp-adaptive-learning-v1"]) {

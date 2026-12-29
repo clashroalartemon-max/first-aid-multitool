@@ -23,21 +23,22 @@ const title="QA: печать плана занятия (90 минут)",student
    await page.click("#tl-generate");
    assert.match(await page.locator("#tl-total").innerText(),/90 \/ 90/);
    const key = "pp-teacher-lesson-plan-v1";
+   const settled=()=>page.waitForFunction(()=>document.querySelector("#tp-lesson-builder").dataset.storagePending!=="true");
    for (const damaged of ["{broken", "", '{"stages":[null]}', '{"stages":[]}']) {
     await page.evaluate(([key,damaged])=>localStorage.setItem(key,damaged),[key,damaged]);
-    await page.click("#tl-save");
+    await page.click("#tl-save");await settled();
     assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),damaged);
     assert.match(await page.locator("#tl-status").innerText(),/повреждён и не перезаписан/);
    }
    await page.evaluate(key=>localStorage.removeItem(key),key);
-   await page.click("#tl-save");
+   await page.click("#tl-save");await settled();
    const saved = await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
    assert.equal(saved.title,title);
    await page.fill("#tl-title",title+" updated");
-   await page.click("#tl-save");
+   await page.click("#tl-save");await settled();
    assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).title,key),title+" updated");
    await page.fill("#tl-title",title);
-   await page.click("#tl-save");
+   await page.click("#tl-save");await settled();
    const screenDescription=page.locator(".tp-stage-card").first().getByRole("textbox",{name:"Описание этапа",exact:true});
    const before="QA plain text preview\nSecond line: <not markup>";
    await screenDescription.fill(before);

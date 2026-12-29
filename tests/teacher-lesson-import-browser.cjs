@@ -18,6 +18,9 @@ const fs=require("node:fs/promises"), base=(process.env.SMOKE_BASE_URL||"http://
    assert.match(await page.locator("[data-stage-timing]").first().innerText(),/0–3 мин/);
    assert.match(await page.locator("[data-stage-timing]").last().innerText(),/45 мин/);
    await page.click("#tl-save");
+   // Durable writes now acquire an async Web Lock; observe completion before
+   // reading the original assertion's exact localStorage value.
+   await page.waitForFunction(()=>document.querySelector("#tp-lesson-builder").dataset.storagePending!=="true");
    const storageKey="pp-teacher-lesson-plan-v1", saved=await page.evaluate(k=>localStorage.getItem(k),storageKey);
    assert.ok(saved);
    const [download]=await Promise.all([page.waitForEvent("download"),page.click("#tl-export")]);
