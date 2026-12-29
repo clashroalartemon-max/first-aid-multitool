@@ -28,7 +28,24 @@ async function settle(page,lang,href){
 }
 async function openMenu(page){const toggle=page.locator('.nav-toggle');await toggle.focus();if(await toggle.getAttribute('aria-expanded')!=='true')await page.keyboard.press('Enter');assert.equal(await toggle.getAttribute('aria-expanded'),'true');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));const bad=await page.locator('#main-nav a,#main-nav summary').evaluateAll(es=>es.filter(e=>e.getClientRects().length&&e.clientWidth>0&&(e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+2)).map(e=>e.textContent));assert.deepEqual(bad,[]);}
 async function closeMenu(page){await page.keyboard.press('Escape');assert.equal(await page.locator('.nav-toggle').getAttribute('aria-expanded'),'false');}
-async function navTo(page,href){await openMenu(page);const link=page.locator('#main-nav a[href="'+href+'"]');assert.equal(await link.count(),1);const group=link.locator('xpath=ancestor::details[1]');if(await group.count()&&!(await group.evaluate(e=>e.open))){await group.locator('summary').focus();await page.keyboard.press('Enter');}await link.focus();const click=page.waitForNavigation({waitUntil:'domcontentloaded'});await page.keyboard.press('Enter');await click;}
+async function navTo(page,href){
+ await openMenu(page);const link=page.locator('#main-nav a[href="'+href+'"]');assert.equal(await link.count(),1);
+ const group=link.locator('xpath=ancestor::details[1]'),context=(await page.locator('html').getAttribute('lang'))+'/'+href;
+ if(await group.count()){
+  if(!(await group.evaluate(e=>e.open))){
+   const summary=group.locator('summary');await summary.waitFor({state:'visible'});await summary.focus();
+   assert.equal(await summary.evaluate(e=>document.activeElement===e),true,context+' summary must receive keyboard focus');
+   await page.keyboard.press('Enter');
+  }
+  // Native details toggles/rendering can complete on a later task. Require
+  // the actual destination group to be open before moving keyboard focus.
+  await page.waitForFunction(h=>Array.from(document.querySelectorAll('#main-nav a')).find(a=>a.getAttribute('href')===h)?.closest('details')?.open===true,href);
+  assert.equal(await group.evaluate(e=>e.open),true,context+' destination disclosure must open');
+ }
+ await link.waitFor({state:'visible'});await link.focus();
+ assert.equal(await link.evaluate(e=>document.activeElement===e),true,context+' destination link must receive keyboard focus');
+ await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),page.keyboard.press('Enter')]);
+}
 (async()=>{
  const options={headless:true,args:['--no-sandbox']};if(process.env.CHROMIUM_EXECUTABLE_PATH)options.executablePath=process.env.CHROMIUM_EXECUTABLE_PATH;if(process.env.CHROMIUM_TEST_ARGS)options.args=JSON.parse(process.env.CHROMIUM_TEST_ARGS);
  const browser=await chromium.launch(options);

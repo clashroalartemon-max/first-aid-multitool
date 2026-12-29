@@ -21,7 +21,7 @@ const focus=p=>p.evaluate(()=>({tag:document.activeElement.tagName,id:document.a
 async function download(p,sel){const [d]=await Promise.all([p.waitForEvent("download"),press(p,sel)]);return fs.readFileSync(await d.path())}
 const state=p=>p.evaluate(()=>({local:Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]),session:Object.keys(sessionStorage).map(k=>[k,sessionStorage.getItem(k)])}));
 const incoming=(p,sel,bytes)=>p.locator(sel).setInputFiles({name:"neutral-qa.json",mimeType:"application/json",buffer:Buffer.from(bytes)});
-const openOffline=async(p,url)=>{const r=await p.goto(url);assert.ok(r?.ok()&&r.fromServiceWorker(),"signed page opens offline");await p.waitForFunction(()=>navigator.onLine===false&&!!navigator.serviceWorker.controller)};
+const openOffline=async(p,url)=>{const r=await p.goto(url);assert.ok(r?.ok()&&r.fromServiceWorker(),"signed page opens offline");await p.waitForFunction(()=>!!navigator.serviceWorker.controller)};
 (async()=>{
  let b;
  try{
@@ -36,7 +36,13 @@ const openOffline=async(p,url)=>{const r=await p.goto(url);assert.ok(r?.ok()&&r.
   const removed=await p.evaluate(async()=>{const rows=[];for(const key of await caches.keys()){const cache=await caches.open(key);for(const name of ["lab/media/assets/a1.webm","lab/media/assets/source.wav"])rows.push(await cache.delete(new URL(name,location.href)))}return rows});
   assert.ok(removed.filter(Boolean).length>=2);
   const before=await state(p);
+  // Never-cached unknown non-navigation URL bypasses the SW. Establish
+  // online transport first, then observe actual network failure; the
+  // navigator.onLine hint can remain true in headless Chromium.
+  const probe=await p.evaluate(()=>new URL("__media-offline-transport-"+Date.now()+".txt",location.href).href);
+  assert.equal(await p.evaluate(async url=>{try{return (await fetch(url,{cache:"no-store"})).status}catch{return null}},probe),404);
   await c.setOffline(true);
+  await p.waitForFunction(async url=>{try{await fetch(url+"?offline=1",{cache:"no-store"});return false}catch{return true}},probe,{timeout:10000});
   await openOffline(p,base+"lab/media/index.html");await large(p);await layout(p);
   await p.waitForFunction(()=>document.querySelector("#va").error!==null);
   assert.match(await p.locator("#vstatus").innerText(),/недоступна/);

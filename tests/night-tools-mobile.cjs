@@ -6,8 +6,29 @@ const types={html:"text/html",js:"text/javascript",css:"text/css",json:"applicat
 const server=http.createServer((req,res)=>{const rel=new URL(req.url,"http://localhost").pathname.slice(1)||"index.html";if(rel!=="release.json"&&!Object.hasOwn(m.files,rel)&&!Object.hasOwn(m.images,rel))return res.writeHead(404).end();res.writeHead(200,{"Content-Type":types[path.extname(rel).slice(1)]||"application/octet-stream","Cache-Control":"no-store","Connection":"close"}).end(fs.readFileSync(path.join(root,rel)))});
 const fail=[],observations=[];
 async function target(p,sel,context,center=true){
- const l=p.locator(sel).first();await l.waitFor();if(center)await l.evaluate(async el=>{await document.fonts.ready; await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); el.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"}); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); const b=el.getBoundingClientRect();if(b.top<0||b.bottom>innerHeight)el.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});});
- const data=await l.evaluate(async el=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const r=el.getBoundingClientRect();let pts=[];for(const fx of [.1,.5,.9])for(const fy of [.15,.5,.85]){const x=r.left+r.width*fx,y=r.top+r.height*fy,n=document.elementFromPoint(x,y);if(!n||!el.contains(n))pts.push(n?.id||n?.className||n?.tagName||"out")};return {w:r.width,h:r.height,left:r.left,right:r.right,top:r.top,bottom:r.bottom,pts,overflow:document.documentElement.scrollWidth-innerWidth,nav:document.querySelector(".tabbar")?.getBoundingClientRect().top,viewport:innerHeight}});
+ const l=p.locator(sel).first();await l.waitFor();
+ const data=await l.evaluate(async (el,center)=>{
+  const frames=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  if(center){
+   // A manual scroll target must fit in the visible area, not merely
+   // the full viewport beneath the fixed navigation. Font resizing and
+   // anchor adjustment can change the rect after scrollIntoView in Chromium.
+   // Normalize only this deliberate center helper, never native Tab focus.
+   await document.fonts.ready;await frames();
+   el.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});
+   for(let i=0;i<4;i++){
+    await frames();const r=el.getBoundingClientRect();
+    const header=document.querySelector(".topbar")?.getBoundingClientRect();
+    const nav=document.querySelector(".tabbar")?.getBoundingClientRect();
+    const top=header&&header.height>0?Math.max(0,header.bottom):0;
+    const bottom=nav&&nav.height>0?Math.min(innerHeight,nav.top):innerHeight;
+    if(r.top>=top&&r.bottom<=bottom){await frames();const settled=el.getBoundingClientRect();if(settled.top>=top&&settled.bottom<=bottom)break;}
+    const fresh=el.getBoundingClientRect();
+    if(fresh.height<=bottom-top)window.scrollBy({top:(fresh.top+fresh.bottom-top-bottom)/2,behavior:"instant"});
+   }
+  }else await frames();
+  const r=el.getBoundingClientRect();let pts=[];for(const fx of [.1,.5,.9])for(const fy of [.15,.5,.85]){const x=r.left+r.width*fx,y=r.top+r.height*fy,n=document.elementFromPoint(x,y);if(!n||!el.contains(n))pts.push(n?.id||n?.className||n?.tagName||"out")};return {w:r.width,h:r.height,left:r.left,right:r.right,top:r.top,bottom:r.bottom,pts,overflow:document.documentElement.scrollWidth-innerWidth,nav:document.querySelector(".tabbar")?.getBoundingClientRect().top,viewport:innerHeight}
+ },center);
  observations.push({context,sel,...data});if(data.w<43.9||data.h<43.9||data.pts.length||data.overflow>1)fail.push({context,sel,...data});
  return l;
 }

@@ -7,6 +7,8 @@ const types={html:"text/html",js:"text/javascript",css:"text/css",json:"applicat
 const requests=[];
 const server=http.createServer((req,res)=>{const rel=new URL(req.url,"http://localhost").pathname.slice(1)||"index.html";requests.push([req.method,req.url]);if(rel!=="release.json"&&!Object.hasOwn(m.files,rel)&&!Object.hasOwn(m.images,rel))return res.writeHead(404).end();res.writeHead(200,{"Content-Type":types[path.extname(rel).slice(1)]||"application/octet-stream","Cache-Control":"no-store","Connection":"close"}).end(fs.readFileSync(path.join(root,rel)))});
 const press=async(p,sel,key="Enter")=>{await p.locator(sel).focus();await p.keyboard.press(key)};
+// Await actual dialog occurrence and its single disposition before proceeding.
+const answerDialog=async(p,sel,decision)=>{const handled=p.waitForEvent("dialog").then(d=>d[decision]());await Promise.all([handled,press(p,sel)])};
 const focus=p=>p.evaluate(()=>document.activeElement.id);
 async function download(p,sel){const [d]=await Promise.all([p.waitForEvent("download"),press(p,sel)]);return fs.readFileSync(await d.path())}
 async function downloadButton(p,button){const [d]=await Promise.all([p.waitForEvent("download"),button.focus().then(()=>p.keyboard.press("Enter"))]);return fs.readFileSync(await d.path())}
@@ -60,7 +62,7 @@ const clearFileRead=async p=>p.evaluate(()=>{window.__qaReading=false;window.__q
   assert.match(await a.locator("#baseline-summary").innerText(),/Историческая техническая классификация.*не состояние текущего релиза.*План-90 \(90\)/);
   await a.locator("#plan").selectOption("II");
   // Cancel whole-journal replacement and late read after changing a draft.
-  await input(a,"#import",incoming);await a.locator("#import-stage").waitFor();a.once("dialog",d=>d.dismiss());await press(a,"#apply");
+  await input(a,"#import",incoming);await a.locator("#import-stage").waitFor();await answerDialog(a,"#apply","dismiss");
   assert.deepEqual(await download(a,"#export"),merged);assert.equal(await row(a,B).locator("input[type=text]").inputValue(),"QA-DRAFT-PRIVATE");await press(a,"#cancel");
   await clearFileRead(a);await input(a,"#import",incoming,"QA-DELAYED.json");await a.waitForFunction(()=>window.__qaReading);
   await row(a,B).locator("input[type=text]").fill("QA-DRAFT-NEW");await a.evaluate(()=>window.__qaRelease());assert.equal(await a.locator("#import-stage").isVisible(),false);
@@ -72,8 +74,8 @@ const clearFileRead=async p=>p.evaluate(()=>{window.__qaReading=false;window.__q
   await a.locator("#review-persist").check();assert.equal(JSON.parse(await a.evaluate(k=>sessionStorage.getItem(k),sk)).records.length,2);
   assert.doesNotMatch(await a.evaluate(k=>sessionStorage.getItem(k),sk),/QA-DRAFT/);
   await a.reload();await a.locator("#review-restore").waitFor();assert.equal(JSON.parse((await download(a,"#export")).toString()).records.length,0);
-  await row(a,B).locator("input[type=text]").fill("QA-BEFORE-RESTORE-DRAFT");a.once("dialog",d=>d.dismiss());await press(a,"#review-restore-apply");assert.equal(await row(a,B).locator("input[type=text]").inputValue(),"QA-BEFORE-RESTORE-DRAFT");
-  a.once("dialog",d=>d.accept());await press(a,"#review-restore-apply");assert.equal(await a.locator("#review-restore").isVisible(),false);
+  await row(a,B).locator("input[type=text]").fill("QA-BEFORE-RESTORE-DRAFT");await answerDialog(a,"#review-restore-apply","dismiss");assert.equal(await row(a,B).locator("input[type=text]").inputValue(),"QA-BEFORE-RESTORE-DRAFT");
+  await answerDialog(a,"#review-restore-apply","accept");assert.equal(await a.locator("#review-restore").isVisible(),false);
   assert.deepEqual(await download(a,"#export"),merged);assert.equal(await row(a,B).locator("input[type=text]").inputValue(),"");
   await a.locator("#review-persist").uncheck();assert.equal(await a.evaluate(k=>sessionStorage.getItem(k),sk),null);assert.deepEqual(await download(a,"#export"),merged);
   await a.evaluate(k=>sessionStorage.setItem(k,"{"),sk);await a.reload();await a.locator("#review-restore").waitFor();assert.equal(await a.locator("#review-restore-apply").isDisabled(),true);
@@ -107,11 +109,11 @@ const clearFileRead=async p=>p.evaluate(()=>{window.__qaReading=false;window.__q
   await o.locator("#include-local-print").check();const opt=await pdf(o);assert.match(opt,/QA-EDITOR-PRIVATE/);assert.match(opt,/QA-ORGANIZER-DRAFT/);await o.locator("#include-local-print").uncheck();
   await input(o,"#import-file","{","broken.json");await press(o,"#import");await o.locator("#files-status").getByText(/Импорт отклонён/).waitFor();assert.deepEqual(await download(o,"#export"),ob);
   const ore=await o.evaluate(()=>window.__qaReadFiles.length);await input(o,"#import-file"," ".repeat(204801),"big.json");await press(o,"#import");await o.locator("#files-status").getByText(/Файл превышает/).waitFor();assert.equal(await o.evaluate(()=>window.__qaReadFiles.length),ore);
-  await input(o,"#import-file",ob);o.once("dialog",d=>d.dismiss());await press(o,"#import");assert.equal(await o.locator("#q-prompt").inputValue(),"QA-ORGANIZER-DRAFT");
+  await input(o,"#import-file",ob);await answerDialog(o,"#import","dismiss");assert.equal(await o.locator("#q-prompt").inputValue(),"QA-ORGANIZER-DRAFT");
   await clearFileRead(o);await input(o,"#import-file",ob,"QA-DELAYED.json");await press(o,"#import");await o.waitForFunction(()=>window.__qaReading);
   await editor("QA-NEW-EDITOR");await o.evaluate(()=>window.__qaRelease());await o.locator("#editor-list").getByText(/QA-NEW-EDITOR/).waitFor();
   const two=await download(o,"#export");assert.equal(JSON.parse(two).editors.length,2);
-  await input(o,"#import-file",ob);o.once("dialog",d=>d.accept());await press(o,"#import");
+  await input(o,"#import-file",ob);await answerDialog(o,"#import","accept");
   await o.locator("#files-status").getByText(/импортирован и проверен/).waitFor();assert.deepEqual(await download(o,"#export"),ob);assert.equal(await o.locator("#q-prompt").inputValue(),"");assert.deepEqual(await storage(o),{local:[],session:[]});
   await o.close();console.log("PASS organizer backup excludes drafts, private report/print default, explicit printable opt-in, malformed/oversized/cancel/late state change preserves new records, confirmed replace restores exact prior backup");
   // Workflow separate role contexts. Actual local timer is required and no
@@ -126,7 +128,14 @@ const clearFileRead=async p=>p.evaluate(()=>{window.__qaReading=false;window.__q
   await role(ra,pa);await ra.fill("#rf-comment","QA-FIRST-ANSWER");await press(ra,"#role-form button[type=submit]");await ra.locator("#role-status").getByText(/Сначала начните замер/).waitFor();
   async function submitRole(p,note){await p.fill("#rf-comment",note);await p.getByRole("button",{name:"Начать замер работы",exact:true}).click();const data=await download(p,"#role-form button[type=submit]");assert.ok(JSON.parse(data).payload.elapsedMs>=0);return data}
   const ansA=await submitRole(ra,"QA-FIRST-ANSWER");await role(rb,pb);const ansB=await submitRole(rb,"QA-SECOND-ANSWER");
-  async function accept(data,msg){await input(w,"#import-result",data);await press(w,"#accept-result");await w.locator("#coord-status").getByText(new RegExp(msg)).waitFor()}
+  async function accept(data,msg){
+   await input(w,"#import-result",data);
+   // Identical consecutive status strings (two accepted roles) must not
+   // satisfy the wait for a new async read. Observe actual new DOM status.
+   const previous=await w.evaluate(()=>{if(!window.__qaCoordObserver){window.__qaCoordRevision=0;window.__qaCoordObserver=new MutationObserver(()=>window.__qaCoordRevision++);window.__qaCoordObserver.observe(document.querySelector("#coord-status"),{childList:true,characterData:true,subtree:true})}return window.__qaCoordRevision});
+   await press(w,"#accept-result");
+   await w.waitForFunction(([revision,pattern])=>window.__qaCoordRevision>revision&&new RegExp(pattern).test(document.querySelector("#coord-status").textContent),[previous,msg]);
+  }
   await accept(ansA,"принят");assert.match(await w.locator("#report").innerText(),/среднее измеренное время нет данных/);
   await accept(ansB,"принят");assert.match(await w.locator("#report").innerText(),/Пар 1 \/ 1.*замеров 2/s);
   await accept(ansA,"повтор не учтён");const paired=await download(w,"#export");
@@ -135,9 +144,9 @@ const clearFileRead=async p=>p.evaluate(()=>{window.__qaReading=false;window.__q
   const conflict=await download(w,"#export");assert.equal(JSON.parse(conflict).submissions.length,3);
   await w.fill("#actual","QA-TRANSCRIPT-PRIVATE");assert.doesNotMatch(await pdf(w),/QA-TRANSCRIPT|QA-CONFLICT|QA-FIRST/);await w.locator("#include-local-print").check();assert.match(await pdf(w),/QA-TRANSCRIPT-PRIVATE/);await w.locator("#include-local-print").uncheck();
   await input(w,"#import-store","{");await press(w,"#restore");await w.locator("#coord-status").getByText(/Комплект отклонён/).waitFor();assert.deepEqual(await download(w,"#export"),conflict);
-  await input(w,"#import-store",paired);w.once("dialog",d=>d.dismiss());await press(w,"#restore");assert.deepEqual(await download(w,"#export"),conflict);
+  await input(w,"#import-store",paired);await answerDialog(w,"#restore","dismiss");assert.deepEqual(await download(w,"#export"),conflict);
   await clearFileRead(w);await input(w,"#import-store",paired,"QA-DELAYED.json");await press(w,"#restore");await w.waitForFunction(()=>window.__qaReading);await input(w,"#import-store","{","new-file.json");await w.evaluate(()=>window.__qaRelease());assert.deepEqual(await download(w,"#export"),conflict);
-  await input(w,"#import-store",paired);w.once("dialog",d=>d.accept());await press(w,"#restore");await w.locator("#coord-status").getByText(/восстановлен/).waitFor();assert.deepEqual(await download(w,"#export"),paired);
+  await input(w,"#import-store",paired);await answerDialog(w,"#restore","accept");await w.locator("#coord-status").getByText(/восстановлен/).waitFor();assert.deepEqual(await download(w,"#export"),paired);
   assert.equal(await w.locator("#actual").inputValue(),"QA-TRANSCRIPT-PRIVATE");assert.deepEqual(await storage(w),{local:[],session:[]});
   await ca.close();await cb.close();await w.close();await c.close();
   assert.deepEqual(JS,[]);assert.deepEqual(external,[]);assert.ok(requests.every(([method,url])=>method==="GET"&&!/QA-/i.test(url)));
