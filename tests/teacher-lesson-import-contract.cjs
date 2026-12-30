@@ -9,7 +9,7 @@ const catalog={
 const topic=catalog.topics.find(x=>x.id==="bleed"), test=catalog.tests.find(x=>x.file==="test-04-krovotecheniya.json");
 const selection=catalog.scenarios.filter(x=>x.topic===topic.id&&Number(x.level||1)<=2).slice(0,2);
 const plan={version:1,title:"QA <план>",group:"QA-GROUP",duration:45,topic:topic.id,topicTitle:topic.title,level:2,test:test.file,scenarios:selection.map(x=>x.id),stages:[{title:"QA этап",description:"Сохранённое описание",minutes:45,href:"tests.html?set="+(catalog.tests.indexOf(test)+1)}],total:45,savedAt:"2026-12-29T17:00:00.000Z"};
-const state={maxPlanBytes:512000,TextEncoder,TextDecoder,materialsReady:true,editRevision:0,importing:false,currentStages:[{}],...catalog};
+const state={maxPlanBytes:512000,TextEncoder,TextDecoder,materialsReady:true,editRevision:0,importing:false,loading:false,assignmentText:(ru)=>ru,currentStages:[{}],...catalog};
 let applied=[],status="",answer=true;
 state.applyPlan=p=>applied.push(p);state.say=s=>status=s;state.window={confirm:()=>answer};
 vm.runInNewContext(src.slice(src.indexOf("  function validateImportedPlan("),src.indexOf("  function save()")),state);
@@ -48,6 +48,7 @@ function file(raw){const a=Buffer.from(raw);return {size:a.length,arrayBuffer:as
  await state.importPlan(file(Buffer.from([0xc3,0x28])));assert.equal(applied.length,1);assert.match(status,/отклонён/);
  let complete;const pending=state.importPlan({size:raw.length,arrayBuffer:()=>new Promise(r=>{complete=r})});
  state.editRevision++;complete(await file(raw).arrayBuffer());await pending;assert.equal(applied.length,1);assert.match(status,/изменён во время чтения/);
+ state.loading=true;let reads=0;await state.importPlan({size:raw.length,arrayBuffer:async()=>{reads++;return file(raw).arrayBuffer()}});assert.equal(reads,0);assert.equal(applied.length,1);assert.match(status,/окончания загрузки плана/);assert.equal(state.importing,false);state.loading=false;
  state.materialsReady=false;await state.importPlan(file(raw));assert.equal(applied.length,1);assert.match(status,/каталога/);
  console.log("Lesson import: 3 encodings, "+rejected+" rejected malformed inputs (no mutation), explicit confirmation, UTF-8 rejection, in-flight edit and missing-catalog guards.");
 })().catch(e=>{console.error(e);process.exitCode=1});
