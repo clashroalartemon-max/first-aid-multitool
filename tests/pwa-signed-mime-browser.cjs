@@ -44,10 +44,17 @@ const server=http.createServer((req,res)=>{
  assert.equal(await oldPage.evaluate(async()=>(await PP_TRUST.inspectRelease()).version),records[0].payload.version);
  await oldPage.close();await c.setOffline(false);
  console.log("PASS wrong-MIME signed JS target refused after two native requests, prior signed cache/controller exact, no target cache, old offline trust still works");
- serving=1;assert.equal(await start("?qa-mime-correct=1"),"activated");await p.waitForFunction(url=>navigator.serviceWorker.controller?.scriptURL===url,base+"sw.js?qa-mime-correct=1", {timeout:90000});assert.deepEqual(await inspectDraft(),oldDraft);
- const errors=[];const q=await c.newPage();q.on("console",m=>{if(m.type()==="error")errors.push(m.text())});q.on("pageerror",e=>errors.push(e.message));
+ // The rejected candidate uses a synthetic query URL. Recover through the
+ // real canonical registration, observing changed native worker identity.
+ // Leaving a query-suffixed worker active makes the app's normal cold-page
+ // canonical registration try a different script URL while offline.
+ serving=1;await p.evaluate(()=>{window.__qaOldController=navigator.serviceWorker.controller});
+ await h.evaluate(async base=>{const r=await navigator.serviceWorker.getRegistration(base),old=r.active;window._qaW=null;const pick=()=>{for(const w of [r.installing,r.waiting,r.active])if(w&&w!==old)window._qaW=w;};r.addEventListener("updatefound",pick);await r.update();pick();},base);
+ await h.waitForFunction(()=>window._qaW?.state==="activated",null,{timeout:90000});
+ await p.waitForFunction(url=>navigator.serviceWorker.controller?.scriptURL===url&&navigator.serviceWorker.controller!==window.__qaOldController,base+"sw.js",{timeout:90000});assert.deepEqual(await inspectDraft(),oldDraft);
+ const errors=[],pageErrors=[];const q=await c.newPage();q.on("console",m=>{if(m.type()==="error")errors.push(m.text())});q.on("pageerror",e=>pageErrors.push(e.message));
  await c.setOffline(true);assert.equal((await q.goto(base+"feedback.html")).fromServiceWorker(),true);
- assert.equal(await q.evaluate(async()=>(await PP_TRUST.inspectRelease()).version),records[1].payload.version);assert.equal(await q.locator("#site-update-panel").count(),1);assert.equal(await q.locator("#fb-survey-form").count(),1);assert.deepEqual(errors,[]);
+ assert.equal(await q.evaluate(async()=>(await PP_TRUST.inspectRelease()).version),records[1].payload.version);assert.equal(await q.locator("#site-update-panel").count(),1);assert.equal(await q.locator("#fb-survey-form").count(),1);assert.deepEqual(errors,[]);assert.deepEqual(pageErrors,[]);
  await c.setOffline(false);
  const detail=rel=>h.evaluate(async ([k,u])=>{const r=await (await caches.open(k)).match(u);return r?{status:r.status,mime:r.headers.get("content-type"),hash:btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256",await r.arrayBuffer()))))}:null},[key(1),base+rel]);
  const drop=rel=>h.evaluate(async ([k,u])=>(await caches.open(k)).delete(u),[key(1),base+rel]);
@@ -65,6 +72,7 @@ const server=http.createServer((req,res)=>{
  }
  assert.equal(await h.evaluate(()=>localStorage.getItem("qa-mime-sentinel")),"unchanged");
  assert.equal(await h.evaluate(async ([k,u])=>await(await(await caches.open(k)).match(u)).text(),[key(0).replace(scope,"/sibling/"),origin+"/sibling/synthetic"]),"sibling untouched");
+ assert.deepEqual(pageErrors,[]);
  console.log("PASS production-compatible HTML/CSS/JS aliases+charset/SVG install and offline trust/feedback page; wrong MIME fresh/cached runtime for JS,CSS,HTML,SVG rejected, healthy repair retains exact signed bytes offline");
  await c.close();
  }finally{await b?.close();await new Promise(r=>server.close(r))}})().catch(e=>{console.error(e);process.exitCode=1});
