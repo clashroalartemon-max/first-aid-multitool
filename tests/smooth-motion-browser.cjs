@@ -43,7 +43,9 @@ async function exercise(browser) {
     // Landing on a section should never put the branding in front of it.
     await page.goto(base + "/search.html");
     assert.equal(await page.locator(".pp-splash,html.pp-splash-pending").count(), 0);
+    assert.deepEqual(await page.evaluate(() => Object.keys(sessionStorage)), []);
     await nav("index");
+    assert.deepEqual(await page.evaluate(() => Object.keys(sessionStorage)), []);
     if (await page.evaluate(() => CSS.supports("view-transition-name: pp-tabs"))) {
       assert.equal(await style(".pp-tab-indicator","viewTransitionName"), "pp-indicator");
     }
