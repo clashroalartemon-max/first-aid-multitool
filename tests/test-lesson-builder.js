@@ -10,7 +10,10 @@ for (const id of ["tp-lesson-builder", "tl-duration", "tl-topic", "tl-level", "t
 }
 assert.match(html, /js\/lesson-builder\.js\?v=[a-zA-Z0-9]{14}" integrity="sha384-/);
 assert.match(js, /scenarios\/index\.json/);
-assert.match(js, /scenarios\/bank\.json/);
+assert.match(js, /window\.PP_TRUST\.data\("scenarios\/lesson-topics\.json"\)/);
+assert.doesNotMatch(js, /scenarios\/bank\.json/);
+assert.match(sw, /\.\/scenarios\/lesson-topics\.json/);
+require("../tools/lesson_topics.cjs").verify(process.cwd());
 assert.match(js, /tests\/index\.json/);
 assert.match(js, /topics = \(data\[1\]\.topics/);
 const template45 = js.match(/"45": \[([\s\S]*?)\n    \],/)[1];

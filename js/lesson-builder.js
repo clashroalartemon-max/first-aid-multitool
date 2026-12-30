@@ -344,11 +344,15 @@
     if (!file || importing) return;
     if(loading){say(assignmentText("Дождитесь окончания загрузки плана; черновик не изменён.","Wait for the plan load to finish; draft unchanged.","请等待计划加载完成；草稿未更改。"));return;}
     if (!materialsReady) { say("Сначала дождитесь загрузки действующего каталога."); return; }
-    if (file.size > maxPlanBytes || !file.size) { say("Импорт отклонён: файл пуст или превышает 500 КБ."); return; }
+    var size=file.size;
+    if (!Number.isSafeInteger(size) || size < 1 || size > maxPlanBytes) { say("Импорт отклонён: файл пуст или превышает 500 КБ."); return; }
     importing=true;
     var revision=editRevision;
     try {
-      var raw=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer());
+      var bytes=await file.arrayBuffer();
+      if (!(bytes instanceof ArrayBuffer) || bytes.byteLength!==size) throw new Error(assignmentText(
+        "Размер прочитанного файла не совпадает с выбранным.","The size of the file read does not match the selected file.","读取的文件大小与所选文件不一致。"));
+      var raw=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(bytes);
       var plan=validateImportedPlan(raw,{topics:topics,tests:tests,scenarios:scenarios});
       if (revision!==editRevision) throw new Error("План был изменён во время чтения. Повторите импорт.");
       if ((currentStages.length || editRevision>0) && !window.confirm("Заменить текущие данные редактора импортированным планом? Сохранённый в браузере план не изменится.")) { say("Импорт отменён. Текущий план не изменён."); return; }
@@ -647,7 +651,7 @@
   }
   Promise.all([
     loadRootIndex("scenarios/index.json").then(function (r) { if (!r.ok) throw new Error("Не удалось загрузить банк ситуаций."); return r.json(); }),
-    window.PP_TRUST.data("scenarios/bank.json").then(function (r) { if (!r.ok) throw new Error("Не удалось загрузить список тематических блоков."); return r.json(); }),
+    window.PP_TRUST.data("scenarios/lesson-topics.json").then(function (r) { if (!r.ok) throw new Error("Не удалось загрузить список тематических блоков."); return r.json(); }),
     loadRootIndex("tests/index.json").then(function (r) { if (!r.ok) throw new Error("Не удалось загрузить список тестов."); return r.json(); })
   ]).then(function (data) {
     scenarios = Array.isArray(data[0].items) ? data[0].items : [];

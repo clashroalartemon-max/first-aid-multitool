@@ -38,7 +38,11 @@
   }
   function write(snapshot, items) {
     if (localStorage.getItem(key) !== snapshot.raw) throw new Error("Learner history changed");
-    localStorage.setItem(key, JSON.stringify(items));
+    var raw = JSON.stringify(items);
+    localStorage.setItem(key, raw);
+    // A successful API return is not proof of persistence. Do not mark a
+    // history append or deletion successful until the exact bytes match.
+    if (localStorage.getItem(key) !== raw) throw new Error("Learner history write not verified");
   }
   function append(record) {
     if (!validRecord(record)) throw new Error("Invalid learner record");

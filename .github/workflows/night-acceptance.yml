@@ -799,6 +799,7 @@ jobs:
             progress)
               node tests/progress-consent-recheck-browser.cjs .
               node tests/night-feedback-current-draft-browser.cjs
+              node tests/feedback-fallback-focus-browser.cjs
               ;;
             protected)
               node tests/relay-new-session-confirm-browser.cjs
@@ -987,6 +988,11 @@ jobs:
           # appearance-state comparison, not a requirement for repeated reductions.
           if grep -Fq 'function applyStyle(deferAppearance)' "$PREVIOUS/js/settings.js"; then export MATRIX_ONLY=1; fi
           node tests/night-appearance-startup-dedup-browser.cjs
+          node tests/appearance-reset-denial-browser.cjs
+          node tests/appearance-toggle-denial-browser.cjs
+          CURRENT_PIN=$(git show HEAD:release.json | node -e 'const fs=require("node:fs"),c=require("node:crypto");process.stdout.write(c.createHash("sha256").update(Buffer.from(JSON.parse(fs.readFileSync(0,"utf8")).key,"base64")).digest("hex"))')
+          node tools/release.cjs --verify "$CURRENT_PIN"
+          node tests/appearance-motion-native-offline.cjs . "$CURRENT_PIN"
 
   evening-integrity-next:
     runs-on: ubuntu-latest
@@ -1055,6 +1061,7 @@ jobs:
                 echo "Signed release manifest unchanged; no two-release MIME transition."
               else
                 node tests/pwa-signed-mime-browser.cjs "$PREVIOUS" .
+                node tests/pwa-slow-install-browser.cjs . "$PREVIOUS"
               fi
               ;;
             guide)
@@ -1648,6 +1655,7 @@ jobs:
           case "$SUITE" in
             pwa)
               node tests/pwa-signed-directory-alias-browser.cjs .
+              node tests/pwa-noslash-directory-browser.cjs .
               ;;
             guide)
               node tests/faq-filter-focus-browser.cjs
@@ -1831,6 +1839,14 @@ jobs:
             personal)
               node tests/night-quiz-learner-pending-truth-browser.cjs .
               node tests/night-learner-dynamic-ui-locales-browser.cjs .
+              node tests/night-learner-exam-unknown-ui-locales-browser.cjs .
+              node tests/night-learner-file-errors-ui-locales-browser.cjs .
+              node tests/night-learner-history-cross-tab-refresh-browser.cjs .
+              node tests/night-learner-history-ui-locales-browser.cjs .
+              node tests/night-learner-start-session-custody-browser.cjs .
+              node tests/night-learner-start-session-readback-browser.cjs .
+              node tests/night-learner-clear-session-custody-browser.cjs .
+              node tests/night-learner-history-write-readback-browser.cjs .
               ;;
           esac
 
@@ -1879,7 +1895,59 @@ jobs:
               node tests/night-pult-catalogue-retry-browser.cjs
               node tests/night-pult-catalogue-retry-locales-browser.cjs
               node tests/night-pult-catalogue-board-switch-browser.cjs
+              node tests/teacher-plan-read-size-browser.cjs
+              node tests/journal-restore-read-size-browser.cjs
+              node tests/incident-restore-read-size-browser.cjs
+              node tests/scenario-custom-incident-stored-integrity-browser.cjs
+              node tests/scenario-custom-incident-notice-lifecycle-browser.cjs
               node tests/teacher-pult-template-integrity-browser.cjs
               node tests/teacher-pult-template-stale-browser.cjs
               ;;
           esac
+
+  evening-lesson-topic-projection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Compare exact signed lesson topic projection and offline teacher flow
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASELINE_URL: http://127.0.0.1:4174
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: |
+          set -eu
+          git cat-file -e "${BASE_SHA}^{commit}" || git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          PREVIOUS=$(mktemp -d)
+          git archive "$BASE_SHA" | tar -xf - -C "$PREVIOUS"
+          (cd "$PREVIOUS" && node tools/release.cjs --verify)
+          node tools/release.cjs --verify
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory "$PREVIOUS" >/tmp/pp-appearance-old.log 2>&1 &
+          OLD=$!
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-appearance-new.log 2>&1 &
+          NEW=$!
+          trap 'kill "$OLD" "$NEW" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS "$BASELINE_URL/" >/dev/null && curl -fsS "$SMOKE_BASE_URL/" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "$BASELINE_URL/" >/dev/null
+          curl -fsS "$SMOKE_BASE_URL/" >/dev/null
+          node tests/test-lesson-topic-generation.cjs
+          node tests/night-lesson-topic-projection-browser.cjs
+          node tests/night-lesson-topic-offline-browser.cjs .
+          CURRENT_PIN=$(git show HEAD:release.json | node -e 'const fs=require("node:fs"),c=require("node:crypto");process.stdout.write(c.createHash("sha256").update(Buffer.from(JSON.parse(fs.readFileSync(0,"utf8")).key,"base64")).digest("hex"))')
+          node tools/release.cjs --verify "$CURRENT_PIN"
+          node tests/teacher-topic-projection-native-offline.cjs . "$CURRENT_PIN"

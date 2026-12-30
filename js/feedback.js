@@ -64,6 +64,13 @@
   }
 
   function fallbackCopy(text, statusId) {
+    // Capture focus at the fallback invocation, not the earlier async request:
+    // the reader may already have moved to another control while it was pending.
+    var prior = document.activeElement, selection = null;
+    try {
+      if (prior && typeof prior.selectionStart === "number" && typeof prior.selectionEnd === "number")
+        selection = [prior.selectionStart, prior.selectionEnd, prior.selectionDirection];
+    } catch (_) {}
     var ta = document.createElement("textarea");
     ta.value = text;
     ta.style.position = "fixed";
@@ -77,7 +84,18 @@
       show(statusId, t("Не удалось скопировать автоматически — выделите текст вручную.",
         "Could not copy automatically — select the text manually."));
     }
+    var atFallback = document.activeElement === ta || document.activeElement === document.body;
     ta.remove();
+    // A native copy event may have moved focus itself. Restore only when the
+    // temporary control actually owned it and the original control still exists.
+    if (atFallback && document.activeElement === document.body && prior && prior !== document.body &&
+        prior.isConnected && !prior.disabled && prior.getClientRects().length && typeof prior.focus === "function") {
+      try {
+        prior.focus({preventScroll:true});
+        if (selection && document.activeElement === prior && typeof prior.setSelectionRange === "function")
+          prior.setSelectionRange(selection[0], selection[1], selection[2] || "none");
+      } catch (_) {}
+    }
   }
 
   function download(text) {

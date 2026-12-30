@@ -390,12 +390,16 @@
   function importFile(file) {
     if (!file || importing || storagePending()) return;
     if (!catalogReady) { say("Сначала дождитесь загрузки каталога.",true); return; }
-    if (!file.size || file.size > 1024 * 1024) { say("Файл пуст или слишком большой. Максимальный размер — 1 МБ.", true); return; }
+    var size=file.size;
+    if (!Number.isSafeInteger(size) || size < 1 || size > 1024 * 1024) { say("Файл пуст или слишком большой. Максимальный размер — 1 МБ.", true); return; }
     importing=true;
     var reader = new FileReader();
     reader.onload = async function () {
       try {
-        var raw=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(reader.result), data=JSON.parse(raw);
+        var bytes=reader.result;
+        if (!(bytes instanceof ArrayBuffer) || bytes.byteLength!==size) throw new Error(localeText(
+          "Размер прочитанного файла не совпадает с выбранным.","The size of the file read does not match the selected file.","读取的文件大小与所选文件不一致。"));
+        var raw=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(bytes), data=JSON.parse(raw);
         if(raw!==JSON.stringify(data) && raw!==JSON.stringify(data,null,2) && raw!==JSON.stringify(data,null,2)+"\n")throw new Error("Импортируйте неизменённый JSON-экспорт конструктора.");
         var incoming = data && data.kind === "pp-teacher-incident-template" && data.version===1 && Object.keys(data).length===3 ? [data.template] :
           data && data.version === 1 && Array.isArray(data.templates) && Object.keys(data).length===2 ? data.templates : [];

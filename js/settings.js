@@ -1390,16 +1390,29 @@
   }
 
   function resetAppearance() {
-    try {
-      localStorage.removeItem(THEME_KEY);
-      localStorage.removeItem(STYLE_KEY);
-      localStorage.removeItem(ACCENT_KEY);
-      localStorage.removeItem(SPLASH_KEY);
-      localStorage.removeItem(MOTION_KEY);
-    } catch (e) {}
-    applyMotion(false);
+    var previousMotion = motionOff(), outcomes = Object.create(null);
+    var keys = [THEME_KEY, STYLE_KEY, ACCENT_KEY, SPLASH_KEY, MOTION_KEY];
+    // Reset only the known appearance preferences. One denied removal must
+    // not skip unrelated appearance keys or hide an unconfirmed reset.
+    keys.forEach(function (key) {
+      try { localStorage.removeItem(key); } catch (e) {}
+      try { outcomes[key] = { known:true, value:localStorage.getItem(key) }; }
+      catch (e) { outcomes[key] = { known:false }; }
+    });
+    var motion = outcomes[MOTION_KEY];
+    // Never enable motion while a disabled preference remains saved or its
+    // removal cannot be verified. Preserve the previous effective state if
+    // storage cannot tell us what happened.
+    var knownMotion = motion.known && (motion.value === null || motion.value === "0" || motion.value === "1");
+    applyMotion(knownMotion ? motion.value === "0" : previousMotion);
     applyTheme();
     applyStyle();
+    var status = styleModal && styleModal.querySelector("[data-style-reset-status]");
+    var confirmed = keys.every(function (key) { return outcomes[key].known && outcomes[key].value === null; });
+    if (status) status.textContent = confirmed ? T("Оформление сброшено.", "Appearance reset.", "外观已重置。") :
+      T("Сброс оформления подтверждён не полностью. Проверьте оставшиеся настройки и повторите сброс после восстановления доступа к хранилищу.",
+        "The appearance reset is not fully confirmed. Review the remaining settings and retry when storage is available.",
+        "无法确认所有外观设置已重置。请检查剩余设置，并在存储可用时重试。");
   }
 
   function applyTheme() {
@@ -1892,6 +1905,7 @@
           '<button class="pp-switch" type="button" data-splash-toggle>' +
             T("Заставка при входе", "Opening animation", "开场动画") + '<span aria-hidden="true"></span></button>' +
           '<p class="pp-style-hint" data-motion-hint></p></section>' +
+        '<p class="pp-style-hint" data-style-reset-status role="status" aria-live="polite" aria-atomic="true"></p>' +
         '<div class="pp-style-actions"><button type="button" class="pp-style-reset" data-style-reset>' + T("Сбросить оформление", "Reset appearance", "重置外观") + '</button><button type="button" class="pp-style-done" data-style-close>' + T("Готово", "Done", "完成") + "</button></div>" +
       "</div>";
     document.body.appendChild(styleModal);
@@ -1913,9 +1927,19 @@
       if (option) { setStyle(option.getAttribute("data-style-option")); return; }
       if (e.target.closest("[data-accent-reset]")) { clearAccent(); return; }
       if (e.target.closest("[data-motion-toggle]")) {
-        var off = !motionOff();
-        try { localStorage.setItem(MOTION_KEY, off ? "0" : "1"); } catch (err) {}
-        applyMotion(off);
+        var off = !motionOff(), expected = off ? "0" : "1", observed;
+        try { localStorage.setItem(MOTION_KEY, expected); } catch (err) {}
+        try { observed = localStorage.getItem(MOTION_KEY); } catch (err) {}
+        var confirmed = observed === expected;
+        // An explicit disable may safely take effect for this document even if
+        // persistence fails. Never enable motion until the user's opt-in is
+        // confirmed durable; on reload only the actual saved value is known.
+        applyMotion(off || !confirmed);
+        var status = styleModal.querySelector("[data-style-reset-status]");
+        if (status) status.textContent = confirmed ? "" :
+          T("Не удалось подтвердить сохранение настройки. Движение отключено на этой странице; после перезагрузки настройка может отличаться.",
+            "The preference could not be confirmed as saved. Motion is off on this page; it may differ after reload.",
+            "无法确认设置已保存。当前页面已关闭动态效果；重新加载后设置可能不同。");
         return;
       }
       if (e.target.closest("[data-splash-toggle]")) {

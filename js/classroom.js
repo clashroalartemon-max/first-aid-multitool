@@ -904,13 +904,23 @@
   fileInput.addEventListener("change", function () {
     var file=fileInput.files&&fileInput.files[0],restore=pendingRestore;pendingRestore=null;if(!enabled||!file||!restore){fileInput.value="";return;}
     restoreInputOwner=restore.token;
-    if (file.size > 1000000) { say("Файл превышает 1 МБ.", true); clearRestoreInput(restore.token); return; }
+    var size=file.size;
+    if (!Number.isSafeInteger(size) || size < 1 || size > 1000000) {
+      say(size>1000000?"Файл превышает 1 МБ.":localJournalMessage({ru:"Недопустимый размер файла.",en:"Invalid file size.",zh:"文件大小无效。"}),true);
+      clearRestoreInput(restore.token); return;
+    }
     var reader = new FileReader();
     reader.onload = async function () {
       try {
         if(!enabled||restore.token!==restoreRequestEpoch||!journalCurrent())return;
         if(!expectedStillCurrent(restore.expected)){say("Контекст импорта изменился. Повторите выбор файла.",true);return;}
-        var imported = core.parseImport(decodeJournalFile(reader.result));
+        var bytes=reader.result;
+        if (!(bytes instanceof ArrayBuffer) || bytes.byteLength!==size) throw new Error(localJournalMessage({
+          ru:"Размер прочитанного файла не совпадает с выбранным. Текущий журнал сохранён.",
+          en:"The size of the file read does not match the selected file. The current journal is unchanged.",
+          zh:"读取的文件大小与所选文件不一致。当前日志未更改。"
+        }));
+        var imported = core.parseImport(decodeJournalFile(bytes));
         if(!noUnsubmittedCodes())return;
         var guard=pultDeletionGuard(null,true),pultChanged=false;
         if (!window.confirm("Заменить локальный журнал резервной копией? Пульты занятий, которых нет в копии, будут удалены.") || !journalCurrent()) return;
