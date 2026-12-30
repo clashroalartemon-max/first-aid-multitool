@@ -468,6 +468,8 @@
     var q = currentQuestion();
     var total = state.current.questions.length;
     var pct = Math.round((state.qIndex / total) * 100);
+    var previousBar = quizPane.querySelector(".bar > i");
+    var from = previousBar ? parseFloat(previousBar.style.width) || 0 : 0;
     var hint =
       q.type === "multiple"
         ? "Выберите один или несколько вариантов."
@@ -479,7 +481,7 @@
     html +=
       '<div class="quiz-head"><h2>' + PP.escapeHtml(state.current.title) +
       '</h2><div class="q-count">Вопрос ' + (state.qIndex + 1) + " из " + total + "</div></div>";
-    html += '<div class="bar"><i style="width:' + pct + '%"></i></div>';
+    html += '<div class="bar"><i style="width:' + pct + '%;--pp-from:' + from / 100 + ';--pp-to:' + pct / 100 + '"></i></div>';
 
     html += '<div class="quiz-body">';
     html += '<div class="qb-row qa-level"><span>' + levels[q.level] + " · " + (state.current.instant ? practice : control) + '</span>' +

@@ -344,7 +344,7 @@
         toTop.classList.toggle("show", window.scrollY > 420);
       });
       toTop.addEventListener("click", function () {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: "auto" });
       });
     }
   });

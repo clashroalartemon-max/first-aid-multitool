@@ -519,7 +519,7 @@
       cleanDraftRevision=draftRevision;
       renderForm();
       say("Шаблон открыт для редактирования. Сохраните изменения, чтобы обновить его.");
-      root.scrollIntoView({ behavior: "smooth", block: "start" });
+      root.scrollIntoView({ behavior: "auto", block: "start" });
     } else if (action === "duplicate") {
       var copy = normalizeTemplate(item, false);
       copy.title = (copy.title || "Происшествие").slice(0, 112) + " — копия";

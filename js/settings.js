@@ -1203,6 +1203,22 @@
 
   var STYLE_KEY = "pp-style";
   var SPLASH_KEY = "pp-splash";
+  var MOTION_KEY = "pp-motion";
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function motionOff() {
+    return document.documentElement.getAttribute("data-motion") === "off";
+  }
+
+  function applyMotion(off) {
+    if (off) document.documentElement.setAttribute("data-motion", "off");
+    else document.documentElement.removeAttribute("data-motion");
+    syncStylePanel();
+  }
+
+  function restoreMotion() {
+    try { applyMotion(localStorage.getItem(MOTION_KEY) === "0"); } catch (e) {}
+  }
   var ACCENT_KEY = "pp-accent";
   var STYLE_IDS = ["classic", "ocean", "forest", "sunset", "rose", "graphite"];
 
@@ -1375,7 +1391,9 @@
       localStorage.removeItem(STYLE_KEY);
       localStorage.removeItem(ACCENT_KEY);
       localStorage.removeItem(SPLASH_KEY);
+      localStorage.removeItem(MOTION_KEY);
     } catch (e) {}
+    applyMotion(false);
     applyTheme();
     applyStyle();
   }
@@ -1856,10 +1874,12 @@
           '<div class="pp-style-custom"><label for="pp-accent-input"><input type="color" id="pp-accent-input" value="#3f5ce6"><span>' + T("Выбрать цвет", "Choose colour", "选择颜色") + '</span></label><code id="pp-accent-value"></code></div>' +
           '<div class="pp-style-actions"><button type="button" class="pp-style-reset" data-accent-reset>' + T("Сбросить акцент", "Reset accent", "重置强调色") + "</button></div>" +
         "</section>" +
-        '<section class="pp-style-section"><h3>' + T("Заставка", "Opening", "开场") + '</h3>' +
-          '<div class="pp-style-modes pp-splash-choice"><button type="button" data-splash-toggle>' + T("Показывать при открытии", "Show when opening", "打开时显示") + "</button></div>" +
-          '<p class="pp-style-hint">' + T("Три секунды при запуске сайта или приложения. При переходе между разделами не повторяется.", "Three seconds when the site or app opens. It does not repeat when moving between sections.", "网站或应用打开时显示三秒。在栏目之间切换时不再出现。") + "</p></section>" +
-        '<p class="pp-style-hint">' + T("Настройка сохраняется в этом браузере. Все кнопки остаются на плотном фоне и не сливаются с фоном.", "The setting is saved in this browser. All buttons keep an opaque background and stay readable.", "设置保存在此浏览器中。所有按钮保持不透明背景，不会与页面背景混在一起。") + "</p>" +
+        '<section class="pp-style-section pp-motion-settings"><h3>' + T("Движение", "Motion", "动态效果") + '</h3>' +
+          '<button class="pp-switch" type="button" role="switch" aria-checked="true" data-motion-toggle>' +
+            T("Плавные переходы", "Smooth transitions", "平滑过渡") + '<span aria-hidden="true"></span></button>' +
+          '<button class="pp-switch" type="button" data-splash-toggle>' +
+            T("Заставка при входе", "Opening animation", "开场动画") + '<span aria-hidden="true"></span></button>' +
+          '<p class="pp-style-hint" data-motion-hint></p></section>' +
         '<div class="pp-style-actions"><button type="button" class="pp-style-reset" data-style-reset>' + T("Сбросить оформление", "Reset appearance", "重置外观") + '</button><button type="button" class="pp-style-done" data-style-close>' + T("Готово", "Done", "完成") + "</button></div>" +
       "</div>";
     document.body.appendChild(styleModal);
@@ -1880,6 +1900,12 @@
       var option = e.target.closest("[data-style-option]");
       if (option) { setStyle(option.getAttribute("data-style-option")); return; }
       if (e.target.closest("[data-accent-reset]")) { clearAccent(); return; }
+      if (e.target.closest("[data-motion-toggle]")) {
+        var off = !motionOff();
+        try { localStorage.setItem(MOTION_KEY, off ? "0" : "1"); } catch (err) {}
+        applyMotion(off);
+        return;
+      }
       if (e.target.closest("[data-splash-toggle]")) {
         try { localStorage.setItem(SPLASH_KEY, localStorage.getItem(SPLASH_KEY) === "0" ? "1" : "0"); }
         catch (err) {}
@@ -1916,11 +1942,22 @@
     if (code) code.textContent = accent ? accent : T("из схемы", "from scheme", "来自配色");
     var reset = styleModal.querySelector("[data-accent-reset]");
     if (reset) reset.disabled = !accent;
+    var reduced = !!(reduceMotion && reduceMotion.matches);
+    var motion = styleModal.querySelector("[data-motion-toggle]");
+    var enabled = !reduced && !motionOff();
+    motion.disabled = reduced;
+    motion.setAttribute("aria-checked", String(enabled));
+    var hint = styleModal.querySelector("[data-motion-hint]");
+    var text = reduced ? T("В системе включено уменьшение движения.", "Reduced motion is on in your device settings.", "系统已开启减弱动态效果。") :
+      enabled ? T("Заставку на главной можно пропустить касанием.", "Tap to skip the opening animation on the home page.", "轻触即可跳过首页开场动画。") :
+      T("Переходы и заставка отключены.", "Transitions and the opening animation are off.", "已关闭过渡和开场动画。");
+    if (hint.textContent !== text) hint.textContent = text;
     var splashBtn = styleModal.querySelector("[data-splash-toggle]");
     if (splashBtn) {
       var splashOn = true;
       try { splashOn = localStorage.getItem(SPLASH_KEY) !== "0"; } catch (e) {}
-      splashBtn.setAttribute("aria-pressed", splashOn ? "true" : "false");
+      splashBtn.disabled = !enabled;
+      splashBtn.setAttribute("aria-pressed", String(enabled && splashOn));
     }
   }
 
@@ -2248,14 +2285,14 @@
           mark.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + scale + ")";
         });
       }
-      setTimeout(finish, 620);
+      setTimeout(finish, 340);
     }
     function onKey(e) {
-      if (e.key === "Escape" || e.key === "Enter") leave();
+      if (e.key === "Escape" || e.key === "Enter" || e.key === "Tab") leave();
     }
     splash.addEventListener("click", leave);
     document.addEventListener("keydown", onKey);
-    setTimeout(leave, 2400);
+    setTimeout(leave, 1220);
   }
 
   function init() {
@@ -2308,6 +2345,14 @@
       if (mq.addEventListener) mq.addEventListener("change", onScheme);
       else if (mq.addListener) mq.addListener(onScheme);
     }
+    if (reduceMotion) {
+      if (reduceMotion.addEventListener) reduceMotion.addEventListener("change", syncStylePanel);
+      else if (reduceMotion.addListener) reduceMotion.addListener(syncStylePanel);
+    }
+    window.addEventListener("pageshow", function (event) { if (event.persisted) restoreMotion(); });
+    window.addEventListener("storage", function (event) {
+      if (!event.key || event.key === MOTION_KEY || event.key === SPLASH_KEY) restoreMotion();
+    });
     document.addEventListener("keydown", styleKeyboard, true);
     document.addEventListener("focusin", keepStyleFocus, true);
   }

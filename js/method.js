@@ -254,7 +254,7 @@
       toggleEl.textContent = tr3("Показать", "Show", "显示");
     }
     history.replaceState(null, "", "#" + id);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "auto" });
   }
 
   var t;

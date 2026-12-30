@@ -8,26 +8,35 @@ body {
   min-height: 100dvh;
 }
 
-/* ---------- Плавные переходы между страницами (Chrome/Android) ---------- */
-@view-transition {
-  navigation: none;
+/* Let the browser navigate normally. Keep the old surface opaque until
+   the next one has painted, with the two navigation bars on their own layers. */
+/* Legacy page + section entrances used to run on top of each other and
+   on top of the document transition. Paint one surface per navigation. */
+@media screen {
+  main, .page-main, main .container > section, main .section,
+  main #pane-list, main #pane-player,
+  main :is(.quick-tile,.card,.test-card,.tool-card,.state-card,.npa-doc) {
+    animation: none;
+  }
 }
-::view-transition-old(root) {
-  animation: ppVtOut .14s ease both;
+@media screen and (prefers-reduced-motion: no-preference) {
+  ::view-transition { pointer-events: none; }
+  ::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-new(root) {
+    animation: pp-arrive 215ms cubic-bezier(.22,1,.36,1) both;
+    mix-blend-mode: normal;
+  }
+  html:not([data-motion="off"]) .topbar { view-transition-name: pp-header; }
+  html:not([data-motion="off"]) .tabbar { view-transition-name: pp-tabs; }
+  html:not([data-motion="off"]) .pp-tab-indicator { view-transition-name: pp-indicator; }
+  ::view-transition-group(*) { animation-duration: 215ms; animation-timing-function: cubic-bezier(.22,1,.36,1); }
+  ::view-transition-group(pp-tabs) { z-index: 1; }
+  ::view-transition-group(pp-indicator) { z-index: 2; animation-duration: 275ms; }
+  ::view-transition-group(pp-header) { z-index: 3; }
+  html:not(.pp-native-transitions,[data-motion="off"]) main { animation: pp-read-in 165ms ease-out; }
 }
-::view-transition-new(root) {
-  animation: ppVtIn .2s ease both;
-}
-@keyframes ppVtOut { to { opacity: 0; } }
-@keyframes ppVtIn { from { opacity: 0; } }
-
-main {
-  animation: ppPageIn .2s ease both;
-}
-@keyframes ppPageIn {
-  from { opacity: .01; }
-  to { opacity: 1; }
-}
+@keyframes pp-arrive { from { opacity: 0; transform: translateY(7px); } }
+@keyframes pp-read-in { from { opacity: .8; } }
 
 /* ---------- Мобильный каркас ---------- */
 @media (max-width: 1020px) {

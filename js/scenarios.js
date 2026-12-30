@@ -879,15 +879,14 @@
     playerPane.hidden = true;
     listPane.hidden = false;
     renderList();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "auto" });
   }
 
   function scrollToPlayerHead() {
     var head = playerPane.querySelector(".player-head") || playerPane;
     var offset = 76;
     var top = head.getBoundingClientRect().top + window.pageYOffset - offset;
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+    window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
   }
 
   function openScenario(id, focusPlayer, restoredStudy) {
