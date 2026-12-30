@@ -419,7 +419,8 @@
           var on = t.href === here;
           return (
             '<a href="' + t.href + '" class="' + (on ? "is-current" : "") + '"' +
-            (on ? ' aria-current="page"' : "") + ">" + t.icon + "<span>" + t.label + "</span></a>"
+            (on ? ' aria-current="page"' : "") + ">" +
+            (on ? '<i class="pp-tab-indicator" aria-hidden="true"></i>' : "") + t.icon + "<span>" + t.label + "</span></a>"
           );
         })
         .join("");

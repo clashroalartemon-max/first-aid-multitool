@@ -182,7 +182,7 @@ html body[data-page] main :is(.tabs button[aria-selected=true],.chip.is-on,.chip
   box-shadow:inset 0 -2px var(--v2-accent)!important
 }
 body[data-page] .pp-style-swatch.classic{background:linear-gradient(130deg,#a33822 50%,#fffbf2 50%)}
-html body[data-page] :is(.cmdk-panel,.pp-style-panel,.pp-style-panel button,#cmdk-input,#cmdk-list li,.pp-table-wrap,.table-wrap,.to-top){border-radius:2px!important}
+html body[data-page] :is(#cmdk-input,#cmdk-list li,.pp-table-wrap,.table-wrap,.to-top){border-radius:2px!important}
 body[data-page] :is(.cmdk-panel,.pp-style-panel){border-top:4px solid var(--v2-accent)!important}
 html body[data-page] :is(#cmdk-list li.is-active,th){background:var(--v2-panel-2)!important;color:var(--v2-ink)!important}
 html body[data-page] :is(.cmdk-text,.cmdk-foot,.pp-level,.pp-hint,.search-meta){color:var(--v2-muted)!important}
@@ -315,8 +315,8 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
   body[data-page] .brand-title{font-size:14px!important}
 }
 @media(prefers-reduced-motion:no-preference){
-  @keyframes atlas-read{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
-  .atlas-group[open]>div,.atlas-notes[open]>:not(summary),#pane-steps:not([hidden]),#pane-states:not([hidden]),#pane-scheme:not([hidden]),.q-text,.cap,.article-page{animation:atlas-read 190ms ease-out}
+  @keyframes atlas-read{from{opacity:.78;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .atlas-group[open]>div,.atlas-notes[open]>:not(summary),#pane-states:not([hidden]),#pane-scheme:not([hidden]),.cap,.article-page{animation:atlas-read 190ms ease-out}
   .atlas-symbol,.atlas-group summary svg{transition:background .19s,transform .19s}
 }
 }
@@ -362,10 +362,9 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
     position: fixed;
     inset: 0;
     z-index: 380;
-    background: color-mix(in srgb, var(--v2-bg, #fffbf2) 68%, transparent);
-    -webkit-backdrop-filter: blur(22px) saturate(1.05);
-    backdrop-filter: blur(22px) saturate(1.05);
-    transition: opacity .45s ease;
+    background: var(--v2-bg, #fffbf2);
+    pointer-events: none;
+    transition: opacity .28s ease;
   }
   html.pp-splash-leaving::before { opacity: 0; }
   .pp-splash {
@@ -375,9 +374,6 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
     display: grid;
     place-items: center;
     padding: 7vh 7vw 9vh;
-    background: color-mix(in srgb, var(--v2-bg, #fffbf2) 58%, transparent);
-    -webkit-backdrop-filter: blur(18px) saturate(1.06);
-    backdrop-filter: blur(18px) saturate(1.06);
     cursor: pointer;
   }
   .pp-splash-stage {
@@ -403,7 +399,7 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
     stroke-linecap: round;
     stroke-dasharray: 520;
     stroke-dashoffset: 520;
-    animation: ppShieldDraw .88s cubic-bezier(.45, 0, .2, 1) forwards;
+    animation: ppShieldDraw .52s cubic-bezier(.45, 0, .2, 1) forwards;
   }
   .pp-splash-book {
     fill: none;
@@ -414,7 +410,7 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
     stroke-dasharray: 240;
     stroke-dashoffset: 240;
     opacity: 0;
-    animation: ppBookIn .62s cubic-bezier(.2, .7, .15, 1) .58s forwards;
+    animation: ppBookIn .36s cubic-bezier(.2, .7, .15, 1) .26s forwards;
   }
   .pp-splash-kicker,
   .pp-splash-title,
@@ -422,7 +418,7 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
     margin: 0;
     opacity: 0;
     transform: translateY(10px);
-    animation: ppLineIn .5s cubic-bezier(.2, .7, .2, 1) forwards;
+    animation: ppLineIn .32s cubic-bezier(.2, .7, .2, 1) forwards;
   }
   .pp-splash-kicker {
     margin-top: 18px;
@@ -430,37 +426,30 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
     letter-spacing: .16em;
     text-transform: uppercase;
     color: var(--v2-accent, #a33822);
-    animation-delay: 1.02s;
+    animation-delay: .38s;
   }
   .pp-splash-title {
     margin-top: 8px;
     font: 700 clamp(2.35rem, 6.2vw, 4.15rem)/1.02 var(--atlas-serif, Georgia, serif);
     letter-spacing: -.03em;
     color: var(--v2-ink, #212e43);
-    animation-delay: 1.18s;
+    animation-delay: .46s;
   }
   .pp-splash-line {
     margin-top: 12px;
     max-width: 22em;
     font: 400 clamp(1.02rem, 2.1vw, 1.28rem)/1.45 var(--atlas-text, Arial, sans-serif);
     color: var(--v2-ink-2, #444b53);
-    animation-delay: 1.38s;
+    animation-delay: .54s;
   }
   .pp-splash.is-leaving {
-    background: transparent;
-    -webkit-backdrop-filter: blur(0px);
-    backdrop-filter: blur(0px);
-    transition: background .5s ease, backdrop-filter .5s ease, -webkit-backdrop-filter .5s ease;
     pointer-events: none;
-  }
-  .pp-splash.is-leaving .pp-splash-copy {
     opacity: 0;
-    transition: opacity .2s ease;
+    transition: opacity .22s ease .08s;
   }
   .pp-splash.is-leaving .pp-splash-mark {
-    transition: transform .58s cubic-bezier(.7, 0, .15, 1);
+    transition: transform .30s cubic-bezier(.65, 0, .22, 1);
   }
-  .pp-style-modes.pp-splash-choice { grid-template-columns: 1fr; }
 }
 @keyframes ppShieldDraw { to { stroke-dashoffset: 0; } }
 @keyframes ppBookIn { to { stroke-dashoffset: 0; opacity: 1; } }
@@ -474,4 +463,192 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
 @media screen {
   #reference-atlas-topics{grid-auto-rows:minmax(max(68px,4.25rem),auto)}
   #reference-atlas-topics > :is(button,span){height:auto!important;min-height:max(68px,4.25rem)!important}
+}
+
+
+/* A fixed target for the selected tab, independent of translated text. */
+@media screen {
+  .tabbar a.is-current { position: relative; }
+  .pp-tab-indicator {
+    position: absolute;
+    top: -4px;
+    left: calc(50% - 15px);
+    width: 30px;
+    height: 3px;
+    border-radius: 2px;
+    background: currentColor;
+    pointer-events: none;
+  }
+  html body[data-page] .pp-style-modal .pp-style-panel,
+  html body[data-page] .cmdk .cmdk-panel {
+    border-radius: 16px !important;
+    overscroll-behavior: contain;
+  }
+  html body[data-page] .pp-style-panel button {
+    overflow-wrap: anywhere;
+    min-inline-size: 0;
+    min-height: 44px;
+    border-radius: 9px !important;
+  }
+  .pp-style-panel .pp-style-close { flex-basis: 44px; }
+  .pp-style-panel .pp-motion-settings h3 { margin-bottom: 4px; }
+  .pp-motion-settings .pp-switch {
+    width: 100%;
+    padding: 8px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: transparent;
+    border: 0;
+    text-align: left;
+    color: var(--v2-ink);
+    font: 600 1rem/1.35 var(--atlas-text);
+    cursor: pointer;
+  }
+  .pp-switch > span {
+    display: flex;
+    align-items: center;
+    flex: 0 0 42px;
+    height: 24px;
+    padding: 3px;
+    border-radius: 20px;
+    background: var(--v2-muted);
+  }
+  .pp-switch > span::after {
+    content: "";
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--v2-bg);
+    box-shadow: 0 1px 3px #0003;
+  }
+  .pp-switch:is([aria-checked=true],[aria-pressed=true]) > span { background: var(--v2-accent-fill); }
+  .pp-switch:is([aria-checked=true],[aria-pressed=true]) > span::after {
+    transform: translateX(18px);
+    background: var(--v2-accent-ink);
+  }
+  .pp-motion-settings .pp-switch:disabled { color: var(--v2-muted); cursor: default; }
+  .pp-motion-settings .pp-style-hint { font-size: .875rem; margin-top: 3px; }
+  .pp-style-panel .pp-style-custom, .pp-style-custom label { flex-wrap: wrap; }
+  .pp-style-panel { scroll-padding-bottom: 5rem; }
+  .pp-style-panel > .pp-style-actions:last-child {
+    position: sticky;
+    bottom: -1px;
+    background: var(--v2-panel);
+    border-top: 1px solid var(--v2-line);
+    padding-block: 10px max(10px,env(safe-area-inset-bottom));
+    margin-bottom: 0;
+  }
+  .pp-style-panel > .pp-style-actions:last-child button { flex: 1 1 auto; }
+  html body[data-page] .cmdk .cmdk-panel {
+    overflow: hidden;
+    border-top: 0 !important;
+  }
+  .cmdk .cmdk-foot { background: var(--v2-panel-2); color: var(--v2-muted); }
+  @media (pointer: coarse) {
+    .cmdk .cmdk-foot { display: none; }
+    .cmdk { padding-top: max(16px, env(safe-area-inset-top)); }
+    #cmdk-list { max-height: min(52dvh, 360px); }
+  }
+  #pane-quiz .bar { background: var(--v2-line); height: 7px; box-shadow: none; }
+  #pane-quiz .bar > i { background: var(--v2-accent); transition: none; }
+}
+@media screen and (max-width: 520px) {
+  html body[data-page] .pp-style-modal .pp-style-panel {
+    border-radius: 18px 18px 0 0 !important;
+    max-height: 95dvh;
+    padding-bottom: 0;
+  }
+  .pp-style-panel .pp-style-head { margin: 0; align-items: center; }
+  .pp-style-panel .pp-style-head p { display: none; }
+  .pp-style-panel .pp-style-section { padding-top: 10px; margin-top: 10px; }
+  .pp-style-panel .pp-style-section h3 { margin-bottom: 7px; }
+  .pp-style-panel .pp-style-modes { grid-template-columns: repeat(auto-fit,minmax(min(5.5rem,100%),1fr)); gap: 6px; }
+  .pp-style-panel .pp-style-modes button { padding: 7px 4px; font-size: .9rem; }
+  .pp-style-panel .pp-style-grid { grid-template-columns: repeat(auto-fit,minmax(min(8rem,100%),1fr)); }
+  .pp-style-panel .pp-style-grid button { gap: 7px; padding: 7px; font-size: .9rem; }
+  .pp-style-panel .pp-style-grid .pp-style-swatch { flex-basis: 23px; height: 23px; }
+}
+@media screen and (max-height: 480px) {
+  .pp-style-panel > .pp-style-actions:last-child { position: static; }
+}
+
+@keyframes pp-surface-in { from { opacity: .45; translate: 0 var(--pp-entry, 12px); } }
+@keyframes pp-meter { from { transform: scaleX(var(--pp-from)); } }
+@keyframes pp-reveal { from { opacity: .72; translate: 0 5px; } }
+@keyframes pp-tint { from { opacity: .68; } }
+@media screen and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion=off]) {
+    --pp-ease: cubic-bezier(.22,1,.36,1);
+    --pp-reveal: pp-reveal 220ms var(--pp-ease) backwards;
+    --pp-tint: pp-tint 165ms ease-out backwards;
+  }
+  .pp-style-modal:not([hidden]), .cmdk:not([hidden]) { animation: var(--pp-tint, none); }
+  .cmdk-panel { --pp-entry: -8px; }
+  .pp-style-modal:not([hidden]) .pp-style-panel, .cmdk:not([hidden]) .cmdk-panel {
+    animation: pp-surface-in 235ms var(--pp-ease) backwards;
+  }
+  .pp-switch > span { transition: background-color 160ms ease; }
+  .pp-switch > span::after { transition: transform 220ms var(--pp-ease); }
+  .pp-style-modal .pp-style-panel, .pp-style-modal .pp-style-section, .pp-style-modal .pp-style-actions {
+    transition: background-color 200ms ease, color 180ms ease, border-color 180ms ease;
+  }
+  .tabbar a svg, .topbar .pp-icon-btn svg { transition: scale 210ms var(--pp-ease); }
+  html:not([data-motion=off]) :is(.tabbar a,.topbar .pp-icon-btn):active svg { scale: .86; transition-duration: 85ms; }
+  html:not([data-motion=off]) :is(.pp-style-panel button,.step-answer,.tabs button,.chip,.choice-btn,.q-opt,.btn:not(.key-3d),.atlas-search) {
+    transition: scale 205ms var(--pp-ease), background-color 145ms ease, border-color 145ms ease, box-shadow 145ms ease;
+  }
+  html:not([data-motion=off]) :is(.pp-style-panel button,.step-answer,.tabs button,.chip,.choice-btn,.q-opt,.btn:not(.key-3d),.atlas-search):active:not(:disabled,[aria-disabled=true]) {
+    transition-duration: 85ms;
+    scale: .982;
+  }
+  #step-progress .step-dot { transition: background-color 180ms ease, scale 220ms var(--pp-ease); }
+  html body[data-page="alg"] #step-progress .step-dot.current { height: 6px; scale: 1 1.55; }
+  #pane-steps:not([hidden]) > :first-child { animation: var(--pp-tint, none); }
+  #step-card > :is(h3,p,.step-node,.step-q,.step-done), .quiz-body .q-text, #feedback:not(:empty),
+  #scn-choices :is(.mission-summary,.verdict), .result-head { animation: var(--pp-reveal, none); }
+  #step-card .step-answers, .quiz-body :is(.q-opts,.q-input),
+  #scn-choices :is(.choice-btn,.btn-row), #site-results .search-hit-block:nth-child(-n+5) {
+    animation: var(--pp-tint, none);
+  }
+  html:not([data-motion=off]) #pane-quiz .bar > i {
+    width: 100% !important;
+    transform-origin: left center;
+    transform: scaleX(var(--pp-to));
+    animation: pp-meter 330ms var(--pp-ease);
+  }
+  /* A short cascade only on the first visible rows, even in a long catalogue. */
+  main .scn-list .scn-card { animation: none; }
+  main .scn-list .scn-card:nth-child(-n+4) { animation: var(--pp-tint, none); }
+  main .scn-list .scn-card:nth-child(2) { animation-delay: 25ms; }
+  main .scn-list .scn-card:nth-child(3) { animation-delay: 50ms; }
+  main .scn-list .scn-card:nth-child(4) { animation-delay: 75ms; }
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    html:not([data-motion=off]) main details.pp-acc::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      height: 0;
+      transition: height 230ms var(--pp-ease), content-visibility 230ms allow-discrete;
+    }
+    html:not([data-motion=off]) main details.pp-acc[open]::details-content { height: auto; }
+  }
+}
+
+/* A local opt-out works alongside the OS preference, including menu exit
+   delays. Keep the final state of controls accessible without waiting. */
+html[data-motion=off], html[data-motion=off] *,
+html[data-motion=off] *::before, html[data-motion=off] *::after {
+  transition: none !important;
+  animation-duration: .01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}
+html[data-motion=off] #main-nav .atlas-group::details-content { transition: none !important; }
+html[data-motion=off] body[data-page] main#main .btn.key-3d:is(:hover,:active):not(:disabled,[aria-disabled=true]) { transform: none !important; }
+html[data-motion=off] .pp-splash, html[data-motion=off].pp-splash-pending::before { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .pp-splash, html.pp-splash-pending::before { display: none; }
+  *, *::before, *::after { animation-delay: 0s !important; }
 }

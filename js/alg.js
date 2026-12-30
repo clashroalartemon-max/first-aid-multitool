@@ -229,8 +229,7 @@
     bodyEl.innerHTML = fillPanel(n);
     if (panel === panelEl) statePanel.hidden = true; else panelEl.hidden = true;
     panel.hidden = false;
-    var reduced = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    panel.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+    panel.scrollIntoView({ block: "start", behavior: "auto" });
   }
 
   function renderStateCards() {
@@ -260,14 +259,18 @@
     if (!s) return;
     var total = state.data.steps.length;
     var idx = state.data.steps.indexOf(s) + 1;
-    var dots = "";
+    // Keep the track intact while moving between nodes and on Back.
+    if (stepProgress.childElementCount !== total) {
+      var dots = document.createDocumentFragment();
+      for (var n = 0; n < total; n++) dots.appendChild(document.createElement("span"));
+      stepProgress.replaceChildren(dots);
+    }
     for (var i = 0; i < total; i++) {
       var nodeId=state.data.steps[i].node;
       var completed=state.history.some(function(h){return h.node===nodeId;});
       var cls = i + 1 === idx ? "current" : completed ? "done" : "";
-      dots += '<span class="step-dot ' + cls + '"></span>';
+      stepProgress.children[i].className = "step-dot " + cls;
     }
-    stepProgress.innerHTML = dots;
 
     var previous = state.history[state.history.length - 1];
     var html = previous && previous.note
