@@ -101,7 +101,14 @@
     return loadJsonRaw(lang === "ru" ? path : lang + "/" + path);
   }
 
+  // The navigation shell starts before the deferred catalogue. A failed
+  // request can be evicted from the shared cache before the catalogue runs.
+  // Hand the first outcome to that screen exactly once, including failures.
+  var initialBank = null;
   function loadScenarioBankJson() {
+    var first = initialBank;
+    initialBank = null;
+    if (first && first.lang === currentLang() && !isBundledPage()) return first.request;
     return loadWebLocalizedJson("scenarios/bank.json");
   }
 
@@ -352,7 +359,8 @@
   // The page consumes the same verified promise; keep bundled loading unchanged.
   if (document.body && document.body.dataset && !isBundledPage()) {
     if (document.body.dataset.page === "scenarios") {
-      loadScenarioBankJson().catch(function () {});
+      initialBank = {lang:currentLang(), request:loadScenarioBankJson()};
+      initialBank.request.catch(function () {});
     } else if (document.body.dataset.page === "reference") {
       loadReferenceJson("scenarios/bank.json").catch(function () {});
     }
