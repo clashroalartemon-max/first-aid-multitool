@@ -9,6 +9,7 @@
     bank: null,
     catalogStatus: "loading",
     missingAssignment: false,
+    customIncidentFailure: "",
     topics: {},
     items: [],
     scenario: null,
@@ -460,14 +461,23 @@
   }
 
   function startCustomIncident(templateId) {
+    state.customIncidentFailure="";
     var saved;
-    try { saved = JSON.parse(localStorage.getItem("pp-teacher-incidents-v1") || "{}"); } catch (error) { return false; }
-    if (!saved || saved.version !== 1 || !Array.isArray(saved.templates)) return false;
+    try {
+      var raw=localStorage.getItem("pp-teacher-incidents-v1");
+      if(raw===null)return false;
+      // Direct links must obey the same persisted JSON ambiguity guard as
+      // the teacher's control board. Never rewrite a rejected raw template.
+      if(!window.PP_CLASSROOM_CORE||typeof window.PP_CLASSROOM_CORE.parseStoredJson!=="function")throw new Error("template reader unavailable");
+      saved=window.PP_CLASSROOM_CORE.parseStoredJson(raw);
+      if(!saved||saved.version!==1||!Array.isArray(saved.templates))throw new Error("template format");
+    } catch(error) {state.customIncidentFailure="technical";return false;}
     var template = saved.templates.find(function (item) { return item && item.id === templateId; });
-    if (!template || !Array.isArray(template.casualties)) return false;
+    if(!template)return false;
+    if(!Array.isArray(template.casualties)){state.customIncidentFailure="technical";return false;}
     var ids = template.casualties.slice(0, 5).map(function (item) { return String(item && item.scenarioId || ""); })
       .filter(function (id) { return state.items.some(function (scenario) { return scenario.id === id; }); });
-    if (ids.length < 2) return false;
+    if (ids.length < 2) {state.customIncidentFailure="technical";return false;}
     var teamSize = Math.max(2, Math.min(8, Number(template.teamSize) || 4));
     var roles = {};
     ["coordinator", "emergency_contact", "access_guide", "recorder"].forEach(function (key) {
@@ -703,9 +713,9 @@
       info.textContent = [mission.groupLabel, mission.studentCode, mission.mode === "exam" ? missionText("Экзамен","Exam","考试") : missionText("Тренировка","Practice","练习")].filter(Boolean).join(" · ");
       panel.prepend(info);
       if (mission.historyError && !mission.unsaved) panel.insertAdjacentHTML("beforeend", '<p role="alert">' + missionText(
-        "Результат не добавлен в историю. Скачайте отчёт сейчас. После восстановления хранилища откройте итог заново в этой вкладке.",
-        "The result was not added to history. Download the report now. When storage is restored, reopen the result in this tab.",
-        "结果未添加到历史记录。请立即下载报告。存储恢复后，请在此标签页重新打开结果。") + '</p>');
+        "Не удалось подтвердить сохранение результата в истории. Скачайте отчёт сейчас. После восстановления хранилища откройте итог заново в этой вкладке.",
+        "The result could not be verified as saved in history. Download the report now. When storage is restored, reopen the result in this tab.",
+        "无法确认结果已保存到历史记录。请立即下载报告。存储恢复后，请在此标签页重新打开结果。") + '</p>');
       if (mission.unsaved) panel.insertAdjacentHTML("beforeend", '<p role="alert">' + missionText("Браузер не смог сохранить все данные. Скачайте отчёт сейчас.", "The browser could not save everything. Download the report now.", "浏览器无法保存全部数据，请立即下载报告。") + '</p>');
       document.getElementById("scn-steps").hidden = true;
       if (noteEl) noteEl.hidden = true;
@@ -854,6 +864,13 @@
       learnerNotice.insertAdjacentHTML("beforeend", ' <a href="learner.html">' + missionText("Открыть задание", "Open assignment", "打开任务") + '</a>');
       listEl.insertBefore(learnerNotice, listEl.firstChild);
     }
+    // Like a missing assigned mission, a failed direct template remains
+    // visible through late catalogue/language re-render until a case opens.
+    if(state.customIncidentFailure){
+      var customNotice=document.createElement("div");customNotice.className="notice";customNotice.setAttribute("role","status");
+      var message=state.customIncidentFailure==="technical"?missionText("Не удалось подтвердить сохранённый шаблон. Он повреждён или недоступен; упражнение не запущено. Откройте конструктор преподавателя для восстановления исходной копии.","The stored template could not be verified. It is damaged or unavailable; the exercise has not started. Open the teacher builder to recover the original copy.","无法核验已保存的模板。模板已损坏或不可用，练习尚未启动。请打开教师构建器以恢复原始副本。"):missionText("Шаблон не найден в локальном хранилище этого браузера. Откройте раздел преподавателя на том же устройстве или импортируйте JSON-копию.", "The template is not available in this browser storage. Open the teacher section on the same device or import its JSON copy.", "此浏览器中找不到该模板。请在同一设备上打开教师页面或导入 JSON 备份。");
+      var paragraph=document.createElement("p");paragraph.textContent=message;customNotice.appendChild(paragraph);listEl.insertBefore(customNotice,listEl.firstChild);
+    }
 
     var q = document.getElementById("scn-q");
     if (q) {
@@ -949,6 +966,7 @@
       }
     }
     if (!scn) return;
+    state.customIncidentFailure="";
     state.perm = {}; // Scene IDs such as start repeat across scenarios with different option counts.
     state.scenario = scn;
     state.sceneId = scn.start;
@@ -1895,13 +1913,8 @@
       }
       if (PP.query("track") === "chains") state.chainsOnly = true;
       if (!customIncidentId || !startCustomIncident(customIncidentId)) {
+        if(customIncidentId&&!state.customIncidentFailure)state.customIncidentFailure="missing";
         renderList();
-        if (customIncidentId) {
-          var missing = document.createElement("div");
-          missing.className = "notice";
-          missing.innerHTML = '<p>' + missionText("Шаблон не найден в локальном хранилище этого браузера. Откройте раздел преподавателя на том же устройстве или импортируйте JSON-копию.", "The template is not available in this browser storage. Open the teacher section on the same device or import its JSON copy.", "此浏览器中找不到该模板。请在同一设备上打开教师页面或导入 JSON 备份。") + '</p>';
-          listEl.insertBefore(missing, listEl.firstChild);
-        }
         focusRecoveredSearch();
       }
     })

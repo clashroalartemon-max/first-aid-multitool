@@ -1,0 +1,565 @@
+{
+  "checkedAt": "2026-12-30T18:06:37.205Z",
+  "site": "https://clashroalartemon-max.github.io/first-aid-multitool/",
+  "oldVersion": "2026.12.30.10",
+  "newVersion": "2026.12.30.13",
+  "oldManifestGitBlob": "0a31ebefb44af4cc89c85efec94abb911ae287cf",
+  "newManifestGitBlob": "6c02a78d9681c680bd93ba3e25e69a8265e25568",
+  "oldManifestSha256": "240b73435216a1bae9bb2ed006c9a77f82459419f2c698b5caa0f80e1e68c2fa",
+  "newManifestSha256": "65a42c8534cc2d0349cab3e80b3c59e9466e70d0dc31330e381c71329973f614",
+  "oldPin": "84af67635550bb895d8bc367fd7d21847b4eb475bb7cd226fa3f742996666d6e",
+  "newPin": "23684c65032adafcf24cb181a27993cd3f916fe72b859b2b73c442e468a62a9e",
+  "publicManifestExact": true,
+  "publicManifestAttempts": 1,
+  "finalPublicManifestExact": true,
+  "finalPublicManifestAttempts": 1,
+  "oldSignedPaths": 2519,
+  "newSignedPaths": 2519,
+  "changedNewFreshChecked": 60,
+  "changedNewFreshPassed": 60,
+  "samePathSameDigestNotFetched": 2459,
+  "removedManifestPathsNotChecked": 0,
+  "checks": [
+    {
+      "path": "about.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 35242,
+      "expected": "yQ7tBYg/3Cyvz60yfDm5Y2EXR9eB1Wgq5V+3fhtmOOA=",
+      "sha256": "yQ7tBYg/3Cyvz60yfDm5Y2EXR9eB1Wgq5V+3fhtmOOA=",
+      "attempts": 1
+    },
+    {
+      "path": "alg.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 24614,
+      "expected": "ImrSFxRUQzxuTcEWK0Utm0qBxX4m0fGjsQPOVJAt9WE=",
+      "sha256": "ImrSFxRUQzxuTcEWK0Utm0qBxX4m0fGjsQPOVJAt9WE=",
+      "attempts": 1
+    },
+    {
+      "path": "bank-review.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 5195,
+      "expected": "/dXUcCe5E6oZx9Q6ZPjvqIVWMy62avWvjRBkR4A28Jw=",
+      "sha256": "/dXUcCe5E6oZx9Q6ZPjvqIVWMy62avWvjRBkR4A28Jw=",
+      "attempts": 1
+    },
+    {
+      "path": "bank-workshop.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 4138,
+      "expected": "6VTWhZqHjMRDPbeLP0ooLOL/gIA1rmF97FUkFpnk4O8=",
+      "sha256": "6VTWhZqHjMRDPbeLP0ooLOL/gIA1rmF97FUkFpnk4O8=",
+      "attempts": 1
+    },
+    {
+      "path": "data/bank-review/en.json",
+      "kind": "files",
+      "ok": true,
+      "bytes": 95138,
+      "expected": "Q1f609yWZmIapHUN6KJ+2gciUIvT/wDPxdL+vqM99wY=",
+      "sha256": "Q1f609yWZmIapHUN6KJ+2gciUIvT/wDPxdL+vqM99wY=",
+      "attempts": 1
+    },
+    {
+      "path": "data/bank-review/ru.json",
+      "kind": "files",
+      "ok": true,
+      "bytes": 110343,
+      "expected": "7ppHNPV81caH8RK8WJX1joog2gzRx9ApiDVMpZ16o8U=",
+      "sha256": "7ppHNPV81caH8RK8WJX1joog2gzRx9ApiDVMpZ16o8U=",
+      "attempts": 1
+    },
+    {
+      "path": "data/bank-review/zh.json",
+      "kind": "files",
+      "ok": true,
+      "bytes": 93105,
+      "expected": "2sTDAPAAKtLwdMJ9VedXRF+KmIp0gY3E8NdvXUWhCp0=",
+      "sha256": "2sTDAPAAKtLwdMJ9VedXRF+KmIp0gY3E8NdvXUWhCp0=",
+      "attempts": 1
+    },
+    {
+      "path": "data/faq.json",
+      "kind": "files",
+      "ok": true,
+      "bytes": 12347,
+      "expected": "TNAWooNbvIJ7jeXoWVrEFIQPxGXEshSmrLLkmGueLfE=",
+      "sha256": "TNAWooNbvIJ7jeXoWVrEFIQPxGXEshSmrLLkmGueLfE=",
+      "attempts": 1
+    },
+    {
+      "path": "en/data/faq.json",
+      "kind": "files",
+      "ok": true,
+      "bytes": 8979,
+      "expected": "PWLwKtuLSnTUpMV1oDtbOKbRdID11smMo2oZ9+kVSdY=",
+      "sha256": "PWLwKtuLSnTUpMV1oDtbOKbRdID11smMo2oZ9+kVSdY=",
+      "attempts": 1
+    },
+    {
+      "path": "faq.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 16835,
+      "expected": "0dEFkAgPUnIlgnO6LDsLzyqcY/nNhgSS9Tlq01gtmZ4=",
+      "sha256": "0dEFkAgPUnIlgnO6LDsLzyqcY/nNhgSS9Tlq01gtmZ4=",
+      "attempts": 1
+    },
+    {
+      "path": "feedback.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 26660,
+      "expected": "e7MmU6y37HR1rDMXwyL5fbLDzL2gpLmHLzxODbW/eX4=",
+      "sha256": "e7MmU6y37HR1rDMXwyL5fbLDzL2gpLmHLzxODbW/eX4=",
+      "attempts": 1
+    },
+    {
+      "path": "field.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 17555,
+      "expected": "IL2dqluPFsdKFnpnz85dItiXY2xC3tNZOXoGxcfEJgk=",
+      "sha256": "IL2dqluPFsdKFnpnz85dItiXY2xC3tNZOXoGxcfEJgk=",
+      "attempts": 1
+    },
+    {
+      "path": "glossary.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 16820,
+      "expected": "2d2jrtOs6Bhd9wDwakuT3GxifTRoPUA7fRciWp5gyEw=",
+      "sha256": "2d2jrtOs6Bhd9wDwakuT3GxifTRoPUA7fRciWp5gyEw=",
+      "attempts": 1
+    },
+    {
+      "path": "guide.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 31371,
+      "expected": "acmGjGDl4Z6mF6Kguh2cAJvH12jfUBOtIl/qTW9SXio=",
+      "sha256": "acmGjGDl4Z6mF6Kguh2cAJvH12jfUBOtIl/qTW9SXio=",
+      "attempts": 1
+    },
+    {
+      "path": "index.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 41143,
+      "expected": "TfJxZwpPPyDPRLW4ouGwxPRrrpZq4SKk6uQfn27FLqs=",
+      "sha256": "TfJxZwpPPyDPRLW4ouGwxPRrrpZq4SKk6uQfn27FLqs=",
+      "attempts": 1
+    },
+    {
+      "path": "international.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 17891,
+      "expected": "tB3HZO2Nz5Jm6TbWa9Oqn7FlxAcm1ev2s0ipd3UFhpI=",
+      "sha256": "tB3HZO2Nz5Jm6TbWa9Oqn7FlxAcm1ev2s0ipd3UFhpI=",
+      "attempts": 1
+    },
+    {
+      "path": "js/adaptive-learning.js",
+      "kind": "files",
+      "ok": true,
+      "bytes": 68230,
+      "expected": "FwpleDdpjQrBX1xolxYGy7afa+E3+aSrQB4PP2c12Gk=",
+      "sha256": "FwpleDdpjQrBX1xolxYGy7afa+E3+aSrQB4PP2c12Gk=",
+      "attempts": 1
+    },
+    {
+      "path": "js/classroom-live.js",
+      "kind": "files",
+      "ok": true,
+      "bytes": 79001,
+      "expected": "edhr2W4dLAxCQouYEoEntjfmn+8rOR+OQfoeAEaJd8Y=",
+      "sha256": "edhr2W4dLAxCQouYEoEntjfmn+8rOR+OQfoeAEaJd8Y=",
+      "attempts": 1
+    },
+    {
+      "path": "js/classroom.js",
+      "kind": "files",
+      "ok": true,
+      "bytes": 113045,
+      "expected": "kNZYQhCCNUPkSMHsrbg1loA3g4igy9U6WdrxJMm7S5o=",
+      "sha256": "kNZYQhCCNUPkSMHsrbg1loA3g4igy9U6WdrxJMm7S5o=",
+      "attempts": 1
+    },
+    {
+      "path": "js/common.js",
+      "kind": "files",
+      "ok": true,
+      "bytes": 15305,
+      "expected": "7NZvq4Rd84hF36qUouUjtt0NayVMk47lymPjSQzj/vg=",
+      "sha256": "7NZvq4Rd84hF36qUouUjtt0NayVMk47lymPjSQzj/vg=",
+      "attempts": 1
+    },
+    {
+      "path": "js/faq.js",
+      "kind": "files",
+      "ok": true,
+      "bytes": 8121,
+      "expected": "3FrjEoyhet8jLrsCqQJi9Gi5nAVL1KklEAJVB9sV1j8=",
+      "sha256": "3FrjEoyhet8jLrsCqQJi9Gi5nAVL1KklEAJVB9sV1j8=",
+      "attempts": 1
+    },
+    {
+      "path": "js/lesson-builder.js",
+      "kind": "files",
+      "ok": true,
+      "bytes": 66791,
+      "expected": "mG36Xpao7p4lV1TIe844z4qy5bq/lTycmaviymqsAog=",
+      "sha256": "mG36Xpao7p4lV1TIe844z4qy5bq/lTycmaviymqsAog=",
+      "attempts": 1
+    },
+    {
+      "path": "js/lite-pages.js",
+      "kind": "files",
+      "ok": true,
+      "bytes": 8998,
+      "expected": "O0iRWxDu2qxMgoHsq9G/TXVog43upJtwtT3jVaWAj9w=",
+      "sha256": "O0iRWxDu2qxMgoHsq9G/TXVog43upJtwtT3jVaWAj9w=",
+      "attempts": 1
+    },
+    {
+      "path": "js/plan2-study-access.js",
+      "kind": "files",
+      "ok": true,
+      "bytes": 98828,
+      "expected": "p+Kc/L7ByxdEDPAvAf+VQJHtMxkEREJnGH6ZA7Emrt4=",
+      "sha256": "p+Kc/L7ByxdEDPAvAf+VQJHtMxkEREJnGH6ZA7Emrt4=",
+      "attempts": 1
+    },
+    {
+      "path": "js/plan2-study.js",
+      "kind": "files",
+      "ok": true,
+      "bytes": 87368,
+      "expected": "G5e/LzztsNIHuA1AH6DRxL1ICmziFRvuS+uJ5+uW9Rc=",
+      "sha256": "G5e/LzztsNIHuA1AH6DRxL1ICmziFRvuS+uJ5+uW9Rc=",
+      "attempts": 1
+    },
+    {
+      "path": "js/progress.js",
+      "kind": "files",
+      "ok": true,
+      "bytes": 65561,
+      "expected": "a65qyGTrC2Ox8jPjs0REhA/rPn8qfXpdJcXzYsQ05lo=",
+      "sha256": "a65qyGTrC2Ox8jPjs0REhA/rPn8qfXpdJcXzYsQ05lo=",
+      "attempts": 1
+    },
+    {
+      "path": "js/pwa.js",
+      "kind": "files",
+      "ok": true,
+      "bytes": 6584,
+      "expected": "NHFvQ9SJXxyFUtSsOcPw8dFWmG35b1n/LRugF3U0aTE=",
+      "sha256": "NHFvQ9SJXxyFUtSsOcPw8dFWmG35b1n/LRugF3U0aTE=",
+      "attempts": 1
+    },
+    {
+      "path": "js/reference.js",
+      "kind": "files",
+      "ok": true,
+      "bytes": 81660,
+      "expected": "6hrww+bvcM3xAv1OYTUjUxL/otbJGjFigqvqWRIL5IE=",
+      "sha256": "6hrww+bvcM3xAv1OYTUjUxL/otbJGjFigqvqWRIL5IE=",
+      "attempts": 1
+    },
+    {
+      "path": "js/scenarios.js",
+      "kind": "files",
+      "ok": true,
+      "bytes": 118105,
+      "expected": "ICRBhtj9Bv4CjIijqJjesOG9DGRxKSEBvm7i/jUvy5s=",
+      "sha256": "ICRBhtj9Bv4CjIijqJjesOG9DGRxKSEBvm7i/jUvy5s=",
+      "attempts": 1
+    },
+    {
+      "path": "js/settings.js",
+      "kind": "files",
+      "ok": true,
+      "bytes": 222576,
+      "expected": "iuxMTyDvRKCk+XErAIvhf9gQDYy1lR4mwDAAugRNbw8=",
+      "sha256": "iuxMTyDvRKCk+XErAIvhf9gQDYy1lR4mwDAAugRNbw8=",
+      "attempts": 1
+    },
+    {
+      "path": "js/site-trust.js",
+      "kind": "files",
+      "ok": true,
+      "bytes": 46546,
+      "expected": "R/Zqw8RDIXninLlHCb9YKIwZfCCOBMRrUF88sTclq0s=",
+      "sha256": "R/Zqw8RDIXninLlHCb9YKIwZfCCOBMRrUF88sTclq0s=",
+      "attempts": 1
+    },
+    {
+      "path": "js/tests.js",
+      "kind": "files",
+      "ok": true,
+      "bytes": 55221,
+      "expected": "aoT3rbIl3x2OrXnky+owWzjt8wSrg7YiR8nmf9arJwY=",
+      "sha256": "aoT3rbIl3x2OrXnky+owWzjt8wSrg7YiR8nmf9arJwY=",
+      "attempts": 1
+    },
+    {
+      "path": "js/ui.js",
+      "kind": "files",
+      "ok": true,
+      "bytes": 28730,
+      "expected": "k+hYCM5kIWAqg9obapL5MeaHfatAsqHWw/EtjLDGe/Q=",
+      "sha256": "k+hYCM5kIWAqg9obapL5MeaHfatAsqHWw/EtjLDGe/Q=",
+      "attempts": 1
+    },
+    {
+      "path": "lab/acceptance/index.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 6104,
+      "expected": "IRiH2wfy+kmDG6AkfA04W4z3L14wKK+EXEzsx5Ah/A0=",
+      "sha256": "IRiH2wfy+kmDG6AkfA04W4z3L14wKK+EXEzsx5Ah/A0=",
+      "attempts": 1
+    },
+    {
+      "path": "lab/acceptance/ui.js",
+      "kind": "files",
+      "ok": true,
+      "bytes": 26808,
+      "expected": "K59BSVDI2EjBcbXJrAbeBep8ZD6k7Zlc83rySrQJJ1w=",
+      "sha256": "K59BSVDI2EjBcbXJrAbeBep8ZD6k7Zlc83rySrQJJ1w=",
+      "attempts": 1
+    },
+    {
+      "path": "lab/groups/index.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 9209,
+      "expected": "QjdO5cwY8/sImYSS7mvVsd7vHYjmb9xY0OCNWo7Su7E=",
+      "sha256": "QjdO5cwY8/sImYSS7mvVsd7vHYjmb9xY0OCNWo7Su7E=",
+      "attempts": 1
+    },
+    {
+      "path": "lab/groups/teacher-ui.js",
+      "kind": "files",
+      "ok": true,
+      "bytes": 15577,
+      "expected": "ZOY0/uNnFIWXDV6Sx6hniUVRwqswVscbUuP0rMOs+Xk=",
+      "sha256": "ZOY0/uNnFIWXDV6Sx6hniUVRwqswVscbUuP0rMOs+Xk=",
+      "attempts": 1
+    },
+    {
+      "path": "lab/study/index.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 2313,
+      "expected": "GpdAYY+l5CeLqYDwyp1OysDviqLZtaMxxxzjxR0KRLo=",
+      "sha256": "GpdAYY+l5CeLqYDwyp1OysDviqLZtaMxxxzjxR0KRLo=",
+      "attempts": 1
+    },
+    {
+      "path": "lab/study/study-access.js",
+      "kind": "files",
+      "ok": true,
+      "bytes": 98828,
+      "expected": "p+Kc/L7ByxdEDPAvAf+VQJHtMxkEREJnGH6ZA7Emrt4=",
+      "sha256": "p+Kc/L7ByxdEDPAvAf+VQJHtMxkEREJnGH6ZA7Emrt4=",
+      "attempts": 1
+    },
+    {
+      "path": "lab/study/study.js",
+      "kind": "files",
+      "ok": true,
+      "bytes": 87368,
+      "expected": "G5e/LzztsNIHuA1AH6DRxL1ICmziFRvuS+uJ5+uW9Rc=",
+      "sha256": "G5e/LzztsNIHuA1AH6DRxL1ICmziFRvuS+uJ5+uW9Rc=",
+      "attempts": 1
+    },
+    {
+      "path": "learner.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 20598,
+      "expected": "RmWpiWGFoxe32lf8njqTHxTWEifmCUI9k2MAvWv2zcg=",
+      "sha256": "RmWpiWGFoxe32lf8njqTHxTWEifmCUI9k2MAvWv2zcg=",
+      "attempts": 1
+    },
+    {
+      "path": "memo.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 17635,
+      "expected": "++s9i4KN0mrU8LXJ+br6d9g2nrlcTN6o5kJJH7ugytA=",
+      "sha256": "++s9i4KN0mrU8LXJ+br6d9g2nrlcTN6o5kJJH7ugytA=",
+      "attempts": 1
+    },
+    {
+      "path": "method.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 17955,
+      "expected": "wTi6egAAYBEgy/p/Q8x6vTysSjZhQt3nEBXlmc6dWss=",
+      "sha256": "wTi6egAAYBEgy/p/Q8x6vTysSjZhQt3nEBXlmc6dWss=",
+      "attempts": 1
+    },
+    {
+      "path": "npa.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 18970,
+      "expected": "KmPdvcIvXAHy6RMY9oVjpgGitphw9byXWRPPaUln7eg=",
+      "sha256": "KmPdvcIvXAHy6RMY9oVjpgGitphw9byXWRPPaUln7eg=",
+      "attempts": 1
+    },
+    {
+      "path": "plan2-classroom.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 25308,
+      "expected": "KTjRD7sYAPYLjI86v+UaUhFlqjJaUh1+QGssXPAS49c=",
+      "sha256": "KTjRD7sYAPYLjI86v+UaUhFlqjJaUh1+QGssXPAS49c=",
+      "attempts": 1
+    },
+    {
+      "path": "plan2-practice.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 4469,
+      "expected": "KzoP4CXZoDrzCXw7Q0MvWMeeM71bUp7in0LVuauGCc0=",
+      "sha256": "KzoP4CXZoDrzCXw7Q0MvWMeeM71bUp7in0LVuauGCc0=",
+      "attempts": 1
+    },
+    {
+      "path": "plan2-projector.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 4401,
+      "expected": "xsRQkD4hSwlVT/Ngsg6DpOgfgQb+DzNmmWRHWJ9SFSE=",
+      "sha256": "xsRQkD4hSwlVT/Ngsg6DpOgfgQb+DzNmmWRHWJ9SFSE=",
+      "attempts": 1
+    },
+    {
+      "path": "plan2-readiness.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 6508,
+      "expected": "axdXB0qzzgAL5THIb7Pxshs5yfXy24/ro+hdRv5Ohdo=",
+      "sha256": "axdXB0qzzgAL5THIb7Pxshs5yfXy24/ro+hdRv5Ohdo=",
+      "attempts": 1
+    },
+    {
+      "path": "plan2-relay.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 4605,
+      "expected": "nr2NCdvP8mtYq+aJLlbneLj/pQCaWRStg3b5B9iQ/fI=",
+      "sha256": "nr2NCdvP8mtYq+aJLlbneLj/pQCaWRStg3b5B9iQ/fI=",
+      "attempts": 1
+    },
+    {
+      "path": "plan2-study.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 4727,
+      "expected": "d601ESQZHhx0/ogPA1vdPDjGOa+0j3Oaqyb/rtEG1c8=",
+      "sha256": "d601ESQZHhx0/ogPA1vdPDjGOa+0j3Oaqyb/rtEG1c8=",
+      "attempts": 1
+    },
+    {
+      "path": "progress.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 19944,
+      "expected": "w56HFUW+EkexgbTHeMdTJn1Sbzj7kN1cI6vejdM1w/4=",
+      "sha256": "w56HFUW+EkexgbTHeMdTJn1Sbzj7kN1cI6vejdM1w/4=",
+      "attempts": 1
+    },
+    {
+      "path": "reference.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 23464,
+      "expected": "pAbxTPdo+6mYWTDK8gfiCKV/i3s2C9eECGV2U+7LXHw=",
+      "sha256": "pAbxTPdo+6mYWTDK8gfiCKV/i3s2C9eECGV2U+7LXHw=",
+      "attempts": 1
+    },
+    {
+      "path": "scenarios.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 22459,
+      "expected": "Z+gB8TCXBdihswowJQb/J/a5p43cG/rGgzznrFdUUxM=",
+      "sha256": "Z+gB8TCXBdihswowJQb/J/a5p43cG/rGgzznrFdUUxM=",
+      "attempts": 1
+    },
+    {
+      "path": "search.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 17571,
+      "expected": "duijyQOCyGk4YxdEc5yjbFQR6hA197EZ7NhWi1FJ2RU=",
+      "sha256": "duijyQOCyGk4YxdEc5yjbFQR6hA197EZ7NhWi1FJ2RU=",
+      "attempts": 1
+    },
+    {
+      "path": "special-conditions.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 18093,
+      "expected": "oh8O9OkOZBa3X8JZdsrTD3E/tj3+zs3G8znTv1ICEdg=",
+      "sha256": "oh8O9OkOZBa3X8JZdsrTD3E/tj3+zs3G8znTv1ICEdg=",
+      "attempts": 1
+    },
+    {
+      "path": "sw.js",
+      "kind": "files",
+      "ok": true,
+      "bytes": 32893,
+      "expected": "XnCtGUnfBMVglb5EVyWNDmqlu3q2ikN7EoFSrfEZ8JY=",
+      "sha256": "XnCtGUnfBMVglb5EVyWNDmqlu3q2ikN7EoFSrfEZ8JY=",
+      "attempts": 1
+    },
+    {
+      "path": "teachers.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 84145,
+      "expected": "NW3fENOARbhgX/iAp3qnyNKu62MhTgkOyiU0iZ8khP4=",
+      "sha256": "NW3fENOARbhgX/iAp3qnyNKu62MhTgkOyiU0iZ8khP4=",
+      "attempts": 1
+    },
+    {
+      "path": "tests.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 16782,
+      "expected": "4Sm7ZeUXfqCAITvsAcUfqO8gE10Ebwymkd0yzWxsb8o=",
+      "sha256": "4Sm7ZeUXfqCAITvsAcUfqO8gE10Ebwymkd0yzWxsb8o=",
+      "attempts": 1
+    },
+    {
+      "path": "tools.html",
+      "kind": "files",
+      "ok": true,
+      "bytes": 27717,
+      "expected": "eNAF2Qo1DYAAHNbNV200oPKWNQNyS1F2+q4G98kJpkc=",
+      "sha256": "eNAF2Qo1DYAAHNbNV200oPKWNQNyS1F2+q4G98kJpkc=",
+      "attempts": 1
+    },
+    {
+      "path": "zh/data/faq.json",
+      "kind": "files",
+      "ok": true,
+      "bytes": 7979,
+      "expected": "C7omQltvy60s3/56S9ljRmCHjwmcRyqsWy407UPyz/c=",
+      "sha256": "C7omQltvy60s3/56S9ljRmCHjwmcRyqsWy407UPyz/c=",
+      "attempts": 1
+    }
+  ],
+  "note": "Fresh HTTP integrity applies only to changed/new paths and exact new manifest. Identity-carry paths not fetched; not an assertion that unchanged or removed public bytes were queried. No browser/physical/contest acceptance claim."
+}

@@ -156,6 +156,7 @@ var CORE = [
   "./tests/topic-16.json",
   "./scenarios/index.json",
   "./scenarios/bank.json",
+  "./scenarios/lesson-topics.json",
   "./scenarios/media/s001-intro.svg",
   "./scenarios/media/s002-intro.svg",
   "./scenarios/media/s003-intro.svg",
@@ -638,7 +639,7 @@ var CORE = [
   "./lab/transfer/ui.js"
 ];
 
-const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEqdFqAtoNojN7JFCMoSaxHiWovlTq0aGj3vGiLH4+zeJbAdbCZmSsp5wed9f1U4wvUC2Gc3wHPtvxQZCrS+cS6A==";
+const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAENOEiyEoqiO2ulaM6X8R0z65ZC5ubFx0SpV+7sYq+lgDlG/j7sGMYQikXL+QdyTFRi4dADPvS+nhp0T1qhOPEtA==";
 const official = "https://clashroalartemon-max.github.io/first-aid-multitool/";
 const base = new URL("./", self.location.href);
 const manifestURL = new URL("release.json",base).href;
@@ -858,6 +859,16 @@ self.addEventListener("fetch",event=>{
   const req=event.request, url=new URL(req.url);
   if(req.method!=="GET" || url.origin!==base.origin || !url.pathname.startsWith(base.pathname)) return;
   let path=url.pathname.slice(base.pathname.length)||"index.html";
+  // Static hosting redirects a directory spelling without the final slash.
+  // Preserve that navigation semantics offline only for an exact signed
+  // directory index; serving its HTML at the wrong URL breaks relative paths.
+  // This redirect does not create an alias cache record, or authorize bytes.
+  if(req.mode==="navigate" && !path.endsWith("/") && paths.has(path+"/index.html")){
+    const canonical=new URL(url.href);
+    canonical.pathname+="/";
+    event.respondWith(Promise.resolve(Response.redirect(canonical.href,302)));
+    return;
+  }
   // Static hosting serves directory indexes online. Offline, use only a
   // canonical index already listed in the exact signed CORE; no broad
   // navigation fallback or alias cache entry for unknown paths.

@@ -7,6 +7,7 @@ const crypto=require("node:crypto");
 const path=require("node:path");
 const assert=require("node:assert/strict");
 const bankReview=require("./refresh_bank_review.cjs");
+const lessonTopics=require("./lesson_topics.cjs");
 process.chdir(path.join(__dirname,".."));
 const read=f=>fs.readFileSync(f,"utf8");
 const write=(f,data)=>fs.writeFileSync(f,data);
@@ -69,6 +70,7 @@ function apply(key,sign,version) {
   }
 }
 function verify(expected){
+  lessonTopics.verify(process.cwd());
   const {key,payload,signature}=JSON.parse(read("release.json"));
   const fingerprint=pin(key);
   if(expected) assert.equal(fingerprint,expected.toLowerCase(),"Different release key");
@@ -92,6 +94,7 @@ if(require.main===module){
   const [action,value]=process.argv.slice(2);
   if(action==="--sign") {
     assert.match(value||"",/^\d{4}\.\d{2}\.\d{2}\.\d{1,4}$/);
+    lessonTopics.verify(process.cwd());
     bankReview.refresh(process.cwd(),names,value);
     const pair=crypto.generateKeyPairSync("ec",{namedCurve:"prime256v1"});
     const key=pair.publicKey.export({type:"spki",format:"der"}).toString("base64");
