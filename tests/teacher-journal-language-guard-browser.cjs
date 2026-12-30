@@ -10,7 +10,7 @@ const fixtures = [
   { lang: "zh", next: "en", deny: journalKey, records: true, blocked: true, warning: /JSON 备份/ },
   { lang: "ru", next: "en", deny: consentKey, records: false, blocked: false },
   { lang: "ru", next: "en", deny: "pp-classroom-active", records: true, blocked: false },
-  { lang: "en", next: "zh", deny: languageKey, records: true, blocked: true, warning: /would not save the setting/ }
+  { lang: "en", next: "zh", deny: languageKey, records: true, blocked: true, warning: /^The setting could not be confirmed\. The page language has not changed\.$/ }
 ];
 
 async function settled(page){await page.waitForFunction(()=>document.querySelector("#pp-classroom").dataset.journalPending!=="true");}
