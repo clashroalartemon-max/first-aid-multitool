@@ -6,6 +6,7 @@ const fs=require("node:fs");
 const crypto=require("node:crypto");
 const path=require("node:path");
 const assert=require("node:assert/strict");
+const bankReview=require("./refresh_bank_review.cjs");
 process.chdir(path.join(__dirname,".."));
 const read=f=>fs.readFileSync(f,"utf8");
 const write=(f,data)=>fs.writeFileSync(f,data);
@@ -28,7 +29,7 @@ assert.equal(speech.length,13);
 const pages=fs.readdirSync(".").filter(f=>f.endsWith(".html")).sort();
 assert.deepEqual(pages,names.filter(f=>!f.includes("/")&&f.endsWith(".html")));
 const dynamic=names.filter(x=>x.endsWith(".json") || ["js/i18n.js","js/i18n-zh.js"].includes(x));
-const hashes=Object.fromEntries(dynamic.map(file=>[file,"sha256-"+hash(file)]));
+const hashes=()=>Object.fromEntries(dynamic.map(file=>[file,"sha256-"+hash(file)]));
 function pageWithIntegrity(page){
   const html=read(page);
   assert.ok(html.includes('id="site-trust"') && html.includes('src="js/site-trust.js'),page);
@@ -49,10 +50,11 @@ function pageWithIntegrity(page){
   });
 }
 function apply(key,sign,version) {
+  const dataHashes=hashes();
   for(const file of [trust,"sw.js"]){
     let source=read(file).replace(/const publicKey = "[^"]*";/,'const publicKey = "'+key+'";');
     if(file===trust){
-      source=source.replace(/const hashes = \{[^\n]*\};/,"const hashes = "+JSON.stringify(hashes)+";");
+      source=source.replace(/const hashes = \{[^\n]*\};/,"const hashes = "+JSON.stringify(dataHashes)+";");
       assert.equal((source.match(/const declaredVersion = "[^"]*";/g)||[]).length,1,"Expected exactly one declared version marker");
       source=source.replace(/const declaredVersion = "[^"]*";/,'const declaredVersion = "'+version+'";');
     }
@@ -81,6 +83,7 @@ function verify(expected){
   for(const image of optional) assert.equal(hash(image),payload.images[image],"Image mismatch in "+image);
   assert.deepEqual(Object.keys(payload.speech),speech);
   for(const part of speech)assert.equal(hash(part),payload.speech[part],part);
+  bankReview.verify(process.cwd(),names,payload.version);
   apply(key,false,payload.version);
   console.log("Release",payload.version,"verified",names.length,"core files and",optional.length,"on-demand images.",expected?"External pin matches.":"No external pin provided.");
   console.log("SHA-256",fingerprint);
@@ -89,6 +92,7 @@ if(require.main===module){
   const [action,value]=process.argv.slice(2);
   if(action==="--sign") {
     assert.match(value||"",/^\d{4}\.\d{2}\.\d{2}\.\d{1,4}$/);
+    bankReview.refresh(process.cwd(),names,value);
     const pair=crypto.generateKeyPairSync("ec",{namedCurve:"prime256v1"});
     const key=pair.publicKey.export({type:"spki",format:"der"}).toString("base64");
     apply(key,true,value);

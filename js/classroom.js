@@ -209,9 +209,9 @@
   var KEY = "pp-classroom-v1", CONSENT = "pp-classroom-consent", state = core.blank(), activeId = "", enabled = false;
   var memoryStore = Object.create(null), pendingScenarioImport = null, readBlock = "";
   var durableJournal = null, durableConsent = null, acceptedJournal = JSON.stringify(state), conflict = "";
-  var stateEpoch=0,selectionEpoch=0,scenarioRequestEpoch=0,restoreRequestEpoch=0,pendingMutations=0;
+  var stateEpoch=0,selectionEpoch=0,scenarioRequestEpoch=0,restoreRequestEpoch=0,pendingMutations=0,sessionCreatePending=false;
   root.dataset.journalPending="false";
-  function pendingDelta(delta){pendingMutations+=delta;root.dataset.journalPending=String(pendingMutations>0);root.setAttribute("aria-busy",String(pendingMutations>0));}
+  function pendingDelta(delta){pendingMutations+=delta;root.dataset.journalPending=String(pendingMutations>0);root.setAttribute("aria-busy",String(pendingMutations>0));syncAuthoringAvailability();}
   var txLocks;try{txLocks=navigator.locks;}catch(e){}
   var tx=window.PP_JOURNAL_TX_PROTOTYPE.create({
     storage:{getItem:function(k){return localStorage.getItem(k);},setItem:function(k,v){localStorage.setItem(k,v);},removeItem:function(k){localStorage.removeItem(k);}},
@@ -223,6 +223,32 @@
   conflictNotice.tabIndex = -1;
   conflictNotice.setAttribute("role", "alert");
   var status = root.querySelector("#pc-status"), consent = root.querySelector("#pc-consent"), sessionForm = root.querySelector("#pc-session-form"), studentForm = root.querySelector("#pc-student-form"), sessionSelect = root.querySelector("#pc-session"), roster = root.querySelector("#pc-roster"), rosterSearch = root.querySelector("#pc-roster-search"), rosterCount = root.querySelector("#pc-roster-count"), printArea = root.querySelector("#pc-print-area"), fileInput = root.querySelector("#pc-import-file"), scenarioStudentSelect = root.querySelector("#pc-scenario-student"), scenarioStageSelect = root.querySelector("#pc-scenario-stage"), scenarioImportButton = root.querySelector("#pc-scenario-import"), scenarioFileInput = root.querySelector("#pc-scenario-file");
+  // The live pending indication is outside the aria-busy journal so that
+  // assistive technology can announce progress before the durable result.
+  var authoringStatus=document.createElement("p"),participantNote=document.createElement("p");
+  authoringStatus.id="pc-authoring-status";authoringStatus.className="pc-note";
+  authoringStatus.setAttribute("role","status");authoringStatus.setAttribute("aria-live","polite");authoringStatus.setAttribute("aria-atomic","true");
+  authoringStatus.style.margin="0";
+  root.insertAdjacentElement("beforebegin",authoringStatus);
+  participantNote.id="pc-participant-prerequisite";participantNote.className="pc-note";participantNote.hidden=true;
+  studentForm.insertAdjacentElement("beforebegin",participantNote);
+  var createButton=sessionForm.querySelector("button[type=submit]");
+  function authoringMessage(){
+    if(sessionCreatePending)return localJournalMessage({ru:"Создание занятия ещё не завершено. Дождитесь подтверждения перед добавлением кодов.",en:"The session is still being created. Wait for confirmation before adding codes.",zh:"课程仍在创建中。请等待确认后再添加代码。"});
+    if(pendingMutations)return localJournalMessage({ru:"Операция с журналом ещё выполняется. Дождитесь подтверждения сохранения.",en:"A journal operation is still in progress. Wait for confirmation before proceeding.",zh:"日志操作仍在进行中。请等待保存确认。"});
+    return "";
+  }
+  function syncAuthoringAvailability(){
+    var ready=enabled&&!readBlock&&!conflict&&!!active()&&!sessionCreatePending;
+    [root.querySelector("#pc-student-code"),studentForm.querySelector("button[type=submit]"),root.querySelector("#pc-student-codes-bulk"),root.querySelector("#pc-student-bulk-add")].forEach(function(el){if(el)el.disabled=!ready;});
+    if(createButton)createButton.disabled=!!sessionCreatePending;
+    if(participantNote){
+      participantNote.hidden=ready||!enabled||!!readBlock||!!conflict;
+      if(!participantNote.hidden)participantNote.textContent=sessionCreatePending?authoringMessage():localJournalMessage({ru:"Сначала создайте и выберите занятие, затем добавьте коды участников.",en:"Create and select a session before adding participant codes.",zh:"请先创建并选择课程，再添加参与者代码。"});
+      else participantNote.textContent="";
+    }
+    if(authoringStatus){var message=authoringMessage();if(authoringStatus.textContent!==message)authoringStatus.textContent=message;}
+  }
   status.insertAdjacentElement("afterend", conflictNotice);
   var lastSession = "", noticeTimer;
   var jump = document.getElementById("pc-jump");
@@ -552,6 +578,7 @@
     root.querySelector("#pc-shortcuts").hidden = !count;
     root.querySelectorAll("#pc-analytics button[data-requires-consent]").forEach(function (button) { button.disabled = !count; });
     root.querySelector("#pc-demo-clear").hidden = !state.sessions.some(isDemo);
+    syncAuthoringAvailability();
     if (!conflict && (!enabled || journalCurrent(true))) root.dispatchEvent(new CustomEvent("pp:journal-change"));
   }
   // Hide only on screen. Print styles can still address each section directly.
@@ -634,20 +661,31 @@
   });
   sessionForm.addEventListener("submit", async function (event) {
     event.preventDefault(); if (!enabled || !journalCurrent()) return;
+    if(sessionCreatePending){say(authoringMessage(),true);return;}
+    if(!noUnsubmittedCodes())return;
     if (state.sessions.length >= core.limits.sessions) { say("Достигнут лимит в 100 занятий. Экспортируйте архив.", true); return; }
     var dateField=root.querySelector("#pc-date"),groupField=root.querySelector("#pc-group"),titleField=root.querySelector("#pc-title");
     var submitted=[dateField.value,groupField.value,titleField.value];
     var date=submitted[0],group=submitted[1].trim(),title=submitted[2].trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !group || !title) { say("Заполните дату, условное обозначение группы и тему занятия.", true); return; }
     var item = { id: createId(), date: date, group: group, title: title, createdAt: Date.now(), students: [] };
-    var expected=capture();if(!await changeJournal(function(draft){draft.sessions.unshift(item);},{expected:expected}))return;
-    if(expected.selectionEpoch===selectionEpoch)activeId = item.id;
-    // A delayed durable save must not erase a new draft typed while waiting.
-    if([dateField.value,groupField.value,titleField.value].every(function(value,i){return value===submitted[i];})){sessionForm.reset();dateField.value=localDate();}
-    render(); say("Занятие создано.");
+    var expected=capture(),restoreFocus=document.activeElement===createButton,movedFocus=false;
+    function trackFocus(event){if(event.target!==createButton&&event.target!==document.body)movedFocus=true;}
+    if(restoreFocus)document.addEventListener("focusin",trackFocus);
+    sessionCreatePending=true;syncAuthoringAvailability();
+    try{
+      if(!await changeJournal(function(draft){draft.sessions.unshift(item);},{expected:expected,contextCheck:function(){return !hasUnsubmittedCodes();}}))return;
+      if(expected.selectionEpoch===selectionEpoch)activeId = item.id;
+      // A delayed durable save must not erase a new session draft typed while waiting.
+      if([dateField.value,groupField.value,titleField.value].every(function(value,i){return value===submitted[i];})){sessionForm.reset();dateField.value=localDate();}
+      render(); say("Занятие создано.");
+    }finally{
+      sessionCreatePending=false;syncAuthoringAvailability();
+      if(restoreFocus){document.removeEventListener("focusin",trackFocus);if(!movedFocus&&document.activeElement===document.body)createButton.focus({preventScroll:true});}
+    }
   });
   studentForm.addEventListener("submit", async function (event) {
-    event.preventDefault(); var session = active(); if (!enabled || !session) { say("Сначала включите журнал и создайте занятие.", true); return; }
+    event.preventDefault(); if(sessionCreatePending){say(authoringMessage(),true);return;} var session = active(); if (!enabled || !session) { say("Сначала включите журнал и создайте занятие.", true); return; }
     if (!journalCurrent()) return;
     if (session.students.length >= core.limits.students) { say("В одном занятии допускается не более 60 кодов.", true); return; }
     var input = root.querySelector("#pc-student-code"), submitted=input.value, code=submitted.trim(), searchBefore=rosterSearch.value;
@@ -662,6 +700,7 @@
   });
   var bulkAddButton = root.querySelector("#pc-student-bulk-add");
   if (bulkAddButton) bulkAddButton.addEventListener("click", async function () {
+    if(sessionCreatePending){say(authoringMessage(),true);return;}
     var session = active(), field = root.querySelector("#pc-student-codes-bulk");
     if (!enabled || !session) { say("Сначала включите журнал и создайте занятие.", true); return; }
     if (!journalCurrent()) return;

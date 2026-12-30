@@ -58,6 +58,7 @@ with tempfile.TemporaryDirectory(prefix='first-aid-pre-sign-negative-') as temp:
     run('git','init','-q',cwd=repo)
     fixture_file('tools/prepare-web-materials.py',(ROOT/'tools/prepare-web-materials.py').read_text())
     fixture_file('tools/release.cjs','// synthetic fixture, not signing')
+    fixture_file('tools/refresh_bank_review.cjs','// synthetic fixture, not refreshing')
     fixture_file('index.html','<p>tracked input</p>')
     fixture_file('sw.js','var CORE = ["./","./index.html","./js/a.js"];')
     fixture_file('js/a.js')
@@ -77,6 +78,7 @@ with tempfile.TemporaryDirectory(prefix='first-aid-pre-sign-negative-') as temp:
     run('git','restore','index.html',cwd=repo)
     cases=[('missing-speech',lambda:(repo/'lab/speech/ru022-00.bin').rename(repo/'lab/speech/ru022-99.bin')),
            ('missing-host',lambda:(repo/'.nojekyll').unlink()),
+           ('missing-map-provenance',lambda:(repo/'tools/refresh_bank_review.cjs').unlink()),
            ('missing-core',lambda:fixture_file('sw.js','var CORE = ["./","./index.html","./js/a.js","./js/zz-missing.js"];')),
            ('unsafe-path',lambda:(fixture_file('js/Fake..js'),fixture_file('sw.js','var CORE = ["./","./index.html","./js/Fake..js"];'))),
            ('unreviewed-key-type',lambda:(fixture_file('js/fixture.key','not a key'),fixture_file('sw.js','var CORE = ["./","./index.html","./js/fixture.key"];')))]
@@ -86,4 +88,4 @@ with tempfile.TemporaryDirectory(prefix='first-aid-pre-sign-negative-') as temp:
         result=prepare_fixture(bad,dest)
         assert result.returncode!=0 and not dest.exists(), (name,result.stdout,result.stderr)
     assert not list(base.glob('.web-materials-*')),"failed preparation must leave no staged or final artifact"
-    print('PASS exact tracked fixture isolation, existing destination preserved, five incomplete/unsafe package cases rejected without partial output')
+    print('PASS exact tracked fixture isolation, existing destination preserved, six incomplete/unsafe package cases rejected without partial output')

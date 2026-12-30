@@ -49,7 +49,7 @@
   var state = blank();
   var toastShown = false;
   var storageErrorShown = false;
-  var readFault = false, journalBlocked = false, deletionProblem=false, pendingWrites=0;
+  var readFault = false, journalBlocked = false, consentUnknown = false, deletionProblem=false, pendingWrites=0;
   function beforeUnload(e){if(pendingWrites){e.preventDefault();e.returnValue="";}}
   function settleWrite(){if(--pendingWrites===0 && window.removeEventListener)window.removeEventListener("beforeunload",beforeUnload);}
   // A single origin-scoped lock serializes both journals and consent changes.
@@ -78,7 +78,8 @@
       if(!core||!adaptive||!region)return;
       var l=window.PP&&window.PP.getLang?window.PP.getLang():"ru";
       function tr(ru,en,zh){return l==="en"?en:l==="zh"?zh:ru;}
-      var messages=[core.enabled?tr("Сохранение включено.","Saving is on.","保存已开启。"):tr("Сохранение выключено.","Saving is off.","保存已关闭。")];
+      var unknown=core.unknown||adaptive.unknown;
+      var messages=[unknown?tr("Не удалось подтвердить согласие на сохранение. Проверьте хранилище и выполните повторную проверку.","Saving consent could not be confirmed. Check storage and recheck.","无法确认保存同意状态。请检查存储设置并重新检查。"):core.enabled?tr("Сохранение включено.","Saving is on.","保存已开启。"):tr("Сохранение выключено.","Saving is off.","保存已关闭。")];
       if(core.deletion||adaptive.deletion)messages.push(tr("Не удалось подтвердить удаление учебных данных. Проверьте хранилище и повторите сброс.","Could not confirm deletion of learning data. Check storage and retry Reset.","无法确认学习数据已删除。请检查存储并重试重置。"));
       if(core.problem||adaptive.problem)messages.push(tr("Не удалось прочитать или записать учебный журнал. Проверьте хранилище.","Unable to read or write the learning journal. Check storage.","无法读取或写入学习记录。请检查存储。"));
       if(core.clock||adaptive.clock)messages.push(tr("Проверьте часы устройства: сохранённые даты позже текущего времени.","Check the device clock: some saved dates are later than the current time.","请检查设备时钟：部分保存日期晚于当前时间。"));
@@ -87,7 +88,7 @@
       // Count updates must not re-announce an unchanged privacy/clock/error
       // warning. Their independent stable region changes only if its text does.
       var planRegion=document.getElementById("pp-learning-plan-status");
-      var planText=core.enabled&&adaptive.enabled&&!core.deletion&&!adaptive.deletion&&!core.problem&&!adaptive.problem?
+      var planText=!unknown&&core.enabled&&adaptive.enabled&&!core.deletion&&!adaptive.deletion&&!core.problem&&!adaptive.problem?
         tr("Персональный план, попыток: ","Personal plan, attempts: ","个人计划，练习次数：")+adaptive.count+".":"";
       if(planRegion&&planText!==lastPlanLive){lastPlanLive=planText;planRegion.textContent=planText;}
     });
@@ -135,8 +136,12 @@
     try { localStorage.removeItem(key); return localStorage.getItem(key)===null; } catch (e) { return false; }
   }
 
+  function readConsentFlag() {
+    try { return localStorage.getItem(CONSENT); }
+    catch(e) { readFault=true; consentUnknown=true; return null; }
+  }
   function durableEnabled() {
-    return !revocationBlocked && safeGet(CONSENT) === "1";
+    return !revocationBlocked && readConsentFlag() === "1";
   }
 
   function freshGeneration() {
@@ -161,14 +166,14 @@
   }
 
   function load() {
-    readFault=false; journalBlocked=false;
+    readFault=false; journalBlocked=false; consentUnknown=false;
     enabled = durableEnabled();
     generation = enabled ? safeGet(GENERATION) : null;
     if (!enabled) {
       state=blank();
       // On a confirmed off-consent state, any remaining journal is hidden.
       // A denied read cannot establish that deletion happened.
-      var off=safeGet(CONSENT), orphan=safeGet(KEY), orphanGeneration=safeGet(GENERATION);
+      var off=readConsentFlag(), orphan=safeGet(KEY), orphanGeneration=safeGet(GENERATION);
       if(!readFault && off!=="1"){
         if(orphan===null&&orphanGeneration===null)revocationBlocked=false;
         deletionProblem=orphan!==null||orphanGeneration!==null||revocationBlocked;
@@ -426,9 +431,13 @@
       var permitted=durableEnabled(), current=safeGet(GENERATION);
       if(!permitted||readFault){enabled=false;generation=null;state=blank();}
       else if(current!==generation)load();
-    }
+    } else readConsentFlag();
+    // Hide the unconfirmed journal, not a purported zero result. Only load()
+    // (explicit recheck or the normal accepted-state refresh) resolves it.
+    if(consentUnknown){enabled=false;generation=null;state=blank();}
     return {
       enabled: enabled,
+      consentUnknown:consentUnknown,
       selfRestored: state.selfRestored===true,
       xp: state.xp,
       level: levelOf(state.xp),
@@ -586,6 +595,26 @@
   function renderInto(root) {
     if (!root) return;
     var s = snapshot();
+    if(s.consentUnknown){
+      var prior=document.activeElement, owned=root.contains&&prior&&root.contains(prior), priorId=owned?prior.id:"";
+      function tr(ru,en,zh){var l=window.PP?window.PP.getLang():"ru";return l==="en"?en:l==="zh"?zh:ru;}
+      var unknownText=tr("Не удалось подтвердить согласие на хранение. Существующие данные не заменены. Баллы, достижения, история и план скрыты до повторной проверки.","Saving consent could not be confirmed. Existing data was not replaced. Points, achievements, history and plan are hidden until rechecked.","无法确认保存同意状态。已有数据未被覆盖；积分、成就、历史和计划已隐藏，等待重新检查。");
+      root.innerHTML='<section class="pp-card"><h2>'+tr("Сохранение на устройстве","Saving on this device","设备保存")+'</h2><p id="pp-consent-unknown">'+unknownText+'</p>'+
+        ((deletionProblem||revocationBlocked)?'<p>'+tr("Не удалось подтвердить удаление старого прогресса. Проверьте хранилище и повторите сброс.","Could not confirm deletion of old progress data. Check storage and retry Reset.","无法确认旧进度已删除。请检查存储并重试重置。")+'</p>':"")+
+        '<label class="pp-radio-row"><input type="checkbox" id="pp-consent-toggle" disabled aria-describedby="pp-consent-unknown"> '+tr("Сохранять прогресс на этом устройстве","Save progress on this device","在此设备保存进度")+'</label>'+
+        '<div class="pp-actions"><button class="btn secondary" type="button" id="pp-consent-recheck">'+tr("Проверить ещё раз","Recheck storage","重新检查存储")+'</button><button class="btn ghost" type="button" id="pp-reset">'+tr("Сбросить прогресс","Reset progress","重置进度")+'</button></div></section>';
+      var unknownToggle=root.querySelector("#pp-consent-toggle"),recheck=root.querySelector("#pp-consent-recheck"),resetButton=root.querySelector("#pp-reset");
+      unknownToggle.indeterminate=true;
+      recheck.addEventListener("click",function(){
+        // Read-only: do not call setEnabled, reset, nor the ordinary update
+        // event which may clean up orphan adaptive records after opt-out.
+        load();document.dispatchEvent(new CustomEvent("pp:progress-recheck",{detail:snapshot()}));
+      });
+      resetButton.addEventListener("click",function(){if(window.confirm(tr("Сбросить баллы, достижения и историю?","Reset points, achievements and history?","重置积分、成就和历史？")))reset();});
+      if(owned)(priorId==="pp-reset"?resetButton:recheck).focus({preventScroll:true});
+      updateLearningStatus("core",{enabled:false,unknown:true,deletion:deletionProblem||revocationBlocked,problem:journalBlocked,clock:false});
+      return;
+    }
     var lvl = s.level;
     var next = s.next;
     var from = lvl.min;
@@ -654,7 +683,7 @@
     });
     var r = root.querySelector("#pp-reset");
     var target=null;
-    if(focusId===(t&&t.id))target=t;
+    if(focusId===(t&&t.id)||focusId==="pp-consent-recheck")target=t;
     else if(focusId===(r&&r.id))target=r;
     else if(focusKey&&root.querySelectorAll){
       var links=Array.from(root.querySelectorAll("[data-progress-focus]"));
@@ -839,6 +868,7 @@
       else if(e.target.id==="pp-core-backup-cancel"){coreClear();coreSetMessage(coreTr("Отменено. Новая запись не выполнялась.","Cancelled. No new write.","已取消，未执行新写入。"));}
     });
     document.addEventListener("pp:progress-update",renderCoreBackup);
+    document.addEventListener("pp:progress-recheck",renderCoreBackup);
   }
 
   document.addEventListener("pp:test-complete", function (e) { var d=e.detail,at=Date.now();completion(function(){onTest(d,at);}); });
@@ -868,6 +898,7 @@
     levels: LEVELS,
     achievements: ACHIEVEMENTS,
     enabled: durableEnabled,
+    consentUnknown: function(){return consentUnknown;},
     journalLock: journalLock,
     storageWarning: storageWarning,
     updateLearningStatus: updateLearningStatus,

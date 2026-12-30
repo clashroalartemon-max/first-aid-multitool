@@ -221,8 +221,96 @@ def validate_service_worker(known):
             if target not in precached:
                 fail(f"{page}: offline-critical asset is missing from sw.js CORE: {value}")
 
-    if not re.search(r"\.addAll\(\s*requests\s*\)", content):
-        fail("sw.js: install handler must precache the complete CORE request list")
+    # Structural regression sentinels for the two supported implementations.
+    # Exact runtime cache coverage/bytes and failure behavior MUST additionally
+    # be proved by browser acceptance, not inferred from source patterns.
+    if not complete_install_contract(content):
+        fail("sw.js: install handler must precache and verify the complete CORE request list")
+
+
+def complete_install_contract(content):
+    # Remove standalone and trailing block-comment lines before matching. A
+    # comment containing legacy addAll cannot qualify a new implementation.
+    source = re.sub(r"(?m)^\s*//[^\n]*$", "", content)
+    source = re.sub(r"/\*[\s\S]*?\*/", "", source)
+    source = re.sub(r"\s+", "", source)
+
+    def ordered(segment, markers):
+        pos = 0
+        for marker in markers:
+            idx = segment.find(marker, pos)
+            if idx < 0:
+                return False
+            pos = idx + len(marker)
+        return True
+
+    def between(start, end):
+        if start not in source or end not in source.split(start, 1)[1]:
+            return ""
+        return source.split(start, 1)[1].split(end, 1)[0]
+
+    install = between('self.addEventListener("install",', 'self.addEventListener("activate",')
+    verified = between('asyncfunctionverifiedManifest(', 'constfileRequest=')
+    if not ordered(verified, (
+        'Object.keys(payload.files).length!==paths.size',
+        '[...paths].some(path=>!payload.files[path])',
+        'crypto.subtle.verify(', 'if(!verified)throwError("Invalidsignature");',
+    )) or 'constpaths=newSet(CORE.filter(p=>p!=="./").map(p=>p.slice(2)).concat("sw.js"));' not in source:
+        return False
+    start = 'constfiles=awaitverifiedManifest(response.clone());'
+    legacy = ordered(install, (
+        start, 'constrequests=[...paths].map(path=>fileRequest(path,files));',
+        'awaitcache.addAll(requests);', 'awaitcache.put(manifestURL,response);',
+        'awaitcaches.delete(storeName);throwerror;', 'awaitself.skipWaiting();',
+    )) and install.count('awaitself.skipWaiting();') == 1
+    if legacy:
+        return True
+
+    readback = between('asyncfunctioncompleteTarget(', 'self.addEventListener("install",')
+    fetch = between('asyncfunctionfetchInstallAsset(', 'constrawDigest=')
+    digest = between('consthashMatches=', 'asyncfunctionfetchInstallAsset(')
+    exact_manifest = between('asyncfunctionexactManifestRecord(', 'constoptionalPath=')
+    exact_keys = between('asyncfunctionexactTargetKeys(', 'asyncfunctioncompleteTarget(')
+    return (
+        ordered(digest, (
+            'response?.status!==200', 'response.redirected', 'response.type!=="basic"',
+            'response.url!==newURL(path,base).href', 'response.headers.has("content-range")',
+            'returnfalse;', 'crypto.subtle.digest("SHA-256",awaitresponse.clone().arrayBuffer())',
+            'returnbtoa(String.fromCharCode(...newUint8Array(digest)))===files[path];',
+        )) and ordered(exact_manifest, (
+            'constcached=awaitcache.match(manifestURL);', 'awaitverifiedManifest(cached?.clone());',
+            'if(awaitrawDigest(cached)!==expectedDigest)throwError(',
+        )) and ordered(exact_keys, (
+            'constexpected=newSet([...paths].map(path=>newURL(path,base).href));',
+            'if(includeManifest)expected.add(manifestURL);',
+            'Object.keys(optionalFiles).filter(path=>!paths.has(path)&&optionalPath(path))',
+            'for(constrequestofawaitcache.keys()){', 'if(request.method!=="GET")throwError(',
+            'if(expected.delete(request.url))continue;', 'if(!optional||seenOptional.has(optional))throwError(',
+            'seenOptional.add(optional);', 'if(expected.size!==0)throwError(',
+        )) and ordered(fetch, (
+            'awaitfetch(fileRequest(path,files,"no-cache"));',
+            'if(awaithashMatches(revalidated,path,files))returnrevalidated;',
+            'awaitfetch(fileRequest(path,files,"reload"));',
+            'if(!awaithashMatches(fresh,path,files))throwError(', 'returnfresh;',
+        )) and ordered(readback, (
+            'constoptionals=awaitexactTargetKeys(', 'constexpected=[...paths,...optionals];',
+            'for(letoffset=0;offset<expected.length;offset+=4){',
+            'Promise.all(expected.slice(offset,offset+4).map(asyncpath=>hashMatches(awaitcache.match(newURL(path,base)),path,files)))',
+            'if(checks.some(x=>!x))throwError(', 'constfinalOptionals=awaitexactTargetKeys(',
+            'if(JSON.stringify(finalOptionals)!==JSON.stringify(optionals))throwError(',
+        )) and ordered(install, (
+            start, 'awaitexactManifestRecord(existing,expectedManifestDigest);',
+            'awaitcompleteTarget(existing,files,true,true);', 'awaitself.skipWaiting();return;',
+            'constexpected=[...paths];for(letoffset=0;offset<expected.length;offset+=4){',
+            'Promise.allSettled(expected.slice(offset,offset+4).map(asyncpath=>{',
+            'constasset=awaitfetchInstallAsset(path,files);',
+            'awaitcache.put(newURL(path,base),asset);',
+            'if(outcomes.some(x=>x.status==="rejected"))throwError(',
+            'awaitcompleteTarget(cache,files);', 'awaitcache.put(manifestURL,response);',
+            'awaitexactManifestRecord(cache,expectedManifestDigest);','awaitexactTargetKeys(cache,true);',
+            'awaitcaches.delete(storeName);throwerror;', 'awaitself.skipWaiting();',
+        )) and install.count('awaitself.skipWaiting();') == 2
+    )
 
 
 def main():

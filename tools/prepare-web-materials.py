@@ -11,7 +11,7 @@ import argparse, hashlib, io, json, os, pathlib, re, subprocess, tarfile, tempfi
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SAFE = re.compile(r"^[a-z0-9._/-]+$")
 WEB_EXT = {"css", "html", "js", "json", "md", "png", "svg", "wav", "webm", "webmanifest", "webp", "woff2"}
-REQUIRED_ANCILLARY = {".nojekyll", "robots.txt", "sitemap.xml", "tools/release.cjs"}
+REQUIRED_ANCILLARY = {".nojekyll", "robots.txt", "sitemap.xml", "tools/release.cjs", "tools/refresh_bank_review.cjs"}
 
 def git(*args: str) -> bytes:
     return subprocess.check_output(["git", "-C", str(ROOT), *args])

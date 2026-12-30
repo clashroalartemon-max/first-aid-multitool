@@ -161,6 +161,122 @@
     renderPlan();
     say("План собран из выбранной темы, ситуационных задач и теста. Проверьте формулировки и распределение времени.");
   }
+  // Same-page, in-memory handoff of a weak aggregate topic. The analytics
+  // producer owns consent/current-snapshot checks; this consumer accepts only
+  // known public catalogue IDs and never receives learner or journal fields.
+  var repeatRequest=null,repeatPanel=null,repeatList=null,repeatStatus=null,repeatApply=null,repeatClose=null,lastRepeatToken=0,repeatApplying=false;
+  function repeatText(ru,en,zh){return assignmentText(ru,en,zh);}
+  function repeatCurrent(request){
+    if(!request)return false;
+    var check={token:request.token,catalogTopicId:request.catalogTopicId,recordedIds:request.recordedIds.slice(),allowed:false};
+    document.dispatchEvent(new CustomEvent("pp:repeat-draft-check",{detail:check}));
+    return check.allowed===true;
+  }
+  function repeatChoices(topicId){
+    return scenarios.filter(function(s){return s.topic===topicId&&Number(s.level||1)<=2&&/^s(?:00[1-9]|0[1-9][0-9]|100)$/.test(s.id);});
+  }
+  function validRepeatRequest(detail){
+    if(!materialsReady||!detail||typeof detail!=="object"||Array.isArray(detail)||Object.keys(detail).sort().join(",")!=="catalogTopicId,recordedIds,token")return false;
+    if(!Number.isSafeInteger(detail.token)||detail.token<=0||typeof detail.catalogTopicId!=="string"||!topics.some(function(t){return t.id===detail.catalogTopicId;}))return false;
+    var ids=detail.recordedIds;
+    if(!Array.isArray(ids)||ids.length>100||Object.keys(ids).length!==ids.length)return false;
+    // Array iteration helpers skip sparse holes. Require every own index,
+    // sorted distinct values and exact catalogue membership explicitly.
+    for(var i=0;i<ids.length;i++){
+      if(!Object.hasOwn(ids,i)||typeof ids[i]!=="string"||!/^s(?:00[1-9]|0[1-9][0-9]|100)$/.test(ids[i])||(i>0&&ids[i-1]>=ids[i]))return false;
+      if(!scenarios.some(function(s){return s.id===ids[i];}))return false;
+    }
+    return repeatChoices(detail.catalogTopicId).length>=2;
+  }
+  function clearRepeatPreview(message){
+    repeatRequest=null;
+    if(!repeatPanel)return;
+    repeatList.textContent="";$("tl-repeat-topic").textContent="";repeatApply.disabled=true;
+    repeatStatus.textContent=message||"";
+    repeatPanel.hidden=!message;
+  }
+  function staleRepeat(){clearRepeatPreview(repeatText("Данные исходного занятия изменились. Выберите тему повторно; черновик плана не изменён.","Source session data changed. Select the topic again; the lesson draft is unchanged.","来源课程数据已更改。请重新选择主题；教学计划草稿未更改。"));}
+  function selectedRepeat(){return Array.from(repeatList.querySelectorAll("input:checked")).map(function(el){return el.value;});}
+  function refreshRepeatSelection(){
+    var count=selectedRepeat().length;
+    repeatApply.disabled=repeatApplying||!repeatRequest||count!==2;
+    repeatStatus.textContent=repeatText("Выбрано "+count+" из 2 необходимых ситуаций. Черновик ещё не создан.",count+" of 2 required cases selected. No draft yet.","已选择 "+count+" 个情景，需要 2 个。尚未创建草稿。");
+  }
+  function openRepeatPanel(){
+    if(repeatPanel)return;
+    repeatPanel=document.createElement("section");repeatPanel.id="tl-repeat-preview";repeatPanel.className="tp-builder-materials tp-builder-toolbar";repeatPanel.setAttribute("aria-labelledby","tl-repeat-title");repeatPanel.hidden=true;
+    var box=document.createElement("div");box.className="tp-builder-wide";
+    var heading=document.createElement("h3");heading.id="tl-repeat-title";heading.tabIndex=-1;heading.textContent=repeatText("Черновик повторного занятия","Review lesson draft","复习课草稿");box.appendChild(heading);
+    var summary=document.createElement("p");summary.id="tl-repeat-topic";summary.className="pp-hint";box.appendChild(summary);
+    var hint=document.createElement("p");hint.className="pp-hint";hint.textContent=repeatText("Выберите ровно две ситуации. Отметки относятся только к импортированным базовым отчётам этого занятия: неучтённая ситуация не обязательно новая для участников. Отчёты могут быть неполными; расширенные и пользовательские маршруты здесь не сравниваются. Черновик 45 минут, уровень 2, без отдельного теста и кода группы. Проверьте и при необходимости измените план.","Choose exactly two cases. Labels refer only to imported base reports in this session: a case not recorded here is not necessarily new to participants. Reports may be incomplete; extended and custom routes are not compared here. Draft: 45 minutes, level 2, no separate test or group code. Review and edit as needed.","请选择恰好两个情景。标记仅依据本课程导入的基础报告：未记录不代表参与者从未练习。报告可能不完整；此处不比较扩展及自定义路线。草稿为 45 分钟、2 级，无单独测试或组别代码。请核对并按需编辑。");box.appendChild(hint);
+    repeatList=document.createElement("div");repeatList.id="tl-repeat-cases";repeatList.className="tp-scenario-picks";box.appendChild(repeatList);
+    repeatStatus=document.createElement("p");repeatStatus.id="tl-repeat-status";repeatStatus.className="pp-hint";repeatStatus.setAttribute("role","status");repeatStatus.setAttribute("aria-live","polite");repeatStatus.setAttribute("aria-atomic","true");box.appendChild(repeatStatus);
+    var actions=document.createElement("div");actions.className="pp-actions";
+    repeatApply=document.createElement("button");repeatApply.type="button";repeatApply.id="tl-repeat-apply";repeatApply.className="btn";repeatApply.disabled=true;repeatApply.textContent=repeatText("Создать редактируемый черновик","Create editable draft","创建可编辑草稿");actions.appendChild(repeatApply);
+    repeatClose=document.createElement("button");repeatClose.type="button";repeatClose.id="tl-repeat-cancel";repeatClose.className="btn ghost";repeatClose.textContent=repeatText("Закрыть проверку","Close preview","关闭预览");actions.appendChild(repeatClose);box.appendChild(actions);repeatPanel.appendChild(box);
+    root.querySelector(".tp-builder-controls").before(repeatPanel);
+    repeatList.addEventListener("change",refreshRepeatSelection);
+    repeatClose.addEventListener("click",function(){clearRepeatPreview();title.focus();});
+    repeatApply.addEventListener("click",applyRepeatDraft);
+  }
+  function renderRepeat(request){
+    openRepeatPanel();repeatRequest={token:request.token,catalogTopicId:request.catalogTopicId,recordedIds:request.recordedIds.slice()};
+    var recorded=new Set(repeatRequest.recordedIds),choices=repeatChoices(repeatRequest.catalogTopicId).slice();
+    choices.sort(function(a,b){return Number(recorded.has(a.id))-Number(recorded.has(b.id));});
+    var label=topics.find(function(t){return t.id===repeatRequest.catalogTopicId;}).title;
+    $("tl-repeat-topic").textContent=repeatText("Тема каталога: ","Catalogue topic: ","目录主题：")+label;
+    repeatList.textContent="";
+    choices.forEach(function(caseItem,index){
+      var row=document.createElement("label");row.className="tp-scenario-pick";
+      var field=document.createElement("input");field.type="checkbox";field.value=caseItem.id;field.checked=index<2;row.appendChild(field);
+      var labelBox=document.createElement("span"),name=document.createElement("strong");name.textContent=caseItem.title;labelBox.appendChild(name);labelBox.appendChild(document.createElement("br"));
+      var marker=document.createElement("span");marker.textContent=recorded.has(caseItem.id)?repeatText("Есть в импортированных отчётах этого занятия","Recorded in this session's imported reports","已记录在本课程的导入报告中"):repeatText("Нет в импортированных базовых отчётах этого занятия","Not recorded in this session's imported base reports","未记录在本课程导入的基础报告中");labelBox.appendChild(marker);row.appendChild(labelBox);repeatList.appendChild(row);
+    });
+    repeatPanel.hidden=false;refreshRepeatSelection();
+    var jump=$("pc-jump");if(jump){jump.value="tp-lesson-builder";jump.dispatchEvent(new Event("change",{bubbles:true}));}
+    $("tl-repeat-title").focus();
+  }
+  async function applyRepeatDraft(){
+    if(repeatApplying)return;
+    var request=repeatRequest;
+    if(!request||!repeatCurrent(request)){staleRepeat();return;}
+    if(saving||importing){repeatStatus.textContent=repeatText("Дождитесь завершения чтения или сохранения. Черновик не изменён.","Wait for the read or save to finish. Draft unchanged.","请等待读取或保存完成。草稿未更改。");return;}
+    var ids=selectedRepeat(),available=new Set(repeatChoices(request.catalogTopicId).map(function(s){return s.id;})),editorRevision=editRevision;
+    if(ids.length!==2||new Set(ids).size!==2||ids.some(function(id){return !available.has(id);})){refreshRepeatSelection();return;}
+    if(editRevision!==cleanRevision&&!window.confirm(repeatText("Заменить текущий несохранённый черновик планом повторения? Сохранённая в браузере копия не изменится.","Replace the current unsaved draft with the review plan? The saved browser copy will not change.","用复习计划替换当前未保存草稿？浏览器中已保存的副本不会更改。"))){repeatStatus.textContent=repeatText("Создание отменено. Текущий черновик не изменён.","Creation cancelled. Current draft unchanged.","已取消创建。当前草稿未更改。");return;}
+    // A native confirm can pause storage events while another tab commits.
+    // The source producer must do the final accepted-snapshot check under
+    // the same cooperative journal lock. No modal, I/O or persistence in
+    // this synchronous consumer callback; only the in-memory editor changes.
+    if(request!==repeatRequest||!repeatCurrent(request)){staleRepeat();return;}
+    if(saving||importing||editRevision!==editorRevision||selectedRepeat().join("|")!==ids.join("|")){repeatStatus.textContent=repeatText("Выбор или черновик изменился. Проверьте его и повторите действие.","The selection or draft changed. Review it and try again.","选择或草稿已更改。请核对后重试。");return;}
+    repeatApplying=true;repeatApply.disabled=true;repeatStatus.textContent=repeatText("Проверяю актуальные данные журнала. Черновик ещё не изменён.","Checking the current journal data. Draft not changed yet.","正在检查当前日志数据。草稿尚未更改。");
+    var apply={token:request.token,catalogTopicId:request.catalogTopicId,recordedIds:request.recordedIds.slice(),outcome:null,apply:function(){
+      if(request!==repeatRequest||saving||importing||editRevision!==editorRevision||selectedRepeat().join("|")!==ids.join("|"))return false;
+      var selected=topics.find(function(t){return t.id===request.catalogTopicId;});
+      if(!selected||ids.some(function(id){return !repeatChoices(request.catalogTopicId).some(function(s){return s.id===id;});}))return false;
+      duration.value="45";level.value="2";topic.value=selected.id;group.value="";testSelect.value="";
+      title.value=(repeatText("Повторение: ","Review: ","复习：")+selected.title).slice(0,120);
+      renderScenarios(ids);currentStages=makeStages(45);editRevision++;renderPlan();clearRepeatPreview();
+      say(repeatText("Редактируемый черновик повторения создан. Он не сохранён и не выдан; журнал не изменён. Проверьте выбранные ситуации и план перед отдельным сохранением или выдачей.","Editable review draft created. It has not been saved or assigned; the journal is unchanged. Review cases and plan before saving or assigning separately.","已创建可编辑复习草稿。尚未保存或分配，日志未更改。请核对情景和计划，再单独保存或分配。"));title.focus();return true;
+    }};
+    var accepted=false;
+    try{
+      var handled=!document.dispatchEvent(new CustomEvent("pp:repeat-draft-apply",{cancelable:true,detail:apply}));
+      if(handled&&apply.outcome&&typeof apply.outcome.then==="function")accepted=await apply.outcome===true;
+    }catch(e){}
+    finally{
+      repeatApplying=false;
+      if(!accepted&&repeatRequest===request){refreshRepeatSelection();repeatStatus.textContent=repeatText("Не удалось подтвердить актуальный источник или неизменность выбора. Черновик не изменён. Повторите выбор темы или проверку.","Could not confirm the current source or unchanged selection. Draft unchanged. Select the topic or retry the check.","无法确认当前来源或选择未更改。草稿未更改，请重新选择主题或重试检查。");}
+      else if(repeatRequest&&repeatRequest!==request)refreshRepeatSelection();
+    }
+  }
+  document.addEventListener("pp:repeat-draft-request",function(event){
+    var detail=event.detail;
+    if(!event.cancelable||!validRepeatRequest(detail)||detail.token<=lastRepeatToken||!repeatCurrent(detail))return;
+    lastRepeatToken=detail.token;renderRepeat(detail);event.preventDefault();
+  });
+  document.addEventListener("pp:repeat-draft-invalidate",function(event){if(repeatRequest&&event.detail&&event.detail.token===repeatRequest.token)staleRepeat();});
   function parseSavedPlan(raw) {
     if (typeof raw!=="string" || new TextEncoder().encode(raw).length>maxPlanBytes) throw new Error("Некорректный размер сохранённого плана.");
     var plan = JSON.parse(raw);

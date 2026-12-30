@@ -30,7 +30,7 @@ function fixture({hasController=true,bodyReady=true,framed=false,lang="ru",tempo
   fetch(){assert.fail("Notice must not fetch or trust new bytes")},setTimeout(){},matchMedia(){return {matches:true}}});
  const snapshot=()=>({reloads,confirms,writes:[...writes],values:Object.fromEntries(values)});
  return {window,document,navigator,notice:()=>nodes.get("site-update-notice"),
-  snapshot,change(controller){navigator.serviceWorker.controller=controller;swEvents.controllerchange()},
+  snapshot,recovery:()=>nodes.get("site-recovery-notice"),change(controller){navigator.serviceWorker.controller=controller;swEvents.controllerchange()},
   ready(){document.body=body;for(const f of events.DOMContentLoaded||[])f()},
   locale(next){lang=next;for(const f of events["pp:knowledge-locale"]||[])f()},
   allow(){permit=true},failAsset(){winEvents.error({target:{integrity:"fixture"}})}};
@@ -78,4 +78,19 @@ test("actual upgrade after asset failure never auto-reloads an ordinary unguarde
  assert.equal(f.window.PP_TRUST.sensitive,false);
  await assert.rejects(f.window.PP_TRUST.authorize(),/Release integrity check failed/);
  assert.match(f.document.getElementById("trust-alert").firstChild.nodeValue,/Не вводите ключи/);
+});
+
+test("initial controller after asset failure gives truthful recovery, preserves drafts and requires explicit reload",async()=>{
+ const f=fixture({hasController:false,lang:"en"});
+ f.failAsset();const before=f.snapshot();f.change({id:"first"});
+ assert.equal(f.notice(),undefined);const notice=f.recovery();assert.ok(notice);
+ assert.equal(notice.attrs["aria-label"],"Page recovery");
+ assert.match(notice.children[0].textContent,/prepared an offline copy/);
+ assert.doesNotMatch(notice.children[0].textContent,/new site version/);
+ assert.deepEqual(f.snapshot(),before);assert.equal(f.window.PP_TRUST.sensitive,false);
+ await assert.rejects(f.window.PP_TRUST.authorize(),/Release integrity check failed/);
+ notice.children[1].click();assert.equal(f.snapshot().reloads,0);assert.equal(f.snapshot().confirms,1);
+ f.locale("zh");assert.equal(notice.attrs["aria-label"],"页面恢复");
+ f.allow();notice.children[1].click();assert.equal(f.snapshot().reloads,1);assert.equal(f.snapshot().confirms,2);
+ assert.deepEqual(f.snapshot().writes,[]);
 });

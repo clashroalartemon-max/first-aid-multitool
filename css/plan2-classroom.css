@@ -13,3 +13,11 @@ output[hidden]{display:none}
 .v4box input[type=file]{max-width:100%;}
 .v4box .grid{min-width:0;}
 .v4box li{margin:.4rem 0;}
+
+/* Keep real text visible in a narrow teaching view without changing print or projector. */
+@media screen and (max-width:620px){
+ body:not(.projection) :is(header,main,footer,section,article,.grid,.row,.actions,nav,label){min-width:0;max-width:100%;overflow-wrap:anywhere}
+ body:not(.projection) :is(h1,h2,h3,p,strong,summary,output){overflow-wrap:anywhere}
+ body:not(.projection) :is(button,.button){min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ body:not(.projection) :is(input,select,textarea){max-width:100%}
+}

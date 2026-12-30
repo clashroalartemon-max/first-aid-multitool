@@ -64,6 +64,19 @@ for(const [id,action] of [['publish','publish'],['withdraw','withdraw']])$(id).o
 $('resend').onclick=async()=>{if(hidden||!state.history.length)return;const event=state.history.at(-1),e=epoch;try{const raw=await K.envelope(event);if(hidden||e!==epoch)return;download('neutral-object-r'+event.revision+'.json',raw);say('Последний пакет скачан снова; редакция не изменена.');}catch(err){if(!hidden&&e===epoch)say(err.message)}};
 $('inspect').onclick=async()=>{if(hidden)return;clearPending();const e=epoch;reading='event';say('Чтение и проверка пакета…');try{const event=await K.openEnvelope(await read('eventfile'),'event');if(hidden||epoch!==e)return;const result=K.applyEvent(state,event);reading=null;pending={event,epoch:e};$('preview').textContent='Редакция '+event.revision+'; '+event.action+'; '+result.result+'; контрольная сумма совпала. Действие ещё не применено.';$('apply').disabled=false;say('Проверка пакета завершена. Действие ещё не применено.');}catch(err){if(!hidden&&epoch===e){reading=null;say(err.message)}}};
 $('apply').onclick=()=>{if(hidden||!pending||pending.epoch!==epoch)return;try{const v=K.applyEvent(state,pending.event);update(v.state);say('Локальное применение: '+v.result+'. Не подтверждает реального партнёра.');}catch(err){say(err.message)}};
-window.addEventListener('pagehide',()=>{hidden=true;clearPending(false)});window.addEventListener('pageshow',()=>{hidden=false;clearPending(false)});
+let interruptedCheck=false,ownedApply=false;
+window.addEventListener('pagehide',()=>{
+ hidden=true;interruptedCheck=reading!==null||pending!==null;
+ ownedApply=document.activeElement===$('apply');clearPending(false);
+});
+window.addEventListener('pageshow',event=>{
+ hidden=false;clearPending(false);
+ if(event.persisted&&interruptedCheck){
+  // A native disabled control may blur to BODY before the persisted page resumes.
+  if(ownedApply&&[ $('apply'),document.body,document.documentElement ].includes(document.activeElement))$('eventfile').focus();
+  say('Проверка файла отменена при уходе со страницы. Локальные данные не изменены. Проверьте файл заново.');
+ }
+ interruptedCheck=false;ownedApply=false;
+});
 render();
 })();

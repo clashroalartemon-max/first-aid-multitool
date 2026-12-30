@@ -1183,15 +1183,18 @@
   var AUTO = {};
   var AUTO_ZH = {};
 
-  function getLang() {
+  // A language preference is shared between tabs, but the loaded document
+  // owns one coherent locale until a deliberate reload or live catalogue switch.
+  function readStoredLang() {
     try {
       var v = localStorage.getItem(LANG_KEY);
-      if (v === "en" || v === "zh") return v;
-      return "ru";
+      return v === "en" || v === "zh" ? v : "ru";
     } catch (e) {
       return "ru";
     }
   }
+  var documentLang = readStoredLang();
+  function getLang() { return documentLang; }
 
   function getTheme() {
     try {
@@ -1821,10 +1824,13 @@
     }
   }
 
-  function applyLang() {
+  function applyLang(next) {
+    var knowledge = window.PP_KNOWLEDGE_LOCALE;
+    // Only the live catalogue commits a new in-document locale. Other pages
+    // deliberately reload after persisting a preference.
+    if (knowledge && knowledge.request && /^(ru|en|zh)$/.test(next)) documentLang = next;
     var lang = getLang();
     document.documentElement.setAttribute("lang", lang);
-    var knowledge = window.PP_KNOWLEDGE_LOCALE;
     if (knowledge && knowledge.request) {
       knowledge.localize(lang);
       var styleButton = document.querySelector("[data-style-btn]");
@@ -2111,12 +2117,15 @@
         }, journal);
         return;
       }
-      try { localStorage.setItem(LANG_KEY, next); }
+      try {
+        localStorage.setItem(LANG_KEY, next);
+        if (localStorage.getItem(LANG_KEY) !== next) throw new Error("Language preference not confirmed");
+      }
       catch (error) {
         cancelLanguageReload(current, {
-          ru: "Браузер не разрешил сохранить настройку. Язык страницы не изменён.",
-          en: "The browser would not save the setting. The page language has not changed.",
-          zh: "浏览器未允许保存此设置，页面语言未更改。"
+          ru: "Не удалось подтвердить сохранение настройки. Язык страницы не изменён.",
+          en: "The setting could not be confirmed. The page language has not changed.",
+          zh: "无法确认设置已保存，页面语言未更改。"
         }, journal);
         return;
       }

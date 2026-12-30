@@ -345,6 +345,7 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
 @media(max-width:550px){
   body:is([data-page="international"],[data-page="special-conditions"],[data-page="reference"]) .knowledge-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   body:is([data-page="international"],[data-page="special-conditions"],[data-page="reference"]) .knowledge-tabs a{min-inline-size:0;min-block-size:3.25rem;padding-inline:.5rem;overflow-wrap:anywhere;justify-content:center;text-align:center}
+  body:is([data-page="international"],[data-page="special-conditions"],[data-page="reference"]) .knowledge-tabs a>span{min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}
   body:is([data-page="international"],[data-page="special-conditions"],[data-page="reference"]) .knowledge-tabs [data-tab="international"]{grid-column:1/-1}
   body[data-page="reference"] .pp-page-head h1{min-block-size:2.38em}
 }

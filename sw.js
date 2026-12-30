@@ -638,7 +638,7 @@ var CORE = [
   "./lab/transfer/ui.js"
 ];
 
-const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAElTZz1ZKU1WmIv3FrQbWeEVOLd/1lU12mv520yGMDO+p7eQdEyR/tyaFn1itCsssq55UcjXvMf+I/w8YAZJZ4wA==";
+const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5aARIU7t9owwegIIsxqk3ON1bDK/CPLXccSYxIl/bSnLDi2yIFKLXcZ1jrIOH4rMXa8U2q7/7NwgtZbozpaNyA==";
 const official = "https://clashroalartemon-max.github.io/first-aid-multitool/";
 const base = new URL("./", self.location.href);
 const manifestURL = new URL("release.json",base).href;
@@ -659,66 +659,99 @@ async function verifiedManifest(response) {
   if (!verified) throw Error("Invalid signature");
   return {...payload.speech,...payload.images,...payload.files};
 }
-const fileRequest=(path,files)=>new Request(new URL(path,base),{
-  cache:"reload",mode:"same-origin",credentials:"omit",redirect:"error",integrity:"sha256-"+files[path]
+const fileRequest=(path,files,cacheMode="reload")=>new Request(new URL(path,base),{
+  cache:cacheMode,mode:"same-origin",credentials:"omit",redirect:"error",integrity:"sha256-"+files[path]
 });
-// Optional assets may already be cached by a previous active worker with
-// the same signed key. Use exactly the same allowlist as the fetch handler.
-const optionalPath=path=>/^(?:(?:(?:en|zh)\/)?scenarios\/media|media\/method)\/[a-z0-9_-]+\.svg$/.test(path)||/^lab\/speech\/(?:ru022-\d\d\.bin|worker\.js)$/.test(path);
-const exactResponse=(response,url)=>response?.status===200 && !response.redirected &&
-  response.type==="basic" && response.url===String(url) && !response.headers.has("content-range");
-const bodyHash=async response=>btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256",await response.clone().arrayBuffer()))));
-async function existingKeys(cache,files){
-  const required=new Set([...paths].map(path=>new URL(path,base).href));
-  required.add(manifestURL);
-  const seen=new Set(),optionals=[];
-  for(const request of await cache.keys()){
-    const url=new URL(request.url);
-    if(request.method!=="GET" || seen.has(url.href))throw Error("Unexpected existing cache key");
-    seen.add(url.href);
-    if(required.delete(url.href))continue;
-    const path=url.pathname.slice(base.pathname.length);
-    if(url.origin!==base.origin || !url.pathname.startsWith(base.pathname) ||
-       new URL(path,base).href!==url.href || !optionalPath(path) ||
-       !Object.prototype.hasOwnProperty.call(files,path))throw Error("Unexpected existing cache key");
-    optionals.push(path);
-  }
-  if(required.size)throw Error("Missing existing cache key");
-  return optionals.sort();
+// Standards-native HTTP revalidation. Browser-managed
+// conditional HTTP cache behavior only; never consult/copy a prior SW store.
+const hashMatches=async(response,path,files)=>{
+  if(response?.status!==200||response.redirected||response.type!=="basic"||response.url!==new URL(path,base).href||response.headers.has("content-range")||!files[path])return false;
+  const digest=await crypto.subtle.digest("SHA-256",await response.clone().arrayBuffer());
+  return btoa(String.fromCharCode(...new Uint8Array(digest)))===files[path];
+};
+async function fetchInstallAsset(path,files){
+  // An HTTP cache validator is not an integrity assertion. A no-cache fetch
+  // must still pass the new signed body digest, exact URL/status and SRI.
+  try{
+    const revalidated=await fetch(fileRequest(path,files,"no-cache"));
+    if(await hashMatches(revalidated,path,files))return revalidated;
+  }catch{/* One forced fresh retry on invalid/missing revalidated response. */}
+  const fresh=await fetch(fileRequest(path,files,"reload"));
+  if(!await hashMatches(fresh,path,files))throw Error("Unverified target asset");
+  return fresh;
 }
-async function verifyExistingCache(cache,manifest,files){
-  // Never write to or delete an existing namespace during installation. A
-  // previous active worker may still rely on those bytes for offline use.
+const rawDigest=async response=>btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256",await response.clone().arrayBuffer()))));
+const exactManifestResponse=response=>response?.status===200&&!response.redirected&&response.type==="basic"&&response.url===manifestURL&&!response.headers.has("content-range");
+async function exactManifestRecord(cache,expectedDigest){
   const cached=await cache.match(manifestURL);
-  if(!exactResponse(manifest,manifestURL)||!exactResponse(cached,manifestURL))throw Error("Invalid existing manifest response");
-  await verifiedManifest(cached.clone());
-  if(await bodyHash(cached)!==await bodyHash(manifest))throw Error("Existing signed manifest differs");
-  const optionals=await existingKeys(cache,files),expected=[...paths,...optionals];
-  for(let offset=0;offset<expected.length;offset+=4){
-    const results=await Promise.all(expected.slice(offset,offset+4).map(async path=>{
-      const url=new URL(path,base),response=await cache.match(url);
-      return exactResponse(response,url)&&await bodyHash(response)===files[path];
-    }));
-    if(!results.every(Boolean))throw Error("Unverified existing cache asset");
+  if(!exactManifestResponse(cached))throw Error("Invalid target manifest response");
+  await verifiedManifest(cached?.clone());
+  if(await rawDigest(cached)!==expectedDigest)throw Error("Target manifest collision or incomplete record");
+}
+// The existing same-key store may contain legitimate on-demand optional
+// assets. Only paths both signed and accepted by the actual fetch handler are
+// eligible. Fresh installation remains exactly CORE plus manifest.
+const optionalPath=path=>/^(?:(?:(?:en|zh)\/)?scenarios\/media|media\/method)\/[a-z0-9_-]+\.svg$/.test(path)||/^lab\/speech\/(?:ru022-\d\d\.bin|worker\.js)$/.test(path);
+async function exactTargetKeys(cache,includeManifest,optionalFiles=null){
+  const expected=new Set([...paths].map(path=>new URL(path,base).href));
+  if(includeManifest)expected.add(manifestURL);
+  const allowedOptionals=new Map(optionalFiles?Object.keys(optionalFiles).filter(path=>!paths.has(path)&&optionalPath(path)).map(path=>[new URL(path,base).href,path]):[]);
+  const seenOptional=new Set();
+  for(const request of await cache.keys()){
+    if(request.method!=="GET")throw Error("Unexpected target cache keys");
+    if(expected.delete(request.url))continue;
+    const optional=allowedOptionals.get(request.url);
+    if(!optional||seenOptional.has(optional))throw Error("Unexpected target cache keys");
+    seenOptional.add(optional);
   }
-  if(JSON.stringify(optionals)!==JSON.stringify(await existingKeys(cache,files)))throw Error("Existing cache changed during verification");
-  const finalManifest=await cache.match(manifestURL);
-  if(!exactResponse(finalManifest,manifestURL)||await bodyHash(finalManifest)!==await bodyHash(manifest))throw Error("Existing cache manifest changed during verification");
+  if(expected.size!==0)throw Error("Unexpected target cache keys");
+  return [...seenOptional].sort();
+}
+async function completeTarget(cache,files,includeManifest=false,allowExistingOptionals=false){
+  const optionals=await exactTargetKeys(cache,includeManifest,allowExistingOptionals?files:null);
+  const expected=[...paths,...optionals];
+  for(let offset=0;offset<expected.length;offset+=4){
+    const checks=await Promise.all(expected.slice(offset,offset+4).map(async path=>hashMatches(await cache.match(new URL(path,base)),path,files)));
+    if(checks.some(x=>!x))throw Error("Incomplete verified target cache");
+  }
+  // Refuse a changing key set rather than silently activating an unverified
+  // newly added optional. Existing namespace is never deleted on failure.
+  const finalOptionals=await exactTargetKeys(cache,includeManifest,allowExistingOptionals?files:null);
+  if(JSON.stringify(finalOptionals)!==JSON.stringify(optionals))throw Error("Target cache keys changed during verification");
 }
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
     const response=await fetch(manifestURL,{cache:"no-store",mode:"same-origin",credentials:"omit",redirect:"error"});
+    if(!exactManifestResponse(response))throw Error("Invalid target manifest response");
     const files=await verifiedManifest(response.clone());
-    if((await caches.keys()).includes(storeName)){
-      await verifyExistingCache(await caches.open(storeName),response,files);
+    const expectedManifestDigest=await rawDigest(response);
+    const names=await caches.keys();
+    // Same key namespace can already be active: never clear or overwrite it
+    // on collision. A complete exact signed store can be safely retained;
+    // an incomplete/ambiguous one fails closed for operator inspection.
+    if(names.includes(storeName)){
+      const existing=await caches.open(storeName);
+      await exactManifestRecord(existing,expectedManifestDigest);
+      await completeTarget(existing,files,true,true);
+      await exactManifestRecord(existing,expectedManifestDigest);
       await self.skipWaiting();return;
     }
     const cache=await caches.open(storeName);
     try {
-      // Only public, listed resources are installed. Never cache URL parameters.
-      const requests=[...paths].map(path=>fileRequest(path,files));
-      await cache.addAll(requests);
+      const expected=[...paths];
+      for(let offset=0;offset<expected.length;offset+=4){
+        // allSettled prevents a late put from racing cleanup after a sibling failure.
+        const outcomes=await Promise.allSettled(expected.slice(offset,offset+4).map(async path=>{
+          const asset=await fetchInstallAsset(path,files);
+          await cache.put(new URL(path,base),asset);
+        }));
+        if(outcomes.some(x=>x.status==="rejected"))throw Error("Failed target cache batch");
+      }
+      await completeTarget(cache,files);
+      // Verified manifest is readiness record and is written last.
       await cache.put(manifestURL,response);
+      await exactManifestRecord(cache,expectedManifestDigest);
+      await exactTargetKeys(cache,true);
     } catch (error) {
       await caches.delete(storeName);
       throw error;
