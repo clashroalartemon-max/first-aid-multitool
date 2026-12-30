@@ -8,7 +8,7 @@ const types={html:"text/html; charset=utf-8",js:"text/javascript; charset=utf-8"
 function goodMime(rel){if(rel===bad)return "application/javascript; charset=utf-8";if(rel==="js/common.js")return "application/x-javascript";return types[path.extname(rel).slice(1)]||"application/octet-stream";}
 let serving=0,wrong=null,traffic=[];
 const server=http.createServer((req,res)=>{
- const u=new URL(req.url,"http://127.0.0.1");if(u.pathname==="/harness.html")return res.writeHead(200,{"Content-Type":"text/html","Cache-Control":"no-store"}).end("<!doctype html><title>uncontrolled</title>");
+ const u=new URL(req.url,"http://127.0.0.1");if(u.pathname==="/harness.html"||u.pathname===scope+"__qa_client.html")return res.writeHead(200,{"Content-Type":"text/html","Cache-Control":"no-store"}).end("<!doctype html><title>inert native worker fixture</title>");
  if(!u.pathname.startsWith(scope))return res.writeHead(404).end();
  const rel=u.pathname.slice(scope.length)||"index.html",rec=records[serving];
  if(rel!=="release.json"&&!Object.hasOwn(rec.payload.files,rel)&&!Object.hasOwn(rec.payload.images,rel)&&!Object.hasOwn(rec.payload.speech,rel))return res.writeHead(404).end();
@@ -19,17 +19,32 @@ const server=http.createServer((req,res)=>{
  await new Promise(r=>server.listen(0,"127.0.0.1",r));const origin="http://127.0.0.1:"+server.address().port,base=origin+scope;
  b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||undefined,headless:true,args:["--no-sandbox"]});
  const c=await b.newContext(),h=await c.newPage(),p=await c.newPage();await h.goto(origin+"/harness.html");
+ // Open an inert in-scope client BEFORE native registration. A real app page
+ // also requests background updates, which can race the explicit wrong-MIME
+ // installation and make its two retry requests an ambiguous total.
+ await p.goto(base+"__qa_client.html");
+ const oldDraft=await p.evaluate(()=>{
+  window.__qaBoot=Math.random();
+  const field=document.createElement("textarea");field.id="qa-draft";field.value="SYNTHETIC unsaved response";document.body.append(field);
+  return {boot:window.__qaBoot,value:field.value};
+ });
+ const inspectDraft=()=>p.evaluate(()=>({boot:window.__qaBoot,value:document.querySelector("#qa-draft").value}));
  const start=async suffix=>{const url=base+"sw.js"+suffix;await h.evaluate(async ([url,base])=>{window._qaW=null;const pick=r=>{for(const w of [r.installing,r.waiting,r.active])if(w?.scriptURL===url)window._qaW=w;};const old=await navigator.serviceWorker.getRegistration(base);if(old)old.addEventListener("updatefound",()=>pick(old));const r=await navigator.serviceWorker.register(url,{scope:base,updateViaCache:"none"});pick(r);r.addEventListener("updatefound",()=>pick(r));},[url,base]);await h.waitForFunction(()=>window._qaW&&["activated","redundant"].includes(window._qaW.state),null,{timeout:90000});return h.evaluate(()=>window._qaW.state);};
- assert.equal(await start(""),"activated");await p.goto(base+"feedback.html");await p.waitForFunction(()=>window.PP_PWA_UPDATE?.snapshot()?.phase==="unchanged");assert.equal(await p.evaluate(async()=>(await PP_TRUST.inspectRelease()).version),records[0].payload.version);
+ assert.equal(await start(""),"activated");await p.waitForFunction(()=>navigator.serviceWorker.controller?.state==="activated",null,{timeout:90000});
  await h.evaluate(async ([k,url])=>{localStorage.setItem("qa-mime-sentinel","unchanged");await(await caches.open(k)).put(url,new Response("sibling untouched"));},[key(0).replace(scope,"/sibling/"),origin+"/sibling/synthetic"]);
  const snapshot=k=>h.evaluate(async k=>{const cache=await caches.open(k),keys=await cache.keys(),a=[];for(let i=0;i<keys.length;i+=8)a.push(...await Promise.all(keys.slice(i,i+8).map(async q=>{const r=await cache.match(q);return [q.url,r.url,r.status,r.headers.get("content-type"),btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256",await r.arrayBuffer()))))]})));return a.sort((a,b)=>a[0].localeCompare(b[0]));},k);
  const original=await snapshot(key(0)),oldController=await p.evaluate(()=>navigator.serviceWorker.controller?.scriptURL);assert.equal(original.length,Object.keys(records[0].payload.files).length+1);
  serving=1;wrong=bad;const n=traffic.length;assert.equal(await start("?qa-mime-wrong=1"),"redundant");
- assert.equal(await p.evaluate(()=>navigator.serviceWorker.controller?.scriptURL),oldController);assert.deepEqual(await snapshot(key(0)),original);assert.equal(await h.evaluate(k=>caches.has(k),key(1)),false);
+ assert.equal(await p.evaluate(()=>navigator.serviceWorker.controller?.scriptURL),oldController);assert.deepEqual(await snapshot(key(0)),original);assert.equal(await h.evaluate(k=>caches.has(k),key(1)),false);assert.deepEqual(await inspectDraft(),oldDraft);
  assert.equal(traffic.slice(n).filter(t=>t.rel===bad&&t.mime==="text/plain").length,2,"one forced reload attempted after wrong MIME");
- await c.setOffline(true);assert.equal(await p.evaluate(async()=>(await PP_TRUST.inspectRelease()).version),records[0].payload.version);await c.setOffline(false);
+ // The old application is still verified in a real cold offline document,
+ // but only AFTER measuring the isolated native installation fault.
+ serving=0;wrong=null;await c.setOffline(true);const oldPage=await c.newPage();
+ assert.equal((await oldPage.goto(base+"feedback.html")).fromServiceWorker(),true);
+ assert.equal(await oldPage.evaluate(async()=>(await PP_TRUST.inspectRelease()).version),records[0].payload.version);
+ await oldPage.close();await c.setOffline(false);
  console.log("PASS wrong-MIME signed JS target refused after two native requests, prior signed cache/controller exact, no target cache, old offline trust still works");
- wrong=null;assert.equal(await start("?qa-mime-correct=1"),"activated");await p.waitForFunction(url=>navigator.serviceWorker.controller?.scriptURL===url,base+"sw.js?qa-mime-correct=1", {timeout:90000});
+ serving=1;assert.equal(await start("?qa-mime-correct=1"),"activated");await p.waitForFunction(url=>navigator.serviceWorker.controller?.scriptURL===url,base+"sw.js?qa-mime-correct=1", {timeout:90000});assert.deepEqual(await inspectDraft(),oldDraft);
  const errors=[];const q=await c.newPage();q.on("console",m=>{if(m.type()==="error")errors.push(m.text())});q.on("pageerror",e=>errors.push(e.message));
  await c.setOffline(true);assert.equal((await q.goto(base+"feedback.html")).fromServiceWorker(),true);
  assert.equal(await q.evaluate(async()=>(await PP_TRUST.inspectRelease()).version),records[1].payload.version);assert.equal(await q.locator("#site-update-panel").count(),1);assert.equal(await q.locator("#fb-survey-form").count(),1);assert.deepEqual(errors,[]);

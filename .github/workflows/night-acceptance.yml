@@ -1017,6 +1017,7 @@ jobs:
         env:
           NODE_PATH: /tmp/pp-night-browser/node_modules
           SMOKE_BASE_URL: http://127.0.0.1:4173
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           SUITE: ${{ matrix.suite }}
         run: |
           set -eu
@@ -1043,7 +1044,18 @@ jobs:
               ;;
             pwa)
               node tests/pwa-runtime-exact-response-browser.cjs .
-              node tests/pwa-signed-mime-browser.cjs .
+              git cat-file -e "${BASE_SHA}^{commit}" || git fetch --no-tags --depth=1 origin "$BASE_SHA"
+              PREVIOUS=$(mktemp -d)
+              git archive "$BASE_SHA" | tar -xf - -C "$PREVIOUS"
+              OLD_PIN=$(git show "$BASE_SHA:release.json" | node -e 'const fs=require("node:fs"),c=require("node:crypto");process.stdout.write(c.createHash("sha256").update(Buffer.from(JSON.parse(fs.readFileSync(0,"utf8")).key,"base64")).digest("hex"))')
+              NEW_PIN=$(git show HEAD:release.json | node -e 'const fs=require("node:fs"),c=require("node:crypto");process.stdout.write(c.createHash("sha256").update(Buffer.from(JSON.parse(fs.readFileSync(0,"utf8")).key,"base64")).digest("hex"))')
+              (cd "$PREVIOUS" && node tools/release.cjs --verify "$OLD_PIN")
+              node tools/release.cjs --verify "$NEW_PIN"
+              if cmp -s "$PREVIOUS/release.json" release.json; then
+                echo "Signed release manifest unchanged; no two-release MIME transition."
+              else
+                node tests/pwa-signed-mime-browser.cjs "$PREVIOUS" .
+              fi
               ;;
             guide)
               node tests/guide-about-technical-truth-browser.cjs
