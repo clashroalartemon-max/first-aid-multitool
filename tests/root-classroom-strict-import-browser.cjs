@@ -15,18 +15,20 @@ const cases=[
  {name:'kit',id:'v4KitFile',status:'v4KitStatus',valid:kit,dup:JSON.stringify(kit).replace('"cell":1','"cell":1,"c\\u0065ll":9'),limit:4096,snapshot:async p=>JSON.stringify([await p.locator('#v4KitLayout').textContent(),await p.locator('#v4KitResult').innerText(),await p.locator('#v4KitExport').isEnabled()?await exportRaw(p,'v4KitExport'):null])},
  {name:'signal',id:'v4SignalImport',consent:'v4SignalConsent',status:'v4SignalStatus',valid:signal,dup:JSON.stringify(signal).replace('"value":0','"value":0,"val\\u0075e":9'),limit:100000,snapshot:async p=>await exportRaw(p,'v4SignalExport')}
 ];
-async function exportRaw(p,id){const [down]=await Promise.all([p.waitForEvent('download'),p.locator('#'+id).click()]);return fs.readFileSync(await down.path(),'utf8')}
+async function exportRaw(p,id){await p.bringToFront();const button=p.locator('#'+id);assert.equal(await button.isEnabled(),true,id+' native export remains available');const [down]=await Promise.all([p.waitForEvent('download'),button.click()]);return fs.readFileSync(await down.path(),'utf8')}
 async function importFile(p,c,buf,name){if(c.consent)await p.locator('#'+c.consent).check();await p.locator('#'+c.id).setInputFiles(file(buf,name));await p.waitForFunction(id=>document.getElementById(id).files.length===0,c.id);}
 (async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||undefined,args:['--no-sandbox']});try{
+ for(const c of cases){
+ // A new native download context for each independent import surface avoids
+ // unrelated repeated-download quotas suppressing valid local exports.
  const ctx=await browser.newContext({acceptDownloads:true,viewport:{width:1280,height:900},reducedMotion:'reduce'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));ctx.on('request',r=>{if(!r.url().startsWith(base+'/')&&!r.url().startsWith('blob:'))errors.push(r.url())});
  await p.goto(base+'/plan2-classroom.html');await p.locator('#plan2-release-gate').waitFor({state:'hidden',timeout:45000});
  await p.locator('#v4Room').selectOption('A');await p.locator('#v4Pause').selectOption('1');await p.locator('#v4Size').fill('4');await p.locator('#v4Ready').fill('1');
- for(const c of cases){
   await importFile(p,c,raw(c.valid));assert.doesNotMatch(await p.locator('#'+c.status).innerText(),/отклонён|Отклонено/i);const clean=await c.snapshot(p);
   if(c.name==='kit'){await p.locator('#v4KitStart').click();await p.locator('#v4KitCell').fill('1');await p.locator('#v4KitFinish').click();assert.ok(await p.locator('#v4KitExport').isEnabled())}
   const orig=await c.snapshot(p);assert.ok(orig,c.name+' baseline snapshot');
   await importFile(p,c,c.dup);const dupStatus=await p.locator('#'+c.status).innerText();let after=await c.snapshot(p);
-  if(baseline){assert.notEqual(after,orig,c.name+' baseline should demonstrate overwritten data');console.log('BASELINE accepted duplicate decoded key and changed prior state:',c.name);continue}
+  if(baseline){assert.notEqual(after,orig,c.name+' baseline should demonstrate overwritten data');console.log('BASELINE accepted duplicate decoded key and changed prior state:',c.name);await ctx.close();continue}
   assert.match(dupStatus,/Дублирующийся или запрещённый ключ/,c.name+' decoded duplicate rejected');assert.equal(after,orig,c.name+' duplicate must preserve exact previous state');
   // Invalid UTF-8 bytes that would previously decode as replacement characters,
   // plus malformed/oversize JSON. None may change previously accepted state.
@@ -36,17 +38,15 @@ async function importFile(p,c,buf,name){if(c.consent)await p.locator('#'+c.conse
   // Whitespace and one leading UTF-8 BOM were accepted by File.text() and remain valid.
   const valid=Buffer.concat([Buffer.from([0xef,0xbb,0xbf]),Buffer.from(' \n'+JSON.stringify(c.valid,null,2)+'\r\n')]);await importFile(p,c,valid);assert.doesNotMatch(await p.locator('#'+c.status).innerText(),/отклонён|Отклонено/i,c.name+' single BOM');assert.equal(await c.snapshot(p),c.name==='kit'?clean:orig);
   console.log('PASS',c.name,'duplicate escaped, invalid UTF8, malformed, oversize, valid BOM and exact prior state');
- }
  if(!baseline){
  // A valid delayed file is not permission to apply data after revocation or a new operation.
  const different={fixture:{...fixture,events:[{type:'stage',unit:'s',value:9}]},relay:{...relay,selected:['A-f02']},room:{...room,ready:2},kit:{...kit,items:[{id:'OBJ-A',cell:2}]},signal:{...signal,events:[{type:'stage',atMs:0,unit:'s',value:9}]}};
  const cancel={fixture:'fixture',room:'v4RoomClear',kit:'v4KitSample'};
  await p.evaluate(()=>{const original=File.prototype.arrayBuffer;File.prototype.arrayBuffer=function(){if(this.name!=='held.json')return original.call(this);return new Promise(resolve=>{window.__releaseRead=()=>original.call(this).then(bytes=>{resolve(bytes);return true})})}});
- for(const c of cases){
   if(c.consent)await p.locator('#'+c.consent).check();await p.locator('#'+c.id).setInputFiles(file(raw(different[c.name]),'held.json'));await p.waitForFunction(()=>typeof window.__releaseRead==='function');
   if(c.consent)await p.locator('#'+c.consent).uncheck();else await p.locator('#'+cancel[c.name]).click();
   const prior=await c.snapshot(p);await p.evaluate(async()=>{const fn=window.__releaseRead;delete window.__releaseRead;await fn()});await p.waitForFunction(id=>!document.getElementById(id).files.length,c.id);await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));assert.equal(await c.snapshot(p),prior,c.name+' valid late canceled read must preserve chosen state');if(c.consent)assert.ok(await p.locator('#'+c.id).isDisabled());console.log('PASS',c.name,'valid delayed read ignored after explicit cancellation');
  }
-}
  assert.deepEqual(errors,[]);await ctx.close();
+ }
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
