@@ -11,7 +11,7 @@
   var maxPlanBytes = 512000;
   var lastStandalone = null;
   var storageKey = "pp-teacher-lesson-plan-v1";
-  var storageBaseline = null, baselineKnown = false, saving = false;
+  var storageBaseline = null, baselineKnown = false, saving = false, loading = false;
   var templates = {
     "45": [
       ["Организационный момент", "Цель, правила безопасности, порядок работы и критерии оценки.", 3, "teachers.html"],
@@ -240,7 +240,7 @@
     if(repeatApplying)return;
     var request=repeatRequest;
     if(!request||!repeatCurrent(request)){staleRepeat();return;}
-    if(saving||importing){repeatStatus.textContent=repeatText("Дождитесь завершения чтения или сохранения. Черновик не изменён.","Wait for the read or save to finish. Draft unchanged.","请等待读取或保存完成。草稿未更改。");return;}
+    if(saving||loading||importing){repeatStatus.textContent=repeatText("Дождитесь завершения чтения или сохранения. Черновик не изменён.","Wait for the read or save to finish. Draft unchanged.","请等待读取或保存完成。草稿未更改。");return;}
     var ids=selectedRepeat(),available=new Set(repeatChoices(request.catalogTopicId).map(function(s){return s.id;})),editorRevision=editRevision;
     if(ids.length!==2||new Set(ids).size!==2||ids.some(function(id){return !available.has(id);})){refreshRepeatSelection();return;}
     if(editRevision!==cleanRevision&&!window.confirm(repeatText("Заменить текущий несохранённый черновик планом повторения? Сохранённая в браузере копия не изменится.","Replace the current unsaved draft with the review plan? The saved browser copy will not change.","用复习计划替换当前未保存草稿？浏览器中已保存的副本不会更改。"))){repeatStatus.textContent=repeatText("Создание отменено. Текущий черновик не изменён.","Creation cancelled. Current draft unchanged.","已取消创建。当前草稿未更改。");return;}
@@ -249,10 +249,10 @@
     // the same cooperative journal lock. No modal, I/O or persistence in
     // this synchronous consumer callback; only the in-memory editor changes.
     if(request!==repeatRequest||!repeatCurrent(request)){staleRepeat();return;}
-    if(saving||importing||editRevision!==editorRevision||selectedRepeat().join("|")!==ids.join("|")){repeatStatus.textContent=repeatText("Выбор или черновик изменился. Проверьте его и повторите действие.","The selection or draft changed. Review it and try again.","选择或草稿已更改。请核对后重试。");return;}
+    if(saving||loading||importing||editRevision!==editorRevision||selectedRepeat().join("|")!==ids.join("|")){repeatStatus.textContent=repeatText("Выбор или черновик изменился. Проверьте его и повторите действие.","The selection or draft changed. Review it and try again.","选择或草稿已更改。请核对后重试。");return;}
     repeatApplying=true;repeatApply.disabled=true;repeatStatus.textContent=repeatText("Проверяю актуальные данные журнала. Черновик ещё не изменён.","Checking the current journal data. Draft not changed yet.","正在检查当前日志数据。草稿尚未更改。");
     var apply={token:request.token,catalogTopicId:request.catalogTopicId,recordedIds:request.recordedIds.slice(),outcome:null,apply:function(){
-      if(request!==repeatRequest||saving||importing||editRevision!==editorRevision||selectedRepeat().join("|")!==ids.join("|"))return false;
+      if(request!==repeatRequest||saving||loading||importing||editRevision!==editorRevision||selectedRepeat().join("|")!==ids.join("|"))return false;
       var selected=topics.find(function(t){return t.id===request.catalogTopicId;});
       if(!selected||ids.some(function(id){return !repeatChoices(request.catalogTopicId).some(function(s){return s.id===id;});}))return false;
       duration.value="45";level.value="2";topic.value=selected.id;group.value="";testSelect.value="";
@@ -342,6 +342,7 @@
   }
   async function importPlan(file) {
     if (!file || importing) return;
+    if(loading){say(assignmentText("Дождитесь окончания загрузки плана; черновик не изменён.","Wait for the plan load to finish; draft unchanged.","请等待计划加载完成；草稿未更改。"));return;}
     if (!materialsReady) { say("Сначала дождитесь загрузки действующего каталога."); return; }
     if (file.size > maxPlanBytes || !file.size) { say("Импорт отклонён: файл пуст или превышает 500 КБ."); return; }
     importing=true;
@@ -360,7 +361,7 @@
   async function saveLocked() {
     if (!currentStages.length) { say("Сначала соберите план."); return; }
     if (!materialsReady) { say("Сначала дождитесь загрузки каталога."); return; }
-    if (saving) { say("Предыдущее сохранение ещё выполняется. Ваш черновик не изменён."); return; }
+    if (saving||loading) { say(assignmentText("Предыдущая операция с планом ещё выполняется. Черновик не изменён.","A previous plan operation is still pending. Draft unchanged.","之前的计划操作尚未完成。草稿未更改。")); return; }
     var plan = getPlan();
     if (!updateTotal()) { say("Сумма времени должна точно совпадать с продолжительностью занятия; у каждого этапа должно быть название и не менее 1 минуты."); return; }
     try { validateImportedPlan(JSON.stringify(plan),{topics:topics,tests:tests,scenarios:scenarios}); } catch(e) { say("Сохранение недоступно: "+e.message); return; }
@@ -388,6 +389,11 @@
           }
           var raw=JSON.stringify(plan);
           localStorage.setItem(storageKey,raw);
+          // A write call can return without an observable durable result.
+          // Do not mark the editor clean or accept a baseline until readback.
+          var observed;
+          try{observed=localStorage.getItem(storageKey);}catch(e){observed=undefined;}
+          if(observed!==raw){say(assignmentText("Сохранение не подтверждено. Черновик остался в редакторе; скачайте JSON перед выходом.","Save not confirmed. The draft remains in the editor; download JSON before leaving.","保存未确认。草稿仍在编辑器中；离开前请下载 JSON。"));return;}
           storageBaseline=raw;baselineKnown=true;cleanRevision=revision;
           say("План сохранён в локальном хранилище этого браузера.");
         } catch(e) { say("Браузер не разрешил сохранение. Используйте «Скачать JSON» для резервной копии."); }
@@ -471,21 +477,33 @@
     else say("Этап перемещён на позицию "+(target+1)+" из "+currentStages.length+".");
   });
   $("tl-save").addEventListener("click", save);
-  $("tl-load").addEventListener("click", function () {
+  $("tl-load").addEventListener("click", async function () {
     if (!materialsReady) { say("Сначала дождитесь загрузки каталога."); return; }
-    if(saving){say("Дождитесь окончания сохранения; черновик не изменён.");return;}
+    if(saving||loading||importing){say(assignmentText("Дождитесь окончания текущей операции; черновик не изменён.","Wait for the current operation to finish; draft unchanged.","请等待当前操作完成；草稿未更改。"));return;}
+    var revision=editRevision, raw, saved;
     try {
-      var raw = localStorage.getItem(storageKey);
-      if (raw === null) { storageBaseline=null;baselineKnown=true;say("В этом браузере нет сохранённого плана."); return; }
-      var saved=parseSavedPlan(raw);
-      // A rejected restore must retain both the editable draft and the
-      // previously seen durable baseline, otherwise a stale tab could save
-      // over data it never accepted. Validate first; ask before replacing even
-      // pre-generation selections and text.
-      if ((currentStages.length || editRevision>0) && !window.confirm("Заменить текущие данные редактора сохранённым планом? Несохранённые изменения будут потеряны.")) { say("Загрузка отменена. Текущий черновик и локальная копия не изменены."); return; }
-      applyPlan(saved); storageBaseline=raw;baselineKnown=true;editRevision++;cleanRevision=editRevision;
-    }
-    catch (e) { say("Не удалось загрузить сохранённый план: " + e.message); }
+      raw=localStorage.getItem(storageKey);
+      if(raw===null){storageBaseline=null;baselineKnown=true;say("В этом браузере нет сохранённого плана.");return;}
+      saved=parseSavedPlan(raw);
+    }catch(e){say("Не удалось загрузить сохранённый план: "+e.message);return;}
+    // Consent covers only this exact source and current editor revision.
+    if((currentStages.length||editRevision>0)&&!window.confirm("Заменить текущие данные редактора сохранённым планом? Несохранённые изменения будут потеряны.")){say("Загрузка отменена. Текущий черновик и локальная копия не изменены.");return;}
+    var locks;
+    try{locks=navigator.locks;}catch(e){locks=null;}
+    var denied=assignmentText("Не удалось безопасно проверить сохранённый план. Текущий черновик не изменён.","Could not safely verify the stored plan. Current draft unchanged.","无法安全验证已保存计划。当前草稿未更改。");
+    if(!locks||typeof locks.request!=="function"){say(denied);return;}
+    var loadButton=$("tl-load"),saveButton=$("tl-save"),restoreFocus=document.activeElement===loadButton,movedFocus=false;
+    function trackFocus(event){if(event.target!==loadButton&&event.target!==document.body)movedFocus=true;}
+    if(restoreFocus)document.addEventListener("focusin",trackFocus);
+    loading=true;root.dataset.storagePending="true";loadButton.disabled=true;saveButton.disabled=true;
+    say(assignmentText("Проверяется сохранённая копия плана. Черновик можно редактировать или скачать.","Checking the stored plan. You may edit or download the draft.","正在检查已保存的计划。可以编辑或下载草稿。"));
+    try{
+      await locks.request(storageKey,{mode:"exclusive"},function(){
+        if(revision!==editRevision||saving||importing||localStorage.getItem(storageKey)!==raw){say(assignmentText("Сохранённая копия или черновик изменились. Текущие данные редактора не изменены. Повторите загрузку при необходимости.","Stored plan or draft changed. Current editor data unchanged. Review and retry the load if needed.","已保存计划或草稿发生变化。当前编辑器数据未更改。如有需要，请核对后重试加载。"));return;}
+        applyPlan(saved);storageBaseline=raw;baselineKnown=true;editRevision++;cleanRevision=editRevision;
+      });
+    }catch(e){say(denied);}
+    finally{loading=false;root.dataset.storagePending="false";loadButton.disabled=false;saveButton.disabled=false;if(restoreFocus){document.removeEventListener("focusin",trackFocus);if(!movedFocus&&document.activeElement===document.body&&loadButton.getClientRects().length)loadButton.focus({preventScroll:true});}}
   });
   $("tl-export").addEventListener("click", function () {
     if (!currentStages.length) { say("Сначала соберите план."); return; }
@@ -520,7 +538,7 @@
   // edits before the normal handler runs; other modules retain their veto.
   var approvedLanguage=null, approvedTimer=null, draftNotice=null, noticeTimer=null;
   function teacherDraftState() {
-    var state={dirty:editRevision!==cleanRevision,pending:saving||importing};
+    var state={dirty:editRevision!==cleanRevision,pending:saving||loading||importing};
     document.dispatchEvent(new CustomEvent("pp:teacher-draft-check",{detail:state}));
     return state;
   }

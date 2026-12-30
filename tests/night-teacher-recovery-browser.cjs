@@ -35,7 +35,7 @@ async function download(p,selector){const [d]=await Promise.all([p.waitForEvent(
  assert.equal(await q.evaluate(()=>document.activeElement.id),"tl-load","keyboard focus remains on cancelled recovery action");
  await q.click("#tl-save");await settled(q,"tp-lesson-builder");assert.match(await q.locator("#tl-status").textContent(),/другой вкладке/);assert.equal(await raw(q,LK),newest);
  assert.equal((await download(q,"#tl-export")).title,"QA pre-build notes");
- q.once("dialog",d=>d.accept());await q.click("#tl-load");assert.equal(await q.locator("#tl-title").inputValue(),"QA second tab wins");
+ q.once("dialog",d=>d.accept());await q.click("#tl-load");await q.waitForFunction(()=>document.querySelector("#tl-title").value==="QA second tab wins"&&document.querySelector("#tp-lesson-builder").dataset.storagePending!=="true");assert.equal(await q.locator("#tl-title").inputValue(),"QA second tab wins");
  // A pending save must not replace a newly imported draft.
  await hold(q,LK);await q.fill("#tl-title","QA queued write");await q.click("#tl-save");await queued(q,LK,1);q.once("dialog",d=>d.accept());await inputFile(q,"#tl-import-file",seed);await q.waitForFunction(()=>/восстановлен из JSON/.test(document.querySelector("#tl-status").textContent));
  await q.evaluate(()=>window.__release());await settled(q,"tp-lesson-builder");assert.match(await q.locator("#tl-status").textContent(),/Черновик изменился/);assert.equal(await raw(q,LK),newest);assert.equal(await q.locator("#tl-title").inputValue(),"QA stored");

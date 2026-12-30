@@ -783,18 +783,37 @@
   function coreCanRestore(){try{return !!(window.navigator&&window.navigator.locks&&typeof window.navigator.locks.request==="function");}catch(e){return false;}}
   function coreClear(){corePreview=null;coreRead++;coreBusy=false;}
   function coreSetMessage(text,unknown){coreMessage=text;coreUnknown=unknown===true;renderCoreBackup();}
+  function recoverBackupFocus(owner,prior,confirmedOff){
+    // Only the backup control which actually disappeared owns recovery.
+    // Core and adaptive panels may render in different listeners of one
+    // storage notification; resolve the new visible target after both.
+    if(!prior||prior===document.body||!owner||!owner.contains||!owner.contains(prior))return function(){};
+    return function(){
+      Promise.resolve().then(function(){
+        var active=document.activeElement;
+        if(prior.isConnected&&!owner.hidden&&prior.getClientRects().length)return;
+        if(active!==document.body&&active!==prior)return;
+        var target=document.getElementById("pp-consent-recheck")||
+          (confirmedOff?document.getElementById("pp-consent-toggle"):null)||document.getElementById("pp-reset");
+        if(!target||target.disabled||!target.getClientRects().length)return;
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});
+      });
+    };
+  }
   function renderCoreBackup(){
     if(!coreBackupRoot)return;
     var flag,readable=true;try{flag=localStorage.getItem(CONSENT);}catch(e){readable=false;}
     if(!readable||flag!=="1"||revocationBlocked){
+      var restoreFocus=recoverBackupFocus(coreBackupRoot,document.activeElement,readable&&flag!=="1");
       coreClear();coreLang="";
-      if(readable&&flag!=="1"){coreMessage="";coreUnknown=false;coreBackupRoot.hidden=true;coreBackupRoot.textContent="";return;}
+      if(readable&&flag!=="1"){coreMessage="";coreUnknown=false;coreBackupRoot.hidden=true;coreBackupRoot.textContent="";restoreFocus();return;}
       coreBackupRoot.hidden=false;
       var warning=coreBackupRoot.querySelector("#pp-core-backup-warning");
       if(!warning){coreBackupRoot.innerHTML='<section class="pp-card adaptive-card"><p id="pp-core-backup-status" role="status" aria-live="polite" aria-atomic="true"></p><p id="pp-core-backup-warning"></p></section>';warning=coreBackupRoot.querySelector("#pp-core-backup-warning");}
       var blocked=coreTr("Не удалось подтвердить согласие на хранение. Данные и действия с копией скрыты.","Saving consent could not be confirmed. Backup data and controls are hidden.","无法确认保存同意状态。备份数据及操作已隐藏。");
       if(warning.textContent!==blocked)warning.textContent=blocked;
-      var live=coreBackupRoot.querySelector("#pp-core-backup-status"),msg=coreUnknown?coreMessage:"";if(live.textContent!==msg)live.textContent=msg;return;
+      var live=coreBackupRoot.querySelector("#pp-core-backup-status"),msg=coreUnknown?coreMessage:"";if(live.textContent!==msg)live.textContent=msg;restoreFocus();return;
     }
     coreBackupRoot.hidden=false;
     if(coreLang!==coreLanguage()){
@@ -869,6 +888,7 @@
     });
     document.addEventListener("pp:progress-update",renderCoreBackup);
     document.addEventListener("pp:progress-recheck",renderCoreBackup);
+    document.addEventListener("pp:progress-core-recheck",renderCoreBackup);
   }
 
   document.addEventListener("pp:test-complete", function (e) { var d=e.detail,at=Date.now();completion(function(){onTest(d,at);}); });
@@ -884,6 +904,17 @@
   load();
   if (typeof window.addEventListener === "function") {
     window.addEventListener("storage", function (e) {
+      if(e.key==="pp-adaptive-learning-v1"){
+        // A replay can change only the adaptive journal. If the shared
+        // consent has become unreadable, refresh the core display too;
+        // healthy adaptive-only changes must not rebuild the core panel.
+        if(!consentUnknown){try{localStorage.getItem(CONSENT);return;}catch(err){}}
+        load();
+        // This is a read-only core refresh, not an ordinary update. The
+        // adaptive journal has its own handler for this same storage event.
+        document.dispatchEvent(new CustomEvent("pp:progress-core-recheck",{detail:snapshot()}));
+        return;
+      }
       if (e.key !== null && e.key !== KEY && e.key !== CONSENT && e.key !== GENERATION) return;
       load();
       document.dispatchEvent(new CustomEvent("pp:progress-update", {detail:snapshot()}));
@@ -895,6 +926,7 @@
     setEnabled: setEnabled,
     reset: reset,
     renderInto: renderInto,
+    recoverBackupFocus: recoverBackupFocus,
     levels: LEVELS,
     achievements: ACHIEVEMENTS,
     enabled: durableEnabled,

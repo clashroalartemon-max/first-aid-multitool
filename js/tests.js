@@ -403,7 +403,11 @@
     var head = quizPane.querySelector(".quiz-head") || quizPane;
     head.setAttribute("tabindex","-1");
     head.focus({preventScroll:true});
-    var top = head.getBoundingClientRect().top + window.pageYOffset - 90;
+    var topbar = document.querySelector(".topbar");
+    // Retain the usual position, but an enlarged sticky header must not
+    // cover the focused question or result container.
+    var offset = Math.max(90, topbar ? topbar.getBoundingClientRect().height + 8 : 90);
+    var top = head.getBoundingClientRect().top + window.pageYOffset - offset;
     window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
   }
 
@@ -472,15 +476,15 @@
     var from = previousBar ? parseFloat(previousBar.style.width) || 0 : 0;
     var hint =
       q.type === "multiple"
-        ? "Выберите один или несколько вариантов."
+        ? tr("Выберите один или несколько вариантов.","Choose one or more options.","选择一个或多个选项。")
         : q.type === "input"
-        ? "Введите ответ: число или слово (фразу)."
-        : "Выберите один вариант.";
+        ? tr("Введите ответ: число или слово (фразу).","Enter the answer: a number or a word (phrase).","输入答案：一个数字或一个单词（短语）。")
+        : tr("Выберите один вариант.","Choose one option.","选择一个选项。");
 
     var html = "";
     html +=
       '<div class="quiz-head"><h2>' + PP.escapeHtml(state.current.title) +
-      '</h2><div class="q-count">Вопрос ' + (state.qIndex + 1) + " из " + total + "</div></div>";
+      '</h2><div class="q-count">' + tr("Вопрос " + (state.qIndex + 1) + " из " + total,"Question " + (state.qIndex + 1) + " of " + total,"第 " + (state.qIndex + 1) + " 题，共 " + total + " 题") + "</div></div>";
     html += '<div class="bar"><i style="width:' + pct + '%;--pp-from:' + from / 100 + ';--pp-to:' + pct / 100 + '"></i></div>';
 
     html += '<div class="quiz-body">';
@@ -499,7 +503,7 @@
       });
       html += "</div>";
     } else {
-      html += '<input aria-labelledby="question" maxlength="160" class="q-input" type="text" id="q-input" autocomplete="off" placeholder="Введите ответ">';
+      html += '<input aria-labelledby="question" maxlength="160" class="q-input" type="text" id="q-input" autocomplete="off" placeholder="' + tr("Введите ответ","Enter the answer","输入你的答案") + '">';
     }
 
     html +=
@@ -737,6 +741,36 @@
   });
 
   function loadBank(retryControl) {
+    // These anchors are either hidden or not yet present before the verified
+    // bank arrives. Remember an initial, un-interrupted navigation only.
+    var initialHash = !retryControl && /^#(?:ready|paired-diagnostic-title)$/.test(location.hash) ? location.hash : "";
+    var fragmentIntent = initialHash ? new AbortController() : null;
+    function abandonFragment(){if(fragmentIntent)fragmentIntent.abort();}
+    if(fragmentIntent){
+      ["wheel","touchstart","pointerdown","keydown"].forEach(function(type){
+        window.addEventListener(type,function(e){if(e.isTrusted)abandonFragment();},
+          {capture:true,passive:true,signal:fragmentIntent.signal});
+      });
+    }
+    function finishFragment(){
+      if(!fragmentIntent||fragmentIntent.signal.aborted)return;
+      function apply(){
+        if(fragmentIntent.signal.aborted)return;
+        abandonFragment();
+        var target=el(initialHash.slice(1));
+        if(location.hash!==initialHash||!target||!target.isConnected||
+           (document.activeElement!==document.body&&document.activeElement!==target))return;
+        target.focus({preventScroll:true});
+        // Short viewports can lose the heading behind scroll-padding + its
+        // own margin. Align it below the actual header, not a guessed offset.
+        var topbar=document.querySelector(".topbar");
+        if(topbar&&window.matchMedia("(max-height:480px)").matches){
+          window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-topbar.getBoundingClientRect().height-8),behavior:"instant"});
+        }else target.scrollIntoView({block:"start",behavior:"instant"});
+      }
+      if(document.readyState==="complete")apply();
+      else window.addEventListener("load",function(){requestAnimationFrame(apply);},{once:true,signal:fragmentIntent.signal});
+    }
     var owned = retryControl && document.activeElement === retryControl;
     var moved = false;
     function observeFocus(event) {
@@ -770,19 +804,17 @@
       buildPanel();
       var set = PP.query("set");
       if (/^[1-9]\d?$/.test(set) && state.index[Number(set)-1]) {
+        abandonFragment();
         var stillOwned = finishFocus(null);
         start(state.index[Number(set)-1].file, owned && !stillOwned);
       } else {
         var heading = el("builder").querySelector("h2");
         if (heading) heading.setAttribute("tabindex", "-1");
         finishFocus(heading);
-        // Initial fragment navigation may run before the verified bank loads.
-        if (!retryControl && document.activeElement === document.body &&
-            (location.hash === "#ready" || location.hash === "#paired-diagnostic-title")) {
-          el(location.hash.slice(1)).scrollIntoView({block:"start",behavior:"instant"});
-        }
+        finishFragment();
       }
     }).catch(function (err) {
+      abandonFragment();
       PP.renderError(listEl,err);
       el("builder").hidden = true;
       el("builder").setAttribute("aria-busy","false");

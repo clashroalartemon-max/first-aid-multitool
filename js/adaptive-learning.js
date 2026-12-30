@@ -533,8 +533,10 @@
       clearBackup();
       var confirmedOff=false;
       try{confirmedOff=localStorage.getItem(CONSENT)!=="1";}catch(e){}
+      var restoreFocus=window.PP_PROGRESS&&typeof window.PP_PROGRESS.recoverBackupFocus==="function"?
+        window.PP_PROGRESS.recoverBackupFocus(backupRoot,document.activeElement,confirmedOff):function(){};
       backupLang="";
-      if(confirmedOff){backupMessage="";backupUncertain=false;backupRoot.hidden=true;backupRoot.textContent="";return;}
+      if(confirmedOff){backupMessage="";backupUncertain=false;backupRoot.hidden=true;backupRoot.textContent="";restoreFocus();return;}
       // Unreadable consent is not revocation. Hide data and controls, but
       // retain a prior uncertain write status so it cannot disappear.
       backupRoot.hidden=false;
@@ -544,7 +546,7 @@
       if(warning.textContent!==blocked)warning.textContent=blocked;
       var uncertain=backupUncertain?backupMessage:"",live=backupRoot.querySelector("#pp-backup-status");
       if(live.textContent!==uncertain)live.textContent=uncertain;
-      return;
+      restoreFocus();return;
     }
     backupRoot.hidden=false;
     if(backupLang!==lang()){

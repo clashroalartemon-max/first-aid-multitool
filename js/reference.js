@@ -81,6 +81,19 @@
   var catalogLoading = false;
   var retryButton = null;
   var atlasRetryButton = null;
+  // Late catalogue data may fulfill the initial deep link only while the
+  // visitor has not started navigating. Native input, unlike a scroll event,
+  // distinguishes deliberate interaction from the browser's fragment scroll.
+  var atlasInitialAnchor = !atlasEmbedded && location.hash === "#reference-atlas";
+  var atlasInteractionEvents = ["pointerdown", "touchstart", "wheel", "keydown"];
+  function clearAtlasInitialAnchor() {
+    atlasInitialAnchor = false;
+    atlasInteractionEvents.forEach(function(type){window.removeEventListener(type, cancelAtlasInitialAnchor, true);});
+  }
+  function cancelAtlasInitialAnchor(event) {
+    if (event.isTrusted) clearAtlasInitialAnchor();
+  }
+  if (atlasInitialAnchor) atlasInteractionEvents.forEach(function(type){window.addEventListener(type, cancelAtlasInitialAnchor, {capture:true, passive:true});});
   var metadataState = null; // Only the web path uses paired release/register evidence.
   var studyReturn = document.getElementById("reference-study-return");
   if (studyReturn && PP.query("study") === "1") studyReturn.hidden = false;
@@ -665,9 +678,12 @@
     section.hidden=false;
     var preset=PP.query("atlas");
     var initial=atlasModel.find(function(topic){return topic.id===preset;});
+    var active=document.activeElement;
+    var allowInitialAnchor=atlasInitialAnchor && (active===document.body || active===document.documentElement || active===section);
+    clearAtlasInitialAnchor();
     if(initial) {
       select(initial);
-      if(location.hash==="#reference-atlas" && !atlasRetryButton) {
+      if(allowInitialAnchor && location.hash==="#reference-atlas" && !atlasRetryButton) {
         section.tabIndex=-1;
         section.focus({preventScroll:true});
         section.scrollIntoView({block:"start",behavior:"instant"});

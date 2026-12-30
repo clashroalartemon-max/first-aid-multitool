@@ -50,7 +50,7 @@ async function restoreLock(p,kind){await p.evaluate(kind=>{if(kind==="absent")de
  const loser=w==="QA lesson A"?q:a, loserTitle=w==="QA lesson A"?"QA lesson B":"QA lesson A";
  assert.equal(await loser.locator("#tl-title").inputValue(),loserTitle);assert.match(await status(loser,"#tl-status"),/другой вкладке/);
  assert.equal((await download(loser,"#tl-export")).title,loserTitle);assert.equal(await raw(loser,lessonKey),saved);
- loser.once("dialog",d=>d.accept());await loser.click("#tl-load");assert.equal(await loser.locator("#tl-title").inputValue(),w);
+ loser.once("dialog",d=>d.accept());await loser.click("#tl-load");await loser.waitForFunction(w=>document.querySelector("#tl-title").value===w&&document.querySelector("#tp-lesson-builder").dataset.storagePending!=="true",w);assert.equal(await loser.locator("#tl-title").inputValue(),w);
  for(const mode of ["async","sync","absent"]){await lockFault(loser,mode);await loser.fill("#tl-title","QA lock "+mode);await loser.click("#tl-save");await loser.waitForFunction(()=>/блокировка сохранения/.test(document.querySelector("#tl-status").textContent));assert.equal(await raw(loser,lessonKey),saved);assert.equal((await download(loser,"#tl-export")).title,"QA lock "+mode);await restoreLock(loser,mode);}
  await hold(loser,lessonKey);await loser.fill("#tl-title","QA before queued edit");await loser.click("#tl-save");await pending(loser,lessonKey,1);await loser.fill("#tl-title","QA changed while waiting");await release(loser);
  await loser.waitForFunction(()=>/Черновик изменился/.test(document.querySelector("#tl-status").textContent));assert.equal(await raw(loser,lessonKey),saved);assert.equal(await loser.locator("#tl-title").inputValue(),"QA changed while waiting");

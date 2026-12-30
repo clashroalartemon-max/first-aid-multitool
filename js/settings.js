@@ -1382,8 +1382,9 @@
     syncStylePanel();
   }
 
-  function applyStyle() {
+  function applyStyle(deferAppearance) {
     document.documentElement.setAttribute("data-style", getStyle());
+    if (deferAppearance === true) return;
     applyAccent();
     syncStylePanel();
   }
@@ -1943,8 +1944,12 @@
     var accent = getAccent();
     var input = styleModal.querySelector("#pp-accent-input");
     var code = styleModal.querySelector("#pp-accent-value");
-    var current = accent || rgbHex(cssColor("--v2-accent-fill", { r: 63, g: 92, b: 230 }));
-    if (input) input.value = current;
+    // A hidden color picker needs no synchronous palette/style flush. The
+    // actual current palette is read when it is revealed, with no cache.
+    if (input && (accent || !styleModal.hidden)) {
+      var current = accent || rgbHex(cssColor("--v2-accent-fill", { r: 63, g: 92, b: 230 }));
+      input.value = current;
+    }
     if (code) code.textContent = accent ? accent : T("из схемы", "from scheme", "来自配色");
     var reset = styleModal.querySelector("[data-accent-reset]");
     if (reset) reset.disabled = !accent;
@@ -1969,9 +1974,9 @@
 
   function openStylePanel() {
     buildStylePanel();
-    syncStylePanel();
     styleLastFocus = document.activeElement;
     styleModal.hidden = false;
+    syncStylePanel();
     document.body.classList.add("pp-style-open");
     var close = styleModal.querySelector(".pp-style-close");
     if (close) close.focus();
@@ -2297,7 +2302,12 @@
       setTimeout(finish, 340);
     }
     function onKey(e) {
-      if (e.key === "Escape" || e.key === "Enter" || e.key === "Tab") leave();
+      if (e.key === "Escape" || e.key === "Enter" || e.key === "Tab") {
+        // Native keyboard focus must not land behind the decorative overlay.
+        // Keep the key's own browser action, but remove the intro right away.
+        left = true;
+        finish();
+      }
     }
     splash.addEventListener("click", leave);
     document.addEventListener("keydown", onKey);
@@ -2393,7 +2403,9 @@
     });
   }
 
-  applyStyle();
+  // Style and theme are applied in the same synchronous startup task;
+  // accent computation belongs after both attributes have been selected.
+  applyStyle(true);
   applyTheme();
   playSplash();
 
