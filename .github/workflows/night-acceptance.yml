@@ -337,6 +337,7 @@ jobs:
               node tests/personal-assignment-isolation-browser.cjs
               node tests/personal-criterion-evidence-browser.cjs
               node tests/night-field-static-layout.cjs
+              FIELD_STATIC_CSS_DELAY_MS=1500 node tests/night-field-static-layout.cjs
               node tests/night-memo-action-layout.cjs
               ;;
             teacher)
