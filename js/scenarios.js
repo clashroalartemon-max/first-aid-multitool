@@ -596,10 +596,12 @@
   function saveCheckpoint(mission) {
     if (!mission.assigned) return;
     try {
-      sessionStorage.setItem("pp-learner-checkpoint-v1", JSON.stringify({
+      var raw = JSON.stringify({
         assignmentId: mission.assignmentId, lessonId: mission.lessonId, studentCode: mission.studentCode,
         mode: mission.mode, startedAt: mission.startedAt, results: mission.results, historySaved: !!mission.historySaved
-      }));
+      });
+      sessionStorage.setItem("pp-learner-checkpoint-v1", raw);
+      if (sessionStorage.getItem("pp-learner-checkpoint-v1") !== raw) throw new Error("Learner checkpoint write not verified");
     } catch (error) {
       mission.unsaved = true;
     }
@@ -716,7 +718,7 @@
         "Не удалось подтвердить сохранение результата в истории. Скачайте отчёт сейчас. После восстановления хранилища откройте итог заново в этой вкладке.",
         "The result could not be verified as saved in history. Download the report now. When storage is restored, reopen the result in this tab.",
         "无法确认结果已保存到历史记录。请立即下载报告。存储恢复后，请在此标签页重新打开结果。") + '</p>');
-      if (mission.unsaved) panel.insertAdjacentHTML("beforeend", '<p role="alert">' + missionText("Браузер не смог сохранить все данные. Скачайте отчёт сейчас.", "The browser could not save everything. Download the report now.", "浏览器无法保存全部数据，请立即下载报告。") + '</p>');
+      if (mission.unsaved) panel.insertAdjacentHTML("beforeend", '<p role="alert">' + missionText("Не удалось подтвердить сохранение всех данных. Скачайте отчёт сейчас.", "Saving all data could not be verified. Download the report now.", "无法确认所有数据已保存，请立即下载报告。") + '</p>');
       document.getElementById("scn-steps").hidden = true;
       if (noteEl) noteEl.hidden = true;
       if(!preserveScroll)scrollToPlayerHead();
@@ -1540,7 +1542,7 @@
           choicesEl.querySelector(".btn-row").remove();
         }
         choicesEl.insertAdjacentHTML("beforeend", '<div class="btn-row"><button type="button" class="btn secondary" id="scn-back">' + missionText("К заданию", "Back to assignment", "返回任务") + '</button></div>');
-        if (state.mission.unsaved) choicesEl.insertAdjacentHTML("beforeend", '<p role="alert">' + missionText("Прогресс не сохранён. Не закрывайте страницу до скачивания отчёта.", "Progress was not saved. Download the report before closing this page.", "进度未保存，下载报告前请勿关闭页面。") + '</p>');
+        if (state.mission.unsaved) choicesEl.insertAdjacentHTML("beforeend", '<p role="alert">' + missionText("Не удалось подтвердить сохранение прогресса. Не закрывайте страницу до скачивания отчёта.", "Progress could not be verified as saved. Download the report before closing this page.", "无法确认进度已保存，下载报告前请勿关闭页面。") + '</p>');
       } else if (exam) {
         choicesEl.innerHTML = '<div class="btn-row"><button type="button" id="scn-back" class="btn secondary">' +
           missionText("Прервать миссию", "Exit mission", "退出任务") + '</button></div>';

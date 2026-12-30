@@ -400,7 +400,13 @@
       window.addEventListener("scroll", function () {
         toTop.classList.toggle("show", window.scrollY > 420);
       });
-      toTop.addEventListener("click", function () {
+      toTop.addEventListener("click", function (event) {
+        // Keyboard/assistive activation must land on a visible start control
+        // before scrolling hides the focused button. Pointer behavior stays.
+        if (event.detail === 0 && document.activeElement === toTop) {
+          var start = document.querySelector(".topbar .brand");
+          if (start) start.focus({ preventScroll: true });
+        }
         window.scrollTo({ top: 0, behavior: "auto" });
       });
     }
