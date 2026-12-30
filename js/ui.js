@@ -64,7 +64,13 @@
       if (group.open) groups.forEach(function (other) { if (group !== other) other.open = false; });
     }
     syncDisclosure();
-    group.addEventListener("toggle", syncDisclosure);
+    // Native toggle events run in a later task. Keep keyboard navigation
+    // available as soon as the browser changes the disclosure's open state.
+    if (window.MutationObserver) {
+      new MutationObserver(syncDisclosure).observe(group, {attributes:true, attributeFilter:["open"]});
+    } else {
+      group.addEventListener("toggle", syncDisclosure);
+    }
     trigger.addEventListener("keydown", function (event) {
       if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
       event.preventDefault();

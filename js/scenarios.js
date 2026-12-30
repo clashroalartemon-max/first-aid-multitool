@@ -8,6 +8,7 @@
   var state = {
     bank: null,
     catalogStatus: "loading",
+    missingAssignment: false,
     topics: {},
     items: [],
     scenario: null,
@@ -814,6 +815,16 @@
     listEl.innerHTML =
       head + chips + topicChips + body + more +
       (items.length ? "" : '<div class="notice"><p>' + missionText("По этому запросу ситуаций нет. Измените фильтр или запрос.", "No scenarios match this query. Change the filter or the search text.", "没有符合条件的情景。请更改筛选条件或搜索内容。") + '</p></div>');
+
+    // A late language update or a filter can rebuild the entire list.
+    // Keep the recovery link without exposing any other tab's assignment.
+    if (state.missingAssignment) {
+      var learnerNotice = document.createElement("div");
+      learnerNotice.className = "notice";
+      learnerNotice.textContent = missionText("Не удалось открыть задание. Вернитесь на страницу «Задание курсанту», импортируйте файл задания и проверьте свой условный код.", "Could not open the assignment. Return to the learner assignment page, import the assignment file and check your learner code.", "无法打开任务。请返回学员任务页面，重新导入任务文件并检查学员代码。");
+      learnerNotice.insertAdjacentHTML("beforeend", ' <a href="learner.html">' + missionText("Открыть задание", "Open assignment", "打开任务") + '</a>');
+      listEl.insertBefore(learnerNotice, listEl.firstChild);
+    }
 
     var q = document.getElementById("scn-q");
     if (q) {
@@ -1806,13 +1817,9 @@
         try { assignmentRaw = sessionStorage.getItem("pp-learner-assignment-v1") || ""; } catch (error) {}
         var assignment = null;
         try { assignment = assignmentRaw ? JSON.parse(assignmentRaw) : null; } catch (error) {}
-        if (!startAssignedMission(assignment)) {
+        state.missingAssignment = !startAssignedMission(assignment);
+        if (state.missingAssignment) {
           renderList();
-          var learnerNotice = document.createElement("div");
-          learnerNotice.className = "notice";
-          learnerNotice.textContent = missionText("Не удалось открыть задание. Вернитесь на страницу «Задание курсанту», импортируйте файл задания и проверьте свой условный код.", "Could not open the assignment. Return to the learner assignment page, import the assignment file and check your learner code.", "无法打开任务。请返回学员任务页面，重新导入任务文件并检查学员代码。");
-          learnerNotice.insertAdjacentHTML("beforeend", ' <a href="learner.html">' + missionText("Открыть задание", "Open assignment", "打开任务") + '</a>');
-          listEl.insertBefore(learnerNotice, listEl.firstChild);
           focusRecoveredSearch();
         }
         return;

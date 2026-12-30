@@ -37,6 +37,21 @@ async function check(browser, width, lang, heading, motion) {
     }
     const group = page.locator("#main-nav .atlas-group").first();
     const trigger = group.locator("summary");
+    // Check native activation before the next task can deliver a toggle event.
+    // The animation must never leave the first destination inert.
+    assert.ok(await group.evaluate(async details => {
+      const summary = details.querySelector("summary");
+      const link = details.querySelector("a");
+      summary.focus();
+      summary.click();
+      await Promise.resolve();
+      link.focus();
+      const ready = document.activeElement === link && summary.getAttribute("aria-expanded") === "true";
+      summary.focus();
+      summary.click();
+      await Promise.resolve();
+      return ready && summary.getAttribute("aria-expanded") === "false";
+    }), "The first menu link must accept focus immediately");
     await trigger.focus();
     await page.keyboard.press("ArrowDown");
     assert.equal(await trigger.getAttribute("aria-expanded"), "true");
@@ -67,6 +82,16 @@ async function check(browser, width, lang, heading, motion) {
       return Math.round(r.y + r.height/2);
     }));
     assert.ok(centers.length > 1 && Math.max(...centers) - Math.min(...centers) <= 1);
+    await view("scenarios");
+    await page.locator('[data-sort="topic"]').click();
+    assert.equal(await page.locator('[data-sort="topic"]').getAttribute("aria-pressed"), "true");
+    await page.goto(base + "/scenarios.html?learnerAssignment=1");
+    await page.locator('#scn-list[data-catalog-state="ready"] [data-sort]').first().waitFor();
+    await page.evaluate(() => {document.documentElement.lang = document.documentElement.lang;});
+    const recover = page.locator('#scn-list .notice a[href="learner.html"]');
+    await recover.waitFor();
+    await page.locator('[data-sort="topic"]').click();
+    assert.equal(await recover.count(), 1);
     assert.deepEqual(errors, []);
     console.log("PASS", width, lang, motion);
   } finally { await page.close(); }
