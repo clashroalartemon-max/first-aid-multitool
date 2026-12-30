@@ -322,6 +322,14 @@
     },function(){return revision===draftRevision;}).then(function(){restoreActionFocus(restoreFocus,saveButton);});
   }
 
+  function confirmDraftDiscard(){
+    if(draftRevision===cleanDraftRevision)return true;
+    if(window.confirm(localeText(
+      "Заменить текущий черновик? Несохранённые изменения редактора будут потеряны. Сохранённые шаблоны не изменятся.",
+      "Replace the current draft? Unsaved editor changes will be lost. Saved templates will not change.",
+      "替换当前草稿？编辑器中未保存的修改将丢失，已保存的模板不会更改。")))return true;
+    say(localeText("Действие отменено. Черновик и сохранённые шаблоны не изменены.","Action cancelled. Draft and saved templates are unchanged.","已取消操作。草稿和已保存的模板未更改。"));return false;
+  }
   function reset() {
     draftRevision++;
     draft = emptyDraft();
@@ -439,7 +447,7 @@
   }
 
   $("ib-save").addEventListener("click", save);
-  $("ib-new").addEventListener("click", reset);
+  $("ib-new").addEventListener("click",function(){if(confirmDraftDiscard())reset();});
   $("ib-export").addEventListener("click", exportCurrent);
   $("ib-export-all").addEventListener("click", exportSavedTemplates);
   $("ib-print").addEventListener("click", printCurrent);
@@ -504,6 +512,7 @@
     if (!item) return;
     var action = button.getAttribute("data-template-action");
     if (action === "edit") {
+      if(!confirmDraftDiscard())return;
       draftRevision++;
       editingId = item.id;
       draft = normalizeTemplate(item, true);
@@ -525,12 +534,15 @@
       var next=templates.filter(function (entry) { return entry.id !== id; });
       var revision=draftRevision, restoreFocus=document.activeElement===button;
       writeStore(next,function(){
+        var retainedDraft=false;
         if (editingId === id) {
-          if(revision===draftRevision)reset();
-          else { editingId=null;draft.id="";$("ib-editing-label").textContent="Новый шаблон"; }
+          // Deleting a saved item authorizes deletion of that item, not of
+          // unsaved editor changes made before or during the queued write.
+          if(revision===draftRevision&&draftRevision===cleanDraftRevision)reset();
+          else { editingId=null;draft.id="";$("ib-editing-label").textContent="Новый шаблон";retainedDraft=true; }
         }
         renderSaved();
-        say("Шаблон удалён из локального хранилища.");
+        say(retainedDraft?localeText("Сохранённый шаблон удалён. Несохранённые правки остались в редакторе как новый черновик; сохраните его отдельно.","Saved template deleted. Unsaved edits remain in the editor as a new draft; save it separately.","已保存的模板已删除。未保存的修改仍在编辑器中，作为新草稿；请单独保存。") : "Шаблон удалён из локального хранилища.");
       }).then(function(committed){
         // Disabling the initiating button and rebuilding the cards can leave
         // keyboard focus on body. On refusal restore the same button; after

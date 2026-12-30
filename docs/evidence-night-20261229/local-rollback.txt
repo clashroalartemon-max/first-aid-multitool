@@ -1,0 +1,2 @@
+{"rollback":["2026.12.29.16","2026.12.29.14"],"failedResourceResponses":1,"interruptionVerifiedMs":2213,"recoveryVerifiedMs":6175,"totalMs":8404,"durableKeysUnchanged":6,"completedRelayRowsLost":0,"activeRelayRecordedAsInterrupted":1,"teacherScore":2,"oldReadOnly":true,"offlineRouteHashesMatched":true,"syntheticOnly":true}
+PASS local signed reverse rollback with failed candidate install, current offline journal, active relay declined and then accepted user reload, previous signed offline routes and retained committed data. Older teacher writer deliberately not activated.

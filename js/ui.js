@@ -52,15 +52,38 @@
   localizeAtlas();
   document.addEventListener("DOMContentLoaded", localizeAtlas);
   var groups = document.querySelectorAll(".atlas-group");
-  groups.forEach(function (group) {
-    group.addEventListener("toggle", function () {
+  groups.forEach(function (group, index) {
+    var trigger = group.querySelector("summary");
+    var panel = group.querySelector("div");
+    panel.id = panel.id || "atlas-links-" + index;
+    trigger.setAttribute("aria-controls", panel.id);
+    function syncDisclosure() {
+      trigger.setAttribute("aria-expanded", String(group.open));
+      // The outgoing panel can remain painted until the transition ends.
+      panel.inert = !group.open;
       if (group.open) groups.forEach(function (other) { if (group !== other) other.open = false; });
+    }
+    syncDisclosure();
+    // Native toggle events run in a later task. Keep keyboard navigation
+    // available as soon as the browser changes the disclosure's open state.
+    if (window.MutationObserver) {
+      new MutationObserver(syncDisclosure).observe(group, {attributes:true, attributeFilter:["open"]});
+    } else {
+      group.addEventListener("toggle", syncDisclosure);
+    }
+    trigger.addEventListener("keydown", function (event) {
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      event.preventDefault();
+      group.open = true;
+      syncDisclosure();
+      var links = panel.querySelectorAll("a");
+      links[event.key === "ArrowDown" ? 0 : links.length - 1].focus();
     });
     group.addEventListener("keydown", function (event) {
       if (event.key === "Escape" && group.open) {
         event.stopPropagation();
         group.open = false;
-        group.querySelector("summary").focus();
+        trigger.focus({preventScroll: true});
       }
     });
   });
@@ -401,6 +424,27 @@
         })
         .join("");
     document.body.appendChild(bar2);
+    // Reserve the actually rendered bottom navigation, including enlarged
+    // text and safe-area insets. The reservation never changes the bar size.
+    var tabbarHeight = -1;
+    var measureTabbar = function () {
+      var height = Math.ceil(bar2.getBoundingClientRect().height);
+      if (height === tabbarHeight) return;
+      tabbarHeight = height;
+      document.documentElement.style.setProperty("--pp-tabbar-height", height + "px");
+    };
+    measureTabbar();
+    if (typeof ResizeObserver === "function") {
+      try {
+        var tabbarObserver = new ResizeObserver(measureTabbar);
+        try { tabbarObserver.observe(bar2, { box: "border-box" }); }
+        catch (error) { tabbarObserver.observe(bar2); }
+      } catch (error) { /* Ordinary resize/font readiness covers older engines. */ }
+    }
+    // Also cover font readiness and ordinary viewport changes in browsers
+    // without ResizeObserver. No forced scroll or periodic polling.
+    window.addEventListener("resize", measureTabbar, { passive: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureTabbar);
   }
 
   if (window.PP_KNOWLEDGE_LOCALE) {
@@ -419,6 +463,7 @@
       links[1].textContent = uiLabel("Практика", "Practice", "练习");
       links[2].textContent = uiLabel("Поиск", "Search", "搜索");
       links[3].textContent = uiLabel("Профиль", "Profile", "个人");
+      measureTabbar();
     }
     translatePalette();
     document.addEventListener("pp:knowledge-locale", function () {

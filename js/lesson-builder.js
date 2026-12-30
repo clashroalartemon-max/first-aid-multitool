@@ -140,10 +140,24 @@
     if (output) output.style.color = valid ? "var(--pp-ink)" : "#c43d4b";
     return valid;
   }
+  function sameStages(first,second){
+    return first.length===second.length&&first.every(function(stage,i){return ["title","description","minutes","href"].every(function(key){return stage[key]===second[i][key];});});
+  }
   function generate() {
     if (!materialsReady) { say("Дождитесь загрузки материалов конструктора."); return; }
+    var nextStages=makeStages(Number(duration.value));
+    // Switching between untouched 45/90-minute templates is ordinary
+    // generation. Only replacing authored stages needs an explicit choice;
+    // title, group, selected materials and saved browser copy are untouched.
+    var customStages=currentStages.length&&!sameStages(currentStages,makeStages(45))&&!sameStages(currentStages,makeStages(90));
+    if(customStages&&!sameStages(currentStages,nextStages)&&!window.confirm(assignmentText(
+      "Заменить изменённые этапы текущего плана новым шаблоном? Ваши правки этапов в редакторе будут заменены. Сохранённая в браузере копия не изменится.",
+      "Replace the edited stages in the current plan with a new template? Your stage edits will be replaced. The saved browser copy will not change.",
+      "用新模板替换当前计划中已修改的阶段？编辑器中的阶段修改将被替换，浏览器中已保存的副本不会更改。"))){
+      say(assignmentText("Сборка отменена. Текущий черновик и сохранённая копия не изменены.","Generation cancelled. Current draft and saved copy are unchanged.","已取消生成。当前草稿及已保存副本未更改。"));return;
+    }
     editRevision++;
-    currentStages = makeStages(Number(duration.value));
+    currentStages = nextStages;
     renderPlan();
     say("План собран из выбранной темы, ситуационных задач и теста. Проверьте формулировки и распределение времени.");
   }
@@ -300,6 +314,15 @@
   });
   [duration, group, title, scenarioBox].forEach(function (control) {
     control.addEventListener("input", function () { editRevision++; updateTotal(); });
+  });
+  duration.addEventListener("change",function(){
+    if(!currentStages.length)return;
+    var total=currentStages.reduce(function(sum,s){return sum+(Number(s.minutes)||0);},0),expected=Number(duration.value);
+    if(total!==expected)say(assignmentText(
+      "Продолжительность изменена: этапы занимают "+total+" из "+expected+" мин. Скорректируйте минуты или соберите план заново. Текст этапов сохранён.",
+      "Duration changed: stages total "+total+" of "+expected+" min. Adjust the minutes or regenerate the plan. Stage text is preserved.",
+      "时长已更改：现有阶段合计 "+total+" 分钟，目标为 "+expected+" 分钟。请调整分钟数或重新生成计划。阶段文字已保留。"));
+    else say(assignmentText("Продолжительность изменена, сумма минут совпадает. Текст этапов сохранён.","Duration changed and stage minutes match. Stage text is preserved.","时长已更改，阶段分钟数之和匹配。阶段文字已保留。"));
   });
   $("tl-import").addEventListener("click", function () { if (materialsReady) $("tl-import-file").click(); else say("Дождитесь загрузки материалов."); });
   $("tl-import-file").addEventListener("change", function (event) { var file=event.target.files[0]; event.target.value=""; importPlan(file); });

@@ -197,8 +197,12 @@ const pageTimings = [];
 
     await page.goto(base + "/teachers.html", { waitUntil: "networkidle" });
     const importStatusBefore = await page.locator("#pc-status").innerText();
-    await page.locator("#pc-scenario-import").click();
-    await page.locator("#pc-scenario-file").setInputFiles(reportPath);
+    // The import now deliberately invalidates context on native chooser
+    // cancellation. Select the file through the real chooser event rather
+    // than opening (auto-dismissed by Playwright) and setting the input later.
+    await page.waitForFunction(() => document.querySelector("#pp-classroom")?.dataset.journalPending !== "true" && !!window.PP_CLASSROOM_APP?.isEnabled());
+    const [scenarioChooser] = await Promise.all([page.waitForEvent("filechooser"), page.locator("#pc-scenario-import").click()]);
+    await scenarioChooser.setFiles(reportPath);
     await page.waitForFunction(previous => {
       const current = document.querySelector("#pc-status")?.innerText || "";
       return current && current !== previous;
@@ -216,8 +220,9 @@ const pageTimings = [];
     assert.match(await page.locator("#pc-live-run").innerText(), /Отчёт получен · задание выполнено/);
 
     // Re-importing the same report must be rejected without incrementing the received-report counter.
-    await page.locator("#pc-scenario-import").click();
-    await page.locator("#pc-scenario-file").setInputFiles(reportPath);
+    await page.waitForFunction(() => document.querySelector("#pp-classroom")?.dataset.journalPending !== "true" && !!window.PP_CLASSROOM_APP?.isEnabled());
+    const [duplicateChooser] = await Promise.all([page.waitForEvent("filechooser"), page.locator("#pc-scenario-import").click()]);
+    await duplicateChooser.setFiles(reportPath);
     await page.waitForFunction(() => /уже импортирован/.test(document.querySelector("#pc-status")?.innerText || ""));
     assert.match(await page.locator("#pc-live-run").innerText(), /Отчёты получены[\s\S]*1 \/ 4/);
 

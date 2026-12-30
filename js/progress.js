@@ -241,6 +241,7 @@
           completed: completed
         }
       };
+      if(d.selfRestored===true)state.selfRestored=true;
     } catch (e) {
       journalBlocked=true; state = blank();
     }
@@ -428,6 +429,7 @@
     }
     return {
       enabled: enabled,
+      selfRestored: state.selfRestored===true,
       xp: state.xp,
       level: levelOf(state.xp),
       next: nextLevel(state.xp),
@@ -617,13 +619,16 @@
       (deletionLabel==="en"?"Could not confirm deletion of old progress data. Check storage permissions and retry Reset.":deletionLabel==="zh"?"无法确认旧进度数据已删除。请检查存储权限后重试重置。":"Не удалось подтвердить удаление старого прогресса. Проверьте разрешения хранилища и повторите сброс.")+'</div>':"";
     var warning=journalBlocked ?  '<div class="pp-card" role="status" aria-live="off">'+
       ((window.PP&&window.PP.getLang&&window.PP.getLang())==="en"?"Learning history could not be read. Existing data was not overwritten; check browser storage or use a confirmed reset.":(window.PP&&window.PP.getLang&&window.PP.getLang())==="zh"?"无法读取学习历史，已有数据未被覆盖。请检查存储设置，或确认后重置。":"Не удалось прочитать журнал. Сохранённые данные не заменены; проверьте хранилище или подтвердите сброс.")+'</div>':"";
-    root.innerHTML = deletionWarning+warning+reviewPlan() +
+    var restoredNotice=s.selfRestored?'<p class="notice">'+(deletionLabel==="en"?"Personal game progress restored from a local backup. Structurally checked, not authenticated or graded.":deletionLabel==="zh"?"个人游戏进度来自本地备份恢复。仅检查结构，未验证真实性或评分。":"Личный игровой прогресс восстановлен из локальной копии. Проверена структура, не подлинность или аттестация.")+'</p>':"";
+    root.innerHTML = deletionWarning+warning+restoredNotice+reviewPlan() +
       '<div class="pp-card">' +
       '<div class="pp-progress-head">' +
-      "<div><div class=\"pp-level\">Уровень</div><div class=\"pp-xp-num\">" + lvl.name + "</div>" +
+      '<div><div class="pp-level" id="pp-game-level-label">'+(deletionLabel==="en"?"Game level":deletionLabel==="zh"?"游戏等级":"Игровой уровень")+'</div><div class="pp-xp-num">' + lvl.name + "</div>" +
       '<div class="pp-level" style="margin-top:6px">' + s.xp + " XP" +
       (next ? " · до «" + next.name + "» " + Math.max(0, next.min - s.xp) + " XP" : " · максимальный уровень") +
-      "</div></div>" +
+      "</div>" +
+      (s.selfRestored?'<span id="pp-restored-level-note" class="pp-badge warn" style="margin-top:8px;white-space:normal;overflow-wrap:anywhere">'+(deletionLabel==="en"?"Restored locally · not a qualification":deletionLabel==="zh"?"本地备份恢复 · 非资格认证":"Из локальной копии · не аттестация")+'</span>':"")+
+      "</div>" +
       '<div><span class="pp-badge ' + (s.enabled ? "ok" : "warn") + '">' +
       (s.enabled ? "Сохранение включено" : "Сохранение выключено") + "</span></div>" +
       "</div>" +
@@ -675,6 +680,167 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
+  // Separate portable core journal: structural validation, not an
+  // authentication or grade. History is bounded; old XP cannot be rebuilt.
+  var CORE_BACKUP_LIMIT=128*1024,coreBackupRoot=typeof document.getElementById==="function"?document.getElementById("pp-core-backup-root"):null;
+  if(coreBackupRoot&&coreBackupRoot.id!=="pp-core-backup-root")coreBackupRoot=null;
+  var corePreview=null,coreRead=0,coreBusy=false,coreMessage="",coreUnknown=false,coreLang="";
+  function coreLanguage(){return window.PP&&window.PP.getLang?window.PP.getLang():"ru";}
+  function coreTr(ru,en,zh){var l=coreLanguage();return l==="en"?en:l==="zh"?zh:ru;}
+  function coreInt(v,min,max){return Number.isSafeInteger(v)&&v>=min&&v<=max;}
+  function coreDate(v){return coreInt(v,1,Math.min(MAX_TIMESTAMP,Date.now()));}
+  function coreText(v,max){
+    if(typeof v!=="string"||v.length>max)return false;
+    for(var i=0;i<v.length;i++){var c=v.charCodeAt(i);if(c>=0xd800&&c<=0xdbff){if(++i>=v.length||v.charCodeAt(i)<0xdc00||v.charCodeAt(i)>0xdfff)return false;}else if(c>=0xdc00&&c<=0xdfff)return false;}
+    return true;
+  }
+  function coreObject(v,keys,required){
+    if(!v||typeof v!=="object"||Array.isArray(v)||Object.keys(v).some(function(k){return !keys.includes(k);})||
+      required.some(function(k){return !Object.hasOwn(v,k);}))throw Error("Invalid core object");
+  }
+  function coreMap(v,allowed,value,max){
+    if(!v||typeof v!=="object"||Array.isArray(v)||Object.keys(v).length>max)throw Error("Invalid map");
+    var out={};Object.keys(v).sort().forEach(function(k){if(!allowed(k))throw Error("Invalid key");out[k]=value(v[k],k);});return out;
+  }
+  function coreCanonical(d,legacy){
+    var fields=["xp","history","ach","tests","reviews","scn"];
+    coreObject(d,legacy?fields.concat(["generation","selfRestored"]):fields,legacy?fields.filter(function(k){return k!=="reviews";}):fields);
+    if(Object.hasOwn(d,"selfRestored")&&d.selfRestored!==true)throw Error("Invalid provenance");
+    if(!coreInt(d.xp,0,1000000000)||!Array.isArray(d.history)||d.history.length>MAX_HISTORY)throw Error("Invalid history");
+    var hist=d.history.map(function(h){
+      coreObject(h,["t","type","title","xp"],["t","type","title","xp"]);
+      if(!coreDate(h.t)||!["test","scenario","action"].includes(h.type)||!coreText(h.title,160)||
+        !coreInt(h.xp,0,h.type==="test"?2010:h.type==="scenario"?3010:10000))throw Error("Invalid history row");
+      return {t:h.t,type:h.type,title:h.title,xp:h.xp};
+    });
+    var tests=coreMap(d.tests,function(k){return TEST_FILES.includes(k);},function(v){if(!coreInt(v,0,100))throw Error("Invalid score");return v;},TEST_FILES.length);
+    var reviews=coreMap(legacy&&!Object.hasOwn(d,"reviews")?{}:d.reviews,function(k){return Object.hasOwn(tests,k);},function(v,k){
+      coreObject(v,["pct","at","mix"],["pct","at"]);
+      if(!coreInt(v.pct,0,tests[k])||!coreDate(v.at)||Object.hasOwn(v,"mix")&&!mixCode(v.mix))throw Error("Invalid review");
+      var out={pct:v.pct,at:v.at};if(v.mix)out.mix=v.mix;return out;
+    },TEST_FILES.length);
+    coreObject(d.scn,["done","perfect","chains","completed"],["done","perfect","chains","completed"]);
+    var completed=coreMap(d.scn.completed,function(k){return /^(?:s(?:00[1-9]|0[1-9][0-9]|100)|k0[1-8]|r(?:00[1-9]|0[1-9]\d|[12]\d{2}|3[0-8]\d|39[0-2]))$/.test(k);},function(v){if(!coreDate(v))throw Error("Invalid completion");return v;},500);
+    var done=Object.keys(completed).length, testCount=Object.keys(tests).length;
+    if(d.scn.done!==done||!coreInt(d.scn.perfect,0,done)||!coreInt(d.scn.chains,0,done)||
+      hist.filter(function(h){return h.type==="scenario";}).length>done||
+      hist.filter(function(h){return h.type==="test";}).length>testCount||
+      hist.reduce(function(sum,h){return sum+h.xp;},0)>d.xp||
+      d.xp>done*3010+testCount*2010)throw Error("Inconsistent totals");
+    var best=Object.values(tests),possible={first_test:testCount>0,test_80:best.some(function(v){return v>=80;}),test_100:best.includes(100),
+      all_tests:TEST_FILES.slice(0,5).every(function(k){return Object.hasOwn(tests,k);}),first_scn:done>0,
+      scn_perfect:d.scn.perfect>0,chain:d.scn.chains>0&&d.scn.perfect>0,ten_scn:done>=10,xp_300:d.xp>=300};
+    var ach=coreMap(d.ach,function(k){return Object.hasOwn(possible,k)&&possible[k];},function(v){if(!coreDate(v))throw Error("Invalid achievement");return v;},ACHIEVEMENTS.length);
+    return {xp:d.xp,history:hist,ach:ach,tests:tests,reviews:reviews,scn:{done:done,perfect:d.scn.perfect,chains:d.scn.chains,completed:completed}};
+  }
+  function coreBackupText(data){return JSON.stringify({format:"pp-core-private-backup",version:1,progress:coreCanonical(data,false)});}
+  function parseCoreBackup(raw){
+    if(typeof raw!=="string"||!raw||raw.length>CORE_BACKUP_LIMIT||raw.charCodeAt(0)===0xfeff)throw Error("Invalid backup");
+    var d=JSON.parse(raw);
+    if(!d||d.format!=="pp-core-private-backup"||d.version!==1||coreBackupText(d.progress)!==raw)throw Error("Invalid backup");
+    return coreCanonical(d.progress,false);
+  }
+  function currentCoreBackup(){
+    if(localStorage.getItem(CONSENT)!=="1"||revocationBlocked)throw Error("Consent required");
+    var epoch=localStorage.getItem(GENERATION),raw=localStorage.getItem(KEY),data=blank();
+    if(raw!==null){
+      if(raw.length>CORE_BACKUP_LIMIT)throw Error("Invalid current progress");
+      var d=JSON.parse(raw);if(!d||JSON.stringify(d)!==raw||(Object.hasOwn(d,"generation")?d.generation:null)!==epoch)throw Error("Invalid current journal");
+      data=coreCanonical(d,true);
+    }
+    if(localStorage.getItem(CONSENT)!=="1"||localStorage.getItem(GENERATION)!==epoch||localStorage.getItem(KEY)!==raw)throw Error("Journal changed");
+    return {raw:raw,epoch:epoch,data:data};
+  }
+  function coreCanRestore(){try{return !!(window.navigator&&window.navigator.locks&&typeof window.navigator.locks.request==="function");}catch(e){return false;}}
+  function coreClear(){corePreview=null;coreRead++;coreBusy=false;}
+  function coreSetMessage(text,unknown){coreMessage=text;coreUnknown=unknown===true;renderCoreBackup();}
+  function renderCoreBackup(){
+    if(!coreBackupRoot)return;
+    var flag,readable=true;try{flag=localStorage.getItem(CONSENT);}catch(e){readable=false;}
+    if(!readable||flag!=="1"||revocationBlocked){
+      coreClear();coreLang="";
+      if(readable&&flag!=="1"){coreMessage="";coreUnknown=false;coreBackupRoot.hidden=true;coreBackupRoot.textContent="";return;}
+      coreBackupRoot.hidden=false;
+      var warning=coreBackupRoot.querySelector("#pp-core-backup-warning");
+      if(!warning){coreBackupRoot.innerHTML='<section class="pp-card adaptive-card"><p id="pp-core-backup-status" role="status" aria-live="polite" aria-atomic="true"></p><p id="pp-core-backup-warning"></p></section>';warning=coreBackupRoot.querySelector("#pp-core-backup-warning");}
+      var blocked=coreTr("Не удалось подтвердить согласие на хранение. Данные и действия с копией скрыты.","Saving consent could not be confirmed. Backup data and controls are hidden.","无法确认保存同意状态。备份数据及操作已隐藏。");
+      if(warning.textContent!==blocked)warning.textContent=blocked;
+      var live=coreBackupRoot.querySelector("#pp-core-backup-status"),msg=coreUnknown?coreMessage:"";if(live.textContent!==msg)live.textContent=msg;return;
+    }
+    coreBackupRoot.hidden=false;
+    if(coreLang!==coreLanguage()){
+      coreLang=coreLanguage();
+      coreBackupRoot.innerHTML='<section class="pp-card adaptive-card"><h2>'+coreTr("Личная копия баллов и достижений","Private points and achievements backup","个人积分及成就备份")+'</h2><p>'+
+        coreTr("Отдельный файл игрового прогресса: баллы, достижения, последние начисления и отметки выполнения. Нет журнала попыток или заданий преподавателя. Храните приватно. Проверяется структура, не подлинность: ограниченная история не позволяет подтвердить прежние баллы. Восстановление отмечается в профиле; это не аттестация.","Separate game-progress file: points, achievements, recent rewards and completion markers. No adaptive attempts or instructor assignments. Keep private. Structure is checked, not authenticity: bounded history cannot attest previous points. Restore is marked on the dashboard; not a grade.","独立游戏进度文件：积分、成就、最近奖励和完成标记。不含个性化练习记录或教师任务。请私密保存。仅验证结构，不验证真实性；有限历史无法证明原有积分。恢复将在面板标记，非考核。")+'</p>'+
+        '<button class="btn secondary" type="button" id="pp-core-backup-export">'+coreTr("Скачать копию баллов","Download points backup","下载积分备份")+'</button>'+
+        '<p><label for="pp-core-backup-file">'+coreTr("Выбрать копию для предпросмотра без записи","Choose backup for preview without writing","选择备份，仅预览不写入")+'</label></p>'+
+        '<input type="file" id="pp-core-backup-file" accept=".json,application/json"><p id="pp-core-backup-preview"></p><div class="adaptive-actions">'+
+        '<button class="btn secondary" type="button" id="pp-core-backup-restore" hidden>'+coreTr("Заменить баллы и достижения","Replace points and achievements","替换积分及成就")+'</button><button class="btn ghost" type="button" id="pp-core-backup-cancel" hidden>'+coreTr("Отменить","Cancel","取消")+'</button></div>'+
+        '<p id="pp-core-backup-status" role="status" aria-live="polite" aria-atomic="true"></p></section>';
+    }
+    var preview=coreBackupRoot.querySelector("#pp-core-backup-preview"),status=coreBackupRoot.querySelector("#pp-core-backup-status"),restore=coreBackupRoot.querySelector("#pp-core-backup-restore"),cancel=coreBackupRoot.querySelector("#pp-core-backup-cancel"),input=coreBackupRoot.querySelector("#pp-core-backup-file"),prior=document.activeElement;
+    var text=corePreview?coreTr("Сейчас: ","Current: ","现有：")+corePreview.current.data.xp+" XP / "+Object.keys(corePreview.current.data.ach).length+coreTr(" достижений; в копии: "," achievements; backup: "," 个成就；备份：")+corePreview.data.xp+" XP / "+Object.keys(corePreview.data.ach).length+coreTr(" достижений. Записи не изменены. Замена, не слияние; журнал попыток не меняется. Сначала скачайте текущую копию."," achievements. Nothing written. Replaces, does not merge; adaptive attempts unchanged. Download current copy first."," 个成就。未写入。替换而非合并；个性化练习记录不变。请先下载当前备份。"):"";
+    if(!coreCanRestore())text+=" "+coreTr("Без безопасной блокировки доступны только скачивание и предпросмотр.","Without safe locking, download and preview only.","没有安全锁定，仅可下载及预览。");
+    if(preview.textContent!==text)preview.textContent=text;if(status.textContent!==coreMessage)status.textContent=coreMessage;
+    restore.hidden=!corePreview||!coreCanRestore();restore.disabled=coreBusy;cancel.hidden=!corePreview&&!coreBusy;input.disabled=coreBusy;
+    if((prior===restore&&restore.hidden)||(prior===cancel&&cancel.hidden))input.focus({preventScroll:true});
+  }
+  async function corePreviewFile(file){
+    coreClear();var token=coreRead;coreBusy=true;coreSetMessage(coreTr("Чтение копии…","Reading backup…","正在读取备份…"));
+    try{
+      if(!file||!coreInt(file.size,1,CORE_BACKUP_LIMIT))throw Error("Invalid size");
+      var current=currentCoreBackup(),bytes=await file.arrayBuffer();if(token!==coreRead)return;
+      if(!(bytes instanceof ArrayBuffer)||bytes.byteLength!==file.size)throw Error("Invalid file");
+      var v=new Uint8Array(bytes);if(v[0]===239&&v[1]===187&&v[2]===191)throw Error("BOM");
+      var data=parseCoreBackup(new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(v)),fresh=currentCoreBackup();
+      if(fresh.raw!==current.raw||fresh.epoch!==current.epoch)throw Error("Changed");
+      corePreview={current:current,data:data};coreBusy=false;coreSetMessage(coreTr("Предпросмотр готов. Записи не изменены.","Preview ready. Nothing written.","预览已就绪。未写入。"));
+    }catch(e){if(token!==coreRead)return;coreClear();coreSetMessage(coreTr("Копия не принята: неверная структура, размер, дата, либо изменившийся или недоступный журнал. Записи не изменены.","Backup rejected: invalid structure, size, date, or changed/unavailable journal. Nothing written.","备份被拒绝：结构、大小、日期无效，或日志变化／不可用。未写入。"));}
+  }
+  function coreRestore(){
+    if(!corePreview||coreBusy||!coreCanRestore())return;
+    if(!window.confirm(coreTr("Заменить личные баллы и достижения? Копия не подтверждает подлинность. Журнал попыток сохранится.","Replace personal points and achievements? Backup does not authenticate results. Adaptive attempts stay unchanged.","替换个人积分及成就？备份不验证真实性，个性化练习记录保持不变。")))return;
+    var selected=corePreview,token=coreRead;coreBusy=true;coreSetMessage(coreTr("Ожидание безопасной записи…","Waiting for safe write…","正在等待安全写入…"));
+    function finish(text,unknown){if(token!==coreRead)return;coreClear();coreSetMessage(text,unknown);}
+    function changed(){finish(coreTr("Восстановление отменено: данные или согласие изменились, либо хранилище недоступно. Новая запись не выполнена.","Restore cancelled: data or consent changed, or storage unavailable. No new write.","恢复已取消：数据或同意状态变化，或存储不可用。未执行新写入。"));}
+    function uncertain(){finish(coreTr("Исход записи неизвестен. Проверьте журнал после повторного открытия. Успешное восстановление не подтверждено.","Write outcome unknown. Reopen and check the journal. Successful restore not confirmed.","写入结果未知。请重新打开检查日志。未确认恢复成功。"),true);}
+    journalLock(function(){
+      if(token!==coreRead)return;
+      var current,data;
+      try{current=currentCoreBackup();if(current.raw!==selected.current.raw||current.epoch!==selected.current.epoch||!coreCanRestore())return changed();data=coreCanonical(selected.data,false);}catch(e){return changed();}
+      data.selfRestored=true;if(current.epoch!==null)data.generation=current.epoch;
+      var written=JSON.stringify(data);
+      try{localStorage.setItem(KEY,written);}catch(e){
+        try{if(localStorage.getItem(KEY)===current.raw)return finish(coreTr("Не удалось записать копию. Прежние байты подтверждены.","Could not write backup. Previous bytes confirmed unchanged.","无法写入备份。已确认原有数据未变化。"));}catch(ignore){}
+        return uncertain();
+      }
+      try{
+        if(localStorage.getItem(CONSENT)!=="1"||localStorage.getItem(GENERATION)!==current.epoch){
+          var removed=true;
+          if(localStorage.getItem(KEY)===written){localStorage.removeItem(KEY);removed=localStorage.getItem(KEY)!==written;}
+          return finish(removed?coreTr("Согласие или поколение изменилось. Восстановление не подтверждено.","Consent or generation changed. Restore not confirmed.","同意或代次已变化。未确认恢复。"):coreTr("Не удалось подтвердить удаление устаревшей записи. Проверьте хранилище и повторите сброс.","Could not confirm removal of obsolete write. Check storage and retry reset.","无法确认过时写入已删除。请检查存储并重试重置。"),!removed);
+        }
+        if(localStorage.getItem(KEY)!==written)throw Error("Unknown outcome");
+      }catch(e){return uncertain();}
+      load();
+      finish(coreTr("Баллы и достижения заменены; байты подтверждены. Копия не удостоверяет результаты. Журнал попыток не изменён.","Points and achievements replaced; bytes verified. Backup does not authenticate results. Adaptive attempts unchanged.","积分及成就已替换，数据已验证。备份不验证真实性。个性化练习记录未改变。"));
+      document.dispatchEvent(new CustomEvent("pp:progress-update",{detail:snapshot()}));
+    },changed);
+  }
+  if(coreBackupRoot){
+    coreBackupRoot.addEventListener("change",function(e){if(e.target.id==="pp-core-backup-file"){var f=e.target.files[0];e.target.value="";if(f)corePreviewFile(f);}});
+    coreBackupRoot.addEventListener("click",function(e){
+      if(e.target.id==="pp-core-backup-export"){
+        try{var raw=coreBackupText(currentCoreBackup().data);if(new TextEncoder().encode(raw).length>CORE_BACKUP_LIMIT)throw Error("Too large");
+          var url=URL.createObjectURL(new Blob([raw],{type:"application/json;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="first-aid-private-points-backup.json";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+          coreSetMessage(coreTr("Копия подготовлена для скачивания. Храните приватно.","Backup prepared for download. Keep private.","备份已准备下载，请私密保存。"));
+        }catch(err){coreSetMessage(coreTr("Не удалось подготовить копию. Проверьте структуру журнала, часы и разрешения хранения.","Could not prepare backup. Check journal structure, clock and storage permissions.","无法准备备份。请检查日志结构、时钟及存储权限。"));}
+      }else if(e.target.id==="pp-core-backup-restore")coreRestore();
+      else if(e.target.id==="pp-core-backup-cancel"){coreClear();coreSetMessage(coreTr("Отменено. Новая запись не выполнялась.","Cancelled. No new write.","已取消，未执行新写入。"));}
+    });
+    document.addEventListener("pp:progress-update",renderCoreBackup);
+  }
+
   document.addEventListener("pp:test-complete", function (e) { var d=e.detail,at=Date.now();completion(function(){onTest(d,at);}); });
   document.addEventListener("pp:scenario-complete", function (e) {
     var d=e.detail,at=Date.now();
@@ -705,8 +871,10 @@
     journalLock: journalLock,
     storageWarning: storageWarning,
     updateLearningStatus: updateLearningStatus,
-    pending: function(){return pendingWrites;}
+    pending: function(){return pendingWrites;},
+    parsePrivateCoreBackup:parseCoreBackup
   };
+  renderCoreBackup();
   if(deletionProblem&&!enabled){
     journalLock(function(){
       readFault=false;

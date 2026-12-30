@@ -25,7 +25,10 @@
     TEST_TOPICS["topic-" + suffix] = TEST_TOPICS["builder-" + suffix] = topic;
   });
   TEST_TOPICS["mixed.json"] = TEST_TOPICS["course.json"] = "general";
-  var attempts = [], loadedEpoch=null, eventDetails=new WeakSet(), nextSequence=0, storageProblem = false, deletionProblem = false, root = document.getElementById("pp-adaptive-root");
+  var attempts = [], experimentalPolicy=false, loadedEpoch=null, eventDetails=new WeakSet(), nextSequence=0, storageProblem = false, deletionProblem = false, root = document.getElementById("pp-adaptive-root");
+  var backupRoot=document.getElementById("pp-adaptive-backup-root");
+  if(backupRoot===root)backupRoot=null;
+  var BACKUP_LIMIT=256*1024, backupPreview=null, backupRead=0, backupBusy=false, backupMessage="", backupLang="", backupUncertain=false;
   function consented() {
     // PP_PROGRESS is an in-memory flag: read the durable consent as well to
     // respect an opt-out performed in a different tab.
@@ -137,6 +140,7 @@
     return result;
   }
   function load() {
+    var priorEpoch=loadedEpoch;
     attempts=[];loadedEpoch=null;storageProblem=false;
     if (!consented()) {
       // An off-consent tab must not present previous records. Confirm that
@@ -146,6 +150,7 @@
     }
     try {
       loadedEpoch=generation();
+      if(priorEpoch!==loadedEpoch)experimentalPolicy=false;
       var raw=localStorage.getItem(KEY);
       if(raw===null){deletionProblem=false;return true;}
       var parsed=JSON.parse(raw);
@@ -293,11 +298,12 @@
   function routeHref(topic,level){
     return "scenarios.html?"+(topic==="general"?"":"topic="+encodeURIComponent(topic)+"&")+"level="+level;
   }
-  function plan(now){
+  function plan(now,experimental){
     now=integer(now,1,Date.now()+365*DAY)?now:Date.now();
     var rows=summarize(), known=new Set(rows.map(function(x){return x.topic;}));
-    var due=rows.filter(function(x){return x.dueAt<=now||x.status==="priority";}).sort(function(a,b){
-      return Number(b.status==="priority")-Number(a.status==="priority")||a.dueAt-b.dueAt||a.score-b.score;
+    if(experimental===true)rows=rows.map(function(x){return Object.assign({},x,{dueAt:x.lastAt+(x.lastScore<80?1:x.lastScore<100?7:14)*DAY});});
+    var due=rows.filter(function(x){return x.dueAt<=now||(experimental!==true&&x.status==="priority");}).sort(function(a,b){
+      return (experimental===true?0:Number(b.status==="priority")-Number(a.status==="priority"))||a.dueAt-b.dueAt||a.score-b.score;
     });
     var later=rows.filter(function(x){return !due.includes(x);}).sort(function(a,b){return a.dueAt-b.dueAt||a.score-b.score;});
     var unmeasured=Object.keys(TOPICS).filter(function(t){return t!=="general"&&!known.has(t);}).map(function(t){return {topic:t,title:topicTitle(t),href:routeHref(t,1)};});
@@ -336,6 +342,7 @@
       if(active&&root.contains(active))focus=active.getAttribute("data-adaptive-focus")||"";
     }
     function restoreFocus(){
+      renderBackup();
       var isOn=consented();
       if(window.PP_PROGRESS&&typeof window.PP_PROGRESS.updateLearningStatus==="function")
         window.PP_PROGRESS.updateLearningStatus("adaptive",{enabled:isOn,deletion:deletionProblem,problem:storageProblem,
@@ -362,6 +369,7 @@
       restoreFocus();return;
     }
     if(!consented()){
+      experimentalPolicy=false;
       root.innerHTML= '<section class="pp-card adaptive-card"><h2 tabindex="-1" data-adaptive-focus="heading">'+heading+'</h2><p>'+tr("Чтобы составить личный план, включите сохранение прогресса выше. Данные останутся в этом браузере.","Enable progress saving above to create your personal plan. Data stays in this browser.","请在上方启用进度保存以生成个人计划。数据仅保存在此浏览器。")+'</p></section>';
       restoreFocus();return;
     }
@@ -369,34 +377,40 @@
       root.innerHTML= '<section class="pp-card adaptive-card"><h2 tabindex="-1" data-adaptive-focus="heading">'+heading+'</h2><p role="status" aria-live="off">'+tr("Не удалось прочитать или записать журнал. Сохранённые записи не заменены. Проверьте настройки хранения; если журнал повреждён, подтвердите общий сброс прогресса.","Unable to read or write the history. Saved entries were not replaced. Check storage settings; if the history is damaged, use the confirmed progress reset.","无法读取或写入记录。已保存的记录未被覆盖。请检查存储设置；如记录损坏，请确认后重置进度。")+'</p><button type="button" class="btn secondary" data-adaptive-action="reload" data-adaptive-focus="reload">'+tr("Проверить ещё раз","Try again","重试")+'</button></section>';
       restoreFocus();return;
     }
-    var rows=summarize(), schedule=plan();
+    var rows=summarize(), schedule=plan(undefined,experimentalPolicy), unresolved=mistakes();
     function action(x){
       var label=x.topic==="general"?tr("Открыть практику всех тем","Open all-topic practice","打开综合练习"):tr("Открыть ситуации по теме","Practice this topic","练习本主题");
       return '<a data-adaptive-focus="plan-'+esc(x.topic)+'" aria-label="'+esc(label+" · "+x.title)+'" href="'+routeHref(x.topic,x.recommendedLevel||1)+'">'+label+'</a>';
     }
     function entry(x,when){
       var evidence=x.recentCount<2?tr("Предварительная оценка: одна попытка.","Preliminary estimate: one attempt.","初步评估：仅一次练习。"):"";
-      return '<li><strong>'+esc(x.title)+' — '+x.score+'%</strong> <span class="adaptive-tag">'+when+'</span><p>'+
-        tr("Сложность: ","Level: ","难度：")+levelName(x.recommendedLevel)+'. '+evidence+' '+action(x)+'</p></li>';
+      var exact=unresolved.find(function(m){return m.topic===x.topic;});
+      var details=tr("Попыток: ","Attempts: ","尝试次数：")+x.attempts+tr(" · Среднее по последним: "," · Average over latest: "," · 最近平均次数：")+x.recentCount+
+        tr(" · Последняя оценка: "," · Latest score: "," · 最新成绩：")+x.lastScore+"%";
+      var exactLink=exact?'<p><a data-adaptive-focus="card-error-'+esc(x.topic)+'-'+esc(exact.id)+'" href="scenarios.html?case='+encodeURIComponent(exact.id)+'">'+
+        tr("Незакрытая ошибка: ","Unresolved mistake: ","未纠正错误：")+esc(exact.title)+' ('+esc(exact.id)+')</a></p>':"";
+      return '<li><strong>'+esc(x.title)+' — '+x.score+'%</strong> <span class="adaptive-tag">'+when+'</span><p>'+details+'</p><p>'+
+        tr("Сложность: ","Level: ","难度：")+levelName(x.recommendedLevel)+'. '+evidence+' '+action(x)+'</p>'+exactLink+'</li>';
     }
-    function fullPlan(list,key,formatter){
-      var first=list.slice(0,5).map(formatter).join("");
-      return first?'<ol class="adaptive-route">'+first+'</ol>'+
-        (list.length>5?'<details class="adaptive-unmeasured" data-adaptive-details="'+key+'"><summary data-adaptive-focus="'+key+'-details">'+
-          tr("Ещё тем: ","More topics: ","更多主题：")+(list.length-5)+'</summary><ol class="adaptive-route" start="6">'+list.slice(5).map(formatter).join("")+'</ol></details>':""):"";
+    function fullPlan(list,key,formatter,limit){
+      if(limit===undefined)limit=5;
+      var first=list.slice(0,limit).map(formatter).join("");
+      return (first?'<ol class="adaptive-route">'+first+'</ol>':"")+
+        (list.length>limit?'<details class="adaptive-unmeasured" data-adaptive-details="'+key+'"><summary data-adaptive-focus="'+key+'-details">'+
+          (limit===0?tr("Все темы: ","All topics: ","全部主题："):tr("Ещё тем: ","More topics: ","更多主题："))+(list.length-limit)+'</summary><ol class="adaptive-route" start="'+(limit+1)+'">'+list.slice(limit).map(formatter).join("")+'</ol></details>':"");
     }
-    var next=fullPlan(schedule.due,"due",function(x){return entry(x,x.status==="priority"?tr("Приоритет сейчас","Priority now","立即优先"):tr("На сегодня","Today","今天"));});
+    var next=fullPlan(schedule.due,"due",function(x){return entry(x,!experimentalPolicy&&x.status==="priority"?tr("Приоритет сейчас","Priority now","立即优先"):tr("На сегодня","Today","今天"));},experimentalPolicy?3:5);
     var upcoming=fullPlan(schedule.later,"later",function(x){
       var days=Math.max(1,Math.ceil((x.dueAt-Date.now())/DAY));
       return entry(x,tr("Через ","In ","还需 ")+days+tr(" дн."," day(s)"," 天"));
-    });
+    },experimentalPolicy?0:5);
     var unmeasured=schedule.unmeasured.map(function(x){return '<li><a data-adaptive-focus="topic-'+esc(x.topic)+'" href="'+x.href+'">'+esc(x.title)+'</a></li>';}).join("");
     var table=rows.map(function(x){
       var status=x.status==="priority"?tr("Приоритетный повтор","Priority review","优先复习"):x.status==="practice"?tr("Доп. практика","More practice","增加练习"):tr("Устойчивый результат","Steady result","稳定结果");
       return '<tr><th scope="row">'+esc(x.title)+'</th><td>'+x.score+'%'+(x.recentCount<2?' *':'')+'</td><td>'+x.attempts+'</td><td>'+
         (x.averageDecisionSeconds===null?"—":x.averageDecisionSeconds+tr(" с"," s"," 秒"))+'</td><td>'+levelName(x.recommendedLevel)+'</td><td>'+status+'</td></tr>';
     }).join("");
-    var errorRows=mistakes().map(function(x){
+    var errorRows=unresolved.map(function(x){
       var label=tr("Пройти эту ситуацию снова","Retry this scenario","重新练习此情景");
       return '<li><strong>'+esc(x.title)+'</strong><p>'+esc(topicTitle(x.topic))+' · '+esc(x.id)+'</p><p>'+
         tr("Неверные решения в последней встрече с узлом: ","Latest unresolved wrong decisions: ","最近未纠正的错误决定：")+x.errors+
@@ -433,12 +447,14 @@
       (newest.length>10?'<details class="adaptive-unmeasured" data-adaptive-details="history"><summary data-adaptive-focus="history-details">'+tr("Архив попыток: ","Older attempts: ","较早练习：")+(newest.length-10)+'</summary><ol class="adaptive-history" start="11">'+newest.slice(10).map(function(a,i){return historyRow(a,i+10);}).join("")+'</ol></details>':''):"";
     root.innerHTML='<section class="pp-card adaptive-card"><div class="adaptive-head"><div><span class="pp-kicker">'+tr("Личное обучение","Personal learning","个人学习")+'</span><h2 tabindex="-1" data-adaptive-focus="heading">'+heading+'</h2></div><span class="pp-badge ok">'+attempts.length+tr(" попыток"," attempts"," 次尝试")+'</span></div>'+
       (attempts.some(function(a){return a.at>Date.now();})?'<p role="status" aria-live="off">'+tr("Некоторые сохранённые даты позже текущего времени устройства. Проверьте часы: история сохранена, но сроки повторения могут быть смещены.","Some saved dates are later than the device clock. Check the clock: history is retained, but review dates may be shifted.","部分保存日期晚于设备当前时间。请检查时钟：历史记录已保留，但复习日期可能偏移。")+'</p>':"")+
-      '<p>'+tr("План опирается на последние пять попыток по каждой теме. Одна попытка — предварительный результат (*). Сложность меняется только после двух ситуаций одного уровня. Темы со средней оценкой ниже 60% доступны для приоритетного повтора сейчас.","The plan uses up to five recent attempts per topic. One attempt is preliminary (*). Level changes require two scenarios at the same level. Topics averaging below 60% are priority reviews now.","计划基于每个主题最近五次以内的练习。一次练习为初步结果（*）。同一难度完成两次情景练习后才调整难度。平均成绩低于60%的主题立即优先复习。")+'</p>'+
+      '<p>'+tr("План опирается на последние пять попыток по каждой теме. Одна попытка — предварительный результат (*). Сложность меняется только после двух ситуаций одного уровня. В стандартном плане темы со средней оценкой ниже 60% доступны для приоритетного повтора сейчас.","The plan uses up to five recent attempts per topic. One attempt is preliminary (*). Level changes require two scenarios at the same level. In the standard plan, topics averaging below 60% are priority reviews now.","计划基于每个主题最近五次以内的练习。一次练习为初步结果（*）。同一难度完成两次情景练习后才调整难度。标准计划中平均成绩低于60%的主题立即优先复习。")+'</p>'+
+      '<label class="adaptive-experiment"><input type="checkbox" id="pp-adaptive-experiment" data-adaptive-focus="experiment" aria-describedby="pp-adaptive-experiment-note"'+(experimentalPolicy?' checked':'')+'> '+tr("Экспериментальная очередь 1/7/14 дней","Experimental 1/7/14-day queue","实验性1/7/14天复习队列")+'</label>'+
+      '<p class="pp-hint" id="pp-adaptive-experiment-note">'+tr("Гипотеза: повтор через 1 день при последней оценке ниже 80%, через 7 дней при 80–99%, через 14 дней при 100%. Без досрочного приоритета; сначала до трёх тем. Образовательный эффект не подтверждён. Только на этой странице, не меняет оценки, сохранённую историю или стандартный план.","Hypothesis: review after 1 day for a latest score below 80%, 7 days for 80–99%, 14 days for 100%. No early priority; initially up to three topics. Educational effect is not validated. This page only; does not change scores, saved history or the standard plan.","假设：最新成绩低于80%时1天后复习，80–99%时7天后，100%时14天后。不提前优先；初始最多三个主题。教育效果未验证。仅当前页面；不改变成绩、已保存历史或标准计划。")+'</p>'+
       '<h3>'+tr("На сегодня","Today","今日练习")+'</h3>'+
       (next?next:'<p>'+tr("Нет обязательных повторов. Выберите новую тему или начните диагностику.","No reviews due. Choose a new topic or start an assessment.","暂无到期复习。请选择新主题或开始测评。")+'</p><a class="btn secondary" data-adaptive-focus="diagnostic" href="tests.html?set=2">'+tr("Диагностика по алгоритму","Algorithm assessment","流程测评")+'</a>')+
       (upcoming?'<h3>'+tr("Следующие повторы","Upcoming reviews","后续复习")+'</h3>'+upcoming:'')+
       (unmeasured?'<details class="adaptive-unmeasured" data-adaptive-details="unmeasured"><summary data-adaptive-focus="unmeasured-details">'+tr("Темы без данных: ","Topics without data: ","尚无数据的主题：")+schedule.unmeasured.length+'</summary><p>'+tr("Отсутствие попыток не означает слабый навык. Выберите базовую ситуацию для диагностики.","No attempts does not imply low skill. Choose a basic scenario for assessment.","没有练习记录不代表能力不足。请选择基础情景进行测评。")+'</p><ul>'+unmeasured+'</ul></details>':'')+
-      (table?'<h3>'+tr("Динамика по темам","Topic results","主题成绩")+'</h3><div class="pp-table-wrap" data-adaptive-focus="topic-results" role="region" tabindex="0" aria-label="'+tr("Результаты по темам","Topic results","主题成绩")+'"><table class="pp-table adaptive-table"><thead><tr><th>'+tr("Тема","Topic","主题")+'</th><th>'+tr("Результат","Score","成绩")+'</th><th>'+tr("Попытки","Attempts","尝试次数")+'</th><th>'+tr("Среднее время решения","Mean decision time","平均决策时间")+'</th><th>'+tr("Следующая сложность","Next level","下次难度")+'</th><th>'+tr("Вывод","Status","状态")+'</th></tr></thead><tbody>'+table+'</tbody></table></div>':'')+
+      (table?'<h3>'+tr("Динамика по темам","Topic results","主题成绩")+'</h3><p class="pp-hint" id="pp-adaptive-denominator">'+tr("Результат — среднее по последним пяти или меньшему числу попыток в теме, с равным весом каждой попытки. Число попыток и среднее время решения учитывают всю сохранённую историю; время — только по зафиксированным решениям. Один тест с вопросами из нескольких тем может учитываться в каждой из них.","Score is the mean of up to five recent attempts in the topic, with each attempt weighted equally. The attempt count and mean decision time use all retained history; time includes recorded decisions only. A quiz with questions from several topics may count in each of those topics.","成绩为该主题最近最多五次尝试的平均值，各次尝试权重相同。尝试次数和平均决策时间使用全部已保存的历史记录；时间仅统计已记录的决策。包含多个主题题目的测验可能计入其中每个主题。")+'</p><div class="pp-table-wrap" data-adaptive-focus="topic-results" role="region" tabindex="0" aria-describedby="pp-adaptive-denominator" aria-label="'+tr("Результаты по темам","Topic results","主题成绩")+'"><table class="pp-table adaptive-table"><thead><tr><th>'+tr("Тема","Topic","主题")+'</th><th>'+tr("Результат","Score","成绩")+'</th><th>'+tr("Попытки","Attempts","尝试次数")+'</th><th>'+tr("Среднее время решения","Mean decision time","平均决策时间")+'</th><th>'+tr("Следующая сложность","Next level","下次难度")+'</th><th>'+tr("Вывод","Status","状态")+'</th></tr></thead><tbody>'+table+'</tbody></table></div>':'')+
       (errorRows.length?'<h3>'+tr("Ошибки для повторения","Mistakes to review","待复习错题")+'</h3><p>'+tr("Только ошибки, не исправленные при более позднем выборе в том же узле той же ситуации.","Only mistakes not corrected by a later choice at the same node of the same case.","仅显示同一情景的同一节点中尚未通过后续选择纠正的错误。")+'</p>'+errorList:'')+history+
       (rows.length?'<div class="adaptive-actions"><button type="button" class="btn secondary" data-adaptive-action="copy" data-adaptive-focus="copy">'+tr("Скопировать рекомендации преподавателю","Copy recommendations for instructor","复制教师建议")+'</button><button type="button" class="btn secondary" data-adaptive-action="json" data-adaptive-focus="json">'+tr("Экспортировать отчёт JSON","Export JSON report","导出 JSON 报告")+'</button><button type="button" class="btn ghost" data-adaptive-action="print" data-adaptive-focus="print">'+tr("Печать сводки","Print summary","打印摘要")+'</button></div>':'')+
       '<p class="pp-hint">'+tr("Учебная аналитика, не оценка медицинской компетентности. Записи только в этом браузере; отчёт создаётся вручную и содержит результаты, даты попыток и отметки перехода по ссылке справочника при наличии.","Learning analytics, not a clinical competence assessment. Browser-only data; reports are created manually and contain scores, attempt dates and recorded reference-link markers when available.","这是学习分析，不是医学能力评估。数据仅在本浏览器；报告由用户手动生成，包含成绩、练习日期和已有的参考链接操作标记。")+'</p></section>';
@@ -447,6 +463,174 @@
   function download(name,content,type){
     var blob=new Blob([content],{type:type}),url=URL.createObjectURL(blob),link=document.createElement("a");
     link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+  }
+  // Portable, private adaptive-only backup. Canonical wire format produced
+  // by this version; no generation, consent, XP or instructor data.
+  function validUnicode(s){
+    for(var i=0;i<s.length;i++){
+      var c=s.charCodeAt(i);
+      if(c>=0xd800&&c<=0xdbff){if(++i>=s.length||s.charCodeAt(i)<0xdc00||s.charCodeAt(i)>0xdfff)return false;}
+      else if(c>=0xdc00&&c<=0xdfff)return false;
+    }
+    return true;
+  }
+  function canonicalAttempts(list,strict){
+    if(!Array.isArray(list)||list.length>MAX_ATTEMPTS)throw Error("Invalid history");
+    var seen=new Set();
+    return list.map(function(item){
+      var a=normalize(item,true);
+      if(!a||!validUnicode(a.title)||seen.has(attemptKey(a)))throw Error("Invalid attempt");
+      if(strict&&(a.at>Date.now()||JSON.stringify(a)!==JSON.stringify(item)))throw Error("Invalid backup attempt");
+      seen.add(attemptKey(a));return a;
+    });
+  }
+  function backupText(list){return JSON.stringify({format:"pp-adaptive-private-backup",version:1,attempts:canonicalAttempts(list,true)});}
+  function parseBackup(raw){
+    if(typeof raw!=="string"||!raw||raw.length>BACKUP_LIMIT||raw.charCodeAt(0)===0xfeff)throw Error("Invalid backup");
+    var parsed=JSON.parse(raw);
+    if(!parsed||parsed.format!=="pp-adaptive-private-backup"||parsed.version!==1||backupText(parsed.attempts)!==raw)throw Error("Invalid backup format");
+    return canonicalAttempts(parsed.attempts,true);
+  }
+  function currentBackupState(){
+    // Read-only snapshot. Do not call load() here: preview/export must not
+    // repair, delete or replace anything even if current bytes are damaged.
+    if(!consented())throw Error("Consent required");
+    var epoch=generation(),raw=localStorage.getItem(KEY),items=[];
+    if(raw!==null){
+      if(raw.length>BACKUP_LIMIT)throw Error("Invalid current history");
+      var d=JSON.parse(raw);
+      if(!d||d.version!==1||(Object.hasOwn(d,"generation")?d.generation:null)!==epoch||
+        JSON.stringify(d)!==raw||Object.keys(d).some(function(k){return !["version","generation","attempts"].includes(k);}))throw Error("Invalid current history");
+      items=canonicalAttempts(d.attempts,false);
+      // Older saved attempts may omit decisions, but never silently discard
+      // unknown/invalid fields while producing a supposedly restorable copy.
+      d.attempts.forEach(function(item,i){
+        var normalized=items[i];
+        if(normalized.at>Date.now()||Object.keys(item).some(function(k){return !Object.hasOwn(normalized,k)||JSON.stringify(item[k])!==JSON.stringify(normalized[k]);})||
+          Object.keys(normalized).some(function(k){return k!=="decisions"&&!Object.hasOwn(item,k);}))throw Error("Invalid current attempt");
+      });
+    }
+    if(localStorage.getItem(CONSENT)!=="1"||generation()!==epoch||localStorage.getItem(KEY)!==raw)throw Error("History changed");
+    return {epoch:epoch,raw:raw,items:items};
+  }
+  function canRestore(){
+    try{return !!(window.navigator&&window.navigator.locks&&typeof window.navigator.locks.request==="function"&&window.PP_PROGRESS&&typeof window.PP_PROGRESS.journalLock==="function");}
+    catch(e){return false;}
+  }
+  function backupSetMessage(value,uncertain){backupMessage=value;backupUncertain=uncertain===true;renderBackup();}
+  function clearBackup(){backupPreview=null;backupRead++;backupBusy=false;}
+  function renderBackup(){
+    if(!backupRoot)return;
+    if(!consented()){
+      clearBackup();
+      var confirmedOff=false;
+      try{confirmedOff=localStorage.getItem(CONSENT)!=="1";}catch(e){}
+      backupLang="";
+      if(confirmedOff){backupMessage="";backupUncertain=false;backupRoot.hidden=true;backupRoot.textContent="";return;}
+      // Unreadable consent is not revocation. Hide data and controls, but
+      // retain a prior uncertain write status so it cannot disappear.
+      backupRoot.hidden=false;
+      var warning=backupRoot.querySelector("#pp-backup-consent-warning");
+      if(!warning){backupRoot.innerHTML='<section class="pp-card adaptive-card"><p id="pp-backup-status" role="status" aria-live="polite" aria-atomic="true"></p><p id="pp-backup-consent-warning"></p></section>';warning=backupRoot.querySelector("#pp-backup-consent-warning");}
+      var blocked=tr("Не удалось подтвердить согласие на хранение. Данные и действия с копией скрыты до повторной проверки.","Saving consent could not be confirmed. Backup data and controls are hidden until rechecked.","无法确认保存同意状态。备份数据及操作已隐藏，等待重新检查。");
+      if(warning.textContent!==blocked)warning.textContent=blocked;
+      var uncertain=backupUncertain?backupMessage:"",live=backupRoot.querySelector("#pp-backup-status");
+      if(live.textContent!==uncertain)live.textContent=uncertain;
+      return;
+    }
+    backupRoot.hidden=false;
+    if(backupLang!==lang()){
+      backupLang=lang();
+      backupRoot.innerHTML='<section class="pp-card adaptive-card"><h2>'+tr("Личная резервная копия попыток","Private attempt backup","个人练习备份")+'</h2><p>'+
+        tr("Это не отчёт преподавателю. Файл содержит результаты, даты, локальные идентификаторы попыток и отметки справочника; не содержит идентификатора курсанта или цитат справочника. Храните его приватно. Баллы, достижения и задания преподавателя в него не входят и при восстановлении не изменяются.","This is not an instructor report. The file contains scores, timestamps, local attempt IDs and reference-link markers; no learner identifier or reference excerpts. Keep it private. Points, achievements and instructor assignments are excluded and unchanged by restore.","这不是教师报告。文件包含成绩、日期、本地练习编号及参考链接标记，不包含学员身份标识或参考资料摘录。请私密保存。积分、成就及教师任务不包含在内，恢复不会更改它们。")+'</p>'+
+        '<button type="button" class="btn secondary" id="pp-backup-export">'+tr("Скачать резервную копию","Download private backup","下载个人备份")+'</button>'+
+        '<p><label for="pp-backup-file">'+tr("Выбрать резервную копию для предпросмотра без записи","Choose backup for preview without writing","选择备份，仅预览不写入")+'</label></p>'+
+        '<input type="file" id="pp-backup-file" accept=".json,application/json">'+
+        '<p id="pp-backup-preview"></p><div class="adaptive-actions"><button type="button" class="btn secondary" id="pp-backup-restore" hidden>'+tr("Заменить личный журнал попыток","Replace personal attempt history","替换个人练习历史")+'</button><button type="button" class="btn ghost" id="pp-backup-cancel" hidden>'+tr("Отменить","Cancel","取消")+'</button></div>'+
+        '<p id="pp-backup-status" role="status" aria-live="polite" aria-atomic="true"></p></section>';
+    }
+    var preview=backupRoot.querySelector("#pp-backup-preview"),status=backupRoot.querySelector("#pp-backup-status"),
+      restore=backupRoot.querySelector("#pp-backup-restore"),cancel=backupRoot.querySelector("#pp-backup-cancel");
+    var note=backupPreview?tr("Сейчас попыток: ","Current attempts: ","现有练习：")+backupPreview.current.items.length+
+      tr("; в копии: ","; in backup: ","；备份中：")+backupPreview.items.length+
+      tr(". Записи не изменены. Восстановление заменяет только этот журнал, не объединяет его. Сначала сохраните текущую копию.",". Nothing has been written. Restore replaces this journal only; it does not merge. Download the current backup first.","。尚未写入。恢复只替换此练习日志，不合并。请先下载当前备份。"):"";
+    if(!canRestore())note+=" "+tr("В этом браузере безопасная блокировка недоступна: только скачивание и предпросмотр.","Safe locking is unavailable in this browser: download and preview only.","此浏览器不支持安全锁定：仅可下载和预览。");
+    if(preview.textContent!==note)preview.textContent=note;
+    if(status.textContent!==backupMessage)status.textContent=backupMessage;
+    var previous=document.activeElement,
+      input=backupRoot.querySelector("#pp-backup-file");
+    restore.hidden=!backupPreview||!canRestore();restore.disabled=backupBusy;
+    cancel.hidden=!backupPreview&&!backupBusy;
+    input.disabled=backupBusy;
+    if((previous===restore&&restore.hidden)||(previous===cancel&&cancel.hidden))input.focus({preventScroll:true});
+  }
+  async function previewBackup(file){
+    clearBackup();
+    var token=backupRead;backupBusy=true;backupSetMessage(tr("Чтение копии…","Reading backup…","正在读取备份…"));
+    try{
+      if(!file||!Number.isSafeInteger(file.size)||file.size<1||file.size>BACKUP_LIMIT)throw Error("Invalid size");
+      var current=currentBackupState(),bytes=await file.arrayBuffer();
+      if(token!==backupRead)return;
+      if(!(bytes instanceof ArrayBuffer)||bytes.byteLength!==file.size)throw Error("Invalid file");
+      var data=new Uint8Array(bytes);
+      if(data[0]===239&&data[1]===187&&data[2]===191)throw Error("BOM");
+      var items=parseBackup(new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(data));
+      var fresh=currentBackupState();
+      if(fresh.epoch!==current.epoch||fresh.raw!==current.raw)throw Error("History changed");
+      backupPreview={current:current,items:items};backupBusy=false;
+      backupSetMessage(tr("Предпросмотр готов. Записи не изменены.","Preview ready. Nothing has been written.","预览已就绪。未写入任何记录。"));
+    }catch(e){
+      if(token!==backupRead)return;
+      clearBackup();backupSetMessage(tr("Копия не принята: неверный формат, размер, дата или изменившийся/недоступный журнал. Записи не изменены.","Backup rejected: invalid format, size, date, or changed/unavailable journal. Nothing has been written.","备份被拒绝：格式、大小、日期无效，或日志已变化／不可用。未写入任何记录。"));
+    }
+  }
+  function restoreBackup(){
+    if(!backupPreview||backupBusy||!canRestore()||!consented())return;
+    if(!window.confirm(tr("Заменить только личный журнал попыток резервной копией? Текущие попытки будут заменены. Баллы и достижения не изменятся.","Replace only your personal attempt journal with the backup? Current attempts will be replaced. Points and achievements will not change.","用备份替换个人练习日志吗？当前练习记录将被替换。积分及成就不会改变。")))return;
+    var selected=backupPreview,token=backupRead;backupBusy=true;
+    backupSetMessage(tr("Ожидание безопасной записи…","Waiting for safe write…","正在等待安全写入…"));
+    function finish(message,uncertain){if(token!==backupRead)return;clearBackup();backupSetMessage(message,uncertain);}
+    function changed(){finish(tr("Восстановление отменено: данные или согласие изменились, либо хранилище недоступно. Новая запись не выполнена. Повторите предпросмотр.","Restore cancelled: data or consent changed, or storage is unavailable. No new write was made. Preview again.","恢复已取消：数据或同意状态已变化，或存储不可用。未执行新写入。请重新预览。"));}
+    window.PP_PROGRESS.journalLock(function(){
+      if(token!==backupRead)return;
+      var current;
+      try{current=currentBackupState();if(current.epoch!==selected.current.epoch||current.raw!==selected.current.raw||!canRestore())return changed();
+        // Revalidate dates in case system time moved during preview.
+        canonicalAttempts(selected.items,true);
+      }catch(e){return changed();}
+      var written=JSON.stringify({version:1,generation:current.epoch,attempts:selected.items});
+      if(!safeSet(written)){
+        // A failed setItem is atomic for compliant localStorage. If a fault
+        // injection or nonstandard implementation changed it anyway, do
+        // not declare preservation without a verified read.
+        try{if(localStorage.getItem(KEY)===current.raw)return finish(tr("Не удалось записать копию. Прежние байты подтверждены.","Could not write backup. Previous bytes are confirmed unchanged.","无法写入备份。已确认原有数据未变化。"));}catch(e){}
+        return finish(tr("Исход записи неизвестен. Проверьте журнал после повторного открытия. Успешное восстановление не подтверждено.","Write outcome unknown. Reopen and check the journal. Successful restore is not confirmed.","写入结果未知。请重新打开并检查日志。未确认恢复成功。"),true);
+      }
+      try{
+        if(localStorage.getItem(CONSENT)!=="1"||generation()!==current.epoch){
+          var removed=removeExact(written);load();render();
+          return finish(removed?tr("Согласие или поколение изменилось. Восстановление не подтверждено.","Consent or generation changed. Restore not confirmed.","同意状态或代次已变化。未确认恢复。"):tr("Не удалось подтвердить удаление устаревшей записи. Проверьте хранилище и повторите сброс либо отключение.","Could not confirm removal of the obsolete write. Check storage and retry reset or opt-out.","无法确认已删除过时写入。请检查存储并重试重置或关闭保存。"));
+        }
+        if(localStorage.getItem(KEY)!==written||!consented())throw Error("Write uncertain");
+      }catch(e){
+        return finish(tr("Исход записи неизвестен. Проверьте журнал после повторного открытия. Успешное восстановление не подтверждено.","Write outcome unknown. Reopen and check the journal. Successful restore is not confirmed.","写入结果未知。请重新打开并检查日志。未确认恢复成功。"),true);
+      }
+      load();render();
+      finish(tr("Личный журнал заменён; записанные байты подтверждены. Баллы и достижения не изменены.","Personal attempt history replaced; written bytes verified. Points and achievements unchanged.","个人练习日志已替换，写入数据已验证。积分及成就未变化。"));
+    },changed);
+  }
+  if(backupRoot){
+    backupRoot.addEventListener("change",function(e){if(e.target.id==="pp-backup-file"){var file=e.target.files[0];e.target.value="";if(file&&consented())previewBackup(file);}});
+    backupRoot.addEventListener("click",function(e){
+      if(e.target.id==="pp-backup-export"){
+        try{var current=currentBackupState(),raw=backupText(current.items);
+          if(new TextEncoder().encode(raw).length>BACKUP_LIMIT)throw Error("Backup too large");
+          download("first-aid-private-attempt-backup.json",raw,"application/json;charset=utf-8");
+          backupSetMessage(tr("Копия подготовлена для скачивания. Храните файл приватно.","Backup prepared for download. Keep the file private.","备份已准备下载。请私密保存文件。"));
+        }catch(err){backupSetMessage(tr("Не удалось подготовить копию. Проверьте журнал, часы и разрешения хранилища.","Could not prepare backup. Check history, clock and storage permissions.","无法准备备份。请检查日志、时钟和存储权限。"));}
+      }else if(e.target.id==="pp-backup-restore")restoreBackup();
+      else if(e.target.id==="pp-backup-cancel"){clearBackup();backupSetMessage(tr("Отменено. Новая запись не выполнялась.","Cancelled. No new write was made.","已取消。未执行新写入。"));}
+    });
   }
   function exportReport(){
     var report={version:1,generatedAt:new Date().toISOString(),disclaimer:tr("Учебная аналитика, не оценка клинической компетентности.","Learning analytics, not a clinical competence assessment.","学习分析不代表临床能力评估。"),referenceTrackingNote:tr("referenceOpened отмечает только зарегистрированный переход по ссылке справочника: true — зарегистрирован, false — не зарегистрирован, отсутствие поля — нет данных. Не доказывает чтение или отсутствие помощи и не меняет оценку.","referenceOpened records activation of the reference link only: true — recorded, false — not recorded, field absent — unknown. It does not prove reading or lack of assistance and does not change scores.","referenceOpened 仅记录参考链接操作：true — 已记录，false — 未记录，缺少字段 — 未知。该标记不能证明已阅读或未获得帮助，也不改变成绩。"),summary:summarize(),mistakes:mistakes().map(function(m){delete m.title;return m;}),attempts:snapshot().map(function(a){delete a.title;delete a.mix;delete a.attemptId;return a;})};
@@ -477,7 +661,7 @@
   }
   document.addEventListener("pp:scenario-complete",onScenario);
   document.addEventListener("pp:test-complete",onTest);
-  document.addEventListener("pp:progress-reset",function(){attempts=[];discardOld(true);render();});
+  document.addEventListener("pp:progress-reset",function(){experimentalPolicy=false;attempts=[];discardOld(true);render();});
   document.addEventListener("pp:progress-update",function(){
     if(!consented()){attempts=[];discardOld(false);}else load();
     render();
@@ -486,8 +670,17 @@
     window.addEventListener("storage",function(e){if(e.key===KEY||e.key===CONSENT||e.key===GENERATION||e.key===null){load();render();}});
     window.addEventListener("pageshow",function(e){if(e.persisted){load();render();}});
   }
-  if(root)root.addEventListener("click",onRootClick);
+  if(root){
+    root.addEventListener("click",onRootClick);
+    root.addEventListener("change",function(e){
+      if(e.target&&e.target.id==="pp-adaptive-experiment"&&consented()&&!storageProblem&&!deletionProblem){
+        experimentalPolicy=e.target.checked;
+        Array.from(root.querySelectorAll('details[data-adaptive-details="due"],details[data-adaptive-details="later"]')).forEach(function(d){d.open=false;});
+        render();
+      }
+    });
+  }
   load();
-  window.PP_ADAPTIVE={snapshot:snapshot,summary:summarize,recommendations:recommendations,plan:plan,mistakes:mistakes,teacherSummary:teacherSummary,render:render};
+  window.PP_ADAPTIVE={snapshot:snapshot,summary:summarize,recommendations:recommendations,plan:plan,mistakes:mistakes,teacherSummary:teacherSummary,parsePrivateBackup:parseBackup,render:render};
   render();
 })();

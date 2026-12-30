@@ -354,3 +354,37 @@ console.log("Post-write revoke/reset cleanup, newer-generation preservation, and
  assert.deepEqual(Array.from(reloaded.api.snapshot(),a=>a.referenceOpened),[undefined,true,false]);
  console.log("Neutral reference-link marker true/false/legacy unknown retained, assigned excluded, scores/due plan unchanged.");
 })();
+
+(function experimentalQueue(){
+ const now=Date.now()-86400000*20,day=86400000;
+ const rt=runtime({value:true});
+ const add=(id,topic,correct)=>emit(rt,"pp:scenario-complete",{id,topic,level:1,correct,total:100,completedAt:now,elapsedSeconds:12,decisions:[]});
+ add("s031","bleed",50);add("s001","cpr",90);add("s003","safety",100);
+ const raw=rt.values.get("pp-adaptive-learning-v1"), summary=JSON.stringify(rt.api.summary());
+ assert.equal(rt.api.plan(now).due[0].topic,"bleed");
+ for(const [topic,days] of [["bleed",1],["cpr",7],["safety",14]]){
+   const boundary=now+days*day;
+   assert.equal(rt.api.plan(boundary-1,true).later.find(x=>x.topic===topic).dueAt,boundary);
+   assert.ok(rt.api.plan(boundary,true).due.some(x=>x.topic===topic));
+ }
+ assert.equal(rt.api.summary().find(x=>x.topic==="cpr").dueAt,now+3*day);
+ assert.equal(rt.api.summary().find(x=>x.topic==="safety").dueAt,now+7*day);
+ assert.equal(JSON.stringify(rt.api.summary()),summary);
+ assert.equal(rt.values.get("pp-adaptive-learning-v1"),raw);
+ assert.match(rt.root.innerHTML,/Попыток: 1 · Среднее по последним: 1 · Последняя оценка: 50%/);
+ const off=runtime({value:false});assert.doesNotMatch(off.root.innerHTML,/pp-adaptive-experiment/);
+ assert.equal(off.api.plan(now,true).due.length,0);
+ console.log("Experimental queue deterministic 24/168/336-hour boundaries; unchanged default plan/bytes and consent gating PASS.");
+})();
+
+(function privateBackupParsing(){
+ const rt=runtime({value:true});const at=Date.now()-1000;
+ emit(rt,"pp:scenario-complete",{id:"s031",topic:"bleed",title:"Synthetic",level:1,correct:1,total:1,elapsedSeconds:1,completedAt:at,decisions:[]});
+ const record=rt.api.snapshot()[0],text=JSON.stringify({format:"pp-adaptive-private-backup",version:1,attempts:[record]});
+ assert.equal(rt.api.parsePrivateBackup(text).length,1);
+ for(const invalid of [text.replace('"version":1','"version":1,"version":1'),text.replace('"version":1','"version":2'),text.replace('"version":1','"version":1,"generation":"foreign"'),text+"\n",JSON.stringify({format:"pp-adaptive-private-backup",version:1,attempts:[record,record]}),text.replace(String(at),String(Date.now()+dayForBackup())),text.replace("Synthetic","\\ud800"),text.replace('"level":1','"level":4')])
+  assert.throws(()=>rt.api.parsePrivateBackup(invalid));
+ function dayForBackup(){return 86400000;}
+ assert.equal(rt.api.snapshot().length,1);
+ console.log("Private backup parser: canonical v1, duplicate keys/IDs, foreign epoch, future date, malformed UTF-16 and invalid attempt rejected.");
+})();

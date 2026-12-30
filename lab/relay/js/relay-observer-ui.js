@@ -53,7 +53,11 @@ const paste=document.getElementById('observer-paste'),files=document.getElementB
 const descriptions={accepted:'новые',duplicate:'повторные',conflict:'конфликтные ID изолированы',quarantined:'ранее изолированные ID',legacy:'сводки V8 без ID (не входят в расчёт)','legacy-duplicate':'повторные V8 без ID','invalid':'отклонённые'};
 function stage(){return {records:new Map(ledger.records),conflicts:new Set(ledger.conflicts),legacy:new Set(ledger.legacy)}}
 function apply(staged){ledger.records=staged.records;ledger.conflicts=staged.conflicts;ledger.legacy=staged.legacy}
-function controls(run){active=run;pasteButton.disabled=fileButton.disabled=files.disabled=paste.disabled=clear.disabled=run;cancel.hidden=!run;csvButton.disabled=sheetButton.disabled=run||ledger.records.size===0}
+function controls(run,restoreFocus=true){
+ const prior=document.activeElement,move=run&&[pasteButton,fileButton,files,paste,clear,csvButton,sheetButton].includes(prior);
+ active=run;pasteButton.disabled=fileButton.disabled=files.disabled=paste.disabled=clear.disabled=run;cancel.hidden=!run;csvButton.disabled=sheetButton.disabled=run||ledger.records.size===0;
+ if(move)cancel.focus();else if(!run&&restoreFocus&&prior===cancel)fileButton.focus();
+}
 function announce(counts){live.textContent=Object.entries(descriptions).filter(([k])=>counts[k]).map(([k,l])=>l+': '+counts[k]).join('; ')||'Нет новых листов.';}
 function summarize(){
  out.replaceChildren();const obj=C.summarize(ledger);csvButton.disabled=sheetButton.disabled=active||obj.accepted===0;
@@ -94,9 +98,9 @@ fileButton.addEventListener('click',async()=>{
   if(run!==epoch)return;apply(st);announce(counts);summarize();files.value='';
  }finally{if(run===epoch)controls(false)}
 });
-function abort(msg){if(!active)return;++epoch;controls(false);files.value='';live.textContent=msg;}
+function abort(msg,restoreFocus=true){if(!active)return;++epoch;controls(false,restoreFocus);files.value='';live.textContent=msg;}
 cancel.addEventListener('click',()=>abort('Импорт отменён. Предыдущий журнал не изменился.'));
-window.addEventListener('pagehide',()=>abort('Импорт прерван при уходе со страницы. Предыдущий журнал не изменился.'));
+window.addEventListener('pagehide',()=>abort('Импорт прерван при уходе со страницы. Предыдущий журнал не изменился.',false));
 clear.addEventListener('click',()=>{if(active)return;if(!window.confirm('Очистить локальный журнал? Скачанные файлы останутся.'))return;ledger.records.clear();ledger.conflicts.clear();ledger.legacy.clear();live.textContent='Журнал очищен.';summarize()});
 csvButton.addEventListener('click',()=>{if(!active&&ledger.records.size)save(C.csv(ledger),'',live,true)});
 sheetButton.addEventListener('click',()=>{if(!active&&ledger.records.size)save(C.spreadsheetCsv(ledger),'',live,'spreadsheet')});

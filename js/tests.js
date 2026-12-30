@@ -46,7 +46,7 @@
   function el(id) { return document.getElementById(id); }
   var levels = [tr("Все уровни","All levels","所有难度"), tr("Базовый","Basic","基础"),
     tr("Средний","Intermediate","中级"), tr("Продвинутый","Advanced","高级")];
-  var topics, bank, requested = 32;
+  var topics, bank, requested = 32, diagnosticPair = null;
   var course = tr("Весь курс","Full course","全部课程");
   var mixed = tr("По темам","By topic","按主题");
   var practice = tr("Тренировка","Practice","练习");
@@ -59,7 +59,7 @@
         '　/　' + tr("Вопросов","Questions","题数") + ' · ' + t.count + '</div>' +
         '<h3>' + esc(t.title) + '</h3>' +
         (t.description ? '<p class="meta">' + esc(t.description) + '</p>' : '') +
-        '<button class="btn secondary" type="button" data-test="' + esc(t.file) + '">' + tr("Начать","Start","开始") + '</button></article>';
+        '<button class="btn secondary" type="button" id="ready-test-' + (i+1) + '" data-test="' + esc(t.file) + '">' + tr("Начать","Start","开始") + '</button></article>';
     });
     listEl.innerHTML = html + '</div>';
   }
@@ -70,8 +70,13 @@
     el("quiz-intro").textContent = bank.length + tr(" вопросов · "," questions · "," 题 · ") +
       topics.length + tr(" тем · "," topics · "," 个主题 · ") + state.index.length + tr(" готовый тест"," ready tests"," 套测验");
     el("builder").innerHTML =
-      '<div class="qb-row"><h2>' + tr("Собрать тест","Build a test","组卷") + '</h2><a href="#ready">' +
-      tr("Готовые тесты ↓","Ready tests ↓","现成测验 ↓") + '</a></div>' +
+      '<div class="qb-quick"><div><strong>' + tr("Быстрая тренировка","Quick practice","快速练习") +
+      '</strong><p id="quick-info">' + tr("5 вопросов по разным темам с разбором каждого ответа.","5 questions on different topics with instant feedback.","涵盖 5 个不同主题，每题作答后立即查看解析。") +
+      '</p></div><button type="button" class="btn key-3d key-orange" id="quick-practice" aria-describedby="quick-info">' +
+      tr("Начать тренировку","Start practice","开始练习") + '</button></div>' +
+      '<div class="qb-row"><h2>' + tr("Собрать тест","Build a test","组卷") + '</h2><div class="qb-shortcuts"><a href="#ready">' +
+      tr("Готовые тесты ↓","Ready tests ↓","现成测验 ↓") + '</a><a href="#paired-diagnostic-title">' +
+      tr("Диагностика A/B ↓","A/B diagnostic ↓","A/B 诊断 ↓") + '</a></div></div>' +
       '<div class="qb-row qb-scope"><button type="button" class="chip" id="whole" aria-pressed="true">' + course +
       '</button><button type="button" class="chip" id="pick" aria-pressed="false">' + mixed + '</button></div>' +
       '<div id="pick-list" hidden><div class="qb-row"><span>' + tr("Отметьте одну или несколько тем","Choose one or more topics","选择一个或多个主题") +
@@ -89,8 +94,8 @@
       '<div class="qb-row qb-presets">' + [5,10,16,32,50,0].map(function (n) {
         return '<button type="button" class="chip" data-size="' + n + '">' + (n || tr("Все","All","全部")) + '</button>';
       }).join("") + '</div>' +
-      '<p id="quiz-meta" aria-live="polite"></p><div class="qb-row qb-submit"><button class="btn" type="button" id="generate"></button>' +
-      '<button class="btn secondary" type="button" id="share">' + tr("Ссылка на настройки","Share settings","分享设置") + '</button></div>' +
+      '<p id="quiz-meta" aria-live="polite"></p><div class="qb-row qb-submit"><button class="btn key-3d key-violet" type="button" id="generate"></button>' +
+      '<button class="btn secondary key-3d key-dark" type="button" id="share">' + tr("Ссылка на настройки","Share settings","分享设置") + '</button></div>' +
       '<div id="shared" role="status"></div>';
 
     el("ready").textContent = tr("Готовые тесты","Ready tests","现成测验");
@@ -116,6 +121,7 @@
         refresh(true);
       };
     });
+    el("quick-practice").onclick = quickPractice;
     el("generate").onclick = generate;
     el("share").onclick = function () {
       var url = new URL("tests.html",document.baseURI);
@@ -138,6 +144,157 @@
       el("mode").value = saved[4];
       scope(mask === 65535);
     } else refresh(true);
+    buildDiagnosticPanel();
+    el("paired-diagnostic-title").setAttribute("tabindex","-1");
+  }
+
+  function buildDiagnosticPanel(){
+    diagnosticPair=null;
+    var host=el("builder");
+    var section=document.createElement("section");
+    section.id="paired-diagnostic";
+    section.setAttribute("aria-labelledby","paired-diagnostic-title");
+    section.className="pp-card";
+    section.style.marginTop="20px";
+    if(!window.PP_DIAGNOSTIC_PAIR){
+      section.innerHTML='<h3 id="paired-diagnostic-title">'+tr("Парная диагностика","Paired diagnostic","配对诊断")+'</h3><p role="status">'+tr("Подбор пар недоступен. Обычные тесты работают.","Pair builder unavailable. Ordinary quizzes still work.","配对生成不可用。普通测验仍可使用。")+'</p>';
+      host.appendChild(section);return;
+    }
+    section.innerHTML='<h3 id="paired-diagnostic-title">'+tr("Парная короткая диагностика","Short paired diagnostic","短配对诊断")+'</h3><p>'+
+      tr("Два варианта A и B по 8–12 вопросов: одинаковые темы, уровни сложности и типы ответов, разные ключи вопросов. Это структурное сопоставление, не психометрическая калибровка или доказанная равноценность; число вариантов ответа может различаться. Учебная апробация не проведена.","Two forms A and B of 8–12 questions: same topics, difficulty levels and response types, different question keys. Structural matching only, not psychometric calibration or proven equivalence; option counts may differ. No educational pilot has been conducted.","A、B两卷各8–12题：主题、难度和作答类型相同，题目键不同。仅结构匹配，非心理测量校准或已证实等值；选项数量可能不同。未进行教育试验。")+'</p><p>'+
+      tr("Выберите только нужные темы, длину и число для воспроизводимого подбора. Наборы хранятся в памяти этой страницы. Завершённый вариант учитывается как обычная личная попытка при включённом сохранении; до завершения результаты не записываются. Баллы начисляются по прежним правилам.","Choose only relevant topics, length and a reproducibility number. Forms stay in this page's memory. A completed form counts as an ordinary personal attempt when saving is enabled; nothing is recorded before completion. Existing points rules apply.","仅选择相关主题、题数和可复现编号。试卷仅保存在本页内存中。开启保存时，完成的试卷计为普通个人练习；完成前不写入结果。积分沿用原规则。")+'</p>'+
+      '<fieldset><legend>'+tr("Темы диагностики","Diagnostic topics","诊断主题")+'</legend><div class="topic-grid">'+topics.map(function(t){
+        return '<label><input type="checkbox" data-pair-topic value="'+t.topic+'"><span>'+esc(t.title)+'</span></label>';
+      }).join("")+'</div></fieldset>'+
+      '<div class="qb-fields"><label>'+tr("Вопросов в каждом варианте","Questions per form","每卷题数")+'<select id="pair-count"><option value="">'+tr("Выберите","Choose","请选择")+'</option>'+[8,9,10,11,12].map(function(n){return '<option value="'+n+'">'+n+'</option>';}).join("")+'</select></label>'+
+      '<label>'+tr("Сложность","Difficulty","难度")+'<select id="pair-level">'+levels.map(function(v,i){return '<option value="'+i+'">'+esc(v)+'</option>';}).join("")+'</select></label>'+
+      '<label>'+tr("Число воспроизводимости (0–4294967295)","Reproducibility number (0–4294967295)","可复现编号（0–4294967295）")+'<input id="pair-seed" type="number" min="0" max="4294967295" step="1" inputmode="numeric"></label></div>'+
+      '<div class="qb-row qb-submit"><button type="button" class="btn secondary" id="pair-build">'+tr("Подобрать A и B","Build A and B","生成A、B")+'</button></div><p id="pair-status" role="status" aria-live="polite"></p><div id="pair-output" hidden></div>';
+    host.appendChild(section);
+    function settings(){
+      var picked=Array.from(section.querySelectorAll("[data-pair-topic]:checked")).map(function(c){return Number(c.value);});
+      var count=Number(el("pair-count").value),seedInput=el("pair-seed"),seed=seedInput.valueAsNumber,level=Number(el("pair-level").value);
+      return {topics:picked,count:count,seed:seed,levels:level?[level]:[1,2,3],valid:picked.length>0&&count>=8&&count<=12&&seedInput.value!==""&&Number.isSafeInteger(seed)&&seed>=0&&seed<=4294967295};
+    }
+    function invalidate(){
+      diagnosticPair=null;el("pair-output").hidden=true;el("pair-output").innerHTML="";
+      var status=el("pair-status"),message=tr("Настройки изменены. Подберите новую пару.","Settings changed. Build a new pair.","设置已变化，请重新生成。");
+      if(status.textContent!==message)status.textContent=message;
+      el("pair-build").disabled=!settings().valid;
+    }
+    section.querySelectorAll("[data-pair-topic],#pair-count,#pair-level").forEach(function(c){c.addEventListener("change",invalidate);});
+    el("pair-seed").addEventListener("input",invalidate);
+    el("pair-build").disabled=true;
+    el("pair-status").textContent=tr("Выберите темы, длину и число.","Choose topics, length and number.","请选择主题、题数和编号。");
+    function responseType(type){return type==="single"?tr("Один вариант","Single choice","单选"):type==="multiple"?tr("Несколько вариантов","Multiple choice","多选"):tr("Ввод ответа","Written answer","填答");}
+    el("pair-build").onclick=function(){
+      var cfg=settings(),output=el("pair-output"),status=el("pair-status");diagnosticPair=null;output.hidden=true;output.innerHTML="";
+      if(!cfg.valid)return;
+      var result;
+      try{result=window.PP_DIAGNOSTIC_PAIR.build(bank,cfg);}catch(e){status.textContent=tr("Не удалось проверить банк вопросов. Пара не создана.","Question bank validation failed. No pair created.","题库验证失败，未生成配对。");return;}
+      if(!result.ok){
+        var message=result.reason==="too-many-topics"?tr("Тем больше, чем вопросов в каждом варианте.","More selected topics than questions per form.","所选主题多于每卷题数。"):
+          result.reason==="unpaired-topic"?tr("Для одной или нескольких тем нет пары при выбранной сложности.","At least one topic has no pair at the selected level.","至少一个主题在所选难度下无匹配题。"):
+          tr("Недостаточно разных вопросов для двух вариантов.","Not enough distinct questions for two forms.","不同题目不足以生成两卷。");
+        status.textContent=message+" "+tr("Доступных пар: ","Available pairs: ","可用配对：")+result.availablePairs+". "+
+          tr("Пара не создана. Измените темы, длину или сложность.","No forms created. Change topics, length or difficulty.","未生成试卷。请更改主题、题数或难度。");
+        output.innerHTML='<ul>'+result.topicCapacity.map(function(row){return '<li>'+esc(topics[row.topic-1].title)+': '+row.pairs+'</li>';}).join("")+'</ul>';output.hidden=false;return;
+      }
+      // Rebind only by canonical composite source identity, then validate
+      // again against actual bank rows before opening the existing engine.
+      var byKey=new Map(bank.map(function(q){return [q.file+"::"+q.id,q];}));
+      function bind(form){return form.map(function(ref){
+        var q=byKey.get(ref.key);if(!q||q.topic!==ref.topic||q.level!==ref.level||q.type!==ref.type)throw Error("Question metadata changed");return q;
+      });}
+      try{
+        if(new Set(result.formA.concat(result.formB).map(function(q){return q.key;})).size!==cfg.count*2)throw Error("Question overlap");
+        diagnosticPair={result:result,A:bind(result.formA),B:bind(result.formB)};
+      }catch(err){status.textContent=tr("Не удалось связать точные вопросы. Пара не создана.","Could not bind exact questions. No pair created.","无法绑定准确题目，未生成配对。");return;}
+      status.textContent=tr("Два набора готовы. В каждом вопросов: ","Both forms ready. Questions per form: ","两卷已就绪。每卷题数：")+cfg.count+
+        tr(". Общих ключей нет. Записи не созданы.",". No shared keys. No records created.","。无共享键，未创建记录。");
+      output.innerHTML='<h3>'+tr("Одинаковый состав A и B","Matching composition A and B","A、B相同结构")+'</h3><ul>'+result.strata.map(function(row){
+        return '<li>'+esc(topics[row.topic-1].title)+' · '+esc(levels[row.level])+' · '+responseType(row.type)+' × '+row.count+'</li>';
+      }).join("")+'</ul><details><summary>'+tr("Ключи вопросов A и B","Question keys A and B","A、B题目键")+'</summary>'+
+        ["A","B"].map(function(name){return '<h4>'+tr("Вариант ","Form ","试卷 ")+name+'</h4><ol>'+result["form"+name].map(function(q){return '<li><code style="overflow-wrap:anywhere">'+esc(q.key)+'</code></li>';}).join("")+'</ol>';}).join("")+'</details>'+
+        '<div class="qb-row qb-submit"><button type="button" class="btn" id="pair-start-A">'+tr("Начать вариант A","Start form A","开始A卷")+'</button><button type="button" class="btn" id="pair-start-B">'+tr("Начать вариант B","Start form B","开始B卷")+'</button></div>';
+      output.hidden=false;
+      ["A","B"].forEach(function(name){el("pair-start-"+name).onclick=function(){startDiagnostic(name);};});
+    };
+    buildDiagnosticScenarios(section);
+  }
+  function buildDiagnosticScenarios(host){
+    var panel=document.createElement("section"),raw=null,busy=false;
+    panel.id="paired-scenarios";
+    panel.setAttribute("aria-labelledby","paired-scenarios-title");
+    panel.innerHTML='<h4 id="paired-scenarios-title">'+tr("Две диагностические ситуации","Two diagnostic situations","两个诊断情景")+'</h4><p>'+
+      tr("Выберите отдельно нужную тему и заявленную сложность, затем две разные базовые ситуации из существующего каталога. Сопоставляются только эти два признака; одинаковое число шагов, смысловая или психометрическая равноценность не подтверждены. Это не задание преподавателя и не аттестация.","Choose a relevant scenario topic and declared difficulty separately, then two distinct base cases from the existing catalogue. Only these two features are matched; equal step count, semantic or psychometric equivalence is not established. This is not an instructor assignment or qualification.","单独选择相关情景主题和标示难度，再从现有目录选择两个不同的基础情景。仅匹配这两个特征；未确认步骤数量、语义或心理测量等值。这不是教师任务或资格认证。")+'</p><p>'+
+      tr("Ссылка открывает обычную самостоятельную ситуацию в новой вкладке; выбранные варианты тестов останутся здесь. Результаты не объединяются и не сохраняются при выборе; завершение подчиняется обычным правилам сохранения и баллов.","Each link opens an ordinary independent scenario in a new tab; the selected quiz forms stay here. Choosing does not combine or save results; completion follows ordinary consent and points rules.","每个链接在新标签页打开普通独立情景；已选测验仍留在此页。选择不会合并或保存结果；完成时遵循普通保存和积分规则。")+'</p>'+
+      '<button type="button" id="pair-scn-load" class="btn secondary">'+tr("Загрузить каталог ситуаций","Load scenario catalogue","加载情景目录")+'</button><p id="pair-scn-status" role="status" aria-live="polite"></p><div id="pair-scn-fields" hidden></div><div id="pair-scn-links" hidden></div>';
+    host.appendChild(panel);
+    var load=el("pair-scn-load"),status=el("pair-scn-status"),fields=el("pair-scn-fields"),links=el("pair-scn-links");
+    function say(text){if(status.textContent!==text)status.textContent=text;}
+    function clearLinks(){links.hidden=true;links.innerHTML="";}
+    function options(rows){
+      return '<option value="">'+tr("Выберите","Choose","请选择")+'</option>'+rows.map(function(q){return '<option value="'+esc(q.id)+'">'+esc(q.title)+' ('+esc(q.id)+')</option>';}).join("");
+    }
+    function selectedGroup(){
+      var topic=el("pair-scn-topic").value,level=Number(el("pair-scn-level").value);
+      return topic&&level?{topic:topic,level:level}:null;
+    }
+    function updatePair(){
+      clearLinks();var group=selectedGroup();if(!group)return;
+      var result;
+      try{result=PP_DIAGNOSTIC_PAIR.scenarioPair(raw,group.topic,group.level,[el("pair-scn-A").value,el("pair-scn-B").value]);}
+      catch(e){say(tr("Каталог не удалось проверить. Ситуации не выбраны.","Catalogue validation failed. No situations selected.","目录验证失败，未选择情景。"));return;}
+      if(!result.ok){
+        say(result.reason==="insufficient-cases"?tr("Недостаточно разных базовых ситуаций. Доступно: ","Not enough distinct base cases. Available: ","不同基础情景不足。可用：")+result.available+
+          tr(". Выберите другую тему или сложность.",". Change topic or difficulty.","。请选择其他主题或难度。"):
+          result.reason==="duplicate-case"?tr("Нужны две разные ситуации. Ссылки не созданы.","Choose two distinct cases. No links created.","请选择两个不同情景，未生成链接。"):
+          tr("Выберите две ситуации из этой группы. Доступно: ","Choose two cases from this group. Available: ","从此组选择两个情景。可用：")+result.available);
+        return;
+      }
+      say(tr("Выбраны две разные ситуации с одинаковой заявленной темой и сложностью. Записи не созданы.","Two distinct cases with the same declared topic and difficulty selected. No records created.","已选择主题及标示难度相同的两个不同情景，未创建记录。"));
+      links.innerHTML='<div class="qb-row qb-submit">'+result.pair.map(function(q,i){
+        var name=i?"B":"A";return '<a class="btn secondary" id="pair-scn-open-'+name+'" target="_blank" rel="noopener" href="scenarios.html?case='+encodeURIComponent(q.id)+'">'+
+          tr("Открыть ситуацию ","Open case ","打开情景 ")+name+' · '+esc(q.title)+' ('+esc(q.id)+')</a>';
+      }).join("")+'</div>';links.hidden=false;
+    }
+    function refreshGroup(){
+      clearLinks();var group=selectedGroup(),a=el("pair-scn-A"),b=el("pair-scn-B");
+      a.innerHTML=b.innerHTML=options([]);a.disabled=b.disabled=true;
+      if(!group){say(tr("Выберите тему и сложность ситуаций.","Choose the scenario topic and difficulty.","请选择情景主题和难度。"));return;}
+      try{
+        var result=PP_DIAGNOSTIC_PAIR.scenarioPair(raw,group.topic,group.level,[]);
+        a.innerHTML=b.innerHTML=options(result.choices);a.disabled=b.disabled=result.available<2;updatePair();
+      }catch(e){say(tr("Каталог не удалось проверить. Ситуации не выбраны.","Catalogue validation failed. No situations selected.","目录验证失败，未选择情景。"));}
+    }
+    load.onclick=function(){
+      if(busy)return;
+      busy=true;load.setAttribute("aria-disabled","true");say(tr("Загрузка каталога…","Loading catalogue…","正在加载目录…"));
+      Promise.resolve().then(function(){return PP.loadScenarioBankJson();}).then(function(data){
+        var catalogue=PP_DIAGNOSTIC_PAIR.scenarioCatalogue(data);if(!panel.isConnected)return;
+        raw=data;
+        fields.innerHTML='<div class="qb-fields"><label>'+tr("Тема ситуаций","Scenario topic","情景主题")+'<select id="pair-scn-topic">'+options(catalogue.topics.map(function(t){return {id:t.id,title:t.title};}))+'</select></label>'+
+          '<label>'+tr("Заявленная сложность","Declared difficulty","标示难度")+'<select id="pair-scn-level"><option value="">'+tr("Выберите","Choose","请选择")+'</option>'+[1,2,3].map(function(n){return '<option value="'+n+'">'+esc(levels[n])+'</option>';}).join("")+'</select></label></div>'+
+          '<div class="qb-fields"><label>'+tr("Ситуация A","Case A","情景A")+'<select id="pair-scn-A" disabled>'+options([])+'</select></label>'+
+          '<label>'+tr("Ситуация B","Case B","情景B")+'<select id="pair-scn-B" disabled>'+options([])+'</select></label></div>';
+        fields.hidden=false;
+        ["pair-scn-topic","pair-scn-level"].forEach(function(id){el(id).addEventListener("change",refreshGroup);});
+        ["pair-scn-A","pair-scn-B"].forEach(function(id){el(id).addEventListener("change",updatePair);});
+        var owned=document.activeElement===load;load.hidden=true;refreshGroup();if(owned)el("pair-scn-topic").focus();
+      }).catch(function(){
+        if(!panel.isConnected)return;
+        raw=null;fields.hidden=true;clearLinks();load.hidden=false;load.removeAttribute("aria-disabled");
+        say(tr("Каталог ситуаций недоступен. Повторите загрузку; обычные тесты по-прежнему доступны.","Scenario catalogue unavailable. Retry loading; ordinary quizzes remain available.","情景目录不可用。请重试加载；普通测验仍可使用。"));
+      }).finally(function(){busy=false;});
+    };
+  }
+  function startDiagnostic(name){
+    if(!diagnosticPair||!(name==="A"||name==="B"))return;
+    var result=diagnosticPair.result,rows=diagnosticPair[name],ids=result.topics;
+    var category=ids.length===1?"builder-"+String(ids[0]).padStart(2,"0"):"mixed";
+    var title=tr("Диагностика ","Diagnostic ","诊断 ")+name+" · "+tr("Число ","Number ","编号 ")+result.seed;
+    begin({file:category+".json",category:category,title:title,questions:rows,instant:false,pairedDiagnostic:true,returnFocus:"pair-start-"+name});
   }
 
   function checks() { return Array.from(el("pick-list").querySelectorAll("input")); }
@@ -187,22 +344,36 @@
     el("shared").textContent = "";
   }
 
-  // Draw one question per topic each round. Small pools drop out as they empty.
   function generate() {
-    if (el("generate").disabled) return;
-    var c = config(), groups = c.groups.map(shuffle), selected = [];
+    if (!el("generate").disabled) draw(config(), "generate");
+  }
+
+  // A separate preset keeps even incomplete, unshared builder edits intact.
+  function quickPractice() {
+    var groups = topics.map(function (t) {
+      return bank.filter(function (q) { return q.topic === t.topic; });
+    });
+    draw({groups:groups, size:5, level:0, instant:true,
+      code:[(Math.pow(2,topics.length)-1).toString(16),0,5,1].join("-")}, "quick-practice");
+  }
+
+  // Draw one question per topic each round. Small pools drop out as they empty.
+  function draw(c, returnFocus) {
+    var groups = c.groups.map(shuffle), selected = [];
+    if (!Number.isInteger(c.size) || c.size < 1 ||
+        c.size > groups.reduce(function (n, g) { return n + g.length; }, 0)) return;
     while (selected.length < c.size) {
       shuffle(groups).forEach(function (g) {
         if (g.length && selected.length < c.size) selected.push(g.pop());
       });
     }
-    var ids = c.groups.map(function (g) { return g[0].topic; });
+    var ids = c.groups.filter(function (g) { return g.length; }).map(function (g) { return g[0].topic; });
     var title = ids.map(function (id) { return topics[id-1].title; }).join(" + ");
     if (ids.length === topics.length) title = c.size >= ids.length ? course : tr("Выборка по курсу","Course sample","课程抽测");
     else if (title.length > 108) title = mixed + " " + ids.join(", ");
     title += " · " + levels[c.level] + " · " + (c.instant ? practice : control);
     begin({title:title, questions:shuffle(selected), file:"mix-" + c.code + ".json", instant:c.instant, custom:true,
-      mix:c.code, category:ids.length === 1 ? "builder-" + String(ids[0]).padStart(2,"0") :
+      returnFocus:returnFocus, mix:c.code, category:ids.length === 1 ? "builder-" + String(ids[0]).padStart(2,"0") :
         ids.length === topics.length && c.size >= ids.length ? "course" : "mixed"});
   }
 
@@ -253,16 +424,17 @@
     return res;
   }
 
-  function start(file) {
+  function start(file, preserveFocus) {
     var entry = state.index.find(function (t) { return t.file === file; });
     if (!entry) return;
     var rows = bank.filter(function (q) { return q.file === file; });
     if (el("q-random").checked) rows = shuffle(rows);
     else rows.sort(function (a,b) { return a.level - b.level; });
-    begin({file:file, title:entry.title, questions:rows});
+    begin({file:file, title:entry.title, questions:rows,
+      returnFocus:"ready-test-" + (state.index.indexOf(entry)+1)}, preserveFocus);
   }
 
-  function begin(test) {
+  function begin(test, preserveFocus) {
     state.original = test;
     state.current = Object.assign({},test,{questions:test.questions.map(prepareQuestion)});
     state.startedAt = Date.now();
@@ -272,17 +444,20 @@
     listPane.hidden = true;
     quizPane.hidden = false;
     renderQuestion();
-    scrollToQuizTop();
+    if (!preserveFocus) scrollToQuizTop();
   }
 
   function closeQuiz() {
+    var returnFocus=state.current&&state.current.returnFocus;
     quizPane.hidden = true;
     quizPane.innerHTML = "";
     listPane.hidden = false;
     state.current = state.original = null;
     state.answers = [];
-    el("generate").focus({preventScroll:true});
-    window.scrollTo({top:0});
+    var target=returnFocus&&el(returnFocus)||el("generate");
+    target.focus({preventScroll:true});
+    if(returnFocus)target.scrollIntoView({block:"nearest",inline:"nearest"});
+    else window.scrollTo({top:0});
   }
 
   function currentQuestion() {
@@ -328,7 +503,7 @@
     html +=
       '<div id="feedback" role="status"></div><div class="quiz-foot">' +
       (state.qIndex && !state.current.instant ? '<button class="btn secondary" type="button" id="prev">' + tr("Назад","Back","返回") + '</button>' : '') +
-      '<button class="btn" type="button" id="q-next">' + (state.current.instant ? tr("Проверить","Check","检查") :
+      '<button class="btn key-3d key-violet" type="button" id="q-next">' + (state.current.instant ? tr("Проверить","Check","检查") :
         state.qIndex + 1 === total ? tr("Завершить","Finish","完成") : tr("Ответить","Answer","回答")) + '</button></div></div>';
 
     quizPane.innerHTML = html;
@@ -499,7 +674,8 @@
       '<div class="result-head"><div class="score-ring" style="--p:' + pct + '%"><span>' + pct + "%</span></div>" +
       '<div class="result-summary"><h2>' + esc(state.current.title) + '</h2><h3>' + scoreLine(score, total) + '</h3>' +
       (state.current.drill ? tr("Повтор ошибок не влияет на журнал.","Review does not affect the gradebook.","错题复习不计分。") :
-        tr("Для журнала скачайте обезличенный результат и передайте его преподавателю.","Download and send your anonymous score to your instructor.","下载匿名成绩并交给教师。")) + '</div></div>';
+        tr("Для журнала скачайте обезличенный результат и передайте его преподавателю.","Download and send your anonymous score to your instructor.","下载匿名成绩并交给教师。")) +
+      (state.current.pairedDiagnostic?'<p>'+tr("Структурно сопоставленный вариант; результат не доказывает уровень навыка или эквивалентность A и B.","Structurally matched form; the score does not establish a skill level or equivalence between A and B.","结构匹配试卷；成绩不能证明技能水平或A、B等值。")+'</p>':"")+'</div></div>';
     html += '<div class="quiz-foot qa-actions">' +
       (misses.length ? '<button class="btn" id="retry">' + tr("Повторить ошибки","Retry mistakes","重做错题") + " · " + misses.length + '</button>' : "") +
       (state.current.custom ? '<button class="btn secondary" id="redraw">' + tr("Новый вариант","New variant","新试卷") + '</button>' : "") +
@@ -543,9 +719,9 @@
     document.getElementById("r-print").addEventListener("click", function () { window.print(); });
     if (el("r-export")) el("r-export").onclick = function () { downloadQuizResult(state.current.file, state.current.title, score, total); };
     el("r-again").onclick = function () { begin(state.original); };
-    if (el("redraw")) el("redraw").onclick = generate;
+    if (el("redraw")) el("redraw").onclick = state.current.returnFocus === "quick-practice" ? quickPractice : generate;
     if (el("retry")) el("retry").onclick = function () {
-      begin({title:tr("Работа над ошибками","Review mistakes","错题复习"),questions:misses,drill:true,instant:true,custom:state.current.custom});
+      begin({title:tr("Работа над ошибками","Review mistakes","错题复习"),questions:misses,drill:true,instant:true,custom:state.current.custom,returnFocus:state.current.returnFocus});
     };
     el("r-close").onclick = closeQuiz;
   }
@@ -558,7 +734,21 @@
     }
   });
 
-  function loadBank() {
+  function loadBank(retryControl) {
+    var owned = retryControl && document.activeElement === retryControl;
+    var moved = false;
+    function observeFocus(event) {
+      if (event.target !== retryControl && event.target !== document.body) moved = true;
+    }
+    if (owned) document.addEventListener("focusin", observeFocus);
+    if (retryControl) retryControl.disabled = true;
+    function finishFocus(target) {
+      if (owned) document.removeEventListener("focusin", observeFocus);
+      var restore = owned && !moved && (document.activeElement === document.body ||
+        document.activeElement === retryControl);
+      if (restore && target) target.focus();
+      return restore;
+    }
     PP.loadJson("tests/index.json").then(function (index) {
       state.index = index.tests;
       topics = state.index.filter(function (t) { return t.topic; });
@@ -577,15 +767,29 @@
       renderList();
       buildPanel();
       var set = PP.query("set");
-      if (/^[1-9]\d?$/.test(set) && state.index[Number(set)-1]) start(state.index[Number(set)-1].file);
+      if (/^[1-9]\d?$/.test(set) && state.index[Number(set)-1]) {
+        var stillOwned = finishFocus(null);
+        start(state.index[Number(set)-1].file, owned && !stillOwned);
+      } else {
+        var heading = el("builder").querySelector("h2");
+        if (heading) heading.setAttribute("tabindex", "-1");
+        finishFocus(heading);
+        // Initial fragment navigation may run before the verified bank loads.
+        if (!retryControl && document.activeElement === document.body &&
+            (location.hash === "#ready" || location.hash === "#paired-diagnostic-title")) {
+          el(location.hash.slice(1)).scrollIntoView({block:"start",behavior:"instant"});
+        }
+      }
     }).catch(function (err) {
       PP.renderError(listEl,err);
       el("builder").hidden = true;
+      el("builder").setAttribute("aria-busy","false");
       var retry = document.createElement("button");
       retry.className = "btn";
       retry.textContent = tr("Повторить загрузку","Retry","重试");
-      retry.onclick = function () { retry.disabled = true; loadBank(); };
+      retry.onclick = function () { loadBank(retry); };
       listEl.appendChild(retry);
+      finishFocus(retry);
     });
   }
   loadBank();

@@ -6,6 +6,7 @@
   var app = window.PP_CLASSROOM_APP, core = window.PP_CLASSROOM_CORE, teams = window.PP_CLASSROOM_TEAMS;
   var KEY = "pp-live-classroom-v1", TEMPLATE_KEY = "pp-teacher-incidents-v1";
   var store = { version: 1, runs: [] }, activeRunId = "";
+  var pultObservedRaw=null,pultObservedState=JSON.stringify(store);
   var storeReadBlocked = false, journalWasEnabled = !!(app && app.isEnabled());
   var timerHandle = 0;
   var stagesDefault = [
@@ -46,7 +47,7 @@
     showRecovery(null);
     try {
       raw = localStorage.getItem(KEY);
-      if (raw === null) return { version: 1, runs: [] };
+      if (raw === null) { var empty={version:1,runs:[]};pultObservedRaw=null;pultObservedState=JSON.stringify(empty);return empty; }
       var parsed = JSON.parse(raw);
       if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.runs) || parsed.runs.length > 100) throw new Error("format");
       if (!parsed.runs.every(function (run) {
@@ -74,6 +75,7 @@
           if (typeof task === "string" && task.trim()) run.individualTasks[person.code] = task.trim().slice(0, 240);
         });
       });
+      pultObservedRaw=raw;pultObservedState=JSON.stringify(parsed);
       return parsed;
     } catch (error) {
       storeReadBlocked = true;
@@ -138,7 +140,7 @@
   }
   function persist() {
     if (storeReadBlocked || journalPaused()) return false;
-    try { localStorage.setItem(KEY, JSON.stringify(store)); return true; }
+    try { var raw=JSON.stringify(store);localStorage.setItem(KEY,raw);pultObservedRaw=raw;pultObservedState=raw;return true; }
     catch (error) { say("Браузер не смог сохранить пульт. Освободите место и экспортируйте отчёт.", true); return false; }
   }
   function currentRun() { return store.runs.find(function (run) { return run.id === activeRunId; }) || null; }
@@ -448,6 +450,37 @@
     });
     if (control) control.focus({preventScroll:true});
   }
+  // A journal report and a pult mark are separate commits. Called only
+  // after the journal transaction releases its shared lock. The same lock
+  // serializes cooperating consent/reconciliation writers; old and other
+  // synchronous pult writers are outside that atomicity boundary.
+  async function markAssignmentReportDurable(lessonId,assignmentId,studentCode,reportId) {
+    if(!lessonId||!assignmentId||!studentCode||typeof reportId!=="string"||!/^r-[a-z0-9]{1,16}$/i.test(reportId))return false;
+    if(!navigator.locks||typeof navigator.locks.request!=="function")return false;
+    try {
+      return await navigator.locks.request("pp-classroom-journal-mutation-v2",{mode:"exclusive"},function(){
+        if(journalPaused()||localStorage.getItem("pp-classroom-consent")!=="1")return false;
+        var journalRaw=localStorage.getItem("pp-classroom-v1"),boardRaw=localStorage.getItem(KEY);
+        if(!journalRaw||!boardRaw||boardRaw!==pultObservedRaw||JSON.stringify(store)!==pultObservedState)return false;
+        var wire=JSON.parse(journalRaw);delete wire._ppMutationRevision;
+        var journal=core.normalizeState(wire),board=JSON.parse(boardRaw);
+        var session=journal.sessions.find(function(s){return s.id===lessonId;});
+        var student=session&&session.students.find(function(s){return s.code.toLocaleLowerCase()===String(studentCode).toLocaleLowerCase();});
+        var rows=student&&(student.scenarioResults||[]).filter(function(r){return r.reportId===reportId&&r.assignmentId===assignmentId;});
+        var run=board&&board.version===1&&Array.isArray(board.runs)&&board.runs.find(function(r){return r.id===assignmentId&&r.sessionId===lessonId;});
+        var person=run&&Array.isArray(run.participants)&&run.participants.find(function(p){return p.code.toLocaleLowerCase()===String(studentCode).toLocaleLowerCase();});
+        var ids=run&&run.issued&&run.issued.scenarioIds;
+        if(!rows||!Array.isArray(ids)||ids.length!==rows.length||!ids.every(function(id){return rows.some(function(r){return r.scenarioId===id;});})||
+           !person||person.assignmentReportId&&person.assignmentReportId!==reportId)return false;
+        if(localStorage.getItem("pp-classroom-consent")!=="1"||localStorage.getItem("pp-classroom-v1")!==journalRaw||localStorage.getItem(KEY)!==boardRaw)return false;
+        if(!markAssignmentReport(lessonId,assignmentId,studentCode,reportId))return false;
+        var after=JSON.parse(localStorage.getItem(KEY)||"null"),savedRun=after&&Array.isArray(after.runs)&&after.runs.find(function(r){return r.id===assignmentId&&r.sessionId===lessonId;});
+        var savedPerson=savedRun&&savedRun.participants.find(function(p){return p.code.toLocaleLowerCase()===String(studentCode).toLocaleLowerCase();});
+        return !!(savedPerson&&savedPerson.taskStatus==="done"&&savedPerson.assignmentReportId===reportId&&
+          localStorage.getItem("pp-classroom-consent")==="1"&&localStorage.getItem("pp-classroom-v1")===journalRaw);
+      });
+    }catch(_){return false;}
+  }
   function markAssignmentReport(lessonId, assignmentId, studentCode, reportId) {
     if (journalPaused()) return false;
     if (!lessonId || !assignmentId || !studentCode) return false;
@@ -680,6 +713,7 @@
   }
   window.PP_CLASSROOM_LIVE = { markAssignmentReport: markAssignmentReport };
   window.PP_CLASSROOM_LIVE.checkReport = checkReport;
+  window.PP_CLASSROOM_LIVE.markAssignmentReportDurable = markAssignmentReportDurable;
   root.addEventListener("input", function (event) {
     if (journalPaused()) { render(); return; }
     var run = currentRun(), field = event.target;
@@ -783,7 +817,7 @@
         journalWasEnabled = false;
         storeReadBlocked = false;
         showRecovery(null);
-        try { localStorage.removeItem(KEY); } catch (error) {}
+        try { localStorage.removeItem(KEY);pultObservedRaw=null;pultObservedState=JSON.stringify(store); } catch (error) {}
         $("#pc-live-run").textContent = "";
       } else {
         if (!journalWasEnabled) { store = readStore(); journalWasEnabled = true; }

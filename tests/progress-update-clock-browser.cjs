@@ -41,6 +41,9 @@ async function seed(ctx,data,shift=0){
   const ctx=await b.newContext({serviceWorkers:"block",reducedMotion:"reduce",timezoneId:"Europe/Moscow"});
   const p=await ctx.newPage();await progress(p,old);
   await p.locator("#pp-consent-toggle").check();
+  // The native checkbox may be checked before the shared Web Lock commits
+  // consent. Do not unload that document until durable opt-in is confirmed.
+  await p.waitForFunction(()=>localStorage.getItem("pp-progress-consent")==="1"&&PP_PROGRESS.enabled()&&(!PP_PROGRESS.pending||PP_PROGRESS.pending()===0));
   await open(p,old,"s031");await finish(p,"s031",true);await completeQuiz(p,old);
   const baseline=await bytes(p);
   const oldAttempts=JSON.parse(baseline[adaptive]).attempts;

@@ -460,6 +460,39 @@
   }
 
   var partialNotice = null, partialText = null, partialRetry = null;
+  var requiredRecovery = null, requiredRetry = null;
+
+  // Mandatory data failure is distinct from an optional-source partial
+  // result. Offer a stable keyboard retry without publishing fake hits.
+  function updateRequiredRetry(show, busy) {
+    if (!requiredRecovery && !show) return;
+    if (!requiredRecovery) {
+      requiredRecovery = document.createElement("div");
+      requiredRecovery.id = "search-required-recovery";
+      requiredRetry = document.createElement("button");
+      requiredRetry.id = "search-required-retry";
+      requiredRetry.className = "btn secondary";
+      requiredRetry.type = "button";
+      requiredRetry.textContent = T("Повторить загрузку поиска", "Retry search data", "重试加载搜索数据");
+      requiredRetry.setAttribute("aria-controls", resEl.id);
+      requiredRetry.setAttribute("aria-describedby", statusEl.id);
+      requiredRecovery.appendChild(requiredRetry);
+      statusEl.insertAdjacentElement("afterend", requiredRecovery);
+      requiredRetry.addEventListener("click", function () {
+        if (loaded || loading || requiredRetry.getAttribute("aria-disabled") === "true") return;
+        run();
+      });
+    }
+    if (!show) {
+      if (!requiredRecovery.hidden && document.activeElement === requiredRetry) qEl.focus();
+      requiredRecovery.hidden = true;
+      requiredRetry.removeAttribute("aria-disabled");
+      return;
+    }
+    requiredRecovery.hidden = false;
+    if (busy) requiredRetry.setAttribute("aria-disabled", "true");
+    else requiredRetry.removeAttribute("aria-disabled");
+  }
 
   function selectedMissingSources() {
     return ["scenarios", "special", "international"].filter(function (key) {
@@ -518,16 +551,20 @@
   function run() {
     if (!loaded) {
       statusEl.textContent = T("Загрузка данных…", "Loading data…", "正在加载数据…");
+      if (requiredRecovery && !requiredRecovery.hidden) updateRequiredRetry(true, true);
       ensureLoaded().then(run).catch(function (err) {
-        statusEl.textContent = "";
+        statusEl.textContent = T("Источники поиска недоступны. Повторите загрузку.",
+          "Search sources are unavailable. Retry the load.", "搜索来源不可用，请重试加载。");
         PP.renderError(resEl, err);
         if (partialNotice && !partialNotice.hidden) {
+          updateRequiredRetry(false);
           partialRetry.removeAttribute("aria-disabled");
           partialText.textContent = T("Не удалось обновить источники поиска. Повторите загрузку.", "Could not refresh search sources. Retry the load.", "无法更新搜索来源。请重试加载。");
-        }
+        } else updateRequiredRetry(true, false);
       });
       return;
     }
+    updateRequiredRetry(false);
     var q = qEl.value.trim().slice(0, 120);
     if (!q || norm(q).length < 2) {
       updatePartialNotice([]);
@@ -671,6 +708,7 @@
   }
 
   // Bound query length to keep typo suggestions and scoring predictable on mobile.
+  qEl.placeholder = T("Поиск по сайту", "Search this site", "站内搜索");
   qEl.maxLength = 120;
   var t;
   qEl.addEventListener("input", function () {

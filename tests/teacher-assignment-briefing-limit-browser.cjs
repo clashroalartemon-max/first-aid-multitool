@@ -65,11 +65,14 @@ async function checkLanguage(browser, lang, expected) {
 
     await teacher.goto(base + "/teachers.html");
     await teacher.check("#pc-consent");
+    await teacher.waitForFunction(()=>document.getElementById("pp-classroom").dataset.journalPending==="false"&&localStorage.getItem("pp-classroom-consent")==="1");
     await teacher.fill("#pc-group","QA-GROUP");
     await teacher.fill("#pc-title","Модельная выдача");
     await teacher.click("#pc-session-form button");
+    await teacher.waitForFunction(()=>{const id=document.getElementById("pc-session").value,s=JSON.parse(localStorage.getItem("pp-classroom-v1")||"null")?.sessions.find(s=>s.id===id);return document.getElementById("pp-classroom").dataset.journalPending==="false"&&s?.group==="QA-GROUP"&&s.title==="Модельная выдача";});
     await teacher.fill("#pc-student-codes-bulk",student + ",QA-B");
     await teacher.click("#pc-student-bulk-add");
+    await teacher.waitForFunction(student=>{const id=document.getElementById("pc-session").value,s=JSON.parse(localStorage.getItem("pp-classroom-v1")||"null")?.sessions.find(s=>s.id===id);return document.getElementById("pp-classroom").dataset.journalPending==="false"&&s?.students.some(p=>p.code===student)&&s.students.some(p=>p.code==="QA-B");},student);
     await newRun();
     await teacher.click("[data-team-distribute]");
     await teacher.fill("#pcl-brief",long);

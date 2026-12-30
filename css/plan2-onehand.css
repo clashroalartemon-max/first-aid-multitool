@@ -7,9 +7,12 @@
   body[data-page="field"] #field-onehand legend{font-weight:700;padding:0 5px}
   body[data-page="field"] #field-onehand .hand-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(99px,100%),1fr));gap:6px}
   body[data-page="field"] #field-onehand label{display:flex;align-items:center;gap:6px;min-height:44px;min-width:0;cursor:pointer;padding:6px;border:1px solid currentColor;border-radius:8px}
+  body[data-page="field"] #field-onehand label span{min-width:0;max-width:100%;overflow-wrap:anywhere}
   body[data-page="field"] #field-onehand input{width:18px;height:18px;flex:0 0 auto;accent-color:currentColor}
   body[data-page="field"] #field-onehand label:focus-within{outline:2px solid currentColor;outline-offset:2px}
   body[data-page="field"] #field-onehand p{margin:8px 0 0;font-size:.85em}
+  body[data-page="field"] #field-list{grid-template-columns:minmax(0,1fr)}
+  body[data-page="field"] #field-list :is(li,label,span){min-width:0;max-width:100%;overflow-wrap:anywhere}
   body[data-page="field"] #field-form[data-hand-side="left"] #field-list label,
   body[data-page="field"] #field-form[data-hand-side="right"] #field-list label{min-height:44px;align-items:center!important}
   body[data-page="field"] #field-form[data-hand-side="left"] #field-list input,

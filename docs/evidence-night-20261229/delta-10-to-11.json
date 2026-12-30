@@ -1,0 +1,40 @@
+{
+  "from": "2026.12.29.10",
+  "to": "2026.12.29.11",
+  "target_manifest_bytes": 219400,
+  "categories": {
+    "files": {
+      "full_files": 632,
+      "full_bytes": 17753175,
+      "changed_new_files": 60,
+      "changed_new_bytes": 1100455,
+      "removed_paths": 0,
+      "same_path_sha_files": 572,
+      "reusable_bytes_assuming_all_preexisting_verified": 16652720
+    },
+    "speech": {
+      "full_files": 13,
+      "full_bytes": 50567167,
+      "changed_new_files": 0,
+      "changed_new_bytes": 0,
+      "removed_paths": 0,
+      "same_path_sha_files": 13,
+      "reusable_bytes_assuming_all_preexisting_verified": 50567167
+    },
+    "images": {
+      "full_files": 1872,
+      "full_bytes": 6176792,
+      "changed_new_files": 0,
+      "changed_new_bytes": 0,
+      "removed_paths": 0,
+      "same_path_sha_files": 1872,
+      "reusable_bytes_assuming_all_preexisting_verified": 6176792
+    }
+  },
+  "core_full_file_bytes_including_manifest": 17972575,
+  "hypothetical_verified_reuse_delta_file_bytes_including_manifest": 1319855,
+  "upper_bound_hypothetical_core_file_byte_reduction": 92.66,
+  "actual_network_savings_measured": false,
+  "actual_delta_updater_implemented": false,
+  "notes": "Counts uncompressed signed file bytes from exact trees (including SW as listed); excludes headers, transfer coding, HTTP caches, retries, missing/evicted source cache, verification overhead. Optional categories only upper-bound reuse if every previous asset exists and verifies. Existing SW still install all CORE."
+}

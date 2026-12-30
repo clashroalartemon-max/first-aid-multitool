@@ -17,6 +17,63 @@
   function say(message, error) { status.textContent = message; status.setAttribute("data-state", error ? "error" : "ok"); }
   function localized(ru, en) { return window.PP && typeof PP.t === "function" ? PP.t(ru, en) : ru; }
   function escapeHtml(value) { return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+  // Pure strict JSON scanner synchronized with classroom-core.js (pilot strict import).
+  // Keep learner independent of teacher modules; parity is verified in QA.
+  function fitsUtf8(raw,maxBytes) {
+    if(typeof raw!=="string"||!Number.isSafeInteger(maxBytes)||maxBytes<=0||raw.length>maxBytes)return false;
+    var bytes=0;
+    for(var i=0;i<raw.length;i++){
+      var c=raw.charCodeAt(i);
+      if(c<0x80)bytes++;
+      else if(c<0x800)bytes+=2;
+      else if(c>=0xd800&&c<=0xdbff&&i+1<raw.length&&raw.charCodeAt(i+1)>=0xdc00&&raw.charCodeAt(i+1)<=0xdfff){bytes+=4;i++;}
+      else bytes+=3; // UTF-8 replacement for any lone surrogate, as TextEncoder
+      if(bytes>maxBytes)return false;
+    }
+    return true;
+  }
+  function parseStrictJson(raw, maxBytes, oversizedMessage, malformedMessage) {
+    var badText=malformedMessage||"Файл не является корректным JSON.";
+    if(!fitsUtf8(raw,maxBytes))throw new Error(oversizedMessage||"Файл пуст или превышает допустимый размер.");
+    if(raw.charAt(0)==="\ufeff")raw=raw.slice(1);
+    var i=0,tokens=0,limit=Math.min(250000,maxBytes),atom=/(?:true|false|null|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[Ee][+-]?[0-9]+)?)/y;
+    function bad(){throw new Error(badText);}
+    function tick(){if(++tokens>limit)throw new Error("Слишком сложная структура JSON.");}
+    function space(){while(i<raw.length&&(raw[i]===" "||raw[i]==="\t"||raw[i]==="\r"||raw[i]==="\n"))i++;}
+    function string(){
+      if(raw[i++]!=='"')bad();
+      var start=i-1;
+      while(i<raw.length){
+        var c=raw[i++];
+        if(c==="\\"){if(i>=raw.length)bad();i++;continue;}
+        if(c==='"'){try{return JSON.parse(raw.slice(start,i));}catch(_){bad();}}
+        if(c.charCodeAt(0)<32)bad();
+      }
+      bad();
+    }
+    function value(depth){
+      if(depth>48)throw new Error("Слишком сложная структура JSON.");
+      tick();space();
+      if(raw[i]==="{"){
+        i++;space();var names=new Set();
+        if(raw[i]==="}"){i++;return;}
+        while(true){
+          space();tick();var name=string();
+          if(names.has(name))throw new Error("Файл JSON содержит повторяющееся имя поля.");
+          names.add(name);space();if(raw[i++]!==":")bad();
+          value(depth+1);space();if(raw[i]==="}"){i++;return;}if(raw[i++]!==",")bad();
+        }
+      }
+      if(raw[i]==="["){
+        i++;space();if(raw[i]==="]"){i++;return;}
+        while(true){value(depth+1);space();if(raw[i]==="]"){i++;return;}if(raw[i++]!==",")bad();}
+      }
+      if(raw[i]==='"'){string();return;}
+      atom.lastIndex=i;var match=atom.exec(raw);if(!match)bad();i=atom.lastIndex;
+    }
+    value(0);space();if(i!==raw.length)bad();
+    try{return JSON.parse(raw);}catch(_){bad();}
+  }
   function validAssignment(data) {
     var keys = ["kind", "version", "assignmentId", "lessonId", "groupLabel", "title", "briefing", "scenarioIds", "mode", "createdAt"];
     if (!data || typeof data !== "object" || Array.isArray(data) ||
@@ -35,7 +92,18 @@
     return { kind: data.kind, version: 1, assignmentId: data.assignmentId, lessonId: data.lessonId || "", groupLabel: String(data.groupLabel || "").trim(), title: data.title.trim(), briefing: data.briefing, scenarioIds: data.scenarioIds.slice(), mode: data.mode, createdAt: data.createdAt };
   }
   function scenarioName(id) { return scenarioCatalog[id] || ("Ситуация " + id); }
-  function loadScenarioCatalog() {
+  function loadScenarioCatalog(retryControl) {
+    var owned = retryControl && document.activeElement === retryControl;
+    var moved = false;
+    function observeFocus(event) {
+      if (event.target !== retryControl && event.target !== document.body) moved = true;
+    }
+    if (owned) document.addEventListener("focusin", observeFocus);
+    function finishFocus(target) {
+      if (owned) document.removeEventListener("focusin", observeFocus);
+      if (owned && !moved && target && (document.activeElement === document.body ||
+          document.activeElement === retryControl)) target.focus();
+    }
     scenarioCatalogState = "loading";
     render();
     var catalogRequest;
@@ -49,6 +117,7 @@
     } else {
       scenarioCatalogState = "error";
       render();
+      finishFocus(retry);
       return Promise.resolve();
     }
     return catalogRequest.then(function (data) {
@@ -68,10 +137,12 @@
           ? localized("В задании есть неизвестные ситуации. Попросите преподавателя сформировать новый файл.", "The assignment contains unknown scenarios. Ask the instructor to create a new assignment file.")
           : localized("Список ситуаций проверен. Задание готово к выполнению.", "The scenario list is verified. The assignment is ready."), missing.length > 0);
       }
+      finishFocus(startButton.disabled ? fileInput : startButton);
     }).catch(function () {
       scenarioCatalogState = "error";
       render();
       if (assignment) say(localized("Не удалось проверить список ситуаций. Обновите страницу при подключённом сайте и повторите загрузку задания.", "The scenario list could not be verified. Refresh the site while online and reload the assignment."), true);
+      finishFocus(retry);
     });
   }
   function missingScenarioIds() {
@@ -87,16 +158,15 @@
   }
   function renderHistory() {
     if (!historyList) return;
-    historyClear.disabled = true;
     var code = String(codeInput.value || "").trim().toLocaleLowerCase();
-    if (!code) { historyList.innerHTML = '<p class="pc-note">Введите условный код выше, чтобы посмотреть сохранённые результаты.</p>'; return; }
+    if (!code) { historyClear.disabled = true; historyList.innerHTML = '<p class="pc-note">Введите условный код выше, чтобы посмотреть сохранённые результаты.</p>'; return; }
     var history;
     try { history = window.PP_LEARNER_HISTORY.read(); }
-    catch (error) { historyList.textContent = historyWarning(); return; }
+    catch (error) { historyClear.disabled = true; historyList.textContent = historyWarning(); return; }
     var items = history.filter(function (item) { return item.studentCode.toLocaleLowerCase() === code; })
       .sort(function (a, b) { return b.completedAt - a.completedAt; });
+    historyClear.disabled = !items.length;
     if (!items.length) { historyList.innerHTML = '<p class="pc-note">Для этого кода пока нет сохранённых завершённых заданий на этом устройстве.</p>'; return; }
-    historyClear.disabled = false;
     historyList.innerHTML = items.map(function (item) {
       var totalCorrect = item.results.reduce(function (sum, result) { return sum + (Number(result.correct) || 0); }, 0);
       var totalQuestions = item.results.reduce(function (sum, result) { return sum + (Number(result.total) || 0); }, 0);
@@ -154,9 +224,16 @@
     pending = true;
     render();
     try {
-      if (file.size > 20000) throw new Error("Файл задания превышает 20 КБ.");
-      var data = JSON.parse(await file.text());
+      if (!Number.isSafeInteger(file.size) || file.size < 1 || file.size > 20000)
+        throw new Error("Файл задания пуст или превышает 20 КБ.");
+      var bytes = await file.arrayBuffer();
       if (number !== readNumber) return;
+      if (!(bytes instanceof ArrayBuffer) || bytes.byteLength !== file.size)
+        throw new Error("Не удалось прочитать файл задания целиком.");
+      var raw;
+      try { raw = new TextDecoder("utf-8", {fatal:true,ignoreBOM:true}).decode(bytes); }
+      catch (error) { throw new Error("Файл задания не является корректным UTF-8."); }
+      var data = parseStrictJson(raw,20000,"Файл задания пуст или превышает 20 КБ.","Не удалось прочитать JSON. Проверьте файл задания.");
       if (data && data.kind === "pp-scenario-mission-result") throw new Error("Это отчёт. Выберите файл задания от преподавателя.");
       assignment = validAssignment(data);
       say(missingScenarioIds().length ? "Есть неизвестные ситуации. Запросите новый файл." : "Файл открыт. Проверьте код и группу.", !!missingScenarioIds().length);
@@ -174,7 +251,7 @@
   drop.addEventListener("drop", function (event) {
     event.preventDefault(); drop.classList.remove("dragging"); loadFile(event.dataTransfer.files[0]);
   });
-  retry.addEventListener("click", loadScenarioCatalog);
+  retry.addEventListener("click", function () { loadScenarioCatalog(retry); });
   startButton.addEventListener("click", function () {
     if (!assignment) { say("Сначала загрузите файл задания.", true); return; }
     if (scenarioCatalogState !== "ready") { say(localized("Список ситуаций ещё не проверен. Обновите страницу и повторите попытку.", "The scenario list has not been verified yet. Refresh the page and try again."), true); return; }
@@ -207,6 +284,7 @@
   codeInput.addEventListener("input", render);
   codeInput.addEventListener("keydown", function (event) { if (event.key === "Enter") startButton.click(); });
   historyClear.addEventListener("click", function () {
+    var owned = document.activeElement === historyClear;
     var code = codeInput.value.trim().toLocaleLowerCase();
     if (!code || !window.confirm("Удалить сохранённые баллы для кода " + code + "?")) return;
     try {
@@ -216,6 +294,18 @@
       renderHistory();
       say(window.PP && PP.getLang && PP.getLang() === "zh" ? "无法清空此浏览器中的历史记录。" :
         localized("Не удалось очистить историю в этом браузере.", "Cannot clear history in this browser."), true);
+    }
+    // A failed write keeps the existing clear action available. Restore
+    // its focus only for the action that owned it; successful deletion or
+    // an unreadable journal leaves the named history region as the target.
+    if (owned && (document.activeElement === document.body ||
+        document.activeElement === historyClear)) {
+      if (!historyClear.disabled) {
+        if (document.activeElement !== historyClear) historyClear.focus();
+      } else {
+        var heading = document.getElementById("learner-history-title");
+        if (heading) { heading.setAttribute("tabindex", "-1"); heading.focus(); }
+      }
     }
   });
   function restore() {

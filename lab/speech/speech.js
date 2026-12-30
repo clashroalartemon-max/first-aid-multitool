@@ -25,8 +25,9 @@ $('actual').oninput=invalidate;
 $('expected').onchange=()=>{reset();announce('Выбрана другая реплика. Введите текст или откройте запись.')};
 $('file').onchange=()=>{
  const file=$('file').files[0];if(!file)return;
+ // Reject an invalid selection before clearing an existing recording or confirmed manual comparison.
+ if(!Number.isSafeInteger(file.size)||file.size>6000000||file.size<44){$('file').value='';announce('Нужна непустая запись до 6 МБ. Текущая запись и текст сохранены.');return}
  reset();
- if(file.size>6000000||file.size<44){announce('Нужна непустая запись до 6 МБ.');return}
  url=URL.createObjectURL(file);
  $('player').src=url;$('player').hidden=false;busy(false);
  announce('Прослушайте запись. Распознавание запустится только по кнопке.');

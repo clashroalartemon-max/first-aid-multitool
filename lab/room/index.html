@@ -2,14 +2,14 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self' 'sha256-uiZGwio568UIJiPraz3+2qoFoAupVRgMlgzVh16yPK4='; img-src 'self' data:; script-src-attr 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Осмотр аудитории · Первая помощь</title>
-<link rel="stylesheet" href="../planqa/style.css" integrity="sha384-fbHrWaWA7wWVvzsykCrxRUkLgbKF0pACicShWPXzE0DdFsNOS3vqebyPdjtuIG1I"><link rel="stylesheet" href="room.css" integrity="sha384-+lGugiyWKyn4tFEl8Au6f6pljqh9a2KpvuZWE8h2GeggcvyUlIYqvYZ8T0P/4QbD"><script type="importmap">{"integrity":{"./three.module.js":"sha384-9vh2m9jxTBz7Nzrn3F+w6G9U6cEKYWz38+lP7eUnwU1v/P+0IOKINWHo2k8Q4SnX","./three.core.js":"sha384-VLRUfTdVxHZhG/FAIK9aHlL1CRYMWaGD5M8ifi/oH8xU4OLsSkV+BmRK97htvynD"}}</script><script type="module" src="room.js" integrity="sha384-wrf3tx/HQ5vRZ/GvzO94sU5LbhuInOyI4ouV/S66ViaNXGn/GyCnnP9sdAT2AgsT"></script>
+<link rel="stylesheet" href="../planqa/style.css" integrity="sha384-fbHrWaWA7wWVvzsykCrxRUkLgbKF0pACicShWPXzE0DdFsNOS3vqebyPdjtuIG1I"><link rel="stylesheet" href="room.css" integrity="sha384-2ww+4PscLPz7ycCA7BpPq5YMIFLW3YndSqCxcqD2n5XZautGi0w+FnBpnASOP4gV"><script type="importmap">{"integrity":{"./three.module.js":"sha384-9vh2m9jxTBz7Nzrn3F+w6G9U6cEKYWz38+lP7eUnwU1v/P+0IOKINWHo2k8Q4SnX","./three.core.js":"sha384-VLRUfTdVxHZhG/FAIK9aHlL1CRYMWaGD5M8ifi/oH8xU4OLsSkV+BmRK97htvynD"}}</script><script type="module" src="room.js" integrity="sha384-bxTcX1X45oAcNQPlWDk+6sx2EySrUmZ2eBxuxARP1kK3aZEwMr51l4YAsiAnpgMz"></script>
 </head><body><header><nav><a href="../index.html">← Все занятия</a><a href="../media/panorama/index.html">Схемы и описания</a><a href="../media/rehearsal.html#station">Протокол сравнения</a></nav>
 <p class="eyebrow">План II · 14.6</p><h1>Осмотр аудитории</h1>
 <p>Осмотрите четыре стороны комнаты с одной точки. Обратите внимание на доску, столы, полку и скамью. Затем ответьте на четыре вопроса по памяти. Можно выбрать текстовое описание.</p></header>
 <main>
-<section id="observe"><h2 id="view">Вид на доску</h2>
+<section id="observe"><div id="view-announcement" aria-live="polite" aria-atomic="true"><h2 id="view">Вид на доску</h2>
+<p id="description" hidden></p></div>
 <div id="stage"><canvas id="scene" aria-label="Учебная аудитория. Смените ракурс стрелками влево и вправо." tabindex="0"></canvas></div>
-<p id="description" hidden></p>
 <div class="turn"><button id="prev" aria-label="Повернуться налево">← Влево</button><button id="next" aria-label="Повернуться направо">Вправо →</button><button id="mode">Читать описание</button></div>
 <p id="status" role="status">Если 3D недоступно, откройте схемы и описания по ссылке выше.</p>
 <button id="vr" hidden>Открыть в гарнитуре</button>

@@ -322,3 +322,14 @@ console.log("Progress runtime tests passed: consent, persistence, validation, de
  assert.equal(r.api.get().xp,3);
  console.log("Assignment event isolation and explicit independent practice after stale URL passed.");
 })();
+
+(function coreBackupValidation(){
+ const rt=createRuntime({"pp-progress-consent":"1"}),at=Date.now()-1000;
+ const data={format:"pp-core-private-backup",version:1,progress:{xp:3,history:[{t:at,type:"scenario",title:"Synthetic",xp:3}],ach:{first_scn:at,scn_perfect:at},tests:{},reviews:{},scn:{done:1,perfect:1,chains:0,completed:{s031:at}}}};
+ const raw=JSON.stringify(data),parsed=rt.api.parsePrivateCoreBackup(raw);
+ assert.equal(parsed.xp,3);assert.equal(parsed.scn.completed.s031,at);
+ const bad=[raw.replace('"version":1','"version":1,"version":1'),raw.replace('"version":1','"version":2'),raw.replace('"version":1','"version":1,"generation":"foreign"'),raw.replace('"xp":3','"xp":0'),raw.replace('"done":1','"done":2'),raw.replace('"first_scn":','"xp_300":'),raw.replace("Synthetic","\\ud800"),raw.replace(String(at),String(Date.now()+86400000)),JSON.stringify({...data,progress:{...data.progress,history:[...data.progress.history,...data.progress.history]}})];
+ bad.forEach(x=>assert.throws(()=>rt.api.parsePrivateCoreBackup(x)));
+ assert.equal(rt.writes.length,0);
+ console.log("Core private backup: strict canonical schema, bounds, duplicate/foreign generation/dates/malformed UTF-16/contradictory state rejected; parser read-only.");
+})();

@@ -5,9 +5,12 @@ const facts=['Перед тёмно-синей доской стоит стол.
 const canvas=$('scene');
 let view=0,renderer,camera,world,text=false,startX=null;
 function update(){
- $('view').textContent='Вид на '+views[view]+' · '+(view+1)+' из 4';
- $('description').textContent=facts[view];$('description').hidden=!text;
- $('stage').hidden=text;$('mode').textContent=text?'Показать комнату':'Читать описание';
+ const title='Вид на '+views[view]+' · '+(view+1)+' из 4',description=facts[view],mode=text?'Показать комнату':'Читать описание';
+ if($('view').textContent!==title)$('view').textContent=title;
+ if($('description').textContent!==description)$('description').textContent=description;
+ if($('description').hidden!==!text)$('description').hidden=!text;
+ if($('stage').hidden!==text)$('stage').hidden=text;
+ if($('mode').textContent!==mode)$('mode').textContent=mode;
  if(!renderer||text||$('observe').hidden||renderer.xr.isPresenting)return;
  camera.rotation.set(-.12,-view*Math.PI/2,0,'YXZ');
  const w=canvas.clientWidth,h=canvas.clientHeight;

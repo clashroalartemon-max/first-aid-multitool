@@ -34,6 +34,12 @@ async function importQuiz(page, stage, result, duplicate) {
 }
 
 async function checkStage(page, pre, post, delta, count) {
+  await page.waitForFunction(([pre,post,count]) =>
+    document.getElementById("pp-classroom").dataset.journalPending==="false" &&
+    document.querySelector('[data-field="preTest"]')?.value===String(pre) &&
+    document.querySelector('[data-field="postTest"]')?.value===(post===null?"":String(post)) &&
+    document.querySelectorAll(".pc-student-card .pc-imported-results li").length===count,
+    [pre,post,count],{polling:50});
   assert.equal(await page.inputValue('[data-field="preTest"]'), String(pre));
   assert.equal(await page.inputValue('[data-field="postTest"]'), post === null ? "" : String(post));
   assert.equal(await page.locator(".pc-student-card .pc-imported-results li").count(), count);
@@ -62,11 +68,24 @@ async function exportFile(page, selector, filename) {
       page.on("pageerror", error => errors.push(error.message));
       await page.goto(base + "/teachers.html", { waitUntil: "domcontentloaded" });
       await page.check("#pc-consent");
+      await page.waitForFunction(() => localStorage.getItem("pp-classroom-consent")==="1" &&
+        document.getElementById("pp-classroom").dataset.journalPending==="false",{},{polling:50});
       await page.fill("#pc-group", "QA");
       await page.fill("#pc-title", "Синтетическая проверка импорта тестов");
       await page.click("#pc-session-form button");
+      await page.waitForFunction(key=> {
+        const id=document.getElementById("pc-session").value;
+        return id && document.getElementById("pp-classroom").dataset.journalPending==="false" &&
+          JSON.parse(localStorage.getItem(key)||"{}").sessions?.some(s=>s.id===id && s.group==="QA");
+      },journalKey,{polling:50});
       await page.fill("#pc-student-code", "QA-01");
       await page.click("#pc-student-form button");
+      await page.waitForFunction(key=>{
+        const id=document.getElementById("pc-session").value;
+        return document.getElementById("pp-classroom").dataset.journalPending==="false" &&
+          JSON.parse(localStorage.getItem(key)||"{}").sessions?.find(s=>s.id===id)?.students?.some(s=>s.code==="QA-01") &&
+          [...document.getElementById("pc-quiz-student").options].some(o=>o.value==="QA-01");
+      },journalKey,{polling:50});
 
       await importQuiz(page, "pre", receipt(quizA, 10, 5, 0, "Синтетический тест А"));
       await checkStage(page, 50, null, null, 1);

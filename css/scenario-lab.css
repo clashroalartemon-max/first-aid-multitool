@@ -93,3 +93,13 @@ body[data-page] .player:has(#scn-stage[hidden]){grid-template-columns:1fr!import
 /* The instructions are available on the first frame, even on a slow connection. */
 body[data-page="scenarios"] main,
 body[data-page="scenarios"] #pane-list{animation:none!important}
+
+/* Assigned result export: wrap the translated label within the current
+   player column, including large-text mobile layouts. No internal x scroll. */
+#scn-choices .learner-result-export [data-mission-export] {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

@@ -272,9 +272,9 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
   html body[data-page] .tabbar .is-current{color:var(--v2-accent)!important}
   body .tabbar a::before,body .tabbar a::after{display:none!important}
   body .tabbar svg{width:21px;height:21px;stroke-width:1.8}
-  html body[data-page] .site-footer{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
-  body .to-top{bottom:calc(80px + env(safe-area-inset-bottom))!important}
-  html{scroll-padding-bottom:85px}
+  html body[data-page] .site-footer{padding-bottom:max(calc(88px + env(safe-area-inset-bottom)),calc(var(--pp-tabbar-height,0px) + 12px))!important}
+  body .to-top{bottom:max(calc(80px + env(safe-area-inset-bottom)),calc(var(--pp-tabbar-height,0px) + 10px))!important}
+  html{scroll-padding-bottom:max(85px,calc(var(--pp-tabbar-height,0px) + 12px))}
   body[data-page] .atlas-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   body[data-page] .atlas-columns{grid-template-columns:minmax(0,1fr)}
   .atlas-columns aside{display:contents}

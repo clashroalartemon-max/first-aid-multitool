@@ -289,7 +289,11 @@
       backdrop.setAttribute("aria-hidden", "true");
       document.body.appendChild(backdrop);
 
+      var compact = window.matchMedia("(max-width: 1020px)");
+      nav.inert = compact.matches;
       var setNav = function (open) {
+        nav.inert = !open && compact.matches;
+        if (!open) nav.querySelectorAll("details[open]").forEach(function (group) { group.open = false; });
         nav.classList.toggle("open", open);
         toggle.setAttribute("aria-expanded", open ? "true" : "false");
         document.body.classList.toggle("nav-open", open);
@@ -307,7 +311,13 @@
       toggle.addEventListener("click", function () {
         setNav(!nav.classList.contains("open"));
       });
-      backdrop.addEventListener("click", function () { setNav(false); });
+      function dismissOutside(event) {
+        if (!nav.classList.contains("open") || nav.contains(event.target) || toggle.contains(event.target)) return;
+        setNav(false);
+        if (event.target === backdrop) toggle.focus({preventScroll: true});
+      }
+      document.addEventListener("click", dismissOutside);
+      document.addEventListener("focusin", dismissOutside);
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape" && nav.classList.contains("open")) {
           setNav(false);
@@ -319,9 +329,13 @@
           setNav(false);
         }
       });
-      window.addEventListener("resize", function () {
-        if (window.innerWidth > 1020 && nav.classList.contains("open")) setNav(false);
-      });
+      function switchLayout() {
+        var restore = compact.matches && nav.contains(document.activeElement);
+        setNav(false);
+        if (restore) toggle.focus({preventScroll: true});
+      }
+      if (compact.addEventListener) compact.addEventListener("change", switchLayout);
+      else compact.addListener(switchLayout);
     }
 
     var toTop = document.getElementById("to-top");

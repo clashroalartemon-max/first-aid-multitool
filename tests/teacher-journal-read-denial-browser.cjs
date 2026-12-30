@@ -30,13 +30,19 @@ async function storage(page) {
       const page=await context.newPage(); page.setDefaultTimeout(15000);
       await page.goto(base+"/teachers.html");
       await page.locator("#pc-consent").check();
+      await page.waitForFunction(()=>window.PP_CLASSROOM_APP?.isEnabled() &&
+        document.querySelector("#pp-classroom")?.dataset.journalPending==="false" &&
+        localStorage.getItem("pp-classroom-consent")==="1");
       await page.locator("#pc-jump").selectOption("pc-files");
       const [chooser]=await Promise.all([page.waitForEvent("filechooser"),page.locator("#pc-import-json").click()]);
       const accept=page.waitForEvent("dialog").then(async dialog=>{
         assert.equal(dialog.type(),"confirm"); await dialog.accept();
       });
       await Promise.all([accept,chooser.setFiles({ name:"synthetic.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(original)) })]);
-      await page.waitForFunction(id=>document.querySelector("#pc-session").value===id,originalId);
+      await page.waitForFunction(id=>document.querySelector("#pc-session").value===id &&
+        window.PP_CLASSROOM_APP?.getActive()?.id===id &&
+        document.querySelector("#pp-classroom").dataset.journalPending==="false" &&
+        JSON.parse(localStorage.getItem("pp-classroom-v1"))?.sessions.some(s=>s.id===id),originalId);
       await page.locator("#pc-jump").selectOption("pc-live-control");
       await page.locator("#pc-live-create").click();
       const eventForm=page.locator("#pc-live-run .pcl-event-form");
@@ -45,7 +51,7 @@ async function storage(page) {
       await page.locator("#pc-live-run .pcl-event-list").getByText(sentinel,{exact:true}).waitFor();
       const before=await storage(page);
       assert.equal(before.consent,"1");
-      assert.equal(before.journal,JSON.stringify(original));
+      const normalized=JSON.parse(before.journal);assert.match(normalized._ppMutationRevision,/^tx-[a-f0-9]{32}$/);delete normalized._ppMutationRevision;assert.deepEqual(normalized,original);
       assert.ok(JSON.parse(before.pult).runs[0].events.some(e=>e.text===sentinel));
 
       if (mode==="corrupt") {

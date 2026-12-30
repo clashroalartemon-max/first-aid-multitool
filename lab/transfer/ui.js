@@ -1,6 +1,11 @@
-(() => {'use strict';const K=KitTransfer,$=id=>document.getElementById(id);let state=K.fresh(),pending=null,epoch=0,hidden=false;
+(() => {'use strict';const K=KitTransfer,$=id=>document.getElementById(id);let state=K.fresh(),pending=null,epoch=0,hidden=false,reading=null;
 const say=s=>$('status').textContent=s;
-function clearPending(){++epoch;pending=null;$('preview').textContent='';$('apply').disabled=true;}
+function clearPending(moveFocus=true){
+ const active=document.activeElement;
+ ++epoch;pending=null;reading=null;$('preview').textContent='';
+ if(moveFocus&&active===$('apply'))$('eventfile').focus();
+ $('apply').disabled=true;
+}
 function update(next){state=next;clearPending();render();}
 const itemFields=['planned','issued','returned'];
 // Build input/stage controls once. Updating a quantity must not replace the
@@ -49,12 +54,16 @@ function render(){
 function download(name,raw){const url=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 async function read(id){const f=$(id).files?.[0];if(!f||f.size<1||f.size>250000)throw Error('Выберите JSON до 250 КБ');const bytes=await f.arrayBuffer();return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);}
 $('save').onclick=async()=>{try{const raw=await K.envelope(state);download('neutral-kit.json',raw);say('Локальный файл описи сформирован.');}catch(e){say(e.message)}};
-$('loadfile').onchange=clearPending;$('eventfile').onchange=clearPending;
-$('load').onclick=async()=>{if(hidden)return;clearPending();const e=epoch;try{let v=await K.openEnvelope(await read('loadfile'),'state');if(hidden||epoch!==e)return;const next=K.restoreState(state,v);if(!confirm('Заменить опись из проверенного файла? Уже известные отзывы и редакции не будут сброшены.'))return;update(next);say('Локальная опись восстановлена, история обмена не потеряна.');}catch(err){if(!hidden&&epoch===e)say(err.message)}};
+for(const id of ['loadfile','eventfile']){
+ const cancel=()=>{const had=reading!==null||pending!==null;clearPending();if(had)say('Проверка файла отменена. Локальные данные не изменены.');};
+ $(id).onchange=cancel;$(id).addEventListener('cancel',cancel);
+}
+$('cancelEvent').onclick=()=>{if(hidden)return;clearPending();$('eventfile').value='';$('eventfile').focus();say('Проверка пакета отменена. Локальные данные не изменены.');};
+$('load').onclick=async()=>{if(hidden)return;clearPending();const e=epoch;reading='state';say('Чтение и проверка файла описи…');try{let v=await K.openEnvelope(await read('loadfile'),'state');if(hidden||epoch!==e)return;const next=K.restoreState(state,v);reading=null;if(!confirm('Заменить опись из проверенного файла? Уже известные отзывы и редакции не будут сброшены.')){say('Восстановление отменено. Локальная опись не изменена.');return;}update(next);say('Локальная опись восстановлена, история обмена не потеряна.');}catch(err){if(!hidden&&epoch===e){reading=null;say(err.message)}}};
 for(const [id,action] of [['publish','publish'],['withdraw','withdraw']])$(id).onclick=async()=>{if(hidden)return;clearPending();const e=epoch;try{const event=K.makeEvent(state,action),raw=await K.envelope(event);if(hidden||epoch!==e)return;const next=K.applyEvent(state,event);update(next.state);download('neutral-object-r'+event.revision+'.json',raw);say('Применён локальный пакет '+event.revision+'. Получение другой площадкой не подтверждено.');}catch(err){if(!hidden&&epoch===e)say(err.message)}};
 $('resend').onclick=async()=>{if(hidden||!state.history.length)return;const event=state.history.at(-1),e=epoch;try{const raw=await K.envelope(event);if(hidden||e!==epoch)return;download('neutral-object-r'+event.revision+'.json',raw);say('Последний пакет скачан снова; редакция не изменена.');}catch(err){if(!hidden&&e===epoch)say(err.message)}};
-$('inspect').onclick=async()=>{if(hidden)return;clearPending();const e=epoch;try{const event=await K.openEnvelope(await read('eventfile'),'event');if(hidden||epoch!==e)return;const result=K.applyEvent(state,event);pending={event,epoch:e};$('preview').textContent='Редакция '+event.revision+'; '+event.action+'; '+result.result+'; контрольная сумма совпала. Действие ещё не применено.';$('apply').disabled=false;}catch(err){if(!hidden&&epoch===e)say(err.message)}};
+$('inspect').onclick=async()=>{if(hidden)return;clearPending();const e=epoch;reading='event';say('Чтение и проверка пакета…');try{const event=await K.openEnvelope(await read('eventfile'),'event');if(hidden||epoch!==e)return;const result=K.applyEvent(state,event);reading=null;pending={event,epoch:e};$('preview').textContent='Редакция '+event.revision+'; '+event.action+'; '+result.result+'; контрольная сумма совпала. Действие ещё не применено.';$('apply').disabled=false;say('Проверка пакета завершена. Действие ещё не применено.');}catch(err){if(!hidden&&epoch===e){reading=null;say(err.message)}}};
 $('apply').onclick=()=>{if(hidden||!pending||pending.epoch!==epoch)return;try{const v=K.applyEvent(state,pending.event);update(v.state);say('Локальное применение: '+v.result+'. Не подтверждает реального партнёра.');}catch(err){say(err.message)}};
-window.addEventListener('pagehide',()=>{hidden=true;clearPending()});window.addEventListener('pageshow',()=>{hidden=false;clearPending()});
+window.addEventListener('pagehide',()=>{hidden=true;clearPending(false)});window.addEventListener('pageshow',()=>{hidden=false;clearPending(false)});
 render();
 })();

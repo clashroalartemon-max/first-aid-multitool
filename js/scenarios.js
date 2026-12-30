@@ -8,6 +8,7 @@
   var state = {
     bank: null,
     catalogStatus: "loading",
+    missingAssignment: false,
     topics: {},
     items: [],
     scenario: null,
@@ -797,10 +798,10 @@
       '<button type="button" class="chip' + (state.timed ? " is-on" : "") +
       '" data-timed="1" aria-pressed="' + state.timed + '">' + t("На время", "Timed") + '</button>' +
       '<button type="button" class="chip" data-random="1">' + t("Случайный вызов", "Random call") + '</button>' +
-      '<div class="mission-launch" role="group" aria-label="'+missionText("Учебная миссия","Training mission","训练任务")+'"><span>' + missionText("Учебная миссия", "Training mission", "训练任务") + '</span><button type="button" class="chip" data-mission="3">3</button><button type="button" class="chip" data-mission="5">5</button><button type="button" class="chip" data-mission="8">8</button><span class="incident-launch-label">' + missionText("Происшествие:", "Incident:", "事件：") + '</span><button type="button" class="chip" data-incident="3">3</button><button type="button" class="chip" data-incident="5">5</button><span class="mission-mode-label">' + missionText("Режим:", "Mode:", "模式：") + '</span><button type="button" class="chip' + (state.missionMode === "practice" ? " is-on" : "") + '" data-mission-mode="practice">' + missionText("Тренировка", "Practice", "练习") + '</button><button type="button" class="chip' + (state.missionMode === "exam" ? " is-on" : "") + '" data-mission-mode="exam">' + missionText("Экзамен", "Exam", "考试") + '</button></div>' +
+      '<div class="mission-launch" role="group" aria-label="'+missionText("Учебная миссия","Training mission","训练任务")+'"><span>' + missionText("Учебная миссия", "Training mission", "训练任务") + '</span><button type="button" class="chip" data-mission="3">3</button><button type="button" class="chip" data-mission="5">5</button><button type="button" class="chip" data-mission="8">8</button><span class="incident-launch-label">' + missionText("Происшествие:", "Incident:", "事件：") + '</span><button type="button" class="chip" data-incident="3">3</button><button type="button" class="chip" data-incident="5">5</button><span class="mission-mode-label">' + missionText("Режим:", "Mode:", "模式：") + '</span><button type="button" class="chip' + (state.missionMode === "practice" ? " is-on" : "") + '" data-mission-mode="practice" aria-pressed="' + (state.missionMode === "practice") + '">' + missionText("Тренировка", "Practice", "练习") + '</button><button type="button" class="chip' + (state.missionMode === "exam" ? " is-on" : "") + '" data-mission-mode="exam" aria-pressed="' + (state.missionMode === "exam") + '">' + missionText("Экзамен", "Exam", "考试") + '</button></div>' +
       '<div class="scn-sort" role="group" aria-label="' + t("Сортировка", "Sorting") + '">' +
-      '<button type="button" class="chip' + (state.sort === "level" ? " is-on" : "") + '" data-sort="level">' + t("По сложности", "By difficulty") + '</button>' +
-      '<button type="button" class="chip' + (state.sort === "topic" ? " is-on" : "") + '" data-sort="topic">' + t("По темам", "By topic") + '</button>' +
+      '<button type="button" class="chip' + (state.sort === "level" ? " is-on" : "") + '" data-sort="level" aria-pressed="' + (state.sort === "level") + '">' + t("По сложности", "By difficulty") + '</button>' +
+      '<button type="button" class="chip' + (state.sort === "topic" ? " is-on" : "") + '" data-sort="topic" aria-pressed="' + (state.sort === "topic") + '">' + t("По темам", "By topic") + '</button>' +
       "</div>" +
       '<span class="scn-count" id="scn-count">' + ofTotal(items.length, all.length) + "</span>" +
       "</div>";
@@ -814,6 +815,16 @@
     listEl.innerHTML =
       head + chips + topicChips + body + more +
       (items.length ? "" : '<div class="notice"><p>' + missionText("По этому запросу ситуаций нет. Измените фильтр или запрос.", "No scenarios match this query. Change the filter or the search text.", "没有符合条件的情景。请更改筛选条件或搜索内容。") + '</p></div>');
+
+    // A late language update or a filter can rebuild the entire list.
+    // Keep the recovery link without exposing any other tab's assignment.
+    if (state.missingAssignment) {
+      var learnerNotice = document.createElement("div");
+      learnerNotice.className = "notice";
+      learnerNotice.textContent = missionText("Не удалось открыть задание. Вернитесь на страницу «Задание курсанту», импортируйте файл задания и проверьте свой условный код.", "Could not open the assignment. Return to the learner assignment page, import the assignment file and check your learner code.", "无法打开任务。请返回学员任务页面，重新导入任务文件并检查学员代码。");
+      learnerNotice.insertAdjacentHTML("beforeend", ' <a href="learner.html">' + missionText("Открыть задание", "Open assignment", "打开任务") + '</a>');
+      listEl.insertBefore(learnerNotice, listEl.firstChild);
+    }
 
     var q = document.getElementById("scn-q");
     if (q) {
@@ -1806,13 +1817,9 @@
         try { assignmentRaw = sessionStorage.getItem("pp-learner-assignment-v1") || ""; } catch (error) {}
         var assignment = null;
         try { assignment = assignmentRaw ? JSON.parse(assignmentRaw) : null; } catch (error) {}
-        if (!startAssignedMission(assignment)) {
+        state.missingAssignment = !startAssignedMission(assignment);
+        if (state.missingAssignment) {
           renderList();
-          var learnerNotice = document.createElement("div");
-          learnerNotice.className = "notice";
-          learnerNotice.textContent = missionText("Не удалось открыть задание. Вернитесь на страницу «Задание курсанту», импортируйте файл задания и проверьте свой условный код.", "Could not open the assignment. Return to the learner assignment page, import the assignment file and check your learner code.", "无法打开任务。请返回学员任务页面，重新导入任务文件并检查学员代码。");
-          learnerNotice.insertAdjacentHTML("beforeend", ' <a href="learner.html">' + missionText("Открыть задание", "Open assignment", "打开任务") + '</a>');
-          listEl.insertBefore(learnerNotice, listEl.firstChild);
           focusRecoveredSearch();
         }
         return;

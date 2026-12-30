@@ -27,12 +27,37 @@ const expectOldReload = process.env.QA_EXPECT_OLD_AUTOMATIC_RELOAD === "1";
       await page.goto(base + "/teachers.html", {waitUntil:"domcontentloaded"});
       await page.waitForFunction(()=>window.PP_CLASSROOM_APP && document.documentElement.lang==="en");
       await page.check("#pc-consent");
+      // Native input actions complete before protected journal transactions do.
+      // Wait for accepted state AND the corresponding rendered workspace.
+      await page.waitForFunction(() => {
+        const app=window.PP_CLASSROOM_APP,root=document.getElementById("pp-classroom");
+        return app.isEnabled() && app.isTemporary() && root.dataset.journalPending==="false" &&
+          !document.getElementById("pc-workspace").hidden && !document.querySelector("#pc-session-form button").disabled;
+      });
       await page.fill("#pc-group","QA");
       await page.fill("#pc-title","Synthetic offline class");
       await page.click("#pc-session-form button");
+      await page.waitForFunction(() => {
+        const app=window.PP_CLASSROOM_APP,session=app.getActive();
+        return document.getElementById("pp-classroom").dataset.journalPending==="false" &&
+          app.getState().sessions.length===1 && session?.group==="QA" && session.title==="Synthetic offline class" &&
+          document.getElementById("pc-session").value===session.id;
+      });
       await page.fill("#pc-student-code","QA-RELOAD-01");
       await page.click("#pc-student-form button");
+      await page.waitForFunction(() => {
+        const app=window.PP_CLASSROOM_APP,session=app.getActive();
+        const score=document.getElementById("pc-score-0-0");
+        return document.getElementById("pp-classroom").dataset.journalPending==="false" &&
+          session?.students.length===1 && session.students[0].code==="QA-RELOAD-01" &&
+          !!score && !score.disabled && score.getClientRects().length>0;
+      });
       await page.selectOption("#pc-score-0-0","2");
+      await page.waitForFunction(() => {
+        const app=window.PP_CLASSROOM_APP,session=app.getActive(),score=document.getElementById("pc-score-0-0");
+        return document.getElementById("pp-classroom").dataset.journalPending==="false" &&
+          session?.students[0]?.scores[0]===2 && score?.value==="2";
+      });
       const records = () => page.evaluate(() => {
         const app=window.PP_CLASSROOM_APP;
         return {temporary:app.isTemporary(), score:app.getState().sessions[0]?.students[0]?.scores[0]??null,
