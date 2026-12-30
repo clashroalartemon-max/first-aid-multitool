@@ -568,6 +568,16 @@
     return v;
   }
 
+  function meaningfulAnswer(answer) {
+    return Array.isArray(answer) ? answer.length > 0 : typeof answer === "string" && !!answer.trim();
+  }
+  // The language preference reloads the document. Report in-memory answers
+  // without persisting or exporting them; completed/empty tests need no prompt.
+  window.PP_TEST_PAGE = {hasUnsavedAnswers:function(){
+    return !!state.current && state.qIndex < state.current.questions.length &&
+      (state.answers.some(meaningfulAnswer) || meaningfulAnswer(collectAnswer()));
+  }};
+
   function nextQuestion() {
     var ans = collectAnswer();
     if (ans === null || (Array.isArray(ans) && ans.length === 0) || (typeof ans === "string" && !ans.trim())) {

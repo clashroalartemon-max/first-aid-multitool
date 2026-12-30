@@ -783,6 +783,21 @@
   function coreCanRestore(){try{return !!(window.navigator&&window.navigator.locks&&typeof window.navigator.locks.request==="function");}catch(e){return false;}}
   function coreClear(){corePreview=null;coreRead++;coreBusy=false;}
   function coreSetMessage(text,unknown){coreMessage=text;coreUnknown=unknown===true;renderCoreBackup();}
+  var sharedConsentRecheckQueued=false;
+  function requestSharedConsentRecheck(){
+    // Backup-local read faults can occur without a storage event. The
+    // first actual consent denial must also hide other personal panels.
+    // A refresh already displaying unknown consent must not recurse.
+    if(consentUnknown||sharedConsentRecheckQueued)return;
+    sharedConsentRecheckQueued=true;
+    Promise.resolve().then(function(){
+      try{
+        if(consentUnknown)return;
+        load();
+        document.dispatchEvent(new CustomEvent("pp:progress-recheck",{detail:snapshot()}));
+      }finally{sharedConsentRecheckQueued=false;}
+    });
+  }
   function recoverBackupFocus(owner,prior,confirmedOff){
     // Only the backup control which actually disappeared owns recovery.
     // Core and adaptive panels may render in different listeners of one
@@ -805,6 +820,7 @@
     if(!coreBackupRoot)return;
     var flag,readable=true;try{flag=localStorage.getItem(CONSENT);}catch(e){readable=false;}
     if(!readable||flag!=="1"||revocationBlocked){
+      if(!readable)requestSharedConsentRecheck();
       var restoreFocus=recoverBackupFocus(coreBackupRoot,document.activeElement,readable&&flag!=="1");
       coreClear();coreLang="";
       if(readable&&flag!=="1"){coreMessage="";coreUnknown=false;coreBackupRoot.hidden=true;coreBackupRoot.textContent="";restoreFocus();return;}
@@ -927,6 +943,7 @@
     reset: reset,
     renderInto: renderInto,
     recoverBackupFocus: recoverBackupFocus,
+    requestSharedConsentRecheck: requestSharedConsentRecheck,
     levels: LEVELS,
     achievements: ACHIEVEMENTS,
     enabled: durableEnabled,

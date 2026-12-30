@@ -10,23 +10,41 @@
   document.body.appendChild(bar);
   var barFill = bar.firstChild;
   var barFrame = 0;
+  var barScrolled = false;
 
   function updateBar() {
     barFrame = 0;
     var h = document.documentElement;
     var max = h.scrollHeight - h.clientHeight;
-    var pct = max > 0 ? (h.scrollTop || document.body.scrollTop) / max : 0;
+    var top = h.scrollTop || document.body.scrollTop;
+    barScrolled = top > 0;
+    var pct = max > 0 ? top / max : 0;
     barFill.style.width = Math.min(100, Math.max(0, pct * 100)).toFixed(2) + "%";
   }
 
-  window.addEventListener(
-    "scroll",
-    function () {
-      if (barFrame) return;
-      barFrame = window.requestAnimationFrame(updateBar);
-    },
-    { passive: true }
-  );
+  function queueBar() {
+    if (barFrame) return;
+    barFrame = window.requestAnimationFrame(updateBar);
+  }
+  window.addEventListener("scroll", queueBar, { passive: true });
+  // Rotation and resizing can change document length without moving scrollY.
+  // Use the existing animation frame, not an extra synchronous layout read.
+  window.addEventListener("resize", queueBar, { passive: true });
+  // Late catalogues, fonts and expanding sections can change the page length
+  // without a scroll or resize event. The fixed progress bar cannot change
+  // body height; do not measure again if the reported height is unchanged or
+  // the user is still at the top. No polling and no layout read in this callback.
+  if (typeof ResizeObserver === "function") {
+    try {
+      var barBodyHeight = null;
+      new ResizeObserver(function (entries) {
+        var entry = entries[0];
+        if (!entry || entry.contentRect.height === barBodyHeight) return;
+        barBodyHeight = entry.contentRect.height;
+        if (barScrolled) queueBar();
+      }).observe(document.body);
+    } catch (error) { /* Scroll and viewport resize remain available. */ }
+  }
   updateBar();
 
   /* ---------- Компактная шапка ---------- */
@@ -128,6 +146,7 @@
   ];
 
   var index = null;
+  var indexIncomplete = false;
   var loading = null;
   var indexGeneration = 0;
 
@@ -136,15 +155,16 @@
     return l === "zh" ? zh : l === "en" ? en : ru;
   }
 
-  function loadKnowledgeItems(file, field, href, keywords) {
-    return PP.loadJson(file).then(function (data) {
+  function loadKnowledgeItems(file, field, href, keywords, load, markIncomplete) {
+    return load(file).then(function (data) {
       var rows = data && data[field];
+      if (!Array.isArray(rows)) markIncomplete();
       return (Array.isArray(rows) ? rows : []).filter(function (row) {
         return row && typeof row.title === "string" && typeof row.id === "string" && row.id;
       }).map(function (row) {
         return { title: row.title, text: keywords(row), href: href + encodeURIComponent(row.id) };
       });
-    }).catch(function () { return []; });
+    }).catch(function () { markIncomplete(); return []; });
   }
 
   function buildIndex() {
@@ -152,36 +172,48 @@
     if (loading) return loading;
     var lang = window.PP && PP.getLang ? PP.getLang() : "ru";
     var generation = indexGeneration;
+    var incomplete=false;
+    function markIncomplete(){incomplete=true;}
+    function load(file) {
+      return PP.loadPaletteJson(file,lang).then(function (result) {
+        if (!result.complete) markIncomplete();
+        return result.data;
+      }).catch(function () { markIncomplete(); return null; });
+    }
+    function rows(data,key) {
+      if (!data || !Array.isArray(data[key])) { markIncomplete(); return []; }
+      return data[key];
+    }
     var items = PAGES.map(function (p) {
       var pair = p[lang] || p.ru;
       return { title: pair[0], text: pair[1], href: p.href };
     });
 
     var established = Promise.all([
-      PP.loadJson("data/npa-list.json"),
-      PP.loadJson("data/method-index.json"),
-      PP.loadJson("tests/index.json"),
-      PP.loadJson("scenarios/index.json"),
-      PP.loadJson("data/algorithm.json")
+      load("data/npa-list.json"),
+      load("data/method-index.json"),
+      load("tests/index.json"),
+      load("scenarios/index.json"),
+      load("data/algorithm.json")
     ])
       .then(function (res) {
-        res[0].items.forEach(function (d) {
+        rows(res[0],"items").forEach(function (d) {
           items.push({
             title: d.short || d.title,
             text: d.title + " " + (d.short || ""),
             href: "npa.html#" + (d.file.indexOf("220n") !== -1 ? "prikaz-220n" : d.file.indexOf("police") !== -1 ? "fz-3" : "fz-323")
           });
         });
-        res[1].articles.forEach(function (a) {
+        rows(res[1],"articles").forEach(function (a) {
           items.push({ title: a.title, text: a.lead || "", href: "method.html#" + a.id });
         });
-        res[2].tests.forEach(function (t) {
+        rows(res[2],"tests").forEach(function (t) {
           items.push({ title: uiLabel("Тест: ", "Test: ", "测试：") + t.title, text: t.description || "", href: "tests.html" });
         });
-        res[3].items.forEach(function (s) {
+        rows(res[3],"items").forEach(function (s) {
           items.push({ title: uiLabel("Ситуация: ", "Scenario: ", "情景：") + s.title, text: s.description || "", href: "scenarios.html?case=" + encodeURIComponent(s.id) });
         });
-        res[4].nodes.forEach(function (n) {
+        rows(res[4],"nodes").forEach(function (n) {
           items.push({
             title: uiLabel("Пункт ", "Item ", "第 ") + n.num + uiLabel("", "", " 项") + ". " + n.short,
             text: (n.how || []).join(" "),
@@ -190,19 +222,20 @@
         });
         return items;
       })
-      .catch(function () { return items; });
+      .catch(function () { markIncomplete(); return items; });
 
     loading = Promise.all([
       established,
       loadKnowledgeItems("data/special-conditions.json", "tracks", "special-conditions.html#track-", function (track) {
         return [track.description, track.audience].concat(track.topics || []).join(" ");
-      }),
+      },load,markIncomplete),
       loadKnowledgeItems("data/international-sources.json", "sources", "international.html#source-", function (source) {
         return [source.organization, source.scope, source.region].join(" ");
-      })
+      },load,markIncomplete)
     ]).then(function (groups) {
       if (generation !== indexGeneration) return false;
       index = groups[0].concat(groups[1], groups[2]);
+      indexIncomplete=incomplete;
       return true;
     });
 
@@ -215,6 +248,7 @@
   overlay.innerHTML =
     '<div class="cmdk-panel" role="dialog" aria-modal="true" aria-label="Быстрый переход">' +
     '<input id="cmdk-input" type="search" autocomplete="off" placeholder="Раздел, пункт, тема: жгут, судороги, СЛР" aria-controls="cmdk-list">' +
+    '<div id="cmdk-status" role="status" aria-live="polite" aria-atomic="true" translate="no"></div>' +
     '<ul id="cmdk-list" role="listbox" aria-label="Результаты"></ul>' +
     '<div class="cmdk-foot"><span>↑ ↓ — выбор</span><span>Enter — открыть</span><span>Esc — закрыть</span></div>' +
     "</div>";
@@ -222,6 +256,8 @@
 
   var input = overlay.querySelector("#cmdk-input");
   var list = overlay.querySelector("#cmdk-list");
+  var status = overlay.querySelector("#cmdk-status");
+  var palettePending = null;
   var current = -1;
   var results = [];
 
@@ -229,12 +265,59 @@
     return PP.normalizeText(s);
   }
 
+  function clearPaletteLoading() {
+    list.removeAttribute("aria-busy");
+    status.textContent = "";
+    status.className = "";
+  }
+
+  function showPaletteIncomplete() {
+    if (!indexIncomplete) return;
+    status.className="cmdk-empty";
+    var message=uiLabel("Часть материалов недоступна. Закройте и откройте поиск, чтобы повторить.", "Some materials are unavailable. Close and reopen search to retry.", "部分资料暂不可用。关闭并重新打开搜索即可重试。");
+    if (status.textContent !== message) status.textContent=message;
+  }
+
+  function showPaletteLoading() {
+    results = [];
+    current = -1;
+    input.removeAttribute("aria-activedescendant");
+    if (list.firstChild) list.replaceChildren();
+    list.setAttribute("aria-busy", "true");
+    status.className = "cmdk-empty";
+    var message = uiLabel("Загрузка поиска…", "Loading search…", "正在加载搜索目录…");
+    if (status.textContent !== message) status.textContent = message;
+  }
+
+  // One handler per index request, even if the user types, closes and
+  // reopens the palette while the signed search data is still loading.
+  function queuePaletteIndex() {
+    var pending = buildIndex();
+    if (palettePending === pending) return;
+    palettePending = pending;
+    pending.then(function (ready) {
+      if (palettePending !== pending) return;
+      palettePending = null;
+      if (ready && !overlay.hidden && norm(input.value).length >= 2) renderResults(input.value);
+    });
+  }
+
+  function renderPaletteInput() {
+    var value = input.value.slice(0,120);
+    if (index || norm(value).length < 2) renderResults(value);
+    else showPaletteLoading();
+    if (!index) queuePaletteIndex();
+  }
+
   function renderResults(q) {
     var query = norm(q);
+    // Keep an identical partial-index announcement stable during typing.
+    if (indexIncomplete && query.length >= 2) list.removeAttribute("aria-busy");
+    else clearPaletteLoading();
     if (query.length < 2) {
       results = [];
       list.innerHTML = '<li class="cmdk-empty">' +
-        (window.PP_KNOWLEDGE_LOCALE ? uiLabel("Введите минимум два символа", "Enter at least two characters", "请输入至少两个字符") : "Введите минимум два символа") + '</li>';
+        uiLabel("Введите минимум два символа", "Type at least two characters", "输入至少两个字符") + '</li>';
       input.removeAttribute("aria-activedescendant");
       current = -1;
       return;
@@ -257,7 +340,8 @@
     });
     if (!results.length) {
       list.innerHTML = '<li class="cmdk-empty">' +
-        (window.PP_KNOWLEDGE_LOCALE ? uiLabel("Ничего не найдено", "No matches found", "未找到匹配结果") : "Ничего не найдено") + '</li>';
+        (indexIncomplete ? uiLabel("В доступных разделах совпадений пока нет", "No matches in the available materials", "当前可用资料中没有匹配项") : uiLabel("Ничего не найдено", "No matches found", "未找到匹配结果")) + '</li>';
+      showPaletteIncomplete();
       input.removeAttribute("aria-activedescendant");
       current = -1;
       return;
@@ -274,6 +358,7 @@
       .join("");
     current = 0;
     select(0);
+    showPaletteIncomplete();
   }
 
   function select(i) {
@@ -303,18 +388,31 @@
     overlay.hidden = false;
     document.body.classList.add("cmdk-open");
     input.value = "";
-    renderResults("");
-    buildIndex().then(function (ready) {
-      if (ready && !overlay.hidden && input.value.trim().length >= 2) renderResults(input.value);
-    });
+    // Retry only on an explicit reopen, not on every keystroke. Successful
+    // source promises remain cached by the shared loader; failed ones can retry.
+    if (indexIncomplete) { index = loading = null; indexIncomplete=false; }
+    renderPaletteInput();
     input.focus();
   }
 
   function close() {
     if (overlay.hidden) return;
     overlay.hidden = true;
+    clearPaletteLoading();
     document.body.classList.remove("cmdk-open");
-    if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
+    if (lastFocus && lastFocus !== document.body && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
+    // Ctrl+K may have been invoked from the non-focusable body. Merely
+    // hiding the focused search input can leave the sequential focus start
+    // inside the hidden dialog. Briefly make body a programmatic focus target
+    // and restore its original tabindex so native Tab begins normally.
+    if (!lastFocus || lastFocus === document.body || document.activeElement !== lastFocus) {
+      var body = document.body;
+      var previousTabindex = body.getAttribute("tabindex");
+      body.setAttribute("tabindex", "-1");
+      body.focus({ preventScroll: true });
+      if (previousTabindex === null) body.removeAttribute("tabindex");
+      else body.setAttribute("tabindex", previousTabindex);
+    }
     lastFocus = null;
   }
 
@@ -354,16 +452,7 @@
 
   // Keep command-palette filtering bounded on low-powered devices.
   input.maxLength = 120;
-  input.addEventListener("input", function () {
-    var v = input.value.slice(0, 120);
-    if (!index) {
-      buildIndex().then(function (ready) {
-        if (ready && !overlay.hidden && input.value.slice(0, 120) === v) renderResults(v);
-      });
-      return;
-    }
-    renderResults(v);
-  });
+  input.addEventListener("input", renderPaletteInput);
 
   input.addEventListener("keydown", function (e) {
     if (e.key === "ArrowDown") {
@@ -470,16 +559,15 @@
     document.addEventListener("pp:knowledge-locale", function () {
       indexGeneration++;
       index = loading = null;
+      indexIncomplete=false;
       translatePalette();
       list.replaceChildren();
       input.removeAttribute("aria-activedescendant");
       current = -1;
       results = [];
+      clearPaletteLoading();
       if (overlay.hidden) return;
-      renderResults("");
-      buildIndex().then(function (ready) {
-        if (ready && !overlay.hidden) renderResults(input.value);
-      });
+      renderPaletteInput();
     });
   }
 

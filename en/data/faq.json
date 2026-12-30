@@ -7,7 +7,7 @@
       "category": "About the site",
       "q": "Do I need to register or install an application?",
       "a": [
-        "No. All sections can be opened in a browser without an account. To work without the Internet, you can install the APK file on your Android device or add the site to the home screen - after the first opening, the main materials are available offline."
+        "No. All sections open in a browser without an account. For offline use, you can install the Android APK or add the site to the home screen. The first online visit starts preparing an offline copy, but does not guarantee that the download has completed. Before relying on offline access, open the required pages and illustrations without a network connection and make sure they are available. Additional images may need to be opened beforehand."
       ],
       "links": [
         {
@@ -55,9 +55,9 @@
     {
       "id": "faq-english",
       "category": "About the site",
-      "q": "Is there an English version?",
+      "q": "Are English and Chinese versions available?",
       "a": [
-        "Yes, the interface and educational illustrations are switched to English using the EN button in the top panel. Legal texts remain in Russian: only the Russian edition has official significance."
+        "Yes. Choose РУ, EN or 中文 in the header; the interface and available learning materials are displayed in your selected language. Unofficial English and Chinese translations of the legal texts are available; only the Russian edition has official significance."
       ],
       "links": []
     },

@@ -553,7 +553,10 @@
     var current=document.documentElement.lang, next=picker.value;
     if(next===current||!/^(ru|en|zh)$/.test(next))return;
     var state=teacherDraftState();
-    var pending=state.pending, discard=state.dirty&&!pending&&window.confirm(assignmentText(
+    var pending=state.pending, discard=state.dirty&&!pending&&window.confirm(state.pult?assignmentText(
+      "Переключение языка перезагрузит страницу. Несохранённые изменения преподавателя, включая пульт, будут потеряны. Нажмите «Отмена», чтобы сохранить изменения, экспортировать отчёт или скопировать неподтверждённый текст. Переключить язык без сохранения?",
+      "Changing language reloads the page. Unsaved teacher changes, including the control board, will be lost. Cancel to save changes, export the report or copy unsubmitted text. Change language without saving?",
+      "切换语言会重新加载页面，教师未保存的更改（包括管理台）将丢失。请取消后保存更改、导出报告或复制尚未提交的文本。仍不保存而切换语言吗？"):assignmentText(
       "Переключение языка перезагрузит страницу. Несохранённые черновики конструктора будут потеряны. Нажмите «Отмена», чтобы сохранить их или скачать JSON. Переключить язык без сохранения?",
       "Changing language reloads the page. Unsaved constructor drafts will be lost. Cancel to save them or download JSON first. Change language without saving?",
       "切换语言会重新加载页面，未保存的构建器草稿将丢失。请取消后保存或下载 JSON。仍不保存而切换语言吗？"));

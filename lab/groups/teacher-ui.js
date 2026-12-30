@@ -4,7 +4,7 @@ const labels={matched:'Сохранено фактов',missed:'Пропущен
 const issueLabels={missed:'Пропущены факты',added:'Добавлены сведения',conflicts:'Есть противоречия',unsupported:'Ошибки классификации утверждений',notUpdated:'Не учтено уточнение'};
 const wire=id=>api.wires.find(w=>w.id===id).label;
 const mode=x=>x==='trio'?'Тройка':'Самостоятельно',help=x=>x?'справочник открыт при проверке':'справочник не отмечен при проверке';
-let epoch=0,url=null,pending=false,persist=false,readBlocked=false,preview=null,authoritativeFilters=api.defaults();
+let epoch=0,url=null,pending=false,filesPending=false,persist=false,readBlocked=false,preview=null,authoritativeFilters=api.defaults();
 const storageKey='firstaid-study-group-session-v11';
 function showReadBlocked(){persist=false;readBlocked=true;$('persist').checked=false;$('persist').disabled=true;$('storage-status').textContent='Не удалось прочитать прежнюю копию; она не изменена. Текущий сеанс временный. Скачайте данные перед перезагрузкой; восстановите доступ к хранилищу и перезагрузите страницу для чтения копии.'}
 const getFilters=()=>({wire:$('wire').value,mode:$('mode').value,order:$('order').value,empty:$('empty').checked});
@@ -44,10 +44,10 @@ function display(){
  const label=($('wire').value?wire($('wire').value):'Все версии')+' · '+($('mode').value?mode($('mode').value):'Оба формата')+' · '+($('order').value||'Все порядки')+($('empty').checked?' · включая пустые':' · без пустых');
  $('filter-summary').textContent=label+'. Непустых условий: '+rounds.filter(g=>g.n).length+'; парных: '+pairs.filter(g=>g.n).length+'. Попыток в выбранных условиях: '+pairs.reduce((n,g)=>n+g.n,0)+'.';
  const hasData=r.acceptedAttempts>0||r.quarantinedReceipts>0;$('export').disabled=pending||!hasData;$('print').disabled=pending||!hasData;$('backup-save').disabled=pending||!hasData;
- $('backup-file').disabled=pending;$('files').disabled=pending;
+ $('backup-file').disabled=pending;$('files').disabled=pending;$('files-cancel').disabled=!filesPending;
 }
 function reset(){
- epoch++;pending=false;invalidate();collector.clear();$('files').value='';$('backup-file').value='';revoke();applyFilters(api.defaults());
+ epoch++;pending=false;filesPending=false;invalidate();collector.clear();$('files').value='';$('backup-file').value='';revoke();applyFilters(api.defaults());
  if(readBlocked)showReadBlocked();else{let removed=false;try{sessionStorage.removeItem(storageKey);removed=sessionStorage.getItem(storageKey)===null}catch{}
  if(removed)$('storage-status').textContent='Снимок вкладки удалён.';else $('storage-status').textContent='Удаление снимка не подтверждено; очистите данные вкладки вручную.';}
  persist=false;$('persist').checked=false;$('status').textContent='Данные очищены. Условия сравнения сброшены.';$('backup-status').textContent='Приём и восстановление отменены.';display()
@@ -58,15 +58,16 @@ $('filters-reset').onclick=()=>{applyFilters(api.defaults());syncStorage();displ
 $('files').onchange=async e=>{
  const focused=document.activeElement===e.target,files=Array.from(e.target.files||[]);e.target.value='';if(!files.length)return;
  const turn=++epoch;invalidate();
- if(files.length>api.LIMIT){pending=false;$('files').disabled=false;$('status').textContent='Не более 50 файлов. Данные не изменены.';display();return}
- pending=true;$('files').disabled=true;$('export').disabled=true;$('print').disabled=true;$('status').textContent='Чтение файлов…';
+ if(files.length>api.LIMIT){pending=false;filesPending=false;$('files').disabled=false;$('status').textContent='Не более 50 файлов. Данные не изменены.';display();return}
+ pending=true;filesPending=true;$('status').textContent='Чтение файлов…';display();if(focused)$('files-cancel').focus();
  const raw=[];
  for(const file of files){try{if(!Number.isSafeInteger(file.size)||file.size<=0||file.size>api.MAX_BYTES)throw Error('limit');const buf=await file.arrayBuffer();if(!(buf instanceof ArrayBuffer)||buf.byteLength!==file.size)throw Error('length');raw.push(buf);}catch{raw.push(null)}if(turn!==epoch)return}
  if(turn!==epoch)return;
- const result=collector.ingest(raw);if(result.committed)syncStorage();pending=false;$('files').disabled=false;
+ const cancelFocused=document.activeElement===$('files-cancel');const result=collector.ingest(raw);if(result.committed)syncStorage();pending=false;filesPending=false;$('files').disabled=false;
  $('status').textContent=result.committed?'Новых номеров: '+result.fresh+'. Повторов: '+result.repeat+'. Новых конфликтов: '+result.conflict+'. Неверных: '+result.bad+' (чужое упражнение или схема: '+result.wrongExercise+'; повреждение/поля: '+result.badFormat+'). Всего номеров с карантином: '+result.known+'.':'Превышен общий лимит номеров. Вся пачка отклонена; ранее принятые данные не изменены.';
- display();if(focused&&document.activeElement===document.body)$('files').focus();
+ display();if(cancelFocused||focused&&document.activeElement===document.body)$('files').focus();
 };
+$('files-cancel').onclick=()=>{if(!filesPending)return;epoch++;pending=false;filesPending=false;invalidate();$('status').textContent='Приём отменён. Ранее принятые данные и условия сравнения сохранены.';display();$('files').focus()};
 $('export').onclick=()=>{
  if($('export').disabled)return;
  download(JSON.stringify(collector.report(),null,2),'FirstAid-study-aggregate.json');
@@ -82,7 +83,7 @@ $('persist').onchange=()=>{
 $('backup-save').onclick=()=>{if(!$('backup-save').disabled)download(JSON.stringify(collector.backup(),null,2),'FirstAid-study-session.json')};
 $('backup-file').onchange=async e=>{
  const focused=document.activeElement===e.target,file=e.target.files?.[0];e.target.value='';if(!file)return;
- const turn=++epoch;invalidate();pending=true;$('backup-status').textContent='Проверка копии…';
+ const turn=++epoch;invalidate();pending=true;filesPending=false;$('backup-status').textContent='Проверка копии…';
  // Cancel remains non-destructive even while the selected bytes are reading.
  $('backup-cancel').disabled=false;if(focused)$('backup-cancel').focus();display();
  try{
@@ -103,7 +104,7 @@ $('backup-file').onchange=async e=>{
  }}
 };
 $('backup-apply').onclick=()=>{if(preview===null||pending)return;try{collector.restore(preview);invalidate();syncStorage();$('backup-status').textContent='Сеанс восстановлен; итоги пересчитаны, карантин сохранён.';display();$('report-title').focus()}catch{invalidate();$('backup-status').textContent='Восстановление отклонено; текущий сеанс сохранён.';$('backup-file').focus()}};
-$('backup-cancel').onclick=()=>{epoch++;pending=false;invalidate();$('backup-status').textContent='Восстановление отменено; текущий сеанс сохранён.';display();$('backup-file').focus()};
+$('backup-cancel').onclick=()=>{if(filesPending)return;epoch++;pending=false;invalidate();$('backup-status').textContent='Восстановление отменено; текущий сеанс сохранён.';display();$('backup-file').focus()};
 function recoverCurrent(){
  // The current same-tab storage (not browser history form state) determines
  // whether a prior explicit opt-in is still valid.
@@ -115,7 +116,7 @@ function recoverCurrent(){
  catch{let removed=false;try{sessionStorage.removeItem(storageKey);removed=sessionStorage.getItem(storageKey)===null}catch{}$('storage-status').textContent=removed?'Повреждённая копия отклонена и удалена.':'Копия не принята; удаление не подтверждено.'}
 }
 recoverCurrent();
-window.addEventListener('pagehide',()=>{epoch++;pending=false;invalidate();revoke();if(!persist)collector.clear()});
+window.addEventListener('pagehide',()=>{epoch++;pending=false;filesPending=false;invalidate();revoke();if(!persist)collector.clear()});
 window.addEventListener('pageshow',e=>{
  if(e.persisted){recoverCurrent();$('status').textContent='Приём незавершённых файлов отменён при уходе со страницы.';}
  // Some browsers restore form controls independently during history traversal.

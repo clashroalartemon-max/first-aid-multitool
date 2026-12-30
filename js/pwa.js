@@ -126,7 +126,9 @@
     window.addEventListener("online", function () {
       if (phase === "offline") {
         var pending = pendingWorker || registration && (registration.installing || registration.waiting || registration.active?.state === "activating");
-        setPhase(pending ? "installing" : "idle");
+        // Offline notification does not necessarily cancel a pending native
+        // script request. On reconnect keep its truthful in-flight phase.
+        setPhase(pending ? "installing" : flight ? "checking" : "idle");
       }
     });
   }

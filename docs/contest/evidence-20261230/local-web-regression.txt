@@ -1,0 +1,142 @@
+Independent local Linux / Chromium 158 technical observations, 30.12.2026 UTC. No real participant records, expert decision, physical acceptance, or publication of local fixtures.
+Public acceptance evidence is separate: public-release-delta-09.json.
+
+BASELINE 2026.12.30.7 / manifest blob 438c8ad2f0ffb6c089d219f534ee264761f090e5 / pin ea8e6d5b68ac77edce2a21e0cb9c405d3d3c5d75159dad3a541a5271ad8f5208 / synthetic feedback removal and pilot receipt identity:
+{"lang":"ru","visible":true,"preview":true,"download":true,"clipboard":true,"status":"Текст скопирован. Вставьте его в письмо на chem.artemon@yandex.ru."}
+{"lang":"en","visible":true,"preview":true,"download":true,"clipboard":true,"status":"Text copied. Paste it into an email to chem.artemon@yandex.ru."}
+{"lang":"zh","visible":true,"preview":true,"download":true,"clipboard":true,"status":"文本已复制。将其粘贴到您的电子邮件中：chem.artemon@yandex.ru."}
+{"current":"5","verifiedNomination":"2","kind":"SYNTHETIC","reportKind":"AGGREGATE","status":"Структура и доступные арифметические связи согласованы. Это не проверка происхождения, подлинности, допуска или готовности к подаче. Меньше пяти полных пар или наблюдаемые малые подгруппы: требуется оценка раскрытия.","labelIdentity":false}
+
+EXACT SIGNED 2026.12.30.9 / manifest blob 286e90448630823a66afe05459539627a9509d6e / pin db762195e2e2f941d736b8adbb6640308c208817d3cc61e57c8fb4e4e719b0e9 / feedback regression:
+PASS ru: survey removed comment and rating draft invalidated; current native TXT/clipboard exact; all 3 draft types late resolve/reject status safe, no stale fallback, no requests.
+PASS en: survey removed comment and rating draft invalidated; current native TXT/clipboard exact; all 3 draft types late resolve/reject status safe, no stale fallback, no requests.
+PASS zh: survey removed comment and rating draft invalidated; current native TXT/clipboard exact; all 3 draft types late resolve/reject status safe, no stale fallback, no requests.
+Feedback drafts passed RU/EN/ZH: all three previews remain local, clipboard and text file match, diagnostic tokens are absent.
+
+BASELINE .9 FAQ state (actual filters and native accordion actions):
+initial {
+  lang: 'ru',
+  count: 14,
+  open: 0,
+  button: 'Развернуть все',
+  disabled: false
+}
+expanded {
+  lang: 'ru',
+  count: 14,
+  open: 14,
+  button: 'Свернуть все',
+  disabled: false
+}
+filtered {
+  lang: 'ru',
+  count: 1,
+  open: 0,
+  button: 'Свернуть все',
+  disabled: false
+}
+clicked {
+  lang: 'ru',
+  count: 1,
+  open: 0,
+  button: 'Развернуть все',
+  disabled: false
+}
+empty {
+  lang: 'ru',
+  count: 0,
+  open: 0,
+  button: 'Развернуть все',
+  disabled: false
+}
+initial {
+  lang: 'en',
+  count: 14,
+  open: 0,
+  button: 'Expand all',
+  disabled: false
+}
+expanded {
+  lang: 'en',
+  count: 14,
+  open: 14,
+  button: 'Collapse all',
+  disabled: false
+}
+filtered {
+  lang: 'en',
+  count: 1,
+  open: 0,
+  button: 'Collapse all',
+  disabled: false
+}
+clicked {
+  lang: 'en',
+  count: 1,
+  open: 0,
+  button: 'Expand all',
+  disabled: false
+}
+empty {
+  lang: 'en',
+  count: 0,
+  open: 0,
+  button: 'Expand all',
+  disabled: false
+}
+initial { lang: 'zh', count: 14, open: 0, button: '全部展开', disabled: false }
+expanded { lang: 'zh', count: 14, open: 14, button: '全部收起', disabled: false }
+filtered { lang: 'zh', count: 1, open: 0, button: '全部收起', disabled: false }
+clicked { lang: 'zh', count: 1, open: 0, button: '全部展开', disabled: false }
+empty { lang: 'zh', count: 0, open: 0, button: '全部展开', disabled: false }
+
+EXACT SIGNED LOCAL .10 / manifest blob 0a31ebefb44af4cc89c85efec94abb911ae287cf / pin 84af67635550bb895d8bc367fd7d21847b4eb475bb7cd226fa3f742996666d6e / FAQ, receipt identity, feedback, and old pilot regressions:
+ru 320px PASS: filtered/manual/bulk state, keyboard, disabled empty count, reflow, no JS/external.
+ru 1024px PASS: filtered/manual/bulk state, keyboard, disabled empty count, reflow, no JS/external.
+en 320px PASS: filtered/manual/bulk state, keyboard, disabled empty count, reflow, no JS/external.
+en 1024px PASS: filtered/manual/bulk state, keyboard, disabled empty count, reflow, no JS/external.
+zh 320px PASS: filtered/manual/bulk state, keyboard, disabled empty count, reflow, no JS/external.
+zh 1024px PASS: filtered/manual/bulk state, keyboard, disabled empty count, reflow, no JS/external.
+PASS receipt identity: independent nomination selector, synthetic and declared REAL/AGGREGATE/DRAFT, exact receipt/export/digest, invalid/clear, actual A4 current nomination only, 320px root200 reflow and no external/JS.
+PASS ru: survey removed comment and rating draft invalidated; current native TXT/clipboard exact; all 3 draft types late resolve/reject status safe, no stale fallback, no requests.
+PASS en: survey removed comment and rating draft invalidated; current native TXT/clipboard exact; all 3 draft types late resolve/reject status safe, no stale fallback, no requests.
+PASS zh: survey removed comment and rating draft invalidated; current native TXT/clipboard exact; all 3 draft types late resolve/reject status safe, no stale fallback, no requests.
+Feedback drafts passed RU/EN/ZH: all three previews remain local, clipboard and text file match, diagnostic tokens are absent.
+PASS browser pilot: file import/clear, 4 viewport widths, zero/null, aggregate-only export, print trigger / draft declaration and count gates / print CSS, strict JSON verification digest/receipt, legacy shape and race, 6+ privacy-safe rejection paths, stale-read invalidation, both empty templates, Excel BOM/CRLF/semicolon import, double-BOM rejection, no storage/external requests.
+
+BASELINE .10 same-origin frame and About trust anchor native state:
+{"framed":true,"inert":true,"visibility":"hidden"}
+{"lang":"ru","old":{"open":false,"focused":"<body data-page=\"about\" class=\"is-scrolled\">\n<a class=\"skip-link\" href=\"#main\">Перейти к содержанию<","buttonRect":1},"fresh":{"open":true,"focused":"<body data-page=\"about\" class=\"is-scrolled\">\n<a class=\"skip-link\" href=\"#main\">Перейти к содержанию<","buttonRect":1}}
+{"lang":"en","old":{"open":false,"focused":"<body data-page=\"about\" class=\"is-scrolled\">\n<a class=\"skip-link\" href=\"#main\">Skip to content</a>\n\n","buttonRect":1},"fresh":{"open":true,"focused":"<body data-page=\"about\" class=\"is-scrolled\">\n<a class=\"skip-link\" href=\"#main\">Skip to content</a>\n\n","buttonRect":1}}
+{"lang":"zh","old":{"open":false,"focused":"<body data-page=\"about\" class=\"is-scrolled\">\n<a class=\"skip-link\" href=\"#main\">跳至内容</a>\n\n<header cla","buttonRect":1},"fresh":{"open":true,"focused":"<body data-page=\"about\" class=\"is-scrolled\">\n<a class=\"skip-link\" href=\"#main\">跳至内容</a>\n\n<header cla","buttonRect":1}}
+
+EXACT SIGNED LOCAL .11 / manifest blob 10d6bdbbaba34cdbb5fd5b80fb2107123fa29206 / pin 6581d0d7e5f736bcbac4659baa39b27352b5727fa6c2361d5c87390f16cca37d / Guide/About technical truth, trust anchor and long-text:
+ru: 500 runtime / 400 chained / 392 generated + authored 108; keyboard Journal→progress and About→feedback; signed A4 PDFs contain updated counts; synthetic local draft only, iframe inert/hidden, no JS/external.
+en: 500 runtime / 400 chained / 392 generated + authored 108; keyboard Journal→progress and About→feedback; signed A4 PDFs contain updated counts; synthetic local draft only, iframe inert/hidden, no JS/external.
+zh: 500 runtime / 400 chained / 392 generated + authored 108; keyboard Journal→progress and About→feedback; signed A4 PDFs contain updated counts; synthetic local draft only, iframe inert/hidden, no JS/external.
+ru: keyboard link reveals native verification details and sequential focus stays inside; explicit verification of signed local page succeeds.
+en: keyboard link reveals native verification details and sequential focus stays inside; explicit verification of signed local page succeeds.
+zh: keyboard link reveals native verification details and sequential focus stays inside; explicit verification of signed local page succeeds.
+{"lang":"ru","width":320,"doc":320,"controlCount":20,"badControls":[],"blockCount":10,"badBlocks":0,"keyboardLink":true}
+{"lang":"ru","width":390,"doc":390,"controlCount":20,"badControls":[],"blockCount":10,"badBlocks":0,"keyboardLink":true}
+{"lang":"en","width":320,"doc":320,"controlCount":20,"badControls":[],"blockCount":10,"badBlocks":0,"keyboardLink":true}
+{"lang":"en","width":390,"doc":390,"controlCount":20,"badControls":[],"blockCount":10,"badBlocks":0,"keyboardLink":true}
+{"lang":"zh","width":320,"doc":320,"controlCount":20,"badControls":[],"blockCount":10,"badBlocks":0,"keyboardLink":true}
+{"lang":"zh","width":390,"doc":390,"controlCount":20,"badControls":[],"blockCount":10,"badBlocks":0,"keyboardLink":true}
+
+BASELINE .10 first online visit interrupted and independent successful offline control, language source parity:
+{"version":"2026.12.30.10","guideOnline":true,"installHeld":true,"state":{"controller":false,"active":false,"installing":true,"phase":"installing"},"offlineFaqFailed":"Error: page.goto: net::ERR_INTERNET_DISCONNECTED at http://127.0.0.1:39601/first-aid-multitool/faq.html"}
+{"version":"2026.12.30.10","cleanInstall":true,"offlineFaqFromVerifiedServiceWorker":true,"items":14}
+{"lang":"ru","count":3,"firstMatchesLocalizedSource":true,"selected":"ru","options":["ru","en","zh"]}
+{"lang":"en","count":3,"firstMatchesLocalizedSource":true,"selected":"en","options":["ru","en","zh"]}
+{"lang":"zh","count":3,"firstMatchesLocalizedSource":true,"selected":"zh","options":["ru","en","zh"]}
+
+PRIVATE SIGNED .12 PROPOSAL FIXTURE 2099.12.30.7 / pin 0c9d27719291ef4a2dde9479f873a25224f34e2f84c7762ab88ed71ab27f28db / offline copy native:
+ru: Guide and FAQ explicitly distinguish initial online visit from completed offline loading, prior image access and offline user check; 14 entries, keyboard + search, 320px root200; no JS/external.
+en: Guide and FAQ explicitly distinguish initial online visit from completed offline loading, prior image access and offline user check; 14 entries, keyboard + search, 320px root200; no JS/external.
+zh: Guide and FAQ explicitly distinguish initial online visit from completed offline loading, prior image access and offline user check; 14 entries, keyboard + search, 320px root200; no JS/external.
+
+PRIVATE SIGNED .12 PROPOSAL FIXTURE 2099.12.30.8 / pin 8ebd2ec290d11d337e542a4c36d42ea52b79317acd88adad8952a66c0c77742f / language availability native:
+ru: FAQ advertises actual three language options, retains official Russian-only caveat, selected localized NPA source rendered; no legal content changed/external/JS.
+en: FAQ advertises actual three language options, retains official Russian-only caveat, selected localized NPA source rendered; no legal content changed/external/JS.
+zh: FAQ advertises actual three language options, retains official Russian-only caveat, selected localized NPA source rendered; no legal content changed/external/JS.

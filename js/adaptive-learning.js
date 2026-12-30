@@ -532,7 +532,10 @@
     if(!consented()){
       clearBackup();
       var confirmedOff=false;
-      try{confirmedOff=localStorage.getItem(CONSENT)!=="1";}catch(e){}
+      try{confirmedOff=localStorage.getItem(CONSENT)!=="1";}catch(e){
+        if(window.PP_PROGRESS&&typeof window.PP_PROGRESS.requestSharedConsentRecheck==="function")
+          window.PP_PROGRESS.requestSharedConsentRecheck();
+      }
       var restoreFocus=window.PP_PROGRESS&&typeof window.PP_PROGRESS.recoverBackupFocus==="function"?
         window.PP_PROGRESS.recoverBackupFocus(backupRoot,document.activeElement,confirmedOff):function(){};
       backupLang="";

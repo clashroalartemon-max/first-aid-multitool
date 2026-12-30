@@ -8,7 +8,7 @@
 <meta name="description" content="Карта разделов справочника по первой помощи, режимы работы, горячие клавиши, офлайн-доступ и порядок самостоятельной подготовки.">
 <meta name="referrer" content="no-referrer">
 <style>@media screen and (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
-<script src="js/site-trust.js?v=J1Amet1SsAaQlB" integrity="sha384-XeBhl2JHbQtCsCovIt9ivMWnQ4SLOaDd7i15HRGiyQaHq3XIm3EHfVRlkapgLLni"></script>
+<script src="js/site-trust.js?v=RZqw8RDIXninLl" integrity="sha384-3q/DlZUltLHNzatnOsQtRPySbeIKuykEM+XbLFhf5KreCoqK7W0Rvc5AyMaEZmXr"></script>
 <link rel="stylesheet" href="css/site-trust.css?v=1Foc7vXsGjryiO" integrity="sha384-xFS1mR+Ozbwho+h2LKqzow1+yXRXRrEhxgQJ+q5TLkqt3SXATMmYRWAb4TYF5jVo">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="favicon.svg">
@@ -92,7 +92,7 @@
     </div>
 
     <div class="notice">
-      <p><strong data-atlas-en="Nothing needs to be installed." data-atlas-zh="无需安装任何东西。">Ничего не нужно устанавливать.</strong><span data-atlas-en=" Open the site in a browser. To work without the internet, install the APK on Android or add the site to the home screen: after the first visit the main materials are cached." data-atlas-zh=" 在浏览器中打开该网站。要在没有互联网的情况下工作，请在 Android 上安装 APK 或将网站添加到主屏幕：首次打开后，主要材料将被缓存。"> Откройте сайт в браузере. Для работы без интернета установите APK на Android или добавьте сайт на главный экран: после первого открытия основные материалы кэшируются.</span></p>
+      <p><strong data-atlas-en="Nothing needs to be installed." data-atlas-zh="无需安装任何东西。">Ничего не нужно устанавливать.</strong><span id="guide-offline-readiness" data-atlas-en=" Open the site in a browser. For offline use, you can install the Android APK or add the site to the home screen. The first online visit starts preparing an offline copy, but does not guarantee that the download has completed. Before relying on offline access, open the required pages and illustrations without a network connection. Additional images may need to be opened beforehand." data-atlas-zh=" 在浏览器中打开网站。需要离线使用时，可以安装 Android APK 或将网站添加到主屏幕。首次联网打开会开始准备离线副本，但不保证下载已经完成。依赖离线访问之前，请在无网络连接的情况下打开所需页面和插图进行验证。其他图片可能需要提前打开。"> Откройте сайт в браузере. Для работы без интернета можно установить APK на Android или добавить сайт на главный экран. Первое открытие с сетью запускает подготовку офлайн-копии, но не гарантирует завершение загрузки. Перед использованием без сети проверьте нужные страницы и иллюстрации в офлайн-режиме: дополнительные изображения могут потребовать предварительного открытия.</span></p>
     </div>
 
     <section class="pp-section">
@@ -113,7 +113,7 @@
         <article class="pp-card">
           <span class="pp-badge">3</span>
           <h3>Разберите ситуацию</h3>
-          <p>Выберите тему и уровень. После каждого выбора сайт показывает последствия, пояснение и пункт нормы. Восемь ситуаций — цепочки из 3–5 решений.</p>
+          <p id="guide-scenario-count" data-atlas-en="Choose a topic and level. After each choice the site shows consequences, an explanation and the rule. The catalogue has 500 cases: 100 single-decision cases and 400 sequences of 3–5 decisions (8 base sequences and 392 generated practice variants)." data-atlas-zh="选择主题和难度。每次选择后，网站会显示后果、解释及相关条款。目录包含 500 个情景：100 个单步情景和 400 个包含三至五步的情景（8 个基础多步情景和 392 个生成的练习变体）。">Выберите тему и уровень. После каждого выбора сайт показывает последствия, пояснение и пункт нормы. В каталоге 500 ситуаций: 100 одиночных и 400 цепочек по 3–5 решений (8 базовых цепочек и 392 сгенерированных учебных варианта).</p>
           <a class="btn ghost" href="scenarios.html">Перейти к ситуациям</a>
         </article>
         <article class="pp-card">
@@ -188,9 +188,9 @@
               <td data-atlas-en="Choose РУ, EN or 中文 in the header" data-atlas-zh="在页眉选择 РУ、EN 或中文">Выберите РУ, EN или 中文 в шапке</td>
               <td data-atlas-en="Reference and Scenarios load the selected language. If a catalogue does not load, use its retry button on the same page." data-atlas-zh="参考资料和情景目录使用所选语言加载。如果目录未能加载，请用当前页面的重试按钮。">Справочник и «Ситуации» загружают данные выбранного языка. Если список не открылся, нажмите «Повторить загрузку» на этой же странице.</td>
             </tr>
-            <tr><td>Офлайн</td><td>APK для Android или «Добавить на главный экран»</td><td>Работа без интернета на выезде</td></tr>
+            <tr><td>Офлайн</td><td>APK для Android или «Добавить на главный экран»</td><td data-atlas-en="Check required pages without a network connection beforehand." data-atlas-zh="请提前在无网络连接的情况下验证所需页面。">Заранее проверить нужные страницы без сети.</td></tr>
             <tr><td>Печать</td><td>Кнопка «Печать» в статье, плане занятия или тесте</td><td>Раздатка и конспект</td></tr>
-            <tr><td>Мой прогресс</td><td>Раздел «Ещё» → «Мой прогресс»</td><td>Баллы и достижения; хранение только по вашему согласию</td></tr>
+            <tr><td>Мой прогресс</td><td><a id="guide-progress-link" href="progress.html" data-atlas-en="Journal → My progress" data-atlas-zh="记录 → 我的进度">Раздел «Журнал» → «Мой прогресс»</a></td><td>Баллы и достижения; хранение только по вашему согласию</td></tr>
           </tbody>
         </table>
       </div>
@@ -259,13 +259,13 @@
 </footer>
 
 <button class="to-top" id="to-top" type="button" aria-label="Наверх">↑</button>
-<script src="js/settings.js?v=YWavyqIK9DshzU" integrity="sha384-QF4tDmD4de5DvnCU7BBIE60W0hQay4BFH2271sIHIfTp2gO1Fg8+JxjuVWqF4VLk"></script>
+<script src="js/settings.js?v=iuxMTyDvRKCkXE" integrity="sha384-X/T301oOTxsB/hzFWEv8TRtukfZhoYVjYZvgGGoNtJaCSDoP+SEWE/jMriajvp9y"></script>
 <script src="js/effects.js?v=9.23" integrity="sha384-Vd+07/RvF5GJeqD5WMaMb+1YtgZQhZHpE8W9U2KQKivQTbu+nkLEVGMOmVNEOEtT"></script>
-<script src="js/common.js?v=gam6sD0cJne8C0" integrity="sha384-xE6Sjmxx9ddLgWgT2Mh8UV6KN+mE7h/kgFM0P1IKN0i1Ijzfv9SETKzPhT3M83hv"></script>
-<script src="js/ui.js?v=20261230e" integrity="sha384-Akzdcb6h0b4U3uUmETYtsX9cJBiLu+bOPveq+pTAlBxLALSTCN/RLaE1rshHj0DQ"></script>
+<script src="js/common.js?v=7NZvq4Rd84hF36" integrity="sha384-Wggw6d5oBERoI2671ubV2y+cy50FUXeUVXQlhC4x6RiD7jdki8j664FnGYKHS1U8"></script>
+<script src="js/ui.js?v=20261230e" integrity="sha384-VJoQZh0Il4Tjw7Bc7w8hyTlh9QQKw5H7KXV0BKFGfm3QZlFV6FzHPLYi4bKUoRCA"></script>
 <script src="js/extras.js?v=20261230b" integrity="sha384-tug2MWclLp4oMTD3lnLr0+vGzpMJPwXQStYMkNNlJt0AKu2OrqEVn7XJvT3yi7ol"></script>
-<script src="js/progress.js?v=9.91" integrity="sha384-mjEHs+YE5bEpa+SiJi9KjIfy+HANmiKmSluojW1uHqKglMF/BAAbjBvY2faKuJp+"></script>
-<script src="js/pwa.js?v=50tEGypLrncIfC" integrity="sha384-busHH16hgotIdl3Q2u1b2fxy34DS+tkE+ZgA5bDOgDPFJ7UC3FAzQ2HxqMBkOho9"></script>
+<script src="js/progress.js?v=9.91" integrity="sha384-tBWtvgCZNBWPymat5FxQUllF9MvhWCItm7VQNaTwijWK+YnJRT4WSTeJ0DlhcyXU"></script>
+<script src="js/pwa.js?v=NHFvQ9SJXxyFUt" integrity="sha384-b2hyL/8+o0vcBHLCsL1YjO1QL8IYln1/6m6Vc8Dp6B3zr+MID7dseA+p93s2bZkY"></script>
 <script src="js/side-rails.js?v=1" integrity="sha384-nYbg2sKDGBqehj9aeJMplSYWUcRacLx4eOPhJGBSMZAUU+NNJrFDVjICsqeZJybU"></script>
 </body>
 </html>
