@@ -1,27 +1,40 @@
 # Итоговая приёмка First Aid Multitool
 
-## Текущая публикация · 27.12.2026 UTC
+## Датированная контрольная точка · 30.12.2026 UTC
+
+На 30.12.2026 16:00 UTC опубликованный выпуск **2026.12.30.7**, [main `1ab80ebd`](https://github.com/clashroalartemon-max/first-aid-multitool/commit/1ab80ebd0fdbb8d1dfb0ca193afa009d3d4f1ead). [PR #208](https://github.com/clashroalartemon-max/first-aid-multitool/pull/208) с исходным head `9e1c5d28d06dd770734b95499c9c79604f323f2d` прошёл 7 применимых workflow; на main успешно завершены 6 применимых push-проверок: [контент](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/52772843406), [Chromium](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/52772843278), [регрессии](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/52772843431), [growth](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/52772843280), [доступность/производительность](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/52772843266), [Android debug](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/52772843422). [Knowledge cross-browser](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/52771181430) выполнена на PR head; отдельный push-триггер не предусмотрен.
+
+Публичная HTTP-проверка с ожидаемым Git blob `438c8ad2f0ffb6c089d219f534ee264761f090e5` и отпечатком ключа `ea8e6d5b68ac77edce2a21e0cb9c405d3d3c5d75159dad3a541a5271ad8f5208`: **29/29** проверенных ресурсов совпали побайтно, подпись ECDSA подтверждена. Локальная полная проверка манифеста — 634 основных файла и 1 872 изображения. Это датированная техническая контрольная точка, не текущий автоматически обновляемый статус: перед следующим выпуском или конкурсной демонстрацией повторить проверку фактического SHA. Физические устройства, независимая медицинская/юридическая экспертиза и реальная апробация остаются отдельными воротами.
+
+## Историческая публикация · 27.12.2026 UTC
 
 Опубликован веб-выпуск **2026.12.26.1**, [main `1a15e11`](https://github.com/clashroalartemon-max/first-aid-multitool/commit/1a15e11d1c6acde84bec18cc15d4a11c6c5e89a6), [Pages](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/51997144422). [Контент](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/51997146259), [Browser Smoke](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/51997146271), [аудит доступности/производительности](https://github.com/clashroalartemon-max/first-aid-multitool/actions/runs/51997146235) успешно завершены на этом коммите.
 
 Независимая HTTP-проверка публичного HTTPS-адреса 27.12.2026 14:10 UTC: **28/28** проверенных ресурсов совпали с подписанным манифестом, в том числе корень сайта и 21 именованный HTML-маршрут, Service Worker, PWA-манифест, три JS-модуля и stylesheet. Публичный `release.json` совпал с точным Git blob `a0e7fb0656421c696919dd11ea562e3c214c73f7` (SHA-256 `a8390919749b4693ec3b4776cfa2cf88e8572c962fcf6641df2e6dc8975d5e3b`); подпись ECDSA проверена по закреплённому ключу. Манифест содержит 507 основных файлов и 1 872 изображения, из них здесь проверена указанная выборка, а не все файлы. [Побайтовый протокол](docs/contest/evidence-20261227/public-release-http.json).
 
-Повторяемая проверка после публикации (Node.js 20+; указать blob **ожидаемого** манифеста из доверенного checkout, а не брать его с проверяемого сайта):
+### Повторяемая проверка фактического выпуска
+
+Выполнять из доверенного чистого checkout точного **ожидаемого опубликованного коммита**, а не вычислять версию, blob или отпечаток ключа по ответу проверяемого сайта (Node.js 20+). Убедиться, что локальный манифест действительно принадлежит ожидаемому коммиту:
 
 ```sh
+VERSION=$(node -p 'require("./release.json").payload.version')
+PIN=$(node -p 'require("node:crypto").createHash("sha256").update(Buffer.from(require("./release.json").key,"base64")).digest("hex")')
+BLOB=$(git rev-parse HEAD:release.json)
+test "$(git hash-object release.json)" = "$BLOB" || exit 1
+node tools/release.cjs --verify "$PIN"
 node tools/verify_public_release.cjs --self-test
-node tools/verify_public_release.cjs "$(git rev-parse HEAD:release.json)" 2026.12.26.1
+node tools/verify_public_release.cjs --pin-sha256 "$PIN" "$BLOB" "$VERSION"
 ```
 
-Дополнительная команда для приёмки опубликованных EN/ZH-данных (не повторяет выборку из 28 маршрутов):
+Дополнительная команда для отдельной проверки подписанных EN/ZH-данных (не повторяет выборку HTML-маршрутов):
 
 ```sh
-node tools/verify_public_release.cjs --localized "$(git rev-parse HEAD:release.json)" 2026.12.26.1
+node tools/verify_public_release.cjs --localized --pin-sha256 "$PIN" "$BLOB" "$VERSION"
 ```
 
 Проверка выводит отдельный JSON-отчёт для каждого подписанного JSON в `en/data`, `en/scenarios`, `en/tests` и соответствующих каталогах `zh`, требует парность наборов EN/ZH и наличие русского оригинала в манифесте, не считает пустой набор успехом. В .26.1 это 49 + 49 = 98 дополнительных ресурсов. Синтетический тест воспроизводит повреждение китайского ресурса при неизменном подписанном манифесте: исходная выборка маршрутов остаётся зелёной, новый режим выявляет несовпадение SHA-256. Проверка не оценивает качество перевода и медицинскую корректность.
 
-При смене выпуска указать его фактическую версию. При легитимной смене ключа проверить и обновить пин инструмента отдельной операцией. В среде с HTTPS-прокси использовать её штатную доверенную конфигурацию; TLS-проверки не отключать. Проверка не заменяет интерактивный браузерный сценарий, полевые метрики, испытания на физических устройствах, независимую медицинскую/юридическую и языковую экспертизу, апробации. Исторические результаты ниже относятся к указанным версиям.
+При смене выпуска получить версию, blob и отпечаток ключа из нового ожидаемого доверенного checkout. Явный аргумент `--pin-sha256` исключает использование исторического встроенного ключа. В среде с HTTPS-прокси использовать её штатную доверенную конфигурацию; TLS-проверки не отключать. Проверка не заменяет интерактивный браузерный сценарий, полевые метрики, испытания на физических устройствах, независимую медицинскую/юридическую и языковую экспертизу, апробации. Исторические результаты ниже относятся к указанным версиям.
 
 ## Дополнительная проверка 26.12.2026
 

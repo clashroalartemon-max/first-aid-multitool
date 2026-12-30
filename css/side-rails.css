@@ -464,6 +464,15 @@ html body[data-page] #main-nav .atlas-group:not([open])>div {pointer-events:none
   html body[data-page] #main-nav .atlas-group[open]>div>a {
     opacity:1;translate:0 0;transition-delay:var(--cascade),var(--cascade),0s
   }
+  /* A keyboard disclosure must expose its focused action immediately, not
+     leave the focus ring inside an invisible outgoing cascade. Pointer and
+     touch openings retain the flowing entrance. */
+  #main-nav .atlas-group[open]:has(>div>a:focus-visible)>div {
+    clip-path:inset(0 0 0 0 round 14px);translate:0 0;filter:none;opacity:1;transition:none
+  }
+  html body[data-page] #main-nav .atlas-group[open]:has(>div>a:focus-visible)>div>a {
+    opacity:1;translate:0 0;transition:background-color .15s ease;transition-delay:0s
+  }
   :is(#main-nav .atlas-group>div,#main-nav)>:nth-child(1) {--cascade:65ms}
   :is(#main-nav .atlas-group>div,#main-nav)>:nth-child(2) {--cascade:115ms}
   :is(#main-nav .atlas-group>div,#main-nav)>:nth-child(3) {--cascade:165ms}
@@ -483,6 +492,13 @@ html body[data-page] #main-nav .atlas-group:not([open])>div {pointer-events:none
       opacity:0;translate:0 6px;transition:opacity .2s ease,translate .25s ease
     }
     html body[data-page] .topbar #main-nav.open>* {opacity:1;translate:0 0;transition-delay:var(--cascade)}
+    /* Keep Tab/Arrow navigation ahead of the mobile drawer's paint. */
+    html body[data-page] .topbar #main-nav.open:has(:focus-visible) {
+      clip-path:inset(0 0 0 0 round 14px);translate:0 0;filter:none;opacity:1;transition:none
+    }
+    html body[data-page] .topbar #main-nav.open:has(:focus-visible)>* {
+      opacity:1;translate:0 0;transition:none
+    }
   }
 }
 

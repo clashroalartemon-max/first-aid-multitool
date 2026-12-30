@@ -42,11 +42,13 @@ jobs:
           set -eu
           node tools/release.cjs --verify
           node tests/static-integrity.cjs
+          node tests/test-contest-release.js
           node tests/test-progress.js
           node tests/test-adaptive-learning.js
           node tests/test-lesson-builder.js
           node tests/test-incident-builder.js
           node tests/classroom-gate-preparation.cjs
+          node tests/root-classroom-strict-import.cjs
           node tests/classroom-timed-recovery.cjs
           node tests/night-pwa-state.cjs
           node tests/pilot-draft-test.cjs
@@ -180,6 +182,7 @@ jobs:
               node tests/classroom-group-stress-browser.cjs
               node tests/relay-group-stress-browser.cjs
               node tests/group-keyboard-large-text-browser.cjs
+              node tests/root-classroom-strict-import-browser.cjs
               node tests/workshop-wide-font-browser.cjs
               node tests/classroom-aggregate-browser.cjs
               node tests/teacher-quiz-import-race-browser.cjs
@@ -202,6 +205,7 @@ jobs:
               git archive HEAD | tar -x -C "$FIXTURE"
               (cd "$FIXTURE" && node tools/release.cjs --sign 2099.01.01.1)
               node tests/night-pwa-install-integrity-browser.cjs . "$FIXTURE"
+              node tests/pwa-same-key-reinstall-browser.cjs .
               node tests/night-pwa-first-open-browser.cjs . "$FIXTURE"
               node tests/night-pwa-scope-images-browser.cjs . "$FIXTURE"
               node tests/night-lab-sri-browser.cjs .
@@ -539,6 +543,7 @@ jobs:
               node tests/quick-practice-browser.cjs
               node tests/mobile-addresses-browser.cjs
               node tests/smooth-motion-browser.cjs
+              node tests/night-menu-keyboard-reveal-browser.cjs
               node tests/diagnostic-pair-ax-long-browser.cjs
               node tests/adaptive-denominator-browser.cjs
               node tests/core-provenance-ui-browser.cjs

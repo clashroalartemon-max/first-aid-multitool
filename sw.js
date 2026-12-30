@@ -638,7 +638,7 @@ var CORE = [
   "./lab/transfer/ui.js"
 ];
 
-const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE6PZL3U7twYzup7gUqxjgYXbeZh52tDLaKFzb2DD27G0tMIOHkF+Z6QYL/GpH9dImTD6ep3M1/jyLb1Kou8tZ6w==";
+const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAElTZz1ZKU1WmIv3FrQbWeEVOLd/1lU12mv520yGMDO+p7eQdEyR/tyaFn1itCsssq55UcjXvMf+I/w8YAZJZ4wA==";
 const official = "https://clashroalartemon-max.github.io/first-aid-multitool/";
 const base = new URL("./", self.location.href);
 const manifestURL = new URL("release.json",base).href;
@@ -662,10 +662,57 @@ async function verifiedManifest(response) {
 const fileRequest=(path,files)=>new Request(new URL(path,base),{
   cache:"reload",mode:"same-origin",credentials:"omit",redirect:"error",integrity:"sha256-"+files[path]
 });
+// Optional assets may already be cached by a previous active worker with
+// the same signed key. Use exactly the same allowlist as the fetch handler.
+const optionalPath=path=>/^(?:(?:(?:en|zh)\/)?scenarios\/media|media\/method)\/[a-z0-9_-]+\.svg$/.test(path)||/^lab\/speech\/(?:ru022-\d\d\.bin|worker\.js)$/.test(path);
+const exactResponse=(response,url)=>response?.status===200 && !response.redirected &&
+  response.type==="basic" && response.url===String(url) && !response.headers.has("content-range");
+const bodyHash=async response=>btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256",await response.clone().arrayBuffer()))));
+async function existingKeys(cache,files){
+  const required=new Set([...paths].map(path=>new URL(path,base).href));
+  required.add(manifestURL);
+  const seen=new Set(),optionals=[];
+  for(const request of await cache.keys()){
+    const url=new URL(request.url);
+    if(request.method!=="GET" || seen.has(url.href))throw Error("Unexpected existing cache key");
+    seen.add(url.href);
+    if(required.delete(url.href))continue;
+    const path=url.pathname.slice(base.pathname.length);
+    if(url.origin!==base.origin || !url.pathname.startsWith(base.pathname) ||
+       new URL(path,base).href!==url.href || !optionalPath(path) ||
+       !Object.prototype.hasOwnProperty.call(files,path))throw Error("Unexpected existing cache key");
+    optionals.push(path);
+  }
+  if(required.size)throw Error("Missing existing cache key");
+  return optionals.sort();
+}
+async function verifyExistingCache(cache,manifest,files){
+  // Never write to or delete an existing namespace during installation. A
+  // previous active worker may still rely on those bytes for offline use.
+  const cached=await cache.match(manifestURL);
+  if(!exactResponse(manifest,manifestURL)||!exactResponse(cached,manifestURL))throw Error("Invalid existing manifest response");
+  await verifiedManifest(cached.clone());
+  if(await bodyHash(cached)!==await bodyHash(manifest))throw Error("Existing signed manifest differs");
+  const optionals=await existingKeys(cache,files),expected=[...paths,...optionals];
+  for(let offset=0;offset<expected.length;offset+=4){
+    const results=await Promise.all(expected.slice(offset,offset+4).map(async path=>{
+      const url=new URL(path,base),response=await cache.match(url);
+      return exactResponse(response,url)&&await bodyHash(response)===files[path];
+    }));
+    if(!results.every(Boolean))throw Error("Unverified existing cache asset");
+  }
+  if(JSON.stringify(optionals)!==JSON.stringify(await existingKeys(cache,files)))throw Error("Existing cache changed during verification");
+  const finalManifest=await cache.match(manifestURL);
+  if(!exactResponse(finalManifest,manifestURL)||await bodyHash(finalManifest)!==await bodyHash(manifest))throw Error("Existing cache manifest changed during verification");
+}
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
     const response=await fetch(manifestURL,{cache:"no-store",mode:"same-origin",credentials:"omit",redirect:"error"});
     const files=await verifiedManifest(response.clone());
+    if((await caches.keys()).includes(storeName)){
+      await verifyExistingCache(await caches.open(storeName),response,files);
+      await self.skipWaiting();return;
+    }
     const cache=await caches.open(storeName);
     try {
       // Only public, listed resources are installed. Never cache URL parameters.
@@ -743,8 +790,6 @@ self.addEventListener("fetch",event=>{
   const req=event.request, url=new URL(req.url);
   if(req.method!=="GET" || url.origin!==base.origin || !url.pathname.startsWith(base.pathname)) return;
   const path=url.pathname.slice(base.pathname.length)||"index.html";
-  const image=/^(?:(?:(?:en|zh)\/)?scenarios\/media|media\/method)\/[a-z0-9_-]+\.svg$/.test(path);
-  const speech=/^lab\/speech\/(?:ru022-\d\d\.bin|worker\.js)$/.test(path);
-  if(!paths.has(path) && path!=="release.json" && !image && !speech) return;
+  if(!paths.has(path) && path!=="release.json" && !optionalPath(path)) return;
   event.respondWith(serve(path).catch(()=>Response.error()));
 });
