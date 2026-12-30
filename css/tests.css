@@ -58,8 +58,31 @@ body:has(#pane-quiz:not([hidden])) .page-head {display:none!important}
   #pane-quiz {border:0;padding:0}
   .review-item {break-inside:avoid}
 }
-/* Reserve the panel while the localised catalog loads. */
-#builder:empty {min-height:430px}
-@media (max-width:960px) {#builder:empty {min-height:545px}}
-@media (max-width:640px) {#builder:empty {min-height:650px}}
+/* Keep the real catalogue below the fold until its preceding controls exist.
+   On failure the retry button in #test-list remains available. */
+#builder[aria-busy="true"]:not([hidden]) {min-height:100vh;min-height:100svh}
+#builder[aria-busy="true"]:not([hidden]) ~ *,
+#builder[hidden] ~ .ready-head {display:none!important}
+#quiz-loading {margin:0 0 20px}
+.qb-placeholder {display:grid;gap:18px}
+.qb-placeholder i {display:block;background:var(--v2-panel-2);height:48px}
+.qb-placeholder i:nth-child(2) {width:52%;height:24px}
+.qb-placeholder i:last-child {width:72%}
+#builder .qb-quick {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:14px 20px;padding:0 0 22px;margin:0 0 22px;border-bottom:1px solid var(--v2-line-2)
+}
+.qb-quick p {margin:4px 0 0;color:var(--v2-ink-2);line-height:1.45}
+.qb-quick strong {font-size:1.12rem}
+#builder .qb-quick .btn {min-height:46px;white-space:normal;overflow-wrap:anywhere}
+.qb-shortcuts {display:flex;align-items:center;gap:4px 20px;flex-wrap:wrap;min-width:0}
+.qb-shortcuts a {display:inline-flex;align-items:center;min-height:44px}
+#paired-diagnostic-title {scroll-margin-top:100px}
+#pane-quiz .quiz-head h2,#pane-quiz .result-summary h2 {min-width:0;overflow-wrap:anywhere}
+@media (max-width:640px) {
+  #builder .qb-quick .btn {width:100%}
+  .qb-shortcuts {gap:0 16px}
+  .qb-scope {margin-top:12px}
+  #pane-quiz .quiz-head {flex-wrap:wrap;gap:8px}
+}
 #builder input[type=number] {background:var(--v2-panel);color:var(--v2-ink);border:1px solid var(--v2-line-2)}

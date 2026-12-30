@@ -59,7 +59,7 @@
         '　/　' + tr("Вопросов","Questions","题数") + ' · ' + t.count + '</div>' +
         '<h3>' + esc(t.title) + '</h3>' +
         (t.description ? '<p class="meta">' + esc(t.description) + '</p>' : '') +
-        '<button class="btn secondary" type="button" data-test="' + esc(t.file) + '">' + tr("Начать","Start","开始") + '</button></article>';
+        '<button class="btn secondary" type="button" id="ready-test-' + (i+1) + '" data-test="' + esc(t.file) + '">' + tr("Начать","Start","开始") + '</button></article>';
     });
     listEl.innerHTML = html + '</div>';
   }
@@ -70,8 +70,13 @@
     el("quiz-intro").textContent = bank.length + tr(" вопросов · "," questions · "," 题 · ") +
       topics.length + tr(" тем · "," topics · "," 个主题 · ") + state.index.length + tr(" готовый тест"," ready tests"," 套测验");
     el("builder").innerHTML =
-      '<div class="qb-row"><h2>' + tr("Собрать тест","Build a test","组卷") + '</h2><a href="#ready">' +
-      tr("Готовые тесты ↓","Ready tests ↓","现成测验 ↓") + '</a></div>' +
+      '<div class="qb-quick"><div><strong>' + tr("Быстрая тренировка","Quick practice","快速练习") +
+      '</strong><p id="quick-info">' + tr("5 вопросов по разным темам с разбором каждого ответа.","5 questions on different topics with instant feedback.","涵盖 5 个不同主题，每题作答后立即查看解析。") +
+      '</p></div><button type="button" class="btn" id="quick-practice" aria-describedby="quick-info">' +
+      tr("Начать тренировку","Start practice","开始练习") + '</button></div>' +
+      '<div class="qb-row"><h2>' + tr("Собрать тест","Build a test","组卷") + '</h2><div class="qb-shortcuts"><a href="#ready">' +
+      tr("Готовые тесты ↓","Ready tests ↓","现成测验 ↓") + '</a><a href="#paired-diagnostic-title">' +
+      tr("Диагностика A/B ↓","A/B diagnostic ↓","A/B 诊断 ↓") + '</a></div></div>' +
       '<div class="qb-row qb-scope"><button type="button" class="chip" id="whole" aria-pressed="true">' + course +
       '</button><button type="button" class="chip" id="pick" aria-pressed="false">' + mixed + '</button></div>' +
       '<div id="pick-list" hidden><div class="qb-row"><span>' + tr("Отметьте одну или несколько тем","Choose one or more topics","选择一个或多个主题") +
@@ -116,6 +121,7 @@
         refresh(true);
       };
     });
+    el("quick-practice").onclick = quickPractice;
     el("generate").onclick = generate;
     el("share").onclick = function () {
       var url = new URL("tests.html",document.baseURI);
@@ -139,6 +145,7 @@
       scope(mask === 65535);
     } else refresh(true);
     buildDiagnosticPanel();
+    el("paired-diagnostic-title").setAttribute("tabindex","-1");
   }
 
   function buildDiagnosticPanel(){
@@ -337,22 +344,36 @@
     el("shared").textContent = "";
   }
 
-  // Draw one question per topic each round. Small pools drop out as they empty.
   function generate() {
-    if (el("generate").disabled) return;
-    var c = config(), groups = c.groups.map(shuffle), selected = [];
+    if (!el("generate").disabled) draw(config(), "generate");
+  }
+
+  // A separate preset keeps even incomplete, unshared builder edits intact.
+  function quickPractice() {
+    var groups = topics.map(function (t) {
+      return bank.filter(function (q) { return q.topic === t.topic; });
+    });
+    draw({groups:groups, size:5, level:0, instant:true,
+      code:[(Math.pow(2,topics.length)-1).toString(16),0,5,1].join("-")}, "quick-practice");
+  }
+
+  // Draw one question per topic each round. Small pools drop out as they empty.
+  function draw(c, returnFocus) {
+    var groups = c.groups.map(shuffle), selected = [];
+    if (!Number.isInteger(c.size) || c.size < 1 ||
+        c.size > groups.reduce(function (n, g) { return n + g.length; }, 0)) return;
     while (selected.length < c.size) {
       shuffle(groups).forEach(function (g) {
         if (g.length && selected.length < c.size) selected.push(g.pop());
       });
     }
-    var ids = c.groups.map(function (g) { return g[0].topic; });
+    var ids = c.groups.filter(function (g) { return g.length; }).map(function (g) { return g[0].topic; });
     var title = ids.map(function (id) { return topics[id-1].title; }).join(" + ");
     if (ids.length === topics.length) title = c.size >= ids.length ? course : tr("Выборка по курсу","Course sample","课程抽测");
     else if (title.length > 108) title = mixed + " " + ids.join(", ");
     title += " · " + levels[c.level] + " · " + (c.instant ? practice : control);
     begin({title:title, questions:shuffle(selected), file:"mix-" + c.code + ".json", instant:c.instant, custom:true,
-      mix:c.code, category:ids.length === 1 ? "builder-" + String(ids[0]).padStart(2,"0") :
+      returnFocus:returnFocus, mix:c.code, category:ids.length === 1 ? "builder-" + String(ids[0]).padStart(2,"0") :
         ids.length === topics.length && c.size >= ids.length ? "course" : "mixed"});
   }
 
@@ -409,7 +430,8 @@
     var rows = bank.filter(function (q) { return q.file === file; });
     if (el("q-random").checked) rows = shuffle(rows);
     else rows.sort(function (a,b) { return a.level - b.level; });
-    begin({file:file, title:entry.title, questions:rows}, preserveFocus);
+    begin({file:file, title:entry.title, questions:rows,
+      returnFocus:"ready-test-" + (state.index.indexOf(entry)+1)}, preserveFocus);
   }
 
   function begin(test, preserveFocus) {
@@ -697,7 +719,7 @@
     document.getElementById("r-print").addEventListener("click", function () { window.print(); });
     if (el("r-export")) el("r-export").onclick = function () { downloadQuizResult(state.current.file, state.current.title, score, total); };
     el("r-again").onclick = function () { begin(state.original); };
-    if (el("redraw")) el("redraw").onclick = generate;
+    if (el("redraw")) el("redraw").onclick = state.current.returnFocus === "quick-practice" ? quickPractice : generate;
     if (el("retry")) el("retry").onclick = function () {
       begin({title:tr("Работа над ошибками","Review mistakes","错题复习"),questions:misses,drill:true,instant:true,custom:state.current.custom,returnFocus:state.current.returnFocus});
     };
@@ -752,10 +774,16 @@
         var heading = el("builder").querySelector("h2");
         if (heading) heading.setAttribute("tabindex", "-1");
         finishFocus(heading);
+        // Initial fragment navigation may run before the verified bank loads.
+        if (!retryControl && document.activeElement === document.body &&
+            (location.hash === "#ready" || location.hash === "#paired-diagnostic-title")) {
+          el(location.hash.slice(1)).scrollIntoView({block:"start",behavior:"instant"});
+        }
       }
     }).catch(function (err) {
       PP.renderError(listEl,err);
       el("builder").hidden = true;
+      el("builder").setAttribute("aria-busy","false");
       var retry = document.createElement("button");
       retry.className = "btn";
       retry.textContent = tr("Повторить загрузку","Retry","重试");
