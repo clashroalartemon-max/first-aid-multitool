@@ -173,13 +173,19 @@ async function learner(browser, base, lang, consent = true) {
       assert.deepEqual(errors, []);
       return;
     }
-    assert.match(await warning.innerText(), { ru: /не добавлен в историю/, en: /not added to history/, zh: /未添加到历史记录/ }[lang]);
+    const expectedWarning = {
+      ru: "Не удалось подтвердить сохранение результата в истории. Скачайте отчёт сейчас. После восстановления хранилища откройте итог заново в этой вкладке.",
+      en: "The result could not be verified as saved in history. Download the report now. When storage is restored, reopen the result in this tab.",
+      zh: "无法确认结果已保存到历史记录。请立即下载报告。存储恢复后，请在此标签页重新打开结果。"
+    }[lang];
+    assert.equal(await warning.innerText(), expectedWarning);
     if (lang === "ru") {
       const badRow = { ...earlier, percent: 99 };
       for (const raw of ["", "null", "{", "false", "[null]", JSON.stringify([earlier, badRow]), JSON.stringify([{ ...earlier, future: true }])]) {
         await replace(page, raw);
         await page.reload();
         await warning.waitFor();
+        assert.equal(await warning.innerText(), expectedWarning);
         assert.equal(await stored(page), raw);
         assert.equal(await historySaved(), false);
         assert.equal(await page.evaluate(() => window.storageTest.writes), 0);
@@ -191,6 +197,7 @@ async function learner(browser, base, lang, consent = true) {
       await page.evaluate(flag => sessionStorage.setItem("test-denial", flag), denial);
       await page.reload();
       await warning.waitFor();
+      assert.equal(await warning.innerText(), expectedWarning);
       assert.equal(await stored(page), prior);
       assert.equal(await historySaved(), false);
       assert.equal(await download(page, "[data-mission-export]"), report);
