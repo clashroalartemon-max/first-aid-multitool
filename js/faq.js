@@ -58,11 +58,23 @@
     return norm(hay).indexOf(norm(query)) !== -1;
   }
 
+  function updateOpenButton() {
+    if (!openBtn) return;
+    var details = Array.from(listEl.querySelectorAll("details"));
+    var expanded = details.length > 0 && details.every(function (d) { return d.open; });
+    openBtn.disabled = details.length === 0;
+    openBtn.setAttribute("data-open", expanded ? "1" : "0");
+    var label = expanded ? tr3("Свернуть все", "Collapse all", "全部收起") : tr3("Развернуть все", "Expand all", "全部展开");
+    if (openBtn.textContent !== label) openBtn.textContent = label;
+  }
+
   function render() {
+    var previousOpen = new Set(Array.from(listEl.querySelectorAll("details[open]")).map(function (d) { return d.id; }));
     var list = items.filter(matched);
     if (!list.length) {
       listEl.innerHTML = '<div class="notice"><p>По запросу ничего не найдено. Попробуйте другое слово или задайте вопрос на странице обратной связи.</p></div>';
-      if (countEl) countEl.textContent = "";
+      if (countEl) countEl.textContent = tr3("Найдено: ", "Found: ", "找到：") + "0";
+      updateOpenButton();
       return;
     }
     var groups = [];
@@ -86,6 +98,8 @@
       });
     });
     listEl.innerHTML = html;
+    listEl.querySelectorAll("details").forEach(function (d) { if (previousOpen.has(d.id)) d.open = true; });
+    updateOpenButton();
     if (countEl) countEl.textContent = tr3("Найдено: ", "Found: ", "找到：") + list.length;
   }
 
@@ -99,12 +113,18 @@
 
   if (openBtn) {
     openBtn.addEventListener("click", function () {
-      var opened = openBtn.getAttribute("data-open") === "1";
-      listEl.querySelectorAll("details").forEach(function (d) { d.open = !opened; });
-      openBtn.setAttribute("data-open", opened ? "0" : "1");
-      openBtn.textContent = opened ? tr3("Развернуть все", "Expand all", "全部展开") : tr3("Свернуть все", "Collapse all", "全部收起");
+      var details = Array.from(listEl.querySelectorAll("details"));
+      if (!details.length) return;
+      var expanded = details.every(function (d) { return d.open; });
+      details.forEach(function (d) { d.open = !expanded; });
+      updateOpenButton();
     });
   }
+
+  // Native details toggle does not bubble; capture makes single-question
+  // keyboard/pointer toggles update the same action label as bulk changes.
+  listEl.addEventListener("toggle", updateOpenButton, true);
+  updateOpenButton();
 
   PP.loadJson("data/faq.json")
     .then(function (data) {
@@ -113,7 +133,7 @@
       var hash = location.hash.replace("#f-", "");
       if (hash) {
         var el = document.getElementById("f-" + hash);
-        if (el) { el.open = true; el.scrollIntoView({ block: "start" }); }
+        if (el) { el.open = true; updateOpenButton(); el.scrollIntoView({ block: "start" }); }
       }
     })
     .catch(function (err) { PP.renderError(listEl, err); });

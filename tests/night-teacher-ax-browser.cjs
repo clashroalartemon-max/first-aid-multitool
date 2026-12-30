@@ -63,7 +63,7 @@ async function distinct(session,selectors,role){const nodes=[];for(const s of se
    await p.locator("[data-lang-select]").selectOption(lang);
    await p.waitForFunction(lang=>document.documentElement.lang===lang,lang);
    await p.selectOption("#pc-jump","tp-lesson-builder");await p.waitForFunction(()=>document.querySelector("#tl-topic").options.length>1);
-   await p.click("#tl-load");const stage=(await ax(session,st(0,'[data-field="title"]'))).name;
+   await p.click("#tl-load");await p.waitForFunction(()=>document.querySelector("#tl-plan [data-stage] [data-field=title]")&&document.querySelector("#tp-lesson-builder").dataset.storagePending!=="true");const stage=(await ax(session,st(0,'[data-field="title"]'))).name;
    assert.equal(stage,lang==="en"?"Stage title 1":"阶段标题 1");
    await p.selectOption("#pc-jump","tp-incident-builder");await p.locator('[data-template-action="edit"]').first().click();
    const savedAction=(await ax(session,'#ib-saved .ib-saved-card:nth-child(1) [data-template-action="edit"]')).name;

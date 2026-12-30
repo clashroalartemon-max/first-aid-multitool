@@ -36,6 +36,46 @@ const phase=(p,value)=>p.waitForFunction(v=>PP_PWA_UPDATE?.snapshot().phase===v,
 const version=p=>p.evaluate(async()=>{try{return (await PP_TRUST.inspectRelease()).version}catch{return "rejected"}});
 const checkButton=p=>p.locator("#site-update-panel").getByRole("button",{name:"Check for update"});
 const reloadButton=p=>p.locator("#site-update-panel").getByRole("button",{name:"Reload page"});
+// A browser may begin a clean background retry while the native button is
+// still waiting to be clicked. Only a genuinely new controller can satisfy
+// this alternative; a disabled button or phase alone is never success.
+async function cleanRetry(p){
+  const end=Date.now()+90000;
+  const state=()=>p.evaluate(async()=>{
+    const controller=navigator.serviceWorker.controller,reg=await navigator.serviceWorker.getRegistration();
+    const info=PP_PWA_UPDATE.snapshot();
+    return {phase:info.phase,busy:info.busy,disabled:document.querySelector("#site-update-panel button").disabled,
+      changed:!!controller&&controller!==window.__qaOldController,
+      active:!!controller&&controller===reg?.active&&controller.state==="activated",
+      pending:!!(reg?.installing||reg?.waiting),notice:!!document.querySelector("#site-update-notice")};
+  });
+  async function requireActivated(){
+    // Poll the awaited async registration snapshot in Node, so a browser
+    // predicate resolving to false cannot accidentally count as a truthy Promise.
+    const deadline=Date.now()+90000;
+    while(Date.now()<deadline){
+      const accepted=await state();
+      if(accepted.phase==="available"&&accepted.changed&&accepted.active&&accepted.notice)return;
+      await new Promise(resolve=>setTimeout(resolve,100));
+    }
+    assert.fail("Available must correspond to an actual replaced controller and notice: "+JSON.stringify(await state()));
+  }
+  while(Date.now()<end){
+    const before=await state();
+    if(before.phase==="available"){
+      await requireActivated();
+      console.log("Clean background installation already activated before manual retry");return;
+    }
+    if(!before.disabled&&!before.busy&&!before.changed){
+      try{await checkButton(p).click({timeout:1000});}
+      catch(error){if(error.name!=="TimeoutError")throw error;continue;}
+      await phase(p,"available");
+      await requireActivated();return;
+    }
+    await new Promise(resolve=>setTimeout(resolve,100));
+  }
+  assert.fail("Clean retry did not yield an actual replacement: "+JSON.stringify(await state()));
+}
 (async()=>{
  let c;
  try{
@@ -52,6 +92,7 @@ const reloadButton=p=>p.locator("#site-update-panel").getByRole("button",{name:"
   await p.goto(base);await phase(p,"unchanged");assert.equal(await version(p),records[0].payload.version);
   const snapshot=async()=>({...await training.snapshot(p),language:await p.evaluate(()=>localStorage.getItem("pp-lang"))});
   const saved=await snapshot(),oldBoot=await p.evaluate(()=>window.__qaBoot);
+  await p.evaluate(()=>window.__qaOldController=navigator.serviceWorker.controller);
   serving=1;
   for(const fault of ["manifest","asset"]){
    corruption=fault;
@@ -69,8 +110,11 @@ const reloadButton=p=>p.locator("#site-update-panel").getByRole("button",{name:"
   }
   assert.ok(alteredManifest>0&&alteredAsset>0,"Both deliberate install failures must have reached the server");
   corruption=null;
-  await checkButton(p).click();await phase(p,"available");
+  await cleanRetry(p);
   assert.equal(await version(p),"rejected");
+  assert.equal(await p.evaluate(()=>window.__qaBoot),oldBoot);
+  assert.deepEqual(await snapshot(),saved);
+  assert.deepEqual((await p.evaluate(()=>caches.keys())).sort(),[keys[1],sibling].sort());
   const nav=p.waitForNavigation();
   p.once("dialog",d=>d.accept());await reloadButton(p).click();await nav;
   assert.equal(await version(p),records[1].payload.version);assert.deepEqual(await snapshot(),saved);

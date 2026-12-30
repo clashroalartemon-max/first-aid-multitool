@@ -75,7 +75,7 @@ async function ready(p){await p.selectOption("#pc-jump","tp-lesson-builder");awa
  const ninety={...twelve,stages:Array.from({length:90},(_,i)=>longStage(i+1,1))};await importPlan(p,ninety);
  assert.equal(await p.locator(".tp-stage-card").count(),90);const max=await file(p);assert.deepEqual(withoutDate(max),withoutDate(ninety));
  await p.click("#tl-save");await p.waitForFunction(()=>document.querySelector("#tp-lesson-builder").dataset.storagePending!=="true");const raw=await p.evaluate(k=>localStorage.getItem(k),KEY);assert.deepEqual(withoutDate(JSON.parse(raw)),withoutDate(ninety));
- await p.reload();await ready(p);await p.click("#tl-load");assert.equal(await p.locator(".tp-stage-card").count(),90);assert.deepEqual(withoutDate(await file(p)),withoutDate(ninety));assert.equal(await p.evaluate(k=>localStorage.getItem(k),KEY),raw);
+ await p.reload();await ready(p);await p.click("#tl-load");await p.waitForFunction(()=>document.querySelectorAll(".tp-stage-card").length===90&&document.querySelector("#tp-lesson-builder").dataset.storagePending!=="true");assert.equal(await p.locator(".tp-stage-card").count(),90);assert.deepEqual(withoutDate(await file(p)),withoutDate(ninety));assert.equal(await p.evaluate(k=>localStorage.getItem(k),KEY),raw);
  assert.deepEqual(errors,[]);console.log("90-stage maximum valid 90-minute plan exact JSON export/import/save/reload:",Buffer.byteLength(raw),"bytes");
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

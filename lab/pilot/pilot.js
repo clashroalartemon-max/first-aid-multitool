@@ -599,7 +599,12 @@
       }
       if(token!==verificationGeneration)return;
       verificationReceipt=Object.freeze(Object.assign({},receipt,{file_sha256:digest}));
-      verificationStatus.textContent="Структура и доступные арифметические связи согласованы. Это не проверка происхождения, подлинности, допуска или готовности к подаче." +
+      // Identity is taken only from the independently validated JSON receipt,
+      // not the current CSV nomination or record selector. Reset clears it.
+      const identity="Свойства загруженного JSON: " + names[receipt.nomination] + " · " +
+        (receipt.record_kind === "REAL" ? "REAL: заявленные наблюдения, происхождение не подтверждено" : "SYNTHETIC: тестовые строки") + " · " +
+        (receipt.report_kind === "DRAFT" ? "внутренний черновик отчёта" : "внутренние агрегаты") + ". ";
+      verificationStatus.textContent=identity+"Структура и доступные арифметические связи согласованы. Это не проверка происхождения, подлинности, допуска или готовности к подаче." +
         (receipt.legacy_small_cell_warning_recomputed?" Распознана прежняя схема без отдельного поля малых подгрупп; предупреждение пересчитано. Происхождение из конкретного релиза не установлено.":"") +
         (receipt.small_cell_review_required?" Меньше пяти полных пар или наблюдаемые малые подгруппы: требуется оценка раскрытия.":"");
       $("verify-digest").textContent=digest?"SHA-256 загруженного файла: "+digest:"SHA-256 недоступен в этом окружении.";

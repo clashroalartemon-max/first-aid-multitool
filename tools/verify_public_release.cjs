@@ -249,4 +249,5 @@ async function main(args) {
   console.log(JSON.stringify(result,null,2));
   if (result.passed !== result.checked) process.exitCode = 1;
 }
-main(process.argv.slice(2)).catch(error => { console.error(error.message); process.exitCode = 1; });
+module.exports = Object.freeze({verifyManifest, readPublic, gitBlob, sha256});
+if (require.main === module) main(process.argv.slice(2)).catch(error => { console.error(error.message); process.exitCode = 1; });

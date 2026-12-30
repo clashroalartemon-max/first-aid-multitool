@@ -100,6 +100,11 @@
           if(new Set(next.map(function(item){return item.id;})).size!==next.length){say("Повторился код шаблона. Повторите действие.",true);return false;}
           var raw=JSON.stringify({version:1,templates:next});
           localStorage.setItem(STORAGE_KEY,raw);
+          // Do not publish a changed saved-template list or clean draft until
+          // the exact serialized value is observed inside the shared lock.
+          var observed;
+          try{observed=localStorage.getItem(STORAGE_KEY);}catch(error){observed=undefined;}
+          if(observed!==raw){say(localeText("Сохранение не подтверждено. Текущий черновик не сброшен; скачайте JSON перед выходом.","Save not confirmed. The current draft has not been reset; download JSON before leaving.","保存未确认。当前草稿尚未重置；离开前请下载 JSON。"),true);return false;}
           storageBaseline=raw;templates=next;
         } catch(error) {say("Не удалось сохранить конструктор в этом браузере. Исходный комплект не заменён. Освободите место или скачайте JSON-копию.",true);return false;}
         document.dispatchEvent(new CustomEvent("pp:templates-change"));

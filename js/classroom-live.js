@@ -140,8 +140,29 @@
   }
   function persist() {
     if (storeReadBlocked || journalPaused()) return false;
-    try { var raw=JSON.stringify(store);localStorage.setItem(KEY,raw);pultObservedRaw=raw;pultObservedState=raw;return true; }
-    catch (error) { say("Браузер не смог сохранить пульт. Освободите место и экспортируйте отчёт.", true); return false; }
+    var uncertain={
+      ru:"Сохранение пульта не подтверждено. Текущие изменения могут быть только в этой вкладке. Экспортируйте отчёт перед выходом.",
+      en:"Control board save not confirmed. Current changes may exist only in this tab. Export the report before leaving.",
+      zh:"管理台保存未确认。当前修改可能仅在此标签页中。离开前请导出报告。"
+    },stale={
+      ru:"Сохранённые данные пульта отличаются от последней подтверждённой копии. Запись отменена. Экспортируйте текущий отчёт перед обновлением страницы.",
+      en:"Stored board data differs from the last confirmed copy. Write cancelled. Export the current report before refreshing the page.",
+      zh:"已保存的管理台数据与上次确认的副本不同。已取消写入。刷新页面前请导出当前报告。"
+    };
+    try {
+      // Synchronous preflight and readback protect known-stale/uncertain
+      // snapshots. They are not an atomic transaction between tabs.
+      var raw=JSON.stringify(store);
+      if(localStorage.getItem(KEY)!==pultObservedRaw){say(localizedNotice(stale),true);return false;}
+      localStorage.setItem(KEY,raw);
+      if(localStorage.getItem(KEY)!==raw){say(localizedNotice(uncertain),true);return false;}
+      pultObservedRaw=raw;pultObservedState=raw;
+      var status=$("#pc-live-status");
+      if(Object.values(uncertain).includes(status.textContent)||Object.values(stale).includes(status.textContent)){
+        status.textContent="";status.removeAttribute("data-state");
+      }
+      return true;
+    } catch (error) { say(localizedNotice(uncertain),true); return false; }
   }
   function currentRun() { return store.runs.find(function (run) { return run.id === activeRunId; }) || null; }
   function activeJournal() { return app && app.getActive ? app.getActive() : null; }
@@ -383,8 +404,8 @@
     store.runs.push(run);
     activeRunId = run.id;
     log(run, "Создан пульт занятия" + (template ? " · " + run.title : ""));
-    if (!persist()) return;
-    render(); say("Пульт создан. Отметьте присутствие, задайте группе работу и начните занятие.");
+    var saved=persist();render();
+    if(saved)say("Пульт создан. Отметьте присутствие, задайте группе работу и начните занятие.");
   }
   function runAction(action) {
     var run = currentRun(); if (!run) return;
@@ -535,7 +556,8 @@
     run.teamCount = teams.normalizeCount(selector ? selector.value : run.teamCount, run.participants.length);
     run.participants = teams.distribute(run.participants, run.teamCount);
     log(run, "Курсанты распределены по " + run.teamCount + " командам с назначением ролей");
-    persist();  render(); say("Команды сформированы равномерно, роли назначены. При необходимости измените их вручную.");
+    var saved=persist();render();
+    if(saved)say("Команды сформированы равномерно, роли назначены. При необходимости измените их вручную.");
   }
   function download(name, data) {
     downloadBlob(name, new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" }));
@@ -751,14 +773,24 @@
     }
     if (draftRun && !draftRun.issued && target.id === "pcl-mode") { draftRun.draft.mode = target.value; persist(); }
     if (target.id === "pcl-brief") persist();
-    if (target.id === "pc-live-journal") { if (app && app.setActive && target.value) app.setActive(target.value); activeRunId = ""; render(); }
+    if (target.id === "pc-live-journal") {
+      var before=activeJournal(),requested=target.value;
+      if(!app||!app.setActive||!requested||!app.setActive(requested)){
+        target.value=before?before.id:"";
+        var lang=window.PP&&PP.getLang?PP.getLang():"ru";
+        say(({ru:"Переключение не выполнено. Проверьте журнал и несохранённые коды участников.",en:"Switch not completed. Check the journal and unsubmitted participant codes.",zh:"未完成切换。请检查日志及未提交的参与者代码。"})[lang]||"Переключение не выполнено.",true);
+        return;
+      }
+      if(before&&before.id===requested)return;
+      activeRunId = ""; render();
+    }
     if (target.id === "pcl-team-count") {
       var run = currentRun();
       if (run && run.status !== "completed") {
         run.teamCount = teams.normalizeCount(target.value, run.participants.length);
         run.participants.forEach(function (person) { if (Number(person.team) > run.teamCount) { person.team = 0; person.role = "unassigned"; } });
         log(run, "Изменено число команд: " + run.teamCount);
-        persist();  render(); say("Число команд обновлено. Проверьте распределение участников.");
+        var saved=persist();render();if(saved)say("Число команд обновлено. Проверьте распределение участников.");
       }
     }
     if (target.hasAttribute("data-person")) updateParticipant(target.getAttribute("data-person"), target.getAttribute("data-person-field"), target.value);
@@ -773,7 +805,7 @@
     if (form.matches(".pcl-assignment-form")) {
       event.preventDefault(); var run = currentRun(); if (!run || run.status === "completed") return;
       var field = form.querySelector('[name="assignment"]'); run.assignment = String(field.value || "").trim().slice(0, 240);
-      field.value = run.assignment; log(run, "Обновлено задание группе"); persist(); render(); say("Задание группы сохранено.");
+      field.value = run.assignment; log(run, "Обновлено задание группе"); var assignmentSaved=persist();render();if(assignmentSaved)say("Задание группы сохранено.");
     }
     if (form.matches(".pcl-task-assignments-form")) {
       event.preventDefault();
@@ -790,7 +822,7 @@
       });
       taskRun.teamTasks = teamTasks; taskRun.individualTasks = individualTasks;
       log(taskRun, "Обновлены задания команд и индивидуальные поручения");
-      persist();  render(); say("Задания команд и индивидуальные поручения сохранены.");
+      var tasksSaved=persist();render();if(tasksSaved)say("Задания команд и индивидуальные поручения сохранены.");
     }
     if (form.matches(".pcl-event-form")) {
       event.preventDefault(); var active = currentRun(), input = form.querySelector('[name="event"]');

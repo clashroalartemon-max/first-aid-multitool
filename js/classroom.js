@@ -633,9 +633,10 @@
   function pultDeletionConfirmed(sessionId,all){
     try{var raw=localStorage.getItem("pp-live-classroom-v1");if(raw===null)return true;var board=JSON.parse(raw);return !!board&&Array.isArray(board.runs)&&(all?board.runs.length===0:!board.runs.some(function(run){return run.sessionId===sessionId;}));}catch(e){return false;}
   }
-  function deletionNotice(message,sessionId,all){
+  function deletionNotice(message,sessionId,all,localized){
     var confirmed=pultDeletionConfirmed(sessionId,all);
-    say(message+(confirmed?"":" Удаление связанных данных пульта не подтверждено. Проверьте хранилище."),!confirmed);
+    var warning=localized?localJournalMessage({ru:" Удаление связанных данных пульта не подтверждено. Проверьте хранилище.",en:" Related control-board data removal is unconfirmed. Check storage.",zh:" 相关控制台数据尚未确认已删除。请检查存储。"}):" Удаление связанных данных пульта не подтверждено. Проверьте хранилище.";
+    say(message+(confirmed?"":warning),!confirmed);
   }
   consent.addEventListener("change",async function(){
     if(readBlock||!journalCurrent()){consent.checked=enabled;return;}
@@ -722,7 +723,14 @@
     if(rosterSearch.value===searchBefore)rosterSearch.value="";
     render(); say("Добавлено кодов: " + additions.length + ". Повторы и уже существующие коды пропущены.");
   });
-  sessionSelect.addEventListener("change", function () { selectionEpoch++;scenarioRequestEpoch++;restoreRequestEpoch++;activeId = sessionSelect.value; render(); });
+  function changeActiveSession(id){
+    if(!state.sessions.some(function(s){return s.id===id;}))return false;
+    if(activeId===id)return true;
+    if(sessionCreatePending){say(authoringMessage(),true);return false;}
+    if(!journalCurrent()||!noUnsubmittedCodes())return false;
+    selectionEpoch++;scenarioRequestEpoch++;restoreRequestEpoch++;activeId=id;render();return true;
+  }
+  sessionSelect.addEventListener("change", function () { if(!changeActiveSession(sessionSelect.value))sessionSelect.value=activeId; });
   scenarioStageSelect.addEventListener("change",function(){selectionEpoch++;scenarioRequestEpoch++;});
   scenarioStudentSelect.addEventListener("change",function(){scenarioRequestEpoch++;});
   if (rosterSearch) rosterSearch.addEventListener("input", renderRoster);
@@ -761,7 +769,8 @@
   });
   function isDemo(session) { return session.id === "demo-training-90" && session.group === "DEMO-TRAINING"; }
   async function loadDemoJournal() {
-    if (!journalCurrent()) return;
+    if (!journalCurrent()||!noUnsubmittedCodes()) return;
+    if(sessionCreatePending){say(authoringMessage(),true);return;}
     if (!enabled) {
       var raw;
       try { raw = rawGet(KEY); }
@@ -772,7 +781,7 @@
       }
     }
     var existing = state.sessions.find(isDemo);
-    if (existing) { activeId = existing.id; render(); jumpTo("pc-grades"); return; }
+    if (existing) { if(changeActiveSession(existing.id))jumpTo("pc-grades"); return; }
     if (state.sessions.length >= core.limits.sessions || state.sessions.some(function (item) { return item.id === "demo-training-90"; })) {
       say("Для примера нет свободного места или его идентификатор занят.", true); return;
     }
@@ -788,16 +797,17 @@
         { code: "DEMO-04", scores: [2,2,2,2,2], preTest: 70, postTest: 90, topicScores: { bleeding: { score: 2, reviewedAt: today } }, quizResults: [], scenarioResults: [] }
       ]
     }] });
-    if(!enabled){if(!await enableJournal(demo))return;}else if(!await changeJournal(function(draft){draft.sessions.unshift(demo.sessions[0]);}))return;
+    if(!enabled){if(!await enableJournal(demo))return;}else if(!await changeJournalWithoutDraft(function(draft){draft.sessions.unshift(demo.sessions[0]);},{expected:capture()}))return;
     activeId = demo.sessions[0].id; render();
     say(journalIsTemporary() ? "Демонстрационный пример загружен во временный режим. Он исчезнет после закрытия вкладки; экспортируйте резервную копию." : "Демонстрационный пример загружен. Посмотрите таблицу, аналитику и карточки. Удалите пример перед реальной работой.");
   }
   async function clearDemoJournal() {
-    if (!enabled || !journalCurrent()) return;
+    if (!enabled || !journalCurrent() || !noUnsubmittedCodes()) return;
+    if(sessionCreatePending){say(authoringMessage(),true);return;}
     if(!state.sessions.some(isDemo)){say("Демонстрационных занятий не найдено.");return;}
-    if(!await changeJournal(function(draft){draft.sessions=draft.sessions.filter(function(session){return !isDemo(session);});}))return;
+    if(!await changeJournalWithoutDraft(function(draft){draft.sessions=draft.sessions.filter(function(session){return !isDemo(session);});},{expected:capture()}))return;
     if (!active()) activeId = "";
-    render(); say("Демонстрационные данные удалены. Реальные занятия не затронуты.");
+    render(); deletionNotice(localJournalMessage({ru:"Демонстрационные данные журнала удалены. Реальные занятия не затронуты.",en:"Demo journal data removed. Real sessions are unchanged.",zh:"示范日志数据已删除。实际课程未更改。"}),"demo-training-90",false,true);
   }
   var demoLoad = root.querySelector("#pc-demo-load"), demoClear = root.querySelector("#pc-demo-clear");
   if (demoLoad) demoLoad.addEventListener("click", loadDemoJournal);
@@ -1278,7 +1288,7 @@
     renderRoster: renderRoster,
     say: say,
     showNotice: showNotice,
-    setActive:function(id){if(state.sessions.some(function(s){return s.id===id;})){if(activeId!==id){selectionEpoch++;scenarioRequestEpoch++;restoreRequestEpoch++;}activeId=id;render();return true;}return false;}
+    setActive:changeActiveSession
   };
   root.querySelector("#pc-date").value = localDate(); render();
   function followHash() {

@@ -216,6 +216,7 @@ jobs:
               node tests/pwa-same-key-reinstall-browser.cjs .
               node tests/night-pwa-first-open-browser.cjs . "$FIXTURE"
               node tests/pwa-first-controller-draft-recovery-browser.cjs .
+              node tests/pwa-manual-inspection-timeout-browser.cjs .
               node tests/night-pwa-scope-images-browser.cjs . "$FIXTURE"
               node tests/night-lab-sri-browser.cjs .
               ;;
@@ -867,6 +868,118 @@ jobs:
             echo 'Identical signed fixture; no cross-release update transition.'
           elif [ "$SUITE" = http ]; then
             node tests/night-http-revalidation-dynamic-independent-browser.cjs "$PREVIOUS" "$PWD" "$(pin "$PREVIOUS")" "$CURRENT_PIN"
+            node tests/pwa-background-retry-race-browser.cjs "$PREVIOUS" "$PWD"
           else
             node tests/night-http-revalidation-dynamic-collision.cjs "$PREVIOUS" "$PWD" "$(pin "$PREVIOUS")" "$CURRENT_PIN"
           fi
+
+  evening-next-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [teacher, learner, protected, visual]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Install PDF verifier
+        if: matrix.suite == 'protected'
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+      - name: Native regressions for focus, custody and safe recovery
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -eu
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-evening-next-http.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/ >/dev/null
+          case "$SUITE" in
+            teacher)
+              node tests/teacher-journal-draft-switch-demo-browser.cjs
+              node tests/teacher-plan-stale-load-browser.cjs
+              node tests/teacher-save-readback-browser.cjs
+              node tests/teacher-pult-save-readback-browser.cjs
+              ;;
+            learner)
+              node tests/night-progress-backup-owner-focus-browser.cjs .
+              node tests/night-adaptive-only-consent-browser.cjs .
+              node tests/night-quiz-initial-fragment-browser.cjs .
+              node tests/night-quiz-sticky-header-focus-browser.cjs .
+              node tests/night-quiz-immediate-locales-browser.cjs .
+              ;;
+            protected)
+              node tests/relay-read-denial-preservation-browser.cjs
+              node tests/group-classroom-read-denial-probe.cjs
+              node tests/contest-receipt-identity-browser.cjs
+              ;;
+            visual)
+              node tests/night-splash-keyboard-dismiss-browser.cjs
+              node tests/night-reference-anchor-no-steal-browser.cjs
+              node tests/faq-accordion-state-browser.cjs
+              ;;
+          esac
+
+  evening-appearance-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Compare exact signed appearance state with previous release
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASELINE_URL: http://127.0.0.1:4174
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: |
+          set -eu
+          git cat-file -e "${BASE_SHA}^{commit}" || git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          PREVIOUS=$(mktemp -d)
+          git archive "$BASE_SHA" | tar -xf - -C "$PREVIOUS"
+          (cd "$PREVIOUS" && node tools/release.cjs --verify)
+          node tools/release.cjs --verify
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory "$PREVIOUS" >/tmp/pp-appearance-old.log 2>&1 &
+          OLD=$!
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-appearance-new.log 2>&1 &
+          NEW=$!
+          trap 'kill "$OLD" "$NEW" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS "$BASELINE_URL/" >/dev/null && curl -fsS "$SMOKE_BASE_URL/" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "$BASELINE_URL/" >/dev/null
+          curl -fsS "$SMOKE_BASE_URL/" >/dev/null
+          # Once the optimization is in both releases, retain the exact 72
+          # appearance-state comparison, not a requirement for repeated reductions.
+          if grep -Fq 'function applyStyle(deferAppearance)' "$PREVIOUS/js/settings.js"; then export MATRIX_ONLY=1; fi
+          node tests/night-appearance-startup-dedup-browser.cjs

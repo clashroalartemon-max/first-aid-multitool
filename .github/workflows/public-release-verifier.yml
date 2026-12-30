@@ -24,4 +24,6 @@ jobs:
         with:
           node-version: 22
       - name: Verify release acceptance tool regression cases
-        run: node tools/verify_public_release.cjs --self-test
+        run: |
+          node tools/verify_public_release.cjs --self-test
+          node tools/verify_public_delta.cjs --self-test
