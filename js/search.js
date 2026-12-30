@@ -708,6 +708,7 @@
   }
 
   // Bound query length to keep typo suggestions and scoring predictable on mobile.
+  qEl.placeholder = T("Поиск по сайту", "Search this site", "站内搜索");
   qEl.maxLength = 120;
   var t;
   qEl.addEventListener("input", function () {

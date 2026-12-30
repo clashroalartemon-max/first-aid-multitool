@@ -537,6 +537,7 @@ jobs:
               node tests/core-private-backup-browser.cjs
               node tests/diagnostic-pair-browser.cjs
               node tests/quick-practice-browser.cjs
+              node tests/mobile-addresses-browser.cjs
               node tests/diagnostic-pair-ax-long-browser.cjs
               node tests/adaptive-denominator-browser.cjs
               node tests/core-provenance-ui-browser.cjs

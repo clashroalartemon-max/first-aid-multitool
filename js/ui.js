@@ -52,15 +52,32 @@
   localizeAtlas();
   document.addEventListener("DOMContentLoaded", localizeAtlas);
   var groups = document.querySelectorAll(".atlas-group");
-  groups.forEach(function (group) {
-    group.addEventListener("toggle", function () {
+  groups.forEach(function (group, index) {
+    var trigger = group.querySelector("summary");
+    var panel = group.querySelector("div");
+    panel.id = panel.id || "atlas-links-" + index;
+    trigger.setAttribute("aria-controls", panel.id);
+    function syncDisclosure() {
+      trigger.setAttribute("aria-expanded", String(group.open));
+      // The outgoing panel can remain painted until the transition ends.
+      panel.inert = !group.open;
       if (group.open) groups.forEach(function (other) { if (group !== other) other.open = false; });
+    }
+    syncDisclosure();
+    group.addEventListener("toggle", syncDisclosure);
+    trigger.addEventListener("keydown", function (event) {
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      event.preventDefault();
+      group.open = true;
+      syncDisclosure();
+      var links = panel.querySelectorAll("a");
+      links[event.key === "ArrowDown" ? 0 : links.length - 1].focus();
     });
     group.addEventListener("keydown", function (event) {
       if (event.key === "Escape" && group.open) {
         event.stopPropagation();
         group.open = false;
-        group.querySelector("summary").focus();
+        trigger.focus({preventScroll: true});
       }
     });
   });

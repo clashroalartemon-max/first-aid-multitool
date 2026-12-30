@@ -86,3 +86,15 @@ body:has(#pane-quiz:not([hidden])) .page-head {display:none!important}
   #pane-quiz .quiz-head {flex-wrap:wrap;gap:8px}
 }
 #builder input[type=number] {background:var(--v2-panel);color:var(--v2-ink);border:1px solid var(--v2-line-2)}
+/* A visible topic grid must still shrink with long labels and 200% text. */
+#pick-list .topic-grid,.qa-review {min-width:0}
+#pick-list .topic-grid label,#pick-list .topic-grid span,.qa-review a {min-width:0;overflow-wrap:anywhere}
+@media (max-width:640px) {
+  #pick-list .topic-grid,.qa-review {grid-template-columns:minmax(0,1fr)}
+  #pick-list .topic-grid label {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+}
+#paired-diagnostic fieldset,.topic-grid :is(label,span) {min-inline-size:0;overflow-wrap:anywhere}
+@media (max-width:600px) {
+  .topic-grid {grid-template-columns:minmax(0,1fr)}
+}
+#builder .qb-fields label {grid-template-columns:minmax(0,1fr)}
