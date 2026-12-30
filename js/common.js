@@ -118,11 +118,7 @@
   }
 
   function loadJson(path) {
-    var lang = "ru";
-    try {
-      lang = localStorage.getItem("pp-lang") || "ru";
-      if (lang !== "en" && lang !== "zh") lang = "ru";
-    } catch (e) {}
+    var lang = currentLang();
     if (lang !== "ru" && path.indexOf(lang + "/") !== 0) {
       var localized = loadJsonRaw(lang + "/" + path);
       if (path === "data/special-conditions.json" || path === "data/international-sources.json") {
@@ -213,13 +209,21 @@
     }
   }
 
-  function currentLang() {
+  function initialLang() {
     try {
       var v = localStorage.getItem("pp-lang");
       return v === "en" || v === "zh" ? v : "ru";
     } catch (e) {
       return "ru";
     }
+  }
+  // Settings owns the document locale; the fallback keeps standalone/common
+  // consumers consistent for their document as well.
+  var fallbackLang = window.PP_SETTINGS && window.PP_SETTINGS.getLang
+    ? window.PP_SETTINGS.getLang() : initialLang();
+  function currentLang() {
+    return window.PP_SETTINGS && window.PP_SETTINGS.getLang
+      ? window.PP_SETTINGS.getLang() : fallbackLang;
   }
 
   function tr(ru, en) {

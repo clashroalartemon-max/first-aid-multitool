@@ -1,5 +1,29 @@
 (function(root,factory){if(typeof module==='object')module.exports=factory();else root.ClassroomCore=factory()})(globalThis,function(){
 'use strict';
+// Match the standalone classroom's strict JSON scanner: reject decoded-key
+// collisions before JSON.parse can silently discard the earlier value.
+const error=(msg)=>{throw new Error(msg)};
+function parseStrict(raw,max=1048576){
+ if(typeof raw!=='string'||new TextEncoder().encode(raw).length>max)error('Файл превышает лимит');
+ let i=0;
+ const ws=()=>{while(i<raw.length&&' \r\n\t'.includes(raw[i]))i++};
+ function str(){const s=i++;while(i<raw.length){const c=raw[i++];if(c==='\\'){i++;continue}if(c==='"'){const tok=raw.slice(s,i);return JSON.parse(tok)}}error('Незавершённая строка')}
+ function val(depth){if(depth>32)error('Чрезмерная вложенность');ws();const c=raw[i];if(c==='"'){str();return}
+ if(c==='{'){i++;ws();let keys=new Set();if(raw[i]==='}'){i++;return}for(;;){ws();if(raw[i]!=='"')error('Неверный ключ');const k=str();if(keys.has(k)||['__proto__','constructor','prototype'].includes(k))error('Дублирующийся или запрещённый ключ');keys.add(k);ws();if(raw[i++]!==':')error('Ожидается двоеточие');val(depth+1);ws();const ch=raw[i++];if(ch==='}')return;if(ch!==',')error('Неверный объект')}}
+ if(c==='['){i++;ws();if(raw[i]===']'){i++;return}for(;;){val(depth+1);ws();const ch=raw[i++];if(ch===']')return;if(ch!==',')error('Неверный список')}}
+ const m=/^(?:true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)/.exec(raw.slice(i));if(!m)error('Неверное значение JSON');i+=m[0].length;
+ }
+ val(0);ws();if(i!==raw.length)error('Лишние данные');return JSON.parse(raw);
+}
+function decodeImportJSON(bytes,max,expectedSize){
+ if(!(bytes instanceof ArrayBuffer)&&!ArrayBuffer.isView(bytes))error('Неверные байты');
+ const v=ArrayBuffer.isView(bytes)?new Uint8Array(bytes.buffer,bytes.byteOffset,bytes.byteLength):new Uint8Array(bytes);
+ if(!Number.isSafeInteger(expectedSize)||!v.byteLength||v.byteLength!==expectedSize||v.byteLength>max)error('Недопустимый размер прочитанного файла');
+ // The old File.text() accepted one leading UTF-8 BOM. Keep that format,
+ // but never replace malformed UTF-8 with silent replacement characters.
+ let raw;try{raw=new TextDecoder('utf-8',{fatal:true,ignoreBOM:false}).decode(v)}catch{error('Некорректный UTF-8')}
+ return parseStrict(raw,max);
+}
 const choices=['A','B','C','D'];
 const integer=v=>v===''||v===null||v===undefined?null:/^\d+$/.test(String(v))&&Number(v)<=1000000?Number(v):null;
 const number=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0?v:null;
@@ -22,7 +46,7 @@ const result={retained,omitted:6-retained,added,contradictions};
 if(!exact(data.result,Object.keys(result))||!Object.entries(result).every(([k,v])=>Number.isInteger(data.result[k])&&data.result[k]===v))throw Error('Счётчики не совпадают с проверенным выбором ID');
 return{schema:'firstaid-relay.synthetic.v1',synthetic:true,story,condition,selected:[...selected].sort(),result};
 }
-return{choices,integer,tally,pairComparison,compareModes,waits,eventsFromFixture,makeMarker,stageComparison,elapsedWaiting,compareRooms,relaySynthetic};
+return{decodeImportJSON,choices,integer,tally,pairComparison,compareModes,waits,eventsFromFixture,makeMarker,stageComparison,elapsedWaiting,compareRooms,relaySynthetic};
 })
 ;/* V4 Plan II classroom: neutral data and explicit measurements only. */
 (function (C) {

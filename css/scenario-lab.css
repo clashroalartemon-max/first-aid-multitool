@@ -103,3 +103,10 @@ body[data-page="scenarios"] #pane-list{animation:none!important}
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+/* Long answer labels must stay inside their own selectable control when
+   individual text sizes grow, including correction controls with plain text. */
+@media screen and (max-width:620px){
+  body[data-page="scenarios"] #scn-choices .choice-btn{min-width:0;overflow-wrap:anywhere}
+  body[data-page="scenarios"] #scn-choices .choice-btn>span:not(.choice-num){min-width:0;max-width:100%;overflow-wrap:anywhere}
+}

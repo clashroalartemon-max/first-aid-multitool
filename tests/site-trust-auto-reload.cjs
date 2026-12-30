@@ -21,7 +21,8 @@ function fixture(lang="ru", initialTemporary=false, initialCount=1, initialFocus
     createTextNode(value){ return {nodeValue:value}; },
     createElement(){ return {
       append(...children){ this.firstChild=children[0]; },
-      setAttribute(name,value){ this[name]=value; }
+      setAttribute(name,value){ this[name]=value; },
+      addEventListener(){}
     }; },
     body:{prepend(node){ nodes.set(node.id,node); }}
   };
@@ -43,9 +44,10 @@ function fixture(lang="ru", initialTemporary=false, initialCount=1, initialFocus
   return {
     window, temporary:value=>{ temporary=value; }, focused:value=>{ focused=value; },
     info:()=>({reloads,token:tokens.get("pp-reload-key"),trustEvents,
-      warning:document.getElementById("trust-alert")?.firstChild?.nodeValue}),
+      warning:document.getElementById("trust-alert")?.firstChild?.nodeValue,
+      recovery:document.getElementById("site-recovery-notice")?.firstChild?.textContent}),
     failResource:()=>windowListeners.get("error")({target:{integrity:"present on the resource that failed to load"}}),
-    controllerChanged:()=>swListeners.get("controllerchange")()
+    controllerChanged:()=>{navigator.serviceWorker.controller??={id:"initial"};swListeners.get("controllerchange")()}
   };
 }
 
@@ -84,20 +86,22 @@ test("controller change refreshes an older warning even if an input is focused",
   f.focused(false);
   f.controllerChanged();
   f.controllerChanged();
-  assert.equal(f.info().reloads,1);
-  assert.equal(typeof f.info().token,"string");
+  assert.equal(f.info().reloads,0);
+  assert.equal(f.info().token,undefined);
+  assert.match(f.info().recovery,/prepared an offline copy/);
 });
 
-test("existing durable, empty, focused and no-error reload behavior stays intact",()=>{
-  for(const [temporary,count,focused,fail,expected] of [
-    [false,1,false,true,1],[true,0,false,true,1],[false,1,true,true,0],[true,1,false,false,0]
+test("first recovery never reloads automatically, even with no focused input or known dirty record",()=>{
+  for(const [temporary,count,focused,fail] of [
+    [false,1,false,true],[true,0,false,true],[false,1,true,true],[true,1,false,false]
   ]){
     const f=fixture("ru",temporary,count,focused);
     if(fail)f.failResource();
     f.controllerChanged();
     f.controllerChanged();
-    assert.equal(f.info().reloads,expected);
-    assert.equal(Boolean(f.info().token),!!expected);
+    assert.equal(f.info().reloads,0);
+    assert.equal(f.info().token,undefined);
+    assert.equal(Boolean(f.info().recovery),fail);
     assert.equal(f.window.PP_TRUST.sensitive,!fail);
   }
 });
@@ -114,6 +118,8 @@ test("unsaved protocol survives a worker change after an asset failure", () => {
     assert.equal(f.window.PP_TRUST.sensitive, false);
     dirty = false;
     f.controllerChanged();
-    assert.equal(f.info().reloads, 1);
+    assert.equal(f.info().reloads, 0);
+    assert.equal(f.info().token,undefined);
+    assert.ok(f.info().recovery);
   }
 });

@@ -29,10 +29,14 @@
   var backupRoot=document.getElementById("pp-adaptive-backup-root");
   if(backupRoot===root)backupRoot=null;
   var BACKUP_LIMIT=256*1024, backupPreview=null, backupRead=0, backupBusy=false, backupMessage="", backupLang="", backupUncertain=false;
+  function consentUnconfirmed(){
+    try{localStorage.getItem(CONSENT);return !!(window.PP_PROGRESS&&typeof window.PP_PROGRESS.consentUnknown==="function"&&window.PP_PROGRESS.consentUnknown());}
+    catch(e){return true;}
+  }
   function consented() {
     // PP_PROGRESS is an in-memory flag: read the durable consent as well to
     // respect an opt-out performed in a different tab.
-    try {return localStorage.getItem(CONSENT)==="1" && !!(window.PP_PROGRESS && typeof window.PP_PROGRESS.enabled==="function" && window.PP_PROGRESS.enabled());}
+    try {return !consentUnconfirmed() && localStorage.getItem(CONSENT)==="1" && !!(window.PP_PROGRESS && typeof window.PP_PROGRESS.enabled==="function" && window.PP_PROGRESS.enabled());}
     catch(e){return false;}
   }
   function generation(){return localStorage.getItem(GENERATION);}
@@ -139,13 +143,13 @@
     if(kind==="test"&&typeof item.mix==="string"&&/^[1-9a-f][0-9a-f]{0,3}-[0-3]-[1-9]\d{0,2}-[01]$/.test(item.mix))result.mix=item.mix;
     return result;
   }
-  function load() {
+  function load(readOnly) {
     var priorEpoch=loadedEpoch;
     attempts=[];loadedEpoch=null;storageProblem=false;
     if (!consented()) {
       // An off-consent tab must not present previous records. Confirm that
       // the old journal was removed when durable consent has been revoked.
-      try{if(localStorage.getItem(CONSENT)!=="1")discardOld(false);}catch(e){}
+      try{if(localStorage.getItem(CONSENT)!=="1"){if(readOnly)deletionProblem=localStorage.getItem(KEY)!==null;else discardOld(false);}}catch(e){}
       return false;
     }
     try {
@@ -159,7 +163,7 @@
       // A v1 journal without a generation is accepted only on legacy consent.
       var savedGeneration=Object.hasOwn(parsed,"generation")?parsed.generation:null;
       if(savedGeneration!==null&&typeof savedGeneration!=="string")throw Error("Invalid adaptive generation");
-      if(savedGeneration!==generation()){removeExact(raw);return true;}
+      if(savedGeneration!==generation()){if(readOnly)deletionProblem=true;else removeExact(raw);return true;}
       deletionProblem=false;
       var loaded=parsed.attempts.map(function(item){return normalize(item,true);});
       // Never silently overwrite malformed history with a partial journal.
@@ -345,7 +349,7 @@
       renderBackup();
       var isOn=consented();
       if(window.PP_PROGRESS&&typeof window.PP_PROGRESS.updateLearningStatus==="function")
-        window.PP_PROGRESS.updateLearningStatus("adaptive",{enabled:isOn,deletion:deletionProblem,problem:storageProblem,
+        window.PP_PROGRESS.updateLearningStatus("adaptive",{enabled:isOn,unknown:consentUnconfirmed(),deletion:deletionProblem,problem:storageProblem,
           clock:isOn&&!storageProblem&&!deletionProblem&&attempts.some(function(a){return a.at>Date.now();}),count:attempts.length});
       if(!root.querySelectorAll)return;
       Array.from(root.querySelectorAll("details[data-adaptive-details]")).forEach(function(d){if(expanded.indexOf(d.getAttribute("data-adaptive-details"))!==-1)d.open=true;});
@@ -366,6 +370,10 @@
     }
     if(deletionProblem){
       root.innerHTML= '<section class="pp-card adaptive-card"><h2 tabindex="-1" data-adaptive-focus="heading">'+heading+'</h2><p role="status" aria-live="off">'+tr("Не удалось подтвердить удаление личного учебного журнала. Проверьте разрешения хранилища и снова выполните отключение сохранения или сброс прогресса.","Could not confirm deletion of your learning journal. Check browser storage permissions, then turn saving off or reset progress again.","无法确认个人学习记录已删除。请检查浏览器存储权限，然后再次关闭保存或重置进度。")+'</p></section>';
+      restoreFocus();return;
+    }
+    if(consentUnconfirmed()){
+      root.innerHTML='<section class="pp-card adaptive-card"><h2 tabindex="-1" data-adaptive-focus="heading">'+heading+'</h2><p>'+tr("Не удалось подтвердить согласие на хранение. Личный план скрыт. Проверьте разрешения хранилища и выполните повторную проверку выше.","Saving consent could not be confirmed. The personal plan is hidden. Check storage permissions and recheck above.","无法确认保存同意状态。个人计划已隐藏；请检查存储权限并在上方重新检查。")+'</p></section>';
       restoreFocus();return;
     }
     if(!consented()){
@@ -662,6 +670,7 @@
   document.addEventListener("pp:scenario-complete",onScenario);
   document.addEventListener("pp:test-complete",onTest);
   document.addEventListener("pp:progress-reset",function(){experimentalPolicy=false;attempts=[];discardOld(true);render();});
+  document.addEventListener("pp:progress-recheck",function(){load(true);render();});
   document.addEventListener("pp:progress-update",function(){
     if(!consented()){attempts=[];discardOld(false);}else load();
     render();

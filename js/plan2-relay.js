@@ -54,7 +54,15 @@ const exportSection=el('section');exportSection.append(el('h2','Синтетич
 const consent=el('input',null,{type:'checkbox'}),consentLabel=el('label',null,{class:'choice'});consentLabel.append(consent,el('span','Подтверждаю: это синтетическая демонстрация, а не результат реального курсанта.'));
 const download=btn('Скачать синтетический JSON',()=>{if(phase!=='result'||!consent.checked)return;const data=C.syntheticExport(current,attemptFamiliar,[...selected]);const blob=new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'});const url=URL.createObjectURL(blob),a=el('a',null,{href:url,download:'relay-synthetic-'+current+'.json'});exportSection.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);const wasFocused=document.activeElement===download;consent.checked=false;download.disabled=true;notice.textContent='Создан локальный файл текущего синтетического ответа.';if(wasFocused)consent.focus();},'secondary');download.disabled=true;const notice=el('p',null,{role:'status'});consent.addEventListener('change',()=>{download.disabled=!consent.checked;notice.textContent=''});exportSection.append(consentLabel,download,notice);app.append(exportSection);
 actions(btn(`Повторить ${current}`,()=>{if(phase==='result')repeat(current)}),btn(`Выбрать ${current==='A'?'B':'A'}`,()=>{if(phase==='result')repeat(current==='A'?'B':'A')},'secondary'),btn('Завершить сессию',()=>stage('finish'),'secondary'));return}
-if(phase==='finish'){heading('Итоги сессии','Локальный журнал; не результаты апробации.');summary();portableJournal();actions(btn('Новая сессия',()=>{if(phase!=='finish')return;history=[];familiar.clear();active=null;submissions=0;exposure=0;store();repeat('A')}));return}
+if(phase==='finish'){heading('Итоги сессии','Локальный журнал; не результаты апробации.');summary();portableJournal();actions(btn('Новая сессия',event=>{
+ if(phase!=='finish')return;
+ const trigger=event.currentTarget,owned=document.activeElement===trigger;
+ if(history.length&&!confirm('Начать новую сессию и очистить текущий журнал? Скачанные файлы сохранятся. Если журнал ещё нужен, сначала скачайте его.')){
+  if(owned&&(document.activeElement===document.body||document.activeElement===trigger))trigger.focus();
+  return;
+ }
+ history=[];familiar.clear();active=null;submissions=0;exposure=0;store();repeat('A')
+}));return}
 }
 window.addEventListener('pageshow',event=>{if(event.persisted){if(persist){try{const raw=sessionStorage.getItem(storageKey);if(raw===null)throw Error('missing');applyRecovery(raw)}catch{history=[];familiar.clear();active=null;persist=false;storageMessage=removeCopy()?'Копия не принята и удалена.':'Копия не принята; удаление не подтверждено.'}}else{history=[];familiar.clear();active=null}submissions=0;exposure=0;repeat(current)}});
 render();

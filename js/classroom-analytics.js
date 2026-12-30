@@ -95,7 +95,25 @@
       data_state: !students.length ? "NO_RECORDS" : !preCount && !postCount ? "NO_MEASUREMENTS" : paired.length ? "PAIRED_AVAILABLE" : "NO_COMPLETE_PAIRS"
     }, measures);
   }
-  if (typeof module !== "undefined" && module.exports) { module.exports = { pairedAggregate: pairedAggregate }; return; }
+  // Explicit bridge to the existing lesson editor. The only transferred
+  // history is the union of identifiable public BASE scenario IDs in the
+  // current accepted lesson's imported results, not a claim of prior use
+  // outside those records. No learner, score, date, group or session field.
+  var repeatMap={law:["pravo"],safety:["safety"],bleeding:["bleed"],cpr:["cpr"],airway:["choke"],trauma:["trauma","burn"],poisoning:["poison"],handover:["call"]};
+  function repeatSource(session,core,teacherTopic,catalogTopic){
+    if(!session||!Array.isArray(session.students)||typeof teacherTopic!=="string"||!Object.hasOwn(repeatMap,teacherTopic)||
+      !repeatMap[teacherTopic].includes(catalogTopic))return null;
+    var report=core.groupAnalytics(session),row=report.topics.find(function(q){return q.id===teacherTopic;});
+    if(!row||!Number.isInteger(row.weak)||row.weak<=0||!Number.isInteger(row.assessed)||row.assessed<row.weak)return null;
+    var ids=new Set();
+    session.students.forEach(function(student){
+      (student&&Array.isArray(student.scenarioResults)?student.scenarioResults:[]).forEach(function(result){
+        if(result&&typeof result.scenarioId==="string"&&/^s(?:00[1-9]|0[1-9]\d|100)$/.test(result.scenarioId))ids.add(result.scenarioId);
+      });
+    });
+    return {catalogTopicId:catalogTopic,recordedIds:Array.from(ids).sort()};
+  }
+  if (typeof module !== "undefined" && module.exports) { module.exports = { pairedAggregate: pairedAggregate, repeatSource:repeatSource }; return; }
   var root = document.getElementById("pp-classroom"), core = window.PP_CLASSROOM_CORE;
   if (!root || !core) return;
   var host = root.querySelector("#pc-analytics-content"), app = window.PP_CLASSROOM_APP;
@@ -115,7 +133,101 @@
     return '<span data-atlas-ru="' + esc(ru) + '" data-atlas-en="' + esc(en) + '" data-atlas-zh="' + esc(zh) + '">' + esc(localText(ru,en,zh)) + '</span>';
   }
   var selectedStudent = "", lastSession = "";
+  var repeatActive=null,repeatToken=0,repeatChecking=false;
+  var repeatLabels={
+    pravo:["Правовые основы","Legal duties","法律与职责"],safety:["Безопасность","Scene safety","现场安全"],
+    bleed:["Кровотечения","Bleeding","出血"],cpr:["СЛР и АНД","CPR and AED","心肺复苏与 AED"],
+    choke:["Удушье и инородное тело (часть темы дыхательных путей)","Choking and foreign body (part of airway topic)","气道异物（气道主题的一部分）"],
+    trauma:["Травмы","Injuries","创伤"],burn:["Ожоги, холод и перегрев","Burns, cold and overheating","烧伤、低温和过热"],
+    poison:["Отравления и укусы","Poisoning and bites","中毒与咬伤"],call:["Вызов и передача","Emergency call and handover","呼救与交接"]
+  };
+  function repeatButtons(topic){
+    if(!topic||!topic.weak||!Object.hasOwn(repeatMap,topic.id))return "";
+    return repeatMap[topic.id].map(function(catalogTopic){
+      var labels=repeatLabels[catalogTopic],label=localText("Черновик повторения: "+labels[0],"Repeat draft: "+labels[1],"复习草稿："+labels[2]);
+      return '<button type="button" class="btn secondary" data-repeat-topic="'+esc(topic.id)+'" data-repeat-catalog="'+esc(catalogTopic)+'" aria-label="'+esc(label)+'" style="white-space:normal;margin-top:6px">'+
+        tr("Черновик: "+labels[0],"Draft: "+labels[1],"草稿："+labels[2])+'</button>';
+    }).join("");
+  }
+  function invalidateRepeat(){
+    if(!repeatActive)return;
+    var token=repeatActive.token;repeatActive=null;
+    document.dispatchEvent(new CustomEvent("pp:repeat-draft-invalidate",{detail:{token:token}}));
+  }
+  function repeatCapture(){
+    if(!app.isEnabled()||root.dataset.journalPending==="true")return null;
+    var expected=capture();
+    return expected&&expected.ok&&expected.consent==="1"&&expected.temporary===false?expected:null;
+  }
+  function repeatCurrent(){
+    if(!repeatActive||repeatChecking)return false;
+    repeatChecking=true;
+    try{
+      var active=repeatActive,now=repeatCapture(),session=current();
+      var source=session&&repeatSource(session,core,active.teacherTopic,active.catalogTopicId);
+      return repeatActive===active&&!!session&&session.id===active.sessionId&&sameCapture(active.expected,now)&&
+        !!source&&JSON.stringify(source.recordedIds)===JSON.stringify(active.recordedIds);
+    }catch(e){return false;}
+    finally{repeatChecking=false;}
+  }
+  function invalidateChangedRepeat(){if(repeatActive&&!repeatChecking&&!repeatCurrent())invalidateRepeat();}
+  function requestRepeat(teacherTopic,catalogTopic){
+    var expected=repeatCapture(),session=current(),source=expected&&session&&session.id===lastSession?repeatSource(session,core,teacherTopic,catalogTopic):null;
+    if(!source){
+      invalidateRepeat();
+      setStatus(localText("Источник черновика не подтверждён: дождитесь принятой записи журнала и повторите выбор слабой темы.","Draft source not confirmed: wait for the accepted journal state and choose the weak topic again.","未确认草稿来源：请等待日志记录被接受后重新选择薄弱主题。"),true);return;
+    }
+    invalidateRepeat();
+    var token=++repeatToken;
+    repeatActive={token:token,sessionId:session.id,teacherTopic:teacherTopic,catalogTopicId:catalogTopic,expected:expected,recordedIds:source.recordedIds.slice()};
+    var unhandled=document.dispatchEvent(new CustomEvent("pp:repeat-draft-request",{cancelable:true,detail:{token:token,catalogTopicId:source.catalogTopicId,recordedIds:source.recordedIds.slice()}}));
+    if(unhandled){invalidateRepeat();setStatus(localText("Черновик не открыт: материалы недоступны или контекст изменился. Повторите выбор.","Draft not opened: materials unavailable or context changed. Choose again.","未打开草稿：材料不可用或上下文已变化。请重新选择。"),true);}
+  }
+  function repeatMatches(d){
+    if(!repeatActive||d.token!==repeatActive.token||d.catalogTopicId!==repeatActive.catalogTopicId||
+      !Array.isArray(d.recordedIds)||d.recordedIds.length!==repeatActive.recordedIds.length||
+      Object.keys(d.recordedIds).length!==d.recordedIds.length)return false;
+    // every/some skip sparse array holes. Require each own index and exact
+    // canonical value, so missing/extra fields cannot falsify use labels.
+    for(var i=0;i<d.recordedIds.length;i++){
+      if(!Object.hasOwn(d.recordedIds,i)||d.recordedIds[i]!==repeatActive.recordedIds[i])return false;
+    }
+    return true;
+  }
+  document.addEventListener("pp:repeat-draft-check",function(event){
+    var d=event.detail;if(!d||typeof d!=="object")return;
+    var requested=d.allowed===false;
+    try{d.allowed=false;}catch(e){return;}
+    if(!requested||Object.keys(d).sort().join(",")!=="allowed,catalogTopicId,recordedIds,token"||!repeatMatches(d))return;
+    if(repeatCurrent())d.allowed=true;else invalidateRepeat();
+  });
+  // A synchronous check authorizes a local preview only. Native confirmation
+  // can block storage events, so Apply must yield and revalidate inside the
+  // SAME cooperative journal Web Lock after the modal. Never hold a modal
+  // or an awaited callback under this lock; editor-only sync work, no writes.
+  document.addEventListener("pp:repeat-draft-apply",function(event){
+    var d=event.detail;
+    if(!event.cancelable||!d||typeof d!=="object"||Object.keys(d).sort().join(",")!=="apply,catalogTopicId,outcome,recordedIds,token"||
+      d.outcome!==null||typeof d.apply!=="function"||!repeatMatches(d))return;
+    var descriptor=Object.getOwnPropertyDescriptor(d,"outcome");
+    if(!descriptor||descriptor.writable!==true)return;
+    event.preventDefault();
+    var source=repeatActive,callback=d.apply,locks;
+    try{
+      locks=window.navigator&&window.navigator.locks;
+      if(!locks||typeof locks.request!=="function"||typeof app.lockName!=="string"||!app.lockName){d.outcome=Promise.resolve(false);return;}
+      d.outcome=locks.request(app.lockName,function(){
+        if(repeatActive!==source)return false;
+        if(!repeatCurrent()){invalidateRepeat();return false;}
+        var applied=false;
+        try{applied=callback()===true;}catch(e){applied=false;}
+        if(applied&&repeatActive===source)repeatActive=null;
+        return applied;
+      }).catch(function(){return false;});
+    }catch(e){d.outcome=Promise.resolve(false);}
+  });
   function render() {
+    invalidateChangedRepeat();
     if (!app.isEnabled()) { host.innerHTML = '<p class="pc-empty">' + tr("Включите журнал, чтобы пользоваться аналитикой.","Enable the journal to use analytics.","启用日志以使用分析功能。") + '</p>'; return; }
     var session = current();
     if (!session) { host.innerHTML = '<p class="pc-empty">' + tr("Создайте занятие и добавьте участников.","Create a session and add participants.","创建课程并添加参与者。") + '</p>'; return; }
@@ -168,7 +280,7 @@
     html += '<div class="pc-analytics-tools"><div><h4>Слабые темы группы</h4><p class="pc-note">Количество участников, которым по теме требуется повторение (оценка 0 или 1).</p><div class="pc-topic-bars">';
     report.topics.forEach(function (topic) {
       var pct = topic.assessed ? Math.round(topic.weak / topic.assessed * 100) : null;
-      html += '<div class="pc-topic-bar"><div><strong>' + esc(topic.label) + '</strong><span>' + (pct == null ? tr("Нет оценок", "No assessments", "无评估") : topic.weak + " / " + topic.assessed) + " · " + tr("оценено:", "assessed:", "已评估：") + " " + topic.assessed + " / " + report.students + '</span></div>' + (pct == null ? "" : '<div class="pc-track"><i style="width:' + pct + '%"></i></div>') + '</div>';
+      html += '<div class="pc-topic-bar"><div><strong>' + esc(topic.label) + '</strong><span>' + (pct == null ? tr("Нет оценок", "No assessments", "无评估") : topic.weak + " / " + topic.assessed) + " · " + tr("оценено:", "assessed:", "已评估：") + " " + topic.assessed + " / " + report.students + '</span></div>' + (pct == null ? "" : '<div class="pc-track"><i style="width:' + pct + '%"></i></div>') + repeatButtons(topic) + '</div>';
     });
     html += '</div></div><div><h4>Контрольное занятие</h4><p class="pc-note">Таймер для организации учебного этапа. Он не измеряет время оказания реальной помощи.</p><label class="pc-field" for="pc-timer-preset">Лимит времени<select id="pc-timer-preset"><option value="600">10 минут</option><option value="900" selected>15 минут</option><option value="1200">20 минут</option><option value="1800">30 минут</option></select></label><div class="pc-timer" id="pc-timer-display" aria-live="off">15:00</div><div class="pc-actions"><button class="btn" type="button" id="pc-timer-start">Старт</button><button class="btn secondary" type="button" id="pc-timer-pause">Пауза</button><button class="btn ghost" type="button" id="pc-timer-reset">Сброс</button></div><p class="pc-note" id="pc-timer-status" role="status" aria-live="polite">Готов к запуску.</p></div></div>';
     html += '<div class="pc-actions"><button class="btn" type="button" id="pc-analytics-print">Отчёт группы / PDF</button><button class="btn secondary" type="button" id="pc-analytics-csv">Экспорт аналитики CSV</button></div>';
@@ -454,6 +566,9 @@
   host.addEventListener("click", function (event) {
     var trigger = event.target.closest ? event.target.closest("button") : event.target;
     var id = trigger && trigger.id;
+    if(trigger&&trigger.dataset.repeatTopic&&trigger.dataset.repeatCatalog){
+      requestRepeat(trigger.dataset.repeatTopic,trigger.dataset.repeatCatalog);return;
+    }
     if (id === "pc-analytics-aggregate" && app.canExport()) {
       var session = current();
       if (!session) { setStatus(localText("Нет активного занятия.","No active session.","没有活动课程。"),true); return; }

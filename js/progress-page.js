@@ -9,5 +9,6 @@
   }
 
   document.addEventListener("pp:progress-update", render);
+  document.addEventListener("pp:progress-recheck", render);
   render();
 })();

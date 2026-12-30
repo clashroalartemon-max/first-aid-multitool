@@ -30,3 +30,21 @@
 #pp-adaptive-backup-root p{overflow-wrap:anywhere}
 #pp-core-backup-root input[type=file]{max-width:100%;min-height:44px}
 #pp-core-backup-root p{overflow-wrap:anywhere}
+
+/* Keep the actual recommendation link (including saved legacy titles) and
+   the game-level head readable when text is increased; never clip the label. */
+#pp-progress-root .pp-progress-head > * {min-width:0;max-width:100%;overflow-wrap:anywhere}
+#pp-adaptive-root .adaptive-route :is(a,p) {
+  min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;
+}
+#pp-adaptive-root .adaptive-route a {display:inline-block}
+#pp-adaptive-root .adaptive-actions .btn,
+#pp-adaptive-backup-root .adaptive-actions .btn,
+#pp-core-backup-root .adaptive-actions .btn {
+  min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;
+}
+@media(max-width:600px){
+  #pp-adaptive-root .adaptive-actions,
+  #pp-adaptive-backup-root .adaptive-actions,
+  #pp-core-backup-root .adaptive-actions {grid-template-columns:minmax(0,1fr)}
+}

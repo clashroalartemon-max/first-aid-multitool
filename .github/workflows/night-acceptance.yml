@@ -42,11 +42,21 @@ jobs:
           set -eu
           node tools/release.cjs --verify
           node tests/static-integrity.cjs
+          node tests/test-contest-release.js
+          node tests/test-bank-review-provenance.cjs
+          python -B tests/test-signed-install-structure.py
+          node tests/site-trust-auto-reload.cjs
+          node tests/site-update-notice-vm.cjs
+          node tests/night-document-locale-common.cjs .
+          node tests/repeat-draft-source.cjs
+          python -B tools/contest_pack_integrity.py --root .
+          python -B tests/test-contest-pack-integrity.py --root .
           node tests/test-progress.js
           node tests/test-adaptive-learning.js
           node tests/test-lesson-builder.js
           node tests/test-incident-builder.js
           node tests/classroom-gate-preparation.cjs
+          node tests/root-classroom-strict-import.cjs
           node tests/classroom-timed-recovery.cjs
           node tests/night-pwa-state.cjs
           node tests/pilot-draft-test.cjs
@@ -180,6 +190,7 @@ jobs:
               node tests/classroom-group-stress-browser.cjs
               node tests/relay-group-stress-browser.cjs
               node tests/group-keyboard-large-text-browser.cjs
+              node tests/root-classroom-strict-import-browser.cjs
               node tests/workshop-wide-font-browser.cjs
               node tests/classroom-aggregate-browser.cjs
               node tests/teacher-quiz-import-race-browser.cjs
@@ -202,7 +213,9 @@ jobs:
               git archive HEAD | tar -x -C "$FIXTURE"
               (cd "$FIXTURE" && node tools/release.cjs --sign 2099.01.01.1)
               node tests/night-pwa-install-integrity-browser.cjs . "$FIXTURE"
+              node tests/pwa-same-key-reinstall-browser.cjs .
               node tests/night-pwa-first-open-browser.cjs . "$FIXTURE"
+              node tests/pwa-first-controller-draft-recovery-browser.cjs .
               node tests/night-pwa-scope-images-browser.cjs . "$FIXTURE"
               node tests/night-lab-sri-browser.cjs .
               ;;
@@ -539,6 +552,7 @@ jobs:
               node tests/quick-practice-browser.cjs
               node tests/mobile-addresses-browser.cjs
               node tests/smooth-motion-browser.cjs
+              node tests/night-menu-keyboard-reveal-browser.cjs
               node tests/diagnostic-pair-ax-long-browser.cjs
               node tests/adaptive-denominator-browser.cjs
               node tests/core-provenance-ui-browser.cjs
@@ -734,3 +748,125 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:4174/ >/dev/null
           SMOKE_BASE_URL=http://127.0.0.1:4174 UPGRADE_FIXTURE_LINK="$FIXTURE/current" UPGRADE_OLD_ROOT="$PREVIOUS" UPGRADE_NEW_ROOT="$PWD" node tests/group-cumulative-release-upgrade-browser.cjs
+
+  evening-recovered-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [bank, progress, protected, locale, teacher, reflow]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Install PDF text verifier
+        if: matrix.suite == 'protected'
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+      - name: Verify recovered local data protections and accessibility
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -eu
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-evening-http.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/ >/dev/null
+          case "$SUITE" in
+            bank)
+              node tests/night-bank-review-custody-browser.cjs .
+              ;;
+            progress)
+              node tests/progress-consent-recheck-browser.cjs .
+              node tests/night-feedback-current-draft-browser.cjs
+              ;;
+            protected)
+              node tests/relay-new-session-confirm-browser.cjs
+              node tests/night-transfer-lifecycle-browser.cjs .
+              node tests/study-small-cell-privacy-browser.cjs
+              SMALLCELL_ROUTE=plan2-study.html node tests/study-small-cell-privacy-browser.cjs
+              node tests/root-classroom-row-reflow-browser.cjs
+              ;;
+            locale)
+              node tests/night-document-locale-startup-browser.cjs .
+              node tests/night-locale-readback-browser.cjs .
+              node tests/night-search-document-locale-browser.cjs .
+              node tests/night-knowledge-cross-tab-live-browser.cjs .
+              node tests/night-locale-history-browser.cjs .
+              node tests/night-knowledge-tab-label-browser.cjs
+              ;;
+            teacher)
+              node tests/teacher-session-pending-authoring-browser.cjs
+              node tests/repeat-draft-source-browser.cjs
+              node tests/teacher-journal-async-ux-browser.cjs
+              node tests/teacher-repeat-draft-joint-browser.cjs
+              ;;
+            reflow)
+              node tests/night-progress-text-reflow-browser.cjs .
+              node tests/night-quiz-text-reflow-browser.cjs
+              node tests/night-scenario-answer-reflow-browser.cjs
+              ;;
+          esac
+
+
+  evening-http-revalidation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [http, optional, collision]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Check exact signed install and native HTTP revalidation
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -eu
+          git cat-file -e "${BASE_SHA}^{commit}" || git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          PREVIOUS=$(mktemp -d)
+          git archive "$BASE_SHA" | tar -xf - -C "$PREVIOUS"
+          (cd "$PREVIOUS" && node tools/release.cjs --verify)
+          node tools/release.cjs --verify
+          # Pins from trusted Git fixture commits, not an independent production trust assertion.
+          pin() { node -e 'const fs=require("node:fs"),crypto=require("node:crypto"); const m=JSON.parse(fs.readFileSync(process.argv[1])); console.log(crypto.createHash("sha256").update(Buffer.from(m.key,"base64")).digest("hex"))' "$1/release.json"; }
+          CURRENT_PIN=$(pin "$PWD")
+          if [ "$SUITE" = optional ]; then
+            node tests/night-same-key-optional-dynamic-browser.cjs "$PWD" "$CURRENT_PIN"
+          elif cmp -s "$PREVIOUS/release.json" release.json; then
+            echo 'Identical signed fixture; no cross-release update transition.'
+          elif [ "$SUITE" = http ]; then
+            node tests/night-http-revalidation-dynamic-independent-browser.cjs "$PREVIOUS" "$PWD" "$(pin "$PREVIOUS")" "$CURRENT_PIN"
+          else
+            node tests/night-http-revalidation-dynamic-collision.cjs "$PREVIOUS" "$PWD" "$(pin "$PREVIOUS")" "$CURRENT_PIN"
+          fi

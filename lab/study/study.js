@@ -400,7 +400,7 @@ function desk(){
  <label>Код задания<select id="filter7"><option value="">Все коды</option></select></label></div>
  <div id="board" aria-live="polite"></div>
  ${actions(btn('csv7','Скачать CSV')+btn('paper7','Печать',false)+btn('close7','Закрыть и очистить',false))}
- <p class="small">Данные обрабатываются на этом устройстве. После выхода подборка очищается. Файлы не подтверждают личность и не подходят для выставления оценок.</p><p class="small">Заголовки CSV сохраняются на русском для совместимости.</p>`,'V7 · Преподаватель');
+ <p class="small">Данные обрабатываются на этом устройстве. После выхода подборка очищается. Файлы не подтверждают личность и не подходят для выставления оценок.</p><p class="small">Заголовки CSV сохраняются на русском для совместимости.</p><p class="hint">Точные малые ячейки и повторные выгрузки — внутренний материал, а не анонимная публикация. Не публикуйте эти данные открыто и не сравнивайте людей.</p>`,'V7 · Преподаватель');
  let docs=new Map(),blocked=new Set(),csv='',activeBatch=null;
  disposeView=()=>{docs.clear();blocked.clear();activeBatch?.pending.clear();activeBatch?.quarantine.clear();activeBatch=null};
  const lock=on=>{$('paper7').disabled=$('csv7').disabled=on};
@@ -620,7 +620,7 @@ function collector(){
  draw(0,'Сводки группы','<p>Добавьте до 50 исходных JSON из «Сверки сообщения» V5.1 или V6. Данные обрабатываются на этом устройстве. После выхода подборка очищается.</p>'+
  '<div class="card screen"><label>Сводки участников<input id="reports" type="file" accept=".json,application/json" multiple></label><p id="import-status" role="status"></p></div>'+
  '<div id="filters" class="pair screen" hidden><label>Комплект<select id="course"><option value="">Все комплекты</option>'+packs.map(([p,t])=>'<option value="'+p+'">'+t+'</option>').join('')+'</select></label><label>Формат<select id="groupMode"><option value="">Все форматы</option><option value="solo">Самостоятельно</option><option value="trio">Тройки</option></select></label></div>'+
- '<div id="analysis" aria-live="polite"></div><div id="totals"></div>'+actions(btn('end','Закрыть и очистить')+btn('print-group','Печать',false)+btn('csv','Скачать таблицу CSV',false)));
+ '<p class="hint">Точные малые ячейки и повторные выгрузки — внутренний материал, а не анонимная публикация. Не публикуйте эти данные открыто и не сравнивайте людей.</p><div id="analysis" aria-live="polite"></div><div id="totals"></div>'+actions(btn('end','Закрыть и очистить')+btn('print-group','Печать',false)+btn('csv','Скачать таблицу CSV',false)));
  const lock=v=>{for(const id of ['print-group','csv'])$(id).disabled=v};
  lock(true);
  $('end').onclick=()=>{batch++;docs.clear();home()};

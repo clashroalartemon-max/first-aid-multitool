@@ -34,15 +34,30 @@
     window.location.href = mailto(subject, body);
   }
 
+  // Invalidate pending asynchronous clipboard completion whenever the draft
+  // changes. A clipboard operation already requested by the user cannot be
+  // cancelled here, but it must not relabel or copy an obsolete draft again.
+  var draftEpoch = Object.create(null);
+  function nextDraft(statusId) {
+    draftEpoch[statusId] = (draftEpoch[statusId] || 0) + 1;
+    return draftEpoch[statusId];
+  }
+  function isCurrentDraft(statusId, epoch) {
+    return draftEpoch[statusId] === epoch;
+  }
+
   function copied(statusId) {
     show(statusId, t("Текст скопирован. Вставьте его в письмо на ", "Text copied. Paste it into an email to ") + EMAIL + ".");
   }
 
-  function copyText(text, statusId) {
+  function copyText(text, statusId, epoch) {
+    if (!isCurrentDraft(statusId, epoch)) return;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () {
-        copied(statusId);
-      }).catch(function () { fallbackCopy(text, statusId); });
+        if (isCurrentDraft(statusId, epoch)) copied(statusId);
+      }).catch(function () {
+        if (isCurrentDraft(statusId, epoch)) fallbackCopy(text, statusId);
+      });
     } else {
       fallbackCopy(text, statusId);
     }
@@ -77,15 +92,16 @@
   }
 
   function readyMail(btnId, copyId, subject, body, statusId) {
+    var epoch = nextDraft(statusId);
     var btn = document.getElementById(btnId);
     if (btn) {
       btn.hidden = false;
-      btn.onclick = function () { openMail(subject, body); };
+      btn.onclick = function () { if (isCurrentDraft(statusId, epoch)) openMail(subject, body); };
     }
     var copy = document.getElementById(copyId);
     if (copy) {
       copy.hidden = false;
-      copy.onclick = function () { copyText(body, statusId); };
+      copy.onclick = function () { copyText(body, statusId, epoch); };
     }
     show(statusId,
       t("Черновик готов. Откройте его в почтовом приложении и отправьте вручную или скопируйте текст.",
@@ -94,11 +110,14 @@
     );
   }
 
-  function invalidateMailOnEdit(form, buttonIds, previewId, statusId) {
+  function invalidateMailOnEdit(form, buttonIds, previewId, statusId, outputId) {
     function discard() {
       var draft = document.getElementById(previewId);
       if (!draft || draft.hidden) return;
-      draft.textContent = "";
+      nextDraft(statusId);
+      var output = outputId ? document.getElementById(outputId) : null;
+      if (output) output.value = "";
+      else draft.textContent = "";
       draft.hidden = true;
       buttonIds.forEach(function (id) {
         var button = document.getElementById(id);
@@ -166,6 +185,8 @@
 
   var survey = document.getElementById("fb-survey-form");
   if (survey) {
+    invalidateMailOnEdit(survey, ["fb-survey-mail", "fb-survey-copy", "fb-survey-save"],
+      "fb-survey-preview", "fb-survey-status", "fb-survey-out");
     survey.addEventListener("submit", function (e) {
       e.preventDefault();
       var use = survey.querySelector('input[name="sv-use"]:checked');
@@ -186,6 +207,8 @@
         t("3. Помог ли ресурс разобраться в порядке действий: ", "3. Did the resource help you understand the sequence of actions: ") + help.value + t(" из 5", " of 5") + "\n" +
         t("Комментарий: ", "Comment: ") + (val("fb-survey-comment") || t("нет", "none"));
 
+      var statusId = "fb-survey-status";
+      var epoch = nextDraft(statusId);
       var preview = document.getElementById("fb-survey-preview");
       var out = document.getElementById("fb-survey-out");
       if (preview && out) { out.value = text; preview.hidden = false; }
@@ -193,17 +216,17 @@
       var mail = document.getElementById("fb-survey-mail");
       if (mail) {
         mail.hidden = false;
-        mail.onclick = function () { openMail(t("[Первая помощь] Опрос", "[First aid] Survey"), text); };
+        mail.onclick = function () { if (isCurrentDraft(statusId, epoch)) openMail(t("[Первая помощь] Опрос", "[First aid] Survey"), text); };
       }
       var copy = document.getElementById("fb-survey-copy");
       if (copy) {
         copy.hidden = false;
-        copy.onclick = function () { copyText(text, "fb-survey-status"); };
+        copy.onclick = function () { copyText(text, statusId, epoch); };
       }
       var save = document.getElementById("fb-survey-save");
       if (save) {
         save.hidden = false;
-        save.onclick = function () { download(text); };
+        save.onclick = function () { if (isCurrentDraft(statusId, epoch)) download(text); };
       }
 
       show("fb-survey-status",

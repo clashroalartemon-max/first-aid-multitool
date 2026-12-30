@@ -8,7 +8,7 @@ const addresses = [
 ];
 
 async function check(browser, width, lang, heading, motion) {
-  const page = await browser.newPage({viewport: {width, height: 800}, reducedMotion: motion, serviceWorkers: "block"});
+  const page = await browser.newPage({viewport: {width, height: 800}, hasTouch: width <= 1020, reducedMotion: motion, serviceWorkers: "block"});
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   await page.addInitScript(locale => {
@@ -56,9 +56,24 @@ async function check(browser, width, lang, heading, motion) {
     await page.keyboard.press("ArrowDown");
     assert.equal(await trigger.getAttribute("aria-expanded"), "true");
     assert.ok(await group.locator("a").first().evaluate(e => document.activeElement === e));
+    // Keyboard focus must be immediately visible, without waiting for the
+    // decorative pointer cascade. Keep both requirements independent.
+    const keyboardDelays = await group.locator("a").evaluateAll(els => els.map(e => parseFloat(getComputedStyle(e).transitionDelay)));
+    assert.ok(keyboardDelays.every(d => d === 0), "Keyboard reveals all destinations immediately");
+    assert.ok(await group.locator("a").first().evaluate(e => {
+      const r = e.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+      return e === document.activeElement && e.matches(":focus-visible") &&
+        getComputedStyle(e).opacity === "1" && getComputedStyle(e.parentElement).opacity === "1" && e.contains(hit);
+    }), "Focused destination is actually painted and hit-testable");
+    await page.keyboard.press("Escape");
+    assert.ok(await trigger.evaluate(e => document.activeElement === e && !e.parentElement.open));
+    if (compact) await trigger.tap();
+    else await trigger.click();
+    assert.equal(await trigger.getAttribute("aria-expanded"), "true");
     const delays = await group.locator("a").evaluateAll(els => els.map(e => parseFloat(getComputedStyle(e).transitionDelay)));
     if (motion === "reduce") assert.ok(delays.every(d => d === 0));
-    else assert.ok(delays.every((d,i) => !i || d > delays[i - 1]));
+    else assert.ok(delays.every((d,i) => !i || d > delays[i - 1]), "Pointer/touch retains the original flowing cascade");
     await page.keyboard.press("Escape");
     assert.ok(await trigger.evaluate(e => document.activeElement === e && !e.parentElement.open));
     if (compact) {

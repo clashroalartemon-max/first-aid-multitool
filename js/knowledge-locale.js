@@ -163,7 +163,10 @@
       initial: initial,
       prepare: config.prepare,
       pending: pending,
-      persist: function (lang) { localStorage.setItem("pp-lang", lang); },
+      persist: function (lang) {
+        localStorage.setItem("pp-lang", lang);
+        if (localStorage.getItem("pp-lang") !== lang) throw new Error("Language preference not confirmed");
+      },
       failed: function (lang) {
         window.PP_SETTINGS.applyLang();
         status.className = "knowledge-language-error";
@@ -178,8 +181,8 @@
         status.className = "sr-only";
         status.textContent = "";
         document.title = config.titles[lang];
+        window.PP_SETTINGS.applyLang(lang);
         config.render(snapshot, false);
-        window.PP_SETTINGS.applyLang();
         document.dispatchEvent(new CustomEvent("pp:knowledge-locale", {detail: {lang: lang}}));
       }
     });

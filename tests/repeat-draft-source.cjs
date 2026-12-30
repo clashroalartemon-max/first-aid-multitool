@@ -1,0 +1,12 @@
+"use strict";
+const assert=require("node:assert/strict"),{repeatSource}=require("../js/classroom-analytics.js");
+const session={id:"PRIVATE-SESSION",group:"PRIVATE-GROUP",students:[{code:"SECRET-1",scenarioResults:[{scenarioId:"s031",title:"PRIVATE-TITLE",score:0},{scenarioId:"r001"},{scenarioId:"PRIVATE-ID"},{scenarioId:"s034"}]},{code:"SECRET-2",scenarioResults:[{scenarioId:"s031"},{scenarioId:"s000"},{scenarioId:"s101"}]}]};
+const weak={groupAnalytics:()=>({topics:[{id:"bleeding",weak:1,assessed:2},{id:"trauma",weak:1,assessed:2},{id:"airway",weak:0,assessed:2}]})};
+assert.deepEqual(repeatSource(session,weak,"bleeding","bleed"),{catalogTopicId:"bleed",recordedIds:["s031","s034"]});
+assert.deepEqual(repeatSource(session,weak,"trauma","trauma"),{catalogTopicId:"trauma",recordedIds:["s031","s034"]});
+assert.deepEqual(repeatSource(session,weak,"trauma","burn"),{catalogTopicId:"burn",recordedIds:["s031","s034"]});
+assert.equal(repeatSource(session,weak,"bleeding","poison"),null);
+assert.equal(repeatSource(session,weak,"airway","choke"),null);
+assert.equal(repeatSource(session,weak,"unknown","pravo"),null);
+assert.deepEqual(repeatSource({...session,students:[]},weak,"bleeding","bleed"),{catalogTopicId:"bleed",recordedIds:[]});
+console.log("Teacher repeat-source pure minimization: accepted weak topic map, explicit trauma/burn, zero/unknown/foreign excluded, sorted unique base IDs only, no learner/session/group/score/title.");

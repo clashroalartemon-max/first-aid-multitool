@@ -31,6 +31,7 @@ entries.push(
  ['Чтение файла сохранённой тренировки…','Reading saved practice file…','正在读取已保存练习文件…'],
  ['Восстановление отменено. Выбранные настройки сохранены.','Restore canceled. Selected settings retained.','恢复已取消。已保留所选设置。']
 );
+entries.push(['Точные малые ячейки и повторные выгрузки — внутренний материал, а не анонимная публикация. Не публикуйте эти данные открыто и не сравнивайте людей.','Exact small cells and repeated exports are internal review material, not an anonymized publication. Do not publish these data openly or compare people.','精确的小样本单元格和重复导出仅供内部复盘，并非匿名发布。不要公开发布这些数据或比较个人。']);
 const map=new Map(entries.map(([ru,en,zh])=>[ru,{ru,en,zh}]));
 const rules=[
  [/^15 минут · (V5\.[12])$/,(v)=>[`15 minutes · ${v}`,`15 分钟 · ${v}`]], [/^Итоги · (V5\.[12])$/,(v)=>[`Results · ${v}`,`结果 · ${v}`]],

@@ -98,3 +98,9 @@ body:has(#pane-quiz:not([hidden])) .page-head {display:none!important}
   .topic-grid {grid-template-columns:minmax(0,1fr)}
 }
 #builder .qb-fields label {grid-template-columns:minmax(0,1fr)}
+
+/* Wrap the actual option and result label at enlarged text sizes. Keep the
+   new catalogue skeleton, quick practice and existing topic layout intact. */
+#pane-quiz .q-opt span {min-width:0;overflow-wrap:anywhere}
+#pane-quiz .rv-opts {grid-template-columns:minmax(0,1fr)}
+#pane-quiz .rv-opt span:not(.rv-opt-mark) {min-width:0;overflow-wrap:anywhere}
