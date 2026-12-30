@@ -1067,6 +1067,7 @@ jobs:
             guide)
               node tests/guide-about-technical-truth-browser.cjs
               node tests/about-trust-link-browser.cjs
+              node tests/back-to-top-keyboard-focus-browser.cjs
               ;;
           esac
 
@@ -1847,6 +1848,7 @@ jobs:
               node tests/night-learner-start-session-readback-browser.cjs .
               node tests/night-learner-clear-session-custody-browser.cjs .
               node tests/night-learner-history-write-readback-browser.cjs .
+              node tests/night-learner-checkpoint-readback-browser.cjs .
               ;;
           esac
 
