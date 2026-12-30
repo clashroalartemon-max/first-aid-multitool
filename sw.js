@@ -638,7 +638,7 @@ var CORE = [
   "./lab/transfer/ui.js"
 ];
 
-const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEvEMESYNFN1pWu8BOZnAm755z6ZoyIPDu/mji9Fp3VrE8FC0Kqwc/0TmbXgKYLHM2MLA5oEO4x3mSpZJtqdHsjA==";
+const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEONbBM0V4KmcJVuc4D1qLlDlGqTG/Bh444vtxyu6JOg/2q79RGwMygVLC9O8fUO9vlPndaMtR+cvBK5HGXRTPcQ==";
 const official = "https://clashroalartemon-max.github.io/first-aid-multitool/";
 const base = new URL("./", self.location.href);
 const manifestURL = new URL("release.json",base).href;
@@ -664,8 +664,20 @@ const fileRequest=(path,files,cacheMode="reload")=>new Request(new URL(path,base
 });
 // Standards-native HTTP revalidation. Browser-managed
 // conditional HTTP cache behavior only; never consult/copy a prior SW store.
+// Signed bytes do not bind response metadata. In particular a wrong
+// executable MIME type plus nosniff can make a fully signed offline copy
+// unusable after activation. Validate only the browser-facing path classes.
+const scriptMime=new Set(["application/ecmascript","application/javascript","application/x-ecmascript","application/x-javascript","text/ecmascript","text/javascript","text/javascript1.0","text/javascript1.1","text/javascript1.2","text/javascript1.3","text/javascript1.4","text/javascript1.5","text/jscript","text/livescript","text/x-ecmascript","text/x-javascript"]);
+function compatibleMime(response,path){
+  const mime=(response.headers.get("content-type")||"").split(";",1)[0].trim().toLowerCase();
+  if(path.endsWith(".js"))return scriptMime.has(mime);
+  if(path.endsWith(".css"))return mime==="text/css";
+  if(path.endsWith(".html"))return mime==="text/html";
+  if(path.endsWith(".svg"))return mime==="image/svg+xml";
+  return true;
+}
 const hashMatches=async(response,path,files)=>{
-  if(response?.status!==200||response.redirected||response.type!=="basic"||response.url!==new URL(path,base).href||response.headers.has("content-range")||!files[path])return false;
+  if(response?.status!==200||response.redirected||response.type!=="basic"||response.url!==new URL(path,base).href||response.headers.has("content-range")||!files[path]||!compatibleMime(response,path))return false;
   const digest=await crypto.subtle.digest("SHA-256",await response.clone().arrayBuffer());
   return btoa(String.fromCharCode(...new Uint8Array(digest)))===files[path];
 };
@@ -778,9 +790,11 @@ let manifest;
 async function loadManifest(cache){
   const cached=await cache.match(manifestURL);
   try{
+    if(!exactManifestResponse(cached))throw Error("Invalid cached release response");
     return await verifiedManifest(cached);
   } catch {
     const fresh=await fetch(manifestURL,{cache:"no-store",mode:"same-origin",credentials:"omit",redirect:"error"});
+    if(!exactManifestResponse(fresh))throw Error("Invalid release replacement response");
     const verified=await verifiedManifest(fresh.clone());
     await cache.put(manifestURL,fresh);
     return verified;
@@ -793,12 +807,14 @@ async function serve(path) {
   if(path==="release.json"){
     const response=await cache.match(manifestURL);
     try{
+      if(!exactManifestResponse(response))throw Error("Invalid cached release response");
       await verifiedManifest(response.clone());
       return response;
     } catch {
       manifest=null;
       await loadManifest(cache);
       const restored=await cache.match(manifestURL);
+      if(!exactManifestResponse(restored))throw Error("Invalid restored release response");
       await verifiedManifest(restored.clone());
       return restored;
     }
@@ -806,13 +822,13 @@ async function serve(path) {
   if(!Object.prototype.hasOwnProperty.call(files,path)) throw Error("Unlisted resource");
   const url=new URL(path,base);
   const hit=await cache.match(url);
-  if(hit?.ok && !hit.redirected && hit.url===url.href) {
-    const actual=await crypto.subtle.digest("SHA-256",await hit.clone().arrayBuffer());
-    if(btoa(String.fromCharCode(...new Uint8Array(actual)))===files[path]) return hit;
-  }
-  // Recover a missing or changed cache entry only from the same signed release.
+  try{
+    if(await hashMatches(hit,path,files)) return hit;
+  }catch{/* An unreadable cached body can be repaired from the same signed release. */}
+  // Runtime recovery uses the same canonical response and signed digest
+  // requirements as installation, not merely a successful HTTP status or SRI.
   const verified=await fetch(fileRequest(path,files));
-  if(!verified.ok) throw Error("No verified replacement");
+  if(!await hashMatches(verified,path,files)) throw Error("No verified replacement");
   // A full cache must not discard a valid response after connectivity returns.
   try { await cache.put(url,verified.clone()); } catch (error) {
     if(error.name!=="QuotaExceededError") throw error;

@@ -396,7 +396,7 @@ function report7(d){
 function desk(){
  window.StudyAccess?.allowLanguages?.();
  panel('Результаты группы',`<p>Загрузите до 50 файлов V7-result. Один файл содержит одну завершённую тренировку. Файлы паузы и истории прошлых версий сюда не входят.</p>
- <div class="card screen"><label>Результаты JSON<input id="import7" type="file" accept=".json" multiple></label><p role="status" id="status7"></p>
+ <div class="card screen"><label>Результаты JSON<input id="import7" type="file" accept=".json" multiple></label><p role="status" id="status7"></p><div class="actions">${btn('cancel-import7','Отменить чтение файлов',false)}</div>
  <label>Код задания<select id="filter7"><option value="">Все коды</option></select></label></div>
  <div id="board" aria-live="polite"></div>
  ${actions(btn('csv7','Скачать CSV')+btn('paper7','Печать',false)+btn('close7','Закрыть и очистить',false))}
@@ -407,7 +407,7 @@ function desk(){
  function update7(){
   const code=$('filter7').value;
   const subset=[...docs.values()].filter(d=>!code||d.code===code);
-  lock(!subset.length||Boolean(activeBatch));csv='';$('board').replaceChildren();
+  lock(!subset.length||Boolean(activeBatch));$('cancel-import7').disabled=!activeBatch;csv='';$('board').replaceChildren();
   if(!subset.length)return;
   const groups=tally(subset);
   const used=new Set([...docs.values()].map(d=>Number(d.code[1])-1));
@@ -433,14 +433,15 @@ function desk(){
   $('assign7').onclick=()=>{if(confirm('Открыть настройки задания? Подборка будет очищена. Сначала сохраните CSV, если он нужен.'))launch(next,true)};
  }
  $('filter7').onchange=update7;
+ $('cancel-import7').onclick=()=>{if(!activeBatch)return;++nav;activeBatch.pending.clear();activeBatch.quarantine.clear();activeBatch=null;$('import7').disabled=false;update7();$('status7').textContent='Чтение файлов отменено. Предыдущая подборка и условия сохранены.';$('import7').focus()};
  $('import7').onchange=async e=>{
-  const files=Array.from(e.target.files);e.target.value='';
+  const focused=document.activeElement===e.target,files=Array.from(e.target.files);e.target.value='';
   if(!files.length)return;
   if(activeBatch){activeBatch.pending.clear();activeBatch.quarantine.clear();activeBatch=null;nav++}
   if(files.length>50){e.target.disabled=false;update7();$('status7').textContent='Выберите до 50 файлов. Подборка не изменилась.';return}
   const tick=++nav,pending=new Map(docs),quarantine=new Set(blocked);activeBatch={pending,quarantine};lock(true);$('status7').textContent='Проверяем файлы… Предыдущий итог сохранён до завершения.';
   let repeats=0,invalid=0,conflicts=0,overflow=0;
-  e.target.disabled=true;
+  e.target.disabled=true;$('cancel-import7').disabled=false;if(focused)$('cancel-import7').focus();
   for(const f of files){
    if(tick!==nav)return;
    try{
@@ -455,12 +456,12 @@ function desk(){
    }catch{if(tick!==nav)return;invalid++}
   }
   if(tick!==nav)return;
-  docs=pending;blocked=quarantine;activeBatch=null;e.target.disabled=false;
+  const cancelFocused=document.activeElement===$('cancel-import7');docs=pending;blocked=quarantine;activeBatch=null;e.target.disabled=false;
   $('status7').textContent=`В подборке — ${docs.size}. Повторов — ${repeats}. Отклонено — ${invalid}. Конфликтов — ${conflicts}. Сверх лимита — ${overflow}.${blocked.size?' Исключены все версии спорных работ. Номеров в карантине — '+blocked.size+'.':''}`;
   const sel=$('filter7'),old=sel.value,keys=[...new Set([...docs.values()].map(d=>d.code))].sort();
   sel.innerHTML='<option value="">Все коды</option>'+keys.map(c=>`<option value="${c}">${c} · ${codeTitle(c)}</option>`).join('');
   sel.value=keys.includes(old)?old:'';
-  update7();
+  update7();if(cancelFocused||focused&&document.activeElement===document.body)$('import7').focus();
  };
  $('csv7').onclick=()=>downloadFile('V7-group.csv','text/csv;charset=utf-8','\ufeff'+csv);
  $('paper7').onclick=()=>window.print();
@@ -616,20 +617,20 @@ function collector(){
  window.StudyAccess?.requireRussian?.();
  const docs=new Map();
  let batch=0,csv='',stagedBatch=null;
- disposeView=()=>{batch++;docs.clear();stagedBatch?.clear();stagedBatch=null};
  draw(0,'Сводки группы','<p>Добавьте до 50 исходных JSON из «Сверки сообщения» V5.1 или V6. Данные обрабатываются на этом устройстве. После выхода подборка очищается.</p>'+
- '<div class="card screen"><label>Сводки участников<input id="reports" type="file" accept=".json,application/json" multiple></label><p id="import-status" role="status"></p></div>'+
+ '<div class="card screen"><label>Сводки участников<input id="reports" type="file" accept=".json,application/json" multiple></label><p id="import-status" role="status"></p>'+actions(btn('cancel-reports','Отменить чтение файлов',false))+'</div>'+
  '<div id="filters" class="pair screen" hidden><label>Комплект<select id="course"><option value="">Все комплекты</option>'+packs.map(([p,t])=>'<option value="'+p+'">'+t+'</option>').join('')+'</select></label><label>Формат<select id="groupMode"><option value="">Все форматы</option><option value="solo">Самостоятельно</option><option value="trio">Тройки</option></select></label></div>'+
  '<p class="hint">Точные малые ячейки и повторные выгрузки — внутренний материал, а не анонимная публикация. Не публикуйте эти данные открыто и не сравнивайте людей.</p><div id="analysis" aria-live="polite"></div><div id="totals"></div>'+actions(btn('end','Закрыть и очистить')+btn('print-group','Печать',false)+btn('csv','Скачать таблицу CSV',false)));
+ disposeView=()=>{batch++;docs.clear();stagedBatch?.clear();stagedBatch=null};
  const lock=v=>{for(const id of ['print-group','csv'])$(id).disabled=v};
- lock(true);
+ lock(true);$('cancel-reports').disabled=true;
  $('end').onclick=()=>{batch++;docs.clear();home()};
  $('print-group').onclick=()=>window.print();
  $('csv').onclick=()=>downloadFile('V6-group.csv','text/csv;charset=utf-8','\ufeff'+csv);
  function render(){
   const course=$('course').value, format=$('groupMode').value;
   const subset=[...docs.values()].filter(d=>(!course||course.includes(d.order[0]))&&(!format||d.mode===format));
-  $('filters').hidden=!docs.size;lock(!subset.length||Boolean(stagedBatch));
+  $('filters').hidden=!docs.size;lock(!subset.length||Boolean(stagedBatch));$('cancel-reports').disabled=!stagedBatch;
   $('analysis').replaceChildren();$('totals').replaceChildren();csv='';
   if(!subset.length){if(docs.size)$('analysis').textContent='Для выбранных условий сводок нет.';return}
   const matrix=new Map(),rows=[];
@@ -660,14 +661,15 @@ function collector(){
   csv=table.map(fields=>fields.join(';')).join('\r\n')+'\r\n';
  }
  $('course').onchange=render;$('groupMode').onchange=render;
+ $('cancel-reports').onclick=()=>{if(!stagedBatch)return;++batch;stagedBatch.clear();stagedBatch=null;$('reports').disabled=false;render();$('import-status').textContent='Чтение файлов отменено. Предыдущая сводка и условия сохранены.';$('reports').focus()};
  $('reports').onchange=async e=>{
- const files=Array.from(e.target.files);e.target.value='';
+ const focused=document.activeElement===e.target,files=Array.from(e.target.files);e.target.value='';
  if(!files.length)return;
  const phase=++batch,at=nav,status=$('import-status');
  if(stagedBatch){stagedBatch.clear();stagedBatch=null}
  if(files.length>50){$('reports').disabled=false;render();status.textContent='Выберите до 50 файлов. Сводка осталась прежней.';return}
  const staged=new Map(docs);stagedBatch=staged;
- $('reports').disabled=true;lock(true);status.textContent='Проверяем файлы… Предыдущий итог сохранён до завершения.';
+ $('reports').disabled=true;lock(true);$('cancel-reports').disabled=false;if(focused)$('cancel-reports').focus();status.textContent='Проверяем файлы… Предыдущий итог сохранён до завершения.';
  let fresh=0,repeat=0,conflict=0,bad=0,limit=0;
  for(const f of files){
   if(phase!==batch||nav!==at)return;
@@ -681,10 +683,10 @@ function collector(){
   }catch{if(phase!==batch||nav!==at)return;bad++}
  }
  if(phase!==batch||nav!==at)return;
- docs.clear();staged.forEach((v,k)=>docs.set(k,v));staged.clear();stagedBatch=null;
+ const cancelFocused=document.activeElement===$('cancel-reports');docs.clear();staged.forEach((v,k)=>docs.set(k,v));staged.clear();stagedBatch=null;
  $('reports').disabled=false;
  status.textContent='Новых — '+fresh+'. Повторов — '+repeat+'. Конфликтов номера — '+conflict+'. Неверный формат — '+bad+'. Сверх лимита — '+limit+'. Всего принято — '+docs.size+'.';
- render();
+ render();if(cancelFocused||focused&&document.activeElement===document.body)$('reports').focus();
  };
 }
 function finish(){

@@ -2122,6 +2122,28 @@
         }, journal);
         return;
       }
+      if (next !== current && window.PP_TEST_PAGE && window.PP_TEST_PAGE.hasUnsavedAnswers() &&
+          !window.confirm(T("Смена языка перезагрузит страницу. Ответы текущего теста будут потеряны. Продолжить?",
+            "Changing the language reloads the page. Answers in the current test will be lost. Continue?",
+            "切换语言将重新加载页面，当前测验的答案会丢失。是否继续？"))) {
+        cancelLanguageReload(current, {
+          ru: "Язык не изменён. Ответы текущего теста сохранены в этой вкладке.",
+          en: "Language unchanged. Your current test answers remain in this tab.",
+          zh: "语言未切换。当前测验的答案仍保留在此标签页。"
+        });
+        return;
+      }
+      if (next !== current && window.PP_SCENARIO_PAGE && window.PP_SCENARIO_PAGE.hasUnsavedPractice() &&
+          !window.confirm(T("Смена языка перезагрузит страницу. Путь текущей тренировки и личная заметка будут потеряны. Продолжить?",
+            "Changing the language reloads the page. The current practice route and private note will be lost. Continue?",
+            "切换语言将重新加载页面，当前练习路径和个人笔记会丢失。是否继续？"))) {
+        cancelLanguageReload(current, {
+          ru: "Язык не изменён. Текущая тренировка и личная заметка остались в этой вкладке.",
+          en: "Language unchanged. Your current practice and private note remain in this tab.",
+          zh: "语言未切换。当前练习和个人笔记仍保留在此标签页。"
+        });
+        return;
+      }
       try {
         localStorage.setItem(LANG_KEY, next);
         if (localStorage.getItem(LANG_KEY) !== next) throw new Error("Language preference not confirmed");

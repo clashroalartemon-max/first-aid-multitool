@@ -30,6 +30,7 @@
     missionMode: "practice"
   };
 
+  var catalogueReturnControl = null;
   var listPane = document.getElementById("pane-list");
   var playerPane = document.getElementById("pane-player");
   var listEl = document.getElementById("scn-list");
@@ -91,6 +92,14 @@
     // All timed, assigned, controlled or exam missions remain unchanged.
     return Boolean(state.scenario && !state.finished && !state.mission && !state.timed && state.missionMode !== "exam");
   }
+  // Language selection reloads the document. Only ordinary practice with
+  // actual decisions or a private, in-memory note has anything to lose.
+  // Mission/assignment/timed routes and checkpoint formats are untouched.
+  window.PP_SCENARIO_PAGE = {hasUnsavedPractice:function(){
+    if(!state.scenario||state.mission||state.timed||state.missionMode==="exam"||!playerPane||playerPane.hidden)return false;
+    var unfinished=!state.finished||!!choicesEl.querySelector("[data-correct-step]");
+    return unfinished&&(state.path.length>0||!!(studyQuote&&studyQuote.value.trim()));
+  }};
   if (studyLink) studyLink.addEventListener("click", function (event) {
     if (!canOpenPracticeReference()) { event.preventDefault(); return; }
     // Records trusted link activation only, not a successful popup, reading,
@@ -386,7 +395,7 @@
     openScenario(state.mission.ids[0]);
   }
 
-  function startAssignedMission(assignment) {
+  function startAssignedMission(assignment,focusPlayer,preserveScroll) {
     var code = "";
     try { code = String(sessionStorage.getItem("pp-learner-code-v1") || "").trim(); } catch (error) {}
     var ids = assignment && Array.isArray(assignment.scenarioIds) ? assignment.scenarioIds : [];
@@ -425,8 +434,9 @@
     if (mission.index === ids.length) {
       listPane.hidden = true;
       playerPane.hidden = false;
-      renderMissionSummary();
-    } else openScenario(ids[mission.index]);
+      renderMissionSummary(preserveScroll);
+      if(focusPlayer&&titleEl){titleEl.tabIndex=-1;titleEl.focus({preventScroll:true});}
+    } else openScenario(ids[mission.index],focusPlayer,null,preserveScroll);
     return true;
   }
 
@@ -623,7 +633,7 @@
     }
   }
 
-  function renderMissionSummary() {
+  function renderMissionSummary(preserveScroll) {
     var mission = state.mission;
     if (!mission) return;
     stopClock();
@@ -680,7 +690,7 @@
       if (mission.unsaved) panel.insertAdjacentHTML("beforeend", '<p role="alert">' + missionText("Браузер не смог сохранить все данные. Скачайте отчёт сейчас.", "The browser could not save everything. Download the report now.", "浏览器无法保存全部数据，请立即下载报告。") + '</p>');
       document.getElementById("scn-steps").hidden = true;
       if (noteEl) noteEl.hidden = true;
-      scrollToPlayerHead();
+      if(!preserveScroll)scrollToPlayerHead();
     }
     state.completedMission = mission && mission.assigned ? mission : null;
     state.mission = null;
@@ -862,7 +872,12 @@
     listEl.hidden = false;
   }
 
-  function backToList() {
+  function backToList(event) {
+    var ordinary=state.scenario&&!state.mission&&!state.timed&&state.missionMode!=="exam";
+    var restore=ordinary&&((document.activeElement&&playerPane.contains(document.activeElement))||
+      (event&&event.isTrusted&&event.detail===0));
+    var previous=catalogueReturnControl,id=state.currentId;
+    catalogueReturnControl=null;
     if (state.mission?.session) { terminate("void"); return; }
     stopClock();
     document.body.classList.remove("mission-exam");
@@ -879,6 +894,18 @@
     playerPane.hidden = true;
     listPane.hidden = false;
     renderList();
+    if(restore){
+      var equivalent=previous&&findEquivalentCatalogueControl(previous);
+      if(!equivalent)equivalent=Array.from(listEl.querySelectorAll("button[data-open]")).find(function(button){
+        return button.getAttribute("data-open")===id&&!button.disabled&&button.getClientRects().length;
+      });
+      var target=equivalent||document.getElementById("scn-q");
+      if(target&&target.getClientRects().length){
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});
+        return;
+      }
+    }
     window.scrollTo({ top: 0, behavior: "auto" });
   }
 
@@ -889,7 +916,7 @@
     window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
   }
 
-  function openScenario(id, focusPlayer, restoredStudy) {
+  function openScenario(id, focusPlayer, restoredStudy, preserveScroll) {
     if (state.mission && expire()) return;
     if (state.timed && !state.mission?.minutes) {
       const field=document.getElementById("lab-minutes");
@@ -956,7 +983,7 @@
       titleEl.tabIndex = -1;
       titleEl.focus({preventScroll:true});
     }
-    scrollToPlayerHead();
+    if(!preserveScroll)scrollToPlayerHead();
   }
 
   let style="simple";
@@ -1735,6 +1762,7 @@
     var opn = e.target.closest("[data-open]");
     if (opn) {
       e.preventDefault();
+      catalogueReturnControl=listEl.contains(opn)?opn:null;
       openScenario(opn.getAttribute("data-open"), true);
       return;
     }
@@ -1785,6 +1813,18 @@
     return PP.loadScenarioBankJson()
     .then(function (bank) {
       var restoreSearch = retry && document.activeElement === retry;
+      var movedFocus=retry&&!restoreSearch&&document.activeElement&&document.activeElement!==document.body&&
+        !listPane.contains(document.activeElement)?document.activeElement:null;
+      function preserveMovedFocus(){
+        // Retry success can replace the catalogue with a tall player. Do not
+        // scroll to that player over a learner who already moved elsewhere.
+        if(!movedFocus||document.activeElement!==movedFocus||!movedFocus.isConnected)return;
+        var rect=movedFocus.getBoundingClientRect(),bar=document.querySelector(".topbar");
+        if(bar&&bar.contains(movedFocus))return; // the sticky control is already visible
+        var top=bar?bar.getBoundingClientRect().bottom:0;
+        if(rect.top<top||rect.bottom>window.innerHeight)
+          movedFocus.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});
+      }
       function focusRecoveredSearch() {
         var search = document.getElementById("scn-q");
         if (restoreSearch && !listPane.hidden && search) search.focus();
@@ -1816,20 +1856,22 @@
         try { assignmentRaw = sessionStorage.getItem("pp-learner-assignment-v1") || ""; } catch (error) {}
         var assignment = null;
         try { assignment = assignmentRaw ? JSON.parse(assignmentRaw) : null; } catch (error) {}
-        state.missingAssignment = !startAssignedMission(assignment);
+        state.missingAssignment = !startAssignedMission(assignment,restoreSearch,!!movedFocus);
         if (state.missingAssignment) {
           renderList();
           focusRecoveredSearch();
         }
+        preserveMovedFocus();
         return;
       }
       var customIncidentId = PP.query("customIncident");
       var direct = PP.query("case");
       if(customIncidentId)clearStudyResume();
       var restoredStudy = !customIncidentId && readStudyResume(direct);
-      if(restoredStudy) { openScenario(restoredStudy.id, false, restoredStudy); return; }
+      if(restoredStudy) { openScenario(restoredStudy.id,restoreSearch,restoredStudy,!!movedFocus); preserveMovedFocus(); return; }
       if (!customIncidentId && state.items.some(function (item) { return item.id === direct; })) {
-        openScenario(direct);
+        openScenario(direct,restoreSearch,null,!!movedFocus);
+        preserveMovedFocus();
         return;
       }
       if (PP.query("track") === "chains") state.chainsOnly = true;

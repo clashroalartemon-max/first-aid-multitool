@@ -131,6 +131,20 @@
     return loadJsonRaw(path);
   }
 
+  // Only the command palette needs to distinguish a complete localized
+  // index from a temporary fallback. Keep the existing signed/raw parser,
+  // review filters and language fallback contract; never accept arbitrary paths.
+  function loadPaletteJson(path, lang) {
+    var allowed=["data/npa-list.json","data/method-index.json","tests/index.json","scenarios/index.json","data/algorithm.json","data/special-conditions.json","data/international-sources.json"];
+    if (allowed.indexOf(path) === -1 || ["ru","en","zh"].indexOf(lang) === -1) return Promise.reject(new Error("Unsupported palette catalogue or language"));
+    return loadJsonRaw(lang === "ru" ? path : lang + "/" + path).then(function (data) {
+      return { data:data, complete:true };
+    }).catch(function (error) {
+      if (lang === "ru" || path === "data/special-conditions.json" || path === "data/international-sources.json") throw error;
+      return loadJsonRaw(path).then(function(data){return {data:data, complete:false};});
+    });
+  }
+
   function escapeHtml(s) {
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;")
@@ -276,6 +290,7 @@
   window.PP = {
     DATA_BASE: DATA_BASE,
     loadJson: loadJson,
+    loadPaletteJson: loadPaletteJson,
     loadKnowledgeJson: loadKnowledgeJson,
     loadReferenceJson: loadReferenceJson,
     loadScenarioBankJson: loadScenarioBankJson,

@@ -6,7 +6,7 @@
   var app = window.PP_CLASSROOM_APP, core = window.PP_CLASSROOM_CORE, teams = window.PP_CLASSROOM_TEAMS;
   var KEY = "pp-live-classroom-v1", TEMPLATE_KEY = "pp-teacher-incidents-v1";
   var store = { version: 1, runs: [] }, activeRunId = "";
-  var pultObservedRaw=null,pultObservedState=JSON.stringify(store);
+  var pultObservedRaw=null,pultObservedState=JSON.stringify(store),pultUnconfirmed=false;
   var storeReadBlocked = false, journalWasEnabled = !!(app && app.isEnabled());
   var timerHandle = 0;
   var stagesDefault = [
@@ -41,14 +41,45 @@
       if (app && app.isEnabled()) downloadBlob("pult-recovery.txt", new Blob([raw], { type: "text/plain;charset=utf-8" }));
     };
   }
+  // Native JSON.parse decides syntax first. A linear lexical pass then
+  // detects decoded duplicate member names in each object scope, which
+  // JSON.parse alone silently collapses. There is no smaller data-size or
+  // token cap here: existing valid persistent boards remain readable.
+  function rejectDuplicateStoredMembers(raw) {
+    var scopes=[];
+    for(var i=0;i<raw.length;i++){
+      var ch=raw.charAt(i);
+      if(ch==="{")scopes.push(new Set());
+      else if(ch==="[")scopes.push(null);
+      else if(ch==="}"||ch==="]")scopes.pop();
+      else if(ch==='"'){
+        var start=i;
+        for(i++;i<raw.length;i++){
+          ch=raw.charAt(i);
+          if(ch==="\\")i++;
+          else if(ch==='"')break;
+        }
+        var members=scopes[scopes.length-1];
+        if(!members)continue;
+        var end=i+1,next=end;
+        while(next<raw.length&&/[ \t\n\r]/.test(raw.charAt(next)))next++;
+        if(raw.charAt(next)!==":")continue;
+        var decoded=JSON.parse(raw.slice(start,end));
+        if(members.has(decoded))throw new Error("duplicate stored member");
+        members.add(decoded);
+      }
+    }
+  }
   function readStore() {
     var raw = null;
     storeReadBlocked = false;
+    pultUnconfirmed = false;
     showRecovery(null);
     try {
       raw = localStorage.getItem(KEY);
       if (raw === null) { var empty={version:1,runs:[]};pultObservedRaw=null;pultObservedState=JSON.stringify(empty);return empty; }
       var parsed = JSON.parse(raw);
+      rejectDuplicateStoredMembers(raw);
       if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.runs) || parsed.runs.length > 100) throw new Error("format");
       if (!parsed.runs.every(function (run) {
         return run && typeof run.id === "string" && typeof run.sessionId === "string" &&
@@ -140,6 +171,7 @@
   }
   function persist() {
     if (storeReadBlocked || journalPaused()) return false;
+    pultUnconfirmed=true;
     var uncertain={
       ru:"Сохранение пульта не подтверждено. Текущие изменения могут быть только в этой вкладке. Экспортируйте отчёт перед выходом.",
       en:"Control board save not confirmed. Current changes may exist only in this tab. Export the report before leaving.",
@@ -156,7 +188,7 @@
       if(localStorage.getItem(KEY)!==pultObservedRaw){say(localizedNotice(stale),true);return false;}
       localStorage.setItem(KEY,raw);
       if(localStorage.getItem(KEY)!==raw){say(localizedNotice(uncertain),true);return false;}
-      pultObservedRaw=raw;pultObservedState=raw;
+      pultObservedRaw=raw;pultObservedState=raw;pultUnconfirmed=false;
       var status=$("#pc-live-status");
       if(Object.values(uncertain).includes(status.textContent)||Object.values(stale).includes(status.textContent)){
         status.textContent="";status.removeAttribute("data-state");
@@ -382,8 +414,27 @@
     }).join("") : '<p class="pc-empty">Для этого занятия ещё нет сессий пульта.</p>';
     renderRun();
   }
+  function hasUnsubmittedBoardFields() {
+    return Array.from($("#pc-live-run").querySelectorAll("form textarea:not(:disabled),form input:not(:disabled),#pcl-brief:not(:disabled)")).some(function(field){return field.value!==field.defaultValue;});
+  }
+  var boardSwitchNotices={
+    ru:"Сначала сохраните или очистите несохранённые поля текущего пульта. Переключение не выполнено.",
+    en:"Save or clear the unsubmitted fields on the current control board first. Switch not completed.",
+    zh:"请先保存或清除当前管理台中尚未提交的字段。未完成切换。"
+  };
+  function canLeaveBoard() {
+    if(!hasUnsubmittedBoardFields()){
+      var status=$("#pc-live-status");
+      if(Object.values(boardSwitchNotices).includes(status.textContent)){
+        status.textContent="";status.removeAttribute("data-state");
+      }
+      return true;
+    }
+    say(localizedNotice(boardSwitchNotices),true);
+    return false;
+  }
   function createRun() {
-    if (storeReadBlocked) return;
+    if (storeReadBlocked || !canLeaveBoard()) return;
     var session = activeJournal(), selectedId = $("#pc-live-journal").value;
     if (!session || session.id !== selectedId) {
       if (!app || !app.setActive || !app.setActive(selectedId)) { say("Сначала выберите занятие в журнале преподавателя.", true); return; }
@@ -736,6 +787,38 @@
   window.PP_CLASSROOM_LIVE = { markAssignmentReport: markAssignmentReport };
   window.PP_CLASSROOM_LIVE.checkReport = checkReport;
   window.PP_CLASSROOM_LIVE.markAssignmentReportDurable = markAssignmentReportDurable;
+  window.PP_CLASSROOM_LIVE.canLeaveBoard = canLeaveBoard;
+  var demoRemovalNotices={
+    ru:"Очистка демо отменена: сохранение изменений пульта не подтверждено. Сохраните изменения или экспортируйте текущий отчёт и явно подтвердите перезагрузку.",
+    en:"Demo removal cancelled: control board changes are not confirmed in storage. Save them, or export the current report and explicitly confirm a reload.",
+    zh:"已取消删除示范：管理台更改尚未确认已保存。请保存更改，或导出当前报告并明确确认重新加载。"
+  };
+  window.PP_CLASSROOM_LIVE.canRemoveDemoBoard = function() {
+    // Removing a demo persists a changed board collection, so unresolved
+    // local-only board changes need an explicit save or discard first.
+    if(!pultUnconfirmed||JSON.stringify(store)===pultObservedState){
+      var status=$("#pc-live-status");
+      if(Object.values(demoRemovalNotices).includes(status.textContent)){
+        status.textContent="";status.removeAttribute("data-state");
+      }
+      return true;
+    }
+    say(localizedNotice(demoRemovalNotices),true);
+    return false;
+  };
+  // Share the existing page-level reload decision with the constructors.
+  // Local-only board changes and not-yet-submitted fields are different
+  // from a read-only filter. A failed write never marks the board clean.
+  document.addEventListener("pp:teacher-draft-check", function(event) {
+    var state=event.detail;
+    if(!state||!app||!app.isEnabled())return;
+    // Rendering may initialize an empty default assignment draft in memory
+    // without an author edit. Only an unconfirmed attempted write or dirty
+    // author fields should cause a confirmation.
+    var dirty=pultUnconfirmed&&JSON.stringify(store)!==pultObservedState;
+    if(!dirty)dirty=hasUnsubmittedBoardFields();
+    if(dirty){state.dirty=true;state.pult=true;}
+  });
   root.addEventListener("input", function (event) {
     if (journalPaused()) { render(); return; }
     var run = currentRun(), field = event.target;
@@ -756,7 +839,12 @@
     if (button.hasAttribute("data-team-distribute")) distributeTeams();
     if (button.hasAttribute("data-run-action")) runAction(button.getAttribute("data-run-action"));
     if (button.hasAttribute("data-stage")) stageAction(button.getAttribute("data-stage"), button.getAttribute("data-stage-action"));
-    if (button.hasAttribute("data-open-run")) { activeRunId = button.getAttribute("data-open-run"); render(); }
+    if (button.hasAttribute("data-open-run")) {
+      var requestedRun=button.getAttribute("data-open-run");
+      if(requestedRun===activeRunId)return;
+      if(!canLeaveBoard())return;
+      activeRunId=requestedRun;render();
+    }
     if (button.getAttribute("data-report") === "json") exportReport();
     if (button.getAttribute("data-report") === "csv") exportCsvReport();
     if (button.getAttribute("data-report") === "print") printReport();
@@ -772,9 +860,10 @@
       updateIssue(draftRun, draftRun.draft.scenarioIds.concat(target.value));
     }
     if (draftRun && !draftRun.issued && target.id === "pcl-mode") { draftRun.draft.mode = target.value; persist(); }
-    if (target.id === "pcl-brief") persist();
+    if (target.id === "pcl-brief" && persist()) target.defaultValue=target.value;
     if (target.id === "pc-live-journal") {
       var before=activeJournal(),requested=target.value;
+      if(before&&before.id!==requested&&!canLeaveBoard()){target.value=before.id;return;}
       if(!app||!app.setActive||!requested||!app.setActive(requested)){
         target.value=before?before.id:"";
         var lang=window.PP&&PP.getLang?PP.getLang():"ru";

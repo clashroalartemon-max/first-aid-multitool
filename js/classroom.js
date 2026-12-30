@@ -663,7 +663,7 @@
   sessionForm.addEventListener("submit", async function (event) {
     event.preventDefault(); if (!enabled || !journalCurrent()) return;
     if(sessionCreatePending){say(authoringMessage(),true);return;}
-    if(!noUnsubmittedCodes())return;
+    if(!noUnsubmittedCodes()||!noUnsubmittedPultDraft())return;
     if (state.sessions.length >= core.limits.sessions) { say("Достигнут лимит в 100 занятий. Экспортируйте архив.", true); return; }
     var dateField=root.querySelector("#pc-date"),groupField=root.querySelector("#pc-group"),titleField=root.querySelector("#pc-title");
     var submitted=[dateField.value,groupField.value,titleField.value];
@@ -675,7 +675,12 @@
     if(restoreFocus)document.addEventListener("focusin",trackFocus);
     sessionCreatePending=true;syncAuthoringAvailability();
     try{
-      if(!await changeJournal(function(draft){draft.sessions.unshift(item);},{expected:expected,contextCheck:function(){return !hasUnsubmittedCodes();}}))return;
+      var pultDraftBlocked=false;
+      if(!await changeJournal(function(draft){draft.sessions.unshift(item);},{expected:expected,contextCheck:function(){
+        if(hasUnsubmittedCodes())return false;
+        if(!noUnsubmittedPultDraft()){pultDraftBlocked=true;return false;}
+        return true;
+      }})){if(pultDraftBlocked)noUnsubmittedPultDraft();return;}
       if(expected.selectionEpoch===selectionEpoch)activeId = item.id;
       // A delayed durable save must not erase a new session draft typed while waiting.
       if([dateField.value,groupField.value,titleField.value].every(function(value,i){return value===submitted[i];})){sessionForm.reset();dateField.value=localDate();}
@@ -728,6 +733,7 @@
     if(activeId===id)return true;
     if(sessionCreatePending){say(authoringMessage(),true);return false;}
     if(!journalCurrent()||!noUnsubmittedCodes())return false;
+    if(!noUnsubmittedPultDraft())return false;
     selectionEpoch++;scenarioRequestEpoch++;restoreRequestEpoch++;activeId=id;render();return true;
   }
   sessionSelect.addEventListener("change", function () { if(!changeActiveSession(sessionSelect.value))sessionSelect.value=activeId; });
@@ -782,6 +788,7 @@
     }
     var existing = state.sessions.find(isDemo);
     if (existing) { if(changeActiveSession(existing.id))jumpTo("pc-grades"); return; }
+    if(!noUnsubmittedPultDraft())return;
     if (state.sessions.length >= core.limits.sessions || state.sessions.some(function (item) { return item.id === "demo-training-90"; })) {
       say("Для примера нет свободного места или его идентификатор занят.", true); return;
     }
@@ -797,7 +804,7 @@
         { code: "DEMO-04", scores: [2,2,2,2,2], preTest: 70, postTest: 90, topicScores: { bleeding: { score: 2, reviewedAt: today } }, quizResults: [], scenarioResults: [] }
       ]
     }] });
-    if(!enabled){if(!await enableJournal(demo))return;}else if(!await changeJournalWithoutDraft(function(draft){draft.sessions.unshift(demo.sessions[0]);},{expected:capture()}))return;
+    if(!enabled){if(!await enableJournal(demo))return;}else if(!await changeDemoWithoutPultDraft(function(draft){draft.sessions.unshift(demo.sessions[0]);}))return;
     activeId = demo.sessions[0].id; render();
     say(journalIsTemporary() ? "Демонстрационный пример загружен во временный режим. Он исчезнет после закрытия вкладки; экспортируйте резервную копию." : "Демонстрационный пример загружен. Посмотрите таблицу, аналитику и карточки. Удалите пример перед реальной работой.");
   }
@@ -805,7 +812,8 @@
     if (!enabled || !journalCurrent() || !noUnsubmittedCodes()) return;
     if(sessionCreatePending){say(authoringMessage(),true);return;}
     if(!state.sessions.some(isDemo)){say("Демонстрационных занятий не найдено.");return;}
-    if(!await changeJournalWithoutDraft(function(draft){draft.sessions=draft.sessions.filter(function(session){return !isDemo(session);});},{expected:capture()}))return;
+    if(!noUnsubmittedPultDraft()||!noUnconfirmedDemoBoard())return;
+    if(!await changeDemoWithoutPultDraft(function(draft){draft.sessions=draft.sessions.filter(function(session){return !isDemo(session);});},true))return;
     if (!active()) activeId = "";
     render(); deletionNotice(localJournalMessage({ru:"Демонстрационные данные журнала удалены. Реальные занятия не затронуты.",en:"Demo journal data removed. Real sessions are unchanged.",zh:"示范日志数据已删除。实际课程未更改。"}),"demo-training-90",false,true);
   }
@@ -846,6 +854,25 @@
   function hasUnsubmittedCodes(){return !!(root.querySelector("#pc-student-code").value.trim()||root.querySelector("#pc-student-codes-bulk").value.trim());}
   function replacementDraftNotice(){say(localJournalMessage({ru:"Операция с журналом не выполнена: остались несохранённые коды участников. Добавьте их или очистите поля, затем повторите действие.",en:"Journal operation not performed: unsubmitted participant codes remain. Add or clear them, then try again.",zh:"日志操作未执行：仍有未提交的参与者代码。请添加或清空字段，然后重试。"}),true);}
   function noUnsubmittedCodes(){if(hasUnsubmittedCodes()){replacementDraftNotice();return false;}return true;}
+  function noUnsubmittedPultDraft(){
+    var board=window.PP_CLASSROOM_LIVE;
+    return !board||typeof board.canLeaveBoard!=="function"||board.canLeaveBoard();
+  }
+  // Demo operations may change the selected board. Keep their extra pult
+  // guard local; unrelated journal backup/replacement semantics stay intact.
+  function noUnconfirmedDemoBoard(){
+    var board=window.PP_CLASSROOM_LIVE;
+    return !board||typeof board.canRemoveDemoBoard!=="function"||board.canRemoveDemoBoard();
+  }
+  async function changeDemoWithoutPultDraft(callback,protectVolatile){
+    var pultDraftBlocked=false,check=function(){return noUnsubmittedPultDraft()&&(!protectVolatile||noUnconfirmedDemoBoard());};
+    var ok=await changeJournalWithoutDraft(callback,{expected:capture(),contextCheck:function(){
+      if(!check()){pultDraftBlocked=true;return false;}
+      return true;
+    }});
+    if(!ok&&pultDraftBlocked)check();
+    return ok;
+  }
   async function changeJournalWithoutDraft(callback,options){
     if(!noUnsubmittedCodes())return false;
     var changedDraft=false,ownCheck=options.contextCheck;

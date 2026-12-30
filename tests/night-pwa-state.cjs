@@ -111,3 +111,15 @@ test("a failed initial worker with an empty registration re-registers on the ver
  newReg.installing=null;newReg.active=replacement;replacement.change("activated");f.control(replacement);
  assert.equal(f.phase(),"unchanged");assert.ok(!f.phases.includes("available"));
 });
+
+
+test("online reconnect preserves actual pending native check instead of claiming idle",async()=>{
+ const f=fixture(),plan=deferred();f.updateResponse(()=>plan.promise);
+ const first=f.api.check();await tick();assert.equal(f.phase(),"checking");assert.deepEqual(f.count(),[1,1]);
+ f.setOnline(false);assert.equal(f.phase(),"offline");
+ f.setOnline(true);assert.equal(f.phase(),"checking");assert.equal(f.api.snapshot().busy,true);
+ assert.equal(f.api.check(),first,"native check remains one flight");assert.deepEqual(f.count(),[1,1]);
+ plan.resolve();await first;assert.equal(f.phase(),"unchanged");
+ f.setOnline(false);f.setOnline(true);assert.equal(f.phase(),"idle","settled flight is not falsely marked busy");
+ f.updateResponse(null);await f.api.check();assert.equal(f.phase(),"unchanged");assert.deepEqual(f.count(),[1,2]);
+});

@@ -13,10 +13,10 @@ const {createHash, webcrypto} = require("node:crypto");
   const bytes = fs.readFileSync(path.join(root, file));
   const manifest = fs.readFileSync(path.join(root, "release.json"));
   const expected = "sha256-" + createHash("sha256").update(bytes).digest("base64");
-  function response(body, url) {
+  function response(body, url, status=200) {
     return {
-      ok: true, status: 200, redirected: false, url,
-      clone() { return response(body, url); },
+      ok: true, status, redirected: false, url, type: "basic", headers: new Headers({"Content-Type":"text/html; charset=utf-8"}),
+      clone() { return response(body, url, status); },
       async json() { return JSON.parse(body); },
       async arrayBuffer() { return Uint8Array.from(body).buffer; }
     };
@@ -46,6 +46,8 @@ const {createHash, webcrypto} = require("node:crypto");
       assert.equal(request.redirect, "error");
       if (network === "offline") throw new TypeError("Network unavailable");
       if (network === "invalid") throw new TypeError("SRI mismatch");
+      if (network === "wrong-status") return response(bytes, request.url, 201);
+      if (network === "wrong-digest") return response(Buffer.concat([bytes, Buffer.from("synthetic corrupt")]), request.url);
       return response(bytes, request.url);
     }
   });
@@ -57,6 +59,10 @@ const {createHash, webcrypto} = require("node:crypto");
   assert.equal((await request()).type, "error", "missing resource fails while offline");
   network = "invalid";
   assert.equal((await request()).type, "error", "failed SRI is never served");
+  network = "wrong-status";
+  assert.equal((await request()).type, "error", "signed bytes at wrong HTTP status fail closed");
+  network = "wrong-digest";
+  assert.equal((await request()).type, "error", "independent SHA rejects altered runtime response even without native SRI enforcement");
   assert.equal(writes, 0);
   network = "valid";
   const restored = await request();
@@ -67,7 +73,7 @@ const {createHash, webcrypto} = require("node:crypto");
   assert.equal((await request()).status, 200);
   network = "offline";
   assert.deepEqual(Buffer.from(await (await request()).arrayBuffer()), bytes, "offline works after successfully restoring the cache");
-  assert.equal(attempts, 4);
+  assert.equal(attempts, 6);
   console.log("Offline/mismatch fail closed; correct online response survives quota; later offline recovery passes.");
 })().catch(error => { console.error(error); process.exitCode = 1; });
 

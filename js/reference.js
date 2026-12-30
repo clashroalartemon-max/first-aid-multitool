@@ -237,28 +237,48 @@
     }
     return edits + (a.length - i) + (b.length - j) <= 1;
   }
-  function ranked(item, raw) {
-    if (!raw) return 1;
+  function compileRankQuery(raw) {
+    if (!raw) return { empty: true };
     var q = text(raw);
+    return { q: q, chinese: /[\u3400-\u9fff]/.test(q), terms: words(q).filter(function (v) {
+      return !["как","что","это","если","при","для","где","найти","the","a","to","of","for","how"].includes(v);
+    }) };
+  }
+  // The catalogue creates new records on each successful load. Lazily retain
+  // only deterministic lexemes derived from those records, not query/results
+  // or user data. Ranking, original card text and stable ordering are unchanged.
+  var rankLexemes = new WeakMap();
+  function lexemes(item) {
+    var cached=rankLexemes.get(item);
+    if (!cached) {
+      cached={ titles: [text(item.title)].concat((item.aliases || []).map(text)) };
+      rankLexemes.set(item,cached);
+    }
+    return cached;
+  }
+  function ranked(item, compiled) {
+    if (compiled.empty) return 1;
+    var q=compiled.q;
     if (!q) return 0;
-    var title = text(item.title);
-    var aliases = (item.aliases || []).map(text);
-    var titles = [title].concat(aliases);
+    var cached=lexemes(item), titles=cached.titles;
     if (titles.includes(q)) return 120;
     if (titles.some(function (v) { return (" " + v + " ").includes(" " + q + " "); })) return 100;
-    var ts = words(q).filter(function (v) {
-      return !["как","что","это","если","при","для","где","найти","the","a","to","of","for","how"].includes(v);
-    });
+    var ts=compiled.terms;
     if (!ts.length) return 0;
-    var strong = words(titles.join(" "));
-    var body = words(item.description);
+    if (!cached.strong) {
+      cached.strong=words(titles.join(" "));
+      cached.body=words(item.description);
+      cached.all=cached.strong.concat(cached.body);
+      cached.bodyText=cached.body.join(" ");
+    }
+    var strong=cached.strong;
     // Exact local vocabulary is also searchable when the prose is incidental.
     if (ts.every(function (t) { return strong.some(function (w) { return tokenMatch(t,w); }); })) return 80;
-    if (ts.every(function (t) { return strong.concat(body).some(function (w) { return tokenMatch(t,w); }); })) return 40;
+    if (ts.every(function (t) { return cached.all.some(function (w) { return tokenMatch(t,w); }); })) return 40;
     // Chinese is often written without word spaces: only literal substring matches.
-    if (/[\u3400-\u9fff]/.test(q)) {
+    if (compiled.chinese) {
       if (titles.some(function (v) { return v.includes(q); })) return 100;
-      if (text(item.description).includes(q)) return 40;
+      if (cached.bodyText.includes(q)) return 40;
     }
     if (ts.length === 1 && strong.some(function (w) { return near(ts[0],w); })) return 20;
     return 0;
@@ -273,9 +293,10 @@
   function render() {
     // Search input and type changes must not replace the loading or load-error state.
     if (!catalogReady) return;
+    var compiled=compileRankQuery(query);
     var filtered = records.filter(function (item) {
       return type === "all" || item.type === type;
-    }).map(function (item) { return {item: item, score: ranked(item, query)}; })
+    }).map(function (item) { return {item: item, score: ranked(item, compiled)}; })
       .filter(function (entry) { return entry.score > 0; })
       .sort(function (a,b) { return b.score-a.score; });
     if (query.trim()) {
@@ -896,8 +917,9 @@
         found.textContent=label("Выберите хотя бы один фильтр.", "Choose at least one filter.", "请至少选择一项筛选条件。");
         prevPage.disabled=true;nextPage.disabled=true;return;
       }
+      var compiled=compileRankQuery(raw);
       var hits=records.filter(function(item){return (!goal.value || item.group===goal.value)&&(!material.value || item.type===material.value);})
-        .map(function(item){return {item:item, score:raw?ranked(item,raw):1};})
+        .map(function(item){return {item:item, score:ranked(item,compiled)};})
         .filter(function(hit){return hit.score>0;}).sort(function(a,b){return b.score-a.score;});
       reversePage=Math.min(reversePage,Math.max(0,Math.ceil(hits.length/20)-1));
       var offset=reversePage*20;
@@ -913,7 +935,7 @@
         if(material.value)why.push(label("Выбранный вид материала","Selected material type","已选资料类型"));
         if(raw) {
           var fields=[hit.item.title].concat(hit.item.aliases||[],[hit.item.description]);
-          var exactFields=fields.filter(function(v){return text(v).includes(text(raw));});
+          var exactFields=fields.filter(function(v){return text(v).includes(compiled.q);});
           var reason=exactFields[0];
           if (reason) why.push(label("Точное совпадение в тексте: ","Exact text match: ","精确文字匹配：")+reason.slice(0,180));
           else why.push(hit.score===20?label("Похожее написание названия; проверьте вручную","Similar title spelling; check manually","标题拼写近似；请人工核对"):label("Совпадение слов в названии/описании; проверьте вручную","Words match in title/description; check manually","标题或描述的词语匹配；请人工核对"));
@@ -1092,6 +1114,7 @@
       retryButton ? null : reviewLoad
     ]).then(function (data) {
       records = buildCatalog(data);
+      rankLexemes = new WeakMap();
       catalogReady = true;
       render();
       setupCompare();

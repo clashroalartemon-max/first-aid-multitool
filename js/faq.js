@@ -15,6 +15,8 @@
   var openBtn = document.getElementById("faq-open");
   var items = [];
   var query = "";
+  var catalogState = "loading";
+  var catalogInFlight = false;
 
   function tr(text) {
     if (!window.PP_SETTINGS || typeof window.PP_SETTINGS.translate !== "function") return text;
@@ -69,6 +71,9 @@
   }
 
   function render() {
+    // Search remains editable while the signed catalogue is unavailable,
+    // but an uncompleted request is not an empty search result.
+    if (catalogState !== "ready") return;
     var previousOpen = new Set(Array.from(listEl.querySelectorAll("details[open]")).map(function (d) { return d.id; }));
     var list = items.filter(matched);
     if (!list.length) {
@@ -107,7 +112,8 @@
     var t;
     searchEl.addEventListener("input", function () {
       clearTimeout(t);
-      t = setTimeout(function () { query = searchEl.value.trim(); render(); }, 120);
+      query = searchEl.value.trim();
+      t = setTimeout(render, 120);
     });
   }
 
@@ -126,15 +132,72 @@
   listEl.addEventListener("toggle", updateOpenButton, true);
   updateOpenButton();
 
-  PP.loadJson("data/faq.json")
-    .then(function (data) {
-      items = data.items || [];
+  function setCatalogState(state) {
+    catalogState = state;
+    listEl.dataset.catalogState = state;
+    if (state !== "ready" && countEl) countEl.textContent = "";
+  }
+
+  function loadCatalog(event) {
+    if (catalogInFlight) return;
+    catalogInFlight = true;
+    var retry = event && event.currentTarget;
+    setCatalogState("loading");
+    if (retry) {
+      // Retain the same focusable element while a retry is outstanding.
+      retry.setAttribute("aria-disabled", "true");
+      var pending = retry.previousElementSibling;
+      pending.setAttribute("role", "status");
+      pending.textContent = tr3("Повторная загрузка вопросов…", "Retrying question load…", "正在重新加载问题…");
+    } else {
+      listEl.innerHTML = '<p class="empty" role="status">' + esc(tr3("Загрузка вопросов…", "Loading questions…", "正在加载问题…")) + "</p>";
+    }
+    updateOpenButton();
+    var lang = PP.getLang();
+    // A selected web language must not silently fall back to another
+    // catalogue after a failed signed localized request. Preserve the
+    // existing bundled app fallback for older packaged material.
+    var bundled = Boolean(window.PP_EMBEDDED) || location.pathname.startsWith("/assets/www/");
+    var path = !bundled && (lang === "en" || lang === "zh") ? lang + "/data/faq.json" : "data/faq.json";
+    return PP.loadJson(path).then(function (data) {
+      if (!data || !Array.isArray(data.items)) throw new Error("Invalid FAQ catalogue");
+      var restoreSearch = retry && document.activeElement === retry;
+      items = data.items;
+      if (searchEl) query = searchEl.value.trim();
+      setCatalogState("ready");
       render();
       var hash = location.hash.replace("#f-", "");
-      if (hash) {
+      if (hash && !query) {
         var el = document.getElementById("f-" + hash);
-        if (el) { el.open = true; updateOpenButton(); el.scrollIntoView({ block: "start" }); }
+        if (el) {
+          el.open = true;
+          updateOpenButton();
+          if (!retry) el.scrollIntoView({ block: "start" });
+        }
       }
-    })
-    .catch(function (err) { PP.renderError(listEl, err); });
+      if (restoreSearch && searchEl) searchEl.focus();
+    }).catch(function (err) {
+      setCatalogState("error");
+      var notice;
+      if (retry && retry.isConnected) {
+        notice = retry.previousElementSibling;
+      } else {
+        listEl.replaceChildren();
+        notice = document.createElement("div");
+        retry = document.createElement("button");
+        retry.type = "button";
+        retry.id = "faq-retry";
+        retry.className = "btn secondary";
+        retry.textContent = tr3("Повторить загрузку", "Try loading again", "重新加载");
+        retry.addEventListener("click", loadCatalog);
+        listEl.append(notice, retry);
+      }
+      notice.setAttribute("role", "alert");
+      PP.renderError(notice, err);
+      retry.removeAttribute("aria-disabled");
+      updateOpenButton();
+    }).finally(function () { catalogInFlight = false; });
+  }
+
+  loadCatalog();
 })();

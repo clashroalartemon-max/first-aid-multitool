@@ -7,7 +7,7 @@ const routes={'II-14.6':'../room/index.html','II-18.6':'../speech/index.html','I
 function draftCount(){$('draftCount').textContent=drafts.size?'Черновиков без записи — '+drafts.size+'. Чтобы включить их в файл, нажмите «Записать» в карточке.':''}
 let records=new Map(),pending=null,epoch=0,url=null;
 const sessionKey='fa-owner-review-session-v1';
-let persistReview=false, recoveredRaw=null, recoveredRows=null;
+let persistReview=false, recoveredRaw=null, recoveredRows=null, readbackBlocked=false;
 const recoverBox=$('review-restore'),persistControl=$('review-persist'),storageStatus=$('review-storage-status');
 function clearStoredReview(){
  try{sessionStorage.removeItem(sessionKey);return sessionStorage.getItem(sessionKey)===null}catch{return false}
@@ -21,12 +21,18 @@ function refreshRecovery(){
   catch{$('review-restore-apply').disabled=true;storageStatus.textContent='Снимок другой версии или повреждён. Текущие отметки не менялись. Можно удалить снимок.'}
  }catch{storageStatus.textContent='Хранилище вкладки недоступно. Скачайте JSON для сохранения.'}
 }
+function showReadbackBlocked(){
+ persistReview=false;readbackBlocked=true;persistControl.checked=false;persistControl.disabled=true;
+ recoveredRaw=null;recoveredRows=null;recoverBox.hidden=true;$('review-restore-apply').disabled=true;
+ storageStatus.textContent='Не удалось подтвердить запись: чтение после записи недоступно. Копия не удалена приложением; её наличие и содержимое не проверены. Текущий журнал остаётся в памяти; скачайте JSON перед перезагрузкой. Восстановите доступ и перезагрузите страницу для проверки копии.';
+}
 function syncReview(){
- if(!persistReview)return;
+ if(!persistReview||readbackBlocked)return;
  try{
   const raw=C.dump(meta,[...records.values()]);
   sessionStorage.setItem(sessionKey,raw);
-  if(sessionStorage.getItem(sessionKey)!==raw)throw Error('write');
+  let observed;try{observed=sessionStorage.getItem(sessionKey)}catch{showReadbackBlocked();return}
+  if(observed!==raw)throw Error('write');
   storageStatus.textContent='Записанные отметки сохранены до закрытия вкладки. Черновики — нет. Для переноса скачайте JSON.';
  }catch{
   persistReview=false;persistControl.checked=false;
@@ -36,6 +42,7 @@ function syncReview(){
  }
 }
 persistControl.onchange=()=>{
+ if(readbackBlocked){showReadbackBlocked();return}
  if(!persistControl.checked){
   persistReview=false;const cleared=clearStoredReview();
   recoveredRaw=null;recoveredRows=null;recoverBox.hidden=cleared;$('review-restore-apply').disabled=true;
@@ -49,6 +56,7 @@ persistControl.onchange=()=>{
  }catch{persistControl.checked=false;persistReview=false;storageStatus.textContent='Хранилище вкладки недоступно. Скачайте JSON.'}
 };
 $('review-restore-delete').onclick=()=>{
+ if(readbackBlocked){showReadbackBlocked();return}
  persistReview=false;persistControl.checked=false;
  if(clearStoredReview()){recoverBox.hidden=true;recoveredRaw=null;recoveredRows=null;storageStatus.textContent='Снимок удалён. Сохранение выключено.'}
  else{storageStatus.textContent='Удаление снимка не подтверждено.';$('review-restore-apply').disabled=true}

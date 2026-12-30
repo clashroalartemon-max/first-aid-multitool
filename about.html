@@ -8,7 +8,7 @@
 <meta name="description" content="Паспорт электронного образовательного ресурса «Первая помощь»: назначение, структура, практическая ценность, технологии, информационная безопасность и версии.">
 <meta name="referrer" content="no-referrer">
 <style>@media screen and (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
-<script src="js/site-trust.js?v=J1Amet1SsAaQlB" integrity="sha384-XeBhl2JHbQtCsCovIt9ivMWnQ4SLOaDd7i15HRGiyQaHq3XIm3EHfVRlkapgLLni"></script>
+<script src="js/site-trust.js?v=RZqw8RDIXninLl" integrity="sha384-3q/DlZUltLHNzatnOsQtRPySbeIKuykEM+XbLFhf5KreCoqK7W0Rvc5AyMaEZmXr"></script>
 <link rel="stylesheet" href="css/site-trust.css?v=1Foc7vXsGjryiO" integrity="sha384-xFS1mR+Ozbwho+h2LKqzow1+yXRXRrEhxgQJ+q5TLkqt3SXATMmYRWAb4TYF5jVo">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="favicon.svg">
@@ -106,14 +106,14 @@
             <tr><th>Практическая ценность</th><td>Быстрый доступ к норме и алгоритму на выезде, разбор последствий каждого решения, автоматическая проверка знаний, готовые планы занятий</td></tr>
             <tr><th>Технологии</th><td>HTML5, CSS3, JavaScript без фреймворков; JSON-данные; SVG-иллюстрации; service worker для офлайн-режима</td></tr>
             <tr><th>Платформа</th><td>Любой современный браузер (десктоп, планшет, телефон); Android 7+ для APK</td></tr>
-            <tr><th>Интеграция</th><td>Размещение на статическом хостинге, встраивание ссылкой или iframe в ЭИОС, использование APK для устройств без постоянного интернета</td></tr>
-            <tr><th>Обратная связь</th><td>Формы обращения и предложений, опрос удовлетворённости; письма приходят на <a href="mailto:chem.artemon@yandex.ru">chem.artemon@yandex.ru</a> — см. <a href="feedback.html">раздел «Обратная связь»</a></td></tr>
+            <tr><th>Интеграция</th><td id="about-integration" data-atlas-en="Static hosting. For a learning platform, provide a link that opens the site in its own tab; the site security protection blocks use inside an iframe. An Android APK is available separately for devices without permanent internet access." data-atlas-zh="静态托管。在教学平台中提供链接，使网站在独立标签页中打开；网站安全保护会阻止在 iframe 内使用。没有持续互联网连接的 Android 设备可另行使用 APK。">Размещение на статическом хостинге. В ЭИОС используйте ссылку с открытием сайта в отдельной вкладке; защита сайта блокирует работу внутри iframe. APK для Android доступен отдельно для устройств без постоянного интернета.</td></tr>
+            <tr><th>Обратная связь</th><td id="about-feedback-draft"><span data-atlas-en="Feedback forms and the survey prepare local drafts. To send one, open it in your email app and send it yourself to" data-atlas-zh="反馈表单和问卷在本机生成草稿。如需发送，请在邮件应用中打开并自行发送至">Формы обратной связи и анкета готовят локальные черновики. Для отправки откройте письмо в почтовом приложении и отправьте его самостоятельно на</span> <a href="mailto:chem.artemon@yandex.ru">chem.artemon@yandex.ru</a> — <a href="feedback.html" data-atlas-en="Feedback page" data-atlas-zh="反馈页面">раздел «Обратная связь»</a></td></tr>
             <tr><th>Апробация</th><td>Определены входной и итоговый тест, показатели и анкета; результаты оформляются отдельным документом после проведения занятий</td></tr>
             <tr><th>Доступ</th><td><span>Открытый, без регистрации и установки; ссылка на опубликованную версию и APK</span><br><a href="https://github.com/clashroalartemon-max/first-aid-multitool/releases/latest">APK</a></td></tr>
             <tr><th data-atlas-en="Web version" data-atlas-zh="网页版版本">Версия сайта</th><td>
-              <span data-atlas-en="Declared web release:" data-atlas-zh="声明的网页版发布：">Заявленный веб-релиз:</span> <strong data-web-release>2026.12.30.10</strong><br>
+              <span data-atlas-en="Declared web release:" data-atlas-zh="声明的网页版发布：">Заявленный веб-релиз:</span> <strong data-web-release>2026.12.30.13</strong><br>
               <span data-atlas-en="The version of this copy is shown after successful verification." data-atlas-zh="验证成功后会显示当前副本的版本。">Версия этой копии отображается после успешной проверки.</span>
-              <a href="#site-trust" data-atlas-en="Verify site authenticity" data-atlas-zh="验证网站真实性">Проверить подлинность сайта</a>
+              <a href="#trust-controls" data-atlas-en="Open site verification controls" data-atlas-zh="打开网站验证面板">Открыть панель проверки подлинности сайта</a>
             </td></tr>
             <tr><th>Android</th><td>
               <a href="https://github.com/clashroalartemon-max/first-aid-multitool/releases/latest" data-atlas-en="Published APK and its version" data-atlas-zh="已发布的 APK 及其版本">Опубликованный APK и его версия</a>
@@ -127,7 +127,7 @@
     <section class="pp-section">
       <h2>Структура и содержание</h2>
       <div class="pp-grid pp-grid-3">
-        <div class="pp-card"><h3 data-atlas-en="500 scenarios" data-atlas-zh="500 个情景">500 ситуаций</h3><p data-atlas-en="100 single decisions and 400 sequences of 3–5 steps." data-atlas-zh="100 个单步情景，400 个包含三至五步的情景。">100 одиночных задач и 400 цепочек по 3–5 решений.</p></div>
+        <div class="pp-card"><h3 data-atlas-en="500 scenarios" data-atlas-zh="500 个情景">500 ситуаций</h3><p id="about-scenario-count" data-atlas-en="100 single-decision cases and 400 sequences of 3–5 decisions, including 8 base sequences and 392 generated practice variants." data-atlas-zh="100 个单步情景和 400 个包含三至五步的情景，其中包含 8 个基础多步情景和 392 个生成的练习变体。">100 одиночных задач и 400 цепочек по 3–5 решений, включая 8 базовых цепочек и 392 сгенерированных учебных варианта.</p></div>
         <div class="pp-card"><h3><span data-atlas-en="21 tests" data-atlas-zh="21 套测验">21 тест</span></h3><p><span data-atlas-en="200 questions in 16 topics. Set difficulty, length and feedback mode, then review and retry mistakes." data-atlas-zh="16 个主题共 200 题。选择难度、题量与反馈方式，查看解析并重做错题。">200 вопросов по 16 темам. Выберите сложность, длину и режим проверки, разберите ответы и повторите ошибки.</span></p></div>
         <div class="pp-card"><h3>14 статей</h3><p>Методичка с техникой выполнения, схемами и перекрёстными ссылками на нормативные акты.</p></div>
         <div class="pp-card"><h3>Алгоритм</h3><p>Интерактивная схема по Приложению № 2, 17 узлов, 14 карточек состояний 6.1–6.7 и пошаговый режим.</p></div>
@@ -142,7 +142,7 @@
         <div class="pp-card">
           <h3>Что сайт не делает</h3>
           <ul>
-            <li>не создаёт учётные записи и не запрашивает персональные данные;</li>
+            <li id="about-optional-contact" data-atlas-en="does not create accounts or require identifying information; a reply contact in a feedback draft is optional;" data-atlas-zh="不创建账户，也不要求提供身份信息；反馈草稿中的回复联系方式为选填项；">не создаёт учётные записи и не требует данных для идентификации; контакт для ответа в черновике обратной связи необязателен;</li>
             <li>не отправляет результаты тестов и ситуаций на сервер;</li>
             <li>не использует сторонние трекеры и рекламные скрипты;</li>
             <li>не передаёт данные третьим лицам.</li>
@@ -155,7 +155,7 @@
         </div>
         <div class="pp-card">
           <h3>Канал и передача данных</h3>
-          <p>Опубликованная версия работает по HTTPS. Формы обратной связи формируют готовое письмо на почту автора (chem.artemon@yandex.ru); данные никуда не отправляются автоматически, отправка происходит только по нажатию пользователя.</p>
+          <p id="about-feedback-channel" data-atlas-en="The published site uses HTTPS. Feedback forms prepare drafts locally. The Open in email app button only opens a draft addressed to the author (chem.artemon@yandex.ru); the site does not send it. Sending the email is your decision in your email app." data-atlas-zh="已发布网站使用 HTTPS。反馈表单在本机生成草稿。“在邮件应用中打开”按钮仅打开收件人为作者（chem.artemon@yandex.ru）的草稿；网站不会发送邮件。是否发送由您在邮件应用中决定。">Опубликованная версия работает по HTTPS. Формы обратной связи готовят черновики на устройстве. Кнопка «Открыть в почте» только открывает черновик на адрес автора (chem.artemon@yandex.ru); сайт его не отправляет. Отправку выполняет сам пользователь в почтовом приложении.</p>
         </div>
         <div class="pp-card">
           <h3>Офлайн и целостность</h3>
@@ -262,13 +262,13 @@
 </footer>
 
 <button class="to-top" id="to-top" type="button" aria-label="Наверх">↑</button>
-<script src="js/settings.js?v=YWavyqIK9DshzU" integrity="sha384-QF4tDmD4de5DvnCU7BBIE60W0hQay4BFH2271sIHIfTp2gO1Fg8+JxjuVWqF4VLk"></script>
+<script src="js/settings.js?v=iuxMTyDvRKCkXE" integrity="sha384-X/T301oOTxsB/hzFWEv8TRtukfZhoYVjYZvgGGoNtJaCSDoP+SEWE/jMriajvp9y"></script>
 <script src="js/effects.js?v=9.23" integrity="sha384-Vd+07/RvF5GJeqD5WMaMb+1YtgZQhZHpE8W9U2KQKivQTbu+nkLEVGMOmVNEOEtT"></script>
-<script src="js/common.js?v=gam6sD0cJne8C0" integrity="sha384-xE6Sjmxx9ddLgWgT2Mh8UV6KN+mE7h/kgFM0P1IKN0i1Ijzfv9SETKzPhT3M83hv"></script>
-<script src="js/ui.js?v=20261230e" integrity="sha384-Akzdcb6h0b4U3uUmETYtsX9cJBiLu+bOPveq+pTAlBxLALSTCN/RLaE1rshHj0DQ"></script>
+<script src="js/common.js?v=7NZvq4Rd84hF36" integrity="sha384-Wggw6d5oBERoI2671ubV2y+cy50FUXeUVXQlhC4x6RiD7jdki8j664FnGYKHS1U8"></script>
+<script src="js/ui.js?v=20261230e" integrity="sha384-VJoQZh0Il4Tjw7Bc7w8hyTlh9QQKw5H7KXV0BKFGfm3QZlFV6FzHPLYi4bKUoRCA"></script>
 <script src="js/extras.js?v=20261230b" integrity="sha384-tug2MWclLp4oMTD3lnLr0+vGzpMJPwXQStYMkNNlJt0AKu2OrqEVn7XJvT3yi7ol"></script>
-<script src="js/progress.js?v=9.91" integrity="sha384-mjEHs+YE5bEpa+SiJi9KjIfy+HANmiKmSluojW1uHqKglMF/BAAbjBvY2faKuJp+"></script>
-<script src="js/pwa.js?v=50tEGypLrncIfC" integrity="sha384-busHH16hgotIdl3Q2u1b2fxy34DS+tkE+ZgA5bDOgDPFJ7UC3FAzQ2HxqMBkOho9"></script>
+<script src="js/progress.js?v=9.91" integrity="sha384-tBWtvgCZNBWPymat5FxQUllF9MvhWCItm7VQNaTwijWK+YnJRT4WSTeJ0DlhcyXU"></script>
+<script src="js/pwa.js?v=NHFvQ9SJXxyFUt" integrity="sha384-b2hyL/8+o0vcBHLCsL1YjO1QL8IYln1/6m6Vc8Dp6B3zr+MID7dseA+p93s2bZkY"></script>
 <script src="js/side-rails.js?v=1" integrity="sha384-nYbg2sKDGBqehj9aeJMplSYWUcRacLx4eOPhJGBSMZAUU+NNJrFDVjICsqeZJybU"></script>
 </body>
 </html>
