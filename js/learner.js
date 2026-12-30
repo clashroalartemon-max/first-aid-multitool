@@ -13,9 +13,13 @@
   var fileName = document.getElementById("learner-file-name");
   var drop = document.getElementById("learner-drop");
   var readNumber = 0, pending = false;
+  var catalogLoading=false, catalogRetrying=false;
   var codeKey = "pp-learner-code-v1", progressKey = "pp-learner-checkpoint-v1";
   function say(message, error) { status.textContent = message; status.setAttribute("data-state", error ? "error" : "ok"); }
-  function localized(ru, en) { return window.PP && typeof PP.t === "function" ? PP.t(ru, en) : ru; }
+  function localized(ru, en, zh) {
+    if (zh != null && window.PP && PP.getLang && PP.getLang() === "zh") return zh;
+    return window.PP && typeof PP.t === "function" ? PP.t(ru, en) : ru;
+  }
   function escapeHtml(value) { return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
   // Pure strict JSON scanner synchronized with classroom-core.js (pilot strict import).
   // Keep learner independent of teacher modules; parity is verified in QA.
@@ -93,6 +97,8 @@
   }
   function scenarioName(id) { return scenarioCatalog[id] || ("Ситуация " + id); }
   function loadScenarioCatalog(retryControl) {
+    if(catalogLoading)return Promise.resolve();
+    catalogLoading=true;catalogRetrying=!!retryControl;
     var owned = retryControl && document.activeElement === retryControl;
     var moved = false;
     function observeFocus(event) {
@@ -106,6 +112,11 @@
     }
     scenarioCatalogState = "loading";
     render();
+    var catalogFailure = localized("Не удалось проверить список ситуаций. Обновите страницу при подключённом сайте и повторите загрузку задания.", "The scenario list could not be verified. Refresh the site while online and reload the assignment.", "无法验证情景列表。联网后刷新网站并重新加载任务。");
+    if (retryControl && status.textContent === catalogFailure) {
+      var retryLang = window.PP && PP.getLang ? PP.getLang() : "ru";
+      say(retryLang === "en" ? "Checking the scenario list…" : retryLang === "zh" ? "正在检查情景列表…" : "Проверяем список ситуаций…", false);
+    }
     var catalogRequest;
     if (window.PP && typeof PP.loadJson === "function") {
       catalogRequest = PP.loadJson("scenarios/index.json");
@@ -115,6 +126,7 @@
         return response.json();
       });
     } else {
+      catalogLoading=catalogRetrying=false;
       scenarioCatalogState = "error";
       render();
       finishFocus(retry);
@@ -129,19 +141,21 @@
         }
       });
       if (!Object.keys(scenarioCatalog).length) throw new Error(localized("В каталоге нет доступных ситуаций.", "No available scenarios were found in the catalog."));
+      catalogLoading=catalogRetrying=false;
       scenarioCatalogState = "ready";
       render();
       if (assignment && !completedCount()) {
         var missing = missingScenarioIds();
         say(missing.length
           ? localized("В задании есть неизвестные ситуации. Попросите преподавателя сформировать новый файл.", "The assignment contains unknown scenarios. Ask the instructor to create a new assignment file.")
-          : localized("Список ситуаций проверен. Задание готово к выполнению.", "The scenario list is verified. The assignment is ready."), missing.length > 0);
+          : localized("Список ситуаций проверен. Задание готово к выполнению.", "The scenario list is verified. The assignment is ready.", "情景列表已验证，可以开始任务。"), missing.length > 0);
       }
       finishFocus(startButton.disabled ? fileInput : startButton);
     }).catch(function () {
+      catalogLoading=catalogRetrying=false;
       scenarioCatalogState = "error";
       render();
-      if (assignment) say(localized("Не удалось проверить список ситуаций. Обновите страницу при подключённом сайте и повторите загрузку задания.", "The scenario list could not be verified. Refresh the site while online and reload the assignment."), true);
+      if (assignment) say(catalogFailure, true);
       finishFocus(retry);
     });
   }
@@ -191,7 +205,15 @@
     return 0;
   }
   function render() {
-    retry.hidden = scenarioCatalogState !== "error";
+    // Keep an explicitly activated retry visible and focused while the
+    // verified catalogue is pending. aria-disabled plus the in-flight guard
+    // prevents another request without removing the native tab stop.
+    retry.hidden = scenarioCatalogState !== "error"&&!catalogRetrying;
+    var lang=window.PP&&PP.getLang?PP.getLang():"ru";
+    var label=catalogRetrying?(lang==="en"?"Retrying catalogue…":lang==="zh"?"正在重新加载目录…":"Повторная загрузка каталога…"):
+      (lang==="en"?"Retry loading the catalogue":lang==="zh"?"重新加载目录":"Повторить загрузку каталога");
+    if(retry.textContent!==label)retry.textContent=label;
+    if(catalogRetrying)retry.setAttribute("aria-disabled","true");else retry.removeAttribute("aria-disabled");
     preview.hidden = !assignment;
     var count = completedCount();
     var complete = assignment && count === assignment.scenarioIds.length;
@@ -206,11 +228,11 @@
     renderHistory();
     fileName.textContent = assignment ? "Выбрать другой файл" : "Открыть задание";
     if (!assignment) { preview.innerHTML = ""; return; }
-    var mode = assignment.mode === "exam" ? "Экзамен · разбор в конце серии" : "Тренировка · разбор после каждого решения";
-    var message = scenarioCatalogState === "loading" ? "Проверяем ситуации…"
-      : scenarioCatalogState === "error" ? "Выполнение заблокировано до загрузки каталога."
+    var mode = assignment.mode === "exam" ? "Экзамен · разбор в конце серии" : localized("Тренировка · разбор после каждого решения", "Practice · review after each decision", "练习 · 每次决策后解析");
+    var message = scenarioCatalogState === "loading" ? localized("Проверяем ситуации…", "Checking scenarios…", "正在检查情景…")
+      : scenarioCatalogState === "error" ? localized("Выполнение заблокировано до загрузки каталога.", "The assignment is locked until the catalogue loads.", "目录加载前无法开始任务。")
       : missing.length ? "Нет в каталоге — " + missing.join(", ")
-      : "Пройдено " + count + " из " + assignment.scenarioIds.length;
+      : localized("Пройдено " + count + " из " + assignment.scenarioIds.length, "Completed " + count + " of " + assignment.scenarioIds.length, "已完成 " + count + " / " + assignment.scenarioIds.length);
     preview.innerHTML = "<strong>" + escapeHtml(assignment.title) + "</strong><p>" +
       (assignment.groupLabel ? "Группа " + escapeHtml(assignment.groupLabel) + " · " : "") + mode + "</p>" +
       (assignment.briefing ? "<p>" + escapeHtml(assignment.briefing) + "</p>" : "") +
@@ -236,7 +258,7 @@
       var data = parseStrictJson(raw,20000,"Файл задания пуст или превышает 20 КБ.","Не удалось прочитать JSON. Проверьте файл задания.");
       if (data && data.kind === "pp-scenario-mission-result") throw new Error("Это отчёт. Выберите файл задания от преподавателя.");
       assignment = validAssignment(data);
-      say(missingScenarioIds().length ? "Есть неизвестные ситуации. Запросите новый файл." : "Файл открыт. Проверьте код и группу.", !!missingScenarioIds().length);
+      say(missingScenarioIds().length ? "Есть неизвестные ситуации. Запросите новый файл." : localized("Файл открыт. Проверьте код и группу.", "File opened. Check your code and group.", "文件已打开。请检查代码和小组。"), !!missingScenarioIds().length);
     } catch (error) {
       if (number !== readNumber) return;
       assignment = null;
@@ -308,6 +330,18 @@
       }
     }
   });
+  // Language reload restores only the explicitly started assignment from
+  // session storage. A newly selected file/code is still a private draft.
+  window.PP_LEARNER_PAGE = {hasUnsavedDraft:function(){
+    if(pending)return true;
+    var code=String(codeInput.value||"").trim();
+    try{
+      var raw=sessionStorage.getItem(STORAGE_KEY),saved=raw?validAssignment(JSON.parse(raw)):null;
+      var savedCode=saved?String(sessionStorage.getItem(codeKey)||"").trim():"";
+      var savedChoice=sessionStorage.getItem("pp-learner-save")==="1";
+      return JSON.stringify(assignment)!==JSON.stringify(saved)||code!==savedCode||saveChoice.checked!==savedChoice;
+    }catch(error){return !!assignment||!!code||saveChoice.checked;}
+  }};
   function restore() {
     try {
       var raw = sessionStorage.getItem(STORAGE_KEY);

@@ -5,6 +5,20 @@
   if (!root) return;
   var app = window.PP_CLASSROOM_APP, core = window.PP_CLASSROOM_CORE, teams = window.PP_CLASSROOM_TEAMS;
   var KEY = "pp-live-classroom-v1", TEMPLATE_KEY = "pp-teacher-incidents-v1";
+  var templateReadBlocked=false;
+  var templateReadNotices={
+    ru:"Не удалось проверить сохранённые шаблоны. Они не используются. Восстановите комплект в конструкторе или явно выберите «Без шаблона происшествия».",
+    en:"Stored templates could not be verified and are not used. Recover them in the builder or explicitly choose No incident template.",
+    zh:"无法核验已保存的模板，因此不使用这些模板。请在构建器中恢复，或明确选择不使用事件模板。"
+  },templateStaleNotices={
+    ru:"Выбранный шаблон больше недоступен. Выберите другой или явно выберите «Без шаблона происшествия».",
+    en:"The selected template is no longer available. Choose another or explicitly choose No incident template.",
+    zh:"所选模板已不可用。请选择其他模板，或明确选择不使用事件模板。"
+  },templateRefusedNotices={
+    ru:"Пульт не создан: выбранный шаблон не удалось подтвердить. Выберите доступный шаблон или явно продолжите без него.",
+    en:"Control board not created: the selected template could not be verified. Choose an available template or explicitly continue without one.",
+    zh:"未创建管理台：无法核验所选模板。请选择可用模板，或明确选择不使用模板。"
+  },templateUnavailableLabels={ru:"Выбранный шаблон недоступен",en:"Selected template unavailable",zh:"所选模板不可用"};
   var store = { version: 1, runs: [] }, activeRunId = "";
   var pultObservedRaw=null,pultObservedState=JSON.stringify(store),pultUnconfirmed=false;
   var storeReadBlocked = false, journalWasEnabled = !!(app && app.isEnabled());
@@ -41,35 +55,6 @@
       if (app && app.isEnabled()) downloadBlob("pult-recovery.txt", new Blob([raw], { type: "text/plain;charset=utf-8" }));
     };
   }
-  // Native JSON.parse decides syntax first. A linear lexical pass then
-  // detects decoded duplicate member names in each object scope, which
-  // JSON.parse alone silently collapses. There is no smaller data-size or
-  // token cap here: existing valid persistent boards remain readable.
-  function rejectDuplicateStoredMembers(raw) {
-    var scopes=[];
-    for(var i=0;i<raw.length;i++){
-      var ch=raw.charAt(i);
-      if(ch==="{")scopes.push(new Set());
-      else if(ch==="[")scopes.push(null);
-      else if(ch==="}"||ch==="]")scopes.pop();
-      else if(ch==='"'){
-        var start=i;
-        for(i++;i<raw.length;i++){
-          ch=raw.charAt(i);
-          if(ch==="\\")i++;
-          else if(ch==='"')break;
-        }
-        var members=scopes[scopes.length-1];
-        if(!members)continue;
-        var end=i+1,next=end;
-        while(next<raw.length&&/[ \t\n\r]/.test(raw.charAt(next)))next++;
-        if(raw.charAt(next)!==":")continue;
-        var decoded=JSON.parse(raw.slice(start,end));
-        if(members.has(decoded))throw new Error("duplicate stored member");
-        members.add(decoded);
-      }
-    }
-  }
   function readStore() {
     var raw = null;
     storeReadBlocked = false;
@@ -78,8 +63,7 @@
     try {
       raw = localStorage.getItem(KEY);
       if (raw === null) { var empty={version:1,runs:[]};pultObservedRaw=null;pultObservedState=JSON.stringify(empty);return empty; }
-      var parsed = JSON.parse(raw);
-      rejectDuplicateStoredMembers(raw);
+      var parsed = core.parseStoredJson(raw);
       if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.runs) || parsed.runs.length > 100) throw new Error("format");
       if (!parsed.runs.every(function (run) {
         return run && typeof run.id === "string" && typeof run.sessionId === "string" &&
@@ -212,12 +196,24 @@
     return true;
   }
   function templates() {
+    templateReadBlocked=false;
     try {
-      var parsed = JSON.parse(localStorage.getItem(TEMPLATE_KEY) || "{}");
-      return parsed && parsed.version === 1 && Array.isArray(parsed.templates) ? parsed.templates.filter(function (item) {
-        return item && typeof item.id === "string" && Array.isArray(item.casualties);
-      }) : [];
-    } catch (error) { return []; }
+      var raw=localStorage.getItem(TEMPLATE_KEY);
+      if(raw===null)return [];
+      // Do not consume an ambiguous persisted template that its own builder
+      // rejects. Keep the original raw bytes for recovery in that builder.
+      var parsed=core.parseStoredJson(raw);
+      if(!parsed||parsed.version!==1||!Array.isArray(parsed.templates))throw new Error("template format");
+      return parsed.templates.filter(function(item){return item&&typeof item.id==="string"&&Array.isArray(item.casualties);});
+    } catch(error) {templateReadBlocked=true;return [];}
+  }
+  function showTemplateNotice(stale) {
+    var select=$("#pc-live-template"),hint=$("#pc-live-template-notice"),message=templateReadBlocked?localizedNotice(templateReadNotices):stale?localizedNotice(templateStaleNotices):"";
+    if(!hint&&message){
+      hint=document.createElement("span");hint.id="pc-live-template-notice";hint.className="pp-hint";hint.setAttribute("role","status");hint.setAttribute("aria-live","polite");select.insertAdjacentElement("afterend",hint);
+      var described=select.getAttribute("aria-describedby");select.setAttribute("aria-describedby",(described?described+" ":"")+hint.id);
+    }
+    if(hint){hint.hidden=!message;if(hint.textContent!==message)hint.textContent=message;}
   }
   function renderSelectors() {
     if (journalPaused()) return;
@@ -234,7 +230,14 @@
     templateSelect.innerHTML = '<option value="">Без шаблона происшествия</option>' + list.map(function (item) {
       return '<option value="' + esc(item.id) + '">' + esc(item.title || "Учебное происшествие") + '</option>';
     }).join("");
-    if (list.some(function (item) { return item.id === templatePrevious; })) templateSelect.value = templatePrevious;
+    var stale=!!templatePrevious&&!list.some(function(item){return item.id===templatePrevious;});
+    if(stale){
+      // Preserve the unavailable explicit selection until the teacher changes
+      // it; a background selector refresh must not silently choose no template.
+      var unavailable=document.createElement("option");unavailable.value=templatePrevious;unavailable.textContent=localizedNotice(templateUnavailableLabels);unavailable.disabled=true;templateSelect.appendChild(unavailable);
+    }
+    if(templatePrevious)templateSelect.value=templatePrevious;
+    showTemplateNotice(stale);
   }
   function runStatus(run) {
     return run.status === "running" ? "Идёт" : run.status === "paused" ? "Пауза" : run.status === "completed" ? "Завершено" : "Подготовлено";
@@ -414,9 +417,10 @@
     }).join("") : '<p class="pc-empty">Для этого занятия ещё нет сессий пульта.</p>';
     renderRun();
   }
-  function hasUnsubmittedBoardFields() {
-    return Array.from($("#pc-live-run").querySelectorAll("form textarea:not(:disabled),form input:not(:disabled),#pcl-brief:not(:disabled)")).some(function(field){return field.value!==field.defaultValue;});
+  function unsubmittedBoardFields() {
+    return Array.from($("#pc-live-run").querySelectorAll("form textarea:not(:disabled),form input:not(:disabled),#pcl-brief:not(:disabled)")).filter(function(field){return field.value!==field.defaultValue;});
   }
+  function hasUnsubmittedBoardFields() {return unsubmittedBoardFields().length>0;}
   var boardSwitchNotices={
     ru:"Сначала сохраните или очистите несохранённые поля текущего пульта. Переключение не выполнено.",
     en:"Save or clear the unsubmitted fields on the current control board first. Switch not completed.",
@@ -442,6 +446,8 @@
     }
     if (!session) { say("Нет выбранного занятия.", true); return; }
     var templateId = $("#pc-live-template").value, template = templates().find(function (item) { return item.id === templateId; });
+    showTemplateNotice(!!templateId&&!template);
+    if(templateId&&!template){say(localizedNotice(templateRefusedNotices),true);return;}
     var run = {
       id: "live-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
       sessionId: session.id, templateId: template ? template.id : "", title: template ? String(template.title || "Учебное происшествие").slice(0, 120) : session.title,
@@ -534,7 +540,7 @@
         if(journalPaused()||localStorage.getItem("pp-classroom-consent")!=="1")return false;
         var journalRaw=localStorage.getItem("pp-classroom-v1"),boardRaw=localStorage.getItem(KEY);
         if(!journalRaw||!boardRaw||boardRaw!==pultObservedRaw||JSON.stringify(store)!==pultObservedState)return false;
-        var wire=JSON.parse(journalRaw);delete wire._ppMutationRevision;
+        var wire=core.parseStoredJson(journalRaw);delete wire._ppMutationRevision;
         var journal=core.normalizeState(wire),board=JSON.parse(boardRaw);
         var session=journal.sessions.find(function(s){return s.id===lessonId;});
         var student=session&&session.students.find(function(s){return s.code.toLocaleLowerCase()===String(studentCode).toLocaleLowerCase();});
@@ -656,13 +662,66 @@
     say("Отчёт занятия экспортирован в JSON.");
   }
   // Freeze the ordered selection on first download so subsequent copies are identical.
-  var catalog = [], catalogError = false;
+  var catalog = [], catalogError = false, catalogLoading = false, catalogRetryVisible = false;
+  function catalogueStatus() {
+    return catalogLoading || !catalog.length && !catalogError ? localizedNotice({
+      ru:"Загрузка каталога…",en:"Loading catalogue…",zh:"正在加载目录…"
+    }) : catalogError ? localizedNotice({
+      ru:"Не удалось загрузить каталог. Повторите попытку.",en:"Catalogue could not be loaded. Try again.",zh:"无法加载目录，请重试。"
+    }) : localizedNotice({ru:"Каталог загружен.",en:"Catalogue loaded.",zh:"目录已加载。"});
+  }
+  function catalogueRetryLabel() {
+    return localizedNotice({ru:"Загрузить каталог ещё раз",en:"Reload catalogue",zh:"重新加载目录"});
+  }
+  function catalogueRetryShown() {
+    return catalogError || catalogLoading && catalogRetryVisible;
+  }
+  function syncCatalogPanel() {
+    if (journalPaused()) return;
+    var run = currentRun(), box = $("#pcl-issue");
+    if (!box || !run || $("#pc-live-run").dataset.runId !== run.id) return;
+    // Catalogue completion never rebuilds the assignment form: its filter,
+    // recipient, pending briefing and focus belong to the current editor.
+    var status = $("#pcl-catalog-status"), retry = box.querySelector("[data-reload-catalog]");
+    if (status) status.textContent = catalogueStatus();
+    if (retry) {
+      if (catalogLoading) retry.setAttribute("aria-disabled", "true");
+      else retry.removeAttribute("aria-disabled");
+    }
+    if (!catalogLoading && !catalogError) {
+      box.querySelectorAll("[data-catalog-case-title]").forEach(function (label) {
+        var id = label.getAttribute("data-catalog-case-title");
+        var item = catalog.find(function (entry) { return entry.id === id; });
+        label.textContent = item ? item.title : id;
+      });
+      var task = run.issued || run.draft, issue = box.querySelector('[data-report="assignment"]');
+      if (issue && !run.issued) issue.disabled = task.scenarioIds.length < 2 || task.scenarioIds.length > 5 ||
+        task.scenarioIds.some(function (id) { return !catalog.some(function (entry) { return entry.id === id; }); });
+      filterCases();
+    }
+    if (retry) {
+      var show = catalogueRetryShown();
+      if (!show && document.activeElement === retry) {
+        var select = $("#pcl-add-case"), filter = $("#pcl-filter");
+        var destination = select && !select.disabled && select.options.length > 1 ? select : filter;
+        if (destination) destination.focus({preventScroll:true});
+      }
+      retry.hidden = !show;
+    }
+  }
   function loadCatalog() {
+    if (catalogLoading) return;
+    catalogLoading = true;
     catalogError = false;
+    syncCatalogPanel();
     PP.loadJson("scenarios/index.json").then(function (data) {
-      catalog = (data.items || data).filter(function (item) { return /^[a-z0-9_-]{1,48}$/i.test(item.id) && item.title; });
-      if (!catalog.length) throw new Error("empty");
-    }).catch(function () { catalogError = true; }).finally(function () { refreshIssue(); filterCases(); });
+      var found = (data.items || data).filter(function (item) { return /^[a-z0-9_-]{1,48}$/i.test(item.id) && item.title; });
+      if (!found.length) throw new Error("empty");
+      catalog = found;
+    }).catch(function () { catalogError = true; catalogRetryVisible = true; }).finally(function () {
+      catalogLoading = false;
+      syncCatalogPanel();
+    });
   }
   function refreshIssue() {
     if (journalPaused()) return;
@@ -675,7 +734,7 @@
     var items = task.scenarioIds.map(function (id, index) {
       var item = catalog.find(function (entry) { return entry.id === id; });
       if (!item) ready = false;
-      return '<li>' + esc(item ? item.title : id) + (run.issued ? "" : ' <button type="button" class="btn ghost" data-drop-case="' + index + '">Убрать</button>') + '</li>';
+      return '<li><span data-catalog-case-title="' + esc(id) + '">' + esc(item ? item.title : id) + '</span>' + (run.issued ? "" : ' <button type="button" class="btn ghost" data-drop-case="' + index + '">Убрать</button>') + '</li>';
     }).join("");
     var html = '<h4>Задание курсанту</h4>';
     if (!run.issued) {
@@ -687,7 +746,9 @@
     } else {
       html += '<p>' + (task.mode === "exam" ? "Экзамен" : "Тренировка") + ' · Состав выданного задания сохранён. Для другого варианта создайте новый пульт.</p>';
     }
-    if (!catalog.length && !run.issued) html += catalogError ? '<button type="button" class="btn secondary" data-reload-catalog>Загрузить каталог ещё раз</button>' : '<p>Загрузка каталога…</p>';
+    if (!run.issued) html += '<p id="pcl-catalog-status" role="status" aria-live="polite" aria-atomic="true">' + esc(catalogueStatus()) + '</p>' +
+      '<button type="button" class="btn secondary" data-reload-catalog' + (catalogueRetryShown() ? "" : " hidden") +
+      (catalogLoading ? ' aria-disabled="true"' : "") + '>' + esc(catalogueRetryLabel()) + '</button>';
     html += '<ol class="issue-list">' + items + '</ol>';
     if (!run.issued) html += '<label class="pc-field">Инструкция для курсанта<textarea id="pcl-brief" maxlength="600" rows="2" placeholder="Что нужно выполнить">' + esc(task.briefing) + '</textarea></label>';
     else if (task.briefing) html += '<p>' + esc(task.briefing) + '</p>';
@@ -788,6 +849,23 @@
   window.PP_CLASSROOM_LIVE.checkReport = checkReport;
   window.PP_CLASSROOM_LIVE.markAssignmentReportDurable = markAssignmentReportDurable;
   window.PP_CLASSROOM_LIVE.canLeaveBoard = canLeaveBoard;
+  // Capture an in-page comparison closure at explicit deletion confirmation.
+  // Never send or persist the local draft snapshot. Only affected boards
+  // participate; harmless navigation and unrelated sessions do not veto.
+  window.PP_CLASSROOM_LIVE.captureDeletionGuard = function(sessionId, all) {
+    function relevant(run){return all||run.sessionId===sessionId;}
+    function snapshot(){
+      var accepted=JSON.parse(pultObservedState).runs.filter(relevant),acceptedText=JSON.stringify(accepted);
+      var volatileText=pultUnconfirmed?JSON.stringify(store.runs.filter(relevant)):acceptedText;
+      var run=currentRun(),fields=run&&relevant(run)?unsubmittedBoardFields().map(function(field){
+        return [run.id,field.name,field.id,field.dataset.teamTask,field.dataset.personTask,field.value,field.defaultValue];
+      }):[];
+      return JSON.stringify([acceptedText,volatileText===acceptedText?null:volatileText,fields]);
+    }
+    var expected;
+    try{expected=snapshot();}catch(e){return function(){return false;};}
+    return function(){try{return snapshot()===expected;}catch(e){return false;}};
+  };
   var demoRemovalNotices={
     ru:"Очистка демо отменена: сохранение изменений пульта не подтверждено. Сохраните изменения или экспортируйте текущий отчёт и явно подтвердите перезагрузку.",
     en:"Demo removal cancelled: control board changes are not confirmed in storage. Save them, or export the current report and explicitly confirm a reload.",
@@ -830,7 +908,10 @@
     var button = event.target.closest("button"); if (!button) return;
     if (button.matches("[data-drop-case],[data-create-run],[data-team-distribute],[data-run-action],[data-stage],[data-open-run],[data-report]") &&
         !userActionAllowed()) return;
-    if (button.hasAttribute("data-reload-catalog")) loadCatalog();
+    if (button.hasAttribute("data-reload-catalog")) {
+      if (!button.hidden && !catalogLoading && button.getAttribute("aria-disabled") !== "true") loadCatalog();
+      return;
+    }
     if (button.hasAttribute("data-drop-case")) {
       var run = currentRun();
       if (run && !run.issued) updateIssue(run, run.draft.scenarioIds.filter(function (id, i) { return i !== Number(button.dataset.dropCase); }));
@@ -853,6 +934,9 @@
   root.addEventListener("change", function (event) {
     if (journalPaused()) { render(); return; }
     var target = event.target;
+    if(target.id==="pc-live-template"){
+      var selected=target.value,list=templates();showTemplateNotice(!!selected&&!list.some(function(item){return item.id===selected;}));return;
+    }
     if (target.matches("#pcl-add-case,#pcl-mode,#pcl-brief,#pc-live-journal,#pcl-team-count,[data-person]") &&
         !userActionAllowed()) return;
     var draftRun = currentRun();

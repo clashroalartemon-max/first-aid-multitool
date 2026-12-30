@@ -11,6 +11,9 @@
   var letters = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЭЮЯ".split("");
   var letter = "all";
   var query = "";
+  var catalogState = "loading";
+  var catalogInFlight = false;
+  var searchTimer;
 
   function lang() {
     // The catalogue loader uses the saved locale; the document's lang may be
@@ -108,6 +111,10 @@
   }
 
   function renderList() {
+    if (catalogState !== "ready") return;
+    var active = document.activeElement;
+    var article = active && listEl.contains(active) && active.matches("a[href]") ? active.closest("article") : null;
+    var previousLink = article ? { id: article.id, href: active.getAttribute("href") } : null;
     var list = filtered();
     if (!list.length) {
       listEl.innerHTML = '<div class="notice"><p>' + t_none() + "</p></div>";
@@ -130,6 +137,14 @@
     if (countEl) countEl.textContent = isZh()
       ? "显示 " + list.length + " / " + items.length
       : (isEn() ? "Showing " + list.length + " of " + items.length : "Показано " + list.length + " из " + items.length);
+    if (previousLink) {
+      var same = document.getElementById(previousLink.id);
+      var link = same && listEl.contains(same) && Array.from(same.querySelectorAll("a[href]")).find(function (a) {
+        return a.getAttribute("href") === previousLink.href;
+      });
+      if (link) link.focus();
+      else if (searchEl) searchEl.focus();
+    }
   }
 
   function render() {
@@ -139,7 +154,7 @@
 
   azEl && azEl.addEventListener("click", function (e) {
     var b = e.target.closest("[data-l]");
-    if (!b || b.disabled) return;
+    if (catalogState !== "ready" || !b || b.disabled) return;
     letter = b.getAttribute("data-l");
     // Keep the native buttons in place: replacing the focused control after
     // Enter or Space drops keyboard focus and restarts the tab sequence.
@@ -152,30 +167,80 @@
   });
 
   if (searchEl) {
-    var t;
     searchEl.addEventListener("input", function () {
-      clearTimeout(t);
-      t = setTimeout(function () {
-        query = searchEl.value.trim();
-        renderList();
-      }, 120);
+      clearTimeout(searchTimer);
+      query = searchEl.value.trim();
+      searchTimer = setTimeout(renderList, 120);
     });
   }
 
-  function loadPage() {
-    if (!listEl) return;
-    PP.loadJson("data/glossary.json")
-      .then(function (data) {
-        items = (data.items || []).slice().sort(function (a, b) {
-          return a.term.localeCompare(b.term, "ru");
-        });
-        render();
-        var hash = location.hash.replace("#g-", "");
-        if (hash && document.getElementById("g-" + hash)) {
-          document.getElementById("g-" + hash).scrollIntoView({ behavior: "instant", block: "start" });
-        }
-      })
-      .catch(function (err) { PP.renderError(listEl, err); });
+  function pageCopy(ru, en, zh) {
+    return isEn() ? en : isZh() ? zh : ru;
+  }
+
+  function setCatalogState(state) {
+    catalogState = state;
+    listEl.dataset.catalogState = state;
+    if (state !== "ready") {
+      if (countEl) countEl.textContent = "";
+      if (azEl) azEl.hidden = true;
+    }
+  }
+
+  function loadPage(event) {
+    if (!listEl || catalogInFlight) return;
+    catalogInFlight = true;
+    var retry = event && event.currentTarget;
+    setCatalogState("loading");
+    if (retry) {
+      retry.setAttribute("aria-disabled", "true");
+      var pendingNotice = retry.previousElementSibling;
+      pendingNotice.setAttribute("role", "status");
+      pendingNotice.textContent = pageCopy("Повторная загрузка терминов…", "Retrying term load…", "正在重新加载术语…");
+    } else {
+      listEl.innerHTML = '<p class="empty" role="status">' + esc(pageCopy("Загрузка терминов…", "Loading terms…", "正在加载术语…")) + "</p>";
+    }
+    var selected = lang();
+    var bundled = Boolean(window.PP_EMBEDDED) || location.pathname.startsWith("/assets/www/");
+    var path = !bundled && (selected === "en" || selected === "zh") ? selected + "/data/glossary.json" : "data/glossary.json";
+    return PP.loadJson(path).then(function (data) {
+      if (!data || !Array.isArray(data.items)) throw new Error("Invalid glossary catalogue");
+      var restoreSearch = retry && document.activeElement === retry;
+      items = data.items.slice().sort(function (a, b) {
+        return a.term.localeCompare(b.term, "ru");
+      });
+      if (searchEl) query = searchEl.value.trim();
+      clearTimeout(searchTimer);
+      setCatalogState("ready");
+      render();
+      var hash = location.hash.replace("#g-", "");
+      if (!retry && !query && hash && document.getElementById("g-" + hash)) {
+        document.getElementById("g-" + hash).scrollIntoView({ behavior: "instant", block: "start" });
+      }
+      if (restoreSearch && searchEl) searchEl.focus();
+    }).catch(function (err) {
+      setCatalogState("error");
+      var notice;
+      if (retry && retry.isConnected) {
+        notice = retry.previousElementSibling;
+      } else {
+        listEl.replaceChildren();
+        var panel = document.createElement("div");
+        panel.className = "pp-card";
+        notice = document.createElement("div");
+        retry = document.createElement("button");
+        retry.type = "button";
+        retry.id = "glossary-retry";
+        retry.className = "btn secondary";
+        retry.textContent = pageCopy("Повторить загрузку", "Try loading again", "重新加载");
+        retry.addEventListener("click", loadPage);
+        panel.append(notice, retry);
+        listEl.append(panel);
+      }
+      notice.setAttribute("role", "alert");
+      PP.renderError(notice, err);
+      retry.removeAttribute("aria-disabled");
+    }).finally(function () { catalogInFlight = false; });
   }
 
   /* ---------- Автоссылки в методичке ---------- */
@@ -267,6 +332,8 @@
     ready: ensureGlossary
   };
 
-  loadPage();
-  ensureGlossary(function () {});
+  // Standalone catalogue and method cross-links are different consumers.
+  // Only the method page needs the historic matcher loader at startup.
+  if (listEl) loadPage();
+  else ensureGlossary(function () {});
 })();

@@ -82,7 +82,33 @@ assert.match(learnerHtml, /Три шага до результата/);
 assert.match(learnerHtml, /learning-hub\.css\?v=1\.1/);
 assert.match(learnerJs, /pp-learner-assignment-v1/);
 assert.match(learnerJs, /function loadScenarioCatalog/);
-assert.match(learnerJs, /function localized\(ru, en\)/);
+// Verify the actual learner localization helper's behavior, not its formal
+// argument count. Execute its source and the shared PP.t implementation in an
+// isolated context, with a controlled dictionary and selected language.
+const localeStart = learnerJs.indexOf("  function localized(");
+const localeEnd = learnerJs.indexOf("  function escapeHtml(", localeStart);
+assert.ok(localeStart >= 0 && localeEnd > localeStart, "learner locale helper source boundary");
+const commonJs = fs.readFileSync("js/common.js", "utf8");
+const sharedStart = commonJs.indexOf("  function tr(");
+const sharedEnd = commonJs.indexOf("  function renderError(", sharedStart);
+assert.ok(sharedStart >= 0 && sharedEnd > sharedStart, "shared locale helper source boundary");
+let selectedLocale = "ru";
+const ruLabel = "Проверяем список", enLabel = "Checking the list", zhDictionary = "正在检查列表", zhExplicit = "正在验证列表";
+const localeContext = { window: { PP_SETTINGS: { translate: value => value === ruLabel ? zhDictionary : value } },
+  currentLang: () => selectedLocale };
+vm.runInNewContext(commonJs.slice(sharedStart, sharedEnd), localeContext);
+localeContext.PP = localeContext.window.PP = { t: localeContext.tr, getLang: () => selectedLocale };
+vm.runInNewContext(learnerJs.slice(localeStart, localeEnd), localeContext);
+assert.equal(typeof localeContext.localized, "function");
+for (const [lang, twoArgs, threeArgs] of [["ru", ruLabel, ruLabel], ["en", enLabel, enLabel], ["zh", zhDictionary, zhExplicit]]) {
+  selectedLocale = lang;
+  assert.equal(localeContext.localized(ruLabel, enLabel), twoArgs, lang + " legacy two-argument locale behavior");
+  assert.equal(localeContext.localized(ruLabel, enLabel, zhExplicit), threeArgs, lang + " explicit third locale behavior");
+  assert.equal(localeContext.localized(ruLabel, enLabel, undefined), twoArgs, lang + " absent explicit third locale retains legacy behavior");
+}
+selectedLocale = "zh";
+assert.equal(localeContext.localized("Нет перевода", "No dictionary entry"), "No dictionary entry", "legacy Chinese fallback when dictionary has no entry");
+assert.equal(localeContext.localized("Нет перевода", "No dictionary entry", zhExplicit), zhExplicit, "explicit Chinese overrides missing dictionary entry");
 assert.match(learnerJs, /PP\.t\(ru, en\)/, "catalog status messages must follow the selected interface language");
 assert.match(learnerJs, /scenarioCatalogState = "loading"/);
 assert.match(learnerJs, /scenarioCatalogState = "ready"/);

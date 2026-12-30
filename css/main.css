@@ -1143,6 +1143,9 @@ body.cmdk-open{overflow:hidden}
   position:fixed;inset:0;z-index:220;display:grid;justify-items:center;align-items:start;
   padding:10vh 16px 24px;background:rgba(6,18,34,.58);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  /* Short or enlarged-text viewports can overflow the existing fixed panel.
+     Scroll the overlay only when needed, never the background document. */
+  overflow-y:auto;overscroll-behavior:contain;
 }
 .cmdk[hidden]{display:none}
 .cmdk-panel{

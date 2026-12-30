@@ -4,7 +4,7 @@ const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,"
 const LK="pp-teacher-lesson-plan-v1",IK="pp-teacher-incidents-v1",LANG="pp-lang";
 const stored=p=>p.evaluate(keys=>keys.map(k=>localStorage.getItem(k)),[LK,IK,LANG]);
 async function settle(p,id){await p.waitForFunction(id=>document.getElementById(id).dataset.storagePending!=="true",id);}
-async function ready(p){await p.waitForFunction(()=>document.querySelector("#tl-topic").options.length>1&&!document.querySelector("#ib-save").disabled);}
+async function ready(p){await p.waitForFunction(()=>{const topic=document.querySelector("#tl-topic"),save=document.querySelector("#ib-save");return document.readyState!=="loading"&&!!topic&&!!save&&topic.options.length>1&&!save.disabled;});}
 async function download(p,selector){const [d]=await Promise.all([p.waitForEvent("download"),p.click(selector)]);return JSON.parse(await fs.readFile(await d.path(),"utf8"));}
 async function change(p,next,decision){
  const pick=p.locator("[data-lang-select]");await pick.focus();

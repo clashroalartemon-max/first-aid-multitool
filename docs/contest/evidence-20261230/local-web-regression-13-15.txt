@@ -1,0 +1,69 @@
+Independent local Linux / Chromium 158, 30.12.2026 UTC. Technical observations only, no real participant, physical, medical/legal or public .13-.15 acceptance claim.
+
+BASELINE signed .12 blob56efbfa0b36334d039c0a66b736689d094192a4f: synthetic held/503 catalogue and native keyboard debounce observations:
+{"lang":"ru","initial":{"list":"Загрузка вопросов…","count":"","disabled":true},"pending":{"list":"По запросу ничего не найдено. Попробуйте другое слово или задайте вопрос на странице обратной связи.","count":"Найдено: 0","disabled":true},"failed":{"list":"Не удалось загрузить данные.\n\nFailed to fetch\n\nПроверьте, что файл находится на месте и доступен серверу.","count":"Найдено: 0","disabled":true},"afterSearch":{"list":"По запросу ничего не найдено. Попробуйте другое слово или задайте вопрос на странице обратной связи.","count":"Найдено: 0","disabled":true}}
+{"lang":"en","initial":{"list":"Loading questions…","count":"","disabled":true},"pending":{"list":"Nothing found. Try another word or ask your question on the feedback page.","count":"Found: 0","disabled":true},"failed":{"list":"Failed to load data.\n\nFailed to fetch\n\nCheck that the file exists and is available to the server.","count":"Found: 0","disabled":true},"afterSearch":{"list":"Nothing found. Try another word or ask your question on the feedback page.","count":"Found: 0","disabled":true}}
+{"lang":"zh","initial":{"list":"Загрузка вопросов…","count":"","disabled":true},"pending":{"list":"没有找到符合您请求的结果。尝试使用不同的词或在反馈页面上提出问题。","count":"找到：0","disabled":true},"failed":{"list":"无法加载数据。\n\nFailed to fetch\n\n请检查文件是否存在且服务器可以访问。","count":"找到：0","disabled":true},"afterSearch":{"list":"没有找到符合您请求的结果。尝试使用不同的词或在反馈页面上提出问题。","count":"找到：0","disabled":true}}
+{"lang":"en","documentLang":"en","requested":["/en/data/faq.json","/data/faq.json"],"count":14,"firstAnswerContainsCyrillic":true}
+{"lang":"zh","documentLang":"zh","requested":["/zh/data/faq.json","/data/faq.json"],"count":14,"firstAnswerContainsCyrillic":true}
+{"lang":"ru","pre":{"tag":"SUMMARY","id":"f-faq-registraciya","count":14},"after":{"tag":"BODY","count":1},"clock":"controlled 120ms debounce; actual native keyboard actions"}
+{"lang":"en","pre":{"tag":"SUMMARY","id":"f-faq-registraciya","count":14},"after":{"tag":"BODY","count":1},"clock":"controlled 120ms debounce; actual native keyboard actions"}
+{"lang":"zh","pre":{"tag":"SUMMARY","id":"f-faq-registraciya","count":14},"after":{"tag":"BODY","count":1},"clock":"controlled 120ms debounce; actual native keyboard actions"}
+{"lang":"ru","initial":{"list":"Загрузка терминов…","count":"","alphabet":0},"pending":{"list":"По этому запросу терминов нет. Попробуйте другое слово или выберите «Все».","count":"Показано 0 из 0","alphabet":0},"failed":{"list":"Не удалось загрузить данные.\n\nFailed to fetch\n\nПроверьте, что файл находится на месте и доступен серверу.","count":"Показано 0 из 0","alphabet":0},"afterSearch":{"list":"По этому запросу терминов нет. Попробуйте другое слово или выберите «Все».","count":"Показано 0 из 0","alphabet":0}}
+{"lang":"en","initial":{"list":"Loading terms…","count":"","alphabet":0},"pending":{"list":"No terms match this query. Try another word or choose All.","count":"Showing 0 of 0","alphabet":0},"failed":{"list":"Failed to load data.\n\nFailed to fetch\n\nCheck that the file exists and is available to the server.","count":"Showing 0 of 0","alphabet":0},"afterSearch":{"list":"No terms match this query. Try another word or choose All.","count":"Showing 0 of 0","alphabet":0}}
+{"lang":"zh","initial":{"list":"Загрузка терминов…","count":"","alphabet":0},"pending":{"list":"没有符合该查询的术语。请尝试其他词语或选择“全部”。","count":"显示 0 / 0","alphabet":0},"failed":{"list":"无法加载数据。\n\nFailed to fetch\n\n请检查文件是否存在且服务器可以访问。","count":"显示 0 / 0","alphabet":0},"afterSearch":{"list":"没有符合该查询的术语。请尝试其他词语或选择“全部”。","count":"显示 0 / 0","alphabet":0}}
+{"lang":"en","selectedOnly503":true,"documentLang":"en","requested":["/en/data/glossary.json","/data/glossary.json"],"count":42,"containsCyrillic":false}
+{"lang":"zh","selectedOnly503":true,"documentLang":"zh","requested":["/zh/data/glossary.json","/data/glossary.json"],"count":42,"containsCyrillic":true}
+{"lang":"ru","pre":{"tag":"A","id":"g-and","href":"method.html#m05","count":42},"after":{"tag":"BODY","href":null,"count":1},"clock":"controlled debounce, actual native keyboard"}
+{"lang":"en","pre":{"tag":"A","id":"g-skoraya","href":"method.html#m01","count":42},"after":{"tag":"BODY","href":null,"count":4},"clock":"controlled debounce, actual native keyboard"}
+{"lang":"zh","pre":{"tag":"A","id":"g-obzornyy-osmotr","href":"alg.html#node-2","count":42},"after":{"tag":"BODY","href":null,"count":1},"clock":"controlled debounce, actual native keyboard"}
+
+EXACT SIGNED LOCAL .13 blob6c02a78d9681c680bd93ba3e25e69a8265e25568 / pin23684c65032adafcf24cb181a27993cd3f916fe72b859b2b73c442e468a62a9e / native FAQ, prior accordion and locale startup:
+ru: held initial + 503 + repeated 503 + recovery; no false count/error replacement, selected locale only, same retry focus, double activation blocked, latest query preserved, focus respected, all 14 restored, no navigation/JS/external.
+en: held initial + 503 + repeated 503 + recovery; no false count/error replacement, selected locale only, same retry focus, double activation blocked, latest query preserved, focus respected, all 14 restored, no navigation/JS/external.
+zh: held initial + 503 + repeated 503 + recovery; no false count/error replacement, selected locale only, same retry focus, double activation blocked, latest query preserved, focus respected, all 14 restored, no navigation/JS/external.
+ru 320px PASS: filtered/manual/bulk state, keyboard, disabled empty count, reflow, no JS/external.
+ru 1024px PASS: filtered/manual/bulk state, keyboard, disabled empty count, reflow, no JS/external.
+en 320px PASS: filtered/manual/bulk state, keyboard, disabled empty count, reflow, no JS/external.
+en 1024px PASS: filtered/manual/bulk state, keyboard, disabled empty count, reflow, no JS/external.
+zh 320px PASS: filtered/manual/bulk state, keyboard, disabled empty count, reflow, no JS/external.
+zh 1024px PASS: filtered/manual/bulk state, keyboard, disabled empty count, reflow, no JS/external.
+{"count":4,"errors":[],"external":[]}
+
+EXACT SIGNED LOCAL .14 blobbc59f87446ea23a6d9b5ce5add9615dd1c573260 / pin16125739914fbe1d6e510199f0e6cae51afebc09a21645e3eca00debdbb59ad2 / FAQ and standalone glossary recovery/keyboard, held heading and old regressions:
+ru: controlled debounce + native keyboard, matching summary/link focus, removed result and empty bulk recover to search, outside target retained, actual preserved link navigation.
+en: controlled debounce + native keyboard, matching summary/link focus, removed result and empty bulk recover to search, outside target retained, actual preserved link navigation.
+zh: controlled debounce + native keyboard, matching summary/link focus, removed result and empty bulk recover to search, outside target retained, actual preserved link navigation.
+ru: held initial + 503 + repeated 503 + recovery; no false count/error replacement, selected locale only, same retry focus, double activation blocked, latest query preserved, focus respected, all 14 restored, no navigation/JS/external.
+en: held initial + 503 + repeated 503 + recovery; no false count/error replacement, selected locale only, same retry focus, double activation blocked, latest query preserved, focus respected, all 14 restored, no navigation/JS/external.
+zh: held initial + 503 + repeated 503 + recovery; no false count/error replacement, selected locale only, same retry focus, double activation blocked, latest query preserved, focus respected, all 14 restored, no navigation/JS/external.
+ru: standalone held/503 twice/recovery selected only, latest query/no false count, focus and alphabet preserved; controlled debounce retained/removed actual link, method autolink still renders, no JS/external.
+en: standalone held/503 twice/recovery selected only, latest query/no false count, focus and alphabet preserved; controlled debounce retained/removed actual link, method autolink still renders, no JS/external.
+zh: standalone held/503 twice/recovery selected only, latest query/no false count, focus and alphabet preserved; controlled debounce retained/removed actual link, method autolink still renders, no JS/external.
+{"lang":"en","headingBeforeDictionaryRelease":"Glossary","headingAfterDictionaryRelease":"Glossary","selectedSource":42}
+{"lang":"zh","headingBeforeDictionaryRelease":"术语表","headingAfterDictionaryRelease":"术语表","selectedSource":42}
+PASS ru/320: Enter/Space, unchanged focus node, next Tab, All restores, selected state announced
+PASS ru/390: Enter/Space, unchanged focus node, next Tab, All restores, selected state announced
+PASS ru/1365: Enter/Space, unchanged focus node, next Tab, All restores, selected state announced
+PASS en/320: Enter/Space, unchanged focus node, next Tab, All restores, selected state announced
+PASS en/390: Enter/Space, unchanged focus node, next Tab, All restores, selected state announced
+PASS en/1365: Enter/Space, unchanged focus node, next Tab, All restores, selected state announced
+PASS zh/320: alphabet absent, search remains functional
+PASS zh/390: alphabet absent, search remains functional
+PASS zh/1365: alphabet absent, search remains functional
+{"count":4,"errors":[],"external":[]}
+
+EXACT SIGNED LOCAL .15 blob37ae9592ee580738e809ce68fbc33efe1bf99703 / pin2a60fc5c02cd78a4869cf06d46b70d351e9cb052c2f0da0d4a22cdbc218487ad / targeted inherited retries and locale startup after shared settings edits:
+ru: held initial + 503 + repeated 503 + recovery; no false count/error replacement, selected locale only, same retry focus, double activation blocked, latest query preserved, focus respected, all 14 restored, no navigation/JS/external.
+en: held initial + 503 + repeated 503 + recovery; no false count/error replacement, selected locale only, same retry focus, double activation blocked, latest query preserved, focus respected, all 14 restored, no navigation/JS/external.
+zh: held initial + 503 + repeated 503 + recovery; no false count/error replacement, selected locale only, same retry focus, double activation blocked, latest query preserved, focus respected, all 14 restored, no navigation/JS/external.
+ru: standalone held/503 twice/recovery selected only, latest query/no false count, focus and alphabet preserved; controlled debounce retained/removed actual link, method autolink still renders, no JS/external.
+en: standalone held/503 twice/recovery selected only, latest query/no false count, focus and alphabet preserved; controlled debounce retained/removed actual link, method autolink still renders, no JS/external.
+zh: standalone held/503 twice/recovery selected only, latest query/no false count, focus and alphabet preserved; controlled debounce retained/removed actual link, method autolink still renders, no JS/external.
+{"count":4,"errors":[],"external":[]}
+data 29 29 changed ['data/bank-review/en.json', 'data/bank-review/ru.json', 'data/bank-review/zh.json']
+en/data 25 25 changed []
+zh/data 25 25 changed []
+scenarios 2 2 changed []
+en/scenarios 2 2 changed []
+zh/scenarios 2 2 changed []

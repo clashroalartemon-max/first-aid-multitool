@@ -9,9 +9,39 @@
     return new URL(path, document.baseURI).href;
   }
 
+  // Only the two raw, immutable teacher-page indexes are shared across
+  // the strict-root builders and the ordinary locale-aware loader. Keep
+  // distinct URLs, the signed verifier, and an unread Response per document.
+  var teacherIndexResponses = Object.create(null);
+  function teacherIndexEligible(path) {
+    return (path === "scenarios/index.json" || path === "tests/index.json") &&
+      document.body && document.body.dataset.page === "teachers" &&
+      location.pathname.split("/").pop() === "teachers.html" && !isBundledPage() &&
+      resolveUrl(path) === new URL(path, location.href).href;
+  }
+  function loadTeacherIndexResponse(path) {
+    if (!teacherIndexEligible(path)) return window.PP_TRUST.data(path);
+    var url = resolveUrl(path);
+    var existing = teacherIndexResponses[url];
+    if (existing) {
+      // A caller which would otherwise have made an independent request
+      // may do so after the shared first attempt fails. The original owner
+      // still receives its actual failure; never substitute another success.
+      return existing.then(function (response) { return response.clone(); }, function () {
+        return window.PP_TRUST.data(url);
+      });
+    }
+    var pending = window.PP_TRUST.data(url);
+    teacherIndexResponses[url] = pending;
+    pending.catch(function () {
+      if (teacherIndexResponses[url] === pending) delete teacherIndexResponses[url];
+    });
+    return pending.then(function (response) { return response.clone(); });
+  }
+
   function fetchText(path) {
     var resource = resolveUrl(path);
-    var request = window.PP_TRUST.data(resource);
+    var request = teacherIndexEligible(path) ? loadTeacherIndexResponse(path) : window.PP_TRUST.data(resource);
     return request.then(function (r) {
       if (!r.ok) throw new Error("Не удалось загрузить " + path + " (код " + r.status + ")");
       return r.text();
@@ -290,6 +320,7 @@
   window.PP = {
     DATA_BASE: DATA_BASE,
     loadJson: loadJson,
+    loadTeacherIndexResponse: loadTeacherIndexResponse,
     loadPaletteJson: loadPaletteJson,
     loadKnowledgeJson: loadKnowledgeJson,
     loadReferenceJson: loadReferenceJson,

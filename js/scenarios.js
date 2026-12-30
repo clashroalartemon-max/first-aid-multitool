@@ -99,6 +99,18 @@
     if(!state.scenario||state.mission||state.timed||state.missionMode==="exam"||!playerPane||playerPane.hidden)return false;
     var unfinished=!state.finished||!!choicesEl.querySelector("[data-correct-step]");
     return unfinished&&(state.path.length>0||!!(studyQuote&&studyQuote.value.trim()));
+  },isAssignedExamActive:function(){
+    // Language selection is a reload, which the existing exam interruption
+    // policy treats as a full discard. Report only the active assigned exam;
+    // explicit exits and completed reports retain their existing behavior.
+    return !!(state.mission&&state.mission.assigned&&state.mission.mode==="exam"&&playerPane&&!playerPane.hidden);
+  },isTimedPracticeActive:function(){
+    // Only a real countdown, not the catalogue preference. Non-keyed
+    // practice series share this guard; controlled/keyed routes do not.
+    // Read the existing deadline; do not extend, pause or expire it here.
+    var m=state.mission,ordinary=!m&&state.timed;
+    var series=m&&!m.session&&!m.assigned&&!m.incident&&m.mode==="practice"&&m.minutes>0;
+    return !!(state.scenario&&(ordinary||series)&&state.deadline&&remaining()>0&&playerPane&&!playerPane.hidden);
   }};
   if (studyLink) studyLink.addEventListener("click", function (event) {
     if (!canOpenPracticeReference()) { event.preventDefault(); return; }
@@ -435,7 +447,14 @@
       listPane.hidden = true;
       playerPane.hidden = false;
       renderMissionSummary(preserveScroll);
-      if(focusPlayer&&titleEl){titleEl.tabIndex=-1;titleEl.focus({preventScroll:true});}
+      if(focusPlayer&&titleEl){
+        titleEl.tabIndex=-1;titleEl.focus({preventScroll:true});
+        // The completed summary hides the player tools, so an enlarged
+        // sticky header can cover its title even at the normal scroll offset.
+        var bar=document.querySelector(".topbar"),top=titleEl.getBoundingClientRect().top;
+        if(bar&&top<bar.getBoundingClientRect().bottom)
+          window.scrollBy({top:top-bar.getBoundingClientRect().bottom-8,behavior:"instant"});
+      }
     } else openScenario(ids[mission.index],focusPlayer,null,preserveScroll);
     return true;
   }

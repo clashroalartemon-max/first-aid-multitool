@@ -537,8 +537,8 @@
   // consent policy. It prevents that picker from reloading unsaved constructor
   // edits before the normal handler runs; other modules retain their veto.
   var approvedLanguage=null, approvedTimer=null, draftNotice=null, noticeTimer=null;
-  function teacherDraftState() {
-    var state={dirty:editRevision!==cleanRevision,pending:saving||loading||importing};
+  function teacherDraftState(reason) {
+    var state={dirty:editRevision!==cleanRevision,pending:saving||loading||importing,reason:reason};
     document.dispatchEvent(new CustomEvent("pp:teacher-draft-check",{detail:state}));
     return state;
   }
@@ -552,11 +552,14 @@
     if(!picker || !picker.matches || !picker.matches("[data-lang-select]"))return;
     var current=document.documentElement.lang, next=picker.value;
     if(next===current||!/^(ru|en|zh)$/.test(next))return;
-    var state=teacherDraftState();
+    var state=teacherDraftState("language");
     var pending=state.pending, discard=state.dirty&&!pending&&window.confirm(state.pult?assignmentText(
       "Переключение языка перезагрузит страницу. Несохранённые изменения преподавателя, включая пульт, будут потеряны. Нажмите «Отмена», чтобы сохранить изменения, экспортировать отчёт или скопировать неподтверждённый текст. Переключить язык без сохранения?",
       "Changing language reloads the page. Unsaved teacher changes, including the control board, will be lost. Cancel to save changes, export the report or copy unsubmitted text. Change language without saving?",
-      "切换语言会重新加载页面，教师未保存的更改（包括管理台）将丢失。请取消后保存更改、导出报告或复制尚未提交的文本。仍不保存而切换语言吗？"):assignmentText(
+      "切换语言会重新加载页面，教师未保存的更改（包括管理台）将丢失。请取消后保存更改、导出报告或复制尚未提交的文本。仍不保存而切换语言吗？"):state.journal?assignmentText(
+      "Переключение языка перезагрузит страницу. Несохранённые данные преподавателя, включая поля журнала, будут потеряны. Нажмите «Отмена», чтобы сохранить или скопировать неподтверждённый текст. Переключить язык без сохранения?",
+      "Changing language reloads the page. Unsaved teacher data, including journal fields, will be lost. Cancel to save or copy the unsubmitted text. Change language without saving?",
+      "切换语言会重新加载页面，教师未保存的数据（包括日志字段）将丢失。请取消后保存或复制尚未提交的文本。仍不保存而切换语言吗？"):assignmentText(
       "Переключение языка перезагрузит страницу. Несохранённые черновики конструктора будут потеряны. Нажмите «Отмена», чтобы сохранить их или скачать JSON. Переключить язык без сохранения?",
       "Changing language reloads the page. Unsaved constructor drafts will be lost. Cancel to save them or download JSON first. Change language without saving?",
       "切换语言会重新加载页面，未保存的构建器草稿将丢失。请取消后保存或下载 JSON。仍不保存而切换语言吗？"));
@@ -572,7 +575,7 @@
     }
   },true);
   window.addEventListener("beforeunload",function(event){
-    var state=teacherDraftState();
+    var state=teacherDraftState("unload");
     if(!state.dirty&&!state.pending)return;
     // Only the confirmed language change with an actually saved preference
     // may skip the generic second confirmation. If the shared handler vetoes
@@ -638,10 +641,14 @@
     document.body.classList.remove("print-lesson");
     clearPrintFields();
   });
+  function loadRootIndex(path) {
+    return window.PP && typeof window.PP.loadTeacherIndexResponse === "function" ?
+      window.PP.loadTeacherIndexResponse(path) : window.PP_TRUST.data(path);
+  }
   Promise.all([
-    window.PP_TRUST.data("scenarios/index.json").then(function (r) { if (!r.ok) throw new Error("Не удалось загрузить банк ситуаций."); return r.json(); }),
+    loadRootIndex("scenarios/index.json").then(function (r) { if (!r.ok) throw new Error("Не удалось загрузить банк ситуаций."); return r.json(); }),
     window.PP_TRUST.data("scenarios/bank.json").then(function (r) { if (!r.ok) throw new Error("Не удалось загрузить список тематических блоков."); return r.json(); }),
-    window.PP_TRUST.data("tests/index.json").then(function (r) { if (!r.ok) throw new Error("Не удалось загрузить список тестов."); return r.json(); })
+    loadRootIndex("tests/index.json").then(function (r) { if (!r.ok) throw new Error("Не удалось загрузить список тестов."); return r.json(); })
   ]).then(function (data) {
     scenarios = Array.isArray(data[0].items) ? data[0].items : [];
     tests = Array.isArray(data[2].tests) ? data[2].tests : [];

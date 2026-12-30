@@ -24,20 +24,21 @@ function render(){
  const row=node('tr'),rep=repeat?(mark[repeat.a]||'—')+' / '+(mark[repeat.b]||'—')+' — '+outcome[repeat.outcome]+(repeat.originalComparable?'':' (нет сопоставимого первого наблюдения)'):'—';
  for(const value of [demo,criterion[c],mark[first.a]||'—',mark[first.b]||'—',outcome[first.outcome],rep])row.append(node('td',value));$('rows').append(row)
  }
- $('print').disabled=pending||!(r.packetCount||r.quarantined);$('export').disabled=$('print').disabled;
+ $('print').disabled=pending||!(r.packetCount||r.quarantined);$('export').disabled=$('print').disabled;$('cancel-imports').disabled=!pending;
 }
 function reset(){epoch++;pending=false;collector.clear();$('imports').disabled=false;$('imports').value='';if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null}out('status','Данные очищены.');render()}
 $('clear-review').onclick=reset;
+$('cancel-imports').onclick=()=>{if(!pending)return;epoch++;pending=false;$('imports').disabled=false;$('imports').value='';out('status','Чтение отменено. Ранее принятые листы и конфликты сохранены.');render();$('imports').focus()};
 $('imports').onchange=async e=>{
- const files=Array.from(e.target.files||[]);e.target.value='';if(!files.length)return;
+ const focused=document.activeElement===e.target,files=Array.from(e.target.files||[]);e.target.value='';if(!files.length)return;
  const ticket=++epoch;
  if(files.length>A.LIMIT){pending=false;$('imports').disabled=false;out('status','Не более 50 файлов; данные сохранены.');render();return}
- pending=true;$('imports').disabled=true;render();out('status','Чтение…');
+ pending=true;$('imports').disabled=true;render();out('status','Чтение…');if(focused)$('cancel-imports').focus();
  const raws=[];
  for(const file of files){try{if(!Number.isSafeInteger(file.size)||file.size<=0||file.size>A.MAX_BYTES)throw Error('size');const b=await file.arrayBuffer();if(!(b instanceof ArrayBuffer)||b.byteLength!==file.size)throw Error('size');raws.push(C.decodeStrict(b,A.MAX_BYTES))}catch{raws.push(null)}if(ticket!==epoch)return}
- if(ticket!==epoch)return;const result=collector.ingest(raws);pending=false;$('imports').disabled=false;
+ if(ticket!==epoch)return;const cancelFocused=document.activeElement===$('cancel-imports'),result=collector.ingest(raws);pending=false;$('imports').disabled=false;
  out('status',result.committed?'Новых: '+result.added+'; повторов: '+result.repeat+'; конфликтов: '+result.conflict+'; отклонено: '+result.bad+'. Ключей: '+result.known+'.':'Слишком много ключей, подборка сохранена.');
- render();
+ render();if(cancelFocused||focused&&document.activeElement===document.body)$('imports').focus();
 };
 $('print').onclick=()=>{if(!$('print').disabled)window.print()};
 $('export').onclick=()=>{if(!$('export').disabled)download('ST-K7-observer-comparison.json',collector.report())};

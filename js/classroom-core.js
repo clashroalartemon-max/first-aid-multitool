@@ -91,6 +91,43 @@
     value(0);space();if(i!==raw.length)bad();
     try{return JSON.parse(raw);}catch(_){bad();}
   }
+  // Native JSON.parse decides syntax first. A linear lexical pass then
+  // detects decoded duplicate member names in each object scope, which
+  // JSON.parse alone silently collapses. There is no smaller data-size or
+  // token cap here: existing valid persistent journals and boards remain readable.
+  function rejectDuplicateStoredMembers(raw) {
+    var scopes=[];
+    for(var i=0;i<raw.length;i++){
+      var ch=raw.charAt(i);
+      if(ch==="{")scopes.push(new Set());
+      else if(ch==="[")scopes.push(null);
+      else if(ch==="}"||ch==="]")scopes.pop();
+      else if(ch==='"'){
+        var start=i,escaped=false;
+        for(i++;i<raw.length;i++){
+          ch=raw.charAt(i);
+          if(ch==="\\"){escaped=true;i++;}
+          else if(ch==='"')break;
+        }
+        var members=scopes[scopes.length-1];
+        if(!members)continue;
+        var end=i+1,next=end;
+        while(next<raw.length&&/[ \t\n\r]/.test(raw.charAt(next)))next++;
+        if(raw.charAt(next)!==":")continue;
+        // The complete JSON already passed native syntax checking. A key
+        // without an escape is its exact decoded UTF-16 content. Escaped
+        // aliases still use native decoding, including surrogate pairs.
+        var decoded=escaped?JSON.parse(raw.slice(start,end)):raw.slice(start+1,end-1);
+        if(members.has(decoded))throw new Error("duplicate stored member");
+        members.add(decoded);
+      }
+    }
+  }
+  function parseStoredJson(raw) {
+    var parsed=JSON.parse(raw);
+    rejectDuplicateStoredMembers(raw);
+    return parsed;
+  }
   function parseScenarioResult(raw) {
     var data=parseStrictJson(raw,40000,"Файл результата ситуации пуст или превышает 40 КБ.","Файл результата ситуации не является корректным JSON.");
     if (!data || typeof data !== "object" || Array.isArray(data) || data.kind !== "pp-scenario-result" || data.version !== 1) throw new Error("Это не файл результата ситуации First Aid Multitool.");
@@ -330,5 +367,5 @@
     var parsed=parseStrictJson(raw,1000000,"Файл пуст или превышает 1 МБ.","Файл не является корректным JSON.");
     return normalizeState(parsed);
   }
-  root.PP_CLASSROOM_CORE = { version: VERSION, rubric: RUBRIC, topics: TOPICS, blank: blank, normalizeState: normalizeState, stats: stats, studentAnalytics: studentAnalytics, groupAnalytics: groupAnalytics, stagePercent: stagePercent, quizResultsSummary: quizResultsSummary, parseQuizResult: parseQuizResult, parseScenarioResult: parseScenarioResult, parseScenarioMissionResult: parseScenarioMissionResult, resolveImportTarget: resolveImportTarget, csvCell: csvCell, exportCSV: exportCSV, parseImport: parseImport, parseStrictJson:parseStrictJson, limits: { sessions: MAX_SESSIONS, students: MAX_STUDENTS } };
+  root.PP_CLASSROOM_CORE = { version: VERSION, rubric: RUBRIC, topics: TOPICS, blank: blank, normalizeState: normalizeState, stats: stats, studentAnalytics: studentAnalytics, groupAnalytics: groupAnalytics, stagePercent: stagePercent, quizResultsSummary: quizResultsSummary, parseQuizResult: parseQuizResult, parseScenarioResult: parseScenarioResult, parseScenarioMissionResult: parseScenarioMissionResult, resolveImportTarget: resolveImportTarget, csvCell: csvCell, exportCSV: exportCSV, parseImport: parseImport, parseStrictJson:parseStrictJson, parseStoredJson:parseStoredJson, limits: { sessions: MAX_SESSIONS, students: MAX_STUDENTS } };
 })(typeof window !== "undefined" ? window : globalThis);

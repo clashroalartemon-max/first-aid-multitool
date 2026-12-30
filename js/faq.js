@@ -17,6 +17,7 @@
   var query = "";
   var catalogState = "loading";
   var catalogInFlight = false;
+  var searchTimer;
 
   function tr(text) {
     if (!window.PP_SETTINGS || typeof window.PP_SETTINGS.translate !== "function") return text;
@@ -70,16 +71,48 @@
     if (openBtn.textContent !== label) openBtn.textContent = label;
   }
 
+  function focusBeforeRender() {
+    var active = document.activeElement;
+    if (active && active === openBtn) return { bulk: true };
+    if (!active || !listEl.contains(active)) return null;
+    var detail = active.closest("details");
+    if (!detail) return null;
+    var link = active.matches("a[href]") ? active : null;
+    return { id: detail.id, href: link ? link.getAttribute("href") : null };
+  }
+
+  function restoreRenderFocus(previous) {
+    if (!previous) return;
+    if (previous.bulk) {
+      if (openBtn.disabled && searchEl) searchEl.focus();
+      return;
+    }
+    var detail = document.getElementById(previous.id);
+    var target = null;
+    if (detail && listEl.contains(detail)) {
+      if (previous.href && detail.open) {
+        target = Array.from(detail.querySelectorAll("a[href]")).find(function (a) {
+          return a.getAttribute("href") === previous.href;
+        });
+      }
+      if (!target) target = detail.querySelector("summary");
+    }
+    if (target) target.focus();
+    else if (searchEl) searchEl.focus();
+  }
+
   function render() {
     // Search remains editable while the signed catalogue is unavailable,
     // but an uncompleted request is not an empty search result.
     if (catalogState !== "ready") return;
+    var previousFocus = focusBeforeRender();
     var previousOpen = new Set(Array.from(listEl.querySelectorAll("details[open]")).map(function (d) { return d.id; }));
     var list = items.filter(matched);
     if (!list.length) {
       listEl.innerHTML = '<div class="notice"><p>По запросу ничего не найдено. Попробуйте другое слово или задайте вопрос на странице обратной связи.</p></div>';
       if (countEl) countEl.textContent = tr3("Найдено: ", "Found: ", "找到：") + "0";
       updateOpenButton();
+      restoreRenderFocus(previousFocus);
       return;
     }
     var groups = [];
@@ -106,14 +139,14 @@
     listEl.querySelectorAll("details").forEach(function (d) { if (previousOpen.has(d.id)) d.open = true; });
     updateOpenButton();
     if (countEl) countEl.textContent = tr3("Найдено: ", "Found: ", "找到：") + list.length;
+    restoreRenderFocus(previousFocus);
   }
 
   if (searchEl) {
-    var t;
     searchEl.addEventListener("input", function () {
-      clearTimeout(t);
+      clearTimeout(searchTimer);
       query = searchEl.value.trim();
-      t = setTimeout(render, 120);
+      searchTimer = setTimeout(render, 120);
     });
   }
 
@@ -164,6 +197,9 @@
       var restoreSearch = retry && document.activeElement === retry;
       items = data.items;
       if (searchEl) query = searchEl.value.trim();
+      // The successful load will render the latest query itself. A pending
+      // input debounce must not replace the new focused result again.
+      clearTimeout(searchTimer);
       setCatalogState("ready");
       render();
       var hash = location.hash.replace("#f-", "");

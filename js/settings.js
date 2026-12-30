@@ -1842,7 +1842,12 @@
     } else {
       translating = true;
       try {
-        walk(document.body);
+        // These verified Russian documents start with native Russian markup
+        // and their locale cannot change in place. There is no translated text
+        // or attribute to restore, so the initial tree walk is a no-op. Keep
+        // other pages and live catalogue switching on their existing path.
+        var nativeRuPage=lang === "ru" && ["index.html","teachers.html","reference.html","tests.html"].indexOf(currentFile())!==-1;
+        if (!nativeRuPage) walk(document.body);
         rewriteMedia();
         applyTitle();
       } finally {
@@ -2133,6 +2138,33 @@
         });
         return;
       }
+      if (next !== current && window.PP_TEST_PAGE && window.PP_TEST_PAGE.hasUnsavedBuilder() &&
+          !window.confirm(T("Смена языка перезагрузит страницу. Изменённые настройки конструктора теста будут потеряны. Продолжить?",
+            "Changing the language reloads the page. Changes to the test builder settings will be lost. Continue?",
+            "切换语言将重新加载页面，已修改的组卷设置会丢失。是否继续？"))) {
+        cancelLanguageReload(current, {
+          ru: "Язык не изменён. Настройки конструктора теста остались в этой вкладке.",
+          en: "Language unchanged. Your test builder settings remain in this tab.",
+          zh: "语言未切换。组卷设置仍保留在此标签页。"
+        });
+        return;
+      }
+      if (next !== current && window.PP_SCENARIO_PAGE && window.PP_SCENARIO_PAGE.isAssignedExamActive()) {
+        cancelLanguageReload(current, {
+          ru: "Язык не изменён: идёт экзаменационное задание. Завершите его или явно выйдите из попытки, прежде чем менять язык.",
+          en: "Language unchanged: an assigned exam is in progress. Finish it or explicitly exit the attempt before changing language.",
+          zh: "语言未切换：当前正在执行考试任务。请先完成或明确退出本次考试，再切换语言。"
+        });
+        return;
+      }
+      if (next !== current && window.PP_SCENARIO_PAGE && window.PP_SCENARIO_PAGE.isTimedPracticeActive()) {
+        cancelLanguageReload(current, {
+          ru: "Язык не изменён: идёт тренировка на время. Завершите её или явно выйдите из попытки, прежде чем менять язык.",
+          en: "Language unchanged: the timed practice countdown is running. Finish or explicitly exit before changing language.",
+          zh: "语言未切换：限时练习正在计时。请先完成或明确退出本次练习，再切换语言。"
+        });
+        return;
+      }
       if (next !== current && window.PP_SCENARIO_PAGE && window.PP_SCENARIO_PAGE.hasUnsavedPractice() &&
           !window.confirm(T("Смена языка перезагрузит страницу. Путь текущей тренировки и личная заметка будут потеряны. Продолжить?",
             "Changing the language reloads the page. The current practice route and private note will be lost. Continue?",
@@ -2141,6 +2173,17 @@
           ru: "Язык не изменён. Текущая тренировка и личная заметка остались в этой вкладке.",
           en: "Language unchanged. Your current practice and private note remain in this tab.",
           zh: "语言未切换。当前练习和个人笔记仍保留在此标签页。"
+        });
+        return;
+      }
+      if (next !== current && window.PP_LEARNER_PAGE && window.PP_LEARNER_PAGE.hasUnsavedDraft() &&
+          !window.confirm(T("Смена языка перезагрузит страницу. Несохранённое задание, код и настройки будут потеряны. Ранее открытое задание может появиться снова. Продолжить?",
+            "Changing the language reloads the page. The unsaved assignment, code and settings will be lost. A previously started assignment may reappear. Continue?",
+            "切换语言将重新加载页面，尚未保存的任务、代码和设置会丢失。之前开始的任务可能再次显示。是否继续？"))) {
+        cancelLanguageReload(current, {
+          ru: "Язык не изменён. Текущее задание и код остались в этой вкладке.",
+          en: "Language unchanged. Your current assignment and code remain in this tab.",
+          zh: "语言未切换。当前任务和代码仍保留在此标签页。"
         });
         return;
       }
@@ -2164,6 +2207,24 @@
   }
 
   var transTimer = null;
+
+  // Reverse learning-search results and status already use the catalogue's
+  // selected language and explicitly opt out of generic text translation.
+  // Avoid a complete document walk for those particular mutations, while
+  // retaining nested translation overrides and media-path rewriting.
+  function needsScheduledTranslation(mutation) {
+    if (!mutation.addedNodes.length) return false;
+    var target=mutation.target;
+    if (currentFile() !== "reference.html" || !target.closest ||
+        !target.closest('#reference-learning[translate="no"]') ||
+        !target.closest('#ref-reverse-results,#ref-reverse-status')) return true;
+    return Array.prototype.some.call(mutation.addedNodes,function(node){
+      if (node.nodeType === 3) return translationAllowed(target);
+      if (node.nodeType !== 1 || translationAllowed(node)) return true;
+      var explicitOrMedia='[translate="yes" i],[translate=""],img[src]';
+      return node.matches(explicitOrMedia) || !!node.querySelector(explicitOrMedia);
+    });
+  }
 
   function scheduleTranslate() {
     if (transTimer) return;
@@ -2372,7 +2433,7 @@
       var mo = new MutationObserver(function (mutations) {
         if (translating) return;
         for (var i = 0; i < mutations.length; i++) {
-          if (mutations[i].addedNodes.length) {
+          if (needsScheduledTranslation(mutations[i])) {
             scheduleTranslate();
             return;
           }

@@ -50,6 +50,18 @@ fs.mkdirSync(outputDir, { recursive: true });
       for (const route of routes) {
         const response = await page.goto(base + "/" + route, { waitUntil: "networkidle", timeout: 45000 });
         if (!response || !response.ok()) throw new Error(route + " returned " + (response ? response.status() : "no response"));
+        // Network idle alone can precede DOM/load completion on a busy runner.
+        // Never allow an unobserved LCP or zero navigation timings to pass.
+        await page.waitForLoadState("load", { timeout: 45000 });
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        });
+        await page.waitForFunction(() => {
+          const nav = performance.getEntriesByType("navigation")[0];
+          return nav && nav.domContentLoadedEventEnd > 0 && nav.loadEventEnd > 0 &&
+            window.__qualityVitals && window.__qualityVitals.lcp > 0;
+        }, null, { timeout: 45000 });
         // Capture page performance before injecting axe-core. The audit bundle
         // is test infrastructure, not a resource the site ships to visitors.
         const metrics = await page.evaluate(() => {
@@ -114,7 +126,7 @@ fs.mkdirSync(outputDir, { recursive: true });
         // performance without pretending to replace field Core Web Vitals data.
         const budgetViolations = [];
         if (metrics.domContentLoadedMs > 5000) budgetViolations.push({ metric: "domContentLoadedMs", actual: metrics.domContentLoadedMs, limit: 5000 });
-        if (metrics.lcpMs !== null && metrics.lcpMs > 2500) budgetViolations.push({ metric: "lcpMs", actual: metrics.lcpMs, limit: 2500 });
+        if (metrics.lcpMs === null || metrics.lcpMs > 2500) budgetViolations.push({ metric: "lcpMs", actual: metrics.lcpMs, limit: 2500 });
         if (metrics.cls > 0.1) budgetViolations.push({ metric: "cls", actual: metrics.cls, limit: 0.1 });
         if (metrics.totalEncodedKB > 5000) budgetViolations.push({ metric: "totalEncodedKB", actual: metrics.totalEncodedKB, limit: 5000 });
         if (metrics.resourceCount > 160) budgetViolations.push({ metric: "resourceCount", actual: metrics.resourceCount, limit: 160 });
