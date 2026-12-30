@@ -638,7 +638,7 @@ var CORE = [
   "./lab/transfer/ui.js"
 ];
 
-const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEONbBM0V4KmcJVuc4D1qLlDlGqTG/Bh444vtxyu6JOg/2q79RGwMygVLC9O8fUO9vlPndaMtR+cvBK5HGXRTPcQ==";
+const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEqdFqAtoNojN7JFCMoSaxHiWovlTq0aGj3vGiLH4+zeJbAdbCZmSsp5wed9f1U4wvUC2Gc3wHPtvxQZCrS+cS6A==";
 const official = "https://clashroalartemon-max.github.io/first-aid-multitool/";
 const base = new URL("./", self.location.href);
 const manifestURL = new URL("release.json",base).href;
@@ -780,7 +780,24 @@ self.addEventListener("activate",event=>{
       if(oldSigned && oldSigned[1]===base.pathname) await caches.delete(name);
       else if(/^pp-v\d+\.\d+$/.test(name)){
         const old=await caches.open(name);
-        if(await old.match(new URL("index.html",base))) await caches.delete(name);
+        // Historical global cache names were not scope-qualified. Seeing our
+        // index does not prove that the entire namespace belongs to us.
+        // Keep any mixed or ambiguous legacy store; only delete a store
+        // whose keys are all canonical current-scope known paths.
+        if(await old.match(new URL("index.html",base))){
+          const keys=await old.keys();
+          const owned=keys.length>0&&keys.every(request=>{
+            const url=new URL(request.url);
+            if(request.method!=="GET"||url.origin!==base.origin||url.search||url.hash||!url.pathname.startsWith(base.pathname))return false;
+            const relative=url.pathname.slice(base.pathname.length);
+            // A nested index can be the root of a more specific legacy
+            // registration even when its resource is in our own CORE.
+            // That shared namespace is ambiguous, not ours to erase.
+            if(relative.endsWith("/index.html"))return false;
+            return relative===""||relative==="release.json"||paths.has(relative);
+          });
+          if(owned)await caches.delete(name);
+        }
       }
     }
     await self.clients.claim();
@@ -791,34 +808,36 @@ async function loadManifest(cache){
   const cached=await cache.match(manifestURL);
   try{
     if(!exactManifestResponse(cached))throw Error("Invalid cached release response");
-    return await verifiedManifest(cached);
+    return {files:await verifiedManifest(cached.clone()),response:cached};
   } catch {
     const fresh=await fetch(manifestURL,{cache:"no-store",mode:"same-origin",credentials:"omit",redirect:"error"});
     if(!exactManifestResponse(fresh))throw Error("Invalid release replacement response");
-    const verified=await verifiedManifest(fresh.clone());
-    await cache.put(manifestURL,fresh);
-    return verified;
+    const files=await verifiedManifest(fresh.clone());
+    let persisted=false;
+    // A runtime recovery may serve the exact pinned online response even
+    // when quota denies its cache write. This is not install readiness:
+    // installation still requires the complete persistent signed store.
+    try{
+      await cache.put(manifestURL,fresh.clone());
+      persisted=true;
+    }catch(error){if(error.name!=="QuotaExceededError")throw error;}
+    if(persisted)await exactManifestRecord(cache,await rawDigest(fresh));
+    return {files,response:fresh};
   }
 }
 async function serve(path) {
   const cache=await caches.open(storeName);
-  if(!manifest) manifest=loadManifest(cache).catch(e=>{manifest=null;throw e;});
-  const files=await manifest;
   if(path==="release.json"){
-    const response=await cache.match(manifestURL);
+    // Never use an in-memory manifest response for a later request. A
+    // missing persistent record must be independently verified online.
     try{
-      if(!exactManifestResponse(response))throw Error("Invalid cached release response");
-      await verifiedManifest(response.clone());
-      return response;
-    } catch {
-      manifest=null;
-      await loadManifest(cache);
-      const restored=await cache.match(manifestURL);
-      if(!exactManifestResponse(restored))throw Error("Invalid restored release response");
-      await verifiedManifest(restored.clone());
-      return restored;
-    }
+      const verified=await loadManifest(cache);
+      manifest=Promise.resolve(verified.files);
+      return verified.response;
+    }catch(error){manifest=null;throw error;}
   }
+  if(!manifest) manifest=loadManifest(cache).then(verified=>verified.files).catch(e=>{manifest=null;throw e;});
+  const files=await manifest;
   if(!Object.prototype.hasOwnProperty.call(files,path)) throw Error("Unlisted resource");
   const url=new URL(path,base);
   const hit=await cache.match(url);
@@ -838,7 +857,11 @@ async function serve(path) {
 self.addEventListener("fetch",event=>{
   const req=event.request, url=new URL(req.url);
   if(req.method!=="GET" || url.origin!==base.origin || !url.pathname.startsWith(base.pathname)) return;
-  const path=url.pathname.slice(base.pathname.length)||"index.html";
+  let path=url.pathname.slice(base.pathname.length)||"index.html";
+  // Static hosting serves directory indexes online. Offline, use only a
+  // canonical index already listed in the exact signed CORE; no broad
+  // navigation fallback or alias cache entry for unknown paths.
+  if(path.endsWith("/") && paths.has(path+"index.html"))path+="index.html";
   if(!paths.has(path) && path!=="release.json" && !optionalPath(path)) return;
   event.respondWith(serve(path).catch(()=>Response.error()));
 });

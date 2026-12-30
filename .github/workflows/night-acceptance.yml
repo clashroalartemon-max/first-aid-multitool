@@ -1238,3 +1238,648 @@ jobs:
               node tests/night-command-palette-loading-browser.cjs
               ;;
           esac
+
+  evening-home-startup-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Compare home DOM, accessibility and native initial translation work
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASELINE_URL: http://127.0.0.1:4174
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: |
+          set -eu
+          git cat-file -e "${BASE_SHA}^{commit}" || git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          PREVIOUS=$(mktemp -d)
+          git archive "$BASE_SHA" | tar -xf - -C "$PREVIOUS"
+          (cd "$PREVIOUS" && node tools/release.cjs --verify)
+          node tools/release.cjs --verify
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory "$PREVIOUS" >/tmp/pp-appearance-old.log 2>&1 &
+          OLD=$!
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-appearance-new.log 2>&1 &
+          NEW=$!
+          trap 'kill "$OLD" "$NEW" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS "$BASELINE_URL/" >/dev/null && curl -fsS "$SMOKE_BASE_URL/" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "$BASELINE_URL/" >/dev/null
+          curl -fsS "$SMOKE_BASE_URL/" >/dev/null
+          node tests/night-home-native-ru-parity-browser.cjs
+
+  evening-next-recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [teacher, personal, protected, pwa, guide, ui]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Install PDF verifier
+        if: matrix.suite == 'guide'
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+      - name: Exercise new custody, language and trust regressions
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -eu
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-evening-integrity-http.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+          case "$SUITE" in
+            teacher)
+              node tests/teacher-pult-delete-late-browser.cjs
+              ;;
+            personal)
+              node tests/night-learner-form-language-guard-browser.cjs .
+              node tests/night-assigned-summary-retry-focus-browser.cjs .
+              node tests/night-learner-catalogue-pending-focus-browser.cjs .
+              node tests/night-assigned-exam-language-block-browser.cjs .
+              node tests/night-assigned-exam-explicit-exit-browser.cjs .
+              ;;
+            protected)
+              node tests/transfer-read-size-guard-browser.cjs
+              ;;
+            pwa)
+              node tests/pwa-authenticity-focus-browser.cjs .
+              node tests/pwa-runtime-manifest-quota-vm.cjs
+              node tests/pwa-runtime-manifest-quota-browser.cjs .
+              ;;
+            guide)
+              node tests/faq-filter-focus-browser.cjs
+              node tests/glossary-catalog-retry-focus-browser.cjs
+              ;;
+            ui)
+              node tests/night-command-palette-loading-browser.cjs
+              ;;
+          esac
+
+  evening-reverse-localized-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Compare Reference reverse results and scoped translation work
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASELINE_URL: http://127.0.0.1:4174
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: |
+          set -eu
+          git cat-file -e "${BASE_SHA}^{commit}" || git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          PREVIOUS=$(mktemp -d)
+          git archive "$BASE_SHA" | tar -xf - -C "$PREVIOUS"
+          (cd "$PREVIOUS" && node tools/release.cjs --verify)
+          node tools/release.cjs --verify
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory "$PREVIOUS" >/tmp/pp-appearance-old.log 2>&1 &
+          OLD=$!
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-appearance-new.log 2>&1 &
+          NEW=$!
+          trap 'kill "$OLD" "$NEW" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS "$BASELINE_URL/" >/dev/null && curl -fsS "$SMOKE_BASE_URL/" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "$BASELINE_URL/" >/dev/null
+          curl -fsS "$SMOKE_BASE_URL/" >/dev/null
+          node tests/night-reference-reverse-localized-mutation-browser.cjs
+
+  evening-latest-custody:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [teacher, personal, protected, pwa, guide, ui]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Install PDF verifier
+        if: matrix.suite == 'guide'
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+      - name: Exercise latest native custody and locality safeguards
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -eu
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-evening-integrity-http.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+          case "$SUITE" in
+            teacher)
+              node tests/teacher-pult-backup-late-browser.cjs
+              node tests/teacher-journal-unsent-locale-browser.cjs
+              ;;
+            personal)
+              node tests/night-timed-practice-language-block-browser.cjs .
+              node tests/night-timed-series-language-block-browser.cjs .
+              ;;
+            protected)
+              node tests/owner-organizer-read-size-guard-browser.cjs
+              node tests/classroom-observer-pending-cancel-browser.cjs
+              ;;
+            pwa)
+              node tests/pwa-cache-cleanup.cjs
+              node tests/pwa-mixed-legacy-cleanup-browser.cjs .
+              ;;
+            guide)
+              node tests/faq-filter-focus-browser.cjs
+              ;;
+            ui)
+              node tests/night-command-palette-loading-browser.cjs
+              ;;
+          esac
+
+  evening-heavy-palette-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Compare fixed-locale startup and palette normalized index work
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASELINE_URL: http://127.0.0.1:4174
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: |
+          set -eu
+          git cat-file -e "${BASE_SHA}^{commit}" || git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          PREVIOUS=$(mktemp -d)
+          git archive "$BASE_SHA" | tar -xf - -C "$PREVIOUS"
+          (cd "$PREVIOUS" && node tools/release.cjs --verify)
+          node tools/release.cjs --verify
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory "$PREVIOUS" >/tmp/pp-appearance-old.log 2>&1 &
+          OLD=$!
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-appearance-new.log 2>&1 &
+          NEW=$!
+          trap 'kill "$OLD" "$NEW" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS "$BASELINE_URL/" >/dev/null && curl -fsS "$SMOKE_BASE_URL/" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "$BASELINE_URL/" >/dev/null
+          curl -fsS "$SMOKE_BASE_URL/" >/dev/null
+          node tests/night-heavy-ru-native-parity-browser.cjs
+          node tests/night-command-palette-lexeme-parity-browser.cjs
+
+  evening-precise-custody:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [teacher, personal, protected, pwa, guide, ui]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Install PDF verifier
+        if: matrix.suite == 'guide'
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+      - name: Exercise new builder draft and nested cache safeguards
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -eu
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-evening-integrity-http.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+          case "$SUITE" in
+            teacher)
+              node tests/teacher-journal-stored-raw-browser.cjs
+              node tests/teacher-journal-stored-raw-orphan-browser.cjs
+              ;;
+            personal)
+              node tests/night-quiz-builder-language-guard-browser.cjs .
+              ;;
+            protected)
+              node tests/owner-organizer-read-size-guard-browser.cjs
+              node tests/classroom-observer-pending-cancel-browser.cjs
+              ;;
+            pwa)
+              node tests/pwa-cache-cleanup.cjs
+              node tests/pwa-nested-legacy-cleanup-browser.cjs .
+              ;;
+            guide)
+              node tests/faq-filter-focus-browser.cjs
+              ;;
+            ui)
+              node tests/night-command-palette-loading-browser.cjs
+              ;;
+          esac
+
+  evening-atlas-leaf-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Compare exact native atlas text and accessibility states
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASELINE_URL: http://127.0.0.1:4174
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: |
+          set -eu
+          git cat-file -e "${BASE_SHA}^{commit}" || git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          PREVIOUS=$(mktemp -d)
+          git archive "$BASE_SHA" | tar -xf - -C "$PREVIOUS"
+          (cd "$PREVIOUS" && node tools/release.cjs --verify)
+          node tools/release.cjs --verify
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory "$PREVIOUS" >/tmp/pp-appearance-old.log 2>&1 &
+          OLD=$!
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-appearance-new.log 2>&1 &
+          NEW=$!
+          trap 'kill "$OLD" "$NEW" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS "$BASELINE_URL/" >/dev/null && curl -fsS "$SMOKE_BASE_URL/" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "$BASELINE_URL/" >/dev/null
+          curl -fsS "$SMOKE_BASE_URL/" >/dev/null
+          node tests/night-atlas-identical-leaf-browser.cjs
+
+  evening-directory-alias:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [pwa, guide]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Install PDF verifier
+        if: matrix.suite == 'guide'
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+      - name: Exercise signed offline directory aliases and native focus fixtures
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -eu
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-evening-integrity-http.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+          case "$SUITE" in
+            pwa)
+              node tests/pwa-signed-directory-alias-browser.cjs .
+              ;;
+            guide)
+              node tests/faq-filter-focus-browser.cjs
+              node tests/glossary-catalog-retry-focus-browser.cjs
+              ;;
+          esac
+
+  evening-palette-short-modal-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Compare palette scroll reachability and native modal isolation
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASELINE_URL: http://127.0.0.1:4174
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: |
+          set -eu
+          git cat-file -e "${BASE_SHA}^{commit}" || git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          PREVIOUS=$(mktemp -d)
+          git archive "$BASE_SHA" | tar -xf - -C "$PREVIOUS"
+          (cd "$PREVIOUS" && node tools/release.cjs --verify)
+          node tools/release.cjs --verify
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory "$PREVIOUS" >/tmp/pp-appearance-old.log 2>&1 &
+          OLD=$!
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-appearance-new.log 2>&1 &
+          NEW=$!
+          trap 'kill "$OLD" "$NEW" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS "$BASELINE_URL/" >/dev/null && curl -fsS "$SMOKE_BASE_URL/" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "$BASELINE_URL/" >/dev/null
+          curl -fsS "$SMOKE_BASE_URL/" >/dev/null
+          node tests/night-palette-short-viewport-browser.cjs
+          node tests/night-palette-native-dialog-guard-browser.cjs
+
+  evening-teacher-warning-custody:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [teacher]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Install PDF verifier
+        if: matrix.suite == 'guide'
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+      - name: Exercise truthful related record warning and exact parser parity
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -eu
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-evening-integrity-http.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+          case "$SUITE" in
+            teacher)
+              node tests/classroom-stored-json-fast-path.cjs
+              node tests/teacher-pult-delete-warning-browser.cjs
+              ;;
+          esac
+
+  evening-teacher-index-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Compare exact signed teacher indexes and independent consumer data
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASELINE_URL: http://127.0.0.1:4174
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+        run: |
+          set -eu
+          git cat-file -e "${BASE_SHA}^{commit}" || git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          PREVIOUS=$(mktemp -d)
+          git archive "$BASE_SHA" | tar -xf - -C "$PREVIOUS"
+          (cd "$PREVIOUS" && node tools/release.cjs --verify)
+          node tools/release.cjs --verify
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory "$PREVIOUS" >/tmp/pp-appearance-old.log 2>&1 &
+          OLD=$!
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-appearance-new.log 2>&1 &
+          NEW=$!
+          trap 'kill "$OLD" "$NEW" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS "$BASELINE_URL/" >/dev/null && curl -fsS "$SMOKE_BASE_URL/" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "$BASELINE_URL/" >/dev/null
+          curl -fsS "$SMOKE_BASE_URL/" >/dev/null
+          node tests/night-teacher-index-shared-browser.cjs
+
+  evening-catalogue-pending-truth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [personal]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Install PDF verifier
+        if: matrix.suite == 'guide'
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+      - name: Exercise truthful pending retry and focus on real catalogue load
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -eu
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-evening-integrity-http.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+          case "$SUITE" in
+            personal)
+              node tests/night-quiz-learner-pending-truth-browser.cjs .
+              node tests/night-learner-dynamic-ui-locales-browser.cjs .
+              ;;
+          esac
+
+  evening-protected-catalogue-retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [group]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install official Chromium
+        run: |
+          mkdir -p /tmp/pp-night-browser
+          cd /tmp/pp-night-browser
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Install PDF verifier
+        if: matrix.suite == 'guide'
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+      - name: Exercise protected catalogue retry without replacing assignment drafts
+        env:
+          NODE_PATH: /tmp/pp-night-browser/node_modules
+          SMOKE_BASE_URL: http://127.0.0.1:4173
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -eu
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pp-evening-integrity-http.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+          case "$SUITE" in
+            group)
+              node tests/night-pult-catalogue-retry-browser.cjs
+              node tests/night-pult-catalogue-retry-locales-browser.cjs
+              node tests/night-pult-catalogue-board-switch-browser.cjs
+              node tests/teacher-pult-template-integrity-browser.cjs
+              node tests/teacher-pult-template-stale-browser.cjs
+              ;;
+          esac

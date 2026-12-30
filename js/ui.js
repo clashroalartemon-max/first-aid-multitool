@@ -64,7 +64,12 @@
     var lang = window.PP ? PP.getLang() : document.documentElement.lang;
     if (lang !== "en" && lang !== "zh") return;
     document.querySelectorAll("[data-atlas-" + lang + "]").forEach(function (el) {
-      el.textContent = el.getAttribute("data-atlas-" + lang);
+      var label=el.getAttribute("data-atlas-" + lang);
+      // Startup settings may have already localized this exact leaf. Do not
+      // replace its text node again or trigger a redundant mutation. Keep the
+      // existing replacement for different text or a non-leaf structure.
+      if (el.childNodes.length === 1 && el.firstChild.nodeType === 3 && el.firstChild.nodeValue === label) return;
+      el.textContent = label;
     });
   }
   localizeAtlas();
@@ -146,6 +151,7 @@
   ];
 
   var index = null;
+  var indexLexemes = new WeakMap();
   var indexIncomplete = false;
   var loading = null;
   var indexGeneration = 0;
@@ -235,6 +241,7 @@
     ]).then(function (groups) {
       if (generation !== indexGeneration) return false;
       index = groups[0].concat(groups[1], groups[2]);
+      indexLexemes = new WeakMap();
       indexIncomplete=incomplete;
       return true;
     });
@@ -324,8 +331,14 @@
     }
     var scored = [];
     (index || []).forEach(function (item) {
-      var t = norm(item.title);
-      var body = norm(item.text);
+      // Index records are immutable until the next locale/retry build. Reuse
+      // only their deterministic normalization, not searches, scores or results.
+      var cached=indexLexemes.get(item);
+      if (!cached) {
+        cached={title:norm(item.title),body:norm(item.text)};
+        indexLexemes.set(item,cached);
+      }
+      var t=cached.title, body=cached.body;
       var score = -1;
       if (t.indexOf(query) === 0) score = 0;
       else if (t.indexOf(query) !== -1) score = 1;
@@ -380,8 +393,9 @@
   }
 
   function open() {
-    // A second aria-modal dialog must not compete for focus with Appearance.
-    if (!overlay.hidden || appearanceOpen()) return;
+    // Neither Appearance nor an open native dialog may compete with the
+    // palette for focus, Tab, Escape or background scroll locking.
+    if (!overlay.hidden || appearanceOpen() || document.querySelector("dialog[open]")) return;
     var menuButton = document.querySelector('.nav-toggle[aria-expanded="true"]');
     if (menuButton) menuButton.click();
     lastFocus = menuButton || document.activeElement;
@@ -390,7 +404,7 @@
     input.value = "";
     // Retry only on an explicit reopen, not on every keystroke. Successful
     // source promises remain cached by the shared loader; failed ones can retry.
-    if (indexIncomplete) { index = loading = null; indexIncomplete=false; }
+    if (indexIncomplete) { index = loading = null; indexLexemes = new WeakMap(); indexIncomplete=false; }
     renderPaletteInput();
     input.focus();
   }
@@ -559,6 +573,7 @@
     document.addEventListener("pp:knowledge-locale", function () {
       indexGeneration++;
       index = loading = null;
+      indexLexemes = new WeakMap();
       indexIncomplete=false;
       translatePalette();
       list.replaceChildren();

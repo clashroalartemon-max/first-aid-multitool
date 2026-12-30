@@ -126,7 +126,8 @@ async function backupAfterRestoredRead(browser, temporaryConsent) {
       await b.click("#pc-student-form button"); await settled(b);
       assert.equal(await b.inputValue("#pc-student-code"), "QA-DRAFT", "retain the unsubmitted form draft");
       let staleDialogs = 0;
-      b.on("dialog", async dialog => { staleDialogs++; await dialog.dismiss(); });
+      const staleDialogListener = async dialog => { staleDialogs++; await dialog.dismiss(); };
+      b.on("dialog", staleDialogListener);
       await b.click("#pc-delete-session"); await settled(b);
       await b.click("#pc-consent"); await settled(b);
       assert.equal(staleDialogs, 0, "stale destructive actions are blocked before confirmation");
@@ -134,7 +135,23 @@ async function backupAfterRestoredRead(browser, temporaryConsent) {
       assert.deepEqual(await durable(b), latest, "stale delete and opt-out must retain exact journal and board bytes");
       assert.doesNotMatch(await b.innerText("#pc-status"), /удалён|добавлен|сохранены/);
 
-      await b.reload({ waitUntil: "domcontentloaded" });
+      // Recovery is a deliberate reload of the retained unsent QA-DRAFT.
+      // Do not let the earlier stale destructive-confirm dismiss handler
+      // cancel this genuine native beforeunload guard.
+      b.off("dialog", staleDialogListener);
+      const reloadDialogs = [];
+      const intentionalReload = async dialog => {
+        reloadDialogs.push(dialog.type());
+        if(dialog.type()==="beforeunload")await dialog.accept();
+        else await dialog.dismiss();
+      };
+      b.on("dialog", intentionalReload);
+      try { await b.reload({ waitUntil: "domcontentloaded" }); }
+      finally { b.off("dialog", intentionalReload); }
+      assert.deepEqual(reloadDialogs,["beforeunload"],"intentional reload explicitly accepts only the native unsent draft guard");
+      await b.locator("#pc-score-0-0").waitFor();
+      assert.deepEqual(await durable(b),latest,"intentional reload keeps accepted journal and board bytes exact");
+      assert.equal(await b.inputValue("#pc-student-code"),"","explicitly discarded unsent draft is not replayed after reload");
       assert.equal(await b.inputValue("#pc-score-0-0"), "2");
       assert.match(await b.locator("#pc-roster").innerText(), /QA-02/);
       await b.selectOption("#pc-score-0-1", "1"); await settled(b);

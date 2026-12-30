@@ -46,7 +46,7 @@
   function el(id) { return document.getElementById(id); }
   var levels = [tr("Все уровни","All levels","所有难度"), tr("Базовый","Basic","基础"),
     tr("Средний","Intermediate","中级"), tr("Продвинутый","Advanced","高级")];
-  var topics, bank, requested = 32, diagnosticPair = null;
+  var topics, bank, requested = 32, diagnosticPair = null, initialBuilderForm = null, bankLoading = false;
   var course = tr("Весь курс","Full course","全部课程");
   var mixed = tr("По темам","By topic","按主题");
   var practice = tr("Тренировка","Practice","练习");
@@ -144,6 +144,7 @@
       el("mode").value = saved[4];
       scope(mask === 65535);
     } else refresh(true);
+    initialBuilderForm = builderFormSnapshot();
     buildDiagnosticPanel();
     el("paired-diagnostic-title").setAttribute("tabindex","-1");
   }
@@ -298,6 +299,12 @@
   }
 
   function checks() { return Array.from(el("pick-list").querySelectorAll("input")); }
+
+  function builderFormSnapshot() {
+    if (!el("pick-list") || !el("difficulty") || !el("amount") || !el("mode")) return null;
+    return JSON.stringify([el("pick-list").hidden, checks().map(function(c){return c.checked;}),
+      el("difficulty").value, el("amount").value, el("mode").value]);
+  }
 
   function config() {
     var all = el("pick-list").hidden;
@@ -576,6 +583,8 @@
   window.PP_TEST_PAGE = {hasUnsavedAnswers:function(){
     return !!state.current && state.qIndex < state.current.questions.length &&
       (state.answers.some(meaningfulAnswer) || meaningfulAnswer(collectAnswer()));
+  },hasUnsavedBuilder:function(){
+    return initialBuilderForm !== null && listPane && !listPane.hidden && builderFormSnapshot() !== initialBuilderForm;
   }};
 
   function nextQuestion() {
@@ -751,6 +760,8 @@
   });
 
   function loadBank(retryControl) {
+    if (bankLoading) return;
+    bankLoading = true;
     // These anchors are either hidden or not yet present before the verified
     // bank arrives. Remember an initial, un-interrupted navigation only.
     var initialHash = !retryControl && /^#(?:ready|paired-diagnostic-title)$/.test(location.hash) ? location.hash : "";
@@ -787,7 +798,19 @@
       if (event.target !== retryControl && event.target !== document.body) moved = true;
     }
     if (owned) document.addEventListener("focusin", observeFocus);
-    if (retryControl) retryControl.disabled = true;
+    var retryStatus = null;
+    if (retryControl) {
+      var oldError = listEl.querySelector(".notice.danger");
+      if (oldError) oldError.hidden = true;
+      retryControl.setAttribute("aria-disabled", "true");
+      retryControl.textContent = tr("Повторная загрузка…", "Retrying…", "正在重试…");
+      retryStatus = document.createElement("p");
+      retryStatus.id = "quiz-retry-status";
+      retryStatus.setAttribute("role", "status");
+      retryStatus.textContent = tr("Проверяем список тестов…", "Checking the test list…", "正在检查测验列表…");
+      listEl.insertBefore(retryStatus, retryControl);
+      el("builder").setAttribute("aria-busy", "true");
+    }
     function finishFocus(target) {
       if (owned) document.removeEventListener("focusin", observeFocus);
       var restore = owned && !moved && (document.activeElement === document.body ||
@@ -809,6 +832,7 @@
         });
       }));
     }).then(function (sets) {
+      bankLoading = false;
       bank = sets.flat();
       renderList();
       buildPanel();
@@ -825,14 +849,25 @@
       }
     }).catch(function (err) {
       abandonFragment();
-      PP.renderError(listEl,err);
+      bankLoading = false;
       el("builder").hidden = true;
       el("builder").setAttribute("aria-busy","false");
-      var retry = document.createElement("button");
-      retry.className = "btn";
+      var retry = retryControl && retryControl.isConnected ? retryControl : null;
+      if (retry) {
+        var errorHost = document.createElement("div"), previousError = listEl.querySelector(".notice.danger");
+        PP.renderError(errorHost, err);
+        if (previousError) previousError.replaceWith(errorHost.firstElementChild);
+        else listEl.insertBefore(errorHost.firstElementChild, retry);
+        if (retryStatus) retryStatus.remove();
+      } else {
+        PP.renderError(listEl, err);
+        retry = document.createElement("button");
+        retry.className = "btn";
+        retry.onclick = function () { loadBank(retry); };
+        listEl.appendChild(retry);
+      }
+      retry.removeAttribute("aria-disabled");
       retry.textContent = tr("Повторить загрузку","Retry","重试");
-      retry.onclick = function () { loadBank(retry); };
-      listEl.appendChild(retry);
       finishFocus(retry);
     });
   }

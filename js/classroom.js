@@ -26,7 +26,7 @@
    if(consent===null&&raw!==null)return fail("orphaned-after-revocation",observedFields(observed));
    if(raw===null)return {ok:true,raw:raw,consent:consent,revision:null,legacy:true,state:core.blank()};
    try{
-    var wire=JSON.parse(raw);
+    var wire=core.parseStoredJson(raw);
     if(!wire||typeof wire!=="object"||Array.isArray(wire)||Object.keys(wire).some(function(k){return k!=="version"&&k!=="sessions"&&k!==REV;}))throw Error("unknown shape");
     if(Object.hasOwn(wire,REV)){
      if(typeof wire[REV]!=="string"||!/^tx-[a-f0-9]{32}$/.test(wire[REV]))throw Error("revision");
@@ -114,7 +114,7 @@
     if(now.raw!==null&&now.consent===null&&opts.restoreOrphan===true&&now.reason==="orphaned-after-revocation"){
      var restored;
      try{
-      var source=JSON.parse(now.raw);
+      var source=core.parseStoredJson(now.raw);
       if(!source||typeof source!=="object"||Array.isArray(source)||Object.keys(source).some(function(k){return k!=="version"&&k!=="sessions"&&k!==REV;}))throw Error("shape");
       if(Object.hasOwn(source,REV)){if(typeof source[REV]!=="string"||!/^tx-[a-f0-9]{32}$/.test(source[REV]))throw Error("revision");delete source[REV];}
       restored=core.normalizeState(source);if(stable(source)!==stable(restored))return fail("migration-required");
@@ -388,6 +388,18 @@
     say(localJournalMessage({ru:"Язык не изменён. Дождитесь завершения операции журнала или проверки пульта.",en:"Language unchanged. Wait for the journal operation or control-board verification to finish.",zh:"语言未切换。请等待日志操作或课堂控制台核验完成。"}),true);
   },true);
   window.addEventListener("beforeunload",function(event){if(pendingMutations>0){event.preventDefault();event.returnValue="";}});
+  document.addEventListener("pp:teacher-draft-check",function(event){
+    var detail=event.detail;
+    if(!detail||!enabled)return;
+    // Existing journal guards own language changes while a mutation is
+    // pending or temporary journal records exist. Do not add a redundant
+    // journal-only prompt before those guards. Manual reload still protects
+    // unsent fields independently.
+    if(detail.reason==="language"&&(pendingMutations>0||(journalIsTemporary()&&state.sessions.length)))return;
+    var fields=[root.querySelector("#pc-group"),root.querySelector("#pc-title"),root.querySelector("#pc-date")];
+    var dirty=hasUnsubmittedCodes()||fields.some(function(field){return field.value!==field.defaultValue;});
+    if(dirty){detail.dirty=true;detail.journal=true;}
+  });
   async function markPultAfterJournal(live,lessonId,assignmentId,studentCode,reportId){
     pendingDelta(1);
     try{return await live.markAssignmentReportDurable(lessonId,assignmentId,studentCode,reportId);}
@@ -631,7 +643,14 @@
     document.body.classList.add("print-classroom"); window.print();
   }
   function pultDeletionConfirmed(sessionId,all){
-    try{var raw=localStorage.getItem("pp-live-classroom-v1");if(raw===null)return true;var board=JSON.parse(raw);return !!board&&Array.isArray(board.runs)&&(all?board.runs.length===0:!board.runs.some(function(run){return run.sessionId===sessionId;}));}catch(e){return false;}
+    try{
+      var raw=localStorage.getItem("pp-live-classroom-v1");if(raw===null)return true;
+      // Ambiguous or unrecognized stored boards cannot prove deletion.
+      // Keep their bytes for the existing recovery control, not a rewrite.
+      var board=core.parseStoredJson(raw);
+      if(!board||board.version!==1||!Array.isArray(board.runs)||!board.runs.every(function(run){return run&&typeof run.id==="string"&&typeof run.sessionId==="string"&&Array.isArray(run.participants)&&Array.isArray(run.stages)&&Array.isArray(run.events);}))return false;
+      return all?board.runs.length===0:!board.runs.some(function(run){return run.sessionId===sessionId;});
+    }catch(e){return false;}
   }
   function deletionNotice(message,sessionId,all,localized){
     var confirmed=pultDeletionConfirmed(sessionId,all);
@@ -683,7 +702,7 @@
       }})){if(pultDraftBlocked)noUnsubmittedPultDraft();return;}
       if(expected.selectionEpoch===selectionEpoch)activeId = item.id;
       // A delayed durable save must not erase a new session draft typed while waiting.
-      if([dateField.value,groupField.value,titleField.value].every(function(value,i){return value===submitted[i];})){sessionForm.reset();dateField.value=localDate();}
+      if([dateField.value,groupField.value,titleField.value].every(function(value,i){return value===submitted[i];})){sessionForm.reset();dateField.defaultValue=localDate();dateField.value=dateField.defaultValue;}
       render(); say("Занятие создано.");
     }finally{
       sessionCreatePending=false;syncAuthoringAvailability();
@@ -893,8 +912,20 @@
         if(!expectedStillCurrent(restore.expected)){say("Контекст импорта изменился. Повторите выбор файла.",true);return;}
         var imported = core.parseImport(decodeJournalFile(reader.result));
         if(!noUnsubmittedCodes())return;
+        var guard=pultDeletionGuard(null,true),pultChanged=false;
         if (!window.confirm("Заменить локальный журнал резервной копией? Пульты занятий, которых нет в копии, будут удалены.") || !journalCurrent()) return;
-        if(!await changeJournalWithoutDraft(function(draft){draft.sessions=imported.sessions;},{expected:restore.expected,contextCheck:function(){return restore.token===restoreRequestEpoch;},noticeCurrent:function(){return restore.token===restoreRequestEpoch;}}))return;
+        if(!await changeJournalWithoutDraft(function(draft){draft.sessions=imported.sessions;},{expected:restore.expected,contextCheck:function(){
+          if(restore.token!==restoreRequestEpoch)return false;
+          if(!guard()){pultChanged=true;return false;}
+          return true;
+        },noticeCurrent:function(){return restore.token===restoreRequestEpoch;}})){
+          if(pultChanged&&restore.token===restoreRequestEpoch)say(localJournalMessage({
+            ru:"Пульт изменился после подтверждения замены журнала. Проверьте текущие данные и подтвердите замену заново.",
+            en:"The control board changed after journal replacement was confirmed. Review the current data and confirm replacement again.",
+            zh:"确认替换日志后管理台发生变化。请检查当前数据并重新确认替换。"
+          }),true);
+          return;
+        }
         activeId = ""; render(); say("Резервная копия импортирована.");
       }
       catch (e) { if(enabled&&restore.token===restoreRequestEpoch)say(e.message || "Не удалось импортировать файл.", true); }
@@ -960,7 +991,7 @@
               var durable = null, board = null;
               try {
                 if (localStorage.getItem(CONSENT) === "1" && localStorage.getItem(KEY) === durableJournal) {
-                  durable = core.normalizeState(JSON.parse(durableJournal));
+                  durable = core.normalizeState(core.parseStoredJson(durableJournal));
                   board = JSON.parse(localStorage.getItem("pp-live-classroom-v1") || "null");
                 }
               } catch (_) {}
@@ -1234,15 +1265,36 @@
     window.addEventListener("storage",function(event){if(batchContext&&(event.key===null||event.key===KEY||event.key===CONSENT||event.key==="pp-live-classroom-v1")&&!batchCurrent(batchContext))clearBatch("stale");});
   }
   root.querySelector("#pc-print").addEventListener("click", printCurrent);
+  function pultDeletionGuard(sessionId,all){
+    var board=window.PP_CLASSROOM_LIVE;
+    return board&&typeof board.captureDeletionGuard==="function"?board.captureDeletionGuard(sessionId,all):function(){return true;};
+  }
+  async function changeAfterDeletionConfirmation(callback,options,guard){
+    var changed=false;
+    var ok=await changeJournalWithoutDraft(callback,Object.assign({},options,{contextCheck:function(){
+      if(!guard()){changed=true;return false;}
+      return true;
+    }}));
+    if(!ok&&changed)say(localJournalMessage({
+      ru:"Пульт изменился после подтверждения удаления. Проверьте текущие данные и подтвердите удаление заново.",
+      en:"The control board changed after deletion was confirmed. Review the current data and confirm deletion again.",
+      zh:"确认删除后管理台发生变化。请检查当前数据并重新确认删除。"
+    }),true);
+    return ok;
+  }
   root.querySelector("#pc-delete-session").addEventListener("click",async function(){
-    var session=active(),expected=capture();if(!enabled||!session||!expected.ok||!noUnsubmittedCodes()||!window.confirm("Удалить выбранное занятие, его пульты и все оценки?")||!journalCurrent())return;
-    if(!await changeJournalWithoutDraft(function(draft){draft.sessions=draft.sessions.filter(function(s){return s.id!==session.id;});},{expected:expected,sessionId:session.id}))return;
-    activeId = ""; render(); deletionNotice("Занятие удалено.",session.id,false);
+    var session=active(),expected=capture();if(!enabled||!session||!expected.ok||!noUnsubmittedCodes())return;
+    var guard=pultDeletionGuard(session.id,false);
+    if(!window.confirm("Удалить выбранное занятие, его пульты и все оценки?")||!journalCurrent())return;
+    if(!await changeAfterDeletionConfirmation(function(draft){draft.sessions=draft.sessions.filter(function(s){return s.id!==session.id;});},{expected:expected,sessionId:session.id},guard))return;
+    activeId = ""; render(); deletionNotice(localJournalMessage({ru:"Занятие удалено.",en:"Session deleted.",zh:"课程已删除。"}),session.id,false,true);
   });
   root.querySelector("#pc-delete-all").addEventListener("click",async function(){
-    var expected=capture();if(!enabled||!expected.ok||!noUnsubmittedCodes()||!window.confirm("Удалить весь локальный журнал и все пульты на этом устройстве?")||!journalCurrent())return;
-    if(!await changeJournalWithoutDraft(function(draft){draft.sessions=[];},{expected:expected}))return;
-    activeId = ""; render(); deletionNotice("Локальный журнал очищен.",null,true);
+    var expected=capture();if(!enabled||!expected.ok||!noUnsubmittedCodes())return;
+    var guard=pultDeletionGuard(null,true);
+    if(!window.confirm("Удалить весь локальный журнал и все пульты на этом устройстве?")||!journalCurrent())return;
+    if(!await changeAfterDeletionConfirmation(function(draft){draft.sessions=[];},{expected:expected},guard))return;
+    activeId = ""; render(); deletionNotice(localJournalMessage({ru:"Локальный журнал очищен.",en:"Local journal cleared.",zh:"本地日志已清空。"}),null,true,true);
   });
   window.addEventListener("afterprint", function () { document.body.classList.remove("print-classroom"); printArea.innerHTML = ""; });
   function readJournal() {
@@ -1251,7 +1303,7 @@
     try { raw = rawGet(KEY); }
     catch (error) { blockJournalRead(); return false; }
     try {
-      state = raw === null ? core.blank() : core.normalizeState(JSON.parse(raw));
+      state = raw === null ? core.blank() : core.normalizeState(core.parseStoredJson(raw));
       durableJournal = raw;
       acceptedJournal = JSON.stringify(state);
       enabled = true;
@@ -1317,7 +1369,7 @@
     showNotice: showNotice,
     setActive:changeActiveSession
   };
-  root.querySelector("#pc-date").value = localDate(); render();
+  var initialDate=root.querySelector("#pc-date");initialDate.defaultValue=localDate();initialDate.value=initialDate.defaultValue;render();
   function followHash() {
     var target = document.getElementById(location.hash.slice(1));
     if (target && (target.closest(".tool-folded") || target.closest("#pc-workspace"))) jumpTo(target.id);

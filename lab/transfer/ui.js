@@ -52,7 +52,7 @@ function render(){
  const a=K.active(state);$('active').textContent=a?'Активная локальная редакция '+a.revision+': '+a.card+' '+a.rights:'Активной карточки нет.';$('withdraw').disabled=!a;$('resend').disabled=!state.history.length;$('history').textContent='Применённые редакции локально: '+state.history.map(e=>e.revision+': '+(e.action==='publish'?'выдача':'отзыв')).join('; ');
 }
 function download(name,raw){const url=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-async function read(id){const f=$(id).files?.[0];if(!f||f.size<1||f.size>250000)throw Error('Выберите JSON до 250 КБ');const bytes=await f.arrayBuffer();return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);}
+async function read(id){const f=$(id).files?.[0],size=f?.size;if(!f||!Number.isSafeInteger(size)||size<1||size>250000)throw Error('Выберите JSON до 250 КБ');const bytes=await f.arrayBuffer();if(!(bytes instanceof ArrayBuffer)||bytes.byteLength!==size)throw Error('Размер прочитанного файла не совпадает с выбранным.');return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);}
 $('save').onclick=async()=>{try{const raw=await K.envelope(state);download('neutral-kit.json',raw);say('Локальный файл описи сформирован.');}catch(e){say(e.message)}};
 for(const id of ['loadfile','eventfile']){
  const cancel=()=>{const had=reading!==null||pending!==null;clearPending();if(had)say('Проверка файла отменена. Локальные данные не изменены.');};

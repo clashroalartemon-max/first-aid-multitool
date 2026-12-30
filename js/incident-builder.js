@@ -585,7 +585,9 @@
 
   templates = readStore();
   renderSaved();
-  window.PP_TRUST.data("scenarios/index.json").then(function (response) {
+  var indexResponse = window.PP && typeof window.PP.loadTeacherIndexResponse === "function" ?
+    window.PP.loadTeacherIndexResponse("scenarios/index.json") : window.PP_TRUST.data("scenarios/index.json");
+  indexResponse.then(function (response) {
     if (!response.ok) throw new Error("Не удалось загрузить банк ситуаций.");
     return response.json();
   }).then(function (data) {

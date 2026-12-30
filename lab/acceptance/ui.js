@@ -130,7 +130,7 @@ window.addEventListener('pagehide',resetPrintPreference);
 window.addEventListener('pageshow',()=>{resetPrintPreference();requestAnimationFrame(syncPrintPreference)});
 $('print').onclick=()=>{syncPrintPreference();window.print()};
 syncPrintPreference();
-$('import').onchange=async()=>{const f=$('import').files[0];clearStage();if(!f)return;const token=epoch;try{if(f.size>420000)throw Error('size');const b=new Uint8Array(await f.arrayBuffer());if(token!==epoch)return;pending=C.parse(meta,b);const add=pending.filter(r=>!records.has(r.id)&&!drafts.has(r.id));
+$('import').onchange=async()=>{const f=$('import').files[0],size=f?.size;clearStage();if(!f)return;const token=epoch;try{if(!Number.isSafeInteger(size)||size<1||size>420000)throw Error('size');const raw=await f.arrayBuffer();if(token!==epoch)return;if(!(raw instanceof ArrayBuffer)||raw.byteLength!==size)throw Error('size');const b=new Uint8Array(raw);pending=C.parse(meta,b);const add=pending.filter(r=>!records.has(r.id)&&!drafts.has(r.id));
  const conflict=pending.filter(r=>drafts.has(r.id)||(records.has(r.id)&&JSON.stringify(records.get(r.id))!==JSON.stringify(r)));
  $('import-note').textContent='В файле отметок — '+pending.length+'. В журнале — '+records.size+'. Новых — '+add.length+'. Конфликты с записями или черновиками — '+(conflict.map(r=>r.id).join(', ')||'нет')+'. При добавлении новых конфликтующие записи пропускаются. Полная замена удаляет прежние отметки и черновики.';
  $('merge').disabled=!add.length;$('import-stage').hidden=false;($('merge').disabled?$('apply'):$('merge')).focus();}catch{if(token===epoch)$('msg').textContent='Файл не подходит или повреждён; текущие отметки не менялись.';}};
