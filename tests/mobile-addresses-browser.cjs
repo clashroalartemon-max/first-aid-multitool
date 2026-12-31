@@ -58,8 +58,19 @@ async function check(browser, width, lang, heading, motion) {
     assert.ok(await group.locator("a").first().evaluate(e => document.activeElement === e));
     // Keyboard focus must be immediately visible, without waiting for the
     // decorative pointer cascade. Keep both requirements independent.
-    const keyboardDelays = await group.locator("a").evaluateAll(els => els.map(e => parseFloat(getComputedStyle(e).transitionDelay)));
-    assert.ok(keyboardDelays.every(d => d === 0), "Keyboard reveals all destinations immediately");
+    // The entrance now uses a keyframe animation. Only the hover colour
+    // uses a transition, which must stay responsive during the cascade.
+    const destinations = () => group.locator("a").evaluateAll(els => els.map(e => {
+      const style = getComputedStyle(e);
+      return {
+        animation:style.animationName, delay:parseFloat(style.animationDelay),
+        duration:parseFloat(style.animationDuration), opacity:style.opacity,
+        transitionDelay:parseFloat(style.transitionDelay)
+      };
+    }));
+    const immediate = item => item.animation === "none" && item.opacity === "1" &&
+      item.transitionDelay === 0 && item.delay === 0;
+    assert.ok((await destinations()).every(immediate), "Keyboard reveals all destinations immediately");
     assert.ok(await group.locator("a").first().evaluate(e => {
       const r = e.getBoundingClientRect();
       const hit = document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
@@ -71,9 +82,12 @@ async function check(browser, width, lang, heading, motion) {
     if (compact) await trigger.tap();
     else await trigger.click();
     assert.equal(await trigger.getAttribute("aria-expanded"), "true");
-    const delays = await group.locator("a").evaluateAll(els => els.map(e => parseFloat(getComputedStyle(e).transitionDelay)));
-    if (motion === "reduce") assert.ok(delays.every(d => d === 0));
-    else assert.ok(delays.every((d,i) => !i || d > delays[i - 1]), "Pointer/touch retains the original flowing cascade");
+    const links = await destinations();
+    assert.ok(links.length >= 2, "Need at least two destinations to check the cascade");
+    if (motion === "reduce") assert.ok(links.every(immediate), "Reduced motion reveals all links at once");
+    else assert.ok(links.every((item,i) => item.animation === "pp-flow-line" && item.duration > 0 &&
+      item.transitionDelay === 0 && item.delay > (i ? links[i - 1].delay : 0)),
+      "Touch and mouse stagger the entrance of each link without delaying hover");
     await page.keyboard.press("Escape");
     assert.ok(await trigger.evaluate(e => document.activeElement === e && !e.parentElement.open));
     if (compact) {
