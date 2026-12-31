@@ -93,7 +93,22 @@ function strictSecurity(source,page) {
 }
 for (const file of htmlFiles) {
   const source = fs.readFileSync(file, "utf8");
-  if (file === path.join(root,"update","index.html")) {
+  if (file === path.join(root,"intro","index.html")) {
+    assert.ok(precacheLab(file), "Scene picker must be available offline");
+    const policy = source.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/i)?.[1];
+    for (const directive of ["default-src 'self'", "script-src 'self'", "style-src 'self'", "connect-src 'self'",
+      "worker-src 'self'", "base-uri 'none'", "frame-src 'none'", "form-action 'none'", "object-src 'none'", "script-src-attr 'none'"])
+      assert.ok(policy?.split(";").map(x=>x.trim()).includes(directive), directive);
+    assert.ok(!/unsafe-(?:inline|eval)|<script\b(?![^>]*\bsrc=)|\son\w+=/i.test(source));
+    const tags=[...source.matchAll(/<(?:script|link)\b[^>]*>/gi)].map(m=>m[0]);
+    assert.equal(tags.length,4);
+    for(const name of ["motion.js","gallery.js","motion.css","gallery.css"]) {
+      const target=path.join(root,"intro",name);
+      assert.ok(precacheLab(target), name + " missing from offline gallery");
+      const digest = crypto.createHash("sha384").update(fs.readFileSync(target)).digest("base64");
+      assert.ok(tags.some(tag=>tag.includes('="' + name + '?v=') && tag.includes('integrity="sha384-' + digest + '"')));
+    }
+  } else if (file === path.join(root,"update","index.html")) {
     // The standalone updater must work even when navigation and all ordinary
     // app assets are served by a prior offline release.
     const policy = source.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/i)?.[1];

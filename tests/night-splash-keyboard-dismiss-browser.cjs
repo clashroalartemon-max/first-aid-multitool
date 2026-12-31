@@ -8,7 +8,7 @@ async function intro(browser,width,options={}){
  await p.addInitScript(({off,hold,lang})=>{localStorage.setItem("pp-splash","1");localStorage.setItem("pp-lang",lang);if(off)localStorage.setItem("pp-motion","0");
   // Deliberately delayed timer execution represents a busy device. Native
   // keyboard/touch input is not mocked; a key must never wait for the fade.
-  if(hold){const native=window.setTimeout.bind(window);window.setTimeout=function(fn,ms,...a){const intro=typeof fn==="function"&&((fn.name==="leave"&&ms===1220)||(fn.name==="finish"&&ms===340));return native(fn,intro?8000:ms,...a)}}
+  if(hold){const native=window.setTimeout.bind(window);window.setTimeout=function(fn,ms,...a){const intro=typeof fn==="function"&&((fn.name==="leave"&&ms===2400)||(fn.name==="finish"&&ms===340));return native(fn,intro?8000:ms,...a)}}
  },{off:!!options.off,hold:!!options.hold,lang:options.lang||"ru"});
  try{await p.goto(base+"/index.html",{waitUntil:"domcontentloaded"});await p.waitForFunction(()=>window.PP_SETTINGS&&!!document.querySelector(".atlas-group summary[aria-expanded]"));return {p,c,errors,foreign}}catch(e){await c.close();throw e}
 }

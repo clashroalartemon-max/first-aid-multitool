@@ -1,0 +1,73 @@
+/* A single composite fade replaces the old logo flight across the page. */
+.fa-cinema {
+  position:relative; isolation:isolate; display:grid;place-items:center;
+  container-type:size; overflow:hidden; user-select:none;
+  --words:#1f2c40; --accent:#9b331d; --trim:#b5823c;
+  background:radial-gradient(ellipse at 51% 38%,#fffdf7 10%,#fbf2de 72%,#eedcbb 130%);
+}
+.fa-cinema[data-scene=pulse] {
+  --words:#ecffff;--accent:#77e9e9;--trim:#28dacf;
+  background:radial-gradient(ellipse at 47% 44%,#0d435b 0,#062337 44%,#041425 78%,#040e1e);
+}
+.fa-cinema[data-scene=badge] {
+  --words:#fff1ca;--accent:#f1c488;--trim:#e0ac5f;
+  background:radial-gradient(ellipse at 46% 35%,#9a2c2d 0,#661320 39%,#410e19 68%,#220711 105%);
+}
+.fa-cinema::before {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:repeating-linear-gradient(45deg,transparent 0 3px,#95663b09 3px 4px);
+}
+.fa-cinema[data-scene=pulse]::before {
+  background-image:linear-gradient(to right,#64e4ff10 1px,transparent 1px),linear-gradient(to bottom,#64e4ff10 1px,transparent 1px);
+  background-size:28px 28px;background-position:center;
+  mask-image:radial-gradient(ellipse at center,#000 5%,transparent 73%);
+}
+.fa-cinema[data-scene=badge]::before {
+  background:repeating-conic-gradient(from 6deg at 50% 40%,#fff4c008 0deg,transparent .6deg,transparent 3.6deg);
+  mask-image:radial-gradient(ellipse at center,#000 12%,transparent 70%);
+}
+.fa-film {
+  --sz:min(97vw,68vh,566px);
+  width:var(--sz); text-align:center; transform:translateY(-3%);
+  color:var(--words);margin:auto;position:relative;
+  font-family:AtlasText,"Segoe UI",sans-serif;
+  text-rendering:optimizeLegibility;
+}
+@supports (width:1cqw) {.fa-film {--sz:min(97cqw,68cqh,566px)}}
+.fa-cinema .fa-drawing {display:block;width:100%;height:auto;max-height:none;overflow:visible;margin:0 auto}
+.fa-cinema .fa-word {
+  font:700 calc(.105 * var(--sz))/1.18 AtlasSerif,Georgia,serif;
+  color:var(--words);letter-spacing:-.048em;white-space:nowrap;margin-top:calc(.047 * var(--sz));
+}
+.fa-cinema[data-scene=pulse] .fa-word {font-family:AtlasText,"Segoe UI",sans-serif;letter-spacing:-.035em;font-size:calc(.114 * var(--sz))}
+.fa-cinema .fa-caption {
+  font:700 calc(.0324 * var(--sz))/1.4 AtlasText,"Segoe UI",sans-serif;
+  color:var(--accent);text-transform:uppercase;letter-spacing:.182em;
+  margin-top:calc(.034 * var(--sz));padding-left:.182em;white-space:nowrap;
+}
+.fa-ornament {width:33%;margin:calc(.074 * var(--sz)) auto 0;display:flex;align-items:center;justify-content:center;gap:7%;color:var(--trim)}
+.fa-ornament::before,.fa-ornament::after {content:"";height:1px;flex:auto;background:linear-gradient(90deg,transparent,currentColor)}
+.fa-ornament::after {transform:scaleX(-1)}
+.fa-ornament i {background:currentColor;width:calc(.015 * var(--sz));height:calc(.015 * var(--sz));transform:rotate(45deg)}
+.fa-cinema[data-scene=pulse] .fa-ornament i {border-radius:100%;box-shadow:0 0 9px currentColor}
+.pp-splash.fa-cinema {
+  position:fixed;inset:0;z-index:2147483600;
+  cursor:pointer;touch-action:manipulation;transition:opacity .32s ease;opacity:1;
+  -webkit-tap-highlight-color:transparent;
+}
+.pp-splash .fa-film {transition:transform .34s cubic-bezier(.5,0,.4,1)}
+.pp-splash.fa-cinema.is-leaving {opacity:0;pointer-events:none}
+.pp-splash.is-leaving .fa-film {transform:translateY(-3.7%) scale(1.045)}
+@media (max-aspect-ratio:3/4) {.fa-film {transform:translateY(-4%)}}
+@media (prefers-reduced-motion:reduce),print {.pp-splash.fa-cinema {display:none!important}}
+html[data-motion=off] .pp-splash.fa-cinema {display:none!important}
+@media screen and (max-height:520px) and (min-aspect-ratio:6/5) {
+  .pp-splash .fa-film {--sz:min(48vw,98vh);width:auto;display:grid;grid-template-columns:var(--sz) auto;grid-template-rows:1fr auto 1fr;align-items:center;transform:none}
+  .pp-splash .fa-drawing {grid-area:1/1/4/2}
+  .pp-splash .fa-word {align-self:end;margin-top:0}
+  .pp-splash .fa-caption {margin-top:calc(.025 * var(--sz))}
+  .pp-splash .fa-ornament {align-self:start;margin-top:calc(.052 * var(--sz))}
+  .pp-splash.is-leaving .fa-film {transform:scale(1.035)}
+}
+.pp-style-panel .pp-scenes-link {display:inline-flex;align-items:center;min-height:44px;font:700 1rem AtlasText,Arial,sans-serif;color:var(--v2-accent);text-decoration:underline;text-underline-offset:.2em}
+.pp-style-panel .pp-scenes-link:focus-visible {outline:3px solid currentColor;outline-offset:2px}

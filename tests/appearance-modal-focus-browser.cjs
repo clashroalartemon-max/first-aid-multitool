@@ -20,10 +20,13 @@ const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,"
    await open();
    await p.keyboard.press("Shift+Tab");assert.ok(await focused(last),"reverse wrap to Done");
    await p.keyboard.press("Tab");assert.ok(await focused(first),"forward wrap to Close");
-   const count=await modal.locator('button:not(:disabled),input:not(:disabled)').count();
+   const gallery=modal.locator('a.pp-scenes-link');
+   assert.equal(await gallery.getAttribute("href"),"intro/index.html");
+   assert.equal(await gallery.innerText(),{ru:"Выбрать заставку",en:"Choose opening animation",zh:"选择开场动画"}[lang]);
+   const count=await modal.locator('a[href],button:not(:disabled),input:not(:disabled)').count();
    // All forward and backward reachable controls stay inside (no hidden or disabled stop).
    const visited=new Set();
-   for(let i=0;i<count;i++){await p.keyboard.press("Tab");assert.ok(await within());assert.ok(await p.evaluate(()=>!document.activeElement.matches(":disabled")));visited.add(await p.evaluate(()=>Array.from(document.querySelector(".pp-style-modal").querySelectorAll("button,input")).indexOf(document.activeElement)));}
+   for(let i=0;i<count;i++){await p.keyboard.press("Tab");assert.ok(await within());assert.ok(await p.evaluate(()=>!document.activeElement.matches(":disabled")));visited.add(await p.evaluate(()=>Array.from(document.querySelector(".pp-style-modal").querySelectorAll("a[href],button,input")).indexOf(document.activeElement)));}
    assert.equal(visited.size,count);assert.ok(await focused(first));
    for(let i=0;i<count;i++){await p.keyboard.press("Shift+Tab");assert.ok(await within());}assert.ok(await focused(first));
    await p.locator("a.skip-link").focus();assert.ok(await within(),"programmatic background focus rejected");

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self'; img-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fcf9f1">
+  <title>Заставки · Первая помощь</title>
+  <link rel="stylesheet" href="motion.css?v=myJUHqjcN13Bq9" integrity="sha384-P3ONL2Uw4fuYq9mVn7uz2xQjXhi31t5XYHgxuVPKnK7V0ov6yf4dqs/6cRBTfw1l">
+  <link rel="stylesheet" href="gallery.css?v=A62wH0dtN7vCeG" integrity="sha384-nCzVWUpkUMDnjBITS5IUl0H+pUmJrKHymynYD6r5gUfklXPi1e0X/zYM6X65L027">
+  <script defer src="motion.js?v=R2kGfiRXzIRCzZ" integrity="sha384-FKraezWWzvTON2t5XxvbYc3RZFfXCJR/olyUW+7OzU76QZuCEyEgbqjxCTo7TSgn"></script>
+  <script defer src="gallery.js?v=FpaFSXr3Epo1In" integrity="sha384-G6XKveGzsO7q0ieC1yTyN9/gprVp0SE4MI7JHQbNlx2C9BfpsSPeaTfQFqjKUdp3"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../index.html"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M24 7 39 13v10c0 8-7 14-15 18-8-4-15-10-15-18V13Z"/><path d="M16 19q4-2 8 1 4-3 8-1v10q-4-2-8 1-4-3-8-1Zm8 1v10"/></svg><span id="brand">Первая помощь</span></a>
+    <a class="home" href="../index.html"><span id="home">На главную</span> <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <h1>Заставка при входе</h1>
+    <p id="lead">Нажмите на иллюстрацию для просмотра во весь экран.</p>
+    <section id="options" aria-labelledby="lead"></section>
+    <div id="state" role="status" aria-live="polite"></div>
+    <noscript>Включите JavaScript в браузере для просмотра заставок.</noscript>
+  </main>
+  <template id="entry">
+    <article>
+      <button class="watch" type="button">
+        <span class="poster"></span>
+        <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4.7Q6 2 8.5 3.5L21 11Q22.5 12 21 13L8.5 20.5Q6 22 6 19.3Z"/></svg></span>
+      </button>
+      <div class="detail">
+        <span class="number" aria-hidden="true"></span>
+        <h2></h2>
+        <button type="button" class="pick"></button>
+      </div>
+    </article>
+  </template>
+</body>
+</html>

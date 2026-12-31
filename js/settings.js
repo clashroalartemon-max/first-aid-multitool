@@ -1391,7 +1391,7 @@
 
   function resetAppearance() {
     var previousMotion = motionOff(), outcomes = Object.create(null);
-    var keys = [THEME_KEY, STYLE_KEY, ACCENT_KEY, SPLASH_KEY, MOTION_KEY];
+    var keys = [THEME_KEY, STYLE_KEY, ACCENT_KEY, SPLASH_KEY, MOTION_KEY, "pp-intro"];
     // Reset only the known appearance preferences. One denied removal must
     // not skip unrelated appearance keys or hide an unconfirmed reset.
     keys.forEach(function (key) {
@@ -1904,7 +1904,10 @@
             T("Плавные переходы", "Smooth transitions", "平滑过渡") + '<span aria-hidden="true"></span></button>' +
           '<button class="pp-switch" type="button" data-splash-toggle>' +
             T("Заставка при входе", "Opening animation", "开场动画") + '<span aria-hidden="true"></span></button>' +
-          '<p class="pp-style-hint" data-motion-hint></p></section>' +
+          '<p class="pp-style-hint" data-motion-hint></p>' +
+          (window.PP_INTRO ? '<a class="pp-scenes-link" href="intro/index.html">' +
+            T("Выбрать заставку", "Choose opening animation", "选择开场动画") + '</a>' : "") +
+        '</section>' +
         '<p class="pp-style-hint" data-style-reset-status role="status" aria-live="polite" aria-atomic="true"></p>' +
         '<div class="pp-style-actions"><button type="button" class="pp-style-reset" data-style-reset>' + T("Сбросить оформление", "Reset appearance", "重置外观") + '</button><button type="button" class="pp-style-done" data-style-close>' + T("Готово", "Done", "完成") + "</button></div>" +
       "</div>";
@@ -2359,66 +2362,9 @@
   function playSplash() {
     var root = document.documentElement;
     if (!root.classList.contains("pp-splash-pending")) return;
-    var lang = getLang();
-    var copy = lang === "en"
-      ? ["For a police officer", "First aid", "The shield outside. The knowledge within."]
-      : lang === "zh"
-        ? ["面向警务人员", "急救", "盾在外。知识在内。"]
-        : ["Сотруднику полиции", "Первая помощь", "Щит снаружи. Знание внутри."];
-    var splash = document.createElement("div");
-    splash.className = "pp-splash";
-    splash.innerHTML =
-      '<div class="pp-splash-stage">' +
-        '<svg class="pp-splash-mark" viewBox="0 0 120 150" aria-hidden="true">' +
-          '<path class="pp-splash-shield" d="M60 6 L110 22 V70 C110 104 88 126 60 144 C32 126 10 104 10 70 V22 Z"/>' +
-          '<path class="pp-splash-book" d="M60 58 V104"/>' +
-          '<path class="pp-splash-book" d="M60 64 C49 55 33 57 22 68 V102 C35 91 49 91 60 102"/>' +
-          '<path class="pp-splash-book" d="M60 64 C71 55 87 57 98 68 V102 C85 91 71 91 60 102"/>' +
-        "</svg>" +
-        '<p class="pp-splash-copy pp-splash-kicker"></p>' +
-        '<p class="pp-splash-copy pp-splash-title"></p>' +
-        '<p class="pp-splash-copy pp-splash-line"></p>' +
-      "</div>";
-    var nodes = splash.querySelectorAll(".pp-splash-copy");
-    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = copy[i];
-    document.body.appendChild(splash);
-    var left = false;
-    function finish() {
-      splash.remove();
+    if (!window.PP_INTRO || !window.PP_INTRO.play(window.PP_INTRO.selected(),getLang())) {
       root.classList.remove("pp-splash-pending");
-      root.classList.remove("pp-splash-leaving");
-      document.removeEventListener("keydown", onKey);
     }
-    function leave() {
-      if (left) return;
-      left = true;
-      root.classList.add("pp-splash-leaving");
-      splash.classList.add("is-leaving");
-      var mark = splash.querySelector(".pp-splash-mark");
-      var target = document.querySelector(".brand-mark");
-      if (mark && target && target.getClientRects().length) {
-        var from = mark.getBoundingClientRect();
-        var to = target.getBoundingClientRect();
-        var dx = (to.left + to.width / 2) - (from.left + from.width / 2);
-        var dy = (to.top + to.height / 2) - (from.top + from.height / 2);
-        var scale = Math.max(0.08, to.width / from.width);
-        requestAnimationFrame(function () {
-          mark.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + scale + ")";
-        });
-      }
-      setTimeout(finish, 340);
-    }
-    function onKey(e) {
-      if (e.key === "Escape" || e.key === "Enter" || e.key === "Tab") {
-        // Native keyboard focus must not land behind the decorative overlay.
-        // Keep the key's own browser action, but remove the intro right away.
-        left = true;
-        finish();
-      }
-    }
-    splash.addEventListener("click", leave);
-    document.addEventListener("keydown", onKey);
-    setTimeout(leave, 1220);
   }
 
   function init() {
