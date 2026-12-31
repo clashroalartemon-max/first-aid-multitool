@@ -82,8 +82,11 @@
   var initial = Array.from(list.querySelectorAll('input[type="checkbox"][data-field-id]'));
   var staticReady = initial.length === items.length && items.every(function (it, index) {
     var input = initial[index];
+    var label = input.nextElementSibling;
+    var shown = label && label.textContent;
+    var localized = label && (shown === label.getAttribute("data-atlas-en") || shown === label.getAttribute("data-atlas-zh") || shown === label.getAttribute("data-atlas-ru"));
     return input.getAttribute("data-field-id") === it[0] && input.parentElement.tagName === "LABEL" &&
-      input.nextElementSibling && input.nextElementSibling.textContent === it[1];
+      label && (shown === it[1] || localized);
   });
   if (!staticReady) list.replaceChildren();
   items.forEach(function (it, index) {

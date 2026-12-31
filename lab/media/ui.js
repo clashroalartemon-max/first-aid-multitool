@@ -20,6 +20,8 @@ function completeVideo(){
 for(const [v,k] of vids){
  v.addEventListener('ended',()=>{if(disposed||textMode||!v.ended||!matching(v,k)||videoComplete)return;finished.add(k);if(finished.size===2)completeVideo();else out('vstatus','Дорожка '+k+' завершена; ожидается другая дорожка.')});
  v.addEventListener('error',()=>{if(disposed||textMode||!v.error||!matching(v,k)||stage===1&&ready)return;++vepoch;pauseBoth();out('vstatus','Дорожка '+k+' недоступна. Повторите запуск или используйте текстовый режим.');setPlaybackButtons()});
+ // The deferred controller can start after a missing offline clip has already failed.
+ if(v.error&&matching(v,k)&&!(stage===1&&ready)){++vepoch;pauseBoth();out('vstatus','Дорожка '+k+' недоступна. Повторите запуск или используйте текстовый режим.');setPlaybackButtons()}
 }
 va.addEventListener('timeupdate',()=>{if(playing&&!finished.size&&!va.ended&&!vb.ended&&Math.abs(va.currentTime-vb.currentTime)>0.20&&!vb.seeking&&vb.readyState>=2)vb.currentTime=va.currentTime;});
 async function play(){

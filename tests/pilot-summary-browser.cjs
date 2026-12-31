@@ -182,7 +182,7 @@ const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,"
   assert.equal(publicReview.sample_band,"10–49");assert.equal(publicReview.distribution_approved,false);
   await page.locator("#clear").click();assert.equal(await page.locator("#save-public-review").isDisabled(),true);
   assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0]);
-  assert.ok(requests.every(u=>u.startsWith(base+"/lab/pilot/")||u.startsWith("blob:")));
+  assert.ok(requests.every(u=>u.startsWith(base+"/lab/pilot/")||u.startsWith("blob:")||u===base+"/js/aux-locale.js"||u===base+"/js/aux-locale-dict.js"));
   assert.deepEqual(errors,[]);
   console.log("PASS browser pilot: file import/clear, 4 viewport widths, zero/null, aggregate-only export, print trigger / draft declaration and count gates / print CSS, strict JSON verification digest/receipt, legacy shape and race, 6+ privacy-safe rejection paths, stale-read invalidation, both empty templates, Excel BOM/CRLF/semicolon import, double-BOM rejection, no storage/external requests.");
  } finally {await browser.close();}

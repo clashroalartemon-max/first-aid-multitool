@@ -1,9 +1,9 @@
 {
-  "version": "2026.12.31.5",
-  "manifest": "3ym3wthoYTYcxQQFF79qlCnbedXaIh5MxckzCSR5Nls=",
-  "index": "/TN3Td5cHCyWMs0MUBlZXCc2459kWc9wkgLRsov31L4=",
+  "version": "2026.12.31.6",
+  "manifest": "pkbpqGyCZJ5j4VshbkQAJiNIgXP+1f5WZvLkCLVWVZc=",
+  "index": "liYQ9fVboqIn93IgMEH84XU4bp2hY3w/ZLRXfyuks2Q=",
   "prefix": "pp-v12.6",
-  "keyTag": "DcsA5sMyWwV3b4FSzsYyyWA==",
+  "keyTag": "XKFAVvXqk9IY0LZfAGTRlwA==",
   "samples": [
     "index.html",
     "css/atlas.css",

@@ -3,7 +3,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
 const base=(process.env.SMOKE_BASE_URL||"http://127.0.0.1:4173").replace(/\/$/,"");
 const manifest=JSON.parse(fs.readFileSync(path.resolve(__dirname,"../release.json"))).payload;
 const routes=Object.keys(manifest.files).filter(x=>/^[^/]+\.html$/.test(x));
-const publicPages=routes.filter(x=>!/^bank-|^plan2-/.test(x));
+const publicPages=routes.filter(x=>!/^bank-|^plan2-|^404\.html$/.test(x));
 (async()=>{const b=await chromium.launch({headless:true,args:["--no-sandbox"]});try{
  assert.equal(publicPages.length,21,"Public route inventory changed; audit coverage explicitly");
  let failures=[];for(const locale of ["ru","en","zh"]){

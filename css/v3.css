@@ -595,3 +595,30 @@ html[data-theme="dark"] .checklist li.done span{color:#d9f4ec !important}
 html[data-theme="dark"] .checklist li.done b{color:#ffffff !important}
 html[data-theme="dark"] .checklist li.done input{accent-color:#23d3bf}
 
+/* Keep the reference intro and safety notice on the Russian footprint so
+   EN/ZH localization cannot collapse the blocks and shift the catalogue. */
+@media (max-width:359px){
+  body[data-page="reference"] .pp-lead{min-height:182px}
+  body[data-page="reference"] main .notice{min-height:226px}
+}
+@media (min-width:360px) and (max-width:389px){
+  body[data-page="reference"] .pp-lead{min-height:156px}
+  body[data-page="reference"] main .notice{min-height:202px}
+}
+@media (min-width:390px) and (max-width:549px){
+  body[data-page="reference"] .pp-lead{min-height:130px}
+  body[data-page="reference"] main .notice{min-height:202px}
+}
+@media (min-width:550px) and (max-width:767px){
+  body[data-page="reference"] .pp-lead{min-height:104px}
+  body[data-page="reference"] main .notice{min-height:130px}
+}
+@media (min-width:768px) and (max-width:1023px){
+  body[data-page="reference"] .pp-lead{min-height:78px}
+  body[data-page="reference"] main .notice{min-height:106px}
+}
+@media (min-width:1024px){
+  body[data-page="reference"] .pp-lead{min-height:78px}
+  body[data-page="reference"] main .notice{min-height:82px}
+}
+

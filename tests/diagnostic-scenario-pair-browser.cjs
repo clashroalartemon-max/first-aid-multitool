@@ -29,10 +29,14 @@ async function complete(p,id){await p.locator("#scn-choices [data-choice]").firs
   assert.equal(keys.length,16);assert.equal(await p.locator("#pair-scn-topic").count(),0);
   // Real network unavailable (without SW), explicit retry; normal quiz remains available.
   if(lang==="ru"){
-   await c.setOffline(true);await enter(p,"#pair-scn-load");await p.waitForFunction(()=>document.getElementById("pair-scn-status").textContent.includes("недоступен"));
+   // A previously verified bank may still be readable offline. Abort the
+   // catalogue request itself so the retry path is observed even when a
+   // signed copy is already in the HTTP cache.
+   const pattern="**/scenarios/bank.json*";
+   await p.route(pattern,r=>r.abort());await enter(p,"#pair-scn-load");await p.waitForFunction(()=>document.getElementById("pair-scn-status").textContent.includes("недоступен"));
    assert.equal(await p.locator("#pair-scn-topic").count(),0);assert.equal(await p.evaluate(()=>document.activeElement.id),"pair-scn-load");
    assert.ok(await p.locator("#pair-start-A").isEnabled());assert.deepEqual(await stored(p),original);
-   await c.setOffline(false);
+   await p.unroute(pattern);
   }
   if(lang==="en"){
    // Strict localized catalogue failure must not silently fall back to RU.
