@@ -1,0 +1,29 @@
+{
+  "version": "2026.12.31.2",
+  "manifest": "hPgjDqDDDA3SPhpxYS3hhoADReD8Fe4DhFg0GP5RGug=",
+  "index": "ndbsn8Anm7ZLhhYXyuoc3MpTpUClxJnCc9+uMa+lpys=",
+  "prefix": "pp-v12.3",
+  "keyTag": "4/zF11LuCVA0m30pBo+tmsg==",
+  "samples": [
+    "index.html",
+    "css/controls.css",
+    "scenarios/atlas/real1.webp",
+    "js/incident-builder.js",
+    "data/method/m08-ozhogi.json",
+    "scenarios/media/s006-intro.svg",
+    "scenarios/media/s038-intro.svg",
+    "scenarios/media/s070-intro.svg",
+    "scenarios/media/k01-e1-o1.svg",
+    "scenarios/media/k02-e3.svg",
+    "scenarios/media/k04-e4-o2.svg",
+    "scenarios/media/k06-e3.svg",
+    "scenarios/media/k08-e3-o2.svg",
+    "en/data/method/m07-inorodnoe-telo.json",
+    "en/tests/topic-13.json",
+    "zh/scenarios/bank.json",
+    "css/plan2-readiness.css",
+    "js/plan2-relay-group.js",
+    "lab/controls.css",
+    "lab/relay/assets/plan2-relay/place-gap.wav"
+  ]
+}

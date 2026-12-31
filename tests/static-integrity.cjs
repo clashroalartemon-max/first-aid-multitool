@@ -93,7 +93,24 @@ function strictSecurity(source,page) {
 }
 for (const file of htmlFiles) {
   const source = fs.readFileSync(file, "utf8");
-  if(file.startsWith(path.join(root,'lab')+path.sep)){
+  if (file === path.join(root,"update","index.html")) {
+    // The standalone updater must work even when navigation and all ordinary
+    // app assets are served by a prior offline release.
+    const policy = source.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/i)?.[1];
+    for (const directive of ["default-src 'none'", "script-src 'self'", "style-src 'self'", "connect-src 'self'",
+      "worker-src 'self'", "base-uri 'none'", "frame-src 'none'", "form-action 'none'", "object-src 'none'", "script-src-attr 'none'"])
+      assert.ok(policy?.split(";").map(x=>x.trim()).includes(directive), directive);
+    assert.ok(!/unsafe-(?:inline|eval)|<script\b(?![^>]*\bsrc=)|\son\w+=/i.test(source));
+    const tags = [...source.matchAll(/<(?:script|link)\b[^>]*>/gi)].map(m=>m[0]);
+    assert.equal(tags.length,2);
+    for(const name of ["run.js","style.css"]) {
+      const digest = crypto.createHash("sha384").update(fs.readFileSync(path.join(root,"update",name))).digest("base64");
+      assert.ok(tags.some(tag=>tag.includes('="' + name + '?v=') && tag.includes('integrity="sha384-' + digest + '"')));
+    }
+    const updater=fs.readFileSync(path.join(root,"update","run.js"),"utf8");
+    assert.doesNotMatch(updater,/localStorage|sessionStorage|indexedDB|\.unregister\s*\(|caches\.(?:delete|open)\s*\(/);
+    assert.doesNotMatch(fs.readFileSync(path.join(root,"sw.js"),"utf8"),/"\.\/update\//);
+  } else if(file.startsWith(path.join(root,'lab')+path.sep)){
     assert.ok(precacheLab(file),file+" missing from lab core");
     assert.ok(source.includes('Content-Security-Policy')&&(source.includes("script-src 'self'")||(!source.includes("<script")&&source.includes("default-src 'none'")&&!source.includes("script-src"))),file);
     // Only the room's exact, non-executable import-map JSON may be inline.

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; worker-src 'self'; img-src 'self'; script-src-attr 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#fffaf0">
+  <title>Обновление · Первая помощь</title>
+  <link rel="stylesheet" href="style.css?v=NUhreaAhmOAHt1" integrity="sha384-Iju5SzP1JDR0bi+wnxhdofxF+aPHXJKwXkV3GPnZ7drZXPQrRgGlc48CHzyC6XRX">
+  <script defer src="run.js?v=5fWbrt3kuQqBoC" integrity="sha384-Hjd9r9qOtL+OrDuUwicyjS7DlgCgbAbbMQTSFgOkS4LPJpkEreOUbc3+WZnCwhqp"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M24 7 39 13v10c0 8-7 14-15 18-8-4-15-10-15-18V13Z"/>
+        <path d="M16 19q4-2 8 1 4-3 8-1v10q-4-2-8 1-4-3-8-1Zm8 1v10"/>
+      </svg>
+      <strong id="brand">Первая помощь</strong>
+    </header>
+    <section aria-labelledby="heading">
+      <h1 id="heading">Проверяем версию</h1>
+      <p id="status" role="status">При подключении к сети сайт проверит доступную версию и откроет главную страницу.</p>
+      <progress id="progress" aria-labelledby="heading"></progress>
+      <dl>
+        <div><dt id="local-label">В браузере</dt><dd id="local">…</dd></div>
+        <div><dt id="target-label">На сайте</dt><dd id="target">…</dd></div>
+      </dl>
+      <button type="button" id="retry" hidden>Повторить проверку</button>
+      <a id="open" href="../index.html">На главную</a>
+      <noscript>Для обновления включите JavaScript в браузере.</noscript>
+    </section>
+    <footer id="note">Журнал и результаты останутся в этом браузере. Очищать данные сайта не нужно.</footer>
+  </main>
+</body>
+</html>

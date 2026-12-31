@@ -87,6 +87,7 @@ function verify(expected){
   for(const part of speech)assert.equal(hash(part),payload.speech[part],part);
   bankReview.verify(process.cwd(),names,payload.version);
   apply(key,false,payload.version);
+  require("./update_entry.cjs")();
   console.log("Release",payload.version,"verified",names.length,"core files and",optional.length,"on-demand images.",expected?"External pin matches.":"No external pin provided.");
   console.log("SHA-256",fingerprint);
 }
@@ -103,6 +104,7 @@ if(require.main===module){
       speech:Object.fromEntries(speech.map(file=>[file,hash(file)])),images:Object.fromEntries(optional.map(file=>[file,hash(file)]))};
     const signature=crypto.sign("sha256",Buffer.from(JSON.stringify(payload)),{key:pair.privateKey,dsaEncoding:"ieee-p1363"}).toString("base64");
     write("release.json",JSON.stringify({key,payload,signature},null,2)+"\n");
+    require("./update_entry.cjs")(true);
     verify(pin(key));
   } else {
     assert.equal(action,"--verify","Use --verify [SHA256] or --sign YYYY.MM.DD.N");
