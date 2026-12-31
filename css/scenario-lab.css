@@ -71,6 +71,11 @@ body[data-page] #scn-timer.is-low{color:var(--v2-accent);border:2px solid curren
 body[data-page] #scn-stage[hidden],body[data-page] #lab-player-tools[hidden],#lab-panel [hidden]{display:none!important}
 body[data-page] .player:has(#scn-stage[hidden]){grid-template-columns:1fr!important}
 #lab-panel #lab-run,#lab-save{background:var(--v2-accent-fill)!important;color:var(--v2-accent-ink)!important}
+@media(max-width:949px){
+  body[data-page="scenarios"] #scn-stage{max-height:min(34vh,240px)}
+  body[data-page="scenarios"] #scn-stage .art-crop{max-height:min(34vh,240px);aspect-ratio:16/9}
+  body[data-page="scenarios"] #scn-choices{scroll-margin-bottom:max(96px,calc(var(--pp-tabbar-height,0px) + 20px));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+}
 @media(max-width:620px){
   #lab-panel .lab-controls label{width:100%}
   #lab-panel .lab-controls input[type=number]{width:100%}

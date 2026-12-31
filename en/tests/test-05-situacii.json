@@ -59,7 +59,7 @@
       "text": "The person is unconscious, breathing is preserved. What position is he given?",
       "options": [
         "On your back with legs raised",
-        "Stable side position",
+        "Recovery position",
         "Sitting forward",
         "On your stomach face down"
       ],
@@ -108,7 +108,7 @@
         "Description of the nature of damage and condition",
         "Accurate diagnosis",
         "Monitoring the condition of the victim before the arrival of the team",
-        "Transfer of the victim to the brigade with a description of the measures taken"
+        "Handover of the casualty to the brigade with a description of the measures taken"
       ],
       "correct": [
         0,

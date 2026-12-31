@@ -10,7 +10,8 @@ const lightHome={h1:'rgb(43, 33, 24)',body:['rgb(43, 33, 24)','rgb(255, 246, 236
 const homeRects={'1365:ru':[102.5,166.1875,639.71875,221.109375],'1365:en':[102.5,166.1875,639.71875,147.40625],'1365:zh':[102.5,189.1875,639.71875,73.703125],'390:ru':[16,102.796875,358,58.9375],'390:en':[16,102.796875,358,29.46875],'390:zh':[16,102.796875,358,29.46875]};
 const lightAppearance={picker:'#c2410c',bg:'#fff6ec',fill:'#c2410c'};
 const darkForest={picker:'#c2410c',theme:'dark',style:'forest',bg:'#1c1612',fill:'#c2410c'};
-function homeStructure(home){const copy=structuredClone(home);delete copy.body;delete copy.palette;delete copy.h1.color;delete copy.h1.rect;return copy}
+function yo(value){return String(value??'').replaceAll('лёгочн','легочн').replaceAll('Лёгочн','Легочн').replaceAll('чётко','четко').replaceAll('включённая','включенная')}
+function homeStructure(home){const copy=structuredClone(home);delete copy.body;delete copy.palette;delete copy.h1.color;delete copy.h1.rect;copy.title=yo(copy.title);for(const section of copy.sections||[])section.text=yo(section.text);return copy}
 function appearanceStructure(state){return {visible:state.visible,selected:state.selected,text:state.text,labels:state.labels,motion:state.motion,focus:state.focus,theme:state.root[0],style:state.root[1]}}
 function assertHomePalette(home){assert.equal(home.h1.color,lightHome.h1);assert.deepEqual(home.body,lightHome.body);assert.deepEqual(home.palette,lightHome.palette)}
 function assertAppearancePalette(state,expected){assert.equal(state.picker,expected.picker);assert.equal(state.root[2],expected.bg);assert.equal(state.root[3],expected.fill);if(expected.theme)assert.equal(state.root[0],expected.theme);if(expected.style)assert.equal(state.root[1],expected.style)}

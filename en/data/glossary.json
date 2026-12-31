@@ -8,7 +8,7 @@
       "aliases": [
         "first aid"
       ],
-      "definition": "Assistance provided to the victim before medical assistance is provided by persons required to provide it by law or who have appropriate training. Includes assessing the situation, calling an ambulance, taking measures according to the list of conditions and transferring the victim to the brigade.",
+      "definition": "Assistance provided to the victim before medical assistance is provided by persons required to provide it by law or who have appropriate training. Includes assessing the situation, calling an ambulance, taking measures according to the list of conditions and handing the casualty over to the ambulance crew.",
       "source": "Article 31 of Federal Law No. 323-FZ",
       "links": [
         {
@@ -56,7 +56,7 @@
         "order 220n",
         "First aid procedure"
       ],
-      "definition": "The procedure for providing first aid, approved by order of the Ministry of Health of Russia No. 220n and applied from September 1, 2024. Contains a list of states, a list of activities and the sequence of their implementation.",
+      "definition": "The procedure for providing first aid, approved by order of the Ministry of Health of Russia No. 220n and applied from September 1, 2024. Contains a list of conditions, a list of measures and the sequence of their implementation.",
       "source": "Order of the Russian Ministry of Health No. 220n",
       "links": [
         {
@@ -71,7 +71,7 @@
     },
     {
       "id": "perechen-sostoyaniy",
-      "term": "List of states",
+      "term": "List of conditions",
       "aliases": [
         "Appendix No. 1"
       ],
@@ -86,7 +86,7 @@
     },
     {
       "id": "perechen-meropriyatiy",
-      "term": "List of events",
+      "term": "List of measures",
       "aliases": [
         "Appendix No. 2"
       ],
@@ -124,7 +124,7 @@
     },
     {
       "id": "obzornyy-osmotr",
-      "term": "General inspection",
+      "term": "Primary survey",
       "aliases": [
         "initial examination"
       ],
@@ -173,14 +173,14 @@
       "source": "Clause 3 of Order No. 220n",
       "links": [
         {
-          "label": "Stable side position",
+          "label": "Recovery position",
           "href": "method.html#m06"
         }
       ]
     },
     {
       "id": "dyhanie",
-      "term": "Breath",
+      "term": "Breathing",
       "aliases": [
         "respiratory arrest"
       ],
@@ -381,7 +381,7 @@
     },
     {
       "id": "ustoychivoe-bokovoe-polozhenie",
-      "term": "Stable side position",
+      "term": "Recovery position",
       "aliases": [
         "lateral position",
         "recovery position"
@@ -390,7 +390,7 @@
       "source": "Subclause 4.2 of Order No. 220n",
       "links": [
         {
-          "label": "Stable side position",
+          "label": "Recovery position",
           "href": "method.html#m06"
         }
       ]
@@ -503,7 +503,7 @@
     },
     {
       "id": "sudorogi",
-      "term": "Convulsive attack",
+      "term": "Seizure",
       "aliases": [
         "convulsions",
         "epileptic seizure"
@@ -568,7 +568,7 @@
       "aliases": [
         "psychological assistance"
       ],
-      "definition": "Calm communication with the victim, explanation of actions, maintaining contact and confidence. Included in the list of activities and carried out throughout the entire assistance.",
+      "definition": "Calm communication with the victim, explanation of actions, maintaining contact and confidence. Included in the list of measures and carried out throughout the entire assistance.",
       "source": "Clause 9 of Order No. 220n",
       "links": [
         {
@@ -595,7 +595,7 @@
     },
     {
       "id": "peredacha",
-      "term": "Transfer of the victim",
+      "term": "Handover of the casualty",
       "aliases": [
         "transfer to the brigade"
       ],
@@ -610,7 +610,7 @@
     },
     {
       "id": "krayynyaya-neobhodimost",
-      "term": "Urgent necessity",
+      "term": "Necessity",
       "aliases": [],
       "definition": "The legal basis for causing harm to eliminate a danger that threatens life and health, if it could not be eliminated by other means. Used when assessing an employee's actions.",
       "source": "Article 39 of the Criminal Code of the Russian Federation; Article 2.7 of the Code of Administrative Offenses of the Russian Federation",

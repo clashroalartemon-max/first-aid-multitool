@@ -81,3 +81,5 @@
     transition-duration:.065s;
   }
 }
+.aux-locale-bar{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:8px 12px;font:700 14px/1.2 sans-serif}
+.aux-locale-bar select{min-height:36px;font:inherit}

@@ -14,7 +14,7 @@ module.exports = function updateEntry(write = false) {
   assert.ok(!core.some(p => p.startsWith("./update/")));
   const paths = core.filter(p => p !== "./").map(p => p.slice(2)).concat("sw.js");
   assert.equal(payload.files["index.html"], hash("index.html"));
-  // The worker verifies batches of four. Probe the first item of a later
+  // The worker verifies batches of sixteen. Probe the first item of a later
   // batch to show progress without opening or writing to Cache Storage.
   const target = {
     version:payload.version, manifest:hash("release.json"), index:payload.files["index.html"],

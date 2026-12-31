@@ -256,7 +256,9 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
     padding:11px 9px!important;min-height:44px;background:transparent!important;color:var(--v2-ink)!important}
   body #scn-list>.chips-line .chip:is(.is-on,:hover){color:var(--v2-accent)!important;background:var(--v2-panel)!important}
   body #scn-list .scn-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  body[data-page] .player{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+  body[data-page] .player{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:start}
+  body[data-page="scenarios"] #scn-stage{max-height:min(52vh,420px)}
+  body[data-page="scenarios"] #scn-stage .art-crop{max-height:min(52vh,420px);aspect-ratio:auto}
 }
 @media(max-width:1020px){
   html body[data-page] .topbar-inner{min-height:64px!important;gap:5px!important;padding-block:6px!important}
@@ -373,14 +375,20 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
 /* Opening mark: shield is the duty, the book inside is the knowledge carried to the scene. */
 @media screen {
   html.pp-splash-pending::before {
-    content: "";
+    content: "Первая помощь";
     position: fixed;
     inset: 0;
     z-index: 380;
+    display: grid;
+    place-items: center;
     background: var(--v2-bg, #fff6ec);
+    color: var(--v2-ink, #2b2118);
+    font: 700 1.7rem/1.2 "Iowan Old Style", "Palatino Linotype", Palatino, serif;
     pointer-events: none;
     transition: opacity .28s ease;
   }
+  html[lang="en"].pp-splash-pending::before { content: "First aid"; }
+  html[lang="zh"].pp-splash-pending::before { content: "急救"; }
   html.pp-splash-leaving::before { opacity: 0; }
   .pp-splash {
     position: fixed;

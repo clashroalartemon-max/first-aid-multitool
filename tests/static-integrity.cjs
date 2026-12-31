@@ -52,8 +52,12 @@ const supplementStyles = new Map([
 ]);
 if (fs.existsSync(path.join(root,"bank-workshop.html"))) supplementStyles.set("bank-workshop.html","css/bank-workshop.css");
 supplementStyles.set("plan2-study.html","css/plan2-study.css");
-const rootPages=htmlFiles.filter(f=>path.dirname(f)===root).map(f=>path.basename(f)).sort();
+const errorPages=["404.html"];
+const rootPages=htmlFiles.filter(f=>path.dirname(f)===root).map(f=>path.basename(f)).filter(f=>!errorPages.includes(f)).sort();
 assert.deepEqual(rootPages,[...primary,...supplementStyles.keys()].sort(),"Every public root page must be explicitly classified");
+for (const page of errorPages) {
+  assert.ok(fs.existsSync(path.join(root,page)), page+" must exist for unknown addresses");
+}
 const releasePages = ["bank-review.html", "plan2-classroom.html", "plan2-practice.html", "plan2-relay.html", "plan2-readiness.html"];
 if (supplementStyles.has("bank-workshop.html")) releasePages.push("bank-workshop.html");
 releasePages.push("plan2-study.html");
@@ -108,7 +112,9 @@ for (const file of htmlFiles) {
       assert.ok(tags.some(tag=>tag.includes('="' + name + '?v=') && tag.includes('integrity="sha384-' + digest + '"')));
     }
     const updater=fs.readFileSync(path.join(root,"update","run.js"),"utf8");
-    assert.doesNotMatch(updater,/localStorage|sessionStorage|indexedDB|\.unregister\s*\(|caches\.(?:delete|open)\s*\(/);
+    // The updater may read the site language preference, and must not write storage or mutate caches.
+    assert.match(updater,/localStorage\.getItem\("pp-lang"\)/);
+    assert.doesNotMatch(updater,/localStorage\.(?:setItem|removeItem|clear)|sessionStorage|indexedDB|\.unregister\s*\(|caches\.(?:delete|open)\s*\(/);
     assert.doesNotMatch(fs.readFileSync(path.join(root,"sw.js"),"utf8"),/"\.\/update\//);
   } else if(file.startsWith(path.join(root,'lab')+path.sep)){
     assert.ok(precacheLab(file),file+" missing from lab core");
@@ -153,9 +159,16 @@ for (const file of htmlFiles) {
       if(isRoom && tag==='<script type="importmap">')continue;
       const asset=tag.match(/(?:href|src)="([^"?]+)/)[1];
       const p=path.resolve(path.dirname(file),asset);
-      assert.ok(p.startsWith(path.join(root,'lab')+path.sep)&&precacheLab(p),asset);
+      const sharedLocale=path.relative(root,p).split(path.sep).join('/');
+      const localeOk=sharedLocale==='js/aux-locale.js'||sharedLocale==='js/aux-locale-dict.js';
+      assert.ok((p.startsWith(path.join(root,'lab')+path.sep)||localeOk)&&precacheLab(p),asset);
       assert.ok(tag.includes('sha384-'+crypto.createHash('sha384').update(fs.readFileSync(p)).digest('base64')),asset);
     }
+  } else if (path.basename(file)==="404.html" && path.dirname(file)===root) {
+    const page="404.html";
+    assert.match(source, /href="css\/atlas\.css(?:\?[^"]*)?"/, page+" must load the Atlas stylesheet");
+    assert.match(source, /href="index\.html"/, page+" must link home");
+    strictSecurity(source,page);
   } else if (!file.includes(path.sep + "archive" + path.sep)) {
     const page=path.basename(file);
     if(supplementStyles.has(page)) {
@@ -212,6 +225,7 @@ for (const asset of ["css/atlas.css", "css/fonts/serif-700.woff2", "css/fonts/te
 }
 for (const entry of precache) localTarget(entry, swPath, "sw.js CORE");
 for(const page of rootPages) assert.ok(precache.includes("./"+page),page+" missing from signed CORE list");
+for(const page of errorPages) assert.ok(precache.includes("./"+page),page+" missing from signed CORE list");
 for (const asset of ["css/plan2-study.css","js/plan2-study.js","js/plan2-study-access.js"]) assert.ok(precache.includes("./"+asset),asset+" must be present in the new unsigned CORE for later signature");
 console.log("Navigation contract: "+primary.length+" primary pages, "+supplementStyles.size+" cabinet modules; "+sriChecks+" root script/style hashes verified.");
 
