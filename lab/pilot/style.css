@@ -35,3 +35,21 @@
   input[type="file"] { min-width:0; max-width:100%; }
   input[type="file"]::file-selector-button { font:inherit; white-space:normal; max-width:100%; }
 }
+
+/* The pilot workspace stays self-contained, including button feedback. */
+@media screen and (forced-colors:none) {
+  button {
+    background-image:radial-gradient(ellipse 52% 47% at 36% 0%,#ffffff59,transparent),
+      linear-gradient(180deg,#ffffff1a,transparent 45%,#13293a12 97%);
+    box-shadow:inset 0 1px 0 #ffffffc9,inset 0 -2px 2px #0e263626,
+      0 4px 0 #11364487,0 8px 9px -4px #0b2a423d;
+  }
+  button:active:not(:disabled) {
+    box-shadow:inset 0 2px 3px #0e263620,inset 0 -1px 0 #ffffff40,
+      0 1px 0 #11364487,0 2px 3px -1px #0b2a423d;
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    button:not(:disabled) {transition:box-shadow .19s ease,border-color .17s ease}
+    button:active:not(:disabled) {transition-duration:.065s}
+  }
+}
