@@ -73,7 +73,7 @@ const server = http.createServer((req,res) => {
     if(process.env.UPDATE_PROOF) await page.screenshot({path:process.env.UPDATE_PROOF+"/loading.png"});
     await page.waitForURL(base+"index.html",{timeout:90000});
     assert.equal(await page.locator("[data-web-release]").first().textContent(),current.version);
-    assert.equal(await page.locator(".key-orange").first().evaluate(e=>getComputedStyle(e).getPropertyValue("--depth").trim()),"2px");
+    assert.equal(await page.locator(".key-orange").first().evaluate(e=>getComputedStyle(e).getPropertyValue("--depth").trim()),"1px");
     assert.equal(await page.evaluate(()=>localStorage.getItem("pp-classroom-v1")),record);
     if(process.env.UPDATE_PROOF) await page.screenshot({path:process.env.UPDATE_PROOF+"/updated.png"});
     await context.setOffline(true);

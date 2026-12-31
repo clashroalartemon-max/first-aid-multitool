@@ -374,8 +374,8 @@ html[data-theme="dark"] mark { background: rgba(255, 209, 102, .3); color: #fff;
   max-width: 340px;
   padding: 14px 16px;
   border-radius: 14px;
-  background: #0b1220;
-  color: #fff;
+  background: #2b2118;
+  color: #fff6ec;
   box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .6);
   font-size: 14px;
   line-height: 1.45;
@@ -384,7 +384,7 @@ html[data-theme="dark"] mark { background: rgba(255, 209, 102, .3); color: #fff;
   transition: opacity .25s ease, transform .25s ease;
 }
 .pp-toast.is-on { opacity: 1; transform: none; }
-.pp-toast a { color: #9fc0ff; }
+.pp-toast a { color: #ffb070; }
 
 /* ---------- Меню «Ещё» ---------- */
 .nav-more { position: relative; display: inline-flex; }

@@ -352,7 +352,7 @@ html[data-theme="dark"] .tool-badge{color:#adc0ff;border-color:rgba(138,108,255,
 .privacy-tag::before{width:7px;height:7px;border-radius:50%;box-shadow:none}
 /* Заголовок страницы: одна аккуратная линия */
 .page-head h1::after{background:var(--v2-grad) !important;width:64px !important}
-html[data-theme="dark"] .page-head h1::after{background:linear-gradient(90deg,#7b9bff,#8a6cff) !important}
+html[data-theme="dark"] .page-head h1::after{background:linear-gradient(90deg,#ffb070,#c2410c) !important}
 
 
 /* ---------- 8. Кнопки и круг метронома в тёмной теме ---------- */

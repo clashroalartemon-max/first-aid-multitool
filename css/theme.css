@@ -511,6 +511,9 @@ html[data-theme="dark"] .method-list a.active{
 }
 
 html[data-theme="dark"]{
+  --v2-muted:#d2b79e;--v2-accent:#ffb070;--accent:#c2410c;
+  --accent-2:#ffc799;--navy-3:#ffb070;--blue:#c2410c;
+  --bg:#1c1612;--panel:#2a211b;
   --v2-grad:linear-gradient(120deg,var(--v2-accent-fill),var(--v2-accent-fill-2));
   --v2-grad-soft:linear-gradient(120deg,rgba(var(--v2-accent-fill-rgb),.16),rgba(var(--v2-accent-2-fill-rgb),.12) 55%,rgba(var(--v2-mint-rgb),.14));
 }

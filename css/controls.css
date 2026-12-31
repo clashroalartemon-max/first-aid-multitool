@@ -29,26 +29,23 @@
 
     :where(button,.btn,.q-opt,.knowledge-tabs a,.tabbar a,.topbar .pp-lang-select,
         #main-nav>a,#main-nav summary,.atlas-symbol,.learning-hub-links a,.study-links a) {
-      --depth:2px;
-      --lift:var(--depth);
+      --depth:1px;
+      --lift:0px;
       --radius:8px;
-      --glint:var(--key-light);
-      --rim:var(--key-rim);
-      --side:var(--key-side);
-      --foot:var(--key-foot);
-      --shade:#9a341214;
-      --cast:0 2px 6px -2px var(--key-ambient);
+      --glint:transparent;
+      --rim:transparent;
+      --side:transparent;
+      --foot:transparent;
+      --shade:transparent;
+      --cast:none;
       --well:transparent;
       --x:38%;
       -webkit-tap-highlight-color:transparent;
       border-radius:var(--radius)!important;
-      background-image:linear-gradient(180deg,#ffffff24,transparent 58%)!important;
-      box-shadow:
-        inset 0 1px 0 var(--rim),
-        0 1px 0 var(--side),
-        var(--cast)!important;
+      background-image:none!important;
+      box-shadow:none!important;
     }
-    :is(.btn,.atlas-search,.step-answer,.choice-btn,.q-opt) { --depth:2px; --radius:8px }
+    :is(.btn,.atlas-search,.step-answer,.choice-btn,.q-opt) { --depth:1px; --radius:8px }
     :where(.chip,[role=tab],.pp-style-panel button,.tabbar a,#main-nav>a,#main-nav summary) {
       --depth:1px; --radius:8px;
     }
@@ -91,7 +88,7 @@
     .topbar .brand-mark {
       border-radius:8px!important;
       background:var(--v2-accent-fill)!important;
-      box-shadow:inset 0 1px 0 #fff6,0 1px 0 #9a3412,0 2px 6px -2px var(--key-ambient)!important;
+      box-shadow:none!important;
     }
     .topbar .brand-mark svg {filter:none}
     @media(min-width:1021px) {
@@ -131,38 +128,32 @@
       --wall:var(--v2-accent-edge);--base:#9a3412;
     }
     .btn.key-3d {
-      --depth:2px; --radius:8px; --well:#ffffff30;
-      --side:var(--wall);--foot:var(--base);
-      --shine:#fff6;
-      --cast:0 2px 8px -3px #9a34123d;
+      --depth:1px; --radius:8px; --well:transparent;
+      --side:transparent;--foot:transparent;
+      --shine:transparent;
+      --cast:none;
       border:1px solid var(--v2-accent-edge)!important;
       background-color:var(--v2-accent-fill)!important;
-      background-image:linear-gradient(180deg,#ffffff2e,transparent 52%)!important;
-      box-shadow:
-        inset 0 1px 0 #ffffff73,
-        0 1px 0 #9a3412,
-        0 3px 8px -3px #9a341240!important;
+      background-image:none!important;
+      box-shadow:none!important;
       font-weight:700!important;color:#fff!important;text-decoration:none!important;
       text-shadow:none!important;
     }
     :is(.btn.key-3d.secondary,.btn.key-3d.ghost,.btn.key-3d.key-dark,.btn.key-3d.key-violet) {
       background-color:var(--btn-quiet)!important;
-      background-image:linear-gradient(180deg,#ffffffaa,transparent 60%)!important;
+      background-image:none!important;
       color:var(--btn-quiet-ink)!important;
       border:1px solid var(--btn-line)!important;
-      --side:#e8c4a4;--foot:#c9844a;--base:#c9844a;--wall:#d4b394;
-      box-shadow:
-        inset 0 1px 0 #fff,
-        0 1px 0 #e0c2a4,
-        0 3px 8px -4px #9a34122e!important;
+      --side:transparent;--foot:transparent;--base:transparent;--wall:transparent;
+      box-shadow:none!important;
     }
     .nav-toggle,#main-nav .atlas-group[open] summary {
-      --depth:1px;--radius:8px;--cast:0 2px 6px -3px #9a34122e;
+      --depth:1px;--radius:8px;--cast:none;
       background-color:var(--v2-panel)!important;
       color:var(--v2-ink)!important;
       border:1px solid var(--v2-line-2)!important;
-      background-image:linear-gradient(180deg,#ffffff24,transparent 58%)!important;
-      box-shadow:inset 0 1px 0 #fff,0 1px 0 #e0c2a4,0 2px 6px -3px #9a34122e!important;
+      background-image:none!important;
+      box-shadow:none!important;
     }
     .key-3d :is(span,svg) {color:inherit!important}
     .atlas-cover .pp-actions {gap:12px!important;margin-block:20px 14px!important}
@@ -199,17 +190,21 @@
     @media(hover:hover) and (pointer:fine) {
       :is(button,.btn,.q-opt,.knowledge-tabs a,.tabbar a,.topbar .pp-lang-select,
           #main-nav>a,#main-nav summary,.learning-hub-links a,.study-links a):hover:not(:disabled,[aria-disabled=true]) {
-        filter:brightness(1.03);
+        filter:none;
       }
       :is(.btn.key-3d.secondary,.btn.key-3d.ghost,.btn.key-3d.key-dark,.btn.key-3d.key-violet):hover:not(:disabled,[aria-disabled=true]) {
         background-color:var(--v2-panel-2)!important;
         border-color:var(--v2-accent)!important;
       }
+      :is(.btn.key-3d:not(.secondary,.ghost,.key-dark,.key-violet),.btn:not(.ghost,.secondary),.to-top):hover:not(:disabled,[aria-disabled=true]) {
+        background-color:var(--v2-accent-fill-2)!important;
+      }
     }
     :is(button,.btn,.q-opt,.knowledge-tabs a,.tabbar a,.topbar .pp-lang-select,
         #main-nav>a,#main-nav summary,.learning-hub-links a,.study-links a):is(:active,[data-key-down]):not(:disabled,[aria-disabled=true]) {
       --lift:0px;
-      box-shadow:inset 0 1px 2px #9a341233,0 0 0 1px var(--v2-line)!important;
+      box-shadow:none!important;
+      filter:brightness(.96);
       filter:none;
     }
   }
@@ -232,8 +227,8 @@
     @media(hover:hover) and (pointer:fine) {
       html:not([data-motion=off]) :is(button,.btn,.q-opt,.knowledge-tabs a,.tabbar a,.topbar .pp-lang-select,
           #main-nav>a,#main-nav summary,.atlas-tiles a:hover .atlas-symbol,.learning-hub-links a,.study-links a):hover:not(:disabled,[aria-disabled=true]) {
-        --lift:calc(var(--depth) + 1px);
-        translate:0 -1px;
+        --lift:0px;
+        translate:0 0;
       }
       html:not([data-motion=off]) :is(.btn,.choice-btn,.q-opt,.atlas-search,.step-answer):hover:not(:disabled,[aria-disabled=true]) {
         transform:none!important;

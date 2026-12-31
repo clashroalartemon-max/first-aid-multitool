@@ -133,7 +133,7 @@ async function exerciseDepth(browser, width) {
       const s = getComputedStyle(e);
       return [parseFloat(s.getPropertyValue("--depth")),s.boxShadow,s.backgroundImage];
     });
-    assert.ok(depth[0] >= 1 && depth[0] <= 3 && depth[1].includes("inset") && depth[2].includes("linear-gradient"));
+    assert.ok(depth[0] >= 0 && depth[0] <= 1 && !depth[1].includes("inset") && !depth[2].includes("linear-gradient"));
     if (width > 1020) {
       // Moving the cap must not lose a real click near its original upper edge.
       await key.evaluate(e => e.addEventListener("click", ev => {

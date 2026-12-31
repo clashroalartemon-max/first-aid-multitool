@@ -119,6 +119,7 @@
 html body[data-page] .site-footer {
   margin-top:42px!important; padding-top:0!important;
 }
+html body[data-page] .site-footer :is(h3,.footer-cols,.footer-qr-card) {scroll-margin-top:96px}
 html body[data-page] .footer-stage {display:grid;gap:32px;padding-top:24px}
 .footer-sites,.footer-qr-copy,.footer-stage>*,.footer-cols>* {min-width:0}
 .footer-sites {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}

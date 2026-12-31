@@ -27,7 +27,7 @@ async function check(browser, width, lang, heading, motion) {
     assert.deepEqual(await page.locator(".footer-qr-card").evaluateAll(cards => cards.map(c => c.href)), addresses);
     assert.equal(await page.locator(".footer-qr-card svg").count(), 2);
     const keys = page.locator(".atlas-cover .key-3d");
-    assert.ok(await keys.evaluateAll(els => els.length === 4 && els.every(e => getComputedStyle(e).boxShadow.includes("inset"))));
+    assert.ok(await keys.evaluateAll(els => els.length === 4 && els.every(e => { const s = getComputedStyle(e); return s.boxShadow === "none" && s.borderTopWidth === "1px"; })));
     const root = page.locator(".nav-toggle");
     const compact = width <= 1020;
     if (compact) {

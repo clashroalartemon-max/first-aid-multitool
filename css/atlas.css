@@ -202,6 +202,8 @@ body[data-page] a:focus-visible,body[data-page] :is(button,input,summary,select,
 html body[data-page] .site-footer{background:var(--v2-panel-2)!important;border-top:3px double var(--v2-ink)!important;box-shadow:none!important}
 html body[data-page] .site-footer :is(h3,p,li,span),html body[data-page] .site-footer{color:var(--v2-ink-2)!important;opacity:1!important}
 html body[data-page] .site-footer a{color:var(--v2-accent)!important}
+html[data-theme="dark"] body[data-page] a{color:var(--v2-accent)}
+html[data-theme="dark"] body[data-page] .page-head h1::after{background:linear-gradient(90deg,#ffb070,#c2410c)!important}
 html body[data-page] .site-footer :is(.footer-extra,.footer-note){border-color:var(--v2-line)!important}
 html body[data-page] main .pp-ach{opacity:1!important;filter:none!important}
 html body[data-page] main .pp-ach:not(.is-on){background:var(--v2-panel-2)!important;color:var(--v2-ink-2)!important}
@@ -285,6 +287,8 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
   html body[data-page] .site-footer{padding-bottom:max(calc(88px + env(safe-area-inset-bottom)),calc(var(--pp-tabbar-height,0px) + 12px))!important}
   body .to-top{bottom:max(calc(80px + env(safe-area-inset-bottom)),calc(var(--pp-tabbar-height,0px) + 10px))!important}
   html{scroll-padding-bottom:max(85px,calc(var(--pp-tabbar-height,0px) + 12px))}
+  html body[data-page] main{padding-bottom:max(120px,calc(var(--pp-tabbar-height,0px) + 36px))!important}
+  html body[data-page] :is(summary,button,.btn,a){scroll-margin-bottom:max(88px,calc(var(--pp-tabbar-height,0px) + 16px))}
   body[data-page] .atlas-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   body[data-page] .atlas-columns{grid-template-columns:minmax(0,1fr)}
   .atlas-columns aside{display:contents}
