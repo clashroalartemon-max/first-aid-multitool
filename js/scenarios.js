@@ -1045,11 +1045,11 @@
     const fallback=s.scenes[step].media;
     if (slot===null) {
       return '<span class="art-crop lab-symbol"><img src="'+PP.escapeHtml(fallback)+
-        '" alt="" decoding="async" loading="'+(small?"lazy":"eager")+'"></span>';
+        '" alt="'+PP.escapeHtml(s.title||"")+'" decoding="async" loading="'+(small?"lazy":"eager")+'"></span>';
     }
     const src="scenarios/atlas/real"+(Math.floor(slot/12)+1)+(small?"-small":"")+".webp";
     return '<span class="art-crop'+(style==="simple"?" lab-symbol":"")+'" style="--art-x:'+slot%3+';--art-y:'+Math.floor(slot%12/3)+'">'+
-      '<img data-simple="'+PP.escapeHtml(fallback)+'" data-real="'+src+'" src="'+PP.escapeHtml(style==="real"?src:fallback)+'" alt="" decoding="async" loading="'+(small?"lazy":"eager")+'"></span>';
+      '<img data-simple="'+PP.escapeHtml(fallback)+'" data-real="'+src+'" src="'+PP.escapeHtml(style==="real"?src:fallback)+'" alt="'+PP.escapeHtml(s.title||"")+'" decoding="async" loading="'+(small?"lazy":"eager")+'"></span>';
   }
   document.addEventListener("change",function(e){
     if(e.target.matches("[data-pick]")) PP_LAB.pick(e.target.dataset.pick,e.target.checked);

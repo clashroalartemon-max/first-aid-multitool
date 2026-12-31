@@ -499,6 +499,7 @@
       '<button class="chip" type="button" id="quit">' + tr("Выйти","Exit","退出") + '</button></div>';
     html += '<p class="q-text" id="question">' + PP.escapeHtml(q.text) + "</p>";
     html += '<p class="q-hint">' + hint + "</p>";
+    html += '<p class="notice" role="note">' + tr("Ответы этой попытки хранятся только в памяти вкладки и исчезнут при перезагрузке.","Answers for this attempt stay only in this tab and disappear if the page is reloaded.","本次作答只保存在当前标签页，刷新后会消失。") + "</p>";
 
     if (q.type === "single" || q.type === "multiple") {
       html += '<div class="q-opts" role="group" aria-labelledby="question">';

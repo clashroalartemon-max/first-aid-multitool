@@ -7,7 +7,8 @@
   const root = new URL("../", location.href);
   const local = ["localhost","127.0.0.1","[::1]"].includes(root.hostname);
   const $ = id => document.getElementById(id);
-  const lang = /^zh/i.test(navigator.language) ? 2 : /^en/i.test(navigator.language) ? 1 : 0;
+  const stored = (() => { try { return localStorage.getItem("pp-lang"); } catch { return null; } })();
+  const lang = stored === "zh" ? 2 : stored === "en" ? 1 : stored === "ru" ? 0 : (/^zh/i.test(navigator.language) ? 2 : /^en/i.test(navigator.language) ? 1 : 0);
   const t = (...labels) => labels[lang];
   const version = /^\d{4}\.\d{2}\.\d{2}\.\d{1,4}$/;
   const pause = ms => new Promise(resolve => setTimeout(resolve, ms));

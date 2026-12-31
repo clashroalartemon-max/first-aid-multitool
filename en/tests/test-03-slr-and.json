@@ -80,7 +80,7 @@
         "On a hard, flat surface",
         "On a soft bed",
         "On a stretcher with soft bedding",
-        "On the Reanimator's Knees"
+        "With the rescuer kneeling beside the casualty"
       ],
       "correct": [
         0
@@ -236,7 +236,7 @@
       "level": 2,
       "text": "The victim is unconscious, but he is breathing. What position is he given?",
       "options": [
-        "Stable side position",
+        "Recovery position",
         "Lying on your stomach",
         "Lying on your back with your legs elevated",
         "Sitting with my head down"

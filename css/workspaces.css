@@ -15,6 +15,8 @@
     scroll-margin-top:calc(var(--workspace-offset,64px) + 56px);
     padding:6px 0;border-block:1px solid var(--v2-ink)
   }
+  .teacher-page #pp-classroom{scroll-margin-top:calc(var(--workspace-offset,64px) + 72px);padding-top:8px}
+  .teacher-page .pc-intro{position:relative;z-index:1;margin-top:10px}
   .workspace-nav a{padding:0 10px;text-decoration:none}
   .workspace-nav a:is(:hover,:focus-visible),.workspace-links a:not(.btn):hover{background:var(--atlas-soft)}
   html body.teacher-page main [id]{scroll-margin-top:calc(var(--workspace-offset,64px) + 120px)}
@@ -51,7 +53,7 @@
   .issue-list li{border-bottom:1px solid var(--v2-line);padding:6px 0;counter-increment:cases;justify-content:flex-start}
   .issue-list li:before{content:counter(cases,decimal-leading-zero);font-weight:700;color:var(--v2-accent)}
   .issue-list button{margin-left:auto}
-  .workspace-notice{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:120;max-width:580px;width:90%;background:var(--v2-ink);color:var(--v2-bg);padding:14px 20px;pointer-events:none}
+  .workspace-notice{position:fixed;top:calc(var(--workspace-offset,64px) + 12px);bottom:auto;left:50%;transform:translateX(-50%);z-index:120;max-width:580px;width:90%;background:var(--v2-ink);color:var(--v2-bg);padding:14px 20px;pointer-events:none}
   .workspace-notice[data-state=error]{border-left:6px solid var(--v2-accent)}
   body.learner-page #main>.container{max-width:980px}
   .study-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;list-style:none}
@@ -117,7 +119,7 @@
     .teacher-page .workspace-nav{position:sticky;grid-template-columns:1fr;padding-block:4px;top:64px}
     .teacher-page .workspace-nav a{display:none}
     .teacher-page .workspace-nav select{font-weight:700;color:var(--v2-accent)}
-    .workspace-notice{bottom:calc(68px + env(safe-area-inset-bottom))}
+    .workspace-notice{top:auto;bottom:calc(68px + env(safe-area-inset-bottom))}
     body.learner-page main .learner-inputs p{font-size:.94rem}
     html body.learner-page main .learner-card{margin-top:12px}
     .learner-inputs{gap:12px}

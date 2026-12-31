@@ -8,7 +8,7 @@
       "level": 1,
       "text": "Which term matches this description? Position on the side with the leg bent and the head thrown back, ensuring patency of the airway.",
       "options": [
-        "Stable side position",
+        "Recovery position",
         "Immobilization",
         "Cardiopulmonary resuscitation (CPR)",
         "Chest compression"
@@ -16,14 +16,14 @@
       "correct": [
         0
       ],
-      "explanation": "Stable side position — Position on the side with the leg bent and the head thrown back, ensuring patency of the airway.",
+      "explanation": "Recovery position — Position on the side with the leg bent and the head thrown back, ensuring patency of the airway.",
       "explanations": [
         "Position on the side with the leg bent and the head thrown back, ensuring patency of the airway.",
         "Immobilization of the damaged part of the body using a splint or improvised means.",
         "Unconscious and breathing package: chest compressions and artificial respiration in a ratio of 30:2, using an AED as soon as one is available.",
         "Rhythmic pressure on the chest with a frequency of 100–120 per minute and a depth of about 5–6 cm."
       ],
-      "source": "Course glossary · Stable side position"
+      "source": "Course glossary · Recovery position"
     },
     {
       "id": "g11",

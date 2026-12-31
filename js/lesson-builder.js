@@ -93,7 +93,15 @@
     if(!target&&card)target=card.querySelector('[data-field="title"]');
     (target||$("tl-add-stage")).focus();
   }
+  function syncAssignmentExport() {
+    var button = $("tl-assignment-export");
+    if (!button) return;
+    var ready = materialsReady && currentStages.length > 0;
+    button.disabled = !ready;
+    button.setAttribute("aria-disabled", ready ? "false" : "true");
+  }
   function renderPlan() {
+    syncAssignmentExport();
     if (!currentStages.length) { planBox.innerHTML = '<div class="tp-builder-empty">Выберите параметры и соберите план.</div>'; return; }
     var plan = getPlan();
     var cards = currentStages.map(function (stage, index) {
@@ -663,7 +671,7 @@
     }).join("");
     if (topics.some(function (x) { return x.id === "bleed"; })) topic.value = "bleed";
     if (tests.some(function (x) { return x.file === "test-04-krovotecheniya.json"; })) testSelect.value = "test-04-krovotecheniya.json";
-    materialsReady=true; renderScenarios(); say("Материалы загружены. Выберите тему, уровень и задачи, затем соберите план.");
+    materialsReady=true; renderScenarios(); syncAssignmentExport(); say("Материалы загружены. Выберите тему, уровень и задачи, затем соберите план.");
     try { storageBaseline=localStorage.getItem(storageKey);baselineKnown=true;if(storageBaseline!==null)say("Есть сохранённый план. Нажмите «Загрузить сохранённый», чтобы продолжить работу."); }
     catch(e){baselineKnown=false;say("Не удалось прочитать сохранённый план. Черновик можно скачать в JSON; перед заменой существующей копии восстановите доступ.");}
   }).catch(function (error) {

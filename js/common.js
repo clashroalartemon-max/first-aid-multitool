@@ -298,9 +298,18 @@
           ? "请检查文件是否存在且服务器可以访问。"
           : "Проверьте, что файл находится на месте и доступен серверу.";
     }
+    var raw = err && err.message ? err.message : String(err || "");
+    var detail = raw;
+    if (/failed to fetch|networkerror|load failed|internet_disconnected/i.test(raw)) {
+      detail = lang === "en"
+        ? "The file could not be loaded. If the offline copy is still being prepared, wait until the first visit finishes and try again."
+        : lang === "zh"
+          ? "无法加载文件。如果离线副本仍在准备，请等待首次访问完成后再试。"
+          : "Не удалось загрузить файл. Если офлайн-копия ещё готовится, дождитесь окончания первого открытия и повторите попытку.";
+    }
     el.innerHTML =
       '<div class="notice danger"><strong>' + escapeHtml(title) + "</strong><p>" +
-      escapeHtml(err && err.message ? err.message : String(err)) +
+      escapeHtml(detail) +
       "</p><p>" +
       escapeHtml(hint) +
       "</p></div>";

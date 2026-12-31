@@ -180,7 +180,7 @@
       "options": [
         "Immobilization",
         "Psychological support",
-        "Transfer of the victim",
+        "Handover of the casualty",
         "Injury"
       ],
       "correct": [
@@ -201,7 +201,7 @@
       "level": 1,
       "text": "Which term matches this description? Immobilization of the damaged part of the body using a splint or improvised means.",
       "options": [
-        "Stable side position",
+        "Recovery position",
         "Direct pressure",
         "Immobilization",
         "Chest compression"

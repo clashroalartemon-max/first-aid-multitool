@@ -714,7 +714,7 @@
   {
    "id": "s080",
    "file": "bank.json#s080",
-   "title": "低温",
+   "title": "低体温",
    "description": "一个穿着薄外套的男人坐在长凳上，浑身颤抖，说话缓慢，双手不听使唤。",
    "level": 1,
    "topic": "burn",
@@ -940,7 +940,7 @@
    "id": "k05",
    "file": "bank.json#k05",
    "title": "公寓内一氧化碳",
-   "description": "四个阶段：疏散、呼叫、昏迷位置、转移至大队。",
+   "description": "四个阶段：疏散、呼叫、昏迷位置、移交给急救人员。",
    "level": 2,
    "topic": "poison",
    "thumb": "scenarios/media/k05-cover.svg"

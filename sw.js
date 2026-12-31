@@ -1,9 +1,10 @@
 ﻿/* Офлайн-кэш сайта. Работает только по http(s), в APK не регистрируется. */
-var CACHE = "pp-v12.5";
+var CACHE = "pp-v12.6";
 
 var CORE = [
   "./",
   "./index.html",
+  "./404.html",
   "./js/site-trust.js",
   "./css/site-trust.css",
   "./npa.html",
@@ -50,6 +51,8 @@ var CORE = [
   "./js/settings.js",
   "./js/effects.js",
   "./js/common.js",
+  "./js/aux-locale.js",
+  "./js/aux-locale-dict.js",
   "./js/ui.js",
   "./js/extras.js",
   "./js/alg.js",
@@ -641,7 +644,7 @@ var CORE = [
   "./lab/transfer/ui.js"
 ];
 
-const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQ5gzfv5buNyZLNF0eX80E8pUc2LT2jEKSpzK6OwPrwyfI8sxpQdybtcZCmYTpS7NhS76f37CBiDPS1A9SakQ1A==";
+const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAESQ76Amrkf4jktHrT+Zn0203ZbKISJw0azeKHAMkjwebj9nYavoKtjaOuLq9Q1JcDcsA5sMyWwV3b4FSzsYyyWA==";
 const official = "https://clashroalartemon-max.github.io/first-aid-multitool/";
 const base = new URL("./", self.location.href);
 const manifestURL = new URL("release.json",base).href;
@@ -725,8 +728,8 @@ async function exactTargetKeys(cache,includeManifest,optionalFiles=null){
 async function completeTarget(cache,files,includeManifest=false,allowExistingOptionals=false){
   const optionals=await exactTargetKeys(cache,includeManifest,allowExistingOptionals?files:null);
   const expected=[...paths,...optionals];
-  for(let offset=0;offset<expected.length;offset+=4){
-    const checks=await Promise.all(expected.slice(offset,offset+4).map(async path=>hashMatches(await cache.match(new URL(path,base)),path,files)));
+  for(let offset=0;offset<expected.length;offset+=16){
+    const checks=await Promise.all(expected.slice(offset,offset+16).map(async path=>hashMatches(await cache.match(new URL(path,base)),path,files)));
     if(checks.some(x=>!x))throw Error("Incomplete verified target cache");
   }
   // Refuse a changing key set rather than silently activating an unverified
@@ -754,9 +757,9 @@ self.addEventListener("install",event=>{
     const cache=await caches.open(storeName);
     try {
       const expected=[...paths];
-      for(let offset=0;offset<expected.length;offset+=4){
+      for(let offset=0;offset<expected.length;offset+=16){
         // allSettled prevents a late put from racing cleanup after a sibling failure.
-        const outcomes=await Promise.allSettled(expected.slice(offset,offset+4).map(async path=>{
+        const outcomes=await Promise.allSettled(expected.slice(offset,offset+16).map(async path=>{
           const asset=await fetchInstallAsset(path,files);
           await cache.put(new URL(path,base),asset);
         }));

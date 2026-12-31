@@ -202,21 +202,21 @@
       "text": "Which term matches this description? Providing information to arriving medical workers about the condition, time of application of the tourniquet, measures taken and changes in condition.",
       "options": [
         "Detailed inspection",
-        "Stable side position",
-        "Transfer of the victim",
-        "General inspection"
+        "Recovery position",
+        "Handover of the casualty",
+        "Primary survey"
       ],
       "correct": [
         2
       ],
-      "explanation": "Transfer of the victim — Providing information to arriving medical workers about the condition, time of application of the tourniquet, measures taken and changes in condition.",
+      "explanation": "Handover of the casualty — Providing information to arriving medical workers about the condition, time of application of the tourniquet, measures taken and changes in condition.",
       "explanations": [
         "Examination of the victim after eliminating the immediate threat to life: clarification of damage, assessment of condition, interview and preparation for measures based on the nature of the damage.",
         "Position on the side with the leg bent and the head thrown back, ensuring patency of the airway.",
         "Providing information to arriving medical workers about the condition, time of application of the tourniquet, measures taken and changes in condition.",
         "A quick examination of the victim to identify life-threatening conditions, primarily external bleeding, which stops first."
       ],
-      "source": "Course glossary · Transfer of the victim"
+      "source": "Course glossary · Handover of the casualty"
     },
     {
       "id": "g25",
