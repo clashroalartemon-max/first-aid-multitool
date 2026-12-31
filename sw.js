@@ -1,5 +1,5 @@
 ﻿/* Офлайн-кэш сайта. Работает только по http(s), в APK не регистрируется. */
-var CACHE = "pp-v12.2";
+var CACHE = "pp-v12.3";
 
 var CORE = [
   "./",
@@ -35,6 +35,7 @@ var CORE = [
   "./progress.html",
   "./css/main.css",
   "./css/atlas.css",
+  "./css/controls.css",
   "./css/fonts/serif-700.woff2",
   "./css/fonts/text-400.woff2",
   "./css/fonts/text-700.woff2",
@@ -578,6 +579,7 @@ var CORE = [
   "./lab/groups/style.css",
   "./lab/groups/teacher-core.js",
   "./lab/groups/teacher-ui.js",
+  "./lab/controls.css",
   "./lab/index.css",
   "./lab/index.html",
   "./lab/pilot/index.html",
@@ -639,7 +641,7 @@ var CORE = [
   "./lab/transfer/ui.js"
 ];
 
-const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEB8DYR+ZuWmEh5n8q3d139edGK9u7Y8cK+pn+aNTGKyCTDdpmMCRnTX2x5hhNp/us1KJisPN3bLidnGY02J8S4w==";
+const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEbBFmFsvbSbFMmIvMKlnNgWpf//xK8G0rEnNQulhQqifZZlHbaNk0kZkbYjmmvQzzrIObui7RXEvDpwD9kTwO/g==";
 const official = "https://clashroalartemon-max.github.io/first-aid-multitool/";
 const base = new URL("./", self.location.href);
 const manifestURL = new URL("release.json",base).href;

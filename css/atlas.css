@@ -315,8 +315,8 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
   body[data-page] .brand-title{font-size:14px!important}
 }
 @media(prefers-reduced-motion:no-preference){
-  @keyframes atlas-read{from{opacity:.78;transform:translateY(4px)}to{opacity:1;transform:none}}
-  .atlas-group[open]>div,.atlas-notes[open]>:not(summary),#pane-states:not([hidden]),#pane-scheme:not([hidden]),.cap,.article-page{animation:atlas-read 190ms ease-out}
+  @keyframes atlas-read{from{opacity:.48;transform:translateY(13px)}to{opacity:1;transform:none}}
+  #main .atlas-notes[open]>:not(summary),#pane-states:not([hidden]),#pane-scheme:not([hidden]),.cap,.article-page{animation:atlas-read 350ms cubic-bezier(.2,.8,.25,1)}
   .atlas-symbol,.atlas-group summary svg{transition:background .19s,transform .19s}
 }
 }
@@ -575,20 +575,24 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
   .pp-style-panel > .pp-style-actions:last-child { position: static; }
 }
 
-@keyframes pp-surface-in { from { opacity: .45; translate: 0 var(--pp-entry, 12px); } }
+@keyframes pp-surface-in {
+  from {opacity:.25;translate:0 var(--pp-entry,32px);scale:.9;clip-path:inset(0 13% 32% round 44px)}
+  68% {opacity:1;scale:1.008;clip-path:inset(-5px round 17px)}
+  to {opacity:1;translate:0 0;scale:1;clip-path:inset(-70px round 16px)}
+}
 @keyframes pp-meter { from { transform: scaleX(var(--pp-from)); } }
-@keyframes pp-reveal { from { opacity: .72; translate: 0 5px; } }
-@keyframes pp-tint { from { opacity: .68; } }
+@keyframes pp-reveal { from { opacity: .42; translate: 0 15px; } }
+@keyframes pp-tint { from { opacity: .42; } }
 @media screen and (prefers-reduced-motion: no-preference) {
   html:not([data-motion=off]) {
     --pp-ease: cubic-bezier(.22,1,.36,1);
-    --pp-reveal: pp-reveal 220ms var(--pp-ease) backwards;
-    --pp-tint: pp-tint 165ms ease-out backwards;
+    --pp-reveal: pp-reveal 345ms var(--pp-ease) backwards;
+    --pp-tint: pp-tint 260ms ease-out backwards;
   }
   .pp-style-modal:not([hidden]), .cmdk:not([hidden]) { animation: var(--pp-tint, none); }
-  .cmdk-panel { --pp-entry: -8px; }
+  .cmdk-panel { --pp-entry: -31px; }
   .pp-style-modal:not([hidden]) .pp-style-panel, .cmdk:not([hidden]) .cmdk-panel {
-    animation: pp-surface-in 235ms var(--pp-ease) backwards;
+    animation: pp-surface-in 380ms cubic-bezier(.21,.76,.26,1) backwards;
   }
   .pp-switch > span { transition: background-color 160ms ease; }
   .pp-switch > span::after { transition: transform 220ms var(--pp-ease); }
@@ -626,13 +630,13 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
   main .scn-list .scn-card:nth-child(3) { animation-delay: 50ms; }
   main .scn-list .scn-card:nth-child(4) { animation-delay: 75ms; }
   @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
-    html:not([data-motion=off]) main details.pp-acc::details-content {
+    html:not([data-motion=off]) main :is(details.pp-acc,.atlas-notes,.atlas-intro)::details-content {
       interpolate-size: allow-keywords;
       overflow: clip;
       height: 0;
-      transition: height 230ms var(--pp-ease), content-visibility 230ms allow-discrete;
+      transition: height 350ms var(--pp-ease), content-visibility 350ms allow-discrete;
     }
-    html:not([data-motion=off]) main details.pp-acc[open]::details-content { height: auto; }
+    html:not([data-motion=off]) main :is(details.pp-acc,.atlas-notes,.atlas-intro)[open]::details-content { height: auto; }
   }
 }
 
@@ -647,7 +651,6 @@ html[data-motion=off] *::before, html[data-motion=off] *::after {
   scroll-behavior: auto !important;
 }
 html[data-motion=off] #main-nav .atlas-group::details-content { transition: none !important; }
-html[data-motion=off] body[data-page] main#main .btn.key-3d:is(:hover,:active):not(:disabled,[aria-disabled=true]) { transform: none !important; }
 html[data-motion=off] .pp-splash, html[data-motion=off].pp-splash-pending::before { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .pp-splash, html.pp-splash-pending::before { display: none; }

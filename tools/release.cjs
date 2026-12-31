@@ -42,7 +42,7 @@ function pageWithIntegrity(page){
     if(type==="link" && !tag.includes('rel="stylesheet"')) return tag;
     const asset=tag.match(/\b(?:src|href)="([^"?]+)/)?.[1];
     assert.ok(names.includes(asset),page+" unknown resource "+asset);
-    if(["js/site-trust.js","css/site-trust.css","js/pwa.js","js/settings.js","js/common.js","js/scenario-lab.js","js/scenario-keys.js",
+    if(["lab/controls.css","css/controls.css","css/side-rails.css","css/atlas.css","css/mobile.css","js/ui.js","js/site-trust.js","css/site-trust.css","js/pwa.js","js/settings.js","js/common.js","js/scenario-lab.js","js/scenario-keys.js",
         "js/lesson-builder.js","js/incident-builder.js","js/learner.js"].includes(asset)){
       const rev=hash(asset).replace(/[^a-zA-Z0-9]/g,"").slice(0,14);
       tag=tag.replace(/((?:src|href)=")[^"]+"/,'$1'+asset+'?v='+rev+'"');

@@ -367,14 +367,11 @@ html body[data-page="alg"] main .step-card .step-node {
   .npa-body .npa-note *, .npa-doc-head .meta * {overflow-wrap:anywhere!important;white-space:normal!important}
 }
 
-/* The native details elements stay keyboard-operable. The child panel uses
-   translate, leaving the desktop centering transform independent of motion. */
+/* Native disclosures retain their keyboard and inert semantics. */
 html body[data-page] #main-nav .atlas-group>div {
-  --flow-curve:cubic-bezier(.22,1,.36,1);
-  padding:7px;transform-origin:top center;animation:none!important;
-  background:rgba(22,25,36,.96);color:#fff;border:1px solid #ffffff24;
-  border-radius:14px;box-shadow:0 12px 32px -8px #1115225e;
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  padding:7px;
+  background:linear-gradient(150deg,#2c3d56,#18243a 70%,#152036);color:#fff;border:1px solid #ffffff24;
+  border-radius:18px;box-shadow:inset 0 1px 0 #ffffff35,0 5px 0 #0c1627,0 20px 30px -8px #11152266;
 }
 html body[data-page] .topbar #main-nav .atlas-group>div a {
   color:#fafbff!important;background:none!important;
@@ -387,7 +384,7 @@ html body[data-page] .topbar #main-nav .atlas-group>div a:is(:hover,:focus-visib
 html body[data-page] .topbar #main-nav .atlas-group>div a:focus-visible {outline:2px solid #ffce94!important;outline-offset:-2px}
 html body[data-page] #main-nav .atlas-group:not([open])>div {pointer-events:none}
 @media(min-width:1021px) {
-  html body[data-page] #main-nav .atlas-group>div {top:calc(100% + 8px);width:260px}
+  html body[data-page] #main-nav .atlas-group>div {top:calc(100% + 12px);width:270px}
   html body[data-page] #main-nav .atlas-group[open] {z-index:3}
 }
 @media(max-width:1020px) {
@@ -402,6 +399,7 @@ html body[data-page] #main-nav .atlas-group:not([open])>div {pointer-events:none
     padding-inline:6px!important;font:700 14px/1.2 var(--atlas-text)!important;
   }
   .topbar .nav-toggle svg {display:none}
+  html body[data-page] .topbar .nav-toggle {position:relative;overflow:visible}
   html body[data-page] .topbar button.nav-toggle span {position:static;width:auto;height:auto;clip-path:none;overflow:visible}
   .topbar .nav-toggle::after {
     content:"";display:block;width:6px;height:6px;flex:none;
@@ -410,15 +408,13 @@ html body[data-page] #main-nav .atlas-group:not([open])>div {pointer-events:none
   }
   .topbar .nav-toggle[aria-expanded=true]::after {transform:translateY(2px) rotate(225deg)}
   html body[data-page] .topbar #main-nav {
-    --flow-curve:cubic-bezier(.22,1,.36,1);
-    display:block!important;transform-origin:top center;
+    display:block!important;
     inset:calc(100% + 6px) 0 auto auto!important;
     width:min(100%,400px)!important;
-    max-height:calc(100dvh - 100px - env(safe-area-inset-bottom,0px))!important;
-    background:rgba(22,25,36,.96)!important;color:#fff!important;
-    border:1px solid #ffffff24!important;border-radius:14px!important;
-    -webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;
-    box-shadow:0 18px 40px -10px #0e122060!important;padding:8px!important;
+    max-height:calc(100dvh - 145px - env(safe-area-inset-bottom,0px))!important;
+    background:linear-gradient(150deg,#2c3d56,#18243a 70%,#152036)!important;color:#fff!important;
+    border:1px solid #ffffff24!important;border-radius:18px!important;
+    box-shadow:inset 0 1px 0 #ffffff45,0 5px 0 #0c1627,0 20px 40px -10px #0e122080!important;padding:8px!important;
     pointer-events:none;visibility:hidden;opacity:0;transform:none;
     overflow-x:hidden!important;overscroll-behavior:contain;touch-action:pan-y;
   }
@@ -434,7 +430,7 @@ html body[data-page] #main-nav .atlas-group:not([open])>div {pointer-events:none
     background:#ffffff14!important;color:#fff!important;text-decoration:none!important
   }
   html body[data-page] .topbar #main-nav .atlas-group>div {
-    background:#0a0d1875;margin:4px 0;box-shadow:none;padding:4px 6px 4px 14px;
+    background:linear-gradient(150deg,#1d304a,#101a2d);margin:7px 0;box-shadow:none;padding:4px 6px 4px 14px;
     -webkit-backdrop-filter:none;backdrop-filter:none
   }
   html body[data-page] .topbar #main-nav .atlas-group>div a {font-size:15px!important}
@@ -444,124 +440,97 @@ html body[data-page] #main-nav .atlas-group:not([open])>div {pointer-events:none
   html body[data-page] .topbar .topbar-inner {gap:2px!important}
   html body[data-page] .topbar button.nav-toggle {padding-inline:2px!important}
 }
-@media(prefers-reduced-motion:no-preference) {
-  #main-nav .atlas-group:not([open])::details-content {transition:content-visibility .46s allow-discrete}
-  #main-nav .atlas-group>div,.topbar #main-nav>* {
-    --cascade:0ms
-  }
-  #main-nav .atlas-group>div {
-    clip-path:inset(0 0 100% 0 round 14px);translate:0 -14px;
-    filter:blur(8px);opacity:0;
-    transition:clip-path .46s var(--flow-curve),translate .46s var(--flow-curve),filter .36s ease,opacity .32s ease
-  }
-  #main-nav .atlas-group[open]>div {
-    clip-path:inset(0 0 0 0 round 14px);translate:0 0;filter:blur(0);opacity:1
-  }
-  html body[data-page] #main-nav .atlas-group>div>a {
-    opacity:0;translate:0 6px;
-    transition:opacity .2s ease,translate .25s ease,background-color .15s ease;
-  }
-  html body[data-page] #main-nav .atlas-group[open]>div>a {
-    opacity:1;translate:0 0;transition-delay:var(--cascade),var(--cascade),0s
-  }
-  /* A keyboard disclosure must expose its focused action immediately, not
-     leave the focus ring inside an invisible outgoing cascade. Pointer and
-     touch openings retain the flowing entrance. */
-  #main-nav .atlas-group[open]:has(>div>a:focus-visible)>div {
-    clip-path:inset(0 0 0 0 round 14px);translate:0 0;filter:none;opacity:1;transition:none
-  }
-  html body[data-page] #main-nav .atlas-group[open]:has(>div>a:focus-visible)>div>a {
-    opacity:1;translate:0 0;transition:background-color .15s ease;transition-delay:0s
-  }
-  :is(#main-nav .atlas-group>div,#main-nav)>:nth-child(1) {--cascade:65ms}
-  :is(#main-nav .atlas-group>div,#main-nav)>:nth-child(2) {--cascade:115ms}
-  :is(#main-nav .atlas-group>div,#main-nav)>:nth-child(3) {--cascade:165ms}
-  :is(#main-nav .atlas-group>div,#main-nav)>:nth-child(4) {--cascade:215ms}
-  :is(#main-nav .atlas-group>div,#main-nav)>:nth-child(5) {--cascade:265ms}
-  :is(#main-nav .atlas-group>div,#main-nav)>:nth-child(6) {--cascade:315ms}
-  :is(#main-nav .atlas-group>div,#main-nav)>:nth-child(7) {--cascade:365ms}
-  @media(max-width:1020px) {
-    html body[data-page] .topbar #main-nav {
-      clip-path:inset(0 0 100% 0 round 14px);translate:0 -14px;filter:blur(8px);
-      transition:clip-path .46s var(--flow-curve),translate .46s var(--flow-curve),opacity .32s ease,filter .36s ease,visibility 0s .46s
-    }
-    html body[data-page] .topbar #main-nav.open {
-      clip-path:inset(0 0 0 0 round 14px);translate:0 0;filter:blur(0);transition-delay:0s
-    }
-    html body[data-page] .topbar #main-nav>* {
-      opacity:0;translate:0 6px;transition:opacity .2s ease,translate .25s ease
-    }
-    html body[data-page] .topbar #main-nav.open>* {opacity:1;translate:0 0;transition-delay:var(--cascade)}
-    /* Keep Tab/Arrow navigation ahead of the mobile drawer's paint. */
-    html body[data-page] .topbar #main-nav.open:has(:focus-visible) {
-      clip-path:inset(0 0 0 0 round 14px);translate:0 0;filter:none;opacity:1;transition:none
-    }
-    html body[data-page] .topbar #main-nav.open:has(:focus-visible)>* {
-      opacity:1;translate:0 0;transition:none
-    }
-  }
-}
 
-/* Raised action keys. Keep filter chips, answers and navigation flat. */
-.key-orange {--key-top:#c44b0c;--key-mid:#b03907;--key-edge:#762401;--key-halo:202 70 9}
-.key-violet {--key-top:#7252cf;--key-mid:#5835b3;--key-edge:#362178;--key-halo:105 65 201}
-.key-dark {--key-top:#3f4b65;--key-mid:#222c40;--key-edge:#121727;--key-halo:33 48 78}
-@media screen and (forced-colors:none) {
-  html body[data-page] main#main .btn.key-3d {
-    --key-depth:3px;--key-shine:.5;--key-shadow:0 7px 12px -6px #1012256b;
-    --key-glow:0 4px 14px -5px rgb(var(--key-halo) / .34);
-    position:relative;isolation:isolate;overflow:visible;
-    background:linear-gradient(180deg,var(--key-top),var(--key-mid) 85%)!important;
-    border:1px solid var(--key-edge)!important;border-radius:12px!important;
-    color:#fff!important;text-decoration:none!important;min-height:46px;
-    box-shadow:inset 0 1px 0 rgb(255 255 255 / var(--key-shine)),
-      inset 0 -1px 0 #ffffff17,0 var(--key-depth) 0 var(--key-edge),
-      var(--key-shadow),var(--key-glow)!important;
-    transform:translateY(0)!important;
-    transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s ease;
+/* The desktop dropdown and the compact navigation have the same silhouette.
+   The JS path follows the trigger and the live panel size. The rounded CSS
+   reveal is the fallback for engines without animated path() support. */
+@media screen and (prefers-reduced-motion:no-preference) {
+  @keyframes pp-pour {
+    0% {clip-path:inset(0 calc(100% - var(--mouth) - 13px) 100% calc(var(--mouth) - 13px) round 50%)}
+    26% {clip-path:inset(0 calc((100% - var(--mouth)) * .7) 70% calc(var(--mouth) * .7) round 22% 22% 50% 50%)}
+    68% {clip-path:inset(0 1% 6% 1% round 18px 18px 40% 40%)}
+    86% {clip-path:inset(0 round 18px 18px 10% 10%)}
+    100% {clip-path:inset(-32px round 18px)}
   }
-  html body[data-page] main#main .btn.key-3d::before {
-    content:"";display:block!important;position:absolute;inset:1px 2px auto;
-    border-radius:11px 11px 45% 45%;width:auto;height:56%;pointer-events:none;
-    background:radial-gradient(ellipse at 42% -50%,#ffffff45,transparent 71%)!important;
-    transform:none!important;opacity:.85;box-shadow:none;border:0;transition:opacity .25s ease
+  @keyframes pp-flow-line {
+    from {opacity:0;translate:0 -13px}
+    75% {opacity:1;translate:0 1px}
+    to {opacity:1;translate:0 0}
   }
-  html body[data-page] main#main .btn.key-3d :is(span,svg) {color:inherit!important}
-  @media(hover:hover) and (pointer:fine) {
-    html body[data-page] main#main .btn.key-3d:hover:not(:disabled,[aria-disabled=true]) {
-      --key-depth:4px;--key-shadow:0 11px 18px -7px #10122566;
-      --key-glow:0 6px 21px -5px rgb(var(--key-halo) / .48);
-      transform:translateY(-2px)!important;
+  @keyframes pp-neck {
+    0% {scale:.32 0}
+    24% {scale:.63 1}
+    55% {scale:1.04 1}
+    100% {scale:.65 1}
+  }
+  html:not([data-motion=off]) #main-nav .atlas-group>div {
+    --mouth:50%;
+    clip-path:inset(0 calc(100% - var(--mouth) - 14px) 100% calc(var(--mouth) - 14px) round 50%);
+    transition:clip-path .29s cubic-bezier(.6,0,.65,.34),opacity .29s ease;
+    opacity:0;
+  }
+  #main-nav .atlas-group:not([open])::details-content {transition:content-visibility .29s allow-discrete}
+  html:not([data-motion=off]) #main-nav .atlas-group[open]>div {
+    clip-path:inset(-40px);opacity:1;transition:clip-path 0s;
+  }
+  html:not([data-motion=off]) #main-nav .atlas-group[open]>div:not([data-flow-path]) {
+    animation:pp-pour .62s ease-out;
+  }
+  #main-nav .atlas-group>div>a {transition:background-color .17s ease}
+  :is(#main-nav .atlas-group>div,#main-nav)>:nth-child(1) {--cascade:235ms}
+  :is(#main-nav .atlas-group>div,#main-nav)>:nth-child(2) {--cascade:273ms}
+  :is(#main-nav .atlas-group>div,#main-nav)>:nth-child(3) {--cascade:311ms}
+  :is(#main-nav .atlas-group>div,#main-nav)>:nth-child(4) {--cascade:349ms}
+  :is(#main-nav .atlas-group>div,#main-nav)>:nth-child(5) {--cascade:387ms}
+  :is(#main-nav .atlas-group>div,#main-nav)>:nth-child(6) {--cascade:425ms}
+  :is(#main-nav .atlas-group>div,#main-nav)>:nth-child(7) {--cascade:463ms}
+  html:not([data-motion=off]) #main-nav .atlas-group[open]>div>a {
+    animation:pp-flow-line .31s cubic-bezier(.2,.82,.22,1) var(--cascade,190ms) backwards;
+  }
+  @media(min-width:1021px) {
+    html:not([data-motion=off]) #main-nav .atlas-group[open]::after {
+      content:"";position:absolute;top:calc(100% + 1px);left:calc(50% - 27px);
+      width:54px;height:13px;background:linear-gradient(#142137,#26364f);
+      pointer-events:none;transform-origin:top;animation:pp-neck .62s both;
+      clip-path:polygon(0 0,100% 0,84% 38%,84% 65%,100% 100%,0 100%,16% 65%,16% 38%);
     }
   }
-  html body[data-page] main#main .btn.key-3d:active:not(:disabled,[aria-disabled=true]) {
-    --key-depth:1px;--key-shine:.2;--key-shadow:0 3px 6px -4px #10122566;
-    --key-glow:0 2px 6px -4px rgb(var(--key-halo) / .25);
-    transform:translateY(2px)!important;transition-duration:.12s;
-  }
-  html body[data-page] main#main .btn.key-3d:active::before {opacity:.3;transition-duration:.12s}
-  html body[data-page] main#main .btn.key-3d:is(:disabled,[aria-disabled=true]) {
-    filter:saturate(.22);opacity:.66!important;cursor:not-allowed;
-    transform:none!important;box-shadow:inset 0 1px 0 #ffffff30,0 1px 0 var(--key-edge)!important
-  }
-  html body[data-page] main#main .atlas-cover .pp-actions {gap:14px!important}
-  @media(prefers-reduced-motion:reduce) {
-    html body[data-page] main#main .btn.key-3d:is(:hover,:active):not(:disabled,[aria-disabled=true]) {transform:none!important}
-  }
-}
-@media screen and (min-width:1021px) {
-  html body[data-page] main#main .atlas-cover .pp-actions {
-    grid-template-columns:repeat(2,minmax(0,1fr))!important
-  }
-  html body[data-page] main#main .atlas-cover .btn.key-3d {min-width:0;padding-inline:12px!important;gap:8px}
-}
-/* A closed native disclosure can skip style calculation for its children.
-   Give the first visible frame an explicit source for these transitions. */
-@media (prefers-reduced-motion:no-preference) {
-  @starting-style {
-    #main-nav .atlas-group[open]>div {
-      clip-path:inset(0 0 100% 0 round 14px);translate:0 -14px;filter:blur(8px);opacity:0
+  @media(max-width:1020px) {
+    html:not([data-motion=off]) #main-nav .atlas-group>div {--mouth:20%}
+    html:not([data-motion=off]) body[data-page] .topbar #main-nav {
+      --mouth:calc(100% - 36px);
+      clip-path:inset(0 calc(100% - var(--mouth) - 14px) 100% calc(var(--mouth) - 14px) round 50%);
+      transition:clip-path .30s cubic-bezier(.55,0,.6,.35),opacity .3s ease,visibility 0s .3s;
     }
-    html body[data-page] #main-nav .atlas-group[open]>div>a {opacity:0;translate:0 6px}
+    html:not([data-motion=off]) body[data-page] .topbar #main-nav.open {
+      clip-path:inset(-44px);transition:clip-path 0s;
+    }
+    html:not([data-motion=off]) .topbar #main-nav.open:not([data-flow-path]) {animation:pp-pour .66s ease-out}
+    html:not([data-motion=off]) .topbar #main-nav.open>* {
+      animation:pp-flow-line .32s cubic-bezier(.2,.82,.22,1) var(--cascade,190ms) backwards;
+    }
+    html:not([data-motion=off]) .topbar .nav-toggle[aria-expanded=true] span::before {
+      content:"";display:block!important;position:absolute;inset:calc(100% + 2px) auto auto calc(50% - 22px);
+      width:44px;height:16px;background:linear-gradient(#142137,#25334b)!important;
+      pointer-events:none;transform-origin:top;animation:pp-neck .66s both;
+      clip-path:polygon(0 0,100% 0,84% 38%,84% 65%,100% 100%,0 100%,16% 65%,16% 38%);
+    }
+    html:not([data-motion=off]) .nav-backdrop {transition:opacity .38s ease}
+    @supports (interpolate-size:allow-keywords) and selector(details::details-content) {
+      html:not([data-motion=off]) #main-nav .atlas-group::details-content {
+        interpolate-size:allow-keywords;overflow:clip;height:0;
+        transition:height .3s ease,content-visibility .3s allow-discrete;
+      }
+      html:not([data-motion=off]) #main-nav .atlas-group[open]::details-content {
+        height:auto;transition:height .55s cubic-bezier(.38,.09,.18,1);
+      }
+      html:not([data-motion=off]) #main-nav .atlas-group:has(a:focus-visible)::details-content {transition:none}
+    }
+  }
+  /* A keyboard focus ring must be visible from the first frame. */
+  #main-nav.open:has(:focus-visible),#main-nav.open:has(:focus-visible)>*,
+  #main-nav .atlas-group[open]:has(a:focus-visible)>div,
+  #main-nav .atlas-group[open]:has(a:focus-visible)>div>a {
+    animation:none!important;clip-path:none!important;opacity:1!important;
   }
 }

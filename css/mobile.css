@@ -21,22 +21,39 @@ body {
 }
 @media screen and (prefers-reduced-motion: no-preference) {
   ::view-transition { pointer-events: none; }
-  ::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-old(root) {
+    animation: pp-depart 380ms cubic-bezier(.36,0,.24,1) both;
+    mix-blend-mode: normal;
+  }
   ::view-transition-new(root) {
-    animation: pp-arrive 215ms cubic-bezier(.22,1,.36,1) both;
+    animation: pp-arrive 400ms cubic-bezier(.19,.82,.22,1) both;
     mix-blend-mode: normal;
   }
   html:not([data-motion="off"]) .topbar { view-transition-name: pp-header; }
   html:not([data-motion="off"]) .tabbar { view-transition-name: pp-tabs; }
   html:not([data-motion="off"]) .pp-tab-indicator { view-transition-name: pp-indicator; }
-  ::view-transition-group(*) { animation-duration: 215ms; animation-timing-function: cubic-bezier(.22,1,.36,1); }
+  ::view-transition-group(*) { animation-duration: 360ms; animation-timing-function: cubic-bezier(.22,1,.36,1); }
   ::view-transition-group(pp-tabs) { z-index: 1; }
-  ::view-transition-group(pp-indicator) { z-index: 2; animation-duration: 275ms; }
+  ::view-transition-group(pp-indicator) { z-index: 2; animation-duration: 440ms; }
   ::view-transition-group(pp-header) { z-index: 3; }
-  html:not(.pp-native-transitions,[data-motion="off"]) main { animation: pp-read-in 165ms ease-out; }
+  /* A fresh load or unsupported cross-document transition still gets an
+     entrance. Do not move the main scroll target or any fixed controls. */
+  html:not(.pp-native-transitions,[data-motion="off"]) main :is(.page-head,.pp-page-head,.atlas-book) {
+    animation: pp-read-in .42s cubic-bezier(.19,.82,.22,1);
+  }
+  html:not(.pp-native-transitions,[data-motion="off"],.pp-splash-pending) .atlas-cover .pp-actions,
+  html.pp-splash-leaving .atlas-cover .pp-actions {
+    animation: pp-key-arrival .53s cubic-bezier(.18,.92,.24,1.12);
+  }
+  html .atlas-cover .pp-actions:has(:focus-visible) {animation:none!important}
 }
-@keyframes pp-arrive { from { opacity: 0; transform: translateY(7px); } }
-@keyframes pp-read-in { from { opacity: .8; } }
+@keyframes pp-depart { to { transform: translateY(-14px) scale(.988); } }
+@keyframes pp-arrive { from { opacity: 0; transform: translateY(30px) scale(.992); } }
+@keyframes pp-read-in { from { opacity: .48; translate: 0 16px; } }
+@keyframes pp-key-arrival {
+  from { opacity: .4; transform: perspective(860px) translateY(20px) rotateX(-12deg); }
+  to { opacity: 1; transform: none; }
+}
 
 /* ---------- Мобильный каркас ---------- */
 @media (max-width: 1020px) {

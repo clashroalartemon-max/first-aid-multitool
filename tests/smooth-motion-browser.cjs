@@ -113,7 +113,88 @@ async function exercise(browser) {
   } finally { await page.close(); }
 }
 
+// Inspect interpolated frames, not just the presence of a transition rule.
+// Seeking the browser's own animation avoids depending on runner speed.
+async function exerciseDepth(browser, width) {
+  const page = await browser.newPage({viewport:{width,height:844},serviceWorkers:"block",
+    isMobile:width < 1021,hasTouch:width < 1021,reducedMotion:"no-preference"});
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  try {
+    await page.addInitScript(() => localStorage.setItem("pp-splash","0"));
+    await page.goto(base + "/index.html");
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await Promise.all(document.getAnimations().filter(a => a.effect.getTiming().iterations === 1)
+        .map(a => a.finished.catch(() => {})));
+    });
+    const key = page.locator(".atlas-cover .key-orange");
+    const depth = await key.evaluate(e => {
+      const s = getComputedStyle(e);
+      return [parseFloat(s.getPropertyValue("--depth")),s.boxShadow,s.backgroundImage];
+    });
+    assert.ok(depth[0] >= 6 && depth[1].includes("inset") && depth[2].includes("radial-gradient"));
+    if (width > 1020) {
+      // Moving the cap must not lose a real click near its original upper edge.
+      await key.evaluate(e => e.addEventListener("click", ev => {
+        ev.preventDefault(); e.dataset.activated = "yes";
+      }, {once:true}));
+      const box = await key.boundingBox();
+      await page.mouse.move(box.x + box.width / 2,box.y + 2);
+      await page.mouse.down();
+      await page.waitForFunction(() => {
+        const e = document.querySelector(".atlas-cover .key-orange");
+        return parseFloat(getComputedStyle(e).translate.split(" ")[1]) >= 5;
+      }, null, {timeout:3000});
+      await page.mouse.up();
+      assert.equal(await key.getAttribute("data-activated"),"yes");
+    }
+    const panels = await page.evaluate(async () => {
+      const frames = [];
+      async function reveal(trigger, panel) {
+        trigger.click();
+        await Promise.resolve();
+        const flow = panel.getAnimations().find(a => a.effect.getKeyframes().some(k => k.clipPath));
+        if (!flow) throw Error("No opening silhouette on " + panel.id);
+        flow.pause();
+        const duration = flow.effect.getTiming().duration;
+        const shapes = [.2,.45,.82].map(t => {
+          flow.currentTime = duration * t;
+          return getComputedStyle(panel).clipPath;
+        });
+        frames.push({duration,shapes});
+        panel.getAnimations({subtree:true}).forEach(a => a.finish());
+      }
+      const nav = document.getElementById("main-nav");
+      if (innerWidth <= 1020) await reveal(document.querySelector(".nav-toggle"),nav);
+      const group = nav.querySelector(".atlas-group");
+      await reveal(group.querySelector("summary"),group.querySelector("div"));
+      group.open = false;
+      await Promise.resolve();
+      group.open = true;
+      await Promise.resolve();
+      document.documentElement.setAttribute("data-motion","off");
+      await Promise.resolve();
+      const panel = group.querySelector("div");
+      return {frames,clip:getComputedStyle(panel).clipPath,inert:panel.inert};
+    });
+    assert.equal(panels.frames.length,width <= 1020 ? 2 : 1);
+    for (const {duration,shapes} of panels.frames) {
+      assert.ok(duration >= 500);
+      assert.equal(new Set(shapes).size,3);
+      assert.ok(shapes.every(s => s.startsWith("path(") || s.startsWith("inset(")));
+    }
+    assert.equal(panels.clip,"none");
+    assert.equal(panels.inert,false);
+    assert.deepEqual(errors,[]);
+    console.log("PASS raised buttons, flowing contours and interrupted motion at " + width);
+  } finally { await page.close(); }
+}
+
 (async () => {
   const browser = await chromium.launch({headless:true, args:["--no-sandbox"], executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined});
-  try { await exercise(browser); } finally { await browser.close(); }
+  try {
+    await exercise(browser);
+    for (const width of [390,1365]) await exerciseDepth(browser,width);
+  } finally { await browser.close(); }
 })().catch(err => { console.error(err); process.exitCode = 1; });
