@@ -52,9 +52,21 @@
       sites.appendChild(card);
     });
     stage.appendChild(sites);
-    var cols = footer.querySelector(".footer-cols");
-    if (cols) stage.appendChild(cols);
     footer.insertBefore(stage, footer.firstChild);
+  }
+
+  var SOURCE_COLS = '<div class="footer-cols"><div><h3>О разделе</h3><p style="margin:0">Справочник для сотрудников полиции по оказанию первой помощи. Тексты нормативных правовых актов приведены по официальным публикациям. Сайт не собирает персональные данные и не сохраняет результаты без согласия пользователя.</p></div><div><h3>Разделы</h3><ul><li><a href="npa.html">Нормативные правовые акты</a></li><li><a href="alg.html">Алгоритм первой помощи</a></li><li><a href="method.html">Методичка</a></li><li><a href="tests.html">Проверь себя</a></li><li><a href="scenarios.html">Ситуации</a></li><li><a href="tools.html">Инструменты</a></li></ul></div><div><h3>Официальные источники</h3><ul><li><a href="http://publication.pravo.gov.ru" target="_blank" rel="noopener noreferrer">publication.pravo.gov.ru — официальный интернет-портал правовой информации</a></li><li><a href="http://pravo.gov.ru" target="_blank" rel="noopener noreferrer">pravo.gov.ru — портал правовой информации</a></li><li><a href="https://minzdrav.gov.ru" target="_blank" rel="noopener noreferrer">minzdrav.gov.ru — Минздрав России</a></li><li><a href="https://allfirstaid.ru" target="_blank" rel="noopener noreferrer">allfirstaid.ru — учебные материалы по первой помощи</a></li></ul></div></div>';
+
+  function placeSources(footer) {
+    if (!footer) return;
+    var cols = footer.querySelector(".footer-cols");
+    if (!cols) {
+      footer.insertAdjacentHTML("afterbegin", SOURCE_COLS);
+      cols = footer.querySelector(".footer-cols");
+    }
+    var note = footer.querySelector(".footer-note");
+    if (cols && note) footer.insertBefore(cols, note);
+    else if (cols) footer.appendChild(cols);
   }
 
   // On small screens the native browser can add its own floating scroll
@@ -81,14 +93,14 @@
     brand.className = "footer-para-mark";
     brand.setAttribute("role", "group");
     brand.style.cssText = "display:flex;align-items:center;gap:8px;margin:12px 0 4px;max-width:180px;color:inherit";
-    brand.innerHTML = '<span style="display:inline-flex;width:52px;height:34px;flex:none" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="52" height="34" viewBox="0 0 300 192" aria-hidden="true" focusable="false"><g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path stroke="#2459CD" d="M37 121V84a59 59 0 0 1 59-59h11"/><path stroke="#2459CD" d="M51 148V84a45 45 0 0 1 45-45h6"/><path stroke="#2459CD" d="M65 160V84a31 31 0 0 1 31-31h4"/><path stroke="#2459CD" d="M79 163V84a17 17 0 0 1 17-17"/><path stroke="#007D81" d="M107 25 127 45h23M102 39l25 25h23M100 53l15 15v20h35M96 67v47l25 25h29"/><path stroke="#007D81" d="M96 85v51l13 13v13"/></g><circle cx="96" cy="85" r="7" fill="#2459CD"/><g transform="translate(300 0) scale(-1 1)"><g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path stroke="#007D81" d="M37 121V84a59 59 0 0 1 59-59h11"/><path stroke="#007D81" d="M51 148V84a45 45 0 0 1 45-45h6"/><path stroke="#007D81" d="M65 160V84a31 31 0 0 1 31-31h4"/><path stroke="#007D81" d="M79 163V84a17 17 0 0 1 17-17"/><path stroke="#2459CD" d="M107 25 127 45h23M102 39l25 25h23M100 53l15 15v20h35M96 67v47l25 25h29"/><path stroke="#2459CD" d="M96 85v51l13 13v13"/></g><circle cx="96" cy="85" r="7" fill="#007D81"/></g></svg></span><span data-atlas-en="Para traces" data-atlas-zh="双足迹" style="font-size:.78rem;line-height:1.2;opacity:.82">Пара следов</span>';
+    brand.innerHTML = '<span style="display:inline-flex;width:52px;height:34px;flex:none" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="52" height="34" viewBox="0 0 300 192" aria-hidden="true" focusable="false"><g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path stroke="#9a3412" d="M37 121V84a59 59 0 0 1 59-59h11"/><path stroke="#9a3412" d="M51 148V84a45 45 0 0 1 45-45h6"/><path stroke="#9a3412" d="M65 160V84a31 31 0 0 1 31-31h4"/><path stroke="#9a3412" d="M79 163V84a17 17 0 0 1 17-17"/><path stroke="#c2410c" d="M107 25 127 45h23M102 39l25 25h23M100 53l15 15v20h35M96 67v47l25 25h29"/><path stroke="#c2410c" d="M96 85v51l13 13v13"/></g><circle cx="96" cy="85" r="7" fill="#9a3412"/><g transform="translate(300 0) scale(-1 1)"><g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path stroke="#c2410c" d="M37 121V84a59 59 0 0 1 59-59h11"/><path stroke="#c2410c" d="M51 148V84a45 45 0 0 1 45-45h6"/><path stroke="#c2410c" d="M65 160V84a31 31 0 0 1 31-31h4"/><path stroke="#c2410c" d="M79 163V84a17 17 0 0 1 17-17"/><path stroke="#9a3412" d="M107 25 127 45h23M102 39l25 25h23M100 53l15 15v20h35M96 67v47l25 25h29"/><path stroke="#9a3412" d="M96 85v51l13 13v13"/></g><circle cx="96" cy="85" r="7" fill="#c2410c"/></g></svg></span><span data-atlas-en="Para traces" data-atlas-zh="双足迹" style="font-size:.78rem;line-height:1.2;opacity:.82">Пара следов</span>';
     footer.appendChild(brand);
   }
 
   function buildFooter() {
     var footer = document.querySelector(".site-footer .container");
     if (!footer) return;
-    if (footer.querySelector(".footer-extra")) { mountParaMark(footer); return; }
+    if (footer.querySelector(".footer-extra")) { placeSources(footer); mountParaMark(footer); return; }
     mountPassport(footer);
     var here = currentFile();
     var row = document.createElement("div");
@@ -104,6 +116,7 @@
     var note = footer.querySelector(".footer-note");
     if (note) footer.insertBefore(row, note);
     else footer.appendChild(row);
+    placeSources(footer);
     mountParaMark(footer);
 
     if (note && !footer.querySelector(".footer-version")) {

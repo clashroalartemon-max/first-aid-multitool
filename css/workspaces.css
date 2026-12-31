@@ -12,11 +12,13 @@
   .workspace-links{column-gap:24px;row-gap:0;margin:12px 0 20px}
   .workspace-nav{
     position:sticky;top:var(--workspace-offset,64px);z-index:9;background:var(--v2-bg);
+    scroll-margin-top:calc(var(--workspace-offset,64px) + 56px);
     padding:6px 0;border-block:1px solid var(--v2-ink)
   }
   .workspace-nav a{padding:0 10px;text-decoration:none}
   .workspace-nav a:is(:hover,:focus-visible),.workspace-links a:not(.btn):hover{background:var(--atlas-soft)}
-  html body.teacher-page main [id]{scroll-margin-top:calc(var(--workspace-offset,64px) + 80px)}
+  html body.teacher-page main [id]{scroll-margin-top:calc(var(--workspace-offset,64px) + 120px)}
+  @media (min-width:1021px){html body.teacher-page main{padding-inline-end:56px}}
   html body.teacher-page main .teacher-hub{margin:18px 0 4px;padding:18px 22px}
   .teacher-hub strong{font:700 1.35rem/1.3 var(--atlas-serif)}
   .teacher-hub p{margin:5px 0 0}

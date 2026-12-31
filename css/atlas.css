@@ -14,22 +14,27 @@
   --pp-muted:var(--v2-muted);--pp-panel:var(--v2-panel);--pp-panel-2:var(--v2-panel-2);
   --pp-line-2:var(--v2-line-2);--pp-line:var(--v2-line);
 }
-html:not([data-style]),html[data-style="classic"]{
-  --v2-bg:#fffbf2;--v2-bg-2:#f8f2e7;--v2-panel:#fffbf2;--v2-panel-2:#f6efdf;
-  --v2-panel-rgb:255,251,242;--v2-line:#dbd1c0;--v2-line-2:#bfb29c;
-  --v2-ink:#212e43;--v2-ink-2:#444b53;--v2-muted:#615d54;
-  --v2-accent:#a33822;--v2-accent-2:#87321f;--v2-accent-fill:#a33822;
-  --v2-accent-fill-2:#913019;--v2-accent-edge:#8a301d;--v2-accent-ink:#fff;
-  --v2-accent-rgb:163,56,34;--v2-accent-2-rgb:135,50,31;
-  --v2-accent-fill-rgb:163,56,34;--v2-accent-2-fill-rgb:145,48,25;
-  --atlas-soft:#f4e5cf;
+html:not([data-style]),html[data-style],html[data-style="classic"]{
+  --v2-bg:#fff6ec;--v2-bg-2:#ffefe0;--v2-panel:#fffaf4;--v2-panel-2:#fde8d2;
+  --v2-panel-rgb:255,250,244;--v2-line:#ead3bb;--v2-line-2:#d4b394;
+  --v2-ink:#2b2118;--v2-ink-2:#4d3c2e;--v2-muted:#6e5846;
+  --v2-accent:#9a3412;--v2-accent-2:#c2410c;--v2-accent-fill:#c2410c;
+  --v2-accent-fill-2:#9a3412;--v2-accent-edge:#9a3412;--v2-accent-ink:#fff;
+  --v2-accent-rgb:154,52,18;--v2-accent-2-rgb:194,65,12;
+  --v2-accent-fill-rgb:194,65,12;--v2-accent-2-fill-rgb:154,52,18;
+  --v2-mint:#c2410c;--v2-mint-rgb:194,65,12;
+  --atlas-soft:#f8d7b0;
 }
-html[data-theme="dark"]:is([data-style="classic"],:not([data-style])){
-  --v2-bg:#191c22;--v2-bg-2:#1c2028;--v2-panel:#20252d;--v2-panel-2:#2c3139;
-  --v2-panel-rgb:32,37,45;--v2-line:#45484d;--v2-line-2:#655f57;
-  --v2-ink:#fff6e5;--v2-ink-2:#e8dfd1;--v2-muted:#c6beaf;
-  --v2-accent:#ffad89;--v2-accent-2:#ffcaad;--v2-accent-rgb:255,173,137;
-  --atlas-soft:#48332d;
+html[data-theme="dark"]:is([data-style],:not([data-style]),[data-style="classic"]){
+  --v2-bg:#1c1612;--v2-bg-2:#241c16;--v2-panel:#2a211b;--v2-panel-2:#35281f;
+  --v2-panel-rgb:42,33,27;--v2-line:#5a4638;--v2-line-2:#7a5d48;
+  --v2-ink:#fff4e8;--v2-ink-2:#f0dcc8;--v2-muted:#d2b79e;
+  --v2-accent:#ffb070;--v2-accent-2:#ffc799;--v2-accent-fill:#c2410c;
+  --v2-accent-fill-2:#9a3412;--v2-accent-edge:#ffb070;--v2-accent-ink:#fff;
+  --v2-accent-rgb:255,176,112;--v2-accent-2-rgb:255,199,153;
+  --v2-accent-fill-rgb:194,65,12;--v2-accent-2-fill-rgb:154,52,18;
+  --v2-mint:#ffb070;--v2-mint-rgb:255,176,112;
+  --atlas-soft:#4a2e1c;
 }
 @media screen{
 html:root body[data-page]{background:var(--v2-bg)!important;color:var(--v2-ink);font-family:var(--atlas-text)!important}
@@ -181,7 +186,12 @@ html body[data-page] main :is(.tabs button[aria-selected=true],.chip.is-on,.chip
   background:var(--v2-panel-2)!important;color:var(--v2-accent)!important;border-color:var(--v2-accent)!important;
   box-shadow:inset 0 -2px var(--v2-accent)!important
 }
-body[data-page] .pp-style-swatch.classic{background:linear-gradient(130deg,#a33822 50%,#fffbf2 50%)}
+body[data-page] .pp-style-swatch.classic,
+body[data-page] .pp-style-swatch.ocean,
+body[data-page] .pp-style-swatch.forest,
+body[data-page] .pp-style-swatch.sunset,
+body[data-page] .pp-style-swatch.rose,
+body[data-page] .pp-style-swatch.graphite{background:linear-gradient(130deg,#c2410c 50%,#fff6ec 50%)}
 html body[data-page] :is(#cmdk-input,#cmdk-list li,.pp-table-wrap,.table-wrap,.to-top){border-radius:2px!important}
 body[data-page] :is(.cmdk-panel,.pp-style-panel){border-top:4px solid var(--v2-accent)!important}
 html body[data-page] :is(#cmdk-list li.is-active,th){background:var(--v2-panel-2)!important;color:var(--v2-ink)!important}
@@ -192,6 +202,8 @@ body[data-page] a:focus-visible,body[data-page] :is(button,input,summary,select,
 html body[data-page] .site-footer{background:var(--v2-panel-2)!important;border-top:3px double var(--v2-ink)!important;box-shadow:none!important}
 html body[data-page] .site-footer :is(h3,p,li,span),html body[data-page] .site-footer{color:var(--v2-ink-2)!important;opacity:1!important}
 html body[data-page] .site-footer a{color:var(--v2-accent)!important}
+html[data-theme="dark"] body[data-page] a{color:var(--v2-accent)}
+html[data-theme="dark"] body[data-page] .page-head h1::after{background:linear-gradient(90deg,#ffb070,#c2410c)!important}
 html body[data-page] .site-footer :is(.footer-extra,.footer-note){border-color:var(--v2-line)!important}
 html body[data-page] main .pp-ach{opacity:1!important;filter:none!important}
 html body[data-page] main .pp-ach:not(.is-on){background:var(--v2-panel-2)!important;color:var(--v2-ink-2)!important}
@@ -275,6 +287,8 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
   html body[data-page] .site-footer{padding-bottom:max(calc(88px + env(safe-area-inset-bottom)),calc(var(--pp-tabbar-height,0px) + 12px))!important}
   body .to-top{bottom:max(calc(80px + env(safe-area-inset-bottom)),calc(var(--pp-tabbar-height,0px) + 10px))!important}
   html{scroll-padding-bottom:max(85px,calc(var(--pp-tabbar-height,0px) + 12px))}
+  html body[data-page] main{padding-bottom:max(120px,calc(var(--pp-tabbar-height,0px) + 36px))!important}
+  html body[data-page] :is(summary,button,.btn,a){scroll-margin-bottom:max(88px,calc(var(--pp-tabbar-height,0px) + 16px))}
   body[data-page] .atlas-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   body[data-page] .atlas-columns{grid-template-columns:minmax(0,1fr)}
   .atlas-columns aside{display:contents}
@@ -363,7 +377,7 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
     position: fixed;
     inset: 0;
     z-index: 380;
-    background: var(--v2-bg, #fffbf2);
+    background: var(--v2-bg, #fff6ec);
     pointer-events: none;
     transition: opacity .28s ease;
   }
@@ -404,7 +418,7 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
   }
   .pp-splash-book {
     fill: none;
-    stroke: var(--v2-accent, #a33822);
+    stroke: var(--v2-accent, #9a3412);
     stroke-width: 2.35;
     stroke-linejoin: round;
     stroke-linecap: round;
@@ -426,7 +440,7 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
     font: 700 .78rem/1.3 var(--atlas-text, Arial, sans-serif);
     letter-spacing: .16em;
     text-transform: uppercase;
-    color: var(--v2-accent, #a33822);
+    color: var(--v2-accent, #9a3412);
     animation-delay: .38s;
   }
   .pp-splash-title {

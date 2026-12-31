@@ -12,7 +12,7 @@
 .teacher-page .pp-table-wrap{max-width:100%;overflow-x:auto}
 .tp-plan-list{display:grid;gap:10px}
 .tp-plan-step{display:grid;grid-template-columns:88px minmax(0,1fr) 112px;align-items:center;gap:16px;padding:15px 18px;border:1px solid var(--pp-line-2,rgba(15,28,52,.14));border-radius:16px;background:var(--pp-panel,#fff);box-shadow:var(--pp-shadow)}
-.tp-plan-time{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;border-radius:12px;background:var(--pp-grad,linear-gradient(120deg,#4f6dff,#14b8a6));color:#fff;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tp-plan-time{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;border-radius:8px;background:var(--v2-accent-fill,#c2410c);color:#fff;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tp-plan-step h3{margin:0 0 4px;font-size:16px}
 .tp-plan-step p{margin:0;color:var(--pp-ink-2,#3c4a63);font-size:14px;line-height:1.5}
 .tp-plan-step>a,.tp-plan-empty{justify-self:end;padding:7px 10px;border-radius:10px;background:var(--pp-panel-2,#f2f5fc);font-size:13px;font-weight:700;white-space:nowrap}

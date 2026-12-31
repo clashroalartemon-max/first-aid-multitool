@@ -252,10 +252,10 @@ html[data-theme=dark] .scn-next{border-color:#2a3b57}
 
 
 /* Контраст: приглушённый текст и ссылки читаются на светлом и тёмном фоне */
-:root{--v2-muted:#5b6982;--v2-accent:#3f5ce6}
-html[data-theme=dark]{--v2-muted:#a3b0c8;--v2-accent:#9db3ff;--accent:#2f63d9}
+:root{--v2-muted:#6e5846;--v2-accent:#9a3412}
+html[data-theme=dark]{--v2-muted:#d2b79e;--v2-accent:#ffb070;--accent:#c2410c}
 html[data-theme=dark] .step-dot.done,
-html[data-theme=dark] .scn-dot.done{background:#3b5bd9 !important;border-color:#3b5bd9 !important;color:#fff !important}
+html[data-theme=dark] .scn-dot.done{background:#c2410c !important;border-color:#c2410c !important;color:#fff !important}
 
 
 /* Заголовок статьи методички: h2, чтобы на странице был один h1 */

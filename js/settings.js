@@ -1896,7 +1896,7 @@
         "</div></section>" +
         '<section class="pp-style-section"><h3>' + T("Цветовая схема", "Colour scheme", "配色方案") + '</h3><div class="pp-style-grid" id="pp-style-grid"></div></section>' +
         '<section class="pp-style-section"><h3>' + T("Свой акцент", "Custom accent", "自定义强调色") + '</h3>' +
-          '<div class="pp-style-custom"><label for="pp-accent-input"><input type="color" id="pp-accent-input" value="#3f5ce6"><span>' + T("Выбрать цвет", "Choose colour", "选择颜色") + '</span></label><code id="pp-accent-value"></code></div>' +
+          '<div class="pp-style-custom"><label for="pp-accent-input"><input type="color" id="pp-accent-input" value="#c2410c"><span>' + T("Выбрать цвет", "Choose colour", "选择颜色") + '</span></label><code id="pp-accent-value"></code></div>' +
           '<div class="pp-style-actions"><button type="button" class="pp-style-reset" data-accent-reset>' + T("Сбросить акцент", "Reset accent", "重置强调色") + "</button></div>" +
         "</section>" +
         '<section class="pp-style-section pp-motion-settings"><h3>' + T("Движение", "Motion", "动态效果") + '</h3>' +
@@ -1976,7 +1976,7 @@
     // A hidden color picker needs no synchronous palette/style flush. The
     // actual current palette is read when it is revealed, with no cache.
     if (input && (accent || !styleModal.hidden)) {
-      var current = accent || rgbHex(cssColor("--v2-accent-fill", { r: 63, g: 92, b: 230 }));
+      var current = accent || rgbHex(cssColor("--v2-accent-fill", { r: 194, g: 65, b: 12 }));
       input.value = current;
     }
     if (code) code.textContent = accent ? accent : T("из схемы", "from scheme", "来自配色");
