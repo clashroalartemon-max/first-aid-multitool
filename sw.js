@@ -641,7 +641,7 @@ var CORE = [
   "./lab/transfer/ui.js"
 ];
 
-const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE4JxdQJVnjjziI8miOrfH17IrCt2fKOedFpkvjLEi41EP9ASh4fyP154gm84gTgFTvy6lYohWKqnpqnuJQaAtZw==";
+const publicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAELsOlCOTok5BJ+OlFuv7JgsDsCak6pjaWQpAl2UM2sRjsJtVn55PE2uGf5YZ3khctSAj0QNtnCtExsb7T4R1r7w==";
 const official = "https://clashroalartemon-max.github.io/first-aid-multitool/";
 const base = new URL("./", self.location.href);
 const manifestURL = new URL("release.json",base).href;
