@@ -123,7 +123,7 @@ public final class MainActivity extends Activity {
                     +"const panel=document.getElementById(id);if(!panel)continue;"
                     +"const version=document.createElement('strong');version.textContent="
                     +JSONObject.quote("Android " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")")
-                    +";panel.replaceChildren(version);}})();\n"+js.toString();
+                    +";panel.className='installed-version';panel.replaceChildren(version);}})();\n"+js.toString();
         }catch(IOException e){toast("Не удалось открыть комплект.");finish();return;}
         web=new WebView(this);
         web.setBackgroundColor(Color.rgb(238,242,249));web.setOverScrollMode(View.OVER_SCROLL_NEVER);
