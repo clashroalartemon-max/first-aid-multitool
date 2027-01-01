@@ -627,3 +627,21 @@ html[data-motion=off] .pp-splash, html[data-motion=off].pp-splash-pending::befor
   main .version-table td:first-child {font-weight:700;color:var(--v2-ink)}
   main .node-panel :is(.np-head,.np-body) {padding:14px}
 }
+
+.apk-install {
+  display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;
+  padding:16px 0 20px;scroll-margin-top:6rem;
+}
+html body[data-page] main .apk-install a.btn {
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:48px;padding:12px 18px;text-align:center;text-decoration:none;
+}
+.apk-install svg {flex:none}
+.apk-install #apk-info {flex:1 1 270px;color:var(--v2-ink-2);font-size:.94rem;line-height:1.45}
+.apk-install strong {display:block;color:var(--v2-ink)}
+.native-android .apk-install {display:none}
+@media (max-width:640px) {
+  .apk-install {gap:8px;padding-top:6px}
+  .apk-install .btn {width:100%}
+}
+@media print {.apk-install {display:none}}
