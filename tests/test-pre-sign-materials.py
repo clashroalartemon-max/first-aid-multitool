@@ -63,7 +63,7 @@ with tempfile.TemporaryDirectory(prefix='first-aid-pre-sign-negative-') as temp:
     fixture_file('index.html','<p>tracked input</p>')
     fixture_file('sw.js','var CORE = ["./","./index.html","./js/a.js"];')
     fixture_file('js/a.js')
-    for rel in ('.nojekyll','robots.txt','sitemap.xml'):fixture_file(rel)
+    for rel in ('.nojekyll','robots.txt','sitemap.xml','tools/update_entry.cjs','update/index.html','update/run.js','update/style.css'):fixture_file(rel)
     for n in range(12):fixture_file(f'lab/speech/ru022-{n:02d}.bin')
     fixture_file('lab/speech/worker.js')
     good=fixture_commit('valid tracked fixture')
