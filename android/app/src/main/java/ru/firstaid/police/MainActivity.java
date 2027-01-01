@@ -118,7 +118,12 @@ public final class MainActivity extends Activity {
         try(BufferedReader in=new BufferedReader(new InputStreamReader(getAssets().open("bridge.js"),"UTF-8"))){
             StringBuilder js=new StringBuilder();String line;
             while((line=in.readLine())!=null)js.append(line).append('\n');
-            bridge=js.toString();
+            // Both website download panels should identify the installed app offline.
+            bridge="(function(){for(const id of ['android','android-footer']){"
+                    +"const panel=document.getElementById(id);if(!panel)continue;"
+                    +"const version=document.createElement('strong');version.textContent="
+                    +JSONObject.quote("Android " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")")
+                    +";panel.replaceChildren(version);}})();\n"+js.toString();
         }catch(IOException e){toast("Не удалось открыть комплект.");finish();return;}
         web=new WebView(this);
         web.setBackgroundColor(Color.rgb(238,242,249));web.setOverScrollMode(View.OVER_SCROLL_NEVER);

@@ -3,12 +3,13 @@ plugins { id 'com.android.application' }
 android {
     namespace 'ru.firstaid.police'
     compileSdk 35
+    buildFeatures { buildConfig true }
     defaultConfig {
         applicationId 'ru.firstaid.police'
         minSdk 24
         targetSdk 34
-        versionCode 33
-        versionName '5.0.2'
+        versionCode 34
+        versionName '5.0.3'
     }
     signingConfigs {
         release {
