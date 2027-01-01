@@ -155,7 +155,8 @@ public final class MainActivity extends Activity {
             @Override public void onPageFinished(WebView view,String url){connect(url);}
         });
         setContentView(web);
-        if(state==null||web.restoreState(state)==null)web.loadUrl(ORIGIN+ROOT+"index.html");
+        if (state == null) web.loadUrl(ORIGIN + ROOT + "index.html?launch=android");
+        else if (web.restoreState(state) == null) web.loadUrl(ORIGIN + ROOT + "index.html");
     }
     @Override protected void onActivityResult(int code,int result,Intent data) {
         super.onActivityResult(code,result,data);

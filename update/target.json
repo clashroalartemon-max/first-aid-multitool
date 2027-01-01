@@ -1,9 +1,9 @@
 {
-  "version": "2027.01.01.3",
-  "manifest": "Jwbg+pmGJkWRL0+mjTxEGutWI6WR311NkTHH/PAQ5BM=",
-  "index": "p2uEIOjS7XoN35AwG2lex3A18Bokd0Fl2U4CjDtuZUA=",
-  "prefix": "pp-v12.5",
-  "keyTag": "yunXz++hcHzFpKZXYSH6PaQ==",
+  "version": "2027.01.01.4",
+  "manifest": "CdWPLY3/SQc5pHcs3GdffBM9/XG5HcMmuubSUpntXNk=",
+  "index": "wfXk1AHJ3ZvOmfhIal7KAEM4sNLYEKv5Xt3VjHXiKcE=",
+  "prefix": "pp-v12.6",
+  "keyTag": "+2/3KlQfJPC8ZC7pc+U4Xfw==",
   "samples": [
     "index.html",
     "feedback.html",
