@@ -10,8 +10,8 @@
 body {background:var(--paper);color:var(--text);margin:0;border-top:4px solid var(--tone);font:1rem/1.5 system-ui,sans-serif}
 main {max-width:31rem;width:calc(100% - 2rem);margin:clamp(1.5rem,9vh,6rem) auto 2rem}
 header {display:flex;align-items:center;gap:.8rem;font:bold 1.33rem Georgia,serif}
-svg {color:white;background:linear-gradient(#ba4a29,#923119);border-radius:.7rem;width:2.8rem;flex:none;box-shadow:0 3px var(--edge)}
-section {border:1px solid var(--rule);border-radius:1.35rem;margin:1.8rem 0 1rem;padding:clamp(1rem,5vw,1.8rem);background:var(--surface);box-shadow:0 8px 20px #211d1310}
+svg {color:white;background:#a43818;border-radius:.7rem;width:2.8rem;flex:none;box-shadow:none}
+section {border:1px solid var(--rule);border-radius:1.35rem;margin:1.8rem 0 1rem;padding:clamp(1rem,5vw,1.8rem);background:var(--surface);box-shadow:none}
 h1 {margin:0;font:700 clamp(1.55rem,7.2vw,2rem)/1.13 Georgia,serif;overflow-wrap:anywhere;letter-spacing:-.02em}
 p,footer {color:var(--ink);margin-bottom:1.25rem}
 progress {accent-color:var(--tone);display:block;width:100%;height:.85rem}
@@ -19,8 +19,8 @@ dl {margin:1.2rem 0;font-size:.96rem}
 dl div {display:flex;flex-wrap:wrap;justify-content:space-between;gap:.35rem;padding:.68rem 0;border-bottom:1px solid var(--rule)}
 dd {margin:0;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 button,a {min-height:3rem;padding:.78rem .75rem;display:block;width:100%;text-align:center;font:inherit;font-weight:700;color:var(--tone);border-radius:.9rem}
-button,a.ready {background:linear-gradient(#ffffff25,transparent 45%,#17080020),var(--fill);color:#fff;border:1px solid var(--edge);text-decoration:none;box-shadow:inset 0 2px #ffffff5e,0 5px var(--edge),0 9px 10px #34170523;cursor:pointer;margin-bottom:.6rem}
-:is(button,a.ready):active {transform:translateY(4px);box-shadow:0 1px var(--edge)}
+button,a.ready {background:var(--fill);color:#fff;border:1px solid var(--edge);text-decoration:none;box-shadow:none;cursor:pointer;margin-bottom:.6rem}
+:is(button,a.ready):active {transform:none;box-shadow:none}
 :focus-visible {outline:3px solid var(--text);outline-offset:4px}
 footer {font-size:.92rem;padding:0 .35rem}
 [hidden] {display:none!important}

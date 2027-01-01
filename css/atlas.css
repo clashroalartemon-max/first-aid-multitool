@@ -518,12 +518,8 @@ body[data-page] .npa-layout,body[data-page] .method-layout{grid-template-columns
   }
   .tabbar a svg, .topbar .pp-icon-btn svg { transition: scale 210ms var(--pp-ease); }
   html:not([data-motion=off]) :is(.tabbar a,.topbar .pp-icon-btn):active svg { scale: .86; transition-duration: 85ms; }
-  html:not([data-motion=off]) :is(.pp-style-panel button,.step-answer,.tabs button,.chip,.choice-btn,.q-opt,.btn:not(.key-3d),.atlas-search) {
-    transition: scale 205ms var(--pp-ease), background-color 145ms ease, border-color 145ms ease, box-shadow 145ms ease;
-  }
-  html:not([data-motion=off]) :is(.pp-style-panel button,.step-answer,.tabs button,.chip,.choice-btn,.q-opt,.btn:not(.key-3d),.atlas-search):active:not(:disabled,[aria-disabled=true]) {
-    transition-duration: 85ms;
-    scale: .982;
+  html:not([data-motion=off]) :is(.pp-style-panel button,.step-answer,.tabs button,.chip,.choice-btn,.q-opt,.btn,.atlas-search) {
+    transition: background-color 145ms ease, border-color 145ms ease, box-shadow 145ms ease;
   }
   #step-progress .step-dot { transition: background-color 180ms ease, scale 220ms var(--pp-ease); }
   html body[data-page="alg"] #step-progress .step-dot.current { height: 6px; scale: 1 1.55; }

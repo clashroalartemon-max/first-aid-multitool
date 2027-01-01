@@ -51,7 +51,7 @@ body {
 @keyframes pp-arrive { from { opacity: 0; transform: translateY(30px) scale(.992); } }
 @keyframes pp-read-in { from { opacity: .48; translate: 0 16px; } }
 @keyframes pp-key-arrival {
-  from { opacity: .4; transform: perspective(860px) translateY(20px) rotateX(-12deg); }
+  from { opacity: .4; }
   to { opacity: 1; transform: none; }
 }
 

@@ -25,6 +25,7 @@ const fit=p=>p.evaluate(()=>{
     await page.goto(base+"intro/");
     await page.evaluate(()=>document.fonts.ready);
     assert.equal(await page.locator("article").count(),3);
+    assert.ok(await page.locator("article").nth(2).evaluate(e=>e.classList.contains("chosen")));
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     for (const [i,id] of names.entries()){
       const choice=page.locator(".pick").nth(i);

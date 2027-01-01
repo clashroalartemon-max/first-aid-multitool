@@ -26,8 +26,8 @@ async function check(browser, width, lang, heading, motion) {
     assert.equal(await page.locator(".footer-sites h3").innerText(), heading);
     assert.deepEqual(await page.locator(".footer-qr-card").evaluateAll(cards => cards.map(c => c.href)), addresses);
     assert.equal(await page.locator(".footer-qr-card svg").count(), 2);
-    const keys = page.locator(".atlas-cover .key-3d");
-    assert.equal(await keys.evaluateAll(els => new Set(els.map(e => getComputedStyle(e).backgroundImage)).size), 3);
+    const keys = page.locator(".atlas-cover .pp-actions .btn");
+    assert.equal(await keys.evaluateAll(els => new Set(els.map(e => getComputedStyle(e).backgroundColor)).size), 2);
     const root = page.locator(".nav-toggle");
     const compact = width <= 1020;
     if (compact) {
@@ -56,10 +56,6 @@ async function check(browser, width, lang, heading, motion) {
     await page.keyboard.press("ArrowDown");
     assert.equal(await trigger.getAttribute("aria-expanded"), "true");
     assert.ok(await group.locator("a").first().evaluate(e => document.activeElement === e));
-    // Keyboard focus must be immediately visible, without waiting for the
-    // decorative pointer cascade. Keep both requirements independent.
-    // The entrance now uses a keyframe animation. Only the hover colour
-    // uses a transition, which must stay responsive during the cascade.
     const destinations = () => group.locator("a").evaluateAll(els => els.map(e => {
       const style = getComputedStyle(e);
       return {
@@ -83,11 +79,8 @@ async function check(browser, width, lang, heading, motion) {
     else await trigger.click();
     assert.equal(await trigger.getAttribute("aria-expanded"), "true");
     const links = await destinations();
-    assert.ok(links.length >= 2, "Need at least two destinations to check the cascade");
-    if (motion === "reduce") assert.ok(links.every(immediate), "Reduced motion reveals all links at once");
-    else assert.ok(links.every((item,i) => item.animation === "pp-flow-line" && item.duration > 0 &&
-      item.transitionDelay === 0 && item.delay > (i ? links[i - 1].delay : 0)),
-      "Touch and mouse stagger the entrance of each link without delaying hover");
+    assert.ok(links.length >= 2, "Need at least two destinations to check simultaneous display");
+    assert.ok(links.every(immediate), "All menu links should appear together");
     await page.keyboard.press("Escape");
     assert.ok(await trigger.evaluate(e => document.activeElement === e && !e.parentElement.open));
     if (compact) {

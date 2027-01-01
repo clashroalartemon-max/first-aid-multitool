@@ -1,96 +1,19 @@
-/* The face, bevel and cast shadow are painted on the same hit target.
-   Keep the page's foreground, state colours and control dimensions. Only
-   these paint properties take priority over the older, flat Atlas skins. */
-@layer pp-keys {
-  @media screen and (forced-colors:none) {
-    :root {
-      --key-rim:#fffc;
-      --key-side:color-mix(in srgb,var(--v2-line-2) 85%,#544838);
-      --key-foot:color-mix(in srgb,var(--v2-line-2) 68%,#242438);
-      --key-light:#fff6;
-      --key-ambient:#2f242329;
-    }
-    @supports not (color:color-mix(in srgb,black,white)) {
-      :root {--key-side:#b8ae9f;--key-foot:#877e73}
-    }
-    html[data-theme=dark] {
-      --key-rim:#ffffff57;
-      --key-side:#10151e;
-      --key-foot:#070b13;
-      --key-light:#ffffff24;
-      --key-ambient:#0008;
-    }
-
-    :where(button,.btn,.q-opt,.knowledge-tabs a,.tabbar a,.topbar .pp-lang-select,
-        #main-nav>a,#main-nav summary,.atlas-symbol,.learning-hub-links a,.study-links a) {
-      --depth:3px;
-      --lift:var(--depth);
-      --radius:11px;
-      --glint:var(--key-light);
-      --rim:var(--key-rim);
-      --side:var(--key-side);
-      --foot:var(--key-foot);
-      --shade:#19172e14;
-      --cast:0 calc(var(--lift) + 4px) 9px -4px var(--key-ambient);
-      --well:transparent;
-      --x:38%;
-      -webkit-tap-highlight-color:transparent;
-      border-radius:var(--radius)!important;
-      background-image:
-        radial-gradient(ellipse 52% 49% at var(--x) 0%,var(--glint),transparent 90%),
-        linear-gradient(to bottom,#ffffff1a,transparent 46%,#00000006 51%,transparent 73%,var(--shade))!important;
-      box-shadow:
-        inset 0 0 0 1px var(--well),inset 0 2px 0 var(--rim),inset 1px 0 1px #ffffff38,inset -1px 0 1px #ffffff1a,
-        inset 0 -2px 2px var(--shade),
-        0 1px 0 var(--foot),0 var(--lift) 0 var(--side),
-        0 calc(var(--lift) + 1px) 0 var(--foot),var(--cast)!important;
-    }
-    :is(.btn,.atlas-search,.step-answer,.choice-btn,.q-opt) { --depth:4px; --radius:13px }
-    :where(.chip,[role=tab],.pp-style-panel button,.tabbar a,#main-nav>a,#main-nav summary) {
-      --depth:2px; --radius:9px;
-    }
-    :is(.pulse-disc,.atlas-symbol,.to-top,.art-enlarge,.brand-mark) { --radius:50% }
-    :where(.atlas-symbol,.topbar .pp-lang-select,.pp-icon-btn,.tabbar a,#main-nav>a,#main-nav summary,
-        .atlas-search,.pp-switch,.chip:not(.is-on,[aria-pressed=true]),[role=tab][aria-selected=false]) {
-      background-color:var(--v2-panel)!important;
-      --well:var(--v2-line);
-      @supports (color:color-mix(in srgb,black,white)) {
-        --well:color-mix(in srgb,var(--v2-line-2) 80%,transparent);
-      }
-    }
-    :is(.btn:not(.ghost,.secondary),.pp-style-done,.chip.is-on,.chip[aria-pressed=true],
-        [role=tab][aria-selected=true],.to-top,.pulse-disc) {
-      --glint:#ffffff45; --rim:#ffffff90; --shade:#230b1338;
-      --side:var(--v2-accent-edge);--foot:#322537;
-      @supports (color:color-mix(in srgb,black,white)) {
-        --side:color-mix(in srgb,var(--v2-accent-fill) 74%,#0a0a13);
-        --foot:color-mix(in srgb,var(--v2-accent-fill) 48%,#100c1e);
-      }
-    }
-    :is(.btn.danger,.pc-danger) { --side:#912433;--foot:#631724 }
-    :is(.pp-style-panel button[aria-pressed=true]:not(.pp-switch),.chip.is-on,
-        .chip[aria-pressed=true],[role=tab][aria-selected=true]) {
-      background-color:var(--v2-accent-fill)!important;
-      color:var(--v2-accent-ink)!important;
-      --lift:1px; --glint:#ffffff21; --rim:#0002;
-    }
-    :where(.tabbar a.is-current,.knowledge-tabs a[aria-current=page],#main-nav>a[aria-current=page],
-        #main-nav summary.atlas-here,.q-opt:has(input:checked)) {
-      background-color:var(--v2-panel-2)!important; --well:var(--v2-accent);
-      --side:var(--v2-accent); --foot:var(--v2-accent); --lift:1px;
-    }
-    .pp-switch {padding-inline:10px!important}
-    .pp-motion-settings .pp-switch + .pp-switch {margin-top:7px!important}
-    .tabbar {gap:6px!important;padding-inline:8px!important}
-    .tabbar a {text-decoration:none!important}
-    .tabbar .pp-tab-indicator {top:0}
-    .topbar :is(a,summary,button) {text-decoration:none!important}
-    .topbar .pp-controls {gap:6px!important}
-    .topbar .brand-mark {
-      border-radius:11px!important;
-      box-shadow:inset 0 2px 1px #fff6,inset 0 -3px 4px #39121a47,0 3px 0 color-mix(in srgb,var(--v2-accent-fill),#13091b),0 6px 9px -3px var(--key-ambient)!important;
-    }
-    .topbar .brand-mark svg {filter:drop-shadow(0 1px 1px #36090859)}
+/* Use the active theme for every navigation and cover state. */
+@media screen {
+  html body[data-page] :is(button,.btn,.tabbar a,.brand-mark,.atlas-group summary,.pp-lang-select,.chip,.q-opt,.step-answer,.atlas-search) {
+    box-shadow:none!important;text-shadow:none!important;
+  }
+  html body[data-page] .atlas-cover .pp-actions .btn,html body[data-page] .topbar button.nav-toggle {
+    background:var(--v2-panel)!important;color:var(--v2-ink)!important;
+    border:1px solid var(--v2-line-2)!important;border-radius:var(--pp-control-radius,2px)!important;
+    transform:none!important;
+  }
+  html body[data-page] .atlas-cover .pp-actions .btn {display:inline-flex!important;align-items:center;justify-content:center}
+  html body[data-page] .atlas-cover .pp-actions .btn:first-child {
+    background:var(--v2-accent-fill)!important;color:var(--v2-accent-ink)!important;border-color:var(--v2-accent-fill)!important;
+  }
+  html body[data-page] .atlas-cover .pp-actions .btn:is(:hover,:focus-visible) {text-decoration:underline!important}
+  .atlas-cover .pp-actions .btn :is(span,svg) {color:inherit!important}
     @media(min-width:1021px) {
       #main-nav {gap:7px!important}
       #main-nav :is(a,summary):hover {color:var(--v2-accent)!important}
@@ -107,64 +30,21 @@
     }
     @media(max-width:1020px) {
       #main-nav>:is(a,.atlas-group) {margin-bottom:7px!important}
-      #main-nav :is(summary,.search-jump button), #main-nav>a {
-        --glint:#ffffff1a; --rim:#ffffff3d; --side:#121929; --foot:#0b0f18; --well:#ffffff12;
-        background-color:#354259!important;color:#fff!important;
-      }
-      #main-nav>a[aria-current=page],#main-nav .atlas-here {
-        --well:#ffce94; background-color:#44526a!important;
-      }
-      #main-nav .atlas-group[open] summary {background-color:#526481!important;--lift:1px}
       .topbar .pp-controls {gap:4px!important}
       .topbar .pp-lang-select {padding-inline:5px!important}
-      .topbar .nav-toggle {padding-inline:9px!important}
     }
-    @media(max-width:380px) {
-      .topbar .nav-toggle {padding-inline:6px!important}
-    }
-    /* Full-height caps on primary actions. The front wall has its own
-       reflected light and a contact line that stays put during travel. */
-    .key-orange {--top:#f67a2e;--mid:#b23909;--low:#a22d07;--wall:#872902;--base:#571e09}
-    .key-dark,.nav-toggle,#main-nav .atlas-group[open] summary {
-      --top:#627a9a;--mid:#30435e;--low:#202f49;--wall:#192940;--base:#0d1729;
-    }
-    .key-violet {--top:#9c80fc;--mid:#6543c4;--low:#4b2da3;--wall:#452589;--base:#2a1260}
-    :is(.btn.key-3d,.nav-toggle,#main-nav .atlas-group[open] summary) {
-      --depth:7px; --radius:15px; --well:#ffffff30;
-      --side:var(--wall);--foot:var(--base);
-      --shine:#fff8;
-      --cast:0 calc(var(--lift) + 7px) 12px -4px #15172b57;
-      border:1px solid var(--base)!important;
-      background-color:var(--mid)!important;
-      background-image:
-        radial-gradient(ellipse 38% 30% at var(--x) 0%,var(--shine),transparent),
-        linear-gradient(103deg,#fff1,transparent 16%,transparent 82%,#0001),
-        linear-gradient(to bottom,var(--top),var(--mid) 36%,var(--low) 80%,var(--mid))!important;
-      box-shadow:
-        inset 0 2px 1px #ffffff9e,inset 2px 0 2px #ffffff40,inset -2px 0 2px #ffffff29,
-        inset 0 -3px 0 #12061740,inset 0 -4px 1px #ffffff36,
-        0 1px 0 var(--base),0 calc(var(--lift) - 1px) 0 var(--side),
-        0 var(--lift) 0 var(--foot),0 calc(var(--lift) + 2px) 3px -1px #10142b59,var(--cast)!important;
-      font-weight:700!important;color:white!important;text-decoration:none!important;
-      text-shadow:0 1px 2px #130a1aa8!important;
-    }
-    :is(.nav-toggle,#main-nav .atlas-group[open] summary) {
-      --depth:4px;--radius:11px;--cast:0 6px 8px -4px #15172b4d;
-      border-width:0!important;
-    }
-    .key-3d :is(span,svg) {color:inherit!important}
-    .atlas-cover .pp-actions {gap:20px!important;margin-block:20px 14px!important}
-    .atlas-cover .btn.key-3d {
+    .atlas-cover .pp-actions {gap:12px!important;margin-block:20px 14px!important}
+    .atlas-cover .pp-actions .btn {
       min-width:0;min-height:54px!important;padding-inline:10px!important;gap:10px!important;
       font-size:clamp(16px,1.22vw,18px)!important;
     }
-    .atlas-cover .btn.key-3d>svg {display:block!important;flex:none;filter:drop-shadow(0 1px 1px #130a1a66)}
+    .atlas-cover .pp-actions .btn>svg {display:block!important;flex:none;filter:none}
     @media(min-width:1021px) {
       .atlas-cover .pp-actions {grid-template-columns:repeat(2,minmax(0,1fr))!important}
     }
     @media(max-width:720px) {
-      .atlas-cover .btn.key-3d {min-height:49px!important;gap:9px!important}
-      .atlas-cover .pp-actions {gap:17px!important;margin-block:6px 12px!important}
+      .atlas-cover .pp-actions .btn {min-height:49px!important;gap:9px!important}
+      .atlas-cover .pp-actions {gap:12px!important;margin-block:6px 12px!important}
     }
     /* Leave room for both rows of actions above the fixed phone tabs. */
     @media(min-width:520px) and (max-width:1020px) and (max-height:450px) and (orientation:landscape) {
@@ -173,65 +53,11 @@
       .atlas-cover .eyebrow {margin:0!important;font-size:12px!important}
       .atlas-cover #cover-title {font-size:clamp(1.38rem,3.05vw,1.86rem)!important;margin:5px 0 9px!important}
       .atlas-cover .pp-actions {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:15px!important;margin:0 0 9px!important}
-      .atlas-cover .btn.key-3d {min-height:45px!important;padding:6px 8px!important;gap:6px!important;font-size:15px!important}
+      .atlas-cover .pp-actions .btn {min-height:45px!important;padding:6px 8px!important;gap:6px!important;font-size:15px!important}
       .atlas-cover .atlas-book {max-height:180px!important;grid-column:2!important;grid-row:1!important}
     }
     @media(min-width:520px) and (max-width:725px) and (max-height:450px) and (orientation:landscape) {
       .atlas-cover {display:block!important}
       .atlas-cover .atlas-book {display:none!important}
     }
-    :is(button,.btn):is(:disabled,[aria-disabled=true]) {
-      --lift:1px;--cast:0 1px 2px #15172b22;--glint:#fff2;--shine:#fff2;
-      cursor:not-allowed;filter:saturate(.38);opacity:.73!important;
-    }
-  }
-}
-
-/* Motion is optional. No transform is needed for either the relief or
-   the selected state. Individual translate preserves the layout transforms. */
-@media screen and (forced-colors:none) and (prefers-reduced-motion:no-preference) {
-  @layer pp-keys {
-    html:not([data-motion=off]) :is(button,.btn,.q-opt,.knowledge-tabs a,.tabbar a,.topbar .pp-lang-select,
-        #main-nav>a,#main-nav summary,.atlas-symbol,.learning-hub-links a,.study-links a):not(:disabled,[aria-disabled=true]) {
-      transition:translate .34s cubic-bezier(.18,1.58,.38,1),box-shadow .24s ease,
-        transform .25s ease,background-color .19s ease,border-color .19s ease,color .16s ease!important;
-      scale:1!important;
-    }
-    /* Keep a stationary pointer inside the original hit area when the
-       cap moves. No pointer capture or synthetic activation is needed. */
-    :where(button,.btn,.q-opt,.knowledge-tabs a,.tabbar a,#main-nav>a,#main-nav summary,
-           .learning-hub-links a,.study-links a) {position:relative}
-    html:not([data-motion=off]) :is(button,.btn,.q-opt,.knowledge-tabs a,.tabbar a,#main-nav>a,
-          #main-nav summary,.learning-hub-links a,.study-links a):is(:hover,:active,[data-key-down]):not(:disabled,[aria-disabled=true]) {
-      overflow:visible!important;
-    }
-    html:not([data-motion=off]) :is(button,.btn,.q-opt,.knowledge-tabs a,.tabbar a,#main-nav>a,
-          #main-nav summary,.learning-hub-links a,.study-links a):is(:hover,:active,[data-key-down]):not(:disabled,[aria-disabled=true])::before {
-      content:"";display:block!important;position:absolute;z-index:-1;
-      inset:calc(0px - var(--depth) - 2px) 0 -3px;
-      border-radius:inherit;pointer-events:auto;background:none!important;
-    }
-    @media(hover:hover) and (pointer:fine) {
-      html:not([data-motion=off]) :is(button,.btn,.q-opt,.knowledge-tabs a,.tabbar a,.topbar .pp-lang-select,
-          #main-nav>a,#main-nav summary,.atlas-tiles a:hover .atlas-symbol,.learning-hub-links a,.study-links a):hover:not(:disabled,[aria-disabled=true]) {
-        --lift:calc(var(--depth) + 2px);--shine:#fffd;
-        translate:0 -2px;
-      }
-      html:not([data-motion=off]) :is(.btn,.choice-btn,.q-opt,.atlas-search,.step-answer):hover:not(:disabled,[aria-disabled=true]) {
-        transform:perspective(850px) rotateX(var(--pitch,0deg)) rotateY(var(--roll,0deg))!important;
-      }
-    }
-    html:not([data-motion=off]) :is(button,.btn,.q-opt,.knowledge-tabs a,.tabbar a,.topbar .pp-lang-select,
-        #main-nav>a,#main-nav summary,.atlas-symbol,.learning-hub-links a,.study-links a):is(:active,[data-key-down]):not(:disabled,[aria-disabled=true]) {
-      --lift:1px;--shine:#ffffff4d;--glint:#ffffff1a;--cast:0 2px 3px #13182538;
-      translate:0 calc(var(--depth) - 1px);
-      transition-duration:65ms!important;
-      transition-timing-function:ease-out!important;
-    }
-  }
-  html:not([data-motion=off]) .topbar :is(.nav-toggle::after,summary svg) {
-    transition:transform .39s cubic-bezier(.24,1.55,.37,1);
-  }
-  html:not([data-motion=off]) .atlas-tiles a:hover .atlas-symbol {translate:0 -2px}
-  html:not([data-motion=off]) .atlas-tiles a:active .atlas-symbol {translate:0 2px}
 }

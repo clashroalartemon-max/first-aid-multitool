@@ -73,7 +73,7 @@ const server = http.createServer((req,res) => {
     if(process.env.UPDATE_PROOF) await page.screenshot({path:process.env.UPDATE_PROOF+"/loading.png"});
     await page.waitForURL(base+"index.html",{timeout:90000});
     assert.equal(await page.locator("[data-web-release]").first().textContent(),current.version);
-    assert.equal(await page.locator(".key-orange").first().evaluate(e=>getComputedStyle(e).getPropertyValue("--depth").trim()),"7px");
+    assert.equal(await page.locator(".atlas-cover .pp-actions .btn").first().evaluate(e=>getComputedStyle(e).boxShadow),"none");
     assert.equal(await page.evaluate(()=>localStorage.getItem("pp-classroom-v1")),record);
     if(process.env.UPDATE_PROOF) await page.screenshot({path:process.env.UPDATE_PROOF+"/updated.png"});
     await context.setOffline(true);
@@ -82,7 +82,7 @@ const server = http.createServer((req,res) => {
     assert.equal(await page.locator("[data-web-release]").first().textContent(),current.version);
     assert.equal(await page.evaluate(()=>localStorage.getItem("pp-classroom-v1")),record);
     assert.deepEqual(errors,[]);
-    console.log("PASS retry, automatic navigation, raised keys, journal and offline reload",current.version);
+    console.log("PASS retry, automatic navigation, flat buttons, journal and offline reload",current.version);
     const fresh = await browser.newPage({serviceWorkers:"block",locale:"en-US",viewport:{width:320,height:780}});
     await fresh.goto(base+"update/");
     await fresh.waitForURL(base+"index.html?v="+current.version,{timeout:15000});

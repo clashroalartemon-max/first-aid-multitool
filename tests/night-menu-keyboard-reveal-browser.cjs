@@ -72,7 +72,7 @@ async function pointer(browser, width) {
     const group=p.locator("#main-nav .atlas-group").first();if(compact){await p.locator(".nav-toggle").tap();await p.waitForFunction(()=>document.querySelector("#main-nav.open")&&getComputedStyle(document.querySelector("#main-nav")).opacity==="1");}
     await (compact?group.locator("summary").tap():group.locator("summary").click());
     const css=await group.locator("div").evaluate(e=>({trans:getComputedStyle(e).transitionProperty,active:document.activeElement.matches(":focus-visible"),open:e.parentElement.open}));
-    assert.ok(css.open); assert.ok(css.trans.includes("clip-path"),"pointer flow must retain its visual transition");
+    assert.ok(css.open); assert.equal(css.trans,"none","pointer opening must show the entire panel immediately");
     assert.ok(!css.active,"pointer opening is not a keyboard focus reveal");
     await p.waitForFunction(()=>{const e=document.querySelector(".atlas-group[open]>div");return e&&getComputedStyle(e).opacity==="1"});
     await p.waitForFunction(()=>{const a=document.querySelector(".atlas-group[open]>div>a");return a&&getComputedStyle(a).opacity==="1"});

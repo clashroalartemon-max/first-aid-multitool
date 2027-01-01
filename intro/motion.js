@@ -308,14 +308,14 @@
       const value=localStorage.getItem(KEY);
       if(choices.includes(value))return value;
     } catch { /* The default remains usable with storage blocked. */ }
-    return "book";
+    return "badge";
   }
   function allowed() {
     if(matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion==="off")return false;
     try{return localStorage.getItem("pp-motion")!=="0";}catch{return false;}
   }
   function scene(container,id,lang) {
-    if(!choices.includes(id))id="book";
+    if(!choices.includes(id))id="badge";
     const p=paint(), {art,draw}=makers[id](p);
     const copy=lang==="zh"?["急救","面向警务人员"]:lang==="en"?["First aid","For police officers"]:["Первая помощь","Сотрудникам полиции"];
     container.classList.add("fa-cinema");
