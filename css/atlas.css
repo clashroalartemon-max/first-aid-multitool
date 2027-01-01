@@ -71,7 +71,7 @@ html body[data-page] .topbar-inner{display:flex;align-items:center;justify-conte
   min-height:80px!important;flex-wrap:nowrap!important;padding-block:9px!important;border-bottom:3px double var(--v2-ink)}
 body[data-page] .brand{gap:11px!important;display:flex;align-items:center;flex:none;text-decoration:none}
 body[data-page] .brand-mark{display:grid;place-items:center;width:40px;height:40px;color:#fff!important;
-  background:var(--v2-accent-fill)!important;border:0!important;box-shadow:none!important;border-radius:0!important;transform:none!important}
+  background:var(--v2-accent-fill)!important;border:0!important;box-shadow:none!important;border-radius:25%!important;transform:none!important}
 body[data-page] .brand-mark::after,body[data-page] .brand-mark::before{display:none!important}
 body[data-page] .brand-sub{display:none!important}
 body[data-page] .brand-text{width:auto!important;max-width:none!important;flex:auto!important}
@@ -130,7 +130,7 @@ body[data-page] button.atlas-search{border-radius:1px;border:1px solid var(--v2-
 .atlas-search svg,.atlas-tiles svg{flex:none}
 body button.atlas-search:hover{border-color:var(--v2-accent)}
 .atlas-heading{display:flex;gap:16px;justify-content:space-between;align-items:baseline;margin:0 0 8px}
-body .atlas-heading h2{margin:0}
+body .atlas-heading h2{margin:0;padding-block-start:.45em}
 body .atlas-heading a{color:var(--v2-accent);font-weight:700}
 .atlas-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:30px}
 html body .atlas-tiles a{display:flex;align-items:center;gap:15px;padding:21px 0;border-bottom:1px solid var(--v2-line);
@@ -568,4 +568,62 @@ html[data-motion=off] .pp-splash, html[data-motion=off].pp-splash-pending::befor
 @media (prefers-reduced-motion: reduce) {
   .pp-splash, html.pp-splash-pending::before { display: none; }
   *, *::before, *::after { animation-delay: 0s !important; }
+}
+
+@media screen {
+  html body[data-page] main .node-panel .np-head h3 {
+    color:#fff!important;
+    min-width:0;
+  }
+  .node-panel .np-close {flex:none}
+  html body[data-page] main .pp-card > .pp-badge + h3 {margin-top:.65rem}
+  html body[data-page] main .checklist {
+    border:0!important;
+    background:transparent!important;
+    box-shadow:none!important;
+  }
+  html body[data-page] main .checklist > li:not(.done) {
+    background:var(--v2-panel)!important;
+    border-color:var(--v2-line)!important;
+    color:var(--v2-ink)!important;
+  }
+  html body[data-page] main .lvl-base {
+    background:var(--atlas-soft)!important;
+    border-color:var(--v2-line-2)!important;
+    color:var(--v2-accent)!important;
+  }
+  html body[data-page] .tabbar {isolation:isolate;overflow:hidden}
+  html body[data-page] .tabbar a {-webkit-tap-highlight-color:transparent}
+  html body[data-page] .tabbar a:active {background:var(--atlas-soft)!important}
+}
+@media screen and (max-width: 700px) {
+  body.teacher-page main .pc-demo-tools {flex-direction:column;align-items:stretch}
+  body.teacher-page main .pc-demo-tools > div {flex:auto;min-width:0;width:100%}
+  body.teacher-page main .pc-demo-tools .btn {width:100%;white-space:normal}
+  main .pp-table-wrap .pp-table:not(:has(tr > :nth-child(4))) {
+    display:table;width:100%;min-width:0;table-layout:fixed;overflow-wrap:anywhere;
+  }
+  main .pp-table-wrap .pp-table :is(th,td) {white-space:normal;padding:.55rem;overflow-wrap:anywhere}
+  main .pp-table-wrap .passport-table :is(tbody,tr,th,td) {
+    display:block;width:100%;min-width:0;max-width:none;
+  }
+  main .pp-table-wrap .pp-table:is(.passport-table,.version-table) {display:block}
+  main .pp-table-wrap .passport-table th {border-right:0}
+}
+@media screen and (max-width:700px) {
+  main .version-table :is(thead,tbody) {display:block}
+  main .version-table tr {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    border-bottom:1px solid var(--v2-line);
+  }
+  main .pp-table-wrap .version-table :is(th,td) {
+    border:0;
+    width:auto;
+    min-width:0;
+  }
+  main .version-table :is(th,td):nth-child(2) {text-align:right}
+  main .version-table :is(th,td):last-child {grid-column:1/-1;padding-top:0}
+  main .version-table td:first-child {font-weight:700;color:var(--v2-ink)}
+  main .node-panel :is(.np-head,.np-body) {padding:14px}
 }
