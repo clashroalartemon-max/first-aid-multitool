@@ -61,3 +61,63 @@
       .atlas-cover .atlas-book {display:none!important}
     }
 }
+
+@media screen {
+  /* Eight lesson tools in equal columns, including translated labels. */
+  #plan2-modules .pp-actions {
+    display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:10px!important;
+    margin-block:16px 0;
+  }
+  #plan2-modules .pp-actions .btn {
+    display:flex;align-items:center;justify-content:center;min-height:48px;
+    min-width:0;width:100%;margin:0;padding:10px 12px;
+    text-align:center;line-height:1.35;overflow-wrap:anywhere;
+  }
+  html body[data-page] #plan2-modules .btn:is(:hover,:focus-visible) {
+    background:var(--v2-panel-2)!important;border-color:var(--v2-accent)!important;
+  }
+  @media(max-width:1050px) {
+    #plan2-modules .pp-actions {grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media(max-width:540px) {
+    #plan2-modules .pp-actions {grid-template-columns:minmax(0,1fr);gap:8px!important}
+  }
+
+  /* Keep the same geometry when switching knowledge sections. */
+  html body[data-page] main .knowledge-tabs {
+    gap:4px;padding:4px;border-radius:4px;margin:12px 0 20px;
+  }
+  html body[data-page] main .knowledge-tabs a {
+    flex:1 1 0;justify-content:center;text-align:center;line-height:1.35;
+    border-radius:2px;min-height:44px;text-decoration:none!important;
+  }
+  html body[data-page] main .knowledge-tabs a[aria-current=page] {
+    background:var(--v2-accent-fill)!important;border-color:var(--v2-accent-fill);
+    color:var(--v2-accent-ink)!important;
+  }
+  html body[data-page] main .knowledge-tabs a span {color:inherit!important}
+  html body[data-page] main .knowledge-tabs a:not([aria-current]):is(:hover,:focus-visible) {
+    background:var(--v2-panel-2);text-decoration:underline!important;
+  }
+
+  /* Fit the counter to its card, including narrow desktop columns. */
+  html body[data-page] main #met-btn {
+    background:var(--v2-accent-fill)!important;color:var(--v2-accent-ink)!important;
+  }
+  html body[data-page] main #met-btn::after {display:none!important}
+  html body[data-page] main #met-btn .pulse-core {color:inherit!important}
+  .metronome-stats {container-type:inline-size}
+  .metronome-stats .stat {background:var(--v2-panel-2)!important;border-radius:4px!important}
+  .metronome-stats .stat-label {font-size:.8125rem!important;color:var(--v2-ink-2)!important}
+  @container (max-width:24rem) {
+    .metronome-stats .stat {grid-column:1/-1;flex-direction:row-reverse!important;
+      justify-content:space-between;gap:8px;padding:8px 12px!important}
+    .metronome-stats .stat-label {text-align:left;margin:0}
+    .metronome-stats .stat-value {font-size:1.125rem!important;text-align:right}
+  }
+  html body[data-page] .site-footer .footer-extra a,
+  html body[data-page] .site-footer button,
+  html body[data-page] main .search-page-box :is(label,#site-q) {border-radius:var(--pp-control-radius,2px)!important}
+}

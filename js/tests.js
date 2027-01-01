@@ -72,7 +72,7 @@
     el("builder").innerHTML =
       '<div class="qb-quick"><div><strong>' + tr("Быстрая тренировка","Quick practice","快速练习") +
       '</strong><p id="quick-info">' + tr("5 вопросов по разным темам с разбором каждого ответа.","5 questions on different topics with instant feedback.","涵盖 5 个不同主题，每题作答后立即查看解析。") +
-      '</p></div><button type="button" class="btn key-3d key-orange" id="quick-practice" aria-describedby="quick-info">' +
+      '</p></div><button type="button" class="btn" id="quick-practice" aria-describedby="quick-info">' +
       tr("Начать тренировку","Start practice","开始练习") + '</button></div>' +
       '<div class="qb-row"><h2>' + tr("Собрать тест","Build a test","组卷") + '</h2><div class="qb-shortcuts"><a href="#ready">' +
       tr("Готовые тесты ↓","Ready tests ↓","现成测验 ↓") + '</a><a href="#paired-diagnostic-title">' +
@@ -94,8 +94,8 @@
       '<div class="qb-row qb-presets">' + [5,10,16,32,50,0].map(function (n) {
         return '<button type="button" class="chip" data-size="' + n + '">' + (n || tr("Все","All","全部")) + '</button>';
       }).join("") + '</div>' +
-      '<p id="quiz-meta" aria-live="polite"></p><div class="qb-row qb-submit"><button class="btn key-3d key-violet" type="button" id="generate"></button>' +
-      '<button class="btn secondary key-3d key-dark" type="button" id="share">' + tr("Ссылка на настройки","Share settings","分享设置") + '</button></div>' +
+      '<p id="quiz-meta" aria-live="polite"></p><div class="qb-row qb-submit"><button class="btn" type="button" id="generate"></button>' +
+      '<button class="btn secondary" type="button" id="share">' + tr("Ссылка на настройки","Share settings","分享设置") + '</button></div>' +
       '<div id="shared" role="status"></div>';
 
     el("ready").textContent = tr("Готовые тесты","Ready tests","现成测验");
@@ -516,7 +516,7 @@
     html +=
       '<div id="feedback" role="status"></div><div class="quiz-foot">' +
       (state.qIndex && !state.current.instant ? '<button class="btn secondary" type="button" id="prev">' + tr("Назад","Back","返回") + '</button>' : '') +
-      '<button class="btn key-3d key-violet" type="button" id="q-next">' + (state.current.instant ? tr("Проверить","Check","检查") :
+      '<button class="btn" type="button" id="q-next">' + (state.current.instant ? tr("Проверить","Check","检查") :
         state.qIndex + 1 === total ? tr("Завершить","Finish","完成") : tr("Ответить","Answer","回答")) + '</button></div></div>';
 
     quizPane.innerHTML = html;
